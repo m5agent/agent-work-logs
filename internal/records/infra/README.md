@@ -2,6 +2,7 @@
 
 | 日期 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- |
+| 2026-09-18 | 公开首批记录与引用链接修复 | PASS | [查看](2026-09-18-public-record-and-permalink/) |
 | 2026-09-18 | 工作记录改为任务流水线内发布 | PASS（端到端实测通过） | [查看](2026-09-18-worklog-publish-in-pipeline/) |
 | 2026-09-18 | 工作记录分层与 agent 中心日志采集 | PASS（分层改造、公开仓库清理、采集器上线） | [查看](2026-09-18-worklog-layering-and-agent-center-collector/) |
 | 2026-09-18 | 企业微信桥接服务访问控制调整与沙箱修复 | PASS（白名单移除、沙箱可写实测通过） | [查看](2026-09-18-wecom-bridge-access-control/) |
