@@ -2,6 +2,7 @@
 
 | 日期 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- |
+| 2026-09-18 | 工作记录分层与 agent 中心日志采集 | PASS（分层改造、公开仓库清理、采集器上线） | [查看](2026-09-18-worklog-layering-and-agent-center-collector/) |
 | 2026-09-18 | 企业微信桥接服务访问控制调整与沙箱修复 | PASS（白名单移除、沙箱可写实测通过） | [查看](2026-09-18-wecom-bridge-access-control/) |
 | 2026-09-18 | 企业微信智能机器人长连接接入 | PASS（长连接认证与收消息）；PARTIAL（端到端回复待复测） | [查看](2026-09-18-wecom-aibot-long-connection/) |
 | 2026-09-18 | 企业微信机器人 Skill 安装与绑定 | PARTIAL（安装/绑定/出站 PASS；入站 NOT RUN） | [查看](2026-09-18-wecom-bot-binding/) |
