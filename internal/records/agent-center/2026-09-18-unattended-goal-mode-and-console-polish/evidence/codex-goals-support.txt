@@ -1,0 +1,36 @@
+# Codex goal-mode capability checks
+
+Collected: 2026-09-18 (Asia/Shanghai). 本文件只保留命令与判定输出，未包含任何凭据或内网端点。
+
+## 1. 本机 host Codex CLI（0.154.0）
+
+$ codex --version
+codex-cli 0.154.0
+
+$ codex features list | grep "^goals"
+goals                                    stable             true
+
+## 2. 固定镜像版本 Codex（0.147.0，取官方平台包内置二进制）
+
+$ codex --version
+codex-cli 0.147.0
+
+$ codex features list | grep "^goals"
+goals                                stable             true
+
+## 3. 严格配置校验：features.goals 是已知键，未知键才会失败
+
+$ CODEX_HOME=/tmp/codex147home codex exec --ignore-user-config --strict-config -c features.goals=true --output-schema /tmp/nope-schema.json --skip-git-repo-check --cd /tmp/goalprobe2 "hi"
+Reading additional input from stdin...
+Failed to read output schema file /tmp/nope-schema.json: No such file or directory (os error 2)
+
+$ ... -c features.bogus=true ...
+Error loading config.toml: unknown configuration field `features.bogus` in -c/--config override
+
+## 4. 无头 codex exec 中 get_goal 工具确实存在（0.154.0 实测）
+
+prompt: If you have a tool named get_goal, call it now and report its result. Otherwise reply exactly: NO_GOAL_TOOL
+
+[reasoning] I need to call get_goal. The tools list includes get_goal. Let me call it.
+[reasoning] The user asked: If you have a tool named get_goal, call it now and report its result. Otherwise reply exactly NO_GOAL_TOOL. I called it and result: goal null. Need report result. Probably concise. Should I include memory
+[agent_message] `get_goal` returned:  ```json {"goal":null,"remainingTokens":null,"completionBudgetReport":null} ```  No active goal is set.

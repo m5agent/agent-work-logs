@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "date": "2026-09-18",
+  "kind": "code_change",
+  "overall_status": "PASS",
+  "publish": "internal",
+  "title": "agent 中心：无人值守 goal 模式、对话 Markdown 渲染与输入法回车修复",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "device-test-agent",
+    "base_commit": "eebbbbd",
+    "working_tree": "改动未提交，且与既有未提交改动共存"
+  },
+  "hardware": {},
+  "firmware": {},
+  "execution": {
+    "environment": "Apple Silicon macOS 工作站；host 模式（Compose 运行 API/Worker/Web/PostgreSQL/Redis，Codex 用本机 CLI 0.154.0）",
+    "task_id": "",
+    "session_id": "",
+    "started_at": "2026-09-18T14:00:00+08:00",
+    "finished_at": "2026-09-18T14:35:00+08:00"
+  },
+  "checks": [
+    {
+      "name": "backend pytest",
+      "status": "PASS",
+      "detail": "./manage.sh test → 123 passed, 2 warnings in 29.96s"
+    },
+    {
+      "name": "ruff",
+      "status": "PASS",
+      "detail": "backend agent migrations → All checks passed!"
+    },
+    {
+      "name": "frontend typecheck + vitest + build",
+      "status": "PASS",
+      "detail": "3 test files / 13 tests passed；vite build 正常（js 241.34 kB, css 20.60 kB）"
+    },
+    {
+      "name": "alembic upgrade/check/downgrade",
+      "status": "PASS",
+      "detail": "临时 SQLite 库上 upgrade head → check（No new upgrade operations detected）→ downgrade base"
+    },
+    {
+      "name": "credential scan",
+      "status": "PASS",
+      "detail": "manage.sh 内置凭据模式扫描无命中"
+    },
+    {
+      "name": "doctor goal feature check",
+      "status": "PASS",
+      "detail": "host 模式实测通过；桩 CLI（不声明 goals）负例以退出码 69 失败并提示 P4_CODEX_GOAL_MODE=false"
+    },
+    {
+      "name": "codex goals feature availability",
+      "status": "PASS",
+      "detail": "host CLI 0.154.0 与固定镜像 CLI 0.147.0 均声明 goals=stable=true；--strict-config 接受 features.goals、拒绝未知键；无头 codex exec 存在 get_goal 工具"
+    },
+    {
+      "name": "conversation markdown rendering",
+      "status": "PASS",
+      "detail": "真实组件离线渲染 + Chrome 实看；静态 DOM 证据包含标题/列表/表格/引用/围栏代码/行内代码/强调/安全链接，不安全链接保持纯文本"
+    },
+    {
+      "name": "end-to-end real task run",
+      "status": "NOT RUN",
+      "detail": "未提交真实任务观察 goal 模式实际是否不再追问；属于模型行为，需要真实运行"
+    },
+    {
+      "name": "deployment to running control plane",
+      "status": "NOT RUN",
+      "detail": "未重建/重启运行中的服务容器；部署为单独授权动作"
+    }
+  ],
+  "evidence": [
+    "evidence/manage-test-summary.txt",
+    "evidence/frontend-markdown-tests.txt",
+    "evidence/codex-goals-support.txt",
+    "evidence/console-preview-dom.html",
+    "code/console-preview/README.md",
+    "code/console-preview/markdown.ts",
+    "code/console-preview/MarkdownView.tsx",
+    "code/console-preview/styles.css"
+  ],
+  "notes": [
+    "受保护动作（设备变更、Git 交付）仍走 task_tools 与项目审批策略，goal 模式只减少澄清式提问。",
+    "P4_CODEX_GOAL_MODE=false 可即时关闭 goal 模式；doctor 会在 Codex 不支持 goals 时提前失败。",
+    "对话不再重复显示 Codex 结果面板；最终回复只在对话区出现一次。",
+    "输入法组词期间及 compositionend 后 120ms 内的回车不会发送消息。",
+    "本次顺带修复了门禁暴露的历史 ruff 问题（import 顺序、超长行、未用 import、S603/S607 显式豁免）。"
+  ]
+}
