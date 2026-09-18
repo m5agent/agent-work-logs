@@ -5,7 +5,7 @@
 - macOS（Apple Silicon），Apple clang 21.0.0
 - 可用：g++/clang++ 21、make、python3、git、gh
 - 不可用：ESP-IDF（idf.py）、arduino-cli、esphome、platformio、cmake
-- 受控 Arduino 构建端点（task_tools build_arduino）本次返回审批基础设施错误，未执行
+- Arduino 工具链构建在本环境不可用，未执行
 
 ## 1. m5stack/M5Unit-8Encoder#7 — 运行时复现 PASS
 

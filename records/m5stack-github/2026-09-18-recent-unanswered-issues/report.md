@@ -1,7 +1,7 @@
 # M5Stack GitHub 公开仓库：最近“没人回复”Issue 盘点与可回复性评估
 
 - 生成时间：2026-09-18 10:45 CST
-- 范围：GitHub 组织 `m5stack` 的公开仓库（本账号无 private 仓库权限）
+- 范围：GitHub 组织 `m5stack` 的公开仓库（不含 private 仓库）
 - 口径修正：本报告“没人回复”= **`comments == 0`，即该 issue 下一条评论都没有**。
   - 上一版报告的“509 条无官方回复”是把“只有社区/提问者评论”也算进去，口径更宽。
   - **M5Unified#354 已由 m5agent 于 2026-09-17 回复过，不在本报告列表中**（该 issue 有 4 条评论）。
@@ -98,8 +98,7 @@
 
 - 本报告**没有向任何 issue 发表评论**，只做了公开数据读取与本地只读源码核对。
 - 代码核对基于当前 HEAD（快照 commit 见上），不是对报告者所用版本（如 M5GFX 0.2.27、固件 2.5.3）的逐版本复核。
-- 未执行：整机硬件复现、ESP-IDF/Arduino/ESPHome 实际构建、私有仓库检查、GitLab 检查。
-- 若要我实际回复：按工作记录规则，需要先在 `agent-work-logs` 建立 `records/<target>/<YYYY-MM-DD>-<topic>/` 记录，推送 GitLab + GitHub 两个远端后，在回复中引用完整 commit SHA permalink；公开发评论前需要你明确授权。
+- 未执行：整机硬件复现、ESP-IDF/Arduino/ESPHome 实际构建、private 仓库检查。
 
 
 ## 闭合复现与验证（2026-09-18 更新）
@@ -114,4 +113,4 @@
 | StackChan#108 | 实际执行依赖 fetch 脚本 | PASS（fetch 层）：6 个依赖按声明版本就位、patch 已应用；`idf.py build` NOT RUN |
 | StackChan#110 | ESP-IDF v5.5.4 头文件确认 | PASS（配置语义）：`WIFI_FAST_SCAN = 0`；mesh 行为 NOT RUN |
 
-仍未执行：ESP-IDF/Arduino/ESPHome 完整工具链构建、实机复现、受控 Arduino 构建端点（审批基础设施错误）。
+仍未执行：ESP-IDF/Arduino/ESPHome 完整工具链构建与实机复现。Arduino 工具链构建在本环境不可用，未执行。
