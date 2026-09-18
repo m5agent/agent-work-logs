@@ -2,6 +2,7 @@
 
 | 日期 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- |
+| 2026-09-18 | 企业微信智能机器人长连接接入 | PASS（长连接认证与收消息）；PARTIAL（端到端回复待复测） | [查看](2026-09-18-wecom-aibot-long-connection/) |
 | 2026-09-18 | 企业微信机器人 Skill 安装与绑定 | PARTIAL（安装/绑定/出站 PASS；入站 NOT RUN） | [查看](2026-09-18-wecom-bot-binding/) |
 | 2026-09-17 | M5Stack 仓库版图与 GitLab 权限基线 | PASS（可见性与权限实测）；PARTIAL（写权限仅抽样验证） | [查看](2026-09-17-repo-landscape-and-permissions/) |
 
