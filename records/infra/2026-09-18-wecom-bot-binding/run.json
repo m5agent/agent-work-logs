@@ -2,7 +2,7 @@
   "schema_version": 1,
   "date": "2026-09-18",
   "kind": "infra_baseline",
-  "overall_status": "PASS",
+  "overall_status": "PARTIAL",
   "title": "企业微信机器人 Skill 安装与绑定",
   "source": {
     "issue": "",
@@ -21,7 +21,10 @@
     "skill": "wecom-unified",
     "cli": "wecom-cli 1.3.0",
     "cli_minimum": "1.2.1",
-    "installed_locations": ["user agents skill directory", "codex global skill directory"]
+    "installed_locations": [
+      "user agents skill directory",
+      "codex global skill directory"
+    ]
   },
   "checks": [
     {
@@ -52,12 +55,38 @@
         "meeting_list": "errcode 851008",
         "disk_list": "errcode 851008"
       }
+    },
+    {
+      "name": "inbound_message_capability",
+      "status": "NOT RUN",
+      "evidence": "evidence/inbound-capability.md",
+      "reason": "no receive channel is configured and the message read API is not enabled for this enterprise"
+    },
+    {
+      "name": "outbound_message_send",
+      "status": "PASS",
+      "evidence": "aibot send returned success for the authorizing user session"
     }
   ],
-  "evidence": ["evidence/domain-probe.md"],
+  "evidence": [
+    "evidence/domain-probe.md"
+  ],
   "notes": [
     "Only read-only calls were executed; no message was sent and no enterprise data was created or modified.",
     "Credential material and identity identifiers are intentionally omitted from this record.",
     "Available domains depend on interfaces enabled by the enterprise administrator."
-  ]
+  ],
+  "follow_up_execution": {
+    "purpose": "inbound_message_capability_probe",
+    "when": "2026-09-18",
+    "trigger": "user reported that a message sent to the bot received no reply",
+    "observations": {
+      "session_list": "available; one single chat session with the authorizing user",
+      "message_content_read": "unavailable; errcode 853006 (not enabled for this corporation)",
+      "group_chat_list": "unavailable; errcode 853006",
+      "outbound_send": "available; send returned success",
+      "local_listener": "none; no callback or listening process running"
+    },
+    "conclusion": "message capability is outbound-only; automatic replies require a receive channel and a resident agent service, neither of which is configured"
+  }
 }
