@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "date": "2026-09-18",
+  "kind": "infra_baseline",
+  "overall_status": "PASS",
+  "title": "企业微信机器人 Skill 安装与绑定",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "WecomTeam/wecom-unified",
+    "base_commit": ""
+  },
+  "hardware": {},
+  "firmware": {},
+  "execution": {
+    "environment": "macOS workstation, Node.js 22, Codex CLI",
+    "task_id": "",
+    "session_id": ""
+  },
+  "components": {
+    "skill": "wecom-unified",
+    "cli": "wecom-cli 1.3.0",
+    "cli_minimum": "1.2.1",
+    "installed_locations": ["user agents skill directory", "codex global skill directory"]
+  },
+  "checks": [
+    {
+      "name": "skill_install",
+      "status": "PASS",
+      "evidence": "skill package installed from the public repository; SKILL.md present in the Codex global skill directory"
+    },
+    {
+      "name": "cli_install",
+      "status": "PASS",
+      "evidence": "wecom-cli 1.3.0 reported by --version, above the required 1.2.1"
+    },
+    {
+      "name": "bot_authorization",
+      "status": "PASS",
+      "evidence": "auth show --status returns authorized after QR scan"
+    },
+    {
+      "name": "domain_availability_probe",
+      "status": "PARTIAL",
+      "evidence": "six domains probed read-only; only the todo domain returned a usable response",
+      "details": {
+        "todo": "available",
+        "chat_groups": "errcode 853006 (not available for this corporation)",
+        "contact_search": "errcode 850002",
+        "doc_search": "errcode 851008",
+        "mail_search": "errcode 851008",
+        "meeting_list": "errcode 851008",
+        "disk_list": "errcode 851008"
+      }
+    }
+  ],
+  "evidence": ["evidence/domain-probe.md"],
+  "notes": [
+    "Only read-only calls were executed; no message was sent and no enterprise data was created or modified.",
+    "Credential material and identity identifiers are intentionally omitted from this record.",
+    "Available domains depend on interfaces enabled by the enterprise administrator."
+  ]
+}

@@ -2,6 +2,7 @@
 
 | 日期 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- |
+| 2026-09-18 | 企业微信机器人 Skill 安装与绑定 | PASS（安装与绑定）；PARTIAL（业务域仅抽样探测） | [查看](2026-09-18-wecom-bot-binding/) |
 | 2026-09-17 | M5Stack 仓库版图与 GitLab 权限基线 | PASS（可见性与权限实测）；PARTIAL（写权限仅抽样验证） | [查看](2026-09-17-repo-landscape-and-permissions/) |
 
 ## 说明
