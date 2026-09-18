@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "date": "2026-09-18",
+  "kind": "service_debug",
+  "overall_status": "PASS",
+  "publish": "internal",
+  "title": "agent 中心：同一任务并发执行导致的 Codex thread 冲突与运行租约修复",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "device-test-agent",
+    "base_commit": "eebbbbd",
+    "working_tree": "与既有未提交改动共存，未单独提交"
+  },
+  "hardware": {},
+  "firmware": {},
+  "execution": {
+    "environment": "Apple Silicon macOS 工作站；host 模式（Codex CLI 0.154.0）；Compose 控制面",
+    "task_id": "85e5691d-d370-455f-90f5-566f585904c9",
+    "session_id": "01a0b3dc-939e-73b1-9176-0d2d44f896b2",
+    "verification_task_id": "28d4fff2-100c-445b-b123-fa72c9f69846",
+    "started_at": "2026-09-18T10:14:00+00:00",
+    "finished_at": "2026-09-18T10:30:00+00:00"
+  },
+  "checks": [
+    {
+      "name": "incident timeline",
+      "status": "PASS",
+      "detail": "10:15:05 批准触发二次入队，第一轮 10:15:57 才结束；三次 already has an active writer；device_operations/deliveries 均 0 行"
+    },
+    {
+      "name": "worker lease unit tests",
+      "status": "PASS",
+      "detail": "backend/tests/test_worker.py：租约占用时延迟重入队、结束时释放、busy session 重新入队不判失败"
+    },
+    {
+      "name": "lease helper unit tests",
+      "status": "PASS",
+      "detail": "backend/tests/test_task_runs.py：NX+TTL、compare-and-delete、第二次 acquire 返回忙、Redis 不可用 fail-open"
+    },
+    {
+      "name": "manage.sh test",
+      "status": "PASS",
+      "detail": "后端 129 passed、Ruff 全过、前端 13 passed + build、Alembic 升级/检查/降级正常、凭据扫描无命中"
+    },
+    {
+      "name": "deployment restart",
+      "status": "PASS",
+      "detail": "部署前数据库备份；restart 后容器健康、host-broker 运行中"
+    },
+    {
+      "name": "live duplicate-enqueue verification",
+      "status": "PASS",
+      "detail": "任务运行中注入重复入队：租约 EXISTS=1、只有 1 个 turn 与 1 次 task.started、无 writer 冲突、任务 succeeded、租约释放"
+    },
+    {
+      "name": "real flash / Git delivery replay",
+      "status": "NOT RUN",
+      "detail": "设备变更需针对具体节点单独授权；任务本身也未配置 device node/IDF/target/delivery_mode 与受控 firmware 制品"
+    },
+    {
+      "name": "container broker mode",
+      "status": "NOT RUN",
+      "detail": "未实跑容器 Codex；租约逻辑与执行模式无关"
+    }
+  ],
+  "evidence": [
+    "evidence/incident-timeline.txt",
+    "evidence/lease-verification.txt",
+    "evidence/manage-test-summary.txt"
+  ],
+  "notes": [
+    "审批决定会二次入队；请求审批的那一轮可能仍在运行，因此必须由运行租约串行化。",
+    "run_task 之外的入口（API restart requeue、重复消息）同样受该租约保护。",
+    "通用 request_approval 可创建缺少受控制品的审批，执行路径仍会拒绝，但记录会误导工程师，列为后续评估项。",
+    "用户任务未配置 device node/IDF/target/delivery_mode 且未通过 build_project 构建，因此没有可执行的烧录与交付路径。"
+  ]
+}

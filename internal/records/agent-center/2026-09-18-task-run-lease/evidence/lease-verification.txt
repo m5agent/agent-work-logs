@@ -1,0 +1,43 @@
+# 修复后线上验证：同一任务重复入队不再并发 resume（2026-09-18，UTC）
+
+部署：`./manage.sh restart`（本次部署前已做数据库备份）。
+
+## 验证任务
+
+- 任务 ID：`28d4fff2-100c-445b-b123-fa72c9f69846`
+- 指令：只读检查——在当前工作区执行 `sleep 20`，报告返回码与顶层文件
+- 验证动作：任务处于 `running` 且本机存在 `codex exec` 进程时，向 Worker 注入**重复入队**
+  （与审批接口的 `enqueue_task()` 等价）：
+
+```text
+$ docker exec <worker> python -c "from backend.app.worker import run_task; \
+    run_task.send_with_options(args=('<task>',), delay=0)"
+duplicate job sent
+```
+
+## 运行期观测
+
+```text
+$ redis-cli EXISTS p4:task-run:<task>   → 1   （运行租约被持有）
+（任务结束后）
+$ redis-cli EXISTS p4:task-run:<task>   → 0   （租约已释放）
+```
+
+## 结果
+
+```text
+tasks.status        = succeeded
+task_turns          = 1 行（turn_index=0，completed），没有 writer 冲突失败
+task_events         = 只有 1 次 task.started / 1 次 codex.thread.started /
+                      1 次 codex.turn.completed / 1 次 task.succeeded
+                      （没有 task.failed、没有 codex.process.stderr 冲突信息）
+```
+
+即：重复入队的那次执行被租约挡在任务之外，没有并发 resume 同一个会话；原执行正常跑完并释放租约。
+测试任务随后已删除（204），本轮没有设备或 Git 写入。
+
+## 未覆盖
+
+- 没有在真实设备上重放「批准进行中的烧录审批」：烧录属于受保护动作，需要针对具体节点的单独授权。
+  本次验证覆盖的是同一个并发缺陷（重复入队 → 并发 resume），修复点相同。
+- 没有验证容器 `broker` 模式；租约逻辑与执行模式无关。

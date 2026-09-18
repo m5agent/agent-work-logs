@@ -1,0 +1,38 @@
+# 事件时间线：批准得太早导致同一 Codex thread 被并发 resume（2026-09-18，UTC）
+
+任务：`85e5691d-d370-455f-90f5-566f585904c9`
+Codex thread：`01a0b3dc-939e-73b1-9176-0d2d44f896b2`
+
+```text
+10:14:16  工程师追加消息「继续，已经给你权限了」→ task.message_added
+10:14:17  Worker 开始执行（第 2 个 turn，turn_index=1）
+10:14:52  这一轮内 Agent 调用 request_approval(device.flash_and_test) → approval.requested
+10:15:05  工程师在控制台点「批准」→ approval.approved
+          审批接口同时：task.status = queued 并 enqueue_task()（第二次入队）
+10:15:05  第二个 Worker 执行开始（turn_index=2），尝试 resume 同一 thread
+10:15:06  codex 失败：thread/resume failed: ... already has an active writer (code -32600)
+10:15:28  第二次重试（turn_index=3）同样失败
+10:15:52  第三次重试（turn_index=4）同样失败，触发 repair limit
+10:15:57  第一个执行（turn_index=1）结束并继续到报告阶段
+```
+
+## 任务最终状态
+
+```text
+tasks.status              = succeeded（outcome status = partial）
+task_turns                = 5 个（1 个成功 + 3 个 writer 冲突失败 + 原始 turn）
+completed_phases          = ['codex', 'repository', 'worklog']
+approvals                 = 1 条 device.flash_and_test = approved
+device_operations         = 0 行（没有执行烧录）
+deliveries                = 0 行
+artifacts                 = report.md, manifest.json（没有 firmware 制品）
+```
+
+## 结论
+
+- 失败原因不是设备或 Git，而是**同一任务被并发执行两次**：审批决定与「请求审批的那一轮」重叠。
+- 两次执行同时 resume 同一个 Codex thread，Codex 拒绝第二个 writer（`already has an active writer`），
+  并把这三次冲突当作普通失败消耗掉了 repair 迭代。
+- 该任务最终没有执行烧录，也没有交付：任务本身没有配置 device node / IDF / target / delivery_mode，
+  且 Agent 是用本机 shell 构建的（未通过 `build_project` 生成受控 firmware 制品），因此即使审批通过也
+  没有可执行的受控烧录路径。
