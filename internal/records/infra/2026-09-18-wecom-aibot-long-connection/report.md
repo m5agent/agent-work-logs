@@ -2,7 +2,7 @@
 
 ## 背景
 
-- 此前记录（`records/infra/2026-09-18-wecom-bot-binding/`）结论为该通道只能出站，原因是只检查了
+- 此前记录（`internal/records/infra/2026-09-18-wecom-bot-binding/`）结论为该通道只能出站，原因是只检查了
   CLI 子命令，未检索官方 SDK。
 - 用户指出长连接方式可以接收消息并回复，要求重新核对安装说明。
 

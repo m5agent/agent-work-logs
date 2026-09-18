@@ -1,49 +1,57 @@
 # AGENTS.md
 
-本仓库是 `m5agent` 的工作记录归档，同时推送到内部 GitLab 和公开 GitHub，因此**所有内容默认按可公开标准撰写**。
+本仓库分两层发布，开始工作前必须先确定记录属于哪一层。
 
-开始新增或更新记录前，必须先读取：
+| 层 | 目录 | 发布目标 |
+| --- | --- | --- |
+| 对外 | `records/` | 内部 GitLab + 公开 GitHub |
+| 内部 | `internal/records/` | 仅内部 GitLab |
+
+判断标准只有一个：**这条记录对外部读者有价值吗？** 没有就放 `internal/`。拿不准也放 `internal/`。
+
+配置本机或内网服务、安装工具、调整访问控制、盘点内部权限、排查内网服务——都属于 `internal/`，
+**不要**放进 `records/`。
+
+## 前置阅读
 
 - [docs/work-record-workflow.md](docs/work-record-workflow.md)
 - [docs/record-format.md](docs/record-format.md)
 - [docs/redaction-policy.md](docs/redaction-policy.md)
 
-## 何时必须留档
+## 何时留档
 
-以下工作完成后默认归档并推送，除非用户明确要求仅本地或仅对话内回复：
-
-- 处理了 Issue、PR 或 MR，并做了可验证的分析、复现、修复或验收；
+- 处理了公开仓库的 Issue、PR/MR，并做了可验证的分析、复现、修复或验收；
 - 执行了实机构建、烧录、测试、压测或回归；
 - 完成了代码改动、评审或跨仓库对比分析；
-- 排查了服务、环境或工具链问题，且结论依赖实测证据；
+- 排查了服务或环境问题且结论依赖实测证据（按上面标准决定层次）；
 - 用户明确要求形成报告。
 
 只读查看、解释现象或简短问答不需要留档。
 
 ## 新增记录时
 
-- 使用 `records/<target-slug>/<YYYY-MM-DD>-<topic>/` 目录。
-- 从 `templates/work-record/` 复制基础文件，并补齐 `README.md`、`report.md`、
-  `run.json` 和 `evidence/`。
-- 同时更新对象级 README 和根 README 索引表。
-- 结论必须来自真实构建、日志、协议帧、任务记录或实机行为，不得由单次工具返回的
-  `passed` 推断应用层结论。
-- 分开记录构建、传输、设备响应、数据行为和视觉或物理结果，未执行的层级标为 `NOT RUN`。
+- 对外：`records/<target-slug>/<YYYY-MM-DD>-<topic>/`
+- 内部：`internal/records/<target-slug>/<YYYY-MM-DD>-<topic>/`
+- 从 `templates/work-record/` 复制基础文件，补齐 `README.md`、`report.md`、`run.json`、`evidence/`。
+- 更新对应层的 README 索引；对外记录还要更新根 README 索引。
+- 结论必须来自真实构建、日志、协议帧、任务记录或实机行为，不得由单次工具返回的 `passed`
+  推断应用层结论。
 - patch 必须能对声明的 base commit 通过 `git apply --check`。
-- 同一问题的复测追加独立 evidence 和 follow-up execution，不覆盖已有原始记录。
-
-## 文件与安全
-
-- 文本使用 UTF-8 无 BOM；JSON 必须可解析。
-- 不提交凭据、私钥、客户数据或未脱敏的唯一设备信息。
-- 不提交 `.pio/`、`build/`、固件二进制、ELF 或 map 文件，除非该二进制本身是明确交付物。
-- 不删除或改写既有原始证据；更正结论时追加说明并保留可追溯历史。
-- 每条记录都必须能通过 [docs/redaction-policy.md](docs/redaction-policy.md) 的公开前检查。
+- 同一问题的复测追加独立 evidence 和 follow-up execution，不覆盖原始记录。
 
 ## 发布
 
-1. 只暂存本次记录文件，确认 `git diff --cached --check`、JSON 解析、UTF-8、相对链接和
-   敏感信息扫描通过。
-2. 提交到 `main`，推送到两个远端。
-3. 推送后确认 `HEAD...<remote>/main` 为 `0 0`，并回读远端关键文件验证一致。
-4. 引用时使用完整 commit SHA 的固定链接，不只使用会继续变化的 `main` 链接。
+```bash
+./scripts/publish.sh
+```
+
+脚本先推 GitLab（完整内容），再把公开子集重建为单个提交强制推送 GitHub。公开仓库是生成产物，
+**不要**直接往 GitHub 推内容，也不要手工修改公开仓库历史。
+
+发布后确认：GitLab 侧 `HEAD...origin/main` 为 `0 0`；公开仓库只含 `records/`、`docs/`、`templates/`
+和根文件，且不含任何 `internal/` 内容。
+
+## 引用
+
+对外回复 Issue、PR/MR 时使用公开仓库的固定 commit 链接。内部同事交流使用内部 GitLab 链接。
+不要用内部 GitLab 链接回复公开 Issue。

@@ -9,6 +9,16 @@
 用户只要求查看、解释或只读诊断时，不自动发布。用户要求实际执行、复测、修复或验收时，
 默认完成本流程并推送；用户明确要求仅本地时除外。
 
+## 先决定发布层
+
+| 层 | 目录 | 发布目标 |
+| --- | --- | --- |
+| 对外 | `records/` | 内部 GitLab + 公开 GitHub |
+| 内部 | `internal/records/` | 仅内部 GitLab |
+
+判断标准：这条记录对外部读者有价值吗？没有或拿不准 → `internal/records/`。
+配置本机或内网服务、安装工具、调整访问控制、内网权限盘点都属于内部层。
+
 ## 前置阅读
 
 开始前必须读取：
@@ -19,9 +29,10 @@
 ## 固定位置
 
 - 本地仓库：`~/Documents/agent-work-logs`
-- 公开远端：`https://github.com/m5agent/agent-work-logs`
-- 内部远端：内部 GitLab 的 `dev.bot/agent-work-logs`（URL 见本地 git remote 配置）
-- 记录目录：`records/<target-slug>/<YYYY-MM-DD>-<topic>/`
+- 内部远端（完整内容）：内部 GitLab 的 `dev.bot/agent-work-logs`
+- 公开远端（生成产物）：`https://github.com/m5agent/agent-work-logs`
+- 对外记录目录：`records/<target-slug>/<YYYY-MM-DD>-<topic>/`
+- 内部记录目录：`internal/records/<target-slug>/<YYYY-MM-DD>-<topic>/`
 - 基础模板：`templates/work-record/`
 
 不要在源码仓库中暂存本仓库的文件，也不要批量暂存源码仓库的用户改动。
@@ -105,14 +116,22 @@ records/<target-slug>/<YYYY-MM-DD>-<topic>/
 
 ## 7. 提交、推送与远端回读
 
-提交到 `main`，推送到全部远端。完成条件：
+提交到 `main`，然后用发布脚本推送：
+
+```bash
+./scripts/publish.sh
+```
+
+脚本把完整内容推到内部 GitLab，再把公开子集重建为单个提交强制推送公开 GitHub。完成条件：
 
 - 本地工作区干净；
-- 每个远端 `git rev-list --left-right --count HEAD...<remote>/main` 输出 `0 0`；
-- 远端 commit 存在；
-- 远端 README、报告、`run.json` 和新增 evidence 与本地一致。
+- GitLab 侧 `HEAD...origin/main` 为 `0 0`；
+- 公开仓库只包含公开子集，且不含任何 `internal/` 内容。
 
 ## 8. 对外引用边界
+
+**只引用公开仓库的链接。** 公开层记录用公开仓库的固定 commit 链接；内部 GitLab 链接不得出现在
+公开 Issue、公开 PR 或任何外部可见的回复中。
 
 在公共 Issue 或 PR 中回复时：
 

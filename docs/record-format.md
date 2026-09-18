@@ -5,6 +5,15 @@
 每条记录应让未参与的人能够回答四个问题：做了什么、使用了什么环境、观察到了什么、
 还有什么没有验证。
 
+## 存放位置
+
+| 层 | 目录 | 发布目标 |
+| --- | --- | --- |
+| 对外 | `records/<target-slug>/<YYYY-MM-DD>-<topic>/` | 内部 GitLab + 公开 GitHub |
+| 内部 | `internal/records/<target-slug>/<YYYY-MM-DD>-<topic>/` | 仅内部 GitLab |
+
+不确定就放内部层。
+
 ## 必备内容
 
 ### README.md
