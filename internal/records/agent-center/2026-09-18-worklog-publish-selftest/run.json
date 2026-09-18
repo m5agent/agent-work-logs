@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "date": "2026-09-18",
+  "kind": "agent_center_task",
+  "overall_status": "PASS",
+  "title": "工作记录自动发布链路自检",
+  "publish": "internal",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "",
+    "base_commit": "main",
+    "agent_center_task_id": "5efafd4b-ecec-4631-981a-4a5988cd15b2"
+  },
+  "hardware": {},
+  "firmware": {},
+  "execution": {
+    "environment": "agent center (P4 Agent Orchestrator) task workspace",
+    "workflow_type": "auto",
+    "workspace_state": "empty at task start",
+    "artifacts": [
+      "README.md",
+      "report.md",
+      "run.json"
+    ]
+  },
+  "acceptance_criteria": [
+    "report what was and was not verified"
+  ],
+  "checks": [
+    {
+      "name": "workspace_confined_to_record",
+      "status": "PASS",
+      "evidence": "task workspace was empty; only worklog-record-pending/records/agent-center/2026-09-18-worklog-publish-selftest/ was created"
+    },
+    {
+      "name": "pending_record_layout_matches_pipeline",
+      "status": "PASS",
+      "evidence": "path uses the collector's worklog-record-pending/ root with one directory per run.json record"
+    },
+    {
+      "name": "required_files_present",
+      "status": "PASS",
+      "evidence": "README.md, report.md, run.json present in the record directory"
+    },
+    {
+      "name": "run_json_parses",
+      "status": "PASS",
+      "evidence": "json.loads(run.json) succeeded; UTF-8 without BOM"
+    },
+    {
+      "name": "collector_structure_validation",
+      "status": "PASS",
+      "evidence": "validate_record() from the control-plane worklog module returned no problems"
+    },
+    {
+      "name": "tier_decision_is_internal",
+      "status": "PASS",
+      "evidence": "record_tier() resolved to internal; the record never opts into the public tier"
+    },
+    {
+      "name": "publish_execution",
+      "status": "NOT RUN",
+      "evidence": "install, commit and push run in the host-side collector after the task workspace is collected; not executed from this session"
+    },
+    {
+      "name": "build_flash_hardware_layers",
+      "status": "NOT RUN",
+      "evidence": "no IDF version, target or hardware in the task instruction"
+    }
+  ],
+  "evidence": [
+    "README.md",
+    "report.md",
+    "run.json"
+  ],
+  "notes": [
+    "本记录是一次工作记录自动发布链路自检，只验证记录结构与分层判定，不代表发布动作已在本会话执行。",
+    "记录未包含内网端点、凭据、设备标识或唯一硬件标识。"
+  ]
+}
