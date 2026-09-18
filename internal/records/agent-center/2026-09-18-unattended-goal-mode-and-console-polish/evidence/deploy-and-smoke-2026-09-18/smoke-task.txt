@@ -1,0 +1,50 @@
+# 线上冒烟任务（2026-09-18，Asia/Shanghai）
+
+- 任务 ID：`057c6e48-9fe6-4fc4-9e5b-aac6bfd2280c`
+- 指令摘要：部署冒烟检查，只读列出工作区顶层文件并说明本机 Codex host 模式可执行任务
+- 终态：`succeeded` / `reporting`；产物：`report.md`、`manifest.json`
+- 状态轨迹（轮询观测）：`queued` → `running`/`coding` → `succeeded`/`reporting`（约 45 秒）
+
+## 提示词已生效（数据库 task_turns）
+
+`turn[0].input_message` 以
+`This run is unattended: the engineer submitted the task and is not watching the console,`
+开头，证明部署后的 Worker 使用新的无人值守提示词。
+
+## goal 模式已生效（本机 Codex 会话 rollout）
+
+该任务 Codex 会话中实际发生的工具调用序列：
+
+```text
+create_goal → exec_command → exec_command → task_status → update_goal
+```
+
+模型推理文本包含 `Need follow goal mode instructions: create goal for full objective.`，
+并且最后调用 `update_goal` 结束目标，说明部署后的 host 路径确实运行在 goal 模式。
+
+## 事件顺序（摘要）
+
+```text
+task.created → task.started → task.phase(preparing) → task.phase(planning) → task.phase(coding)
+→ codex.thread.started → codex.item.completed(reasoning / command_execution / mcp_tool_call)
+→ codex.error(response_format) → codex.structured_output_unsupported → 自动重试成功
+→ codex.turn.completed → task.succeeded → task.worklog
+```
+
+## 观察到的两点既有行为（非本次改动引入）
+
+1. 结构化输出：provider 返回 `This response_format type is unavailable now`，Broker 按既有设计
+   自动去掉 output schema 重试，最终 `outcome=completed`、任务 `succeeded`。
+2. host 模式的 `--approve-for-me` 对这次 `task_status` MCP 调用自动审查未通过（会话推理记录
+   `task_status rejected due to automatic review failure`），模型改用只读 shell 完成检查，任务未
+   受影响。是否放宽只读 MCP 工具的自动审查，另行评估。
+
+## 最终回复（节选）
+
+```json
+{
+  "status": "completed",
+  "summary": "本次为只读部署冒烟检查。当前工作区顶层文件：无（`ls -la` 仅显示 `.` 与 `..`）；本机 Codex host 模式已成功执行本次只读 shell 任务，可以正常执行任务。总耗时约 15 秒。",
+  ...
+}
+```

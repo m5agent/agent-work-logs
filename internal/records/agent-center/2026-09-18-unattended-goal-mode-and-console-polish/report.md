@@ -83,6 +83,27 @@ prompt:    UNATTENDED_PREAMBLE + 原有任务上下文（含 create_goal 指令�
 - 容器模式未实测：只验证了固定 CLI 版本对 `features.goals` 的接受性，没有真实启动容器 Codex。
 - 未附 patch：改动与既有未提交改动混在同一工作区，无法干净分离。
 
+## 后续：部署与线上复核（2026-09-18 15:01–15:06）
+
+本节是首次记录之后的追加执行，不覆盖上面的原始结论。用户在同日明确要求直接部署，因此：
+
+- **部署动作**：`./manage.sh restart`（构建并重启 api / worker / model-gateway / web /
+  postgres / redis，并重启 host 模式 Host Broker）。部署前已备份数据库 dump 与上一版
+  revision/镜像清单，本次无 schema 变更。
+- **部署后状态**：全部容器健康，`host-broker: running`，健康检查返回
+  `database=ok redis=ok execution_mode=host`，`./manage.sh doctor` 通过。
+- **线上前端**：入口产物为 `assets/index-CHfwcAct.js`，包含 Markdown 渲染标记与输入法说明
+  文案，不再包含 `Codex 结果` 面板字符串。
+- **线上冒烟任务**：`057c6e48-9fe6-4fc4-9e5b-aac6bfd2280c`（只读检查）以 `succeeded` 结束并
+  生成 `report.md` / `manifest.json`；数据库 `task_turns.input_message` 以无人值守前言开头；
+  Codex 会话工具序列为 `create_goal → exec_command ×2 → task_status → update_goal`，说明线上
+  host 路径确实运行在 goal 模式。
+- **Device Center 只读**：`GET /api/v1/devices/overview` 返回 200，5 节点全部在线、0 租用。
+- **由此变化的结论**：原报告中的「未部署」与「未做真实任务端到端执行」两项已由本节补齐，
+  其余边界（长流程是否真的不再追问、容器模式实跑、结构化输出降级的 provider 根因）仍然有效。
+
+详细输出见 `evidence/deploy-and-smoke-2026-09-18/`。
+
 ## 风险与回滚
 
 - 不可逆操作：无。本次没有刷机、供电、Git 写或数据迁移。

@@ -1,7 +1,7 @@
 # agent 中心 无人值守 goal 模式与对话渲染优化
 
 - 日期：`2026-09-18`
-- 结果：`PASS`（代码改动、单元/接口测试、构建与渲染复核通过；真实任务端到端执行见「未覆盖项」）
+- 结果：`PASS`（代码改动、单元/接口测试、构建、渲染复核，以及同日后续的本机部署与线上冒烟任务）
 - 工作类型：`code_change`
 - 问题来源：工程师对 agent 中心控制台的三条反馈（默认无人值守、Markdown 渲染与重复回复、输入法回车误发送）
 - 源码版本：`device-test-agent @ eebbbbd` 工作区（含未提交改动；本次改动未单独提交，见「未覆盖项」）
@@ -40,6 +40,12 @@
   报错；无头 `codex exec` 实测存在 `get_goal` 工具。
 - 环境前置：`./manage.sh doctor` 新增 goal 特性校验，host 模式实测通过；用桩 CLI 验证缺失
   特性时会以退出码 69 失败并提示 `P4_CODEX_GOAL_MODE=false`。
+- 部署复核：`./manage.sh restart` 后 api/worker/web/model-gateway/postgres/redis 全部健康，
+  host-broker 运行中，`doctor` 通过；线上前端产物包含 Markdown 渲染标记且不再含 `Codex 结果`
+  面板；Device Center 只读概览 200（5/5 在线、0 租用）。
+- 线上冒烟：真实任务 `057c6e48-9fe6-4fc4-9e5b-aac6bfd2280c` 以 `succeeded` 结束；数据库里该
+  任务的 `task_turns.input_message` 以无人值守前言开头；Codex 会话工具序列为
+  `create_goal → exec_command ×2 → task_status → update_goal`，证明线上确实跑在 goal 模式。
 
 ## 文件
 
@@ -50,18 +56,22 @@
 - `evidence/codex-goals-support.txt`：Codex goal 能力与严格配置校验输出
 - `evidence/runtime-config-check.txt`：改动后实际注入的 Codex 参数、提示词开头与 host CLI
   启动期接受性复核
+- `evidence/deploy-and-smoke-2026-09-18/`：部署动作、部署后状态、前端产物与 Device Center
+  只读检查，以及线上冒烟任务的提示词 / goal 工具序列 / 事件摘要
 - `evidence/console-preview-dom.html`：对话渲染的静态 DOM 证据
 - `code/console-preview/`：可重建的离线渲染工程（含真实组件副本与 SHA256）
 - `patches/`：本次未附带 patch，原因见「未覆盖项」
 
 ## 未覆盖项
 
-- **未做真实任务端到端执行**：没有提交一条真实任务并观察它是否真的不追问、跑到底。该行为由
-  prompt 与 goal 特性共同决定，属于模型行为，只能通过真实运行观察；本记录只证明配置、提示词
-  与渲染层改动已生效。
-- **未部署到运行中的控制面**：改动只在本机工作区通过测试，未重建/重启正在运行的服务容器；
-  部署属于单独授权动作。
+- **首次记录时未部署、未跑真实任务**：这两项在同日后续授权后完成，见
+  `evidence/deploy-and-smoke-2026-09-18/`。冒烟任务验证了 goal 模式会建立并完成目标、任务能
+  跑完并出报告，但没有覆盖「复杂任务是否会真的不再追问」这类长流程模型行为。
 - **未附 patch**：改动位于一个已有大量未提交改动的 `device-test-agent` 工作区，无法把本次改动
   与用户既有改动干净分离；提交后应以 commit 与 `git show` 为准。
 - **容器模式未实测**：本机运行的是 host 模式，容器模式只验证了固定 CLI 版本的配置兼容性
   （见 `evidence/codex-goals-support.txt`），没有真实启动容器 Codex 任务。
+- **结构化输出仍会被 provider 拒绝并走降级**：线上冒烟任务再次触发
+  `structured_output_unsupported` 自动重试路径（既有设计），本次未深究 provider 侧原因。
+- **只读 MCP 工具曾被自动审查拒绝**：线上冒烟中 `task_status` 的 MCP 调用被
+  `--approve-for-me` 自动审查拒绝，模型改用只读 shell 完成任务；属既有行为，另行评估。
