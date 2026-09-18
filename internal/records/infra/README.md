@@ -2,6 +2,7 @@
 
 | 日期 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- |
+| 2026-09-18 | 企业微信桥接并发提到 10 与权限放开 | PASS | [查看](2026-09-18-wecom-bridge-full-access/) |
 | 2026-09-18 | 企业微信桥接会话并发与能力边界 | PASS | [查看](2026-09-18-wecom-bridge-concurrency-and-capability/) |
 | 2026-09-18 | 企业微信桥接服务沙箱网络修复 | PASS | [查看](2026-09-18-wecom-bridge-sandbox-network/) |
 | 2026-09-18 | 公开首批记录与引用链接修复 | PASS | [查看](2026-09-18-public-record-and-permalink/) |
