@@ -1,0 +1,53 @@
+# 修复后线上验证（2026-09-18 18:11，Asia/Shanghai）
+
+部署方式：`./manage.sh restart`（构建并重启 api / worker / model-gateway / web / postgres / redis，
+并重启 host 模式 Host Broker）。部署后 `./manage.sh status` 全绿，`./manage.sh doctor` 通过。
+
+## 验证任务
+
+- 任务 ID：`7297c2ed-a1b9-47a8-bf28-f7f74b6fd7dd`
+- 指令：只通过 task_tools 依次调用 `task_status`，再调用 `set_device_power(usb_power=false)`
+  提交一次受控电源变更申请
+- 终态：`waiting_approval`（phase `coding`），审批记录 1 条：
+  `action_type=device.power`、`status=pending`、摘要 `Change fixture power outputs`
+
+## 控制面收到的调用（本次的关键区别）
+
+```text
+GET /internal/v1/tasks/7297c2ed-.../status          200 OK
+PUT /internal/v1/tasks/7297c2ed-.../devices/power   200 OK
+```
+
+工具返回给模型的内容：
+
+```json
+{"ok": false, "status": "waiting_approval", "approval_id": "..."}
+```
+
+## 会话侧
+
+```text
+approval review failed: 0        （修复前同一路径为 18 次）
+MCP tool call requires approval: 0
+工具调用序列：task_status → set_device_power
+```
+
+## 没有发生设备动作
+
+```text
+device_operations 表（该任务）：0 行
+Device Center 只读汇总：total_nodes=5 online_nodes=5 leased_nodes=0 busy_nodes=0
+```
+
+## 收尾
+
+按工程设计，该测试任务没有被批准：
+
+```text
+POST /api/v1/tasks/7297c2ed-.../approvals/<approval_id>  {"decision":"rejected"}  → 200
+任务状态变为 failed：Protected action rejected: device.power
+DELETE /api/v1/tasks/7297c2ed-...  → 204；再次 GET → 404
+```
+
+即：受保护动作现在会正常进入控制面审批；批准与否由工程师在控制台决定，本次测试选择了拒绝并且没有
+触发任何真实设备动作。

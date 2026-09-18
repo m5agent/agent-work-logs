@@ -1,0 +1,35 @@
+# CLI 配置接受性验证（2026-09-18）
+
+## 1. `approval_policy` 取值枚举
+
+```text
+$ codex exec -c 'approval_policy="bogus_policy"' --sandbox workspace-write ...
+Error loading config.toml: unknown variant `bogus_policy`, expected one of
+`untrusted`, `on-failure`, `on-request`, `granular`, `never`
+in `approval_policy`
+```
+
+`never` 合法；脚本里使用 `-c approval_policy="never"` + 显式 `--sandbox workspace-write`。
+
+## 2. `default_tools_approval_mode` 取值枚举（本机 0.154.0）
+
+```text
+$ codex exec -c 'mcp_servers.stub.default_tools_approval_mode="bogus"' ...
+Error loading config.toml: unknown variant `bogus`, expected one of `auto`, `prompt`, `writes`, `approve`
+in `mcp_servers.stub.default_tools_approval_mode`
+```
+
+## 3. 固定 Agent 镜像版本 0.147.0 同样支持（`--strict-config` 下）
+
+```text
+$ codex exec --ignore-user-config --strict-config \
+    -c 'mcp_servers.stub.command="python3"' -c 'mcp_servers.stub.args=[...]' \
+    -c 'mcp_servers.stub.default_tools_approval_mode="approve"' ...
+Failed to read output schema file /tmp/nope-schema.json: No such file or directory (os error 2)
+
+$ ... -c '...default_tools_approval_mode="bogus"' ...
+Error loading config.toml: unknown variant `bogus`, expected one of `auto`, `prompt`, `writes`, `approve`
+in `mcp_servers.stub.default_tools_approval_mode`
+```
+
+配置阶段被接受（仅在读取不存在的 schema 文件时停止），未触发 `--strict-config` 的未知字段错误。

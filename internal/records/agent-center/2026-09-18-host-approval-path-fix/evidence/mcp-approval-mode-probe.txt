@@ -1,0 +1,44 @@
+# 桩 MCP 实测：去掉复核器之后，哪种 MCP 审批模式能让工具调用真正执行（2026-09-18）
+
+第一次修复（只去掉 `--approve-for-me`、改 `approval_policy="never"`）后，任务里出现了新的失败：
+
+```text
+MCP tool call requires approval, but approval policy is never
+```
+
+即：task_tools 的工具调用本身在 Codex 内也要经过 MCP 审批门；`approval_policy=never` 下这类调用被直接拒绝。
+
+## 桩服务
+
+用同一个 MCP 框架写一个只有一个只读工具（`ping`）的桩服务，工具注解与 task_tools 一致：
+
+```python
+from mcp.server.fastmcp import FastMCP
+mcp = FastMCP("stub")
+
+@mcp.tool()
+def ping(value: str = "x") -> str:
+    """Return a fixed pong for the given value."""
+    return f"pong:{value}"
+```
+
+以 `approval_policy="never"` + `--sandbox read-only` 启动无头 `codex exec`，只改
+`mcp_servers.stub.default_tools_approval_mode`：
+
+```text
+===== mode=approve =====
+ item: mcp_tool_call  {'value': 'ok'}
+ msg: `{"result":"pong:ok"}`
+
+===== mode=auto =====
+ item: mcp_tool_call  {'value': 'ok'}
+ msg: I could not complete the call. The tool returned this exact error:
+      ``` MCP tool call requires approval, but approval policy is never ```
+```
+
+## 结论
+
+- `auto` 只自动批准“安全”工具，被标注为有副作用的工具仍要求审批，于是被 `never` 拒绝。
+- `approve` 才会让该 MCP 服务的调用直接执行。
+- 因此正确做法是：**在 Codex 侧不再做审批判定，把 task_tools 调用直接放行到控制面**，
+  由控制面的项目策略与审批记录作为唯一闸门。

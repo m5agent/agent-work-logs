@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "date": "2026-09-18",
+  "kind": "service_debug",
+  "overall_status": "PASS",
+  "publish": "internal",
+  "title": "agent 中心：host 审批路径导致烧录与 Git 交付被拒的根因与修复",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "device-test-agent",
+    "base_commit": "eebbbbd",
+    "working_tree": "本次修复与既有未提交改动共存，未单独提交"
+  },
+  "hardware": {},
+  "firmware": {},
+  "execution": {
+    "environment": "Apple Silicon macOS 工作站；host 模式（Codex CLI 0.154.0，固定 Agent 镜像 CLI 0.147.0）",
+    "task_id": "85e5691d-d370-455f-90f5-566f585904c9",
+    "session_id": "01a0b3dc-939e-73b1-9176-0d2d44f896b2",
+    "verification_task_id": "7297c2ed-a1b9-47a8-bf28-f7f74b6fd7dd",
+    "started_at": "2026-09-18T17:55:00+08:00",
+    "finished_at": "2026-09-18T18:15:00+08:00"
+  },
+  "checks": [
+    {
+      "name": "control-plane request evidence before fix",
+      "status": "PASS",
+      "detail": "故障任务在控制面只有 2 次只读 /status 调用；approvals 与 device_operations 均 0 行"
+    },
+    {
+      "name": "Codex approval reviewer failure evidence",
+      "status": "PASS",
+      "detail": "主线程 18 次 approval review failed + 7 个 guardian 复核子线程，均为 provider 拒绝 response_format"
+    },
+    {
+      "name": "stub MCP approval-mode probe",
+      "status": "PASS",
+      "detail": "approval_policy=never 下 default_tools_approval_mode=auto 被拒、=approve 放行并返回结果"
+    },
+    {
+      "name": "CLI config acceptance",
+      "status": "PASS",
+      "detail": "approval_policy=never 合法；default_tools_approval_mode 取值 auto/prompt/writes/approve；0.147.0 在 --strict-config 下同样接受"
+    },
+    {
+      "name": "backend pytest",
+      "status": "PASS",
+      "detail": "./manage.sh test → 123 passed（含新增的 host argv 断言：无 --approve-for-me、有 approval_policy=never、有 MCP approve 模式）"
+    },
+    {
+      "name": "ruff / frontend / migrations / credential scan",
+      "status": "PASS",
+      "detail": "ruff All checks passed；前端 13 passed + build；Alembic 升级/检查/降级正常；凭据扫描无命中"
+    },
+    {
+      "name": "deployment restart",
+      "status": "PASS",
+      "detail": "./manage.sh restart 后全部容器健康、host-broker 运行中、doctor 通过（部署前已做数据库备份）"
+    },
+    {
+      "name": "live approval-path verification",
+      "status": "PASS",
+      "detail": "验证任务调用 task_status 与 set_device_power；控制面收到 GET /status 200 与 PUT /devices/power 200；任务进入 waiting_approval 并生成 1 条 device.power 待审批记录；会话中 approval review failed=0、requires approval=0"
+    },
+    {
+      "name": "no unintended device effect",
+      "status": "PASS",
+      "detail": "device_operations 0 行、设备集群 leased_nodes=0 busy_nodes=0；测试审批被显式拒绝，测试任务随后删除"
+    },
+    {
+      "name": "real flash and Git delivery",
+      "status": "NOT RUN",
+      "detail": "受保护动作需工程师对具体节点与交付目标单独授权；本次只验证到审批闸门"
+    },
+    {
+      "name": "container broker mode",
+      "status": "NOT RUN",
+      "detail": "未实跑容器 Codex；只验证固定镜像 CLI 的配置接受性"
+    }
+  ],
+  "evidence": [
+    "evidence/diagnosis-before-fix.txt",
+    "evidence/mcp-approval-mode-probe.txt",
+    "evidence/cli-config-acceptance.txt",
+    "evidence/live-verification.txt",
+    "evidence/manage-test-summary.txt"
+  ],
+  "notes": [
+    "host 模式不再使用 --approve-for-me：该复核器依赖 response_format，provider 拒绝时所有受复核动作直接失败。",
+    "两条 Codex 路径都设置 mcp_servers.task_tools.default_tools_approval_mode=approve，仅放行到控制面，不改变项目策略。",
+    "受保护动作的唯一闸门是控制面：task_tools 端点生成 Approval 记录并把任务置为 waiting_approval。",
+    "工程师可以给已完成的任务追加一条消息来复用同一个 Codex 会话继续执行（会重新入队）。",
+    "本次部署前已做数据库备份；无 schema 变更，回滚只需还原 argv 改动并重启 Host Broker。"
+  ]
+}

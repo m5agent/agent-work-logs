@@ -1,0 +1,58 @@
+# 故障取证：受保护动作在到达控制面之前被拒绝（2026-09-18，Asia/Shanghai）
+
+## 现场
+
+- 用户任务：`85e5691d-d370-455f-90f5-566f585904c9`（写固件 → matrix 实机烧录 → 交付 GitLab 链接）
+- 任务终态：`succeeded`，但结果自述「请求的最终状态尚未达成：固件未在 matrix 实机烧录，视觉行为未验证，
+  GitLab 链接未创建」「设备烧录和 Git 交付均被审批复核服务的内部 response_format 错误阻塞」
+
+## 证据 1：控制面从未收到受保护动作请求
+
+```text
+API 访问日志（按任务 ID 过滤，全部命中）：
+GET /internal/v1/tasks/<task>/status   200 OK
+GET /internal/v1/tasks/<task>/status   200 OK
+
+approvals 表：        该任务 0 行
+device_operations 表：该任务 0 行
+```
+
+即：烧录与 Git 交付的调用没有到达控制面，不是控制面拒绝。
+
+## 证据 2：Codex 侧模型审批复核失败
+
+任务主线程 rollout 中命中 18 次 `approval review failed`，每一次的原因都是同一类错误：
+
+```text
+approval review failed: {"error":{"code":"invalid_request_error",
+  "message":"This response_format type is unavailable now", ...}}
+```
+
+还存在 7 个 guardian 审批复核子线程（`thread_source=guardian_review`），每个都以同一错误 `task_complete`。
+
+## 证据 3：主线程上下文
+
+```json
+{
+  "approval_policy": "on-request",
+  "approvals_reviewer": "auto_review",
+  "sandbox_policy": {"type": "workspace-write", "network_access": true},
+  "model": "deepseek-flash",
+  "cwd": ".../data/jobs/85e5691d-.../workspace"
+}
+```
+
+`auto_review` 来自 host 模式命令行里的 `--approve-for-me`；该 flag 同时把沙箱固定为 `workspace-write`。
+
+## 根因链
+
+1. host 模式用 `codex exec --approve-for-me` 启动任务 Codex → 审批策略 `on-request` + 复核器 `auto_review`。
+2. 需要审批的动作交给模型复核器；复核器发结构化输出（`response_format`）请求。
+3. 本机配置的 provider（`deepseek-flash` via `custom`）拒绝 `response_format`。
+4. 复核器没有降级路径 → 复核失败 → 按「拒绝」处理，并告诉模型不得执行该动作。
+5. 于是烧录与 Git 交付在到达 task_tools 之前就被否掉；只有主 Turn 因为有 Broker 的无 schema 重试才继续。
+
+## 为什么在 Codex 里直接发消息可以
+
+- 交互式会话里审批由用户点选决定，不经过模型复核器；
+- 交互式配置是 `sandbox_mode = "danger-full-access"`，本来需要审批的动作就少。
