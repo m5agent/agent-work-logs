@@ -1,0 +1,37 @@
+# Goal 模式运行时配置复核（2026-09-18，Asia/Shanghai）
+
+本文件记录改动后实际注入的 Codex 参数、任务提示词开头，以及真实 host CLI 对
+`-c features.goals=true` 的启动期接受情况。命令输出中的本地路径已省略。
+
+## 1. 注入的 Codex 参数（backend/app/host_broker.py）
+
+```text
+$ python -c 'from backend.app import host_broker; print(host_broker._codex_goal_mode_args())'
+['-c', 'features.goals=true']
+```
+
+`_start_host_codex()` 与 `_start_container_codex()` 都把该参数加入 `codex exec` 命令行；
+`P4_CODEX_GOAL_MODE=false` 时返回空列表。
+
+## 2. 任务提示词开头（backend/app/worker.py）
+
+```text
+This run is unattended: the engineer submitted the task and is not watching the console, so finish the whole objective in this run instead of asking for clarification.
+- When Codex goal mode is available, create a goal for the full objective with the `create_goal` tool and keep pursuing it; the goal persists across resumed turns.
+- Do not ask the engineer to clarify, confirm, or choose between options. Pick the most reasonable interpretation of the instruction and acceptance criteria, record the assumption in the report, and continue.
+- Stop before completion only when a protected action is waiting for the engineer's approval, or when you are genuinely blocked by missing authority or an unrecoverable external failure. Then return outcome status "partial" with the exact blocker, what is already done, and what the engineer must do next.
+- Return outcome status "completed" only when the requested end state is true and supported by evidence.
+```
+
+后续段落保持原有 workspace / capability / build / hardware / approval 说明与任务上下文。
+
+## 3. host CLI 启动期接受该参数（未产生真实模型调用）
+
+```text
+$ codex exec -c features.goals=true --output-schema /tmp/nope-schema.json --skip-git-repo-check --cd /tmp "hi"
+Reading additional input from stdin...
+Failed to read output schema file /tmp/nope-schema.json: No such file or directory (os error 2)
+```
+
+配置阶段通过（否则会先报 `unknown configuration field`），仅在读取不存在的 schema 文件时停止，
+因此该参数不会让 host 任务在启动阶段失败。

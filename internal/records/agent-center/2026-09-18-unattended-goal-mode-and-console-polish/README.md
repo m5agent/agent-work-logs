@@ -48,6 +48,8 @@
 - `evidence/manage-test-summary.txt`：完整门禁输出摘要（已脱敏路径）
 - `evidence/frontend-markdown-tests.txt`：Markdown 解析与输入法回车单测输出
 - `evidence/codex-goals-support.txt`：Codex goal 能力与严格配置校验输出
+- `evidence/runtime-config-check.txt`：改动后实际注入的 Codex 参数、提示词开头与 host CLI
+  启动期接受性复核
 - `evidence/console-preview-dom.html`：对话渲染的静态 DOM 证据
 - `code/console-preview/`：可重建的离线渲染工程（含真实组件副本与 SHA256）
 - `patches/`：本次未附带 patch，原因见「未覆盖项」

@@ -59,6 +59,8 @@ prompt:    UNATTENDED_PREAMBLE + 原有任务上下文（含 create_goal 指令�
     are available`（含新增 goal 特性校验）。
   - 渲染复核：用真实组件（`markdown.ts`、`MarkdownView.tsx`、`styles.css`）离线渲染示例对话，
     并在 Chrome 中实看；静态 DOM 见 `evidence/console-preview-dom.html`。
+  - 配置复核：`evidence/runtime-config-check.txt` 记录改动后 `_codex_goal_mode_args()` 的实际
+    返回值、任务提示词开头，以及 host CLI 对 `-c features.goals=true` 的启动期接受情况。
   - 负例：用不声明 `goals` 的桩 CLI 跑同一段校验逻辑 → 会以退出码 69 失败并给出
     `P4_CODEX_GOAL_MODE=false` 提示。
 
