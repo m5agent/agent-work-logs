@@ -1,0 +1,32 @@
+# 修复内容（任务工作区固件）
+
+## 根因
+
+原固件自写 I2C 驱动，只初始化 IOE1/TM1680，**未初始化板级 PMIC（M5Stack M5PM1 @0x6E）**；
+上电后 IOE1 不应答（`IOE1 revision read failed: ESP_ERR_INVALID_STATE`），显示初始化随之失败。
+与官方产测固件（同一块板、同样 0x4F/0x72、I2C GPIO0/GPIO1）对比，PMIC 初始化顺序是唯一结构差异；
+核对 M5IOE1 头文件后确认原引脚索引（LED 使能 3 / Grove 4 / 蜂鸣器电源 1）与 `M5IOE1_PIN_4/PIN_5/PIN_2` 取值一致，无需修改。
+
+## 改动
+
+1. 新增 `main/idf_component.yml`，直接依赖官方组件：
+   `m5stack/m5ioe1: ^1.0.9`、`m5stack/m5pm1: ^1.0.7`（公开组件 registry）。
+2. `main/CMakeLists.txt`：REQUIRES 增加 `m5stack__m5ioe1`、`m5stack__m5pm1`。
+3. `main/corematrix_display.cpp` / `.h`：删除自写 IOE 寄存器操作，改为
+   - 建 I2C 主总线（GPIO0/GPIO1，**400 kHz**，与官方一致）；
+   - `M5PM1::begin(bus, 0x6E, 400000)` + 读 SW 版本；
+   - `M5IOE1::begin(bus, 0x4F, 400000, M5IOE1_INT_MODE_DISABLED)` + 读版本；
+   - `M5IOE1::pinMode/digitalWrite` 配置 LED 使能、Grove、蜂鸣器电源；
+   - 之后照旧初始化 TM1680（0x72，命令序列不变）。
+
+## 实测
+
+- `M5PM1 initialized at address 0x6E` → `M5IOE1 initialized at address 0x4F (FW 57/W)` →
+  `DISPLAY_READY` → `TEXT_SCROLL_VISIBLE` → 持续 `TEXT_SCROLL_FRAME`。
+- 相机画面确认点阵点亮并滚动显示。
+- 平台侧的"烧录后自动重启不生效"问题依旧存在：本次同样需要真断电上电才能看到输出。
+
+## 产物
+
+- 修复镜像（merged, 16MB/DIO/80MHz, address 0x0）：298,080 字节
+  SHA-256 `665758ac708d5d062749d87d1e349334fc2553ddec9165fb676b816410c25c62`

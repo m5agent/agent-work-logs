@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "date": "2026-09-20",
+  "kind": "code_change",
+  "overall_status": "PASS",
+  "publish": "internal",
+  "title": "matrix 滚动字固件修复：补齐 PMIC 初始化后点阵点亮并滚字",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "device-test-agent 任务工作区固件",
+    "base_commit": "",
+    "working_tree": "任务工作区固件；未提交到源码仓库"
+  },
+  "hardware": {
+    "dut": "ESP32-C61 matrix 节点（标识已脱敏）",
+    "fixture": "P4 治具（标识已脱敏）",
+    "serial_baud": 115200
+  },
+  "firmware": {
+    "artifact": "corematrix-maker-faire-porto-2026-merged-fixed.bin",
+    "size": 298080,
+    "sha256": "665758ac708d5d062749d87d1e349334fc2553ddec9165fb676b816410c25c62",
+    "flash_address": 0,
+    "idf_version": "v5.5.5",
+    "target": "esp32c61"
+  },
+  "execution": {
+    "environment": "macOS 工作站 + 设备控制面（P4 治具）+ IDF v5.5.5 容器",
+    "task_id": "85e5691d-d370-455f-90f5-566f585904c9",
+    "session_id": "",
+    "started_at": "2026-09-20T02:10:00+00:00",
+    "finished_at": "2026-09-20T02:35:00+00:00"
+  },
+  "checks": [
+    {
+      "name": "root cause (missing PMIC init)",
+      "status": "PASS",
+      "detail": "官方产测固件先初始化 M5PM1 再初始化 IOE；原固件缺该步骤"
+    },
+    {
+      "name": "use official components",
+      "status": "PASS",
+      "detail": "m5stack/m5pm1 ^1.0.7 + m5stack/m5ioe1 ^1.0.9，IDF v5.5.5 构建通过"
+    },
+    {
+      "name": "flash",
+      "status": "PASS",
+      "detail": "merged 298,080 B @0x0，命令 done，SHA/大小一致"
+    },
+    {
+      "name": "serial verification",
+      "status": "PASS",
+      "detail": "M5PM1 init -> M5IOE1 init(FW 57/W) -> DISPLAY_READY -> TEXT_SCROLL_VISIBLE -> 持续 TEXT_SCROLL_FRAME"
+    },
+    {
+      "name": "camera verification",
+      "status": "PASS",
+      "detail": "抓帧显示 16x16 点阵点亮并滚动字符"
+    },
+    {
+      "name": "platform reset defect",
+      "status": "NOT RUN",
+      "detail": "烧录后自动重启仍无效，验证需真断电上电；需修 P4 治具/控制面"
+    },
+    {
+      "name": "gitlab delivery",
+      "status": "NOT RUN",
+      "detail": "未创建 GitLab MR"
+    }
+  ],
+  "evidence": [
+    "evidence/serial-after-fix.txt",
+    "evidence/firmware-change.txt"
+  ],
+  "notes": [
+    "此前 IOE 引脚号差 1 的判断作废：M5IOE1_PIN_4/PIN_5/PIN_2 的值就是 3/4/1，原代码引脚正确。",
+    "唯一必要修复是补上 PMIC 初始化并使用官方 IOE 驱动；I2C 提到 400 kHz 与官方一致。",
+    "平台复位缺陷独立存在，任何烧录后的自动验证都会误判，必须先用真断电上电确认。"
+  ]
+}
