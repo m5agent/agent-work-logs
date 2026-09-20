@@ -1,0 +1,59 @@
+# 证据：0.2.8 → 0.2.9 完整 OTA 端到端验证（零卡死）
+
+文件性质：summary（由控制面 API/事件与固件心跳整理，非 raw dump）。
+脱敏：节点以 台1–台5 指代；内网地址/端口省略；保留 artifact ID、SHA256、rollout ID、flash 唯一 ID 的最后一段。
+时间：2026-09-20 16:57–16:58（本机本地时间）。
+
+## 1. rollout
+
+- rollout：`rollout-3a72d5bbd0954eaa`
+- artifact `fw-9745e88208ae4e95`（0.2.9，1210208 B，SHA-256
+  `e94154a9200e5d59d7bcb0010aeac121c26c09e30d239bcb59b55d6a4fa21941`）
+- 参数：5 台、canary 1、concurrency 5、max_attempts_per_node 5、force=false、require_signed=false
+- 结果：`completed`，`succeeded 5/5`，**每台 attempts=1**，全机群总尝试次数 = 5。
+- 时长：16:57:20 提交 → 16:58:19 完成（约 60 s）。
+
+| 台 | attempts | 复位原因 | 面包屑 |
+| --- | --- | --- | --- |
+| 台1 | 1 | software | reboot @ 1210208/1210208 |
+| 台2 | 1 | software | reboot @ 1210208/1210208 |
+| 台3 | 1 | software | reboot @ 1210208/1210208 |
+| 台4 | 1 | software | reboot @ 1210208/1210208 |
+| 台5 | 1 | software | reboot @ 1210208/1210208 |
+
+- 该 rollout 窗口内 `reset_reason=watchdog` 的注册数为 **0**（对照：修复前同样规模的
+  rollout 记录到 43 次 `watchdog` + `last_flash_op.step=write`）。
+- 全部为正常完成形态：写完 → 设备回执 → `esp_restart` → `software`。
+
+## 2. flash 身份（0.2.9 心跳上报）
+
+| 台 | JEDEC ID | flash_chip_id | 唯一 ID（尾段） |
+| --- | --- | --- | --- |
+| 台1 | 464018 | 464018 | …1823eccc |
+| 台2 | 464018 | 464018 | …1351b8c7 |
+| 台3 | 464018 | 464018 | …1353e9c7 |
+| 台4 | 464018 | 464018 | …135363c7 |
+| 台5 | 464018 | 464018 | …11819e42 |
+
+- 五台 flash 型号一致（JEDEC 制造商 0x46 + 器件 0x4018，对应 XMC 16 MB 系列），
+  唯一 ID 各不相同 → 同型号、不同个体，与官方资料给出的 XMC 16 MB 一致。
+- **更正**：此前记录里写"`esp_flash_read_id()` 在本机不可用（`flash_id_error`）"是错的。
+  真实原因是从未落库：中台 `NodeRegisterRequest` 只保留已声明字段，注册报文里的
+  `flash_id*` 被静默丢弃，所以看起来"空"。本次改为随心跳上传后，RDID 正常返回 0x464018。
+
+## 3. 与修复前对照
+
+| 项目 | 修复前（0.2.2–0.2.6） | 修复后（0.2.8/0.2.9） |
+| --- | --- | --- |
+| 单次 rollout 卡死次数 | 43 次 `write` 卡死（多轮累计） | 0 |
+| 每台平均尝试 | 1–5 次（常需人工点恢复） | 1.0 次 |
+| 写入路径自检（512 KiB × 30 次） | 无（当时无该命令） | 30/30 干净，均值 7 ms/块，最大 20 ms |
+| 复位原因 | `watchdog`（RTC 看门狗） | `software` |
+
+## 4. 尚未覆盖
+
+- 修复前的 `flash_soak` 对照组不存在（机群在自检命令上线前就已完成升级），
+  因此 soak 只能证明"新固件写路径干净"，不能单独证明差异来源；差异结论主要来自
+  镜像段布局证据（`evidence/psram-xip-evidence.txt`）与完整 OTA 的前后对照。
+- 只有 1 次完整 OTA 数据点（5 台各 1 次），若需要更高置信度可再跑一次
+  （例如回滚到 0.2.8 再前进），需要新的一次性授权。
