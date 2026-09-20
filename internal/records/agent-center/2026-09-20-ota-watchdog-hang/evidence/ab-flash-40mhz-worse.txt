@@ -1,0 +1,31 @@
+# 证据：A/B —— flash 40 MHz 反而更差（0.2.5 自写自刷）
+
+来源：控制面 SQLite；节点标识已脱敏。文件性质：summary。
+
+## 实验设置
+
+- 五台在 0.2.5（`CONFIG_ESPTOOLPY_FLASHFREQ="40m"`，HPM 关闭）。
+- rollout `rollout-2a86c2b0b53c41eb`：force=true 原地重刷 0.2.5，`max_attempts_per_node=5`。
+
+## 结果：canary（matrix）5 次尝试全部卡死
+
+| # | 卡死偏移 | 占比 | step | reset_reason |
+| --- | --- | --- | --- | --- |
+| 1 | 794624 | 65.5% | write | watchdog |
+| 2 | 671744 | 55.4% | write | watchdog |
+| 3 | 675840 | 55.7% | write | watchdog |
+| 4 | 675840 | 55.7% | write | watchdog |
+| 5 | 667648 | 55.0% | write | watchdog |
+
+- 5 次全部 `ota_unverified_reboot`（同版本 force 重刷），rollout 因 canary 用尽尝试而暂停。
+- 与 80 MHz + HPM 关闭那轮对比：**13 次下发 / 8 次卡死**，偏移散布 128K~815K；
+  40 MHz 下偏移反而**集中在 55%~65%**、单个节点 5/5 全挂。
+
+## 结论
+
+- 40 MHz 不仅没有改善，对 canary 节点还更差（写入变慢 → 暴露窗口更长，或该频点没有帮助）。
+- 因此 0.2.6 把频率回退到 80 MHz（HPM 仍关闭），并补上 `flash_id_error` 上报，
+  便于定位 `esp_flash_read_id()` 在 P4 上失败的原因（0.2.4/0.2.5 里该字段为空）。
+- 到目前排除项：供电（无 brownout/power_glitch）、panic、中台、网络、分发、HPM、flash 频率。
+  剩余解释：flash 芯片/板级的写操作偶发不完成（编程电流尖峰导致瞬时压降，或该批次写时序/errata），
+  软件配置无法消除；操作层面由中台自动重试兜住（今天多轮 rollout 均全自动完成）。

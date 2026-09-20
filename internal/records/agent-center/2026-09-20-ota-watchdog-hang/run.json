@@ -292,6 +292,61 @@
           "detail": "需升级到 0.2.5 后再 force 重刷做 A/B"
         }
       ]
+    },
+    {
+      "date": "2026-09-20",
+      "topic": "A/B：flash 40 MHz 更差 → 0.2.6 回退 80 MHz",
+      "conclusion": "40 MHz 未改善，canary 5/5 全卡死且偏移集中于 55%~65%；回退 80 MHz（HPM 保持关闭）",
+      "stalls_40mhz": [
+        794624,
+        671744,
+        675840,
+        675840,
+        667648
+      ],
+      "compare_80mhz": "13 次下发 / 8 次卡死，偏移散布 128K~815K",
+      "excluded": [
+        "供电 brownout",
+        "panic",
+        "中台",
+        "网络/分发",
+        "HPM",
+        "flash 频率 40MHz"
+      ],
+      "firmware": {
+        "version": "0.2.6",
+        "size": 1213024,
+        "sha256": "9ef150669cf93be2f25543f355706e34591d9c203670fc53bcc6b42ee3902243",
+        "artifact_id": "fw-cefb57e3d11e40da",
+        "change": "FLASHFREQ 40m→80m + flash_id_error 上报",
+        "build_status": "succeeded",
+        "flash_status": "NOT RUN"
+      },
+      "commit": "e77a55f",
+      "evidence": [
+        "evidence/ab-flash-40mhz-worse.txt",
+        "evidence/firmware-0.2.6-build.txt"
+      ],
+      "patches": [
+        "patches/0008-firmware-flash-80mhz-restore.patch"
+      ],
+      "checks": [
+        {
+          "name": "A/B：40MHz",
+          "status": "FAIL",
+          "detail": "canary 5/5 卡死，偏移集中 55%~65% → 比 80MHz 更差"
+        },
+        {
+          "name": "0.2.6 构建",
+          "status": "PASS",
+          "detail": "app version=0.2.6（80MHz 回退）"
+        },
+        {
+          "name": "硬件侧假设",
+          "status": "NOT RUN",
+          "detail": "flash 编程电流/去耦 与 芯片批次差异，需硬件同事介入；0.2.6 会上报 flash_id_error"
+        }
+      ]
     }
   ]
 }

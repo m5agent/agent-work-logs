@@ -1,0 +1,63 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 43923c6..d36a64b 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -3,7 +3,7 @@
+ cmake_minimum_required(VERSION 3.16)
+ 
+ include($ENV{IDF_PATH}/tools/cmake/project.cmake)
+-set(PROJECT_VER "0.2.5")
++set(PROJECT_VER "0.2.6")
+ project(ESP32-P4-Flasher)
+ 
+ # ESP-IDF v5.5.x USB Hub handling can hit an internal ext_port assert when a
+diff --git a/docs/P4_OTA_WIRED_MIGRATION.md b/docs/P4_OTA_WIRED_MIGRATION.md
+index 019d770..ab4e4ce 100644
+--- a/docs/P4_OTA_WIRED_MIGRATION.md
++++ b/docs/P4_OTA_WIRED_MIGRATION.md
+@@ -111,7 +111,7 @@ cd D:\git-hard\esp-flasher-by-esp32p4
+ 
+ 同时确认：
+ 
+-- `CMakeLists.txt` 的 `PROJECT_VER` 是准备部署的版本，当前基线为 `0.2.5`。
++- `CMakeLists.txt` 的 `PROJECT_VER` 是准备部署的版本，当前基线为 `0.2.6`。
+ - `partitions.csv` 是 16 MiB OTA-ready 布局。
+ - `CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y`。
+ - 迁移镜像中的默认 `center_url` 能从现场网络到达中台。
+diff --git a/main/app_center.c b/main/app_center.c
+index c21e883..3b505d6 100644
+--- a/main/app_center.c
++++ b/main/app_center.c
+@@ -444,10 +444,14 @@ static esp_err_t ensure_registered(void)
+     /* JEDEC flash ID (manufacturer + chip): lets the center correlate a stalling
+      * OTA write with a known flash part. */
+     uint32_t flash_id = 0;
+-    if (esp_flash_read_id(NULL, &flash_id) == ESP_OK) {
++    esp_err_t flash_id_err = esp_flash_read_id(NULL, &flash_id);
++    if (flash_id_err == ESP_OK) {
+         char flash_id_hex[16];
+         snprintf(flash_id_hex, sizeof(flash_id_hex), "%06" PRIx32, flash_id & 0xffffffu);
+         cJSON_AddStringToObject(o, "flash_id", flash_id_hex);
++    } else {
++        /* Report why the JEDEC id could not be read instead of silently omitting it. */
++        cJSON_AddStringToObject(o, "flash_id_error", esp_err_to_name(flash_id_err));
+     }
+     const char *running_partition = app_ota_running_partition();
+     if (running_partition) {
+diff --git a/sdkconfig.defaults b/sdkconfig.defaults
+index e7200e0..3ad8ab7 100644
+--- a/sdkconfig.defaults
++++ b/sdkconfig.defaults
+@@ -29,7 +29,8 @@ CONFIG_IDF_EXPERIMENTAL_FEATURES=y
+ # default is the "Auto (Not recommended)" mode, so disable HPM explicitly.
+ CONFIG_SPI_FLASH_HPM_DIS=y
+ 
+-# OTA writes still stall inside esp_ota_write with HPM disabled (8 hangs across
+-# 5 nodes in the 0.2.4 replay). Next candidate: run the flash at 40 MHz so page
+-# programs have more timing margin.
+-CONFIG_ESPTOOLPY_FLASHFREQ_40M=y
++# 40 MHz did not help (5/5 stalls on one node, clustered around 55-65% of the image)
++# and halves flash read performance, so the frequency is back to 80 MHz. HPM
++# (CONFIG_SPI_FLASH_HPM_DIS) stays disabled; the write stalls are handled by the
++# center's automatic retry until the hardware side is understood.
++CONFIG_ESPTOOLPY_FLASHFREQ_80M=y

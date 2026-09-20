@@ -78,3 +78,14 @@
 - 下一组候选：0.2.5（flash 80MHz → 40MHz），已构建并上传 artifact `fw-7583fe4f3c664590`。
 - 证据：`evidence/ab-hpm-disabled-still-stalls.txt`、`evidence/firmware-0.2.5-build.txt`；
   patch：`0007-firmware-flash-40mhz.patch`；提交 `71ddbb6`。
+
+## 追加（follow-up）：40 MHz A/B 失败 → 0.2.6 回退 80 MHz
+
+- 40 MHz 下 canary（matrix）**5/5 全部卡死**，偏移集中在 667648~794624（镜像 55%~65%）；
+  对比 80 MHz + HPM 关闭那轮 13 次下发 / 8 次卡死、偏移散布 128K~815K → **40 MHz 没有帮助，反而更差**。
+- 0.2.6：频率回退 80 MHz（HPM 保持关闭）+ `flash_id_error` 上报（解释 `esp_flash_read_id()` 失败）。
+  artifact `fw-cefb57e3d11e40da`，提交 `e77a55f`。
+- 排除清单更新：供电、panic、中台、网络、分发、HPM、flash 频率均已排除；
+  操作层面由中台自动重试兜住（多轮 rollout 全自动完成）。
+- 证据：`evidence/ab-flash-40mhz-worse.txt`、`evidence/firmware-0.2.6-build.txt`；
+  patch：`0008-firmware-flash-80mhz-restore.patch`。
