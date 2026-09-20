@@ -1,0 +1,58 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index d36a64b..d5e6d93 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -3,7 +3,7 @@
+ cmake_minimum_required(VERSION 3.16)
+ 
+ include($ENV{IDF_PATH}/tools/cmake/project.cmake)
+-set(PROJECT_VER "0.2.6")
++set(PROJECT_VER "0.2.7")
+ project(ESP32-P4-Flasher)
+ 
+ # ESP-IDF v5.5.x USB Hub handling can hit an internal ext_port assert when a
+diff --git a/docs/P4_OTA_WIRED_MIGRATION.md b/docs/P4_OTA_WIRED_MIGRATION.md
+index ab4e4ce..29d8e63 100644
+--- a/docs/P4_OTA_WIRED_MIGRATION.md
++++ b/docs/P4_OTA_WIRED_MIGRATION.md
+@@ -111,7 +111,7 @@ cd D:\git-hard\esp-flasher-by-esp32p4
+ 
+ 同时确认：
+ 
+-- `CMakeLists.txt` 的 `PROJECT_VER` 是准备部署的版本，当前基线为 `0.2.6`。
++- `CMakeLists.txt` 的 `PROJECT_VER` 是准备部署的版本，当前基线为 `0.2.7`。
+ - `partitions.csv` 是 16 MiB OTA-ready 布局。
+ - `CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y`。
+ - 迁移镜像中的默认 `center_url` 能从现场网络到达中台。
+diff --git a/main/app_center.c b/main/app_center.c
+index 3b505d6..f8274fa 100644
+--- a/main/app_center.c
++++ b/main/app_center.c
+@@ -450,9 +450,26 @@ static esp_err_t ensure_registered(void)
+         snprintf(flash_id_hex, sizeof(flash_id_hex), "%06" PRIx32, flash_id & 0xffffffu);
+         cJSON_AddStringToObject(o, "flash_id", flash_id_hex);
+     } else {
+-        /* Report why the JEDEC id could not be read instead of silently omitting it. */
++        /* RDID can be unavailable on some host/chip combinations. */
+         cJSON_AddStringToObject(o, "flash_id_error", esp_err_to_name(flash_id_err));
+     }
++    /* chip_id comes from the driver's own init and works even when RDID does not,
++     * so the center can always tell which flash part a node runs. */
++    if (esp_flash_default_chip) {
++        char chip_id_hex[16];
++        snprintf(chip_id_hex, sizeof(chip_id_hex), "%06" PRIx32,
++                 esp_flash_default_chip->chip_id & 0xffffffu);
++        cJSON_AddStringToObject(o, "flash_chip_id", chip_id_hex);
++    }
++    uint64_t flash_uid = 0;
++    esp_err_t uid_err = esp_flash_read_unique_chip_id(NULL, &flash_uid);
++    if (uid_err == ESP_OK) {
++        char uid_hex[24];
++        snprintf(uid_hex, sizeof(uid_hex), "%016" PRIx64, flash_uid);
++        cJSON_AddStringToObject(o, "flash_uid", uid_hex);
++    } else {
++        cJSON_AddStringToObject(o, "flash_uid_error", esp_err_to_name(uid_err));
++    }
+     const char *running_partition = app_ota_running_partition();
+     if (running_partition) {
+         cJSON_AddStringToObject(o, "running_partition", running_partition);

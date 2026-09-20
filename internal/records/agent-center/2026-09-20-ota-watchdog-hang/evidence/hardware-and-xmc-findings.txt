@@ -1,0 +1,56 @@
+# 证据：自查官方资料得到硬件与 XMC 结论（不需要人工转述）
+
+来源：M5Stack 官方知识库（m5stack-assistant skill 的 `m5-search.mjs`）+ 本地 IDF 配置。
+文件性质：summary。
+
+## 1. 官方原理图给出的 flash 型号
+
+查询 "PoE P4 拓展板 规格 flash"（filter=product）命中 **Unit PoE-P4（SKU U213）原理图描述**：
+
+| 位号 | 型号 | 作用 |
+| --- | --- | --- |
+| U1 (MAIN) | ESP32-P4（ESP32-P4NRW32，16MB Flash + 32MB PSRAM） | 主控 |
+| **U3 (MAIN)** | **XM25UH128BHQIGT（XMC，16MB / 128Mbit）** | 接 ESP32-P4 的 FLASH_CS/DO/SCK/DI/WP/HOLD |
+| X1 (MAIN) | 40MHz crystal | 主时钟 |
+| U2/U4 (MAIN) | SY8089AAAC ×2 | SYS_5V→SYS_3.3V、SYS_3.3V→SOC_VHP |
+
+即：P4 治具节点的自身 flash 是 **XMC XM25UH128BHQIGT**，不是随机未知器件——这条不需要问同事。
+
+## 2. IDF 侧 XMC 相关配置现状（已是最保守/最正确的组合）
+
+```text
+CONFIG_SPI_FLASH_BROWNOUT_RESET_XMC=y      # 见下方 IDF 原文
+CONFIG_SPI_FLASH_BROWNOUT_RESET=y
+CONFIG_BOOTLOADER_FLASH_XMC_SUPPORT=y
+CONFIG_SPI_FLASH_VENDOR_XMC_SUPPORT_ENABLED=y
+# CONFIG_SPI_FLASH_AUTO_SUSPEND is not set
+# CONFIG_SPI_FLASH_FORCE_ENABLE_XMC_C_SUSPEND is not set
+```
+
+IDF `spi_flash/Kconfig` 原文（`SPI_FLASH_BROWNOUT_RESET`）：
+
+> When brownout happens during flash erase/write operations, send reset command to stop
+> the flash operations to improve stability.
+
+以及 `SPI_FLASH_FORCE_ENABLE_XMC_C_SUSPEND`：
+
+> XMC-C series is regarded as not qualified for the Suspend feature, since its specification
+> has a tRS >= 1ms restriction. We strongly do not suggest using it for the Suspend feature.
+
+含义：
+- 官方明确承认 **flash 在擦写期间可能发生欠压**，并内置了对应补丁——本项目的构建**已经启用**该补丁；
+- XMC 系列在 suspend 特性上有已知限制，本项目正确地没有启用（auto-suspend 也关闭）。
+
+## 3. 由此得到的判断
+
+- 软件侧可调项已用尽：HPM 关闭（实测无效）、40 MHz（实测更差）、XMC vendor 支持与欠压补丁已启用、
+  auto-suspend 正确关闭。
+- 剩下的唯一解释是**芯片/板级的写操作偶发不完成**，且 IDF 的 XMC 欠压补丁指向"擦写瞬间的 VCC 压降"这一类原因。
+- 因此真正需要人工的只有一步：**在 OTA 写 flash 时用示波器测 flash 的 VCC / 3V3 轨瞬态**，判断是否需要加强去耦或换批次。
+  治具自带的 INA3221 只测 DUT 侧 DC12VOUT/BATOUT/5VOUT，测不到 P4 板上 flash 供电，无法远程替代。
+
+## 4. 为此补的固件字段（0.2.7）
+
+- `flash_chip_id`：来自驱动的 `esp_flash_default_chip->chip_id`（不依赖 RDID；RDID 在 P4 上返回错误）。
+- `flash_uid`：`esp_flash_read_unique_chip_id()` 的 64 位唯一 ID（不受支持时上报 `flash_uid_error`）。
+- 用途：一次性确认五台是否同型号/同批次，并给板级排查一个可复现的对照目标。

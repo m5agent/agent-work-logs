@@ -347,6 +347,56 @@
           "detail": "flash 编程电流/去耦 与 芯片批次差异，需硬件同事介入；0.2.6 会上报 flash_id_error"
         }
       ]
+    },
+    {
+      "date": "2026-09-20",
+      "topic": "自查官方资料：flash 为 XMC XM25UH128BHQIGT；XMC 稳定性选项已最优；0.2.7 上报芯片身份",
+      "hardware_fact": "Unit PoE-P4 (SKU U213) 原理图：U3 = XM25UH128BHQIGT（XMC 16MB），主控 ESP32-P4NRW32（16MB flash/32MB PSRAM），40MHz 晶振，SY8089AAAC 双路降压",
+      "idf_facts": [
+        "CONFIG_SPI_FLASH_BROWNOUT_RESET_XMC=y 与 SPI_FLASH_BROWNOUT_RESET=y 已启用（IDF：擦写期间欠压时发复位命令以提高稳定性）",
+        "CONFIG_SPI_FLASH_VENDOR_XMC_SUPPORT_ENABLED=y / BOOTLOADER_FLASH_XMC_SUPPORT=y 已启用",
+        "auto-suspend 与 FORCE_ENABLE_XMC_C_SUSPEND 均关闭（IDF 明确 XMC-C 不适合 suspend）"
+      ],
+      "conclusion": "软件侧可调项已用尽（HPM off、40MHz 更差、XMC 补丁已开）→ 属芯片/板级写操作偶发不完成，最可能是擦写瞬间 VCC 压降；需示波器测板级供电（远程不可替代）",
+      "firmware": {
+        "version": "0.2.7",
+        "size": 1213392,
+        "sha256": "f7127ddd0cae391cf03cebd7f1c944adaf9e348a42960b2003931146361a31aa",
+        "artifact_id": "fw-c1ce1d5bab5d4d88",
+        "change": "80MHz 回退 + flash_chip_id/flash_uid 上报",
+        "build_status": "succeeded",
+        "flash_status": "NOT RUN"
+      },
+      "commit": "201ea24",
+      "evidence": [
+        "evidence/hardware-and-xmc-findings.txt",
+        "evidence/firmware-0.2.7-build.txt"
+      ],
+      "patches": [
+        "patches/0009-firmware-flash-identity.patch"
+      ],
+      "checks": [
+        {
+          "name": "官方资料查证",
+          "status": "PASS",
+          "detail": "官方原理图确认 flash 型号为 XMC XM25UH128BHQIGT"
+        },
+        {
+          "name": "IDF 配置核查",
+          "status": "PASS",
+          "detail": "XMC 欠压补丁/vendor 支持已启用；auto-suspend 正确关闭"
+        },
+        {
+          "name": "0.2.7 构建",
+          "status": "PASS",
+          "detail": "app version=0.2.7，含 flash_chip_id/flash_uid"
+        },
+        {
+          "name": "板级供电测量（示波器）",
+          "status": "NOT RUN",
+          "detail": "需在 OTA 写 flash 时测 flash VCC/3V3 瞬态，远程无法替代"
+        }
+      ]
     }
   ]
 }

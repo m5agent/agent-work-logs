@@ -89,3 +89,12 @@
   操作层面由中台自动重试兜住（多轮 rollout 全自动完成）。
 - 证据：`evidence/ab-flash-40mhz-worse.txt`、`evidence/firmware-0.2.6-build.txt`；
   patch：`0008-firmware-flash-80mhz-restore.patch`。
+
+## 追加（follow-up）：自查官方资料 → XMC XM25UH128 + 0.2.7
+
+- 用 M5Stack 官方知识库查到 Unit PoE-P4（U213）原理图：自身 flash 是 **XMC XM25UH128BHQIGT（16MB）**；
+  IDF 针对 XMC 的稳定性选项（欠压复位补丁、vendor 支持、auto-suspend 关闭）**本项目已全部处于正确状态**。
+- IDF 关于 `SPI_FLASH_BROWNOUT_RESET` 的原文确认：擦写期间欠压会导致 flash 操作异常，官方内置补救；
+  这与"只有写 flash 会偶发卡死、无 brownout 复位码"的观测一致 → 剩下的是板级/芯片级问题（需要示波器测 flash VCC）。
+- 0.2.7：80MHz 回退 + 上报 `flash_chip_id` / `flash_uid`（确认型号与批次），artifact `fw-c1ce1d5bab5d4d88`，提交 `201ea24`。
+- 证据：`evidence/hardware-and-xmc-findings.txt`、`evidence/firmware-0.2.7-build.txt`；patch `0009-firmware-flash-identity.patch`。
