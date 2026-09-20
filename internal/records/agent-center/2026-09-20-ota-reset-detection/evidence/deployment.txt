@@ -1,0 +1,20 @@
+# 证据：中台部署与自检
+
+来源：LaunchAgent + 控制面 HTTP API；时间：本机本地时间；端点已脱敏
+
+## 重启前后
+
+```text
+重启前：active tasks = 0
+launchctl kickstart -k com.m5agent.esp-flasher-center
+重启后：state = running, pid = 49795
+GET /health -> {"ok": true, "version": "0.1.2", ...}
+GET /api/v1/nodes -> 5 台 online，fw 集合 {0.2.0, 0.2.1}
+```
+
+## 说明
+
+- 中台版本 0.1.1 → 0.1.2：新增 ota_node_reset / ota_node_rollback 判定与 node_reset_during_ota 命令终态。
+- 观测到的那批失败 rollout 在中台重启前已被人工取消，因此没有在实机上复现"重启→立刻判失败"的判定；
+  该路径由单元测试覆盖（证据：center-server-tests.txt）。
+- 下一次真实 OTA（含 0.2.2 固件）即可在实机上验证：失败时不再停在 dispatched，而是带 reset_reason 的 ota_node_reset。

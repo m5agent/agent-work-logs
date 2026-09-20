@@ -1,0 +1,168 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 5bc10bb..3d43722 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -3,7 +3,7 @@
+ cmake_minimum_required(VERSION 3.16)
+ 
+ include($ENV{IDF_PATH}/tools/cmake/project.cmake)
+-set(PROJECT_VER "0.2.1")
++set(PROJECT_VER "0.2.2")
+ project(ESP32-P4-Flasher)
+ 
+ # ESP-IDF v5.5.x USB Hub handling can hit an internal ext_port assert when a
+diff --git a/docs/P4_OTA_WIRED_MIGRATION.md b/docs/P4_OTA_WIRED_MIGRATION.md
+index 9904b9a..de4a81d 100644
+--- a/docs/P4_OTA_WIRED_MIGRATION.md
++++ b/docs/P4_OTA_WIRED_MIGRATION.md
+@@ -111,7 +111,7 @@ cd D:\git-hard\esp-flasher-by-esp32p4
+ 
+ 同时确认：
+ 
+-- `CMakeLists.txt` 的 `PROJECT_VER` 是准备部署的版本，当前基线为 `0.2.1`。
++- `CMakeLists.txt` 的 `PROJECT_VER` 是准备部署的版本，当前基线为 `0.2.2`。
+ - `partitions.csv` 是 16 MiB OTA-ready 布局。
+ - `CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y`。
+ - 迁移镜像中的默认 `center_url` 能从现场网络到达中台。
+diff --git a/main/app_center.c b/main/app_center.c
+index 575a4c1..fa0dd65 100644
+--- a/main/app_center.c
++++ b/main/app_center.c
+@@ -11,6 +11,7 @@
+ #include "esp_http_client.h"
+ #include "esp_log.h"
+ #include "esp_random.h"
++#include "esp_system.h"
+ #include "esp_timer.h"
+ 
+ #include "freertos/FreeRTOS.h"
+@@ -228,6 +229,31 @@ static cJSON *parse_local_target(void)
+     return target;
+ }
+ 
++/* Reset cause of this boot, sent once at registration so the center can explain
++ * a node that restarted (for example in the middle of an OTA). */
++static const char *reset_reason_name(void)
++{
++    switch (esp_reset_reason()) {
++    case ESP_RST_POWERON:    return "poweron";
++    case ESP_RST_EXT:        return "external_pin";
++    case ESP_RST_SW:         return "software";
++    case ESP_RST_PANIC:      return "panic";
++    case ESP_RST_INT_WDT:    return "interrupt_wdt";
++    case ESP_RST_TASK_WDT:   return "task_wdt";
++    case ESP_RST_WDT:        return "watchdog";
++    case ESP_RST_DEEPSLEEP:  return "deepsleep";
++    case ESP_RST_BROWNOUT:   return "brownout";
++    case ESP_RST_SDIO:       return "sdio";
++    case ESP_RST_USB:        return "usb";
++    case ESP_RST_JTAG:       return "jtag";
++    case ESP_RST_EFUSE:      return "efuse";
++    case ESP_RST_PWR_GLITCH:  return "power_glitch";
++    case ESP_RST_CPU_LOCKUP: return "cpu_lockup";
++    case ESP_RST_UNKNOWN:
++    default:                 return "unknown";
++    }
++}
++
+ static void add_local_config(cJSON *root)
+ {
+     const app_cfg_t *cfg = app_cfg_get();
+@@ -412,6 +438,8 @@ static esp_err_t ensure_registered(void)
+     cJSON_AddStringToObject(o, "fw", app_ota_running_version());
+     cJSON_AddStringToObject(o, "ip", ip);
+     cJSON_AddStringToObject(o, "boot_id", s_boot_id);
++    cJSON_AddNumberToObject(o, "reset_reason", (double)esp_reset_reason());
++    cJSON_AddStringToObject(o, "reset_reason_name", reset_reason_name());
+     add_local_config(o);
+ 
+     cJSON *caps = cJSON_CreateObject();
+diff --git a/main/app_cmd.c b/main/app_cmd.c
+index e9844a5..d0cd9f9 100644
+--- a/main/app_cmd.c
++++ b/main/app_cmd.c
+@@ -34,6 +34,9 @@ static const char *TAG = "app_cmd";
+ #define CMD_QUEUE_LEN     8
+ #define CMD_TASK_STACK    6144
+ #define CMD_TASK_PRIO     5
++#define PROG_QUEUE_LEN    4
++#define PROG_TASK_STACK   4096
++#define PROG_TASK_PRIO    3
+ 
+ /* A queue item is a malloc'd, NUL-terminated copy of the JSON payload. */
+ static QueueHandle_t s_queue;
+@@ -262,22 +265,47 @@ static struct {
+     int  last_pct;    /* 0..100; -10 means "emit next" */
+ } s_prog;
+ 
++typedef struct {
++    char   cmd_id[64];
++    char   phase[16];
++    int    pct;
++    size_t bytes;
++    size_t total;
++} prog_msg_t;
++
++static QueueHandle_t s_prog_q;
++
++/* Progress posts are telemetry only and must never stall the flashing/OTA loop:
++ * posting inline used to block the caller for up to the HTTP timeout on every
++ * 10% step, which also delayed the download itself. Queue instead and drop the
++ * oldest entry when the queue is full. */
++static void progress_task(void *arg)
++{
++    (void)arg;
++    prog_msg_t msg;
++    while (1) {
++        if (xQueueReceive(s_prog_q, &msg, portMAX_DELAY) != pdTRUE) continue;
++        (void)app_center_post_progress(msg.cmd_id, msg.phase, msg.pct,
++                                       msg.bytes, msg.total, NULL);
++    }
++}
++
+ static void publish_progress(int pct, size_t bytes, size_t total)
+ {
+-    cJSON *o = cJSON_CreateObject();
+-    cJSON_AddStringToObject(o, "id",    s_prog.id);
+-    cJSON_AddStringToObject(o, "phase", s_prog.phase);
+-    cJSON_AddNumberToObject(o, "pct",   pct);
+-    cJSON_AddNumberToObject(o, "bytes", (double)bytes);
+-    cJSON_AddNumberToObject(o, "total", (double)total);
+-    char *s = cJSON_PrintUnformatted(o);
+-    if (s) {
+-        if (app_center_has_active_command()) {
+-            app_center_post_progress(s_prog.id, s_prog.phase, pct, bytes, total, NULL);
+-        }
+-        free(s);
++    if (!s_prog_q || !app_center_has_active_command()) return;
++
++    prog_msg_t msg = {0};
++    strlcpy(msg.cmd_id, s_prog.id, sizeof(msg.cmd_id));
++    strlcpy(msg.phase, s_prog.phase, sizeof(msg.phase));
++    msg.pct   = pct;
++    msg.bytes = bytes;
++    msg.total = total;
++
++    if (xQueueSend(s_prog_q, &msg, 0) != pdTRUE) {
++        prog_msg_t dropped;
++        (void)xQueueReceive(s_prog_q, &dropped, 0);
++        (void)xQueueSend(s_prog_q, &msg, 0);
+     }
+-    cJSON_Delete(o);
+ }
+ 
+ static void on_progress_cb(size_t bytes, size_t total, void *ud)
+@@ -1047,6 +1075,13 @@ esp_err_t app_cmd_init(void)
+     BaseType_t r = xTaskCreate(cmd_router_task, "cmd_router",
+                                CMD_TASK_STACK, NULL, CMD_TASK_PRIO, NULL);
+     if (r != pdPASS) return ESP_ERR_NO_MEM;
++
++    s_prog_q = xQueueCreate(PROG_QUEUE_LEN, sizeof(prog_msg_t));
++    if (!s_prog_q) return ESP_ERR_NO_MEM;
++    BaseType_t p = xTaskCreate(progress_task, "cmd_progress",
++                               PROG_TASK_STACK, NULL, PROG_TASK_PRIO, NULL);
++    if (p != pdPASS) return ESP_ERR_NO_MEM;
++
+     ESP_LOGI(TAG, "cmd_router up");
+     return ESP_OK;
+ }

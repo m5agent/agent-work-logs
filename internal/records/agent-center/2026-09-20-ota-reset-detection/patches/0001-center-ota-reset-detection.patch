@@ -1,0 +1,377 @@
+diff --git a/center_server/center_server/__init__.py b/center_server/center_server/__init__.py
+index 67fd5cc..3d9ae80 100644
+--- a/center_server/center_server/__init__.py
++++ b/center_server/center_server/__init__.py
+@@ -2,4 +2,4 @@
+ 
+ __all__ = ["__version__"]
+ 
+-__version__ = "0.1.1"
++__version__ = "0.1.2"
+diff --git a/center_server/center_server/main.py b/center_server/center_server/main.py
+index 3b981d3..5b1bbae 100644
+--- a/center_server/center_server/main.py
++++ b/center_server/center_server/main.py
+@@ -1347,10 +1347,57 @@ def p4_ota_wired_migration_runbook() -> FileResponse:
+     return FileResponse(runbook, media_type="text/markdown; charset=utf-8")
+ 
+ 
++def reset_reason_label(name: str | None, code: int | None) -> str | None:
++    """Human readable reset cause reported by the node for this boot."""
++    if name:
++        return name
++    if code is not None:
++        return f"esp_reset_reason={code}"
++    return None
++
++
++def record_ota_reset_after_reboot(
++    node_id: str,
++    fw: str | None,
++    boot_id: str | None,
++    reset_reason: str | None = None,
++) -> None:
++    """Fail rollout nodes and self_update commands interrupted by a node restart.
++
++    Always called after confirm_ota_node(), so a node that really booted the target
++    version is confirmed first and is never downgraded here. Without this the node
++    shows 'dispatched' until the node timeout and its command stays 'acked' forever.
++    """
++    reset_nodes, failed_commands = store.mark_ota_nodes_reset(node_id, fw, boot_id, reset_reason)
++    for reset_node in reset_nodes:
++        store.create_event(
++            "ota.node_reset",
++            {
++                "rollout_id": reset_node.get("rollout_id"),
++                "cmd_id": reset_node.get("cmd_id"),
++                "target_version": reset_node.get("target_version"),
++                "reported_fw": reset_node.get("reported_fw"),
++                "previous_boot_id": reset_node.get("previous_boot_id"),
++                "boot_id": reset_node.get("reported_boot_id"),
++                "reset_reason": reset_node.get("reset_reason"),
++            },
++            node_id=node_id,
++            cmd_id=reset_node.get("cmd_id"),
++        )
++    for command in failed_commands:
++        store.create_event(
++            "command.failed",
++            {"ok": False, "err": command.get("error"), "reason": "node_reset_during_ota"},
++            node_id=node_id,
++            cmd_id=command["cmd_id"],
++        )
++
++
+ @app.post("/api/v1/nodes/register", response_model=NodeRegisterResponse)
+ def register_node(request: Request, req: NodeRegisterRequest) -> NodeRegisterResponse:
+     payload = req.model_dump(by_alias=False)
+     node_id = payload["node_id"]
++    reset_reason = reset_reason_label(req.reset_reason_name, req.reset_reason)
+     base_url = public_base_url_for_request(request, payload)
+     desired_config = {
+         "node_id": node_id,
+@@ -1367,6 +1414,7 @@ def register_node(request: Request, req: NodeRegisterRequest) -> NodeRegisterRes
+             "config_source": config_source,
+             "config_version": node["config_version"],
+             "restarted_commands": len(restarted_commands),
++            "reset_reason": reset_reason,
+         },
+         node_id=node_id,
+     )
+@@ -1377,6 +1425,7 @@ def register_node(request: Request, req: NodeRegisterRequest) -> NodeRegisterRes
+             node_id=node_id,
+             cmd_id=command["cmd_id"],
+         )
++    record_ota_reset_after_reboot(node_id, req.fw, req.boot_id, reset_reason)
+     return NodeRegisterResponse(
+         server_time_ms=now_ms(),
+         desired_config_version=node["config_version"],
+@@ -1398,6 +1447,7 @@ async def heartbeat(node_id: str, req: NodeHeartbeatRequest) -> NodeView:
+             {"rollout_id": rollout_id, "fw": node.get("fw"), "boot_id": node.get("boot_id")},
+             node_id=node_id,
+         )
++    record_ota_reset_after_reboot(node_id, node.get("fw"), node.get("boot_id"))
+     await refresh_ota_rollouts()
+     if not node_has_current_active_command(node, ops=("self_update",)):
+         await maybe_queue_auto_monitor(node, "heartbeat")
+diff --git a/center_server/center_server/schemas.py b/center_server/center_server/schemas.py
+index 6ac0386..687c53f 100644
+--- a/center_server/center_server/schemas.py
++++ b/center_server/center_server/schemas.py
+@@ -83,6 +83,11 @@ class NodeRegisterRequest(BaseModel):
+     fw: str | None = None
+     ip: str | None = None
+     boot_id: str | None = None
++    reset_reason: int | None = Field(
++        default=None,
++        description="esp_reset_reason() of this boot; lets the center explain a restart.",
++    )
++    reset_reason_name: str | None = Field(default=None, max_length=32)
+     capabilities: dict[str, Any] = Field(default_factory=dict)
+     config_version: int = 0
+     target: TargetProfile | None = None
+diff --git a/center_server/center_server/store.py b/center_server/center_server/store.py
+index 3a306e0..65b0c68 100644
+--- a/center_server/center_server/store.py
++++ b/center_server/center_server/store.py
+@@ -1788,7 +1788,7 @@ class Store:
+                 WHERE rn.node_id=?
+                   AND (
+                     rn.state IN ('dispatched','rebooting')
+-                    OR (rn.state='failed' AND rn.error_code='ota_node_timeout')
++                    OR (rn.state='failed' AND rn.error_code IN ('ota_node_timeout','ota_node_reset','ota_node_rollback'))
+                   )
+                   AND r.state IN ('running','paused')
+                 """,
+@@ -1822,6 +1822,115 @@ class Store:
+                 confirmed.append(str(row["rollout_id"]))
+         return confirmed
+ 
++    def mark_ota_nodes_reset(
++        self,
++        node_id: str,
++        fw: str | None,
++        boot_id: str | None,
++        reset_reason: str | None = None,
++    ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
++        """Close OTA work that a node restart interrupted.
++
++        A node that reboots while ``self_update`` is in flight comes back on a
++        different version and never posts a result, so without this the rollout node
++        sits in 'dispatched' until the node timeout while the command stays 'acked'
++        forever. The boot_id change is the evidence that the command cannot still be
++        running on the device.
++
++        Call this after confirm_ota_node(): a node that really booted the target
++        version is confirmed first and is never downgraded here. Returns the rollout
++        nodes that were failed plus the commands that were failed.
++        """
++        if not fw or not boot_id:
++            return [], []
++        ts = now_ms()
++        reset_nodes: list[dict[str, Any]] = []
++        failed_commands: list[dict[str, Any]] = []
++        with self._lock, self._conn:
++            rows = self._conn.execute(
++                """
++                SELECT rn.*, r.target_version
++                FROM ota_rollout_nodes rn
++                JOIN ota_rollouts r ON r.rollout_id=rn.rollout_id
++                WHERE rn.node_id=?
++                  AND (
++                    rn.state IN ('dispatched','rebooting')
++                    OR (rn.state='failed' AND rn.error_code='ota_node_timeout')
++                  )
++                  AND r.state IN ('running','paused')
++                  AND rn.previous_boot_id IS NOT NULL
++                  AND rn.previous_boot_id != ?
++                  AND r.target_version != ?
++                ORDER BY rn.updated_at
++                """,
++                (node_id, boot_id, fw),
++            ).fetchall()
++            if not rows:
++                return [], []
++            reason = reset_reason or "unknown"
++            error = {
++                "code": "node_reset_during_ota",
++                "msg": "node restarted while the OTA command was in flight",
++                "fw": fw,
++                "boot_id": boot_id,
++                "reset_reason": reset_reason,
++            }
++            touched: list[str] = []
++            for row in rows:
++                if row["state"] == "rebooting":
++                    # The node reported the image as written and then came back on
++                    # another version: the new image did not stay.
++                    error_code = "ota_node_rollback"
++                    message = (
++                        f"node reported the image as written but restarted on fw={fw}"
++                        f" (target={row['target_version']}, reset_reason={reason})"
++                    )
++                else:
++                    error_code = "ota_node_reset"
++                    message = (
++                        f"node restarted during OTA (fw={fw}, target={row['target_version']},"
++                        f" reset_reason={reason})"
++                    )
++                self._conn.execute(
++                    """
++                    UPDATE ota_rollout_nodes
++                    SET state='failed', error_code=?, error_message=?,
++                        updated_at=?, verified_at=NULL
++                    WHERE rollout_id=? AND node_id=?
++                    """,
++                    (error_code, message, ts, row["rollout_id"], node_id),
++                )
++                cmd_id = row["cmd_id"]
++                if cmd_id:
++                    cursor = self._conn.execute(
++                        """
++                        UPDATE commands
++                        SET state='failed', error_json=?, updated_at=?
++                        WHERE cmd_id=? AND state IN ('pending','dispatched','acked','running')
++                        """,
++                        (json_dumps(error), ts, cmd_id),
++                    )
++                    if cursor.rowcount:
++                        refreshed = self._conn.execute(
++                            "SELECT * FROM commands WHERE cmd_id=?", (cmd_id,)
++                        ).fetchone()
++                        failed_commands.append(self.command_from_row(refreshed))
++                updated = self._conn.execute(
++                    "SELECT * FROM ota_rollout_nodes WHERE rollout_id=? AND node_id=?",
++                    (row["rollout_id"], node_id),
++                ).fetchone()
++                entry = self.ota_rollout_node_from_row(updated)
++                entry["target_version"] = row["target_version"]
++                entry["reported_fw"] = fw
++                entry["reported_boot_id"] = boot_id
++                entry["reset_reason"] = reset_reason
++                reset_nodes.append(entry)
++                if str(row["rollout_id"]) not in touched:
++                    touched.append(str(row["rollout_id"]))
++            for rollout_id in touched:
++                self._refresh_ota_rollout_state_locked(rollout_id, ts)
++        return reset_nodes, failed_commands
++
+     def control_ota_rollout(self, rollout_id: str, action: str, reason: str | None) -> dict[str, Any] | None:
+         ts = now_ms()
+         with self._lock, self._conn:
+diff --git a/center_server/tests/test_control_plane.py b/center_server/tests/test_control_plane.py
+index 8afa922..2b57c8e 100644
+--- a/center_server/tests/test_control_plane.py
++++ b/center_server/tests/test_control_plane.py
+@@ -92,7 +92,7 @@ class ControlPlaneTest(unittest.TestCase):
+     def register(self, node_id: str) -> None:
+         self.register_version(node_id, None, f"boot-{node_id}")
+ 
+-    def register_version(self, node_id: str, fw: str | None, boot_id: str) -> None:
++    def register_version(self, node_id: str, fw: str | None, boot_id: str, **extra) -> None:
+         api.register_node(
+             self.request,
+             NodeRegisterRequest(
+@@ -124,6 +124,7 @@ class ControlPlaneTest(unittest.TestCase):
+                     },
+                 },
+                 target={"profile_name": "audit", "serial_baud": 115200},
++                **extra,
+             ),
+         )
+ 
+@@ -1464,6 +1465,114 @@ class ControlPlaneTest(unittest.TestCase):
+         self.assertEqual("succeeded", next(node for node in updated_nodes if node["is_canary"])["state"])
+         self.assertIsNotNone(next(node for node in updated_nodes if not node["is_canary"])["cmd_id"])
+ 
++    def test_ota_node_reset_is_reported_without_waiting_for_timeout(self) -> None:
++        self.register_version("ota-reset", "0.1.0", "boot-reset-old")
++        artifact = self.create_poe_artifact("p4-reset.bin")
++        rollout = self.run_async(
++            api.create_ota_rollout(
++                self.request,
++                OtaRolloutCreateRequest(
++                    artifact_id=artifact.artifact_id,
++                    target_version="0.2.0",
++                    node_ids=["ota-reset"],
++                    canary_count=1,
++                    concurrency=1,
++                    require_signed=False,
++                ),
++            )
++        )
++        row = api.store.list_ota_rollout_nodes(rollout.rollout_id)[0]
++        self.assertEqual("dispatched", row["state"])
++        self.assertEqual("pending", api.store.get_command(row["cmd_id"])["state"])
++
++        # The node restarts before it can report anything and comes back on the old
++        # version, this time telling the center why it restarted.
++        self.register_version(
++            "ota-reset",
++            "0.1.0",
++            "boot-reset-new",
++            reset_reason=9,
++            reset_reason_name="brownout",
++        )
++
++        updated = api.store.list_ota_rollout_nodes(rollout.rollout_id)[0]
++        self.assertEqual("failed", updated["state"])
++        self.assertEqual("ota_node_reset", updated["error_code"])
++        self.assertIn("brownout", updated["error_message"])
++        command = api.store.get_command(row["cmd_id"])
++        self.assertEqual("failed", command["state"])
++        self.assertEqual("node_reset_during_ota", command["error"]["code"])
++        events = [e for e in api.store.list_events(node_id="ota-reset", limit=50) if e["type"] == "ota.node_reset"]
++        self.assertEqual(1, len(events))
++        self.assertEqual("brownout", events[0]["data"]["reset_reason"])
++        self.assertEqual("paused", api.get_ota_rollout(rollout.rollout_id).state)
++
++    def test_ota_reregister_without_reboot_keeps_dispatch(self) -> None:
++        self.register_version("ota-reconnect", "0.1.0", "boot-reconnect-old")
++        artifact = self.create_poe_artifact("p4-reconnect.bin")
++        rollout = self.run_async(
++            api.create_ota_rollout(
++                self.request,
++                OtaRolloutCreateRequest(
++                    artifact_id=artifact.artifact_id,
++                    target_version="0.2.0",
++                    node_ids=["ota-reconnect"],
++                    canary_count=1,
++                    concurrency=1,
++                    require_signed=False,
++                ),
++            )
++        )
++        row = api.store.list_ota_rollout_nodes(rollout.rollout_id)[0]
++
++        # A reconnect that did not reboot the node (same boot_id) must not be read as
++        # an interrupted OTA: the command may still be running on the device.
++        self.register_version("ota-reconnect", "0.1.0", "boot-reconnect-old")
++
++        self.assertEqual(
++            "dispatched", api.store.list_ota_rollout_nodes(rollout.rollout_id)[0]["state"]
++        )
++        self.assertEqual("pending", api.store.get_command(row["cmd_id"])["state"])
++        self.assertEqual("running", api.get_ota_rollout(rollout.rollout_id).state)
++
++    def test_ota_node_rollback_after_image_ready_is_reported(self) -> None:
++        self.register_version("ota-rollback", "0.1.0", "boot-rollback-old")
++        artifact = self.create_poe_artifact("p4-rollback.bin")
++        rollout = self.run_async(
++            api.create_ota_rollout(
++                self.request,
++                OtaRolloutCreateRequest(
++                    artifact_id=artifact.artifact_id,
++                    target_version="0.2.0",
++                    node_ids=["ota-rollback"],
++                    canary_count=1,
++                    concurrency=1,
++                    require_signed=False,
++                ),
++            )
++        )
++        row = api.store.list_ota_rollout_nodes(rollout.rollout_id)[0]
++        self.run_async(
++            api.command_result(
++                "ota-rollback",
++                row["cmd_id"],
++                ResultRequest(ok=True, data={"version": "0.2.0", "reboot_scheduled": True}),
++            )
++        )
++        self.assertEqual(
++            "rebooting", api.store.list_ota_rollout_nodes(rollout.rollout_id)[0]["state"]
++        )
++
++        # The node wrote the image but came back on the previous version, i.e. the new
++        # image did not stay. That is a rollback, not an interrupted download.
++        self.register_version(
++            "ota-rollback", "0.1.0", "boot-rollback-new", reset_reason_name="panic"
++        )
++
++        updated = api.store.list_ota_rollout_nodes(rollout.rollout_id)[0]
++        self.assertEqual("failed", updated["state"])
++        self.assertEqual("ota_node_rollback", updated["error_code"])
++
+     def test_ota_rollout_keeps_leased_node_pending(self) -> None:
+         self.register_version("ota-leased", "0.1.0", "boot-leased")
+         acquired = self.acquire_lease("ota-leased")

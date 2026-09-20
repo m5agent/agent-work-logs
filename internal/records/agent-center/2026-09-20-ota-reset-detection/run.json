@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "date": "2026-09-20",
+  "kind": "code_change",
+  "overall_status": "PASS",
+  "publish": "internal",
+  "title": "OTA 中途重启的即时判定与复原因可见化",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "esp-flasher-by-esp32p4",
+    "base_commit": "f210ef9",
+    "commits": ["be7a600", "7a98b8d"],
+    "working_tree": "已提交并直推内部 GitLab main"
+  },
+  "hardware": {
+    "fixture": "PoE ESP32-P4 治具 5 台（标识已脱敏）",
+    "dut": "不适用（本次针对治具自身的 OTA 路径）",
+    "observed": "matrix（canary）升级到 0.2.1 成功；其余槽位在 ota_download 10%~60% 后复位并以旧版本重新注册"
+  },
+  "firmware": {
+    "artifact": "ESP32-P4-Flasher.bin",
+    "version": "0.2.2",
+    "size": 1212304,
+    "sha256": "7acddd138a49f04bf893343c0735fa29c49ed2db3044a0ce835d414c0a9ef713",
+    "idf_version": "v5.5.4",
+    "target": "esp32p4",
+    "build_status": "succeeded",
+    "flash_status": "NOT RUN"
+  },
+  "execution": {
+    "environment": "Apple Silicon macOS + 控制面常驻服务（LaunchAgent）+ 受控容器构建器 espressif/idf:v5.5.4",
+    "task_id": "be7a600 / 7a98b8d",
+    "session_id": "",
+    "started_at": "2026-09-20T11:28:00+08:00",
+    "finished_at": "2026-09-20T12:10:00+08:00"
+  },
+  "checks": [
+    {"name": "中台语法与单测", "status": "PASS", "detail": "py_compile OK；74 个用例 OK（新增 3 个）"},
+    {"name": "新增用例：中途复位即时判定", "status": "PASS", "detail": "不同 boot_id + 非目标版本 → ota_node_reset + node_reset_during_ota + rollout 暂停"},
+    {"name": "新增用例：同 boot_id 重连不误判", "status": "PASS", "detail": "重连后 rollout 节点仍 dispatched、命令仍非终态"},
+    {"name": "新增用例：写入完成后回滚", "status": "PASS", "detail": "状态 rebooting 且回旧版本 → ota_node_rollback"},
+    {"name": "固件构建", "status": "PASS", "detail": "v5.5.4/esp32p4 成功，产物 app version=0.2.2，SHA-256 7acddd13…"},
+    {"name": "中台部署", "status": "PASS", "detail": "重启后 /health version=0.1.2，5 台节点 online"},
+    {"name": "实机复现复位判定", "status": "NOT RUN", "detail": "涉事 rollout 在中台重启前被人工取消"},
+    {"name": "0.2.2 实机验证（reset_reason / 非阻塞进度）", "status": "NOT RUN", "detail": "未烧录，需另行授权"},
+    {"name": "复位根因定位", "status": "NOT RUN", "detail": "需 0.2.2 的 reset_reason 或 P4 控制台日志"}
+  ],
+  "evidence": [
+    "evidence/ota-reset-timeline-summary.txt",
+    "evidence/center-server-tests.txt",
+    "evidence/firmware-build.txt",
+    "evidence/deployment.txt"
+  ],
+  "notes": [
+    "根因不在中台：节点确实在 OTA 下载途中复位，但旧逻辑显式排除 self_update，导致命令与 rollout 节点都没有终态。",
+    "修复后中台能立刻给出 ota_node_reset / ota_node_rollback，并保留节点上报的 reset_reason。",
+    "三个节点的复位原因（掉电 vs panic）仍未定性，下一步依赖 0.2.2 的 reset_reason 或 P4 串口日志。"
+  ]
+}

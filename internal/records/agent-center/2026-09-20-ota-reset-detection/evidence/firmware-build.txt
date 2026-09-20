@@ -1,0 +1,39 @@
+# 证据：P4 固件 0.2.2 构建（受控容器构建器）
+
+来源：受控构建器 manage.sh（官方 espressif/idf 镜像，一次性容器）；时间：本机本地时间
+
+```text
+$ manage.sh build --project <esp-flasher-by-esp32p4> --idf v5.5.4 --target esp32p4 --format jsonl --timeout 1800
+```
+
+## 结果事件（已裁去本地路径与完整 artifact 列表）
+
+```json
+{
+  "task_id": "dbc1388260f0",
+  "action": "build",
+  "status": "succeeded",
+  "idf_version": "v5.5.4",
+  "target": "esp32p4",
+  "exit_code": 0,
+  "failure_stage": null,
+  "image": "espressif/idf:v5.5.4",
+  "image_digest": "sha256:b9f2d6ea1c19e0c9f7959bdb74a9e3c775642f9d0f3b841937c5fa3363db892b",
+  "platform": "linux/arm64"
+}
+```
+
+## 产物
+
+- ESP32-P4-Flasher.bin：1212304 B，SHA-256 `7acddd138a49f04bf893343c0735fa29c49ed2db3044a0ce835d414c0a9ef713`
+- 解析 esp_app_desc_t（magic 0xabcd5432）：version=0.2.2
+
+## 本次固件改动
+
+- main/app_center.c：注册报文新增 reset_reason / reset_reason_name（esp_reset_reason()）
+- main/app_cmd.c：进度上报改为独立任务 + 队列（非阻塞，队列深度 4，满则丢最旧）
+- CMakeLists.txt：PROJECT_VER 0.2.1 → 0.2.2（行为变更需新版本号；设备侧拒绝同版本镜像）
+
+## 边界
+
+- 只做了编译验证；未烧录任何节点，因此 0.2.2 的实机行为（reset_reason 上报、非阻塞进度）尚未在设备上验证。
