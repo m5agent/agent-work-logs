@@ -1,0 +1,39 @@
+# 证据：收尾（停用临时分发服务）与经验固化
+
+文件性质：summary（本机命令输出与仓库提交整理，非 raw dump）。
+时间：2026-09-20 17:05–17:15（本机本地时间）。
+
+## 1. 临时 OTA 静态分发服务已停用
+
+- 对象：用户级 LaunchAgent `com.m5agent.ota-static`（排查期间为绕过中台 HTTP 分发路径搭建，
+  监听本机 8099，目录为工作站的 artifact 暂存目录）。
+- 操作：`launchctl bootout gui/<uid>/com.m5agent.ota-static` 后，把 plist 移出
+  `~/Library/LaunchAgents/`（移到同级 `LaunchAgents-disabled/`），避免下次登录自启。
+- 验证：
+  - `launchctl print` 报 `Could not find service "com.m5agent.ota-static"`；
+  - `lsof -nP -iTCP:8099 -sTCP:LISTEN` 无输出；
+  - 请求该端点返回 `Failed to connect`（预期）。
+- 未删除任何固件：`ESP32-P4-Flasher-0.2.2 … 0.2.9` 共 8 个 bin 仍保留在暂存目录，
+  由用户后续自行上传到中台 artifact 存储。
+- 影响：此前登记的 artifact URL 指向该端点，停用后这些 URL 不可达；
+  后续发布需按 `docs/P4_OTA_FIELD_NOTES.md` 第五节，把 artifact 交给中台自身存储分发。
+- 中台服务未受影响：`/health` 正常（`version=0.1.6`）。
+
+## 2. 经验已固化进仓库
+
+- 新增 `docs/P4_OTA_FIELD_NOTES.md`（提交 `e30c098`）：
+  - 自我 OTA 强制配置（禁 XIP from PSRAM、开 `ETH_IRAM_OPTIMIZATION`、保留取证字段）；
+  - 构建期检查（解析 app 镜像段地址必须落在 `irom_seg`；未跟踪的 `sdkconfig` 会覆盖
+    `sdkconfig.defaults`，改配置要两边同步并核对构建输出的 `config/sdkconfig.json`）；
+  - 发布与验证判据（每台 attempts=1、窗口内 watchdog=0、面包屑 `reboot @ total`；
+    写路径单测用 `flash_soak`）；
+  - 排查纪律与证伪清单、观测工具会丢字段的教训、`PASS/REVIEW/NOT RUN` 标注要求。
+- 该文档已从 `README.md` 与 `docs/P4_OTA_WIRED_MIGRATION.md` 交叉引用。
+- 固件仓库 `main` 已直推：`5c5071e`（0.2.8 修复 + `flash_soak`）、`4edd8c3`（0.2.9 验证构建 +
+  心跳 flash 身份）、`e30c098`（经验文档）。
+
+## 3. 机群终态
+
+- 五台统一 `0.2.9`（等同 0.2.8 的修复配置），`online` / `idle` / 可分配；
+  rollout `rollout-3a72d5bbd0954eaa` 为 `completed`，无未完成或占位 rollout。
+- 历史 artifact 记录保留在控制面，但下载 URL 随临时服务一并失效（见上文影响说明）。
