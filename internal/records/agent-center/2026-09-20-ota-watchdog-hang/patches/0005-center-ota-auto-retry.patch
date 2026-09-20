@@ -1,0 +1,252 @@
+diff --git a/center_server/center_server/__init__.py b/center_server/center_server/__init__.py
+index 68c80af..b36ef56 100644
+--- a/center_server/center_server/__init__.py
++++ b/center_server/center_server/__init__.py
+@@ -2,4 +2,4 @@
+ 
+ __all__ = ["__version__"]
+ 
+-__version__ = "0.1.4"
++__version__ = "0.1.5"
+diff --git a/center_server/center_server/main.py b/center_server/center_server/main.py
+index 7ecb9e8..f4867d8 100644
+--- a/center_server/center_server/main.py
++++ b/center_server/center_server/main.py
+@@ -314,6 +314,7 @@ async def refresh_ota_rollouts(node_id: str | None = None) -> None:
+         artifact = store.get_artifact(rollout["artifact_id"])
+         if not artifact:
+             continue
++        attempt = int(rollout_node.get("attempts") or 0) + 1
+         args = {
+             "url": rollout["artifact_url"],
+             "sha256": artifact.get("sha256"),
+@@ -325,6 +326,7 @@ async def refresh_ota_rollouts(node_id: str | None = None) -> None:
+             "reboot": True,
+             "reboot_delay_ms": 5000,
+             "rollout_id": rollout["rollout_id"],
++            "attempt": attempt,
+         }
+         command = store.dispatch_ota_rollout_node(
+             rollout["rollout_id"], rollout_node["node_id"], args
+@@ -338,6 +340,7 @@ async def refresh_ota_rollouts(node_id: str | None = None) -> None:
+                 "cmd_id": command["cmd_id"],
+                 "version": rollout["target_version"],
+                 "is_canary": rollout_node["is_canary"],
++                "attempt": attempt,
+             },
+             node_id=rollout_node["node_id"],
+             cmd_id=command["cmd_id"],
+diff --git a/center_server/center_server/schemas.py b/center_server/center_server/schemas.py
+index cac4c9b..74c27b2 100644
+--- a/center_server/center_server/schemas.py
++++ b/center_server/center_server/schemas.py
+@@ -170,6 +170,15 @@ class OtaRolloutCreateRequest(BaseModel):
+     concurrency: int = Field(default=5, ge=1, le=100)
+     failure_threshold_percent: float = Field(default=20.0, gt=0, le=100)
+     node_timeout_ms: int = Field(default=15 * 60 * 1000, ge=30000, le=24 * 60 * 60 * 1000)
++    max_attempts_per_node: int = Field(
++        default=3,
++        ge=1,
++        le=10,
++        description=(
++            "Automatic retries per node before it counts as failed. A node that dies"
++            " mid-write comes back healthy and the same write usually succeeds next time."
++        ),
++    )
+     require_signed: bool = True
+     force: bool = False
+     created_by: str = Field(default="ai", min_length=1, max_length=160)
+diff --git a/center_server/center_server/store.py b/center_server/center_server/store.py
+index 2099cfc..1e13e2f 100644
+--- a/center_server/center_server/store.py
++++ b/center_server/center_server/store.py
+@@ -272,6 +272,7 @@ class Store:
+                     concurrency INTEGER NOT NULL,
+                     failure_threshold_percent REAL NOT NULL,
+                     node_timeout_ms INTEGER NOT NULL DEFAULT 900000,
++                    max_attempts_per_node INTEGER NOT NULL DEFAULT 3,
+                     require_signed INTEGER NOT NULL,
+                     force INTEGER NOT NULL,
+                     created_by TEXT NOT NULL,
+@@ -355,6 +356,10 @@ class Store:
+                 self._conn.execute(
+                     "ALTER TABLE ota_rollouts ADD COLUMN node_timeout_ms INTEGER NOT NULL DEFAULT 900000"
+                 )
++            if "max_attempts_per_node" not in ota_rollout_cols:
++                self._conn.execute(
++                    "ALTER TABLE ota_rollouts ADD COLUMN max_attempts_per_node INTEGER NOT NULL DEFAULT 3"
++                )
+             ota_rollout_node_cols = {
+                 row["name"]
+                 for row in self._conn.execute("PRAGMA table_info(ota_rollout_nodes)").fetchall()
+@@ -1488,8 +1493,9 @@ class Store:
+                         rollout_id, artifact_id, artifact_url, target_version, hardware,
+                         state, selector_json, canary_count, concurrency,
+                         failure_threshold_percent, node_timeout_ms, require_signed, force, created_by,
++                        max_attempts_per_node,
+                         created_at, started_at
+-                    ) VALUES (?, ?, ?, ?, ?, 'running', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
++                    ) VALUES (?, ?, ?, ?, ?, 'running', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                     """,
+                     (
+                         rollout_id,
+@@ -1505,6 +1511,7 @@ class Store:
+                         int(bool(payload.get("require_signed", True))),
+                         int(bool(payload.get("force", False))),
+                         payload.get("created_by", "ai"),
++                        max(1, min(10, int(payload.get("max_attempts_per_node") or 3))),
+                         ts,
+                         ts,
+                     ),
+@@ -1599,12 +1606,51 @@ class Store:
+             ).fetchall()
+         return [self.ota_rollout_node_from_row(row) for row in rows]
+ 
++    def _requeue_transient_ota_failures_locked(
++        self,
++        rollout_id: str,
++        max_attempts: int,
++        ts: int,
++    ) -> list[dict[str, Any]]:
++        """Put transiently failed nodes back in the queue while attempts remain.
++
++        A node that dies mid-write (RTC watchdog during esp_ota_write) comes back
++        healthy and the same write usually succeeds on the next try, so retrying
++        automatically is better than leaving the rollout paused for an operator.
++        """
++        rows = self._conn.execute(
++            """
++            SELECT * FROM ota_rollout_nodes
++            WHERE rollout_id=?
++              AND state='failed'
++              AND error_code IN ('ota_node_reset','ota_unverified_reboot','ota_node_rollback','ota_node_timeout')
++              AND attempts < ?
++            ORDER BY updated_at
++            """,
++            (rollout_id, max(1, int(max_attempts))),
++        ).fetchall()
++        requeued: list[dict[str, Any]] = []
++        for row in rows:
++            self._conn.execute(
++                """
++                UPDATE ota_rollout_nodes
++                SET state='pending', cmd_id=NULL, error_code=NULL, error_message=NULL, updated_at=?
++                WHERE rollout_id=? AND node_id=? AND state='failed'
++                """,
++                (ts, rollout_id, row["node_id"]),
++            )
++            entry = self.ota_rollout_node_from_row(row)
++            entry["previous_error_code"] = row["error_code"]
++            requeued.append(entry)
++        return requeued
++
+     def _refresh_ota_rollout_state_locked(self, rollout_id: str, ts: int) -> None:
+         rollout = self._conn.execute(
+             "SELECT * FROM ota_rollouts WHERE rollout_id=?", (rollout_id,)
+         ).fetchone()
+         if not rollout or rollout["state"] in {"completed", "cancelled"}:
+             return
++        self._requeue_transient_ota_failures_locked(rollout_id, int(rollout["max_attempts_per_node"]), ts)
+         timeout_cutoff = ts - int(rollout["node_timeout_ms"])
+         self._conn.execute(
+             """
+diff --git a/center_server/tests/test_control_plane.py b/center_server/tests/test_control_plane.py
+index c80745f..074a04f 100644
+--- a/center_server/tests/test_control_plane.py
++++ b/center_server/tests/test_control_plane.py
+@@ -1500,17 +1500,18 @@ class ControlPlaneTest(unittest.TestCase):
+             reset_reason_name="brownout",
+         )
+ 
+-        updated = api.store.list_ota_rollout_nodes(rollout.rollout_id)[0]
+-        self.assertEqual("failed", updated["state"])
+-        self.assertEqual("ota_node_reset", updated["error_code"])
+-        self.assertIn("brownout", updated["error_message"])
+         command = api.store.get_command(row["cmd_id"])
+         self.assertEqual("failed", command["state"])
+         self.assertEqual("node_reset_during_ota", command["error"]["code"])
+         events = [e for e in api.store.list_events(node_id="ota-reset", limit=50) if e["type"] == "ota.node_reset"]
+         self.assertEqual(1, len(events))
+         self.assertEqual("brownout", events[0]["data"]["reset_reason"])
+-        self.assertEqual("paused", api.get_ota_rollout(rollout.rollout_id).state)
++        # attempts < max_attempts_per_node: the node is retried automatically instead of
++        # pausing the rollout for an operator.
++        updated = api.store.list_ota_rollout_nodes(rollout.rollout_id)[0]
++        self.assertEqual("dispatched", updated["state"])
++        self.assertEqual(2, updated["attempts"])
++        self.assertEqual("running", api.get_ota_rollout(rollout.rollout_id).state)
+ 
+     def test_ota_reregister_without_reboot_keeps_dispatch(self) -> None:
+         self.register_version("ota-reconnect", "0.1.0", "boot-reconnect-old")
+@@ -1574,9 +1575,15 @@ class ControlPlaneTest(unittest.TestCase):
+             "ota-rollback", "0.1.0", "boot-rollback-new", reset_reason_name="panic"
+         )
+ 
++        events = [
++            e for e in api.store.list_events(node_id="ota-rollback", limit=50)
++            if e["type"] == "ota.node_reset"
++        ]
++        self.assertEqual(1, len(events))
++        self.assertEqual("ota_node_rollback", events[0]["data"]["error_code"])
+         updated = api.store.list_ota_rollout_nodes(rollout.rollout_id)[0]
+-        self.assertEqual("failed", updated["state"])
+-        self.assertEqual("ota_node_rollback", updated["error_code"])
++        self.assertEqual("dispatched", updated["state"])
++        self.assertEqual(2, updated["attempts"])
+ 
+     def test_same_version_reinstall_reboot_without_result_is_unverified(self) -> None:
+         # Node already runs the rollout target (force reinstall): a reboot alone must
+@@ -1603,15 +1610,16 @@ class ControlPlaneTest(unittest.TestCase):
+ 
+         self.register_version("ota-same", "0.2.2", "boot-same-new", reset_reason_name="watchdog")
+ 
+-        updated = api.store.list_ota_rollout_nodes(rollout.rollout_id)[0]
+-        self.assertEqual("failed", updated["state"])
+-        self.assertEqual("ota_unverified_reboot", updated["error_code"])
+         command = api.store.get_command(row["cmd_id"])
+         self.assertEqual("failed", command["state"])
+         self.assertEqual("node_rebooted_without_result", command["error"]["code"])
+         events = [e for e in api.store.list_events(node_id="ota-same", limit=50) if e["type"] == "ota.node_unverified"]
+         self.assertEqual(1, len(events))
+         self.assertEqual("watchdog", events[0]["data"]["reset_reason"])
++        self.assertEqual("ota_unverified_reboot", events[0]["data"]["error_code"])
++        updated = api.store.list_ota_rollout_nodes(rollout.rollout_id)[0]
++        self.assertEqual("dispatched", updated["state"])
++        self.assertEqual(2, updated["attempts"])
+ 
+     def test_same_version_reinstall_with_device_result_is_confirmed(self) -> None:
+         self.register_version("ota-same-ok", "0.2.2", "boot-same-ok-old")
+@@ -1714,6 +1722,33 @@ class ControlPlaneTest(unittest.TestCase):
+         )
+         self.assertEqual("running", replay.state)
+ 
++    def test_transient_ota_failure_gives_up_after_max_attempts(self) -> None:
++        self.register_version("ota-giveup", "0.1.0", "boot-giveup-old")
++        artifact = self.create_poe_artifact("p4-giveup.bin")
++        rollout = self.run_async(
++            api.create_ota_rollout(
++                self.request,
++                OtaRolloutCreateRequest(
++                    artifact_id=artifact.artifact_id,
++                    target_version="0.2.0",
++                    node_ids=["ota-giveup"],
++                    canary_count=1,
++                    concurrency=1,
++                    max_attempts_per_node=1,
++                    require_signed=False,
++                ),
++            )
++        )
++        row = api.store.list_ota_rollout_nodes(rollout.rollout_id)[0]
++
++        self.register_version("ota-giveup", "0.1.0", "boot-giveup-new", reset_reason_name="watchdog")
++
++        updated = api.store.list_ota_rollout_nodes(rollout.rollout_id)[0]
++        self.assertEqual("failed", updated["state"])
++        self.assertEqual("ota_node_reset", updated["error_code"])
++        self.assertEqual(1, updated["attempts"])
++        self.assertEqual("paused", api.get_ota_rollout(rollout.rollout_id).state)
++
+     def test_ota_rollout_keeps_leased_node_pending(self) -> None:
+         self.register_version("ota-leased", "0.1.0", "boot-leased")
+         acquired = self.acquire_lease("ota-leased")

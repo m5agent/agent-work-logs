@@ -177,6 +177,32 @@
           "detail": "需装 0.2.4"
         }
       ]
+    },
+    {
+      "date": "2026-09-20",
+      "topic": "中台自动重试瞬时 OTA 失败",
+      "commit": "1238df9",
+      "center_version": "0.1.5",
+      "detail": "max_attempts_per_node（默认 3）内的 ota_node_reset / ota_unverified_reboot / ota_node_rollback / ota_node_timeout 自动重排为 pending；命令与事件带 attempt 序号",
+      "observed": "paused rollout rollout-cb5914e85af84511 的失败节点已自动重排（counts 变为 pending:5），操作者只需点一次恢复",
+      "evidence": [
+        "evidence/auto-retry.txt"
+      ],
+      "patches": [
+        "patches/0005-center-ota-auto-retry.patch"
+      ],
+      "checks": [
+        {
+          "name": "单元测试",
+          "status": "PASS",
+          "detail": "79 个用例通过（含瞬时失败重排、次数用尽暂停两条路径）"
+        },
+        {
+          "name": "实机效果",
+          "status": "NOT RUN",
+          "detail": "需要一次真实 rollout 才能观察到自动重试跑完"
+        }
+      ]
     }
   ]
 }

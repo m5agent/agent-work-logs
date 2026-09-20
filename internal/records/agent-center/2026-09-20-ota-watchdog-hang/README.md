@@ -54,3 +54,9 @@
 - 另修一个中台缺陷（`527e2c8`）：被拒绝的 OTA create（如 `ota_rollout_overlap`）不再消耗一次性令牌。
 - 证据：`evidence/flash-breadcrumb-evidence.txt`、`evidence/firmware-0.2.4-build.txt`；
   patch：`0003-center-token-not-burned.patch`、`0004-firmware-hpm-off.patch`。
+
+## 追加（follow-up）：中台自动重试（0.1.5）
+
+- 用户此前需要"一直点恢复重试"，现改为 rollout 内部自动重试：`max_attempts_per_node`
+  （默认 3）内，瞬时失败（复位/未验证/回滚/超时）自动重排，用尽才判失败并暂停。
+- 证据：`evidence/auto-retry.txt`；patch：`0005-center-ota-auto-retry.patch`；提交 `1238df9`。

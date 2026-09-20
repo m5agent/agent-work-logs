@@ -1,0 +1,12 @@
+# 证据：中台自动重试（0.1.5）
+
+- 新增 `max_attempts_per_node`（默认 3，范围 1-10），写进 `ota_rollouts`（含迁移）。
+- `_refresh_ota_rollout_state_locked()` 在 canary/阈值判定**之前**，把瞬时失败
+  （`ota_node_reset` / `ota_unverified_reboot` / `ota_node_rollback` / `ota_node_timeout`）
+  且 `attempts < max_attempts_per_node` 的节点重新排回 `pending`；只有次数用尽才计为失败。
+- 派发命令参数与 `ota.node_dispatched` 事件带 `attempt` 序号，重试在命令历史里可见。
+- 单元测试（79 个）新增/调整：
+  - 复位后节点被自动重排（attempts=2，rollout 保持 running）；
+  - `max_attempts_per_node=1` 时用尽即 failed 并暂停 rollout。
+- 实测：上一次 paused 的 rollout（rollout-cb5914e85af84511）在升级后其失败节点已被重排为 pending
+  （counts 从 failed:1/pending:4 变为 pending:5），操作者只需点一次“恢复”即可让它继续自动重试。

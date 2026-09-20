@@ -83,3 +83,11 @@
   便于与已知 flash 芯片问题对齐。0.2.4 已构建（1212880 B、SHA-256 `b74b5a5f…`），未烧录。
 - 中台另修：被拒绝的 create 不再消耗一次性令牌（`527e2c8`，服务版本 0.1.4）。
 - 验证边界：HPM 关闭的收益需要实机 A/B（装 0.2.4 → 再 force 重刷，比较卡死率）才能确认。
+
+## 追加（follow-up）：自动重试
+
+- 背景：单节点一次 OTA 的卡死概率约 40%~75%，0.2.3 升级时一台机器需要人工点 5 次恢复。
+- 改动：rollout 增加 `max_attempts_per_node`（默认 3）；瞬时失败（`ota_node_reset`、
+  `ota_unverified_reboot`、`ota_node_rollback`、`ota_node_timeout`）在次数未用尽时自动重排为
+  `pending`，不触发 canary/阈值暂停；派发参数与事件带 `attempt` 序号。
+- 验证：79 个单元测试通过；中台 0.1.5 已部署。实测上一条 paused rollout 的失败节点已被重排为 pending。
