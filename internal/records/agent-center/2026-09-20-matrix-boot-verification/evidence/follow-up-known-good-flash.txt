@@ -1,0 +1,45 @@
+# 追加：烧录官方已知可用恢复固件后的观察（2026-09-20，UTC）
+
+## 动作
+
+- 目标：同一节点，烧录内部 P268 CoreMatrix 已知可用恢复固件（artifact 890,848 B，
+  SHA-256 `ceb16b63ef0b39c16ed1c745ac3919ec399f21e3607b23fd87c475d2658b6f49`，地址 0x0）。
+- 该动作对应工程已在控制台批准的审批（恢复烧录）。
+- 该任务 `passed`；`flash` 命令结果：size/sha256 与请求一致、`rebooted: true`。
+
+## 观察 1：平台复位/重启路径问题再次复现
+
+```text
+flash 任务自带的 monitor：0 字节（camera_preview frames=0）
+真断电上电后：3676 字节完整启动日志
+```
+
+与上一轮的 A/B 完全一致：**烧录后的"自动重启"不生效，必须真断电上电**。这是第二次独立复现。
+
+## 观察 2：官方固件能正常启动到应用
+
+```text
+ESP-ROM:esp32c61-eco3-20250228
+I (23) boot: ESP-IDF v6.1-dev-dirty 2nd stage bootloader
+I (28) boot: compile time Jan 16 2026 10:56:53
+I (40) boot.esp32c61: SPI Flash Size : 8MB
+...
+I (431) test_proto: Test protocol initialized successfully (UART1, TX:G1, RX:G0, Baud:115200)
+I (451) test_ctrl: Test control ready, waiting for commands...
+```
+
+结论：**硬件、烧录路径、启动链路全部正常**；该官方固件是产测固件，启动后等待命令，不主动点亮点阵。
+
+## 观察 3：相机快照
+
+烧录并断电上电后抓取一帧（640x480 JPEG，约 15 KB）：夹具区域呈暗场，未见点阵发光。
+该固件不主动驱动显示，因此这一帧不能作为"点阵能力"的证据，也不构成失败。
+
+## 附带发现
+
+官方恢复固件按 **8MB flash** 编译，而该 DUT 的 flash 为 16MB（我们自己的镜像按 16MB 构建）。
+两者都能启动；后续构建需继续以 16MB/DIO 与 DUT 实际一致为准。
+
+## 当前设备状态
+
+DUT flash 中现在存放的是官方恢复固件（本次覆盖了我们的滚动字固件），可随时重新烧录。
