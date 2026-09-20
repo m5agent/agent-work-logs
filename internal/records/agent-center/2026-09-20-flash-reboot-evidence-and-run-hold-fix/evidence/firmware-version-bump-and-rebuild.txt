@@ -1,0 +1,75 @@
+# 证据 6（follow-up）：固件/中台版本号补齐与重新构建
+
+来源：工作区源码 + 受控容器构建器 + 常驻服务 /health
+时间：本机本地时间（Asia/Shanghai）。节点标识已脱敏。
+文件性质：summary。
+
+## 1. 为什么必须升版本
+
+- P4 上报的节点版本 `fw` 直接来自 `esp_app_get_description()->version`，
+  即根 `CMakeLists.txt` 的 `PROJECT_VER`（`main/app_ota.c: app_ota_running_version()` 被
+  register / heartbeat / health / info 复用）。
+- 中台 OTA 确认逻辑要求节点上报的 `fw` 等于 rollout 的 `target_version`
+  （`store.confirm_ota_node()`），且设备侧会拒绝安装与自己当前版本相同的镜像
+  （`app_ota.c`：`request->version == 当前版本` 时返回 `ESP_ERR_INVALID_STATE`，除非 force）。
+- 因此：行为改变但不升版本，会让两个不同构建都报同一个 `fw`，OTA 无法区分与确认。
+  本次（迁移到新中台地址 + `rebooted` 语义修复）属于必须升版本的变更。
+
+## 2. 本次改动
+
+| 项 | 变更前 | 变更后 | 位置 |
+| --- | --- | --- | --- |
+| P4 固件版本 | `0.2.0` | **`0.2.1`** | `CMakeLists.txt` `set(PROJECT_VER ...)` |
+| 迁移文档基线 | 当前基线 0.2.0 | 当前基线 0.2.1 | `docs/P4_OTA_WIRED_MIGRATION.md` |
+| 中台服务版本 | `0.1.0` | **`0.1.1`** | `center_server/center_server/__init__.py`（仅 /health 与 OpenAPI 展示用） |
+
+## 3. 重新构建（v5.5.4 / esp32p4）
+
+```text
+status=succeeded  exit_code=0  duration≈31.9 s
+image=espressif/idf:v5.5.4  platform=linux/arm64
+ESP32-P4-Flasher.bin  1211168 B  SHA-256 42be5241ab1b6486ecf0ea53efdda6ab4901d227ec87195ac9d33ab237802910
+```
+
+固件内 `esp_app_desc_t`（偏移 0x20，magic `0xabcd5432`）解析结果：
+
+```text
+version    : 0.2.1
+project    : ESP32-P4-Flasher
+build date : Sep 20 2026 02:55:55
+idf_ver    : v5.5.4
+```
+
+即：不是只改了一行文本，而是**产物本身**已携带 0.2.1。
+
+## 4. 顺带修复的构建环境问题
+
+第一次重建失败在环境而非代码：
+
+```text
+ERROR: 'git fetch origin' failed with exit code 128
+fatal: unable to access 'https://github.com/espressif/esp-serial-flasher.git/':
+       Failed to connect to 127.0.0.1 port 7890
+```
+
+- 原因：改 `CMakeLists.txt` 触发 CMake 重新配置，组件管理器要在容器内 `git fetch`；
+  而构建器 `.env.local` 里的 `ESP_BUILD_PROXY=http://127.0.0.1:7890` 是**容器回环**，覆盖了
+  Docker Desktop 注入的可用代理。
+- 处理：按构建器文档改为宿主可达地址（`http://<宿主机局域网地址>:7890`），
+  并在宿主机侧确认该地址可用（`curl -x` 200）。
+  注意：`host.docker.internal` 只对容器可用，会让宿主机侧的 docker CLI 失败（exit 69），
+  因此统一使用宿主机局域网地址。
+
+## 5. 中台侧验证
+
+```text
+py_compile 通过
+unittest  71 个用例 OK（连续运行）
+/health -> {"ok": true, "version": "0.1.1", ...}
+GET /api/v1/nodes -> 5 台 online，fw 仍为 0.2.0（未烧录新固件，符合预期）
+```
+
+## 6. 边界
+
+- 新版本固件**未烧录**到任何治具节点；节点的 `fw` 仍是 0.2.0，直到获得烧录授权。
+- 中台版本号只影响 /health 与 OpenAPI 展示，节点不消费该字段（节点只消费 `config_version`）。

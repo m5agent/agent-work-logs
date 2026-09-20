@@ -93,6 +93,61 @@
     "结论1撤回：flash 收尾的自动复位是有效的；把'缺 ROM banner'当作'未复位'证据不成立。",
     "结论2成立但根因是截止时间被重复命中重置，而不是缺少超时判定。",
     "'rebooted' 字段原为请求回显，已改为真实复位结果；这属于证据可信度缺陷，优先修复。",
-    "本记录同时更正 2026-09-20-matrix-boot-verification 中'复位路径不可靠'的判断。"
+    "本记录同时更正 2026-09-20-matrix-boot-verification 中'复位路径不可靠'的判断。",
+    "follow-up：固件版本升至 0.2.1、中台版本升至 0.1.1；交付产物 SHA-256 见 follow_ups[0].build。"
+  ],
+  "follow_ups": [
+    {
+      "date": "2026-09-20",
+      "topic": "补齐固件与服务版本号并重新构建",
+      "reason": "首轮改了行为但未递增 PROJECT_VER；fw 直接来自 esp_app_desc.version 且 OTA 以 fw == target_version 判定成功，未升版本会让不同构建无法区分",
+      "supersedes": "firmware.sha256 / checks[固件修复：编译] / evidence/firmware-build.txt 的交付结论（保留为历史状态）",
+      "changes": [
+        "CMakeLists.txt: PROJECT_VER 0.2.0 -> 0.2.1",
+        "docs/P4_OTA_WIRED_MIGRATION.md: 基线说明同步为 0.2.1",
+        "center_server/center_server/__init__.py: __version__ 0.1.0 -> 0.1.1"
+      ],
+      "build": {
+        "status": "succeeded",
+        "idf_version": "v5.5.4",
+        "target": "esp32p4",
+        "size": 1211168,
+        "sha256": "42be5241ab1b6486ecf0ea53efdda6ab4901d227ec87195ac9d33ab237802910",
+        "app_desc_version": "0.2.1",
+        "app_desc_magic_ok": true
+      },
+      "checks": [
+        {
+          "name": "py_compile",
+          "status": "PASS",
+          "detail": "center_server 5 个文件编译通过"
+        },
+        {
+          "name": "unittest",
+          "status": "PASS",
+          "detail": "71 个用例 OK"
+        },
+        {
+          "name": "deployment",
+          "status": "PASS",
+          "detail": "/health 返回 version=0.1.1；5 台节点 online，fw 仍为 0.2.0"
+        },
+        {
+          "name": "实机烧录新版本固件",
+          "status": "NOT RUN",
+          "detail": "未获得烧录授权"
+        }
+      ],
+      "environment_fix": {
+        "problem": "ESP_BUILD_PROXY 指向容器回环 127.0.0.1:7890，覆盖了 Docker Desktop 注入的可用代理，导致 CMake 重新配置时组件管理器 git fetch 失败",
+        "solution": "改为宿主可达的局域网代理地址；host.docker.internal 仅容器可用，会让宿主机侧 docker CLI 失败（exit 69）"
+      },
+      "evidence": [
+        "evidence/firmware-version-bump-and-rebuild.txt"
+      ],
+      "patches": [
+        "patches/0003-version-bumps.patch"
+      ]
+    }
   ]
 }

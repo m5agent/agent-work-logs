@@ -130,3 +130,23 @@ git apply --check patches/0002-firmware-truthful-reboot-result.patch      # base
 - 固件改动回滚：不烧录即无影响；如需回退，忽略 `patches/0002` 即可。
 - 后续若做实机复测：先读取 `device-test-center` skill、确认目标节点 online/allocatable，
   烧录前必须再次取得用户明确授权。
+
+## 追加（follow-up，同日）：版本号与交付产物
+
+- 遗漏项：首轮只改了行为（`rebooted` 语义）与默认中台地址，没有递增 `PROJECT_VER`。
+  由于 `fw` 来自 `esp_app_desc.version`、OTA 以 `fw == target_version` 判定成功、
+  且设备侧拒绝安装与当前版本相同的镜像，未升版本会让两个不同的构建无法区分。
+- 处理：
+  - P4 固件 `0.2.0 → 0.2.1`（`CMakeLists.txt`），并同步 `docs/P4_OTA_WIRED_MIGRATION.md` 的基线说明；
+  - 中台服务 `0.1.0 → 0.1.1`（`center_server/center_server/__init__.py`；节点不消费该字段）。
+- 重新构建并**核对产物内部字段**（不只是改一行文本）：受控构建器 v5.5.4 / esp32p4 成功，
+  `ESP32-P4-Flasher.bin` 1211168 B、
+  SHA-256 `42be5241ab1b6486ecf0ea53efdda6ab4901d227ec87195ac9d33ab237802910`，
+  解析 `esp_app_desc_t`（magic 0xabcd5432）得到 `version=0.2.1`、`idf_ver=v5.5.4`。
+- 中台侧：`py_compile` 通过、71 个用例 OK，重启后 `/health` 返回 `version=0.1.1`；
+  节点仍报 `fw=0.2.0`（未烧录新固件，符合预期）。
+- 构建环境顺带修复：改 `CMakeLists.txt` 会触发 CMake 重新配置 → 容器内组件管理器 `git fetch`。
+  构建器 `.env.local` 里的容器回环代理（`127.0.0.1:7890`）会覆盖 Docker Desktop 注入的可用代理导致失败；
+  已改为宿主可达的局域网代理地址并从宿主机验证可用。
+- 交付以 patch `0003-version-bumps.patch` + `evidence/firmware-version-bump-and-rebuild.txt` 为准；
+  首轮 `evidence/firmware-build.txt` 的 0.2.0 产物保留为历史状态。

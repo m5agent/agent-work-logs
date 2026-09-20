@@ -49,3 +49,16 @@
   补测条件：对已授权节点建 flash + serial_expect 任务，确认窗口结束后 1~2 s 内进入终态。
 - 未分析为什么复位后最早 0.3~0.4 s 的串口字节不在采集窗口内（怀疑与监视通道/ RX 环形缓冲时序有关），
   本记录只给出观测事实与其对结论的影响。
+
+## 追加（follow-up，同日）：补齐版本号
+
+- 首轮交付遗漏：改了固件行为却没有递增 `PROJECT_VER`。这在本项目是实质缺陷——
+  节点上报的 `fw` 直接来自 `esp_app_desc.version`，中台 OTA 靠 `fw == target_version` 确认成功，
+  设备侧也会拒绝安装与当前版本相同的镜像。两个不同构建报同一个版本号，OTA 无法区分。
+- 已补：P4 固件 `0.2.0 → 0.2.1`（`CMakeLists.txt`），迁移文档基线同步；
+  中台服务 `0.1.0 → 0.1.1`（仅 /health 与 OpenAPI 展示）。
+- 已重新构建并核对产物内部字段：`ESP32-P4-Flasher.bin` 1211168 B、
+  SHA-256 `42be5241ab1b6486ecf0ea53efdda6ab4901d227ec87195ac9d33ab237802910`，
+  `esp_app_desc_t.version = 0.2.1`。
+- 新增证据 `evidence/firmware-version-bump-and-rebuild.txt`、patch `patches/0003-version-bumps.patch`；
+  首轮的 `evidence/firmware-build.txt`（0.2.0 构建）保留为当时状态，交付以本追加为准。
