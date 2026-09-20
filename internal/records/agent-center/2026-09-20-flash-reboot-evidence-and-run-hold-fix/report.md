@@ -150,3 +150,14 @@ git apply --check patches/0002-firmware-truthful-reboot-result.patch      # base
   已改为宿主可达的局域网代理地址并从宿主机验证可用。
 - 交付以 patch `0003-version-bumps.patch` + `evidence/firmware-version-bump-and-rebuild.txt` 为准；
   首轮 `evidence/firmware-build.txt` 的 0.2.0 产物保留为历史状态。
+
+## 追加（follow-up，同日）：交付与部署
+
+- 交付（delivery）：代码直推内部 GitLab `main`，未走 PR/MR（用户明确要求）：
+  `7966d15..f210ef9`；四个提交分别覆盖中台 run_hold 修复、固件复位结果与版本号、
+  skill 地址、构建产物忽略与启动脚本可移植化。
+- 部署（deployment）：重启常驻服务后 `pid=48461`，`/health` 返回 `version=0.1.1`，
+  启动日志出现 `Application startup complete.`（说明 lifespan 生效、后台结算循环随进程启动），
+  5 台节点重新注册为 online / idle。
+- 交付前的本地检查：`py_compile`、71 个单元测试、`node --check`、`git diff --check` 全部通过。
+- 仍未执行：烧录 0.2.1 固件（需授权）、真实硬件任务的到点终态端到端复测。

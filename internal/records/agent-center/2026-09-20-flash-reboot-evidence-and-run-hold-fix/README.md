@@ -62,3 +62,12 @@
   `esp_app_desc_t.version = 0.2.1`。
 - 新增证据 `evidence/firmware-version-bump-and-rebuild.txt`、patch `patches/0003-version-bumps.patch`；
   首轮的 `evidence/firmware-build.txt`（0.2.0 构建）保留为当时状态，交付以本追加为准。
+
+## 追加（follow-up，同日）：交付与部署
+
+- 代码已直推内部 GitLab `main`（用户要求不用 PR/MR）：`7966d15..f210ef9`，
+  四个提交 `11ff203`（中台 run_hold 修复）、`5ff5f7c`（固件复位结果 + 版本 0.2.1）、
+  `d86b24e`（skill 指向迁移后中台）、`f210ef9`（忽略构建产物 + 启动脚本可移植）。
+- 中台服务已重启：pid 48461，`/health` 返回 `version=0.1.1`，5 台节点全部 online / idle。
+- 证据 `evidence/delivery-push-and-restart.txt`。
+- 仍未做：烧录 0.2.1 固件、真实硬件任务端到端复测（都需要另行授权）。

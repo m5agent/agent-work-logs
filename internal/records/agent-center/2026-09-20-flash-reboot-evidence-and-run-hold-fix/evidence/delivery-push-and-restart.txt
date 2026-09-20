@@ -1,0 +1,42 @@
+# 证据 7（follow-up）：代码推送与中台重启
+
+来源：源码仓库 git 操作 + 常驻服务 launchctl/HTTP 检查
+时间：本机本地时间（Asia/Shanghai）。内网地址与节点标识已脱敏。
+文件性质：summary。
+
+## 1. 推送（用户要求直推 main，不用 PR/MR）
+
+```text
+repository : 内部 GitLab esp-flasher-by-esp32p4（项目路径见内网）
+branch     : main
+push       : 7966d15..f210ef9  main -> main
+after fetch: HEAD...origin/main = 0 0
+author     : m5agent <dev.bot@m5stack.com>
+```
+
+四个提交（按提交顺序）：
+
+| commit | 主题 | 内容 |
+| --- | --- | --- |
+| `11ff203` | End serial-expect run holds on time instead of sliding the deadline | store.py 重复命中不延长；main.py 后台结算循环；4 个回归用例；中台版本 0.1.1 |
+| `5ff5f7c` | Report the real post-flash reboot result and pin the center endpoint | app_flasher.c/.h + app_cmd.c 真实复位结果；app_cfg.c 强制迁移中台地址；PROJECT_VER 0.2.0 → 0.2.1 与文档同步 |
+| `d86b24e` | Point the device-test-center skill at the migrated center | skill 的 BASE_URL/OPENAPI 指向迁移后的中台 |
+| `f210ef9` | Ignore builder output and make the service launcher portable | `.gitignore` 增加 `.esp-build/`；`center_server/start_service.sh` 去掉硬编码绝对路径，改为自解析 checkout 路径 |
+
+推送前检查：`py_compile` 通过、71 个单测 OK、`node --check web/app.js web/ota.js` OK、`git diff --check` OK。
+
+## 2. 中台重启
+
+```text
+重启前：active tasks = 0，in-flight commands = 0
+launchctl kickstart -k com.m5agent.esp-flasher-center
+重启后：launchd state = running，pid = 48461
+GET /health        -> ok=true, version=0.1.1
+GET /api/v1/nodes  -> 5 台 online / idle，fw 仍为 0.2.0（未烧录新固件）
+uvicorn stderr     -> Application startup complete.（lifespan 生效，后台结算循环已启动）
+```
+
+## 3. 边界
+
+- 本次只推送源码与重启服务；**未**烧录 0.2.1 固件到任何治具节点，也未跑真实硬件任务。
+- 固件 0.2.1 的交付物仍以证据 6 的 SHA-256 为准。

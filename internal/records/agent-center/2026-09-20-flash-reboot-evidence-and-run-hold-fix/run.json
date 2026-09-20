@@ -94,7 +94,8 @@
     "结论2成立但根因是截止时间被重复命中重置，而不是缺少超时判定。",
     "'rebooted' 字段原为请求回显，已改为真实复位结果；这属于证据可信度缺陷，优先修复。",
     "本记录同时更正 2026-09-20-matrix-boot-verification 中'复位路径不可靠'的判断。",
-    "follow-up：固件版本升至 0.2.1、中台版本升至 0.1.1；交付产物 SHA-256 见 follow_ups[0].build。"
+    "follow-up：固件版本升至 0.2.1、中台版本升至 0.1.1；交付产物 SHA-256 见 follow_ups[0].build。",
+    "follow-up：代码已直推 main（7966d15..f210ef9）并重启中台（pid 48461，/health 0.1.1）；实机复测仍未执行。"
   ],
   "follow_ups": [
     {
@@ -147,6 +148,75 @@
       ],
       "patches": [
         "patches/0003-version-bumps.patch"
+      ]
+    },
+    {
+      "date": "2026-09-20",
+      "topic": "代码直推 main 与中台服务重启",
+      "authorization": "用户明确要求：重启中台服务；所有修改直接推送，不用 PR",
+      "delivery": {
+        "repository": "内部 GitLab esp-flasher-by-esp32p4（项目路径见内网）",
+        "branch": "main",
+        "push": "7966d15..f210ef9",
+        "commits": [
+          {
+            "sha": "11ff203",
+            "subject": "End serial-expect run holds on time instead of sliding the deadline"
+          },
+          {
+            "sha": "5ff5f7c",
+            "subject": "Report the real post-flash reboot result and pin the center endpoint"
+          },
+          {
+            "sha": "d86b24e",
+            "subject": "Point the device-test-center skill at the migrated center"
+          },
+          {
+            "sha": "f210ef9",
+            "subject": "Ignore builder output and make the service launcher portable"
+          }
+        ],
+        "author": "m5agent <dev.bot@m5stack.com>",
+        "pre_push_checks": [
+          "py_compile",
+          "71 unittests",
+          "node --check app.js/ota.js",
+          "git diff --check"
+        ]
+      },
+      "deployment": {
+        "service": "com.m5agent.esp-flasher-center",
+        "pid": 48461,
+        "health_version": "0.1.1",
+        "nodes_online": 5,
+        "nodes_idle": 5,
+        "observed_fw": "0.2.0",
+        "note": "重启前确认无进行中任务与命令；启动日志 Application startup complete. 表示 lifespan 生效"
+      },
+      "checks": [
+        {
+          "name": "delivery",
+          "status": "PASS",
+          "detail": "推送后 HEAD...origin/main = 0 0"
+        },
+        {
+          "name": "deployment",
+          "status": "PASS",
+          "detail": "/health ok=true version=0.1.1，5 台节点 online/idle"
+        },
+        {
+          "name": "实机烧录 0.2.1 固件",
+          "status": "NOT RUN",
+          "detail": "未获烧录授权"
+        },
+        {
+          "name": "真实任务到点终态端到端复测",
+          "status": "NOT RUN",
+          "detail": "未跑硬件任务"
+        }
+      ],
+      "evidence": [
+        "evidence/delivery-push-and-restart.txt"
       ]
     }
   ]
