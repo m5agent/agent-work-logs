@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "date": "2026-09-20",
+  "kind": "hardware_test",
+  "overall_status": "PASS",
+  "publish": "internal",
+  "title": "matrix DUT 烧录后不启动的验证：撤回加密判断，分离平台与固件缺陷",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "device-test-agent",
+    "base_commit": "eebbbbd",
+    "working_tree": "未改动源码（仅验证）"
+  },
+  "hardware": {
+    "dut": "ESP32-C61 matrix 节点（标识已脱敏）",
+    "fixture": "P4 治具节点（标识已脱敏）",
+    "power": "fixture usb_power 供电；uart_trusted=true",
+    "serial_baud": 115200
+  },
+  "firmware": {
+    "artifact": "corematrix-maker-faire-porto-2026-merged",
+    "sha256": "5d11114535806f4740e0914c5c2e5ea11b9877851c05c577d3bdf59160dad286",
+    "size": 264352,
+    "flash_address": 0,
+    "idf_version": "v5.5.5",
+    "target": "esp32c61"
+  },
+  "execution": {
+    "environment": "macOS 工作站 + 设备控制面（P4 治具）",
+    "task_id": "85e5691d-d370-455f-90f5-566f585904c9",
+    "session_id": "01a0b3dc-939e-73b1-9176-0d2d44f896b2",
+    "started_at": "2026-09-20T02:05:00+00:00",
+    "finished_at": "2026-09-20T02:35:00+00:00"
+  },
+  "checks": [
+    {
+      "name": "flash readback vs image",
+      "status": "PASS",
+      "detail": "读回 0x0 前 4096 字节与 merged 镜像对应区间 SHA-256 一致（cbfaf5a1…）"
+    },
+    {
+      "name": "rom security_info re-read",
+      "status": "PASS",
+      "detail": "两次一致的 flash_enc=true，但 chip=UNKNOWN，判定为不足以支撑加密结论"
+    },
+    {
+      "name": "reset vs power-cycle A/B",
+      "status": "PASS",
+      "detail": "控制面 reset 后 0 字节；fixture 断电上电后 3118 字节完整引导日志"
+    },
+    {
+      "name": "boot verification",
+      "status": "PASS",
+      "detail": "ESP-ROM esp32c61-eco3 + IDF v5.5.5 bootloader + app（编译时间与本次构建一致）"
+    },
+    {
+      "name": "application display",
+      "status": "FAIL",
+      "detail": "IOE1 revision read failed: ESP_ERR_INVALID_STATE → display init failed"
+    },
+    {
+      "name": "firmware init vs factory HAL",
+      "status": "PASS",
+      "detail": "差异：缺 PMIC 初始化、IOE 引脚索引差 1、I2C 100k vs 工厂 400k"
+    },
+    {
+      "name": "prior working evidence",
+      "status": "PASS",
+      "detail": "同节点 2026-09-16~18 存在 12.5 MB 串口会话（上一版滚动固件帧日志）"
+    }
+  ],
+  "evidence": [
+    "evidence/boot-log-after-power-cycle.txt",
+    "evidence/ab-reset-vs-power.txt",
+    "evidence/firmware-init-vs-factory.txt"
+  ],
+  "notes": [
+    "撤回依据单条 ROM 读数得出的 flash encryption 结论；该读数芯片识别为 UNKNOWN，证据强度不足。",
+    "治具复位路径必须修复，否则任何烧录后的自动验证都会误判为固件不启动。",
+    "板级初始化应以官方工厂固件 HAL 为准：PMIC 先行、IOE 引脚按 PIN 常量、I2C 400 kHz。",
+    "该 DUT 之前可正常烧录运行，与工程师判断一致。"
+  ]
+}

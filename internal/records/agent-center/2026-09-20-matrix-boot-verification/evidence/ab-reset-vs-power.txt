@@ -1,0 +1,28 @@
+# 证据 2：A/B 对比 —— 控制面复位 vs 真断电上电
+
+## A) 控制面 reset（`POST /api/v1/nodes/<node>/reset`，命令 done）
+
+```text
+boot10: bytes = 0
+tail10: bytes = 0
+```
+
+即：复位命令成功，但 DUT **没有任何串口输出**（连 ROM banner 都没有）。
+
+## B) 真实断电上电（fixture usb_power 关 → 开）
+
+```text
+新串口 session: bytes = 3118
+内容见 boot-log-after-power-cycle.txt（完整 ROM + IDF bootloader + app 启动日志）
+```
+
+## 结论
+
+- 同一块 DUT、同一份镜像：**控制面复位后静默，真断电上电后正常启动**。
+- 因此"烧录→自动重启→等待串口断言"的超时属于**平台复位路径**问题，不是固件没跑起来。
+- 也说明此前"未加密镜像无法启动"的判断不成立：ROM 能正常加载并跳转到应用。
+
+## 参考：此前该节点的工作记录
+
+同一节点在 2026-09-16 至 2026-09-18 期间有一个 12.5 MB 的串口会话，内容为上一版字模滚动固件的帧日志
+（`COREMATRIX_DIGIT_FRAME ...`），说明该 DUT 之前确实能正常烧录、正常跑。

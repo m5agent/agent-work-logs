@@ -1,0 +1,18 @@
+# 证据 3：我们固件的板级初始化 vs 官方工厂固件（同一块板）
+
+对比对象：任务工作区 `main/corematrix_display.cpp` 与内部 C158-CoreMatrix 工厂固件的 HAL 层
+（`board/board_config.h`、`hal/board_hal.cpp`、`hal/tm1680.cpp`；仓库地址不在此记录）。
+
+| 项 | 工厂固件（可运行） | 我们的固件 | 影响 |
+| --- | --- | --- | --- |
+| I2C 端口 / 引脚 | I2C_NUM_0，SDA=GPIO0，SCL=GPIO1 | 相同 | 无 |
+| I2C 速率 | 400 kHz | 100 kHz | 偏低但通常仍可通信 |
+| PMIC（M5PM1 @0x6E） | 建总线后**先初始化 PMIC**（供电/充电配置） | **未初始化** | 供电相关初始化缺失 |
+| IOE1 地址 | 0x4F | 0x4F | 无 |
+| IOE1 点阵使能引脚 | `M5IOE1_PIN_4` | 索引 3 | 引脚错位 |
+| IOE1 Grove 使能引脚 | `M5IOE1_PIN_5` | 索引 4 | 引脚错位 |
+| IOE1 蜂鸣器电源引脚 | `M5IOE1_PIN_2` | 索引 1 | 引脚错位 |
+| TM1680 地址 / 初始化序列 | 0x72；0x80,0xA4,0x98,0x81,0xB1,0x83 | 地址与序列相同 | 无 |
+
+运行日志中的失败点：IOE1 版本寄存器读取返回 `ESP_ERR_INVALID_STATE`（总线无应答），随后 display init 失败。
+即：点阵不亮的直接原因是 IOE1 没有应答，而我们的初始化顺序与引脚映射跟官方实现不一致。
