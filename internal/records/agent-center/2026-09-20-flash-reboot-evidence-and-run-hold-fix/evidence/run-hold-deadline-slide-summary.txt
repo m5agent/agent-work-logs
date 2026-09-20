@@ -1,0 +1,40 @@
+# 证据 2：串口断言重复命中把 run_hold 截止时间一路向后推
+
+来源：控制面 SQLite events（type=task.running_hold）+ tasks.request_json。
+时间：本机本地时间（Asia/Shanghai）。节点与设备标识已脱敏。
+文件性质：summary（由原始事件行整理，非 raw dump）。
+
+## 任务参数
+
+- 任务 task-…423c：run_duration_ms=45000，checks=[serial_expect TEXT_SCROLL_VISIBLE, timeout_ms=30000]
+- 断言在 monitor 打开后 2 s 内命中（10:28:17），随后进入 running_test / run_hold
+
+## 每次命中都重写 run_until_ms
+
+| # | 事件时间 | 新 run_until_ms（本地时间）| 相对上一次 |
+| --- | --- | --- | --- |
+| 1 | 10:28:17.665 | 10:29:02.664 |  |
+| 2 | 10:28:34.516 | 10:29:19.515 | +16.9 s |
+| 3 | 10:28:51.376 | 10:29:36.374 | +16.9 s |
+| 4 | 10:29:08.235 | 10:29:53.234 | +16.9 s |
+| 5 | 10:29:25.095 | 10:30:10.093 | +16.9 s |
+| 6 | 10:29:41.955 | 10:30:26.954 | +16.9 s |
+| 7 | 10:29:58.809 | 10:30:43.808 | +16.9 s |
+| 8 | 10:30:15.675 | 10:31:00.673 | +16.9 s |
+| 9 | 10:30:32.544 | 10:31:17.543 | +16.9 s |
+| 10 | 10:30:49.394 | 10:31:34.392 | +16.8 s |
+| 11 | 10:31:06.253 | 10:31:51.252 | +16.9 s |
+| 12 | 10:31:23.113 | 10:32:08.112 | +16.9 s |
+
+## 结果
+
+- 共 12 次 task.running_hold 事件，跨越 10:28:17.665 ~ 10:31:23.113
+- 每次命中都把截止时间重设为“命中时刻 + 45 s”，上一次的截止时间从未到期
+- app 每约 16.8 s 打印一次 TEXT_SCROLL_VISIBLE，因此该任务永远不会进入终态
+- 任务最终在 10:31:34 由人工 cancel 结束（state=cancelled, current_step=run_hold）
+
+## 代码位置
+
+center_server/center_server/store.py: Store.maybe_pass_serial_expect()
+命中后无条件执行 request["run_until_ms"] = ts + run_duration_ms，且任务已处于
+current_step='run_hold' 时仍会再次进入该分支。

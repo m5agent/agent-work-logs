@@ -1,0 +1,31 @@
+# 证据 5：中台修复部署后的自检
+
+来源：LaunchAgent（用户级常驻服务）+ 控制面 HTTP API
+时间：本机本地时间（Asia/Shanghai）
+端点：内部测试端点（未公开），端口与地址已脱敏
+
+## 部署动作
+
+```text
+# 重启前确认无进行中的任务/命令
+select count(*) from tasks where state in ('created','assigned','preparing','downloading_firmware','flashing','rebooting_target','waiting_boot','running_test','collecting_result')  -> 0
+select count(*) from commands where state in ('pending','dispatched','acked','running')  -> 0
+
+# 重启常驻服务（launchctl kickstart -k com.m5agent.esp-flasher-center）
+```
+
+## 重启后
+
+```text
+GET /health -> {"ok": true, "version": "0.1.0", ...}
+launchd -> state = running, pid = 46909（新进程）
+uvicorn stderr -> "Application startup complete."（lifespan 已执行，后台结算循环随之启动）
+节点盘点（GET /api/v1/nodes）：5 台全部 online / idle / allocatable / fw 0.2.0
+```
+
+## 边界
+
+- 后台 1 s 结算循环的行为由单元测试覆盖（证据 3）；
+  本次没有创建真实硬件任务，因此"到点落终态"未在实机上端到端复测。
+- 若需要实机复测：对已授权节点创建 flash + serial_expect 任务，
+  断言命中后等待 run_duration_ms，确认状态在窗口结束后的 1~2 s 内落到 passed。

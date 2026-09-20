@@ -1,0 +1,63 @@
+# 证据 1：flash 收尾的复位确实执行（时间线核对）
+
+来源：控制面 SQLite（commands / serial_chunks / tasks）+ 串口会话日志文件。
+时间：本机本地时间（Asia/Shanghai）。节点与设备标识已脱敏。
+文件性质：summary（由原始 DB 行与会话日志整理，非 raw dump）。
+
+## 1. 被测任务
+
+- 任务：task-…423c（flash_and_smoke_test，run_duration_ms=45000）
+- 固件：fw-…41ff，298080 B，SHA-256 665758ac…
+- 串口断言：TEXT_SCROLL_VISIBLE，timeout_ms=30000
+- 任务终态：cancelled（人工取消，10:31:34）
+
+## 2. 该节点同一时间窗的命令序列
+
+| 本地时间 | 命令 | 状态 | 备注 |
+| --- | --- | --- | --- |
+| 10:27:43.917 | monitor_close | done | 任务前置，关闭自动监视 |
+| 10:27:43.951 | flash | dispatched | — |
+| 10:28:15.501 | flash | done | flash_ms=31410，结果 rebooted:true |
+| 10:28:15.550 | camera_preview_open | done | — |
+| 10:28:15.592 | monitor_open | done | 建立新会话 ser-…5461 |
+
+- 10:27:43.951 ~ 10:28:15.501 之间：**没有 reset_target 命令**，**没有 fixture_power_set 命令**。
+  （SQL 条件：commands 表内该节点的全部命令 + op in ('reset_target','fixture_power_set') 全表核对）
+
+## 3. 新会话 ser-…5461 的内容
+
+- 控制面收到该会话第一帧的时间：10:28:15.621
+- 第一帧内容：`E (368) M5IOE1_I2C: Read16 Reg[0x00] failed`
+  （ESP-IDF 日志前缀 `(368)` = 芯片复位后 368 ms）
+- 该会话内容随时间单调增长：uptime 0.368 s → 683.048 s，对应 10:28:15 → 10:39:38（2382 帧）
+- 即：DUT 的本次启动发生在 flash 命令返回（10:28:15.501）前后的复位序列内，
+  而不是延续 10:27:23 那次启动。
+
+## 4. 对照：显式 reset_target 命令产生的会话
+
+| 复位命令时间 | 新会话 | 会话首条 app 日志 |
+| --- | --- | --- |
+| 10:24:46.xxx | ser-…e400 | `I (360) M5PM1_I2C: M5PM1 initialized …` |
+| 10:27:23.xxx | ser-…c5a | `E (368) M5IOE1_I2C: Read16 Reg[0x00] failed` |
+| flash 收尾复位 10:28:15 | ser-…5461 | `E (368) M5IOE1_I2C: Read16 Reg[0x00] failed` |
+
+三者形态一致：复位后新建的会话，其内容都从 app uptime ≈0.3~0.4 s 开始。
+所以“新会话没有 ROM banner”是采集窗口问题（ROM banner 出现在 app 启动之前，
+而监视通道在复位期间不在读取路径上），不能作为“没有复位”的证据。
+
+## 5. 关于 frame=2920…2952 / uptime≈178 s
+
+- 该节点有两个会话都包含 `TEXT_SCROLL_FRAME frame=2920`：
+  - ser-…e400（10:19:31 建立）
+  - ser-…5461（10:28:15 建立，即 flash 收尾复位之后）
+- 在 ser-…5461 内部：frame=2920 → uptime 176.648 s；frame=2952 → uptime 178.568 s，
+  对应墙钟时间约 10:31:12–10:31:14，比 flash 收尾（10:28:15）晚约 3 分钟。
+- 该 app 的 frame≈uptime_ms/60，两个数字互相自洽，说明它们属于**同一次启动**的内部时间。
+- 若 DUT 未复位、继续运行烧录前的 app，则 10:31:12 的 uptime 应约为 229 s（自 10:27:23 起算），
+  与观测到的 178 s 不一致。
+
+## 6. 结论
+
+flash 收尾的自动复位**确实执行**；“未自动重启”的判断不成立。
+真正被发现的问题是：flash 结果里的 `rebooted` 字段只是回显请求参数，无法区分
+“已复位”和“复位失败”，这会误导排查（本次已修，见 patches/0002）。

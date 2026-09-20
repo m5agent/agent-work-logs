@@ -86,6 +86,20 @@
     "治具复位路径必须修复，否则任何烧录后的自动验证都会误判为固件不启动。",
     "板级初始化应以官方工厂固件 HAL 为准：PMIC 先行、IOE 引脚按 PIN 常量、I2C 400 kHz。",
     "该 DUT 之前可正常烧录运行，与工程师判断一致。",
-    "当前 DUT flash 中为官方恢复固件；我们的滚动字固件已被覆盖，需按官方 HAL 修正后再烧。"
+    "当前 DUT flash 中为官方恢复固件；我们的滚动字固件已被覆盖，需按官方 HAL 修正后再烧。",
+    "2026-09-20 后续更正：‘平台复位路径不可靠’已撤回，见 corrections 字段与后续记录。"
+  ],
+  "corrections": [
+    {
+      "date": "2026-09-20",
+      "target": "checks[reset vs power-cycle A/B] / 结论 2",
+      "previous": "控制面 reset 后 0 字节，只有真断电上电才启动 → 判定为平台复位路径不可靠",
+      "corrected": "复位已执行；‘0 字节 / 缺 ROM banner’是监视采集窗口造成的观测偏差",
+      "evidence": "../2026-09-20-flash-reboot-evidence-and-run-hold-fix/evidence/flash-reboot-timeline-summary.txt",
+      "still_valid": [
+        "撤回 flash encryption 判断",
+        "固件板级初始化缺陷（PMIC/IOE 引脚/I2C 速率）"
+      ]
+    }
   ]
 }

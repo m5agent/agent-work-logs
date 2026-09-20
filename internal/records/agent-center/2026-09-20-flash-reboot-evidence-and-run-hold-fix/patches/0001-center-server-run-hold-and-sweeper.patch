@@ -1,0 +1,216 @@
+diff --git a/center_server/center_server/main.py b/center_server/center_server/main.py
+index edc909d..3b981d3 100644
+--- a/center_server/center_server/main.py
++++ b/center_server/center_server/main.py
+@@ -6,10 +6,12 @@ import hashlib
+ import hmac
+ import ipaddress
+ import json
++import logging
+ import os
+ import socket
++from contextlib import asynccontextmanager, suppress
+ from pathlib import Path
+-from typing import Any
++from typing import Any, AsyncIterator
+ from urllib.parse import urlencode, urlparse
+ 
+ from fastapi import FastAPI, Header, HTTPException, Query, Request
+@@ -101,6 +103,8 @@ WEB_CACHE_HEADERS = {
+     "Pragma": "no-cache",
+     "Expires": "0",
+ }
++TIME_DRIVEN_SWEEP_INTERVAL_S = float(os.environ.get("CENTER_TIME_DRIVEN_SWEEP_INTERVAL_S", "1.0"))
++LOGGER = logging.getLogger("center_server.main")
+ SUPPORTED_TASK_PLAN_OPS = {
+     "info",
+     "connect",
+@@ -185,10 +189,24 @@ def summary_with_availability(nodes: list[dict[str, Any]] | None = None) -> dict
+     summary["allocatable_nodes"] = sum(1 for node in decorated if node.get("allocatable"))
+     return summary
+ 
++
++@asynccontextmanager
++async def lifespan(_: FastAPI) -> AsyncIterator[None]:
++    """Run the time-driven sweep in the background for the life of the process."""
++    sweeper = asyncio.create_task(time_driven_sweeper())
++    try:
++        yield
++    finally:
++        sweeper.cancel()
++        with suppress(asyncio.CancelledError):
++            await sweeper
++
++
+ app = FastAPI(
+     title="ESP32-P4 Flasher Center Server",
+     version=__version__,
+     description="HTTP center server for PoE P4 flasher nodes, AI orchestration, artifacts, tasks and status.",
++    lifespan=lifespan,
+ )
+ 
+ 
+@@ -1279,6 +1297,23 @@ def refresh_time_driven_tasks() -> None:
+     fail_serial_timeouts()
+ 
+ 
++async def time_driven_sweeper() -> None:
++    """Finalize run holds and serial-expect timeouts without waiting for API traffic.
++
++    These transitions used to happen only inside request handlers, so a task whose
++    deadline expired while nobody was polling stayed in ``running_test`` well past
++    its run window. The sweeper gives the control plane its own clock.
++    """
++    while True:
++        try:
++            await asyncio.to_thread(refresh_time_driven_tasks)
++        except asyncio.CancelledError:
++            raise
++        except Exception:  # pragma: no cover - the sweep must survive store errors
++            LOGGER.exception("time-driven task sweep failed")
++        await asyncio.sleep(TIME_DRIVEN_SWEEP_INTERVAL_S)
++
++
+ @app.get("/health")
+ def health() -> dict[str, Any]:
+     return {
+diff --git a/center_server/center_server/store.py b/center_server/center_server/store.py
+index 530d7f6..3a306e0 100644
+--- a/center_server/center_server/store.py
++++ b/center_server/center_server/store.py
+@@ -3323,6 +3323,12 @@ class Store:
+             task = self.task_from_row(row)
+             if task["state"] != "running_test":
+                 return None
++            if task.get("current_step") == "run_hold":
++                # The assertion already matched and the run window is open. A marker
++                # that keeps reappearing must not move run_until_ms: doing so would
++                # restart the deadline on every chunk and keep the task in run_hold
++                # forever instead of finishing at the end of the window.
++                return None
+             checks = [c for c in task["request"].get("checks", []) if c.get("type") == "serial_expect"]
+             if not checks:
+                 return None
+diff --git a/center_server/tests/test_control_plane.py b/center_server/tests/test_control_plane.py
+index 711a316..8afa922 100644
+--- a/center_server/tests/test_control_plane.py
++++ b/center_server/tests/test_control_plane.py
+@@ -2,6 +2,7 @@ from __future__ import annotations
+ 
+ import asyncio
+ import atexit
++import json
+ import os
+ import shutil
+ import sqlite3
+@@ -649,6 +650,110 @@ class ControlPlaneTest(unittest.TestCase):
+         self.assertEqual("idle", api.store.get_node("cancel-race")["node_state"])
+         self.assertEqual("connected", api.store.get_node("cancel-race")["target_state"])
+ 
++    def test_repeated_serial_match_does_not_extend_run_hold(self) -> None:
++        self.register("serial-hold")
++        task = self.create_flash_task(
++            "serial-hold",
++            run_duration_ms=60000,
++            checks=[{"type": "serial_expect", "pattern": "READY", "timeout_ms": 30000}],
++        )
++        api.store.update_task_state(task.task_id, "running_test", current_step="serial_expect")
++
++        first = api.store.maybe_pass_serial_expect("serial-hold", task.task_id, "boot: READY\n")
++
++        self.assertIsNotNone(first)
++        self.assertEqual("run_hold", first["current_step"])
++        deadline = (first["request"] or {}).get("run_until_ms")
++        self.assertIsNotNone(deadline)
++
++        repeated = api.store.maybe_pass_serial_expect("serial-hold", task.task_id, "still READY\n")
++
++        self.assertIsNone(repeated)
++        current = api.store.get_task(task.task_id)
++        self.assertEqual("run_hold", current["current_step"])
++        self.assertEqual(deadline, (current["request"] or {}).get("run_until_ms"))
++
++    def test_expired_run_hold_finishes_without_further_api_traffic(self) -> None:
++        self.register("serial-hold-expiry")
++        task = self.create_flash_task(
++            "serial-hold-expiry",
++            run_duration_ms=60000,
++            checks=[{"type": "serial_expect", "pattern": "READY", "timeout_ms": 30000}],
++        )
++        api.store.update_task_state(task.task_id, "running_test", current_step="serial_expect")
++        api.store.maybe_pass_serial_expect("serial-hold-expiry", task.task_id, "READY\n")
++        with api.store._lock, api.store._conn:
++            row = api.store._conn.execute(
++                "SELECT request_json FROM tasks WHERE task_id=?", (task.task_id,)
++            ).fetchone()
++            request = json.loads(row["request_json"])
++            request["run_until_ms"] = api.now_ms() - 1
++            api.store._conn.execute(
++                "UPDATE tasks SET request_json=? WHERE task_id=?",
++                (json.dumps(request), task.task_id),
++            )
++
++        api.refresh_time_driven_tasks()
++
++        updated = api.store.get_task(task.task_id)
++        self.assertEqual("passed", updated["state"])
++        self.assertEqual("done", updated["current_step"])
++        self.assertEqual("idle", api.store.get_node("serial-hold-expiry")["node_state"])
++
++    def test_serial_expect_timeout_lands_in_failed_terminal_state(self) -> None:
++        self.register("serial-timeout")
++        task = self.create_flash_task(
++            "serial-timeout",
++            run_duration_ms=0,
++            checks=[{"type": "serial_expect", "pattern": "NEVER", "timeout_ms": 1000}],
++        )
++        api.store.update_task_state(task.task_id, "running_test", current_step="serial_expect")
++        with api.store._lock, api.store._conn:
++            api.store._conn.execute(
++                "UPDATE tasks SET started_at=? WHERE task_id=?",
++                (api.now_ms() - 60000, task.task_id),
++            )
++
++        api.refresh_time_driven_tasks()
++
++        updated = api.store.get_task(task.task_id)
++        self.assertEqual("failed", updated["state"])
++        self.assertEqual("serial_expect_timeout", updated["error_code"])
++        self.assertIsNotNone(updated["finished_at"])
++
++    def test_time_driven_sweeper_ticks_without_api_traffic(self) -> None:
++        calls = {"count": 0}
++
++        def fake_refresh() -> None:
++            calls["count"] += 1
++
++        original_refresh = api.refresh_time_driven_tasks
++        original_interval = api.TIME_DRIVEN_SWEEP_INTERVAL_S
++        api.refresh_time_driven_tasks = fake_refresh
++        api.TIME_DRIVEN_SWEEP_INTERVAL_S = 0.01
++
++        async def run_briefly() -> None:
++            sweeper = asyncio.create_task(api.time_driven_sweeper())
++            try:
++                for _ in range(200):
++                    if calls["count"] >= 2:
++                        break
++                    await asyncio.sleep(0.01)
++            finally:
++                sweeper.cancel()
++                try:
++                    await sweeper
++                except asyncio.CancelledError:
++                    pass
++
++        try:
++            self.run_async(run_briefly())
++        finally:
++            api.refresh_time_driven_tasks = original_refresh
++            api.TIME_DRIVEN_SWEEP_INTERVAL_S = original_interval
++
++        self.assertGreaterEqual(calls["count"], 2)
++
+     def test_existing_pending_monitor_is_reported_as_opening(self) -> None:
+         api.AUTO_MONITOR_ENABLED = True
+         self.register("monitor-pending")

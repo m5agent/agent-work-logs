@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "date": "2026-09-20",
+  "kind": "service_debug",
+  "overall_status": "PASS",
+  "publish": "internal",
+  "title": "中台 flash 自动复位核验 + 串口断言 run_hold 不终态修复",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "esp-flasher-by-esp32p4",
+    "base_commit": "7966d15",
+    "working_tree": "本次改动未提交（main/app_cfg.c、skill/ 等既有改动保持原样）；修复以 patches/ 形式交付"
+  },
+  "hardware": {
+    "host": "Apple Silicon macOS 工作站",
+    "fixture": "PoE ESP32-P4 治具（5 台在线，标识已脱敏）",
+    "dut": "ESP32-C61 滚动字 DUT（matrix 槽位，标识已脱敏）",
+    "power": "fixture usb_power / 5VOUT；uart_trusted=true",
+    "serial_baud": 115200
+  },
+  "firmware": {
+    "artifact": "ESP32-P4-Flasher.bin（P4 治具自身固件）",
+    "size": 1211168,
+    "sha256": "b2fc122995e3a94e71387012feaf7eb9ecb7f3966e903a56925fff8c6363b7a0",
+    "idf_version": "v5.5.4",
+    "target": "esp32p4",
+    "build_status": "succeeded",
+    "flash_status": "NOT RUN"
+  },
+  "execution": {
+    "environment": "受控容器构建器（espressif/idf:v5.5.4, linux/arm64）+ 控制面常驻服务（LaunchAgent）",
+    "task_id": "task-…423c（缺陷复现任务，标识截断）",
+    "session_id": "ser-…5461（flash 收尾复位后的监视会话，标识截断）",
+    "started_at": "2026-09-20T02:20:00+08:00",
+    "finished_at": "2026-09-20T03:20:00+08:00"
+  },
+  "checks": [
+    {
+      "name": "疑点A：flash 收尾是否执行复位",
+      "status": "PASS",
+      "detail": "同时间窗无 reset_target/fixture_power_set；新会话首帧为 app uptime 368 ms 并连续增长 683 s → 复位已执行"
+    },
+    {
+      "name": "疑点A的代码依据：loader port 是否退回 DTR/RTS",
+      "status": "FAIL",
+      "detail": "UART 与 USB 两条 attach 路径都显式设置 reset_target=loader_gpio_reset_target，兜底分支不可达"
+    },
+    {
+      "name": "疑点A：ROM banner 缺失的解释",
+      "status": "PASS",
+      "detail": "显式 reset 与 flash 收尾 reset 的三次会话都从 uptime 0.3~0.4 s 开始；真断电上电（监视已打开）才有完整 banner"
+    },
+    {
+      "name": "疑点B：run_hold 是否会被重复命中延长",
+      "status": "FAIL",
+      "detail": "12 次 task.running_hold，每次把 run_until_ms 重设为命中+45 s（相邻 16.9 s），任务 10:31:34 被人工 cancel"
+    },
+    {
+      "name": "疑点B：超时判定是否存在",
+      "status": "PASS",
+      "detail": "fail_timed_out_serial_tasks() 存在且有历史 serial_expect_timeout failed 记录；缺少的是独立时钟"
+    },
+    {
+      "name": "中台修复：单元测试",
+      "status": "PASS",
+      "detail": "py_compile 通过；71 个用例连续 3 次 OK（新增 4 个回归用例）"
+    },
+    {
+      "name": "固件修复：编译",
+      "status": "PASS",
+      "detail": "manage.sh build v5.5.4/esp32p4 成功，两次构建 ESP32-P4-Flasher.bin SHA-256 一致"
+    },
+    {
+      "name": "部署后自检",
+      "status": "PASS",
+      "detail": "重启前无进行中任务/命令；重启后 /health OK，5 台节点 online/idle/allocatable"
+    },
+    {
+      "name": "实机复测（烧录新固件 / 真实任务到点终态）",
+      "status": "NOT RUN",
+      "detail": "未烧录 P4 固件（需用户再次明确授权）；run_hold 到点行为仅由单元测试覆盖"
+    }
+  ],
+  "evidence": [
+    "evidence/flash-reboot-timeline-summary.txt",
+    "evidence/run-hold-deadline-slide-summary.txt",
+    "evidence/center-server-tests.txt",
+    "evidence/firmware-build.txt",
+    "evidence/post-fix-deployment.txt"
+  ],
+  "notes": [
+    "结论1撤回：flash 收尾的自动复位是有效的；把'缺 ROM banner'当作'未复位'证据不成立。",
+    "结论2成立但根因是截止时间被重复命中重置，而不是缺少超时判定。",
+    "'rebooted' 字段原为请求回显，已改为真实复位结果；这属于证据可信度缺陷，优先修复。",
+    "本记录同时更正 2026-09-20-matrix-boot-verification 中'复位路径不可靠'的判断。"
+  ]
+}

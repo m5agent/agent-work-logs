@@ -1,0 +1,37 @@
+# 证据 3：中台修改后的验证（单元测试 + 语法检查）
+
+来源：/Users/m5agent/Documents/esp-flasher-by-esp32p4（工作区，HEAD=7966d15）
+时间：本机本地时间（Asia/Shanghai）
+
+## py_compile
+```text
+$ center_server/.venv/bin/python -m py_compile center_server/run.py center_server/center_server/__init__.py center_server/center_server/schemas.py center_server/center_server/store.py center_server/center_server/main.py
+exit=0（无输出）
+```
+
+## unittest（连续 3 次，含新增回归用例）
+```text
+$ center_server/.venv/bin/python -B -m unittest discover -s center_server/tests -t center_server
+Ran 71 tests in 0.323s
+
+OK
+```
+```text
+$ center_server/.venv/bin/python -B -m unittest discover -s center_server/tests -t center_server
+Ran 71 tests in 0.323s
+
+OK
+```
+```text
+$ center_server/.venv/bin/python -B -m unittest discover -s center_server/tests -t center_server
+Ran 71 tests in 0.336s
+
+OK
+```
+
+## 新增回归用例（本次加入 test_control_plane.py）
+
+- test_repeated_serial_match_does_not_extend_run_hold
+- test_expired_run_hold_finishes_without_further_api_traffic
+- test_serial_expect_timeout_lands_in_failed_terminal_state
+- test_time_driven_sweeper_ticks_without_api_traffic

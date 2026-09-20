@@ -1,0 +1,112 @@
+diff --git a/main/app_cmd.c b/main/app_cmd.c
+index 84709dc..e9844a5 100644
+--- a/main/app_cmd.c
++++ b/main/app_cmd.c
+@@ -416,7 +416,9 @@ static cJSON *op_flash(cJSON *args, const char **err_code, const char **err_msg)
+     cJSON_AddNumberToObject(d, "address",      (double)address);
+     cJSON_AddNumberToObject(d, "download_ms",  (double)((t_dl  - t0) / 1000));
+     cJSON_AddNumberToObject(d, "flash_ms",     (double)((t_end - t_dl) / 1000));
+-    cJSON_AddBoolToObject  (d, "rebooted",     reboot);
++    /* Report the real reset outcome, not the requested flag: a fixture without
++     * BOOT/EN wiring, or a failed GPIO reset, must not look like a reboot. */
++    cJSON_AddBoolToObject  (d, "rebooted",     reboot && app_flasher_last_reboot_ok());
+     return d;
+ }
+ 
+diff --git a/main/app_flasher.c b/main/app_flasher.c
+index 5dc7cd4..14df958 100644
+--- a/main/app_flasher.c
++++ b/main/app_flasher.c
+@@ -17,6 +17,7 @@ static const char *TAG = "app_flasher";
+ 
+ static bool         s_session_open;
+ static target_io_t *s_io;          /* active backend during a session */
++static bool         s_last_reboot_ok; /* result of the last requested target reset */
+ 
+ /* ESP32-P4 ECO6/ECO7 flash power registers, matching esptool 5.3.1. */
+ #define P4_EFUSE_BASE                  0x5012d000U
+@@ -228,15 +229,37 @@ esp_err_t app_flasher_session_begin(app_flasher_target_info_t *out)
+     return ESP_OK;
+ }
+ 
++/* The fixture only has BOOT (G10) and EN (G11) wired to the DUT; there are no
++ * DTR/RTS lines, so the esp-serial-flasher port fallback cannot reset anything.
++ * Call the target_io reset directly and keep its error: that value is the only
++ * honest answer to "did the DUT actually reboot after flashing?".
++ *
++ * A target reset also ends the ROM-loader session (the DUT leaves download
++ * mode), so the loader is detached/deinitialised right after instead of being
++ * reused. */
++static esp_err_t flasher_reboot_target(void)
++{
++    s_last_reboot_ok = false;
++    if (!s_io) return ESP_ERR_INVALID_STATE;
++
++    esp_err_t e = target_io_reset_target(s_io);
++    s_last_reboot_ok = (e == ESP_OK);
++    if (e == ESP_OK) {
++        ESP_LOGI(TAG, "target rebooted through fixture GPIO reset");
++    } else {
++        ESP_LOGE(TAG, "target reboot failed: %s", esp_err_to_name(e));
++    }
++    return e;
++}
++
+ esp_err_t app_flasher_session_end(bool reboot)
+ {
+     if (!s_session_open) return ESP_ERR_INVALID_STATE;
+ 
+-    if (reboot && s_io) {
+-        esp_loader_t *loader = target_io_loader(s_io);
+-        if (loader) {
+-            esp_loader_reset_target(loader);
+-        }
++    if (reboot) {
++        flasher_reboot_target();
++    } else {
++        s_last_reboot_ok = false;
+     }
+ 
+     if (s_io) target_io_detach(s_io);
+@@ -245,6 +268,11 @@ esp_err_t app_flasher_session_end(bool reboot)
+     return ESP_OK;
+ }
+ 
++bool app_flasher_last_reboot_ok(void)
++{
++    return s_last_reboot_ok;
++}
++
+ /* ------------------------------------------------------------------ */
+ esp_err_t app_flasher_identify(app_flasher_target_info_t *out)
+ {
+@@ -305,7 +333,7 @@ esp_err_t app_flasher_write_image(const uint8_t *data, size_t size,
+     }
+ 
+     if (reboot_after) {
+-        esp_loader_reset_target(loader);
++        flasher_reboot_target();
+     }
+     return ESP_OK;
+ }
+diff --git a/main/app_flasher.h b/main/app_flasher.h
+index 8492039..3c78126 100644
+--- a/main/app_flasher.h
++++ b/main/app_flasher.h
+@@ -77,6 +77,16 @@ esp_err_t app_flasher_flash_buffer(uint32_t address,
+ esp_err_t app_flasher_session_begin(app_flasher_target_info_t *info_out);
+ esp_err_t app_flasher_session_end(bool reboot);
+ 
++/**
++ * Result of the most recent target-reset request made by this module.
++ *
++ * True only when a reboot was requested and the fixture GPIO reset (BOOT/EN)
++ * completed without error. It is false when no reboot was requested or when the
++ * reset failed, so flash results should report this value instead of echoing
++ * the caller's `reboot` flag.
++ */
++bool app_flasher_last_reboot_ok(void);
++
+ /**
+  * One-shot: open a session, read `size` bytes from flash @ `address` into
+  * `out_buf` (caller-provided), close the session. SHA-256 of the bytes
