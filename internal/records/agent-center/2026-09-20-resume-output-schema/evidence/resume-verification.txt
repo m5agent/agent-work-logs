@@ -1,0 +1,47 @@
+# 修复后线上验证：缓存过期后 resume 不再重新申请 schema（2026-09-20，UTC）
+
+部署：`./manage.sh restart`（部署前已做数据库备份）。
+
+## 复现步骤（与线上故障同构，但使用只读任务）
+
+1. 新建只读任务 `ac0e38b1-128c-4732-a819-010c6f81052e`（新会话）→ 第一轮正常完成，
+   学习缓存被刷新：
+
+```text
+first run: succeeded
+cache: unsupported=True age_s: 21
+```
+
+2. 模拟 6 小时 TTL 过期：把 `data/state/structured-output.json` 的 `learned_at` 回拨 7 小时
+   （等价于线上"39.6 小时后缓存过期"的状态）。
+
+3. 给同一任务追加一条消息，触发 **resume**：
+
+```text
+message_http=202
+resume run: succeeded (poll 5)
+```
+
+## 结果（resume 那一次执行的事件）
+
+```text
+task.started
+task.phase (preparing / coding)
+codex.thread.started
+codex.turn.started
+codex.item.completed ×N
+codex.turn.completed
+task.phase (reporting)
+task.succeeded
+```
+
+- 没有 `codex.error`、没有 `codex.turn.failed`、**没有** `codex.structured_output_unsupported`
+  → 说明这次 resume 根本没有带 `--output-schema`（否则 provider 会先拒绝 schema 再重试）。
+- 全任务事件里 `SchemaMismatch` 计数为 0。
+- `task_turns`：`0|completed`、`1|completed`，没有失败 turn。
+
+修复前同样条件（缓存过期 + resume + 带 schema）就是 2026-09-20 线上那次 `-32603` 硬失败。
+
+## 收尾
+
+验证任务已删除（HTTP 204），本轮没有设备或 Git 写入。

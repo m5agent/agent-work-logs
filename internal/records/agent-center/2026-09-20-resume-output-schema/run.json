@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "date": "2026-09-20",
+  "kind": "service_debug",
+  "overall_status": "PASS",
+  "publish": "internal",
+  "title": "agent 中心：续用会话重新申请输出 schema 导致 ActiveTurnOutputSchemaMismatch",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "device-test-agent",
+    "base_commit": "eebbbbd",
+    "working_tree": "与既有未提交改动共存，未单独提交"
+  },
+  "hardware": {},
+  "firmware": {},
+  "execution": {
+    "environment": "Apple Silicon macOS 工作站；host 模式（Codex CLI 0.154.0）",
+    "task_id": "85e5691d-d370-455f-90f5-566f585904c9",
+    "session_id": "01a0b3dc-939e-73b1-9176-0d2d44f896b2",
+    "verification_task_id": "ac0e38b1-128c-4732-a819-010c6f81052e",
+    "started_at": "2026-09-20T01:06:00+00:00",
+    "finished_at": "2026-09-20T01:25:00+00:00"
+  },
+  "checks": [
+    {
+      "name": "error triage",
+      "status": "PASS",
+      "detail": "5 类 WARN 属噪声；唯一失败信号是 stderr 的 ActiveTurnOutputSchemaMismatch (code -32603)"
+    },
+    {
+      "name": "learned-state TTL evidence",
+      "status": "PASS",
+      "detail": "structured-output.json 缓存签名与当前 config.toml 一致，但 learned_at 距今约 39.6 小时，超过 6 小时 TTL"
+    },
+    {
+      "name": "resume schema rule",
+      "status": "PASS",
+      "detail": "run_codex 仅在创建会话时请求 schema；backend/tests/test_host_broker.py 断言续用不带 --output-schema"
+    },
+    {
+      "name": "schema mismatch fallback",
+      "status": "PASS",
+      "detail": "新增测试：stderr 只有 ActiveTurnOutputSchemaMismatch 且未产生 item 时，重试一次无 schema 并成功"
+    },
+    {
+      "name": "manage.sh test",
+      "status": "PASS",
+      "detail": "后端 130 passed、Ruff 全过、前端 13 passed + build、Alembic 升级/检查/降级正常、凭据扫描无命中"
+    },
+    {
+      "name": "deployment restart",
+      "status": "PASS",
+      "detail": "部署前数据库备份；restart 后容器健康、host-broker 运行中、doctor 通过"
+    },
+    {
+      "name": "live resume verification",
+      "status": "PASS",
+      "detail": "只读任务第一轮成功 → 缓存 learned_at 回拨 7 小时模拟 TTL 过期 → 追加消息 resume → succeeded，resume 无结构化输出降级事件、无 SchemaMismatch"
+    },
+    {
+      "name": "engineer task re-run",
+      "status": "NOT RUN",
+      "detail": "由工程师自行决定何时继续；该任务仍缺受控 firmware 制品与交付配置"
+    },
+    {
+      "name": "container broker mode",
+      "status": "NOT RUN",
+      "detail": "未实跑容器 Codex"
+    }
+  ],
+  "evidence": [
+    "evidence/error-analysis.txt",
+    "evidence/resume-verification.txt",
+    "evidence/manage-test-summary.txt"
+  ],
+  "notes": [
+    "续用会话必须保持首次 turn 的输出契约：schema 只在创建会话时请求。",
+    "学习缓存的 6 小时 TTL 不能阻止 schema 重新申请，因此必须同时约束 resume 路径。",
+    "app-server 的 schema 不匹配错误只出现在 stderr，降级判定必须同时检查 stderr。",
+    "工程师的任务仍缺 repo/IDF/target/device/delivery 配置与受控 firmware 制品，resume 成功也不等于完成烧录与交付。"
+  ]
+}

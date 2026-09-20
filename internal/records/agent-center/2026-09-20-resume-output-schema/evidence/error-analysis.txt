@@ -1,0 +1,55 @@
+# 报错解析：哪一行是真正的失败信号（2026-09-20，UTC）
+
+任务 `85e5691d-d370-455f-90f5-566f585904c9`（thread `01a0b3dc-939e-73b1-9176-0d2d44f896b2`）本轮
+只跑了约 2 秒就失败，事件序列为：
+
+```text
+codex.thread.started
+codex.process.stderr   ← 下面的整段 WARN + Error
+task.failed
+```
+
+## 噪声（可忽略）
+
+```text
+WARN codex_skills::interface: ignoring interface.icon_small/icon_large: icon path with '..'
+WARN codex_models_manager::model_info: Unknown model gpt-5.6-luna ... fallback model metadata
+WARN codex_core_plugins::manager: failed to warm featured plugin ids cache ... 401 Unauthorized
+WARN codex_core_plugins::manifest: ignoring interface.defaultPrompt[0]: prompt must be at most 128 characters
+```
+
+- 图标 `..` 警告：某个 skill/plugin 的图标路径不合法，被忽略。
+- `gpt-5.6-luna` 未知模型：本机用的是自建 custom provider（DeepSeek），这个型号只用于回退元数据。
+- featured plugins 401：CLI 拉取"精选插件"缓存时没有 ChatGPT 凭据，与任务无关。
+- `defaultPrompt[0]` 超长：某个插件清单字段被忽略。
+
+## 真正的失败信号
+
+```text
+Error: turn/start: turn/start failed: failed to submit turn input:
+  ActiveTurnOutputSchemaMismatch (code -32603)
+```
+
+`turn/start` 是 app-server 的 JSON-RPC 方法：启动一个新 turn 时，提交的 output schema 与 thread 上
+已有（未结束）turn 的 output schema 不一致，app-server 直接拒绝，属于硬失败。
+
+## 为什么会不一致
+
+```text
+$ cat data/state/structured-output.json
+{"signature": "host:1789722602239020759:5893", "unsupported": true,
+ "learned_at": 1789723972.4626071, ...}
+
+$ python -c "…"   # 与当前 config.toml 对比
+cached signature : host:1789722602239020759:5893   （与当前一致）
+age_s            : 142718 s ≈ 39.6 小时
+TTL              : STRUCTURED_OUTPUT_TTL_SECONDS = 6 * 60 * 60 = 21600 s
+```
+
+1. 该 thread 的第一个 turn 带了 `--output-schema`；provider 拒绝 `response_format`，Broker 按既有设计
+   去掉 schema 重试成功，并把"该签名不支持 schema"缓存 6 小时。
+2. 之后这个 thread 的所有 turn 都是无 schema 跑的；thread 里也留下了 aborted turn（无 schema）。
+3. 39.6 小时后缓存过期，本次 **resume** 又带上了 `--output-schema`。
+4. app-server 认为新 turn 的 output schema 与 thread 现有 turn 不一致 → `ActiveTurnOutputSchemaMismatch`。
+5. 该错误只出现在 stderr，而当时的降级判定只看 stdout 的 JSONL 事件里有没有 `response_format` 字样，
+   所以没有触发无 schema 重试，任务直接失败。
