@@ -1,0 +1,55 @@
+# 证据：0.2.8 部署 + flash_soak 基线（写 flash 路径）
+
+文件性质：summary（由控制面 API/事件与固件自检命令输出整理，非 raw dump）。
+脱敏：节点以 台1–台5 指代；内网地址/端口省略；保留 artifact ID、SHA256、rollout ID 与时间。
+时间：2026-09-20 16:36–16:45（本机本地时间）。
+
+## 1. 0.2.8 rollout（旧固件最后一段有卡死的证据）
+
+- rollout：`rollout-fd428fcfb75540db`（artifact `fw-4cf10e5b8e67406b`，target 0.2.8，
+  5 台，canary 1，concurrency 5，max_attempts_per_node 5，force=false）
+- 结果：`completed`，`succeeded 5/5`，无人值守。
+
+| 台 | 尝试次数 | 复位原因 | 面包屑（旧固件） |
+| --- | --- | --- | --- |
+| 台1 | 2 | watchdog | write @ 1122304（92.7%） |
+| 台2 | 2 | watchdog | write @ 348160（28.8%） |
+| 台3 | 1 | software | reboot @ 1210176（100%） |
+| 台4 | 1 | software | reboot @ 1210176（100%） |
+| 台5 | 1 | software | reboot @ 1210176（100%） |
+
+- 说明：这一步仍由 0.2.6（XIP-from-PSRAM 配置）执行，卡死 2 次属既有行为，
+  由中台自动重试消化。末尾 `reboot @ total` 才是正常完成形态。
+
+## 2. flash_soak 基线（0.2.8，不经过下载循环）
+
+命令：`flash_soak {blocks:128, pattern:lcg}` = 每次 512 KiB（128 × 4 KiB）。
+两组：A = 逐台串行 3 轮；B = 五台同时写 3 轮（压共享 PoE 供电）。
+
+| 组 | 运行次数 | 卡死 | 平均单块写 | 最大单块写 | >500 ms 的慢写 |
+| --- | --- | --- | --- | --- | --- |
+| A（串行） | 15 | 0 | 7 ms | 12–20 ms | 0 |
+| B（五台并发） | 15 | 0 | 7 ms | 12–20 ms | 0 |
+
+- 单次细节稳定：`erase_ms` 656–803 ms（512 KiB）、`total_ms` 958–978 ms、
+  `max_write_ms` ≤ 20 ms、`slow_writes=0`。
+- 累计写入 ≈ 30 × 512 KiB ≈ 15.4 MB，零卡死；并发与串行的延迟分布无明显差异。
+- 解读：新固件下 flash 写/擦路径在"无网络下载"和"五台同时擦写"两种条件下都稳定。
+  由于旧配置下的 43 次卡死全部发生在 `esp_ota_write` 内，这条基线用于把
+  "flash 写本身/共享供电"与"网络下载期间的取指路径"区分开——结果指向后者。
+
+## 3. 0.2.9 验证构建（尚未烧录）
+
+- 目的：从已修复的 0.2.8 出发做一次**非 force 的完整 OTA**，端到端验证写路径。
+- 与 0.2.8 的差异：仅版本号，加上把 flash 身份放到心跳 `health`（中台的
+  `NodeRegisterRequest` 会丢弃未声明字段，所以注册报文里的 flash id 之前没有落库）。
+- 产物：`ESP32-P4-Flasher-0.2.9-static.bin`，1210208 B，
+  SHA-256 `e94154a9200e5d59d7bcb0010aeac121c26c09e30d239bcb59b55d6a4fa21941`，
+  artifact `fw-9745e88208ae4e95`；段布局与 0.2.8 相同（无 PSRAM 段）。
+- 提交：`4edd8c3`。
+
+## 4. 尚未覆盖
+
+- 0.2.9 的完整 OTA 尚未执行；在它完成之前，"卡死消失"仍只有 soak 层面的证据，
+  没有"固定固件跑完整 OTA 写 1.21 MB 且零卡死"的端到端证据。
+- 各台 flash 型号/唯一 ID 尚未取到（0.2.9 装上后由心跳上报）。
