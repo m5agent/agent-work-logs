@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "date": "2026-09-20",
+  "kind": "code_change",
+  "overall_status": "PASS",
+  "publish": "internal",
+  "title": "agent 中心：任务结论在对话区渲染成人话卡片",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "device-test-agent",
+    "base_commit": "eebbbbd",
+    "working_tree": "与既有未提交改动共存，未单独提交"
+  },
+  "hardware": {},
+  "firmware": {},
+  "execution": {
+    "environment": "Apple Silicon macOS 工作站；host 模式；React 19 + Vite 6 + Vitest 4",
+    "task_id": "85e5691d-d370-455f-90f5-566f585904c9",
+    "session_id": "01a0b3dc-939e-73b1-9176-0d2d44f896b2",
+    "started_at": "2026-09-20T01:40:00+00:00",
+    "finished_at": "2026-09-20T02:00:00+00:00"
+  },
+  "checks": [
+    {
+      "name": "outcome parser unit tests",
+      "status": "PASS",
+      "detail": "整条 JSON / 带正文的围栏 JSON / 非结论 JSON / 普通文本 / 状态标签共 4 个用例"
+    },
+    {
+      "name": "real-data render",
+      "status": "PASS",
+      "detail": "用工程师任务真实结论对象渲染出 outcome-partial「未完成」卡片 DOM，并在 Chrome 实看"
+    },
+    {
+      "name": "frontend suite",
+      "status": "PASS",
+      "detail": "4 个测试文件 / 17 个用例通过；typecheck 与 vite build 正常"
+    },
+    {
+      "name": "manage.sh test",
+      "status": "PASS",
+      "detail": "后端 130 passed、Ruff 全过、前端 17 passed + build、Alembic 正常、凭据扫描无命中"
+    },
+    {
+      "name": "deployed bundle markers",
+      "status": "PASS",
+      "detail": "线上产物含 任务结论 / 目标未达成 / outcome-card，且不再含旧的 Codex 结果 面板"
+    },
+    {
+      "name": "engineer task outcome",
+      "status": "NOT RUN",
+      "detail": "任务本身仍未完成：疑似 DUT flash encryption，未加密镜像无法启动；恢复烧录审批已批准待执行"
+    }
+  ],
+  "evidence": [
+    "evidence/outcome-card-dom.html",
+    "evidence/manage-test-summary.txt"
+  ],
+  "notes": [
+    "对话区不再出现原始结论 JSON；原始数据仍在折叠的原始事件与任务结果里可追溯。",
+    "任务标题行新增目标状态徽标，避免「流程成功」被误读成「目标达成」。",
+    "提示词要求 summary 用一句话说明是否完成、卡在哪、下一步需要工程师做什么，且不得含 JSON。",
+    "工程师任务的阻塞点与本次渲染无关：需要硬件侧确认 flash encryption / 恢复固件路径。"
+  ]
+}
