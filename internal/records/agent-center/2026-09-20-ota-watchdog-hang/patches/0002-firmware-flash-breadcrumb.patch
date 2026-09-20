@@ -1,0 +1,203 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 3d43722..9b2cea4 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -3,7 +3,7 @@
+ cmake_minimum_required(VERSION 3.16)
+ 
+ include($ENV{IDF_PATH}/tools/cmake/project.cmake)
+-set(PROJECT_VER "0.2.2")
++set(PROJECT_VER "0.2.3")
+ project(ESP32-P4-Flasher)
+ 
+ # ESP-IDF v5.5.x USB Hub handling can hit an internal ext_port assert when a
+diff --git a/docs/P4_OTA_WIRED_MIGRATION.md b/docs/P4_OTA_WIRED_MIGRATION.md
+index de4a81d..f3a5ef3 100644
+--- a/docs/P4_OTA_WIRED_MIGRATION.md
++++ b/docs/P4_OTA_WIRED_MIGRATION.md
+@@ -111,7 +111,7 @@ cd D:\git-hard\esp-flasher-by-esp32p4
+ 
+ 同时确认：
+ 
+-- `CMakeLists.txt` 的 `PROJECT_VER` 是准备部署的版本，当前基线为 `0.2.2`。
++- `CMakeLists.txt` 的 `PROJECT_VER` 是准备部署的版本，当前基线为 `0.2.3`。
+ - `partitions.csv` 是 16 MiB OTA-ready 布局。
+ - `CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y`。
+ - 迁移镜像中的默认 `center_url` 能从现场网络到达中台。
+diff --git a/main/app_center.c b/main/app_center.c
+index fa0dd65..bb6ecc2 100644
+--- a/main/app_center.c
++++ b/main/app_center.c
+@@ -440,6 +440,21 @@ static esp_err_t ensure_registered(void)
+     cJSON_AddStringToObject(o, "boot_id", s_boot_id);
+     cJSON_AddNumberToObject(o, "reset_reason", (double)esp_reset_reason());
+     cJSON_AddStringToObject(o, "reset_reason_name", reset_reason_name());
++    const char *running_partition = app_ota_running_partition();
++    if (running_partition) {
++        cJSON_AddStringToObject(o, "running_partition", running_partition);
++    }
++    /* Which P4-side flash step the node was in when it last stopped. Written to RTC
++     * memory, so a watchdog reset still carries the answer to the next boot. */
++    app_ota_breadcrumb_t crumb;
++    if (app_ota_breadcrumb_get(&crumb)) {
++        cJSON *b = cJSON_CreateObject();
++        cJSON_AddStringToObject(b, "step", app_ota_step_name(crumb.step));
++        cJSON_AddNumberToObject(b, "offset", (double)crumb.offset);
++        cJSON_AddNumberToObject(b, "total", (double)crumb.total);
++        cJSON_AddNumberToObject(b, "seq", (double)crumb.seq);
++        cJSON_AddItemToObject(o, "last_flash_op", b);
++    }
+     add_local_config(o);
+ 
+     cJSON *caps = cJSON_CreateObject();
+diff --git a/main/app_ota.c b/main/app_ota.c
+index 6fdf409..e248e0a 100644
+--- a/main/app_ota.c
++++ b/main/app_ota.c
+@@ -5,6 +5,7 @@
+ #include <string.h>
+ 
+ #include "esp_app_desc.h"
++#include "esp_attr.h"
+ #include "esp_crt_bundle.h"
+ #include "esp_http_client.h"
+ #include "esp_log.h"
+@@ -18,6 +19,59 @@
+ 
+ static const char *TAG = "app_ota";
+ static bool s_reboot_pending;
++
++#define OTA_BREADCRUMB_MAGIC 0x4f544131u  /* "OTA1" */
++
++typedef struct {
++    uint32_t magic;
++    uint32_t step;
++    uint32_t offset;
++    uint32_t total;
++    uint32_t seq;
++} ota_breadcrumb_raw_t;
++
++/* RTC memory is not cleared by a panic or a watchdog reset, so the next boot can
++ * report which flash step the node was in when it stopped. A power cycle clears it,
++ * which is why the magic word is written last. */
++static RTC_NOINIT_ATTR ota_breadcrumb_raw_t s_breadcrumb;
++
++static void breadcrumb_set(app_ota_step_t step, uint32_t offset, uint32_t total)
++{
++    s_breadcrumb.step   = (uint32_t)step;
++    s_breadcrumb.offset = offset;
++    s_breadcrumb.total  = total;
++    s_breadcrumb.seq   += 1;
++    s_breadcrumb.magic  = OTA_BREADCRUMB_MAGIC;
++}
++
++bool app_ota_breadcrumb_get(app_ota_breadcrumb_t *out)
++{
++    if (!out || s_breadcrumb.magic != OTA_BREADCRUMB_MAGIC) return false;
++    out->step   = (app_ota_step_t)s_breadcrumb.step;
++    out->offset = s_breadcrumb.offset;
++    out->total  = s_breadcrumb.total;
++    out->seq    = s_breadcrumb.seq;
++    return true;
++}
++
++const char *app_ota_step_name(app_ota_step_t step)
++{
++    switch (step) {
++    case APP_OTA_STEP_ERASE:    return "erase";
++    case APP_OTA_STEP_WRITE:    return "write";
++    case APP_OTA_STEP_VERIFY:   return "verify";
++    case APP_OTA_STEP_SET_BOOT: return "set_boot";
++    case APP_OTA_STEP_REBOOT:   return "reboot";
++    case APP_OTA_STEP_NONE:
++    default:                    return "none";
++    }
++}
++
++const char *app_ota_running_partition(void)
++{
++    const esp_partition_t *running = esp_ota_get_running_partition();
++    return running ? running->label : "unknown";
++}
+ static uint32_t s_reboot_delay_ms = 5000;
+ 
+ static void digest_hex(const uint8_t digest[32], char out[65])
+@@ -151,6 +205,8 @@ esp_err_t app_ota_update(const app_ota_request_t *request,
+         goto cleanup;
+     }
+ 
++    breadcrumb_set(APP_OTA_STEP_ERASE, 0,
++                   (uint32_t)(content_length > 0 ? content_length : 0));
+     err = esp_ota_begin(update, OTA_WITH_SEQUENTIAL_WRITES, &ota_handle);
+     if (err != ESP_OK) goto cleanup;
+     ota_started = true;
+@@ -173,6 +229,7 @@ esp_err_t app_ota_update(const app_ota_request_t *request,
+             err = ESP_ERR_INVALID_SIZE;
+             goto cleanup;
+         }
++        breadcrumb_set(APP_OTA_STEP_WRITE, (uint32_t)written, (uint32_t)total);
+         err = esp_ota_write(ota_handle, buffer, (size_t)read);
+         if (err != ESP_OK) goto cleanup;
+         mbedtls_sha256_update(&sha, buffer, (size_t)read);
+@@ -192,6 +249,7 @@ esp_err_t app_ota_update(const app_ota_request_t *request,
+         goto cleanup;
+     }
+ 
++    breadcrumb_set(APP_OTA_STEP_VERIFY, (uint32_t)written, (uint32_t)total);
+     err = esp_ota_end(ota_handle);
+     ota_ended = true;
+     if (err != ESP_OK) goto cleanup;
+@@ -205,6 +263,7 @@ esp_err_t app_ota_update(const app_ota_request_t *request,
+         goto cleanup;
+     }
+ 
++    breadcrumb_set(APP_OTA_STEP_SET_BOOT, (uint32_t)written, (uint32_t)total);
+     err = esp_ota_set_boot_partition(update);
+     if (err != ESP_OK) goto cleanup;
+ 
+@@ -215,6 +274,7 @@ esp_err_t app_ota_update(const app_ota_request_t *request,
+     result->reboot_scheduled = request->reboot;
+     s_reboot_pending = request->reboot;
+     s_reboot_delay_ms = request->reboot_delay_ms ? request->reboot_delay_ms : 5000;
++    breadcrumb_set(APP_OTA_STEP_REBOOT, (uint32_t)written, (uint32_t)total);
+     if (progress) progress(written, written, user_data);
+     ESP_LOGI(TAG, "OTA image ready version=%s bytes=%u partition=%s signed=%s",
+              result->version, (unsigned)result->bytes, result->partition,
+diff --git a/main/app_ota.h b/main/app_ota.h
+index 7867174..6c2a4d4 100644
+--- a/main/app_ota.h
++++ b/main/app_ota.h
+@@ -33,6 +33,33 @@ typedef struct {
+     bool reboot_scheduled;
+ } app_ota_result_t;
+ 
++/** P4-side flash step of the last self-update. */
++typedef enum {
++    APP_OTA_STEP_NONE = 0,
++    APP_OTA_STEP_ERASE,
++    APP_OTA_STEP_WRITE,
++    APP_OTA_STEP_VERIFY,
++    APP_OTA_STEP_SET_BOOT,
++    APP_OTA_STEP_REBOOT,
++} app_ota_step_t;
++
++typedef struct {
++    app_ota_step_t step;
++    uint32_t       offset;   /* bytes already written when the step was entered */
++    uint32_t       total;    /* expected image size */
++    uint32_t       seq;      /* increments on every update */
++} app_ota_breadcrumb_t;
++
++/**
++ * Last flash step the node entered, kept in RTC memory so it survives a panic or a
++ * watchdog reset. Returns false when no valid retained copy exists (fresh power-on).
++ */
++bool app_ota_breadcrumb_get(app_ota_breadcrumb_t *out);
++const char *app_ota_step_name(app_ota_step_t step);
++
++/** Label of the partition the running image was booted from ("ota_0", "factory", ...). */
++const char *app_ota_running_partition(void);
++
+ esp_err_t app_ota_update(const app_ota_request_t *request,
+                          app_ota_result_t *result,
+                          app_ota_progress_cb_t progress,

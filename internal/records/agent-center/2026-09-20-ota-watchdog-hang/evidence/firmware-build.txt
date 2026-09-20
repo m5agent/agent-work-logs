@@ -1,0 +1,38 @@
+# 证据：固件 0.2.3（B：flash 面包屑 + running partition）
+
+来源：受控容器构建器 manage.sh（espressif/idf:v5.5.4，一次性容器）
+
+```text
+$ manage.sh build --project <esp-flasher-by-esp32p4> --idf v5.5.4 --target esp32p4 --format jsonl --timeout 1800
+```
+
+```json
+{
+  "task_id": "b8055390dfbb",
+  "action": "build",
+  "status": "succeeded",
+  "idf_version": "v5.5.4",
+  "target": "esp32p4",
+  "exit_code": 0,
+  "failure_stage": null,
+  "image": "espressif/idf:v5.5.4",
+  "image_digest": "sha256:b9f2d6ea1c19e0c9f7959bdb74a9e3c775642f9d0f3b841937c5fa3363db892b",
+  "platform": "linux/arm64"
+}
+```
+
+## 产物
+
+- ESP32-P4-Flasher.bin：1212752 B，SHA-256 `a2056ef4714d66612be6d8d1ea8c6776bed93c1ad0f2f001076a6b58c190fd48`
+- 解析 esp_app_desc_t：version=0.2.3
+
+## 本次固件改动
+
+- app_ota.c：RTC 保留内存里维护面包屑（step/offset/total/seq），在擦除、每次 4 KB 写入、校验、
+  set_boot_partition、调度重启前更新；panic / 看门狗复位后仍保留。
+- app_center.c：注册报文新增 last_flash_op 与 running_partition。
+- CMakeLists.txt：PROJECT_VER 0.2.2 → 0.2.3。
+
+## 边界
+
+- 只做了编译验证；尚未烧录，面包屑的实际价值要在下一次卡死时才能验证。

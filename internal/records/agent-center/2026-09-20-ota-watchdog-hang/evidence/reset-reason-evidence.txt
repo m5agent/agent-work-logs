@@ -1,0 +1,43 @@
+# 证据：force 重刷 0.2.2 的复位原因（0.2.2 首次上报 reset_reason）
+
+来源：控制面 SQLite（ota_rollout_nodes / commands / events）。本机本地时间。
+文件性质：summary（由原始行整理，非 raw dump）。
+
+## rollout
+
+- rollout_id：rollout-fff21753585c4602（force=true 重刷 0.2.2，artifact 走本机静态服务，canary 1，concurrency 5）
+- 中台判定：completed / 5 succeeded —— **其中 3 台是假成功**（见下表）
+
+| 节点 | 最后进度 | 设备回执 | reset_reason | 真实情况 |
+| --- | --- | --- | --- | --- |
+| matrix | 100% | 有（bytes/sha256） | software | 真成功（写完 → 设备回执 → esp_restart） |
+| corep4 | 30% | 无（confirmed_by_heartbeat） | watchdog | **假成功**：写 flash 中途卡死 → RTC 看门狗复位 |
+| sticks3 | 40% | 无（confirmed_by_heartbeat） | watchdog | **假成功**：写 flash 中途卡死 → RTC 看门狗复位 |
+| stopwatch | 100% | 有（bytes/sha256） | software | 真成功（写完 → 设备回执 → esp_restart） |
+| unassigned | 10% | 无（confirmed_by_heartbeat） | watchdog | **假成功**：写 flash 中途卡死 → RTC 看门狗复位 |
+
+## 为什么是 ESP_RST_WDT（RTC 看门狗）
+
+```text
+CONFIG_BOOTLOADER_WDT_ENABLE=y
+# CONFIG_BOOTLOADER_WDT_DISABLE_IN_USER_CODE is not set
+CONFIG_BOOTLOADER_WDT_TIME_MS=9000      <- RTC 看门狗 9 秒，用户代码里未关闭
+CONFIG_ESP_INT_WDT_TIMEOUT_MS=300       <- 中断看门狗（flash 操作期间被关闭，打不出来）
+CONFIG_ESP_TASK_WDT_TIMEOUT_S=5         <- 任务看门狗，但 PANIC 未开启，不会复位
+```
+
+flash 擦写期间中断与 cache 被关闭：任务/中断看门狗都跑不起来，只有 RTC 看门狗能复位芯片，
+因此 `esp_reset_reason()` 报 `ESP_RST_WDT`（= `watchdog`）。这与观测到的"最后进度 + 约 5~9 秒后复位"一致。
+
+## 间歇性：13:56–13:59 的升级批次（旧固件跑 OTA）
+
+| 节点 | 尝试次数 | 结果 |
+| --- | --- | --- |
+| corep4 | 2（1 失败 1 成功）| 13:56:41 成功 |
+| matrix | 2（1 失败 1 成功）| 13:57:37 成功 |
+| sticks3 | 4（3 失败 1 成功）| 13:58:52 成功 |
+| stopwatch | 1 | 13:58:11 成功 |
+| unassigned | 5（4 失败 1 成功）| 13:59:14 成功（用户所说"重试 5 次"）|
+
+同一份命令、同一个 URL/sha、同一份代码，成功率却只有约 1/4 —— 说明卡死位置与时序相关
+（取决于当时 flash 扇区的擦写状态），不是流程差异，也不是网络/供电问题。

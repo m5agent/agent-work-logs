@@ -1,0 +1,45 @@
+# OTA 中途复位定性为 RTC 看门狗 + 中台同版本假成功修复
+
+- 日期：`2026-09-20`
+- 结果：`PASS`（诊断定性 + 两处代码修复 + 构建 + 部署；0.2.3 实机验证 `NOT RUN`）
+- 工作类型：`service_debug` + `code_change`
+- 问题来源：网页 OTA 反复失败，但"一直点恢复重试"最终 5 台都升级成功（其中一台重试 5 次），需要解释"流程一样为什么结果不同"
+- 源码版本：`esp-flasher-by-esp32p4 @ 7a98b8d` → 提交 `d80a818`（中台）、`e2fa055`（固件）
+- 环境：Apple Silicon macOS 工作站 + 控制面常驻服务（LaunchAgent）+ PoE P4 治具；节点标识已脱敏
+
+## 结论
+
+1. **失败不是供电、不是网络、也不是中台**：节点在 OTA 写 flash 的过程中卡死，中断/cache 被关闭，
+   任务看门狗（5 s，PANIC 未开）与中断看门狗（300 ms）都打不出来，最后是 **RTC 看门狗（9 s，bootloader 使能且未在用户代码关闭）** 复位芯片，
+   `reset_reason` 报 **`watchdog`（`ESP_RST_WDT`）**。
+2. **"流程一样但结果不同"的机制**：卡不卡、卡在哪一字节取决于当时 flash 扇区的擦写时序，因此是概率性的——
+   今天 5 台里 2 台干净成功、3 台中途被看门狗复位；13:56–13:59 那批的成功率也只有约 1/4（一台重试 5 次）。
+3. **同时暴露一个中台缺陷（已修）**：force 重刷"同版本"时，设备本来就在目标版本，任何复位回来版本号都一样，
+   中台按版本号确认就会**假成功**（本次 5/5 "成功"里 3 台其实是中途复位）。现在同版本重刷必须以**设备回执**为准，
+   否则判 `ota_unverified_reboot`。
+4. **为下一次卡死准备取证（0.2.3）**：固件在 RTC 保留内存里维护"flash 面包屑"（步骤/偏移/总长/序号），
+   在擦除、每次 4KB 写入、校验、set_boot_partition、调度重启前更新；复位后注册报文会带上
+   `last_flash_op` 与 `running_partition`，中台事件里可直接看到"卡在哪一步、哪个偏移"。
+
+## 关键证据
+
+- 复位原因与假成功：`evidence/reset-reason-evidence.txt`（force 重刷 5 台的逐台对照）
+- 中台：77 个单元测试通过（新增 3 个回归用例）；`evidence/center-server-tests.txt`
+- 固件：`v5.5.4 / esp32p4` 构建成功，`ESP32-P4-Flasher.bin` 1212752 B、
+  SHA-256 `a2056ef4714d66612be6d8d1ea8c6776bed93c1ad0f2f001076a6b58c190fd48`，app 版本 `0.2.3`；
+  `evidence/firmware-build.txt`
+- 部署：中台重启后 `/health` `version=0.1.3`；0.2.3 静态 artifact `fw-8ea9234af5f64f46` 已就绪；`evidence/deployment.txt`
+
+## 文件
+
+- `report.md` / `run.json`
+- `evidence/`：复位原因表、测试、构建、部署
+- `patches/0001-center-unverified-reboot.patch`：中台同版本重刷判定（base `7a98b8d`）
+- `patches/0002-firmware-flash-breadcrumb.patch`：固件 flash 面包屑（base `7a98b8d`）
+
+## 未覆盖项
+
+- 0.2.3 未烧录：面包屑与 `running_partition` 的实际输出未验证（下一次卡死时才有数据）。
+- **卡死的根因仍未定位**：目前只知道"卡在 flash 擦写内、被 RTC 看门狗复位"；
+  具体步骤/偏移要等 0.2.3 装上后再复现一次。
+- 机群现在全在 0.2.2，OTA 可用但需要重试（本次未改变这一点）。
