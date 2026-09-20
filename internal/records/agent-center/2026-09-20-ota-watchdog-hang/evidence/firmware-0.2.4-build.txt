@@ -1,0 +1,27 @@
+# 证据：固件 0.2.4（关闭 HPM + 上报 flash_id）
+
+来源：受控容器构建器 manage.sh（espressif/idf:v5.5.4）
+
+```json
+{
+  "task_id": "5af8cb911dc5",
+  "action": "build",
+  "status": "succeeded",
+  "idf_version": "v5.5.4",
+  "target": "esp32p4",
+  "exit_code": 0,
+  "failure_stage": null,
+  "image": "espressif/idf:v5.5.4",
+  "image_digest": "sha256:b9f2d6ea1c19e0c9f7959bdb74a9e3c775642f9d0f3b841937c5fa3363db892b",
+  "platform": "linux/arm64"
+}
+```
+
+- ESP32-P4-Flasher.bin：1212880 B，SHA-256 `b74b5a5fb869e87f735c360c93482ab1504faab1a578e7b079d988d8a240ba52`，app version=0.2.4
+- 二进制内含 `flash_id` 与 `last_flash_op` 字符串（新增字段已编入）
+- artifact：`fw-51a59d9af2f04a72`（静态分发 URL + 内容已上传中台）
+
+## 边界
+
+- 只做编译验证；HPM 关闭是否消除卡死，需要实机 A/B（装 0.2.4 后再 force 重刷对比卡死率）。
+- `flash_id` 要等 0.2.4 装上后才有数据。

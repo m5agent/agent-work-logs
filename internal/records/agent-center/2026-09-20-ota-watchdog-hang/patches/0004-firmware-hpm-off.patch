@@ -1,0 +1,77 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 9b2cea4..ec6bf30 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -3,7 +3,7 @@
+ cmake_minimum_required(VERSION 3.16)
+ 
+ include($ENV{IDF_PATH}/tools/cmake/project.cmake)
+-set(PROJECT_VER "0.2.3")
++set(PROJECT_VER "0.2.4")
+ project(ESP32-P4-Flasher)
+ 
+ # ESP-IDF v5.5.x USB Hub handling can hit an internal ext_port assert when a
+diff --git a/docs/P4_OTA_WIRED_MIGRATION.md b/docs/P4_OTA_WIRED_MIGRATION.md
+index f3a5ef3..6c0a5ab 100644
+--- a/docs/P4_OTA_WIRED_MIGRATION.md
++++ b/docs/P4_OTA_WIRED_MIGRATION.md
+@@ -111,7 +111,7 @@ cd D:\git-hard\esp-flasher-by-esp32p4
+ 
+ 同时确认：
+ 
+-- `CMakeLists.txt` 的 `PROJECT_VER` 是准备部署的版本，当前基线为 `0.2.3`。
++- `CMakeLists.txt` 的 `PROJECT_VER` 是准备部署的版本，当前基线为 `0.2.4`。
+ - `partitions.csv` 是 16 MiB OTA-ready 布局。
+ - `CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y`。
+ - 迁移镜像中的默认 `center_url` 能从现场网络到达中台。
+diff --git a/main/CMakeLists.txt b/main/CMakeLists.txt
+index f0e1623..68331af 100644
+--- a/main/CMakeLists.txt
++++ b/main/CMakeLists.txt
+@@ -24,5 +24,5 @@ idf_component_register(SRCS ${srcs}
+                        PRIV_REQUIRES usb nvs_flash driver
+                                      esp_netif esp_eth esp_event
+                                      json esp_timer esp_rom
+-                                     esp_http_client esp_partition app_update mbedtls
++                                     esp_http_client esp_partition app_update mbedtls spi_flash
+                                      esp_ringbuf usb_host_uvc)
+diff --git a/main/app_center.c b/main/app_center.c
+index bb6ecc2..c21e883 100644
+--- a/main/app_center.c
++++ b/main/app_center.c
+@@ -9,6 +9,7 @@
+ #include "esp_crt_bundle.h"
+ #include "esp_heap_caps.h"
+ #include "esp_http_client.h"
++#include "esp_flash.h"
+ #include "esp_log.h"
+ #include "esp_random.h"
+ #include "esp_system.h"
+@@ -440,6 +441,14 @@ static esp_err_t ensure_registered(void)
+     cJSON_AddStringToObject(o, "boot_id", s_boot_id);
+     cJSON_AddNumberToObject(o, "reset_reason", (double)esp_reset_reason());
+     cJSON_AddStringToObject(o, "reset_reason_name", reset_reason_name());
++    /* JEDEC flash ID (manufacturer + chip): lets the center correlate a stalling
++     * OTA write with a known flash part. */
++    uint32_t flash_id = 0;
++    if (esp_flash_read_id(NULL, &flash_id) == ESP_OK) {
++        char flash_id_hex[16];
++        snprintf(flash_id_hex, sizeof(flash_id_hex), "%06" PRIx32, flash_id & 0xffffffu);
++        cJSON_AddStringToObject(o, "flash_id", flash_id_hex);
++    }
+     const char *running_partition = app_ota_running_partition();
+     if (running_partition) {
+         cJSON_AddStringToObject(o, "running_partition", running_partition);
+diff --git a/sdkconfig.defaults b/sdkconfig.defaults
+index ef18935..07c076b 100644
+--- a/sdkconfig.defaults
++++ b/sdkconfig.defaults
+@@ -23,3 +23,8 @@ CONFIG_USB_HOST_EXT_PORT_CUSTOM_POWER_ON_DELAY_ENABLE=y
+ CONFIG_USB_HOST_EXT_PORT_CUSTOM_POWER_ON_DELAY_MS=500
+ CONFIG_SERIAL_FLASHER_PORT_USB_CDC_ACM=y
+ CONFIG_IDF_EXPERIMENTAL_FEATURES=y
++
++# OTA writes on the PoE fixtures stall inside esp_ota_write and end in an RTC
++# watchdog reset (reset_reason=watchdog, last_flash_op.step=write). IDF's HPM
++# default is the "Auto (Not recommended)" mode, so disable HPM explicitly.
++CONFIG_SPI_FLASH_HPM_DIS=y

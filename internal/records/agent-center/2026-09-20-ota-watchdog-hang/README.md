@@ -43,3 +43,14 @@
 - **卡死的根因仍未定位**：目前只知道"卡在 flash 擦写内、被 RTC 看门狗复位"；
   具体步骤/偏移要等 0.2.3 装上后再复现一次。
 - 机群现在全在 0.2.2，OTA 可用但需要重试（本次未改变这一点）。
+
+## 追加（follow-up）：面包屑定位到 write 步骤 + 0.2.4 关闭 HPM
+
+- 0.2.3 装上后做 force 重刷，拿到两条面包屑：`step=write`，offset 分别 **438272（36%）** 与
+  **1163264（96%）**，两次不同 → 写 flash 路径的通用卡死（不是固定坏扇区），`reset_reason=watchdog`。
+- 对照：干净完成那次面包屑停在 `step=reboot, offset=total`，机制正常。
+- 可疑配置：构建期 HPM 处于 IDF 的 `CONFIG_SPI_FLASH_HPM_AUTO=y`（Kconfig 标注
+  "Auto (Not recommended)"）。0.2.4 改为 `CONFIG_SPI_FLASH_HPM_DIS=y`，并新增 `flash_id` 上报。
+- 另修一个中台缺陷（`527e2c8`）：被拒绝的 OTA create（如 `ota_rollout_overlap`）不再消耗一次性令牌。
+- 证据：`evidence/flash-breadcrumb-evidence.txt`、`evidence/firmware-0.2.4-build.txt`；
+  patch：`0003-center-token-not-burned.patch`、`0004-firmware-hpm-off.patch`。

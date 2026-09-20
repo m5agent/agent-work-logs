@@ -1,0 +1,44 @@
+# 证据：flash 面包屑定位到 write 步骤（0.2.3 实机数据）
+
+来源：控制面 SQLite（events.node.registered 里的 last_flash_op）。节点标识已脱敏。
+文件性质：summary。
+
+## 两次卡死的面包屑（force 重刷 0.2.3，rollout-4a8ed691519241b3）
+
+| 节点 | 复位原因 | last_flash_op.step | offset | total | 占比 | 对齐 |
+| --- | --- | --- | --- | --- | --- | --- |
+| unassigned | watchdog | write | 438272 | 1212752 | 36.1% | 4KB 对齐，非 64KB 边界（第 6 个 64KB 块内偏移 45056） |
+| sticks3 | watchdog | write | 1163264 | 1212752 | 95.9% | 4KB 对齐，非 64KB 边界（第 17 个块内偏移 49152） |
+
+**两次偏移不同** → 不是某个固定坏扇区，而是写 flash（页编程）路径的通用卡死。
+
+## 对照：干净完成那次的末态
+
+| 节点 | 复位原因 | step | offset | total |
+| --- | --- | --- | --- | --- |
+| matrix | software | reboot | 1212752 | 1212752 |
+
+即：正常走完 → 面包屑停在 `reboot` 且 offset=total；卡死 → 停在 `write` 的某个 4KB 边界。
+
+## 可疑配置（本次修复的对象）
+
+```text
+# 构建前（0.2.3）：
+# CONFIG_SPI_FLASH_HPM_ENA is not set
+CONFIG_SPI_FLASH_HPM_AUTO=y          <- IDF Kconfig 里该选项标注 "Auto (Not recommended)"
+# CONFIG_SPI_FLASH_HPM_DIS is not set
+CONFIG_ESPTOOLPY_FLASHMODE="dio"
+CONFIG_ESPTOOLPY_FLASHFREQ="80m"
+
+# 构建后（0.2.4）：
+CONFIG_SPI_FLASH_HPM_DIS=y
+```
+
+HPM（High Performance Mode）会在 flash 访问前后切换芯片模式；对模式切换处理不良的芯片会在 flash 操作内部挂住，
+与"卡在 esp_ota_write 里、被 RTC 看门狗复位"的现象吻合。0.2.4 先把它彻底关掉做 A/B。
+
+## 其他证据（同一轮）
+
+- 中台判定（A 修复后）：4 台由**设备回执**确认成功；2 台卡死分别判 `ota_node_reset`（stopwatch，0.2.2 无面包屑）
+  与 `ota_unverified_reboot`（同版本 force 重刷，带 `last_flash_op`）。
+- 0.2.4 构建产物 1212880 B、SHA-256 `b74b5a5f…`，并新增 `flash_id`（JEDEC 型号）上报，用于与已知 flash 芯片问题对齐。
