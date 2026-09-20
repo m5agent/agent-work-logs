@@ -98,3 +98,31 @@
   这与"只有写 flash 会偶发卡死、无 brownout 复位码"的观测一致 → 剩下的是板级/芯片级问题（需要示波器测 flash VCC）。
 - 0.2.7：80MHz 回退 + 上报 `flash_chip_id` / `flash_uid`（确认型号与批次），artifact `fw-c1ce1d5bab5d4d88`，提交 `201ea24`。
 - 证据：`evidence/hardware-and-xmc-findings.txt`、`evidence/firmware-0.2.7-build.txt`；patch `0009-firmware-flash-identity.patch`。
+
+## 追加（follow-up）：推翻上一条"只能靠示波器"的结论 → 0.2.8 改回 flash 取指
+
+- **更正**：上一条写"剩下的是板级/芯片级问题，需要示波器测 flash VCC"下得太早。
+  解析构建产物后发现问题在我们的工程配置里，不需要外部测量。
+- **镜像段布局（关键证据）**：0.2.7 及以前 `CONFIG_SPIRAM_XIP_FROM_PSRAM=y`，1.21 MB 镜像里
+  **1.07 MB（396 KiB + 678 KiB）落在 `extern_ram_seg`(0x48000000) 即 PSRAM**，也就是应用主体
+  从 PSRAM 取指执行；`esp_ota_write` 关 cache 的窗口内无法再从 PSRAM 取指 → 中断/cache 关闭、
+  看门狗打不出 → RTC 看门狗 9 s 复位、面包屑停在 `write`。0.2.8 全部回到 `irom_seg`(0x40000020)
+  flash 取指映射 + 内部 SRAM。
+- **偏移分布支持这一点**：43 次卡死里 13 次落在同一个 64 KiB 块 `0xA0000-0xAFFFF`（占镜像 5.4%），
+  跨台跨版本重复 → 与"具体镜像数据/擦除窗口"相关，而不是某台设备的固定坏块。
+- **顺带排掉第二个取指隐患**：`CONFIG_ETH_IRAM_OPTIMIZATION` 一直是关闭（IDF 原文：关闭时
+  RX/TX 相关函数全部放 FLASH），而 OTA 下载全程让以太网 MAC 保持收发；0.2.8 打开该选项。
+- **新增远程自检 `flash_soak`**：往非活动 OTA 分区尾部 512 KiB 写 4 KiB 块（不经过下载循环），
+  返回 `erase_ms/total_ms/avg_write_ms/max_write_ms/slow_writes`，可反复运行、不消耗 OTA 令牌，
+  用来把"flash 写本身不稳"和"网络/中断路径引发"彻底分开。
+- 产物：0.2.8 `ESP32-P4-Flasher-0.2.8-static.bin`，1210176 B，
+  SHA-256 `12a7a5c7844030223fd8f55abbfe28313f5684394b3b8fdd5a2583eba64d5fd9`，
+  artifact `fw-4cf10e5b8e67406b`；提交 `5c5071e`。
+- 证据：`evidence/psram-xip-evidence.txt`；patch：`0010-firmware-no-xip-from-psram.patch`。
+
+## 未覆盖项（截至本条）
+
+- 0.2.8 **尚未烧录**：机群仍为 0.2.6，卡死是否随 XIP-from-PSRAM 消失需要一次真实 OTA 才能确认。
+- 因此本条的定性为 `REVIEW`：机制与观测高度吻合，但在实机上复现/消除前不宣称根因已闭环。
+- 若 0.2.8 仍偶发卡死，下一步用 `flash_soak` 在"机架供电不变、无下载流量"和"高流量"两种条件下取对比数据，
+  再决定是否往板级（PoE 6 W 共享 5V / 3V3 去耦）方向排查。

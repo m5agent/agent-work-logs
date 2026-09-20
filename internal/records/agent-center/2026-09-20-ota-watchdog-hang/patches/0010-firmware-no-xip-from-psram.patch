@@ -1,0 +1,294 @@
+From 5c5071e1996d1977f25aa599746b5c1598a37d32 Mon Sep 17 00:00:00 2001
+From: m5agent <m5agent@m5agentdeMac-mini.local>
+Date: Sun, 20 Sep 2026 16:29:59 +0800
+Subject: [PATCH] Run the app from flash again and add a flash write soak
+
+Every previous build loaded 1.07 MB of the 1.21 MB app image into PSRAM
+(extern_ram_seg, 0x48000020/0x480b0020), so the whole application executed
+with XIP from PSRAM. Code or rodata fetched from PSRAM while esp_ota_write has
+the MSPI cache disabled cannot complete, which is what the fixture trace shows:
+no panic, no brownout, an RTC watchdog reset after ~9 s and
+last_flash_op.step=write at unrelated offsets (43 stalls, 13 of them inside the
+single 0xA0000-0xAFFFF block that holds 5% of the image).
+
+- sdkconfig(.defaults): drop CONFIG_SPIRAM_XIP_FROM_PSRAM so code and rodata run
+  from flash mmap again; PSRAM stays enabled for heaps and buffers. Also enable
+  CONFIG_ETH_IRAM_OPTIMIZATION, because esp_eth otherwise keeps every RX/TX
+  function in FLASH while the OTA download keeps the MAC busy for the whole
+  write loop.
+- app_cmd.c: new low-level "flash_soak" op that writes 4 KiB blocks into the
+  tail of the inactive OTA partition with no download in the loop and reports
+  erase/total/average/max write time plus the number of writes slower than
+  500 ms, so a network-independent flash stall can be told apart from a
+  handshake/supply effect. The region is never marked bootable.
+- app_ota.c/h: report the soak through a retained "flash_soak" breadcrumb.
+- CMakeLists.txt: PROJECT_VER 0.2.7 -> 0.2.8.
+
+Verified with the controlled builder (idf v5.5.4, esp32p4): the resolved config
+has SPIRAM_XIP_FROM_PSRAM unset and ETH_IRAM_OPTIMIZATION enabled, and the app
+image now has no segment in extern_ram_seg.
+---
+ CMakeLists.txt                 |   2 +-
+ docs/P4_OTA_WIRED_MIGRATION.md |   2 +-
+ main/app_cmd.c                 | 121 +++++++++++++++++++++++++++++++++
+ main/app_ota.c                 |   6 ++
+ main/app_ota.h                 |   7 ++
+ sdkconfig.defaults             |  14 +++-
+ 6 files changed, 149 insertions(+), 3 deletions(-)
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index d5e6d93..2444c6d 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -3,7 +3,7 @@
+ cmake_minimum_required(VERSION 3.16)
+ 
+ include($ENV{IDF_PATH}/tools/cmake/project.cmake)
+-set(PROJECT_VER "0.2.7")
++set(PROJECT_VER "0.2.8")
+ project(ESP32-P4-Flasher)
+ 
+ # ESP-IDF v5.5.x USB Hub handling can hit an internal ext_port assert when a
+diff --git a/docs/P4_OTA_WIRED_MIGRATION.md b/docs/P4_OTA_WIRED_MIGRATION.md
+index 29d8e63..d4e362b 100644
+--- a/docs/P4_OTA_WIRED_MIGRATION.md
++++ b/docs/P4_OTA_WIRED_MIGRATION.md
+@@ -111,7 +111,7 @@ cd D:\git-hard\esp-flasher-by-esp32p4
+ 
+ 同时确认：
+ 
+-- `CMakeLists.txt` 的 `PROJECT_VER` 是准备部署的版本，当前基线为 `0.2.7`。
++- `CMakeLists.txt` 的 `PROJECT_VER` 是准备部署的版本，当前基线为 `0.2.8`。
+ - `partitions.csv` 是 16 MiB OTA-ready 布局。
+ - `CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y`。
+ - 迁移镜像中的默认 `center_url` 能从现场网络到达中台。
+diff --git a/main/app_cmd.c b/main/app_cmd.c
+index d0cd9f9..f9427b7 100644
+--- a/main/app_cmd.c
++++ b/main/app_cmd.c
+@@ -10,6 +10,8 @@
+ #include "esp_mac.h"
+ #include "esp_timer.h"
+ #include "esp_heap_caps.h"
++#include "esp_ota_ops.h"
++#include "esp_partition.h"
+ 
+ #include "freertos/FreeRTOS.h"
+ #include "freertos/queue.h"
+@@ -939,6 +941,124 @@ static cJSON *op_self_update(cJSON *args, const char **err_code, const char **er
+     return data;
+ }
+ 
++/* ---- Flash write soak (OTA field diagnosis) ---------------------- */
++
++#define SOAK_BLOCK_BYTES  4096u
++#define SOAK_MAX_BLOCKS   128u     /* 512 KiB */
++#define SOAK_SPAN_BYTES   (SOAK_MAX_BLOCKS * SOAK_BLOCK_BYTES)
++#define SOAK_SLOW_US      (500 * 1000)
++
++/* Writes 4 KiB blocks into the tail of the inactive OTA partition with no
++ * download inside the loop, so a stall can be attributed to the flash write path
++ * itself instead of the network path. The region is never marked bootable and the
++ * next OTA erases it again. Per-write latency is reported, because writes that get
++ * slower before a stall point at the supply/analog side while a flat profile that
++ * ends in a hang points at the driver/cache path. */
++static cJSON *op_flash_soak(cJSON *args, const char **err_code, const char **err_msg)
++{
++    if (app_monitor_is_open()) {
++        *err_code = "busy"; *err_msg = "monitor active";
++        return NULL;
++    }
++    const esp_partition_t *part = esp_ota_get_next_update_partition(NULL);
++    if (!part) {
++        *err_code = "unsupported"; *err_msg = "no update partition";
++        return NULL;
++    }
++
++    uint32_t blocks = json_u32(args, "blocks", 64);
++    if (blocks > SOAK_MAX_BLOCKS) blocks = SOAK_MAX_BLOCKS;
++    uint32_t gap_ms = json_u32(args, "gap_ms", 0);
++    size_t span = (size_t)blocks * SOAK_BLOCK_BYTES;
++
++    uint8_t  pattern = 0xff;
++    bool     lcg = false;
++    cJSON *pat_n = cJSON_GetObjectItemCaseSensitive(args, "pattern");
++    if (cJSON_IsString(pat_n) && pat_n->valuestring && pat_n->valuestring[0]) {
++        const char *p = pat_n->valuestring;
++        if      (!strcmp(p, "ff")) pattern = 0xff;
++        else if (!strcmp(p, "00")) pattern = 0x00;
++        else if (!strcmp(p, "aa")) pattern = 0xaa;
++        else if (!strcmp(p, "55")) pattern = 0x55;
++        else if (!strcmp(p, "lcg")) lcg = true;
++        else { *err_code = "bad_args"; *err_msg = "pattern must be ff,00,aa,55,lcg"; return NULL; }
++    }
++
++    /* Internal RAM: the write runs with the cache disabled. */
++    uint8_t *buf = (uint8_t *)heap_caps_malloc(SOAK_BLOCK_BYTES,
++                                               MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
++    if (!buf) buf = (uint8_t *)heap_caps_malloc(SOAK_BLOCK_BYTES, MALLOC_CAP_8BIT);
++    if (!buf) {
++        *err_code = "oom"; *err_msg = "alloc soak buffer";
++        return NULL;
++    }
++    if (!lcg) {
++        memset(buf, pattern, SOAK_BLOCK_BYTES);
++    }
++
++    size_t base = part->size - SOAK_SPAN_BYTES;
++
++    app_ota_breadcrumb_set_soak(0, blocks);
++    s_prog.last_pct = -10;
++    strlcpy(s_prog.phase, "soak_erase", sizeof(s_prog.phase));
++    int64_t t_erase = esp_timer_get_time();
++    esp_err_t e = esp_partition_erase_range(part, base, span);
++    t_erase = esp_timer_get_time() - t_erase;
++    if (e != ESP_OK) {
++        free(buf);
++        *err_code = "flash_io"; *err_msg = esp_err_to_name(e);
++        return NULL;
++    }
++
++    int64_t t_start = esp_timer_get_time();
++    int64_t max_us = 0, sum_us = 0;
++    uint32_t slow = 0, written = 0;
++    uint32_t seed = 0x12345678u;
++    for (uint32_t i = 0; i < blocks; ++i) {
++        if (lcg) {
++            for (size_t b = 0; b < SOAK_BLOCK_BYTES; ++b) {
++                seed = seed * 1103515245u + 12345u;
++                buf[b] = (uint8_t)(seed >> 16);
++            }
++        }
++        app_ota_breadcrumb_set_soak(i, blocks);
++        int64_t t0 = esp_timer_get_time();
++        e = esp_partition_write(part, base + (size_t)i * SOAK_BLOCK_BYTES,
++                                buf, SOAK_BLOCK_BYTES);
++        int64_t dt = esp_timer_get_time() - t0;
++        if (e != ESP_OK) {
++            free(buf);
++            *err_code = "flash_io"; *err_msg = esp_err_to_name(e);
++            return NULL;
++        }
++        sum_us += dt;
++        if (dt > max_us) max_us = dt;
++        if (dt > SOAK_SLOW_US) slow++;
++        written++;
++        if (gap_ms) vTaskDelay(pdMS_TO_TICKS(gap_ms));
++    }
++    int64_t total_us = esp_timer_get_time() - t_start;
++    app_ota_breadcrumb_set_soak(blocks, blocks);
++    free(buf);
++
++    cJSON *d = cJSON_CreateObject();
++    cJSON_AddStringToObject(d, "partition", part->label);
++    cJSON_AddNumberToObject(d, "base",       (double)base);
++    cJSON_AddNumberToObject(d, "blocks",     (double)written);
++    cJSON_AddNumberToObject(d, "block_size", (double)SOAK_BLOCK_BYTES);
++    cJSON_AddNumberToObject(d, "gap_ms",     (double)gap_ms);
++    cJSON_AddStringToObject(d, "pattern",    lcg ? "lcg" : (pattern == 0xff ? "ff"
++                                          : pattern == 0x00 ? "00"
++                                          : pattern == 0xaa ? "aa" : "55"));
++    cJSON_AddNumberToObject(d, "erase_ms",      (double)(t_erase / 1000));
++    cJSON_AddNumberToObject(d, "total_ms",      (double)(total_us / 1000));
++    cJSON_AddNumberToObject(d, "avg_write_ms",  written ? (double)(sum_us / 1000 / (int64_t)written) : 0);
++    cJSON_AddNumberToObject(d, "max_write_ms",  (double)(max_us / 1000));
++    cJSON_AddNumberToObject(d, "slow_writes",   (double)slow);
++    cJSON_AddNumberToObject(d, "heap_free",     (double)heap_caps_get_free_size(MALLOC_CAP_INTERNAL));
++    return d;
++}
++
+ /* ------------------------------------------------------------------ */
+ /* Dispatch table                                                      */
+ /* ------------------------------------------------------------------ */
+@@ -966,6 +1086,7 @@ static const op_entry_t s_ops[] = {
+     { "camera_preview_open", op_camera_preview_open },
+     { "camera_preview_close", op_camera_preview_close },
+     { "self_update",       op_self_update       },
++    { "flash_soak",        op_flash_soak        },
+ };
+ 
+ static const op_entry_t *find_op(const char *name)
+diff --git a/main/app_ota.c b/main/app_ota.c
+index e248e0a..ae76005 100644
+--- a/main/app_ota.c
++++ b/main/app_ota.c
+@@ -54,6 +54,11 @@ bool app_ota_breadcrumb_get(app_ota_breadcrumb_t *out)
+     return true;
+ }
+ 
++void app_ota_breadcrumb_set_soak(uint32_t blocks_done, uint32_t blocks_total)
++{
++    breadcrumb_set(APP_OTA_STEP_SOAK, blocks_done, blocks_total);
++}
++
+ const char *app_ota_step_name(app_ota_step_t step)
+ {
+     switch (step) {
+@@ -62,6 +67,7 @@ const char *app_ota_step_name(app_ota_step_t step)
+     case APP_OTA_STEP_VERIFY:   return "verify";
+     case APP_OTA_STEP_SET_BOOT: return "set_boot";
+     case APP_OTA_STEP_REBOOT:   return "reboot";
++    case APP_OTA_STEP_SOAK:     return "flash_soak";
+     case APP_OTA_STEP_NONE:
+     default:                    return "none";
+     }
+diff --git a/main/app_ota.h b/main/app_ota.h
+index 6c2a4d4..4eaf55e 100644
+--- a/main/app_ota.h
++++ b/main/app_ota.h
+@@ -41,6 +41,7 @@ typedef enum {
+     APP_OTA_STEP_VERIFY,
+     APP_OTA_STEP_SET_BOOT,
+     APP_OTA_STEP_REBOOT,
++    APP_OTA_STEP_SOAK,
+ } app_ota_step_t;
+ 
+ typedef struct {
+@@ -57,6 +58,12 @@ typedef struct {
+ bool app_ota_breadcrumb_get(app_ota_breadcrumb_t *out);
+ const char *app_ota_step_name(app_ota_step_t step);
+ 
++/**
++ * Retained breadcrumb for the flash write soak self-test, so a node that stops
++ * during a soak reports that step instead of looking like an interrupted OTA.
++ */
++void app_ota_breadcrumb_set_soak(uint32_t blocks_done, uint32_t blocks_total);
++
+ /** Label of the partition the running image was booted from ("ota_0", "factory", ...). */
+ const char *app_ota_running_partition(void);
+ 
+diff --git a/sdkconfig.defaults b/sdkconfig.defaults
+index 3ad8ab7..f48bd45 100644
+--- a/sdkconfig.defaults
++++ b/sdkconfig.defaults
+@@ -8,7 +8,14 @@ CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y
+ CONFIG_ESP32P4_SELECTS_REV_LESS_V3=y
+ CONFIG_ESP32P4_REV_MIN_100=y
+ CONFIG_SPIRAM=y
+-CONFIG_SPIRAM_XIP_FROM_PSRAM=y
++# The built app image was 1.18 MB out of 1.21 MB of segments loaded into PSRAM
++# (5 of 6 segments, addresses 0x48000020/0x480b0020/0x4ff00000...), i.e. the whole
++# application executed with XIP from PSRAM. Any code or rodata fetch from PSRAM
++# while esp_ota_write has the MSPI cache disabled cannot complete, which matches
++# the observed failure exactly: no panic output, no brownout, RTC watchdog reset
++# after ~9 s with last_flash_op.step=write at unrelated offsets. PSRAM stays
++# enabled for heaps and buffers; code runs from flash again.
++# CONFIG_SPIRAM_XIP_FROM_PSRAM is not set
+ CONFIG_ESP_MAIN_TASK_STACK_SIZE=8192
+ CONFIG_USB_HOST_CONTROL_TRANSFER_MAX_SIZE=4096
+ CONFIG_UVC_INTERVAL_ARRAY_SIZE=8
+@@ -27,6 +34,11 @@ CONFIG_IDF_EXPERIMENTAL_FEATURES=y
+ # OTA writes on the PoE fixtures stall inside esp_ota_write and end in an RTC
+ # watchdog reset (reset_reason=watchdog, last_flash_op.step=write). IDF's HPM
+ # default is the "Auto (Not recommended)" mode, so disable HPM explicitly.
++#
++# esp_eth puts every RX/TX function in FLASH unless this is enabled, and the OTA
++# download keeps the MAC busy for the whole write loop. Keep the Ethernet paths
++# IRAM resident so a live MAC cannot need flash or PSRAM while the cache is off.
++CONFIG_ETH_IRAM_OPTIMIZATION=y
+ CONFIG_SPI_FLASH_HPM_DIS=y
+ 
+ # 40 MHz did not help (5/5 stalls on one node, clustered around 55-65% of the image)
+-- 
+2.55.0
+

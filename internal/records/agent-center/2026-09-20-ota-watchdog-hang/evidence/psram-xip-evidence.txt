@@ -1,0 +1,113 @@
+# 证据：app 镜像段布局（XIP from PSRAM）与卡死偏移分布
+
+文件性质：summary（由控制面 SQLite、构建产物与 ESP-IDF v5.5.4 源码整理，非 raw dump）。
+脱敏：去掉内网地址/端口与节点 ID，节点以 台A–台E 指代；保留 artifact ID、SHA256、构建配置。
+来源：控制面 `events`（type=`node.registered`）、受控构建器 `manage.sh build` 的 jsonl 结果、
+构建目录 `ESP32-P4-Flasher.map` / `ESP32-P4-Flasher.bin`、ESP-IDF v5.5.4 Kconfig 原文。
+
+## 1. 卡死偏移分布（2026-09-20 14:35–15:58，0.2.3/0.2.4/0.2.5/0.2.6 各轮）
+
+共 43 次 `reset_reason=watchdog` 且 `last_flash_op.step=write`，按 64 KiB 分桶：
+
+```text
+0x000000-0x00FFFF   1      0x080000-0x08FFFF   2
+0x010000-0x01FFFF   3      0x0A0000-0x0AFFFF  13   <- 热点
+0x020000-0x02FFFF   1      0x0C0000-0x0CFFFF   2
+0x030000-0x03FFFF   4      0x0D0000-0x0DFFFF   1
+0x040000-0x04FFFF   2      0x100000-0x10FFFF   1
+0x050000-0x05FFFF   4      0x110000-0x11FFFF   3
+0x060000-0x06FFFF   4
+```
+
+- `0xA0000-0xAFFFF` 一个 64 KiB 块占 13/43 ≈ 30%，而它只占 1.21 MB 镜像的约 5.4%。
+  热点跨台、跨版本（0.2.3/0.2.4/0.2.5）重复出现，说明不是"某一台设备的固定坏块"。
+- 其余偏移散布在 5%–96%，与"每次下载/写时序不同"一致，即概率性卡死而非固定扇区。
+- 每次卡死都伴随 `ESP_RST_WDT`（RTC 看门狗 9 s），无 panic 输出、无 `brownout` 记录。
+
+## 2. app 镜像段布局对比（决定代码从哪里取指）
+
+链接器内存配置（两份构建一致，来自 `ESP32-P4-Flasher.map`）：
+
+```text
+Name             Origin             Length     Attributes
+tcm_idram_seg    0x30100000         0x2000     xr
+irom_seg         0x40000020         0x3ffffe0  xr     <- flash 取指映射
+sram_low         0x4ff00000         0x2cbd0    xrw    <- 内部 SRAM
+sram_high        0x4ff40000         0x60000    rw
+extern_ram_seg   0x48000000         0x4000000  xrw    <- PSRAM
+```
+
+0.2.7（以及此前所有版本，`CONFIG_SPIRAM_XIP_FROM_PSRAM=y`）：
+
+```text
+seg 0  0x480b0020   396.2 KiB   PSRAM (extern_ram_seg)
+seg 2  0x4ff00000    51.6 KiB   内部 SRAM
+seg 3  0x48000020   678.3 KiB   PSRAM (extern_ram_seg)
+seg 4  0x4ff0ce70    42.5 KiB   内部 SRAM
+seg 5  0x4ff17900    16.0 KiB   内部 SRAM
+```
+
+→ 1.21 MB 镜像中约 **1.07 MB 的代码/常量直接放在 PSRAM 并从 PSRAM 取指**。
+
+0.2.8（本次构建，`CONFIG_SPIRAM_XIP_FROM_PSRAM` 未设）：
+
+```text
+seg 0  0x400b0020   398.0 KiB   flash irom_seg
+seg 2  0x4ff00000    49.8 KiB   内部 SRAM
+seg 3  0x40000020   681.9 KiB   flash irom_seg
+seg 4  0x4ff0c754    39.1 KiB   内部 SRAM
+seg 5  0x4ff16400    12.8 KiB   内部 SRAM
+```
+
+→ 所有代码/常量回到 flash 取指映射 + 内部 SRAM，PSRAM 只作堆/缓冲区。
+
+## 3. 与失效特征的匹配
+
+- `esp_ota_write` 期间 MSPI cache 关闭（每次 4 KiB 写入 + 顺序写模式的 64 KiB 擦除窗口）。
+  关闭期间无法再从 PSRAM 取指或读取 PSRAM 常量；镜像里 88% 的代码在 PSRAM → 卡死即
+  "中断/cache 已关，看门狗打不出，最后 RTC 看门狗 9 s 复位"。
+- 与 flash 频率无关：40 MHz 反而更差（同一台连续 5 次卡在 55%–65%），与 HPM 无关
+  （`CONFIG_SPI_FLASH_HPM_DIS=y` 实测仍卡 8 次）——两者都符合"取指路径问题"，不符合"时序余量问题"。
+- 断电/线刷时代（USB 供电、无以太网下载）从不复现：那时代码同样在 PSRAM，
+  但 **OTA 期间没有持续的以太网收发**（见下条），cache 关闭窗口的概率性竞态没有被触发。
+
+## 4. ESP-IDF v5.5.4 原文（esp_eth Kconfig）
+
+```text
+config ETH_IRAM_OPTIMIZATION
+    bool "Enable IRAM optimization"
+    default n
+    help
+        If enabled, functions related to RX/TX are placed into IRAM. It can improve Ethernet throughput.
+        If disabled, all functions are placed into FLASH.
+```
+
+本工程 0.2.7 及以前为 `# CONFIG_ETH_IRAM_OPTIMIZATION is not set`（RX/TX 全在 FLASH，
+配合 XIP-from-PSRAM 即在外部存储），而 OTA 下载全程让 MAC 保持收发。0.2.8 改为 `=y`。
+
+## 5. 0.2.8 构建与产物（受控构建器）
+
+- 构建：`manage.sh build --idf v5.5.4 --target esp32p4`，`exit_code=0`，耗时 70 s，
+  镜像 `espressif/idf:v5.5.4`。
+- 解析后的配置：`SPIRAM_XIP_FROM_PSRAM=False`、`ETH_IRAM_OPTIMIZATION=True`、
+  `SPI_FLASH_HPM_DIS=True`、`ESPTOOLPY_FLASHFREQ_VAL=80`、
+  `SPI_FLASH_PLACE_FUNCTIONS_IN_IRAM=True`、`SPIRAM=True`、`SPIRAM_SPEED=200`。
+- 固件：`ESP32-P4-Flasher-0.2.8-static.bin`，1210176 B，
+  SHA-256 `12a7a5c7844030223fd8f55abbfe28313f5684394b3b8fdd5a2583eba64d5fd9`，
+  artifact `fw-4cf10e5b8e67406b`（url 为内部静态分发端点，未公开）。
+- 分发校验：从内部分发端点下载后 SHA-256 与构建产物一致（1210176 B）。
+
+## 6. 本次新增的远程自检能力
+
+低层诊断命令 `flash_soak`（不经过网络下载循环）：
+
+| 参数 | 说明 |
+| --- | --- |
+| `blocks` | 4 KiB 块数，默认 64，上限 128（512 KiB） |
+| `gap_ms` | 每块之间的延时，用于降低峰值占空比 |
+| `pattern` | `ff` / `00` / `aa` / `55` / `lcg`（伪随机） |
+
+写入目标为**非活动 OTA 分区尾部 512 KiB**，永不标记为可启动，后续 OTA 会自行擦除；
+返回 `erase_ms` / `total_ms` / `avg_write_ms` / `max_write_ms` / `slow_writes`（>500 ms 计数），
+并把卡死点写入 RTC 保留面包屑 `step=flash_soak`。
+用途：把"flash 写本身不稳"与"网络/中断路径引发"分开，且可反复运行而不消耗 OTA 令牌。
