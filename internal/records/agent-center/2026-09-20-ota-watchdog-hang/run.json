@@ -89,6 +89,94 @@
   "notes": [
     "“重试几次就好”的机制：卡死发生在 OTA 写 flash 期间，是否卡取决于当时扇区擦写时序，因此是概率性的。",
     "force 同版本重刷无法用版本号确认成功——本次 5/5 “成功”里有 3 台是中台误判，已修。",
-    "下一步：用 0.2.3 做一次普通 OTA，若复现卡死即可拿到 last_flash_op（步骤/偏移），再做针对性修复。"
+    "下一步：用 0.2.3 做一次普通 OTA，若复现卡死即可拿到 last_flash_op（步骤/偏移），再做针对性修复。",
+    "follow-up：面包屑把卡死定位到 esp_ota_write；0.2.4 关闭 HPM + 上报 flash_id；被拒 create 不再消耗令牌。"
+  ],
+  "follow_ups": [
+    {
+      "date": "2026-09-20",
+      "topic": "面包屑定位到 write 步骤 + 0.2.4 关闭 HPM + 令牌不再被拒消耗",
+      "firmware_breadcrumb": [
+        {
+          "node": "unassigned",
+          "step": "write",
+          "offset": 438272,
+          "total": 1212752,
+          "pct": 36.1,
+          "reset_reason": "watchdog"
+        },
+        {
+          "node": "sticks3",
+          "step": "write",
+          "offset": 1163264,
+          "total": 1212752,
+          "pct": 95.9,
+          "reset_reason": "watchdog"
+        },
+        {
+          "node": "matrix",
+          "step": "reboot",
+          "offset": 1212752,
+          "total": 1212752,
+          "reset_reason": "software",
+          "note": "干净完成的对照"
+        }
+      ],
+      "conclusion": "卡死发生在 esp_ota_write（页编程）内部，偏移不固定 → 通用写 flash 卡死，被 RTC 看门狗复位；不是供电、panic、中台或网络问题",
+      "suspect": "CONFIG_SPI_FLASH_HPM_AUTO=y（IDF Kconfig 标注 Auto (Not recommended)）",
+      "mitigation": "0.2.4：CONFIG_SPI_FLASH_HPM_DIS=y，并上报 flash_id",
+      "firmware": {
+        "version": "0.2.4",
+        "size": 1212880,
+        "sha256": "b74b5a5fb869e87f735c360c93482ab1504faab1a578e7b079d988d8a240ba52",
+        "artifact_id": "fw-51a59d9af2f04a72",
+        "build_status": "succeeded",
+        "flash_status": "NOT RUN"
+      },
+      "center_fix": {
+        "commit": "527e2c8",
+        "version": "0.1.4",
+        "detail": "被拒绝的 create（overlap 等）不再消耗一次性 OTA 令牌；artifact 校验与节点选择预检先于令牌消耗"
+      },
+      "commits": [
+        "527e2c8",
+        "360dd3c"
+      ],
+      "evidence": [
+        "evidence/flash-breadcrumb-evidence.txt",
+        "evidence/firmware-0.2.4-build.txt"
+      ],
+      "patches": [
+        "patches/0003-center-token-not-burned.patch",
+        "patches/0004-firmware-hpm-off.patch"
+      ],
+      "checks": [
+        {
+          "name": "面包屑定位",
+          "status": "PASS",
+          "detail": "两次 write 卡死偏移不同（36%/96%），排除固定坏扇区"
+        },
+        {
+          "name": "0.2.4 构建",
+          "status": "PASS",
+          "detail": "app version=0.2.4，二进制含 flash_id/last_flash_op"
+        },
+        {
+          "name": "中台修复",
+          "status": "PASS",
+          "detail": "78 个单测通过；被拒 create 不再消耗令牌"
+        },
+        {
+          "name": "HPM 关闭的实机效果",
+          "status": "NOT RUN",
+          "detail": "需装 0.2.4 后再 force 重刷做 A/B"
+        },
+        {
+          "name": "flash_id 数据",
+          "status": "NOT RUN",
+          "detail": "需装 0.2.4"
+        }
+      ]
+    }
   ]
 }
