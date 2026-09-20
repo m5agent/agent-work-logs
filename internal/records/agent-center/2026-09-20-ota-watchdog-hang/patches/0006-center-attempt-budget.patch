@@ -1,0 +1,111 @@
+diff --git a/center_server/center_server/__init__.py b/center_server/center_server/__init__.py
+index b36ef56..8e03855 100644
+--- a/center_server/center_server/__init__.py
++++ b/center_server/center_server/__init__.py
+@@ -2,4 +2,4 @@
+ 
+ __all__ = ["__version__"]
+ 
+-__version__ = "0.1.5"
++__version__ = "0.1.6"
+diff --git a/center_server/center_server/schemas.py b/center_server/center_server/schemas.py
+index 74c27b2..729fa35 100644
+--- a/center_server/center_server/schemas.py
++++ b/center_server/center_server/schemas.py
+@@ -171,7 +171,7 @@ class OtaRolloutCreateRequest(BaseModel):
+     failure_threshold_percent: float = Field(default=20.0, gt=0, le=100)
+     node_timeout_ms: int = Field(default=15 * 60 * 1000, ge=30000, le=24 * 60 * 60 * 1000)
+     max_attempts_per_node: int = Field(
+-        default=3,
++        default=5,
+         ge=1,
+         le=10,
+         description=(
+@@ -250,6 +250,7 @@ class OtaRolloutSummaryView(BaseModel):
+     concurrency: int
+     failure_threshold_percent: float
+     node_timeout_ms: int
++    max_attempts_per_node: int = 3
+     require_signed: bool
+     force: bool
+     created_by: str
+diff --git a/center_server/center_server/store.py b/center_server/center_server/store.py
+index 1e13e2f..3945aec 100644
+--- a/center_server/center_server/store.py
++++ b/center_server/center_server/store.py
+@@ -272,7 +272,7 @@ class Store:
+                     concurrency INTEGER NOT NULL,
+                     failure_threshold_percent REAL NOT NULL,
+                     node_timeout_ms INTEGER NOT NULL DEFAULT 900000,
+-                    max_attempts_per_node INTEGER NOT NULL DEFAULT 3,
++                    max_attempts_per_node INTEGER NOT NULL DEFAULT 5,
+                     require_signed INTEGER NOT NULL,
+                     force INTEGER NOT NULL,
+                     created_by TEXT NOT NULL,
+@@ -358,7 +358,7 @@ class Store:
+                 )
+             if "max_attempts_per_node" not in ota_rollout_cols:
+                 self._conn.execute(
+-                    "ALTER TABLE ota_rollouts ADD COLUMN max_attempts_per_node INTEGER NOT NULL DEFAULT 3"
++                    "ALTER TABLE ota_rollouts ADD COLUMN max_attempts_per_node INTEGER NOT NULL DEFAULT 5"
+                 )
+             ota_rollout_node_cols = {
+                 row["name"]
+@@ -1511,7 +1511,7 @@ class Store:
+                         int(bool(payload.get("require_signed", True))),
+                         int(bool(payload.get("force", False))),
+                         payload.get("created_by", "ai"),
+-                        max(1, min(10, int(payload.get("max_attempts_per_node") or 3))),
++                        max(1, min(10, int(payload.get("max_attempts_per_node") or 5))),
+                         ts,
+                         ts,
+                     ),
+@@ -2118,7 +2118,7 @@ class Store:
+                     """
+                     UPDATE ota_rollout_nodes
+                     SET state='pending', cmd_id=NULL, error_code=NULL, error_message=NULL,
+-                        updated_at=?, verified_at=NULL
++                        attempts=0, updated_at=?, verified_at=NULL
+                     WHERE rollout_id=? AND state='failed'
+                     """,
+                     (ts, rollout_id),
+diff --git a/center_server/tests/test_control_plane.py b/center_server/tests/test_control_plane.py
+index 074a04f..3d6e42c 100644
+--- a/center_server/tests/test_control_plane.py
++++ b/center_server/tests/test_control_plane.py
+@@ -1749,6 +1749,35 @@ class ControlPlaneTest(unittest.TestCase):
+         self.assertEqual(1, updated["attempts"])
+         self.assertEqual("paused", api.get_ota_rollout(rollout.rollout_id).state)
+ 
++    def test_resume_resets_attempt_budget(self) -> None:
++        self.register_version("ota-budget", "0.1.0", "boot-budget-old")
++        artifact = self.create_poe_artifact("p4-budget.bin")
++        rollout = self.run_async(
++            api.create_ota_rollout(
++                self.request,
++                OtaRolloutCreateRequest(
++                    artifact_id=artifact.artifact_id,
++                    target_version="0.2.0",
++                    node_ids=["ota-budget"],
++                    canary_count=1,
++                    concurrency=1,
++                    max_attempts_per_node=1,
++                    require_signed=False,
++                ),
++            )
++        )
++        self.register_version("ota-budget", "0.1.0", "boot-budget-new", reset_reason_name="watchdog")
++        row = api.store.list_ota_rollout_nodes(rollout.rollout_id)[0]
++        self.assertEqual("failed", row["state"])
++        self.assertEqual(1, row["attempts"])
++
++        api.store.control_ota_rollout(rollout.rollout_id, "resume", "operator retry")
++
++        resumed = api.store.list_ota_rollout_nodes(rollout.rollout_id)[0]
++        self.assertEqual(0, resumed["attempts"])
++        self.assertEqual("pending", resumed["state"])
++        self.assertEqual("running", api.get_ota_rollout(rollout.rollout_id).state)
++
+     def test_ota_rollout_keeps_leased_node_pending(self) -> None:
+         self.register_version("ota-leased", "0.1.0", "boot-leased")
+         acquired = self.acquire_lease("ota-leased")

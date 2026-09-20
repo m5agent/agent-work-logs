@@ -60,3 +60,11 @@
 - 用户此前需要"一直点恢复重试"，现改为 rollout 内部自动重试：`max_attempts_per_node`
   （默认 3）内，瞬时失败（复位/未验证/回滚/超时）自动重排，用尽才判失败并暂停。
 - 证据：`evidence/auto-retry.txt`；patch：`0005-center-ota-auto-retry.patch`；提交 `1238df9`。
+
+## 追加（follow-up）：重试预算 + canary 门控（0.1.6）
+
+- matrix 连续 6 次写 flash 卡死（偏移 8%~56%），作为 canary 把其余 4 台一直挡在 pending。
+- 0.1.6：`resume` 重置 `attempts`（恢复一次 = 一份完整预算）；`max_attempts_per_node` 默认 3→5；
+  API/UI 暴露该字段。
+- 建议实验：新 rollout 只选另外 4 台、canary 数量填 4（不受门控），每台自动重试 5 次。
+- 证据：`evidence/attempt-budget-and-canary-gate.txt`；patch：`0006-center-attempt-budget.patch`；提交 `4ac3d57`。

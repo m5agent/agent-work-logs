@@ -203,6 +203,32 @@
           "detail": "需要一次真实 rollout 才能观察到自动重试跑完"
         }
       ]
+    },
+    {
+      "date": "2026-09-20",
+      "topic": "重试预算与 canary 门控（0.1.6）",
+      "commit": "4ac3d57",
+      "center_version": "0.1.6",
+      "detail": "resume 重置 attempts；max_attempts_per_node 默认 3→5；API/UI 暴露该字段",
+      "observed": "matrix 自 14:52 起连续 6 次 write 卡死（offset 102400/225280/315392/454656/679936），作为 canary 把其余 4 台挡在 pending",
+      "evidence": [
+        "evidence/attempt-budget-and-canary-gate.txt"
+      ],
+      "patches": [
+        "patches/0006-center-attempt-budget.patch"
+      ],
+      "checks": [
+        {
+          "name": "单元测试",
+          "status": "PASS",
+          "detail": "80 个用例通过，含 resume 重置预算"
+        },
+        {
+          "name": "实机效果",
+          "status": "NOT RUN",
+          "detail": "需按建议姿势重跑一次 0.2.4 rollout"
+        }
+      ]
     }
   ]
 }

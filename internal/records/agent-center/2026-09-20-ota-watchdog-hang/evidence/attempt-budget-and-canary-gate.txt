@@ -1,0 +1,31 @@
+# 证据：重试预算与 canary 门控（0.1.6）
+
+## 现象：matrix 连续 6 次卡死，canary 门控把其余 4 台挡住
+
+matrix（canary）自 14:52 起连续 6 次在写 flash 阶段被看门狗复位：
+
+| 时间 | step | offset | 占比 |
+| --- | --- | --- | --- |
+| 14:52:29 | write | 454656 | 37.5% |
+| 14:54:30 | write | 102400 | 8.4% |
+| 14:56:44 | write | 102400 | 8.4% |
+| 15:28:30 | write | 315392 | 26.0% |
+| 15:28:41 | write | 679936 | 56.1% |
+| 15:31:33 | write | 225280 | 18.6% |
+
+偏移继续散布（8%~56%），全部 `step=write` + `reset_reason=watchdog` —— 与前面 4 条样本一致，
+进一步确认"通用写 flash 卡死"。同时因为 matrix 是 canary，它一失败就暂停 rollout，其余 4 台始终 pending。
+
+## 改动（0.1.6）
+
+- `control_ota_rollout(resume)`：把重排节点的 `attempts` 归零 —— 人工"恢复"= 重新给一份完整重试预算，
+  不再出现"恢复一次只多试一次"。
+- `max_attempts_per_node` 默认 3 → 5。
+- API/UI 暴露 `max_attempts_per_node`（此前只存在于数据库，界面看不到）。
+
+## 建议的实验姿势（绕开 canary 门控）
+
+新开一个 rollout：**只选另外 4 台**（corep4 / sticks3 / stopwatch / 未分配设备），
+**canary 数量填 4**（等于选择数量 → 4 台同时下发，不被 canary 门控挡住），target 0.2.4。
+每台自动重试 5 次 = 最多 20 次写入机会；只要有一台装上 0.2.4，就能用它做下一步
+"force 重刷 0.2.4"（HPM 已关闭）的 A/B。
