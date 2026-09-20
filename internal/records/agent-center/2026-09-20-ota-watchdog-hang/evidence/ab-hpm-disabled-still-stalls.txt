@@ -1,0 +1,33 @@
+# 证据：A/B —— HPM 关闭后 OTA 写 flash 仍会卡死（0.2.4 自写自刷）
+
+来源：控制面 SQLite（events / commands / ota_rollout_nodes）。节点标识已脱敏。
+文件性质：summary。
+
+## 实验设置
+
+- 五台已全部在 0.2.4（该构建确认 `CONFIG_SPI_FLASH_HPM_DIS 1`，且构建产物配置里**没有**
+  `CONFIG_SPI_FLASH_HPM_ON`，即 HPM 真的被编译掉了）。
+- rollout `rollout-3134ea44dc36426a`：force=true 原地重刷 0.2.4（写 flash 的就是 0.2.4 自己），
+  `max_attempts_per_node=5`。
+
+## 结果：仍然卡死，共 8 次
+
+| 节点 | 卡死次数 | 卡死偏移（step=write）| 最终 attempts |
+| --- | --- | --- | --- |
+| matrix | 2 | 131072、679936 | 3 |
+| corep4 | 3 | 815104、679936、684032 | 4 |
+| sticks3 | 1 | 225280 | 2 |
+| 未分配设备 | 2 | 360448、688128 | 3 |
+| stopwatch | 0 | — | 1 |
+
+- 全部 `reset_reason=watchdog`、`last_flash_op.step=write`，偏移继续散布（128K~815K，4KB 对齐）。
+- 结论：**HPM 不是元凶**（关闭后卡死率没有下降）。
+
+## 但自动重试让它全自动跑完了
+
+- rollout 终态：`completed`，`succeeded: 5 / total: 5`，每台 1~4 次尝试，**没有任何人工点击**。
+- 这解决了"OTA 老是失败、要一直点恢复"的操作问题：卡死 → 看门狗复位 → 节点回来 → 中台自动重排重试。
+
+## 当前机群
+
+- 五台全部 0.2.4，在线可用（本轮是原地重刷，未改变版本）。

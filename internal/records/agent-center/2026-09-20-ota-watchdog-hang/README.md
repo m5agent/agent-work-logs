@@ -68,3 +68,13 @@
   API/UI 暴露该字段。
 - 建议实验：新 rollout 只选另外 4 台、canary 数量填 4（不受门控），每台自动重试 5 次。
 - 证据：`evidence/attempt-budget-and-canary-gate.txt`；patch：`0006-center-attempt-budget.patch`；提交 `4ac3d57`。
+
+## 追加（follow-up）：A/B 结论 + 0.2.5（40 MHz）
+
+- **HPM 不是元凶**：五台在 0.2.4（HPM 确认已关闭）上做 force 重刷，仍出现 8 次 `write` 卡死
+  （偏移 128K~815K），全部 `reset_reason=watchdog`。
+- **但自动重试让 rollout 全自动完成**：`succeeded 5/5`，每台 1~4 次尝试，零人工点击 ——
+  "OTA 要一直手点恢复"的问题已解决。
+- 下一组候选：0.2.5（flash 80MHz → 40MHz），已构建并上传 artifact `fw-7583fe4f3c664590`。
+- 证据：`evidence/ab-hpm-disabled-still-stalls.txt`、`evidence/firmware-0.2.5-build.txt`；
+  patch：`0007-firmware-flash-40mhz.patch`；提交 `71ddbb6`。

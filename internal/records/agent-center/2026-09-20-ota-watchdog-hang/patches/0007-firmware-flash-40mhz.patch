@@ -1,0 +1,39 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index ec6bf30..43923c6 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -3,7 +3,7 @@
+ cmake_minimum_required(VERSION 3.16)
+ 
+ include($ENV{IDF_PATH}/tools/cmake/project.cmake)
+-set(PROJECT_VER "0.2.4")
++set(PROJECT_VER "0.2.5")
+ project(ESP32-P4-Flasher)
+ 
+ # ESP-IDF v5.5.x USB Hub handling can hit an internal ext_port assert when a
+diff --git a/docs/P4_OTA_WIRED_MIGRATION.md b/docs/P4_OTA_WIRED_MIGRATION.md
+index 6c0a5ab..019d770 100644
+--- a/docs/P4_OTA_WIRED_MIGRATION.md
++++ b/docs/P4_OTA_WIRED_MIGRATION.md
+@@ -111,7 +111,7 @@ cd D:\git-hard\esp-flasher-by-esp32p4
+ 
+ 同时确认：
+ 
+-- `CMakeLists.txt` 的 `PROJECT_VER` 是准备部署的版本，当前基线为 `0.2.4`。
++- `CMakeLists.txt` 的 `PROJECT_VER` 是准备部署的版本，当前基线为 `0.2.5`。
+ - `partitions.csv` 是 16 MiB OTA-ready 布局。
+ - `CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y`。
+ - 迁移镜像中的默认 `center_url` 能从现场网络到达中台。
+diff --git a/sdkconfig.defaults b/sdkconfig.defaults
+index 07c076b..e7200e0 100644
+--- a/sdkconfig.defaults
++++ b/sdkconfig.defaults
+@@ -28,3 +28,8 @@ CONFIG_IDF_EXPERIMENTAL_FEATURES=y
+ # watchdog reset (reset_reason=watchdog, last_flash_op.step=write). IDF's HPM
+ # default is the "Auto (Not recommended)" mode, so disable HPM explicitly.
+ CONFIG_SPI_FLASH_HPM_DIS=y
++
++# OTA writes still stall inside esp_ota_write with HPM disabled (8 hangs across
++# 5 nodes in the 0.2.4 replay). Next candidate: run the flash at 40 MHz so page
++# programs have more timing margin.
++CONFIG_ESPTOOLPY_FLASHFREQ_40M=y

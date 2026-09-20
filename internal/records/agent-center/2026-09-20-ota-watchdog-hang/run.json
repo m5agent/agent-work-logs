@@ -229,6 +229,69 @@
           "detail": "需按建议姿势重跑一次 0.2.4 rollout"
         }
       ]
+    },
+    {
+      "date": "2026-09-20",
+      "topic": "A/B：HPM 关闭无效 + 自动重试让 rollout 全自动完成 + 0.2.5（40MHz）",
+      "conclusion": "HPM 不是元凶：0.2.4（CONFIG_SPI_FLASH_HPM_DIS=1，已确认编译掉）force 重刷仍 8 次 write 卡死",
+      "stalls": {
+        "matrix": [
+          131072,
+          679936
+        ],
+        "corep4": [
+          815104,
+          679936,
+          684032
+        ],
+        "sticks3": [
+          225280
+        ],
+        "unassigned": [
+          360448,
+          688128
+        ]
+      },
+      "auto_retry_result": "rollout-3134ea44dc36426a completed，succeeded 5/5，每台 1~4 次尝试，零人工干预",
+      "firmware": {
+        "version": "0.2.5",
+        "size": 1212880,
+        "sha256": "54762deb76ee0e85cc42192e9a11bb08029589e25cb4fb5acabe60d0aff40f21",
+        "artifact_id": "fw-7583fe4f3c664590",
+        "change": "CONFIG_ESPTOOLPY_FLASHFREQ 80m -> 40m",
+        "build_status": "succeeded",
+        "flash_status": "NOT RUN"
+      },
+      "commit": "71ddbb6",
+      "evidence": [
+        "evidence/ab-hpm-disabled-still-stalls.txt",
+        "evidence/firmware-0.2.5-build.txt"
+      ],
+      "patches": [
+        "patches/0007-firmware-flash-40mhz.patch"
+      ],
+      "checks": [
+        {
+          "name": "A/B：HPM 关闭",
+          "status": "FAIL",
+          "detail": "关闭 HPM 后仍 8 次 write 卡死 → HPM 被排除"
+        },
+        {
+          "name": "自动重试",
+          "status": "PASS",
+          "detail": "rollout 全自动完成 5/5，每台 1~4 次尝试"
+        },
+        {
+          "name": "0.2.5 构建",
+          "status": "PASS",
+          "detail": "app version=0.2.5（40MHz）"
+        },
+        {
+          "name": "40MHz 效果",
+          "status": "NOT RUN",
+          "detail": "需升级到 0.2.5 后再 force 重刷做 A/B"
+        }
+      ]
     }
   ]
 }
