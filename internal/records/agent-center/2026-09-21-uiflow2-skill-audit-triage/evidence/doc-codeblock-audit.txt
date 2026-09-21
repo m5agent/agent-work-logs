@@ -1,0 +1,23 @@
+# 仓库内 UIFlow2 文档 Python 代码块语法审计
+
+日期: 2026-09-21
+被测: tools/knowledge-base/uiflow2-coder/docs/**/*.md（由 docs/source + m5stack/libs 生成）
+
+```
+python code blocks: 2303
+syntax errors: 9
+ - base/dtu_lorawan_rui3.md # 6 line 3 invalid syntax. Perhaps you forgot a comma? |     app_key="2B7E151628AED2A6ABF7158809CF4F3C"
+ - chain/chainbus.md # 1 line 1 bytes can only contain ASCII literal characters | chainbus_0.send(1, 0x20, b"ÿ", 3000)
+ - hat/servo8.md # 0 line 10 expected an indented block after 'for' statement on line 9 | servo.write_servo_angle(i, 90)
+ - m5ui/chart.md # 8 line 3 unterminated string literal (detected at line 3) |     print("value changed)
+ - m5ui/spinbox.md # 6 line 6 expected an indented block after function definition on line 5 | global page0, spinbox0
+ - module/lorawan_rui3.md # 5 line 3 invalid syntax. Perhaps you forgot a comma? |     app_key="2B7E151628AED2A6ABF7158809CF4F3C"
+ - module/lte.md # 3 line 1 invalid syntax. Perhaps you forgot a comma? | comlte_0.chat((("OK", "AT"), ("OK", "AT+CGDCONT=1,"IP","CMNET""), ("OK", "ATD*99#")))
+ - unit/op180.md # 0 line 10 expected an indented block after function definition on line 9 | global op180_0
+ - unit/op90.md # 0 line 12 expected an indented block after function definition on line 11 | global i2c0, op90_0
+```
+
+对照源（在仓库中逐一核对过）：docs/source/m5ui/chart.rst:110、docs/source/unit/op90.rst:23-24、
+docs/source/unit/op180.rst:21-22、docs/source/hat/servo8.rst:30-31、m5stack/libs/m5ui/spinbox.py:231,235、
+m5stack/libs/module/lte.py:132、m5stack/libs/module/lorawan_rui3.py:88、m5stack/libs/base/dtu_lorawan_rui3.py:83、
+m5stack/libs/chain/chain.py:526。

@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "date": "2026-09-21",
+  "kind": "report",
+  "overall_status": "PARTIAL",
+  "publish": "internal",
+  "title": "UIFlow2 Skill 审计复核、uiflow-code-test 优化发布与上游 issue 分诊",
+  "source": {
+    "issue": "https://github.com/m5stack/uiflow-micropython/issues/110..#114 (5 issues filed)",
+    "pull_request": "",
+    "repository": "m5stack/uiflow_micropython (develop_m5things)",
+    "base_commit": "d3277da229b914aa6a3707ab68730719fa1b75f0",
+    "reference_tag": "release/2.5.3 (db526ecc)"
+  },
+  "hardware": {
+    "dut": [
+      "M5Stack StopWatch (UIFlow2 v2.5.3, LVGL/M5UI)",
+      "M5Stack StickS3 (UIFlow2 v2.5.3, local UART-REPL rebuild)"
+    ],
+    "fixture": "internal hardware test center (identifiers redacted)",
+    "note": "本次未操作设备；结论来自两个 agent 中心任务的既有真机证据"
+  },
+  "firmware": {
+    "version": "UIFlow2 v2.5.3",
+    "stick_s3_build": "local rebuild with MICROPY_HW_ENABLE_UART_REPL=1 (artifact footprint redacted)",
+    "related_records": [
+      "../2026-09-21-sticks3-stopwatch-uart-repl-build/",
+      "../2026-09-21-sticks3-stopwatch-uart-repl-flash-and-repl-test/"
+    ]
+  },
+  "execution": {
+    "environment": "Apple Silicon macOS + internal Device Test Center + internal Skill Hub (endpoints redacted)",
+    "task_id": "task-aae44601c2fc446a (StopWatch, uiflow2-coder API verification); task-216a5efd30e74ad4 (StickS3, REPL channel + hardware round)",
+    "session_id": "01a0c372-054e-7fd2-a748-6363e1d904ea; 01a0c306-18ce-7b41-b5e1-d45f5fef3a7b",
+    "started_at": "2026-09-21T18:38:00+08:00",
+    "finished_at": "2026-09-21T18:55:00+08:00",
+    "device_operations": "none (read-only review of task records + repository verification)"
+  },
+  "checks": [
+    {
+      "name": "agent center task A read (StopWatch)",
+      "status": "REVIEW",
+      "detail": "status=succeeded/reporting, outcome.status=partial; 262-line report in task workspace; worklog publish ok=false"
+    },
+    {
+      "name": "agent center task B read (StickS3)",
+      "status": "REVIEW",
+      "detail": "status=succeeded/reporting, agent_iteration=3, outcome.status=partial; 460-line report + 17 test programs + skill patch in task workspace; worklog publish ok=false"
+    },
+    {
+      "name": "upstream claims re-verified against repository",
+      "status": "PASS",
+      "detail": "10 claims located at concrete file:line on d3277da2 / release/2.5.3 (see report.md section 4)"
+    },
+    {
+      "name": "documentation code-block audit re-run on repository docs",
+      "status": "FAIL",
+      "detail": "2303 python blocks, 9 SyntaxError (chart/op90/op180/servo8/spinbox/lte/lorawan x2/chainbus)"
+    },
+    {
+      "name": "uiflow-code-test skill update applied",
+      "status": "PASS",
+      "detail": "SKILL.md 189 -> 267 lines (+80/-2), sha256 e0a1cb15... -> 562281a8..."
+    },
+    {
+      "name": "skill structure validation",
+      "status": "PASS",
+      "detail": "skill-creator quick_validate.py -> Skill is valid!"
+    },
+    {
+      "name": "skill hub publish + readback",
+      "status": "PASS",
+      "detail": "HTTP 201, updateCount 3 -> 4, size 8143 -> 14256, updatedAt 2026-09-21T10:45:07Z, recursive diff identical"
+    },
+    {
+      "name": "upstream issues filed",
+      "status": "PASS",
+      "detail": "#110-#114 opened on m5stack/uiflow-micropython with self-contained evidence; no PR, no comment, no close"
+    },
+    {
+      "name": "uiflow_micropython repository left unmodified",
+      "status": "PASS",
+      "detail": "no write operations; only pre-existing local board config/submodule changes remain"
+    },
+    {
+      "name": "on-device re-verification",
+      "status": "NOT RUN",
+      "detail": "not repeated; evidence comes from the two agent center tasks"
+    },
+    {
+      "name": "skill effective after Codex App restart",
+      "status": "NOT RUN",
+      "detail": "needs an app restart to load the updated skill"
+    }
+  ],
+  "evidence": [
+    "evidence/agent-center-task-outcomes.md",
+    "evidence/doc-codeblock-audit.txt",
+    "evidence/uiflow-code-test-skill-update.txt",
+    "evidence/upstream-issues.md"
+  ],
+  "notes": [
+    "两个任务终态 succeeded 但自评 partial，且工作记录发布环节两次返回 ok=false（识别不到任务工作区里的记录）。",
+    "两个任务均未绑定 device_node_id，task_tools 设备工具全线 409；这属于控制面问题，不对外提 issue。",
+    "任务补丁里的板卡 UART-REPL 列表有事实错误（AtomS3/AtomS3R 并非 0），已在落盘前修正。",
+    "skill 发布前 Hub 内容与本机旧副本逐字节一致（sha256 e0a1cb15…642a），覆盖不涉及他人改动。",
+    "Power.getType/getExtCurrent 等实现细节未在源码层复核，因此未提交 issue。"
+  ]
+}

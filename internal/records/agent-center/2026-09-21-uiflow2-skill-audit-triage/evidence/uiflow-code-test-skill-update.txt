@@ -1,0 +1,49 @@
+# uiflow-code-test skill 优化与 Hub 发布（脱敏摘要）
+
+日期: 2026-09-21 (Asia/Shanghai)
+
+## 1. 本地 skill 变更
+
+```
+$ diff -u <before> <after> | diffstat
+ SKILL.md |   82 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++--
+ 1 file changed, 80 insertions(+), 2 deletions(-)
+
+$ shasum -a 256 SKILL.md
+before: e0a1cb158dae2aa31ae4164f934e47db000dd1ec494a09fa5800575849eb642a
+after : 562281a84fa04bd036ecab6f2d39efdd58d5c6127f9a557278d4c77eb6e7202f
+lines :      189 ->      267
+```
+
+变更要点（4 处，除第 1 处外均为对任务补丁的修正）：
+1. Preflight 新增 REPL 通道门禁（按 MICROPY_HW_ENABLE_UART_REPL 判板）；
+2. 修正任务补丁里的板卡列表：AtomS3 / Atom_EchoS3R 实测为 1，StickS3/StopWatch 为 0（release/2.5.3 共 21 个板显式写 0）；
+3. 分片尺寸改为“以自己实测为准 + 每片自证”，把 700 B 从结论降级为实测样例，并写入 StopWatch 上 >400 字符必丢字节的对照；
+4. 补充 not_micropython 的有界重试规则、以及用 read_flash 应用描述符替代 notes 作为固件直接证据。
+
+## 2. skill-creator 结构校验
+
+```
+$ ~/Documents/device-test-agent/.venv/bin/python ~/.codex/skills/.system/skill-creator/scripts/quick_validate.py ~/.codex/skills/uiflow-code-test
+Skill is valid!
+```
+
+（系统 python3 无 PyYAML，改用带 yaml 的解释器。）
+
+## 3. Hub 发布与回读
+
+```
+$ POST <hub-url>/api/skills/upload (multipart archive)
+HTTP 201
+
+before: updateCount=3 size=8143 updatedAt=2026-09-21T07:56:45Z (SKILL.md sha256 e0a1cb15...642a)
+after : updateCount=4 size=14256 updatedAt=2026-09-21T10:45:07Z
+
+$ GET <hub-url>/api/skills/uiflow-code-test/download
+HTTP 200, 6735 bytes
+$ diff -r ~/.codex/skills/uiflow-code-test <readback>/uiflow-code-test
+（无输出：完全一致）
+readback SKILL.md sha256 562281a84fa04bd036ecab6f2d39efdd58d5c6127f9a557278d4c77eb6e7202f
+```
+
+发布前的 Hub 内容与本机旧副本逐字节一致（SKILL.md sha256 相同、updatedAt 仍是上一次发布时刻），因此本次覆盖不涉及他人改动。
