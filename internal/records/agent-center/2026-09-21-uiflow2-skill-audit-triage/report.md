@@ -122,6 +122,12 @@ sha256 `e0a1cb15…642a` → `562281a8…7202`：
    `boards/*/mpconfigboard.{h,cmake}` 与 `manifest.py` 生成；这是 skill 侧的改动，未在本次执行。
 9. `uiflow-code-test` 后续可考虑把「每片自证 + 最终哈希」固化成脚本模板，减少模型手写分片传输的机会。
 
+## 6bis. 相关记录
+
+- `../../m5agent-skills/2026-09-21-uiflow2-coder-skill-audit/`：任务 B 自带的完整审计记录（本轮从任务工作区导入，内容包括
+  21 项真机测试表、REPL 通道与黑屏根因、6 份脱敏证据），避免只留在会被清理的任务工作区里。
+- `../2026-09-21-sticks3-stopwatch-uart-repl-flash-and-repl-test/`：UART-REPL 固件烧录与串口 REPL 验证。
+
 ## 7. 影响面与回滚
 
 - 影响面：本机 `~/.codex/skills/uiflow-code-test`（本地副本）与 Hub 上同名 skill；以及 5 条公开 issue。

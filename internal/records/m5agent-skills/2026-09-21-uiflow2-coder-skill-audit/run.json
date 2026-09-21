@@ -1,0 +1,166 @@
+{
+  "schema_version": 1,
+  "date": "2026-09-21",
+  "kind": "report",
+  "overall_status": "PARTIAL",
+  "title": "UIFlow2 coding skill / 官方文档审计与 StickS3 真机链路验证",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "m5stack/uiflow_micropython",
+    "base_commit": "release/2.5.3 (V2.5.3)",
+    "related_record": "../agent-center/2026-09-21-uiflow2-skill-audit-triage/"
+  },
+  "hardware": {
+    "dut": "M5Stack StickS3",
+    "fixture": "内部设备测试台架（P4 治具，REPL 经 UART）",
+    "identification": "已脱敏"
+  },
+  "firmware": {
+    "name": "UIFlow2 StickS3 (local rebuild with UART REPL)",
+    "version": "V2.5.3",
+    "idf": "v5.5.4-dirty",
+    "build_date": "2026-09-21",
+    "note": "UART REPL enabled via board config (MICROPY_HW_ENABLE_UART_REPL=1); not the stock image"
+  },
+  "execution": {
+    "environment": "Apple Silicon 工作站 + 内网设备测试台架（端点已脱敏）",
+    "task_id": "216a5efd-30e7-4ad4-b54f-ab5232e0771e",
+    "session_id": "cx-uiflow2-skill-audit-2026-09-21"
+  },
+  "checks": [
+    {
+      "name": "device online/power/uart_trusted",
+      "status": "PASS",
+      "evidence": "overview: online, target_powered, uart_trusted"
+    },
+    {
+      "name": "firmware identity via read_flash app descriptor",
+      "status": "PASS",
+      "evidence": "project=micropython version=V2.5.3"
+    },
+    {
+      "name": "repl_exec on StickS3 over UART",
+      "status": "FAIL",
+      "evidence": "not_micropython / ESP_ERR_NOT_FOUND x5"
+    },
+    {
+      "name": "self-designed test programs syntax + API existence",
+      "status": "PASS",
+      "evidence": "py_compile 6/6; 17/17 API found in firmware"
+    },
+    {
+      "name": "bundled docs code-block compile audit",
+      "status": "FAIL",
+      "evidence": "9 syntax errors in 2303 blocks"
+    },
+    {
+      "name": "docs API vs firmware exported symbols",
+      "status": "PASS",
+      "evidence": "Widgets/Lcd/Imu/Power/Speaker/Mic: 0 misuse"
+    },
+    {
+      "name": "m5ui/LVGL availability on StickS3",
+      "status": "FAIL",
+      "evidence": "MICROPY_PY_LVGL=0; m5ui not frozen; image strings have no m5ui/lvgl"
+    },
+    {
+      "name": "on-device functional run (display/IMU/button/power/IR)",
+      "status": "NOT RUN",
+      "evidence": "blocked by REPL transport"
+    },
+    {
+      "name": "engineer-suggested Ctrl-C over target UART (app running)",
+      "status": "FAIL",
+      "evidence": "no echo/prompt; screen unchanged; ui. §7.1"
+    },
+    {
+      "name": "target_iface usb switch respected by P4",
+      "status": "FAIL",
+      "evidence": "config version bumped but info.iface stayed uart (forced wiring)"
+    },
+    {
+      "name": "black screen root cause (ROM download mode)",
+      "status": "PASS",
+      "evidence": "screen brightness 137.5 -> 29.9 after read_flash -> 166.2 after reset"
+    },
+    {
+      "name": "bench restored to healthy state",
+      "status": "PASS",
+      "evidence": "after reset: screen lit (mean 137.4), node idle, config target_iface=uart"
+    },
+    {
+      "name": "UIFlow2 REPL on StickS3 via device center",
+      "status": "PASS",
+      "evidence": "probe cmd stdout UIFLOW_REPL_PROBE_OK, exec_ok=true"
+    },
+    {
+      "name": "chunked /flash transfer + on-device sha256",
+      "status": "PASS",
+      "evidence": "16 scripts verified size+sha256"
+    },
+    {
+      "name": "display/widgets/IMU/power/FS/I2C/ADC/image/USB/WDT interfaces",
+      "status": "PASS",
+      "evidence": "hardware-test-round.md table"
+    },
+    {
+      "name": "Speaker.setVolumePercentage semantics",
+      "status": "FAIL",
+      "evidence": "5/25/50/100 -> volume 255; getter integer-division"
+    },
+    {
+      "name": "audio.Player/Recorder (ADF) on StickS3",
+      "status": "FAIL",
+      "evidence": "3x hang + reboot, no recording file"
+    },
+    {
+      "name": "M5.Lcd.drawString with non-font font arg",
+      "status": "FAIL",
+      "evidence": "2x device reboot (missing type check)"
+    },
+    {
+      "name": "network requests (requests2/socket)",
+      "status": "NOT RUN",
+      "evidence": "no saved SSID; WLAN status 1000/STAT_IDLE"
+    },
+    {
+      "name": "physical button press / IR receive / units / USB HID",
+      "status": "NOT RUN",
+      "evidence": "no operator, no remote, no peripherals, no USB host observation"
+    },
+    {
+      "name": "uiflow-code-test skill patch applied",
+      "status": "NOT RUN",
+      "evidence": "skill dir read-only in this run; patch staged in task workspace"
+    },
+    {
+      "name": "Widgets.Image / Led / Display alias",
+      "status": "PASS",
+      "evidence": "image loaded, led brightness set, M5.Display is M5.Lcd"
+    },
+    {
+      "name": "Mic.recordWavFile",
+      "status": "PASS",
+      "evidence": "16kHz 1s -> 32044-byte WAV; API undocumented in docs/"
+    }
+  ],
+  "evidence": [
+    "evidence/repl-exec-failures.md",
+    "evidence/firmware-identity.md",
+    "evidence/doc-defects.md",
+    "evidence/skill-invocation.md",
+    "evidence/repl-channel-and-black-screen.md",
+    "evidence/hardware-test-round.md"
+  ],
+  "notes": [
+    "台架故障与被测对象故障已分开：UART REPL 通道限制属台架/固件配置，不是 StickS3 损坏。",
+    "原始任务工作区含未脱敏细节（内网端点、节点标识），仅保留在内部任务目录。",
+    "工程师建议的「串口 + Ctrl-C」路径已实测不可行：目标固件无 UART REPL，且 P4 固件强制 target_iface=uart。",
+    "StickS3 黑屏已定位为 read_flash/connect 后设备停留在 ROM 下载模式，reset_target 可恢复。",
+    "真机轮完成：21 项接口测试（15 PASS / 2 PARTIAL / 1 FAIL / 3 未验证），并确认 7 处实现与文档不一致。",
+    "skill 优化patch已生成（REPL 通道门禁、read_flash 后必须复位、三条会重启/挂死的陷阱），但 ~/.codex/skills 在本会话只读，需由具备写权限的流程应用。",
+    "Mic.recordWavFile 可用但文档全库 0 命中，且参数顺序 (path, rate, time) 与直觉不同，易产生 54 字节空文件。",
+    "2026-09-21 后续（由 m5agent 追加）：skill 优化已在复核后落盘到 ~/.codex/skills/uiflow-code-test 并发布到内部 Skill Hub（updateCount 3->4、回读一致），上游缺陷已提 https://github.com/m5stack/uiflow-micropython/issues/110-#114；详见 ../agent-center/2026-09-21-uiflow2-skill-audit-triage/。"
+  ]
+}

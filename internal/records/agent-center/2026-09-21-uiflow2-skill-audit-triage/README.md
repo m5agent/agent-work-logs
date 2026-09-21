@@ -38,6 +38,13 @@
 - `patches/`：不适用（未修改任何被测仓库）
 - `code/`：不适用（审计脚本与测试程序留在 agent 中心任务工作区，未随本记录发布）
 
+## 相关记录
+
+- [`../../m5agent-skills/2026-09-21-uiflow2-coder-skill-audit/`](../../m5agent-skills/2026-09-21-uiflow2-coder-skill-audit/)：
+  任务 B 自带的完整审计记录（本轮从任务工作区导入，内容未改写）。
+- [`../2026-09-21-sticks3-stopwatch-uart-repl-flash-and-repl-test/`](../2026-09-21-sticks3-stopwatch-uart-repl-flash-and-repl-test/)：
+  UART-REPL 固件烧录与串口 REPL 验证（两个任务能够跑通真机验证的前提）。
+
 ## 未覆盖项
 
 - **没有重跑真机**：本记录的实机结论来自两个任务的原始报告（含 stdout 证据与命令记录），本次只做了
