@@ -1,0 +1,49 @@
+StopWatch UIFlow2 v2.5.3 烧录与验证摘要（2026-09-21）
+
+[1] 固件来源与改配
+  来源           : M5Burner 官方条目 UIFlow2.0 StopWatch v2.5.3（firmwareId 1897200000000002172，发布 2026-09-11）
+  原始镜像        : 16,773,120 B  sha256 99d6482befe094de47bf68ce43618d3868bd62fb1fc72f0b55c0d0c2ea4e7f8d
+  改配后镜像      : 16,773,120 B  sha256 973f843ac11eedc439c0872bf38fe39d7da82fa1bd005751fe50879be9e9a780
+  改动            : nvs 分区 38 字节（0x9224..0x928b）：ssid0/pswd0 写入实验室 Wi-Fi、boot_option=1
+  CRC 复核        : 19 个 NVS 条目 + 页头 CRC 全部通过；nvs 分区外零改动
+  （StopWatch 出厂 boot_option 本来就是 1；ssid0/pswd0 出厂为空）
+
+[2] 产物上传
+  artifact_id     : fw-3ee527ab34b24a56
+  服务端回执      : sha256/size 与本地一致（16,773,120 B）
+
+[3] 烧录任务 task-3becf45ac7ed4f12
+  task state      : passed / done
+  请求            : address=0, reboot=true, checks=[]（不设串口断言，原因见 [6]）
+  flash 结果      : sha256=973f843ac11eedc439c0872bf38fe39d7da82fa1bd005751fe50879be9e9a780
+                    size=16773120 address=0 rebooted=True download_ms=4185 flash_ms=1646707
+                    写入速率 ≈ 9.9 KB/s（16.77 MB / 27.4 min）
+
+[4] 回读校验 task=task-4c1fc93189464e3c
+  addr=0x0      len=256  MATCH=True  device=37270b0eb62dea1695eaeb32af11dea2 local=37270b0eb62dea1695eaeb32af11dea2
+  addr=0x10000  len=256  MATCH=True  device=63c6a7f20a034cc0bc7fb7fc2c5af95d local=63c6a7f20a034cc0bc7fb7fc2c5af95d
+  addr=0x9000   len=512  MATCH=True  device=c74ded953f8d7cc0e70cbb341355e8fb local=c74ded953f8d7cc0e70cbb341355e8fb
+  ALL REGIONS MATCH: True（0x0 bootloader / 0x10000 app 头 / 0x9000 nvs 页 0）
+
+[5] 复位启动证据 task=task-d77577f555c54576（monitor_open → reset_target）
+  session=ser-f72aff4317f807fa bytes=85 monitor_state=open
+  DUT 输出        : 'E (2114) i2c.master: this port has not been initialized, please initialize it first\r\n'
+  说明            : uptime≈2.1 s 的应用层日志，证明新镜像启动到应用阶段；
+                    治具 UART 上只出现 ERROR 级日志（无 ROM/MicroPython banner、无 Wi-Fi 日志）
+
+[6] 编排过程记录（含两次失败，供他人避坑）
+  - task-9e5a432eabca4951 : failed（自建 camera_preview_open 计划缺 session_id/upload_url 参数）
+  - task-39d5125487b946b9 : failed（自动计划先复位后开监视，导致 2 s 处的启动行错过 → serial_expect 超时）
+  - 正确做法              : 先 monitor_open 再 reset_target，才能抓到启动行；
+                            相机证据交由服务端自动计划生成（camera_preview_open 需要服务端注入的 session_id/upload_url）
+
+[7] 相机证据
+  frame_id        : frame-3c2bdcda84f547c8  size=25004  sha256=6f418aebc25f6ea9197a2cfe8098b7341e8bf0ae3d17eed35f84dd8d14ed5961
+  本地文件 sha256 : 6f418aebc25f6ea9197a2cfe8098b7341e8bf0ae3d17eed35f84dd8d14ed5961（与节点侧一致）
+  观感            : 圆形屏幕点亮，但相机画面过曝成纯白，无法读取菜单文字（与同批次 StickS3 相同限制）
+
+[8] 备注（node notes）写入
+  stopwatch       : 旧 '通过5v供电' → 追加 UIFlow 固件标记，保留原供电说明
+  sticks3         : 旧 null → 写入 UIFlow 固件标记（同日补写，避免其它 agent 重复烧录）
+  标记内容        : 固件名+版本、firmwareId、artifact id、烧录日期、镜像 sha256、NVS 预置说明
+  写入方式        : PUT /api/v1/nodes/{node_id}/config {target:{...}}，只改 target.notes，保留其它字段

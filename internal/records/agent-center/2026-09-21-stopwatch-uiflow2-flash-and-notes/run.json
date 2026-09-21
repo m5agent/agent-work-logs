@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "date": "2026-09-21",
+  "kind": "hardware_test",
+  "overall_status": "PASS",
+  "publish": "internal",
+  "title": "StopWatch 刷入 UIFlow2 v2.5.3 并写入固件标记（避免重复烧录）",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "M5Burner public catalog (UIFlow2.0 StopWatch)",
+    "base_commit": "UIFlow2.0 StopWatch v2.5.3 / firmwareId 1897200000000002172"
+  },
+  "hardware": {
+    "dut": "M5Stack StopWatch（ESP32-S3 + SPIRAM，16 MB flash；标识已脱敏）",
+    "fixture": "内部 P4 治具节点（标识已脱敏）",
+    "power": "fixture usb_power 供电（原备注标注通过 5V 供电）",
+    "serial_baud": 115200
+  },
+  "firmware": {
+    "artifact": "uiflow2-stopwatch-v2.5.3-wifi.bin",
+    "sha256": "973f843ac11eedc439c0872bf38fe39d7da82fa1bd005751fe50879be9e9a780",
+    "size": 16773120,
+    "flash_address": 0,
+    "target": "esp32s3",
+    "version": "UIFlow2.0 StopWatch v2.5.3",
+    "upstream_sha256": "99d6482befe094de47bf68ce43618d3868bd62fb1fc72f0b55c0d0c2ea4e7f8d",
+    "local_delta_bytes": 38,
+    "local_delta_range": "0x9224..0x928b (nvs only)"
+  },
+  "execution": {
+    "environment": "macOS 工作站 + 内部设备控制面（P4 治具；端点已脱敏）",
+    "task_id": "task-3becf45ac7ed4f12 (flash, passed), task-4c1fc93189464e3c (read_flash, passed), task-d77577f555c54576 (reset+boot, passed), task-9e5a432eabca4951 (failed: hand-built camera plan), task-39d5125487b946b9 (failed: monitor opened after reset)",
+    "session_id": "ser-f72aff4317f807fa",
+    "started_at": "2026-09-21T08:22:21+00:00",
+    "finished_at": "2026-09-21T09:00:00+00:00",
+    "flash_ms": 1646707,
+    "download_ms": 4185,
+    "write_rate_kbs": 9.9
+  },
+  "checks": [
+    {
+      "name": "镜像来源",
+      "status": "PASS",
+      "detail": "M5Burner 官方 UIFlow2.0 StopWatch v2.5.3，16,773,120 B，原厂 sha256 99d6482b…"
+    },
+    {
+      "name": "离线 NVS 改配",
+      "status": "PASS",
+      "detail": "ssid0/pswd0 + boot_option=1，仅 38 字节（0x9224..0x928b）；19 条目与页头 CRC 全部通过"
+    },
+    {
+      "name": "产物上传",
+      "status": "PASS",
+      "detail": "artifact fw-3ee527ab34b24a56，服务端 sha256/size 与本地一致"
+    },
+    {
+      "name": "治具烧录",
+      "status": "PASS",
+      "detail": "address=0 reboot=true；P4 回报 sha256=973f843a…；flash_ms=1646707（≈27.4 min，≈9.9 KB/s）"
+    },
+    {
+      "name": "回读校验",
+      "status": "PASS",
+      "detail": "0x0 / 0x10000 / 0x9000 三区间与本地镜像逐字节一致"
+    },
+    {
+      "name": "启动证据",
+      "status": "PASS",
+      "detail": "先 monitor_open 再 reset_target，抓到 uptime≈2.1 s 应用层日志"
+    },
+    {
+      "name": "设备备注写入",
+      "status": "PASS",
+      "detail": "stopwatch 追加、sticks3 补写固件标记；仅改 target.notes，保留其余字段"
+    },
+    {
+      "name": "联网行为",
+      "status": "NOT RUN",
+      "detail": "治具 UART 无 Wi-Fi 日志且 REPL 不在该链路上，无法验证关联与 IP"
+    },
+    {
+      "name": "屏幕内容",
+      "status": "PARTIAL",
+      "detail": "相机帧显示圆屏点亮但过曝，菜单文字不可读"
+    },
+    {
+      "name": "编排失败复盘",
+      "status": "PASS",
+      "detail": "记录两次失败任务（手写相机参数、监视晚于复位）与正确做法"
+    }
+  ],
+  "evidence": [
+    "evidence/flash-and-verification-summary.txt",
+    "evidence/camera-frame-01.jpg"
+  ],
+  "notes": [
+    "设备备注现在包含固件名+版本、firmwareId、artifact id、烧录日期、sha256 与 NVS 预置说明，其它 agent 可据此判断无需重刷。",
+    "UIFlow 烧录慢（16 MB ≈ 27 min @115200），因此备注标记本身是防止重复劳动的关键交付物。",
+    "治具 UART 上 UIFlow2 只输出 ERROR 级日志，用 banner 做烧录断言会误判；启动证据要靠先开监视再复位。",
+    "相机证据受曝光限制，不能作为屏幕文字证据。",
+    "改配镜像含实验室 Wi-Fi 凭据，禁止对外分发。"
+  ]
+}
