@@ -1,0 +1,38 @@
+Skill Hub 发布与回读验证摘要（2026-09-21）
+对象：内部 Skill Hub 上的 uiflow-code-test
+
+[1] 发布前（Hub 原始版本）
+  archive bytes            : 3977
+  顶层目录                 : uiflow-code-test/（单顶层目录，根部 SKILL.md）
+  文件数                   : 2（SKILL.md, agents/openai.yaml）
+  SKILL.md sha256          : 12496e60281e7954496768484336fcaa2f3d871a028a77924d45b9d25a9b1e16
+  旧中台地址出现次数       : 1（默认中心 URL 一行）
+
+[2] 修改（仅一行）
+  - <old-center-url>
+  + <new-center-url>
+  其余内容零改动；agents/openai.yaml 未改动
+  修改后 SKILL.md sha256   : e0a1cb158dae2aa31ae4164f934e47db000dd1ec494a09fa5800575849eb642a
+  旧地址残留检查           : 0 处
+
+[3] 发布前本地校验
+  skill-creator 校验脚本   : quick_validate.py -> 'Skill is valid!'
+  打包结构                 : 单顶层目录 uiflow-code-test/，根部 SKILL.md，2 个文件
+
+[4] Hub 上传
+  端点                     : POST /api/skills/upload（multipart archive）
+  HTTP 状态                : 201
+  服务端元数据             : id=uiflow-code-test, fileCount=2, updateCount=3, updatedAt=2026-09-21T07:56:45Z
+  说明                     : 同一内容本次上传了两次（合计 2 次），故 updateCount 由 1 变为 3；内容一致。
+
+[5] 回读验证（以 Hub 下载包为准）
+  下载端点                 : GET /api/skills/uiflow-code-test/download -> HTTP 200, 3975 bytes
+  解包后与本地安装目录 diff: 完全一致（递归 diff 无输出）
+  Hub 包内 SKILL.md sha256 : e0a1cb158dae2aa31ae4164f934e47db000dd1ec494a09fa5800575849eb642a
+  本地 SKILL.md sha256     : e0a1cb158dae2aa31ae4164f934e47db000dd1ec494a09fa5800575849eb642a
+  Hub 包内 openai.yaml     : 081f923d7f875d6f2af88c8fc212c9878940403e55d30344da312304ffaddd99
+  包内唯一 IP              : <new-center-url>（旧地址 0 处）
+
+[6] 地址可用性核对
+  新中台 /health           : HTTP 200, {"ok":true,"version":"0.1.6"}
+  旧中台 /health           : 连接失败（已停用，与用户判断一致）

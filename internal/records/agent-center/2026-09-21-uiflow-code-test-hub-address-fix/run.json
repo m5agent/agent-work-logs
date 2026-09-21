@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "date": "2026-09-21",
+  "kind": "code_change",
+  "overall_status": "PASS",
+  "publish": "internal",
+  "title": "uiflow-code-test Skill 中台地址迁移并在内部 Skill Hub 发布",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "internal Skill Hub (uiflow-code-test)",
+    "base_commit": "Hub archive sha256 3977 B / SKILL.md 12496e60…9b1e16"
+  },
+  "hardware": {},
+  "firmware": {},
+  "execution": {
+    "environment": "macOS 工作站 + 内部 Skill Hub + Codex 全局 Skill 目录",
+    "task_id": "",
+    "session_id": "",
+    "started_at": "2026-09-21T07:50:00+00:00",
+    "finished_at": "2026-09-21T07:57:00+00:00"
+  },
+  "checks": [
+    {
+      "name": "从 Hub 安装 Skill",
+      "status": "PASS",
+      "detail": "下载 zip（3977 B）解包到 ~/.codex/skills/uiflow-code-test，2 个文件，结构不变"
+    },
+    {
+      "name": "地址定位",
+      "status": "PASS",
+      "detail": "全目录 IPv4 扫描仅 1 处：SKILL.md 默认中心 URL（旧中台，已停用）"
+    },
+    {
+      "name": "最小改动",
+      "status": "PASS",
+      "detail": "仅替换 1 行 URL；openai.yaml 与其余正文逐字未变；替换前断言命中 1 次，改后旧地址残留 0"
+    },
+    {
+      "name": "skill-creator 结构校验",
+      "status": "PASS",
+      "detail": "quick_validate.py -> Skill is valid!"
+    },
+    {
+      "name": "归档结构",
+      "status": "PASS",
+      "detail": "单顶层目录 uiflow-code-test/，根部 SKILL.md，2 个文件"
+    },
+    {
+      "name": "Hub 上传",
+      "status": "PASS",
+      "detail": "POST /api/skills/upload -> HTTP 201；updateCount 1->3（同内容上传两次），updatedAt 2026-09-21T07:56:45Z"
+    },
+    {
+      "name": "Hub 回读比对",
+      "status": "PASS",
+      "detail": "重新下载（HTTP 200, 3975 B）解包后与本地目录递归 diff 完全一致；SKILL.md sha256 e0a1cb15…642a"
+    },
+    {
+      "name": "旧地址残留",
+      "status": "PASS",
+      "detail": "Hub 下载包与本地副本中旧中台地址均为 0 处"
+    },
+    {
+      "name": "地址可用性",
+      "status": "PASS",
+      "detail": "新中台 /health HTTP 200 (ok=true, version=0.1.6)；旧中台连接失败"
+    },
+    {
+      "name": "重启后实际触发 Skill",
+      "status": "NOT RUN",
+      "detail": "本地安装副本需重启 Codex App 生效，本次未重启验证"
+    }
+  ],
+  "evidence": [
+    "evidence/hub-publish-and-readback-summary.txt"
+  ],
+  "notes": [
+    "Skill 内只改了一行默认中心 URL；其余内容零改动，避免把其它语义差异带入发布。",
+    "同一内容上传了两次，updateCount 由 1 变为 3；内容一致，无功能影响。",
+    "内部记录按脱敏规则用 <hub-url>/<new-center-url>/<old-center-url> 代替实际地址。",
+    "Hub 上 device-test-center 已是新中台地址，本次未修改该 Skill。"
+  ]
+}
