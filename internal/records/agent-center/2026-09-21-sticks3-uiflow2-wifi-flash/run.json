@@ -1,0 +1,114 @@
+{
+  "schema_version": 1,
+  "date": "2026-09-21",
+  "kind": "hardware_test",
+  "overall_status": "PARTIAL",
+  "publish": "internal",
+  "title": "StickS3 刷入 UIFlow2 v2.5.3（NVS 预置 Wi-Fi）与烧录后验证",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "m5stack/uiflow-micropython",
+    "base_commit": "release/tag 2.5.3 (2026-09-11)",
+    "working_tree": "未改动上游源码；离线修改合并镜像的 nvs 分区"
+  },
+  "hardware": {
+    "dut": "M5Stack StickS3（ESP32-S3 + SPIRAM，8 MB flash；标识已脱敏）",
+    "fixture": "内部 P4 治具节点（标识已脱敏）",
+    "power": "fixture usb_power 供电；uart_trusted=true",
+    "serial_baud": 115200
+  },
+  "firmware": {
+    "artifact": "uiflow2-sticks3-v2.5.3-wifi.bin",
+    "sha256": "b07b78f17a342a0b3b5a62d46a6a2b64273ed088d7d60a5a5cd090da93a95e65",
+    "size": 8384512,
+    "flash_address": 0,
+    "target": "esp32s3",
+    "idf_version": "v5.5.4",
+    "micropython": "v1.27.0",
+    "version": "UIFlow2.0 StickS3 v2.5.3",
+    "upstream_m5burner_sha256": "c08196024019273ccadee9b4b3da303567f7ab206fa14edd1af283f04f6e98d8",
+    "upstream_github_sha256": "2218f23e8969e4a89d5055301d11261a2d11cf8e33cf7a5cd9d50f0e231a9d07",
+    "local_delta_bytes": 38,
+    "local_delta_range": "0x9224..0x928b (nvs partition only)"
+  },
+  "execution": {
+    "environment": "macOS 工作站 + 内部设备控制面（P4 治具；端点已脱敏）",
+    "task_id": "task-07bde1788ea04c7d (flash), task-51ac60ccb4bb45c5 (reset+boot), task-09699492516941b8 (read_flash), task-d638908f8ef540e2 (repl_exec, failed)",
+    "session_id": "ser-0d5982fb966cb224 (flash task monitor), ser-de613ca545fa1ccb (post-reset monitor)",
+    "artifact_id": "fw-321ef190bde44c5c",
+    "started_at": "2026-09-21T06:05:12+00:00",
+    "finished_at": "2026-09-21T06:26:00+00:00",
+    "flash_ms": 834825,
+    "download_ms": 2129
+  },
+  "checks": [
+    {
+      "name": "source firmware identity",
+      "status": "PASS",
+      "detail": "M5Burner 条目 UIFlow2.0 StickS3 v2.5.3（firmwareId 1897200000000001693, 2026-09-11）与 GitHub release 2.5.3 资产均为 8,384,512 B；两者字节不同（同版本不同构建）"
+    },
+    {
+      "name": "offline nvs patch integrity",
+      "status": "PASS",
+      "detail": "changed 38 bytes in 0x9224..0x928b, nvs only; 19 entries + page header CRCs re-verified; rest of image byte-identical"
+    },
+    {
+      "name": "artifact upload sha256",
+      "status": "PASS",
+      "detail": "server returned artifact fw-321ef190bde44c5c sha256 b07b78f1… size 8384512 (== local)"
+    },
+    {
+      "name": "flash to DUT",
+      "status": "PASS",
+      "detail": "flash result sha256 b07b78f1… size 8384512 address 0 rebooted=true flash_ms=834825"
+    },
+    {
+      "name": "flash readback (0x0 / 0x10000 / 0x9000)",
+      "status": "PASS",
+      "detail": "all three regions byte-identical to local patched image; includes the written Wi-Fi NVS entries"
+    },
+    {
+      "name": "DUT app boot after reset",
+      "status": "PASS",
+      "detail": "monitor_open -> reset_target (monitor_resumed=true); captured app log at uptime 2012 ms"
+    },
+    {
+      "name": "serial_expect 'MicroPython'",
+      "status": "FAIL",
+      "detail": "assertion assumption wrong: UIFlow2 emits only ERROR-level logs on the fixture UART; task failed at step serial_expect, flash command itself done"
+    },
+    {
+      "name": "MicroPython REPL over fixture UART",
+      "status": "FAIL",
+      "detail": "repl_exec -> ESP_ERR_NOT_FOUND; REPL is not on the fixture UART, so runtime network query is unavailable"
+    },
+    {
+      "name": "Wi-Fi association / IP",
+      "status": "NOT RUN",
+      "detail": "no Wi-Fi logs, no REPL, camera unreadable; configuration presence verified only via flash readback"
+    },
+    {
+      "name": "camera screen evidence",
+      "status": "PARTIAL",
+      "detail": "1 frame 640x480 40528 B sha256 e756aa79…afa2; DUT screen region overexposed, no legible text"
+    }
+  ],
+  "evidence": [
+    "evidence/source-firmware-verification.txt",
+    "evidence/nvs-patch-summary.txt",
+    "evidence/flash-task-summary.txt",
+    "evidence/flash-readback-verification.txt",
+    "evidence/serial-after-reset.txt",
+    "evidence/camera-frame-summary.txt",
+    "evidence/camera-frame-01.jpg",
+    "code/patch_nvs.py"
+  ],
+  "notes": [
+    "M5Burner 目录与 GitHub release 的同版本镜像不是同一份字节，引用 sha256 时必须指明来源。",
+    "UIFlow2 在治具 UART 上无可用的 MicroPython REPL，也没有启动 banner；用 banner 做烧录后断言会误判。",
+    "相机朝向/曝光使 DUT 屏幕过曝，不能依赖相机读取启动菜单文字。",
+    "镜像内含 Wi-Fi 凭据，禁止对外分发该 artifact。",
+    "本次未备份 DUT 原固件；回滚方式是重烧任意 StickS3 合并镜像。"
+  ]
+}
