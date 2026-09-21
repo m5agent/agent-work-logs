@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "date": "2026-09-21",
+  "kind": "code_change",
+  "overall_status": "PASS",
+  "publish": "internal",
+  "title": "为 StickS3 与 StopWatch 构建启用 UART REPL 的 UIFlow2 v2.5.3 固件（未烧录）",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "uiflow_micropython (develop_m5things)",
+    "base_commit": "d3277da229b914aa6a3707ab68730719fa1b75f0",
+    "local_change": "m5stack/boards/M5STACK_StickS3/mpconfigboard.h, m5stack/boards/M5STACK_StopWatch/mpconfigboard.h",
+    "local_change_uncommitted": true
+  },
+  "hardware": {},
+  "firmware": {
+    "version": "UIFlow2 v2.5.3 (m5stack/version.txt = V2.5.3)",
+    "build_defines": ["MICROPY_HW_ENABLE_UART_REPL=1"],
+    "artifacts": [
+      {
+        "board": "M5STACK_StickS3",
+        "file": "uiflow-d3277da2-esp32s3-spiram-8mb-sticks3-v2.5.3-20260921.bin",
+        "size": 8384512,
+        "sha256": "411305db702887ccc194c9ff1094add87611147bdfc971e6fd69d123766e13fd",
+        "uf2": "sx-uiflow-d3277da2.uf2",
+        "uf2_size": 10200064,
+        "app_bin_size": 5099840
+      },
+      {
+        "board": "M5STACK_StopWatch",
+        "file": "uiflow-d3277da2-esp32s3-spiram-16mb-stopwatch-v2.5.3-20260921.bin",
+        "size": 16773120,
+        "sha256": "61c3a52389fb0753a196fed189a2ac7dbae882ca88827106fdaf6317990d6868",
+        "uf2": "sx-uiflow-d3277da2.uf2",
+        "uf2_size": 12812288,
+        "app_bin_size": 6406000
+      }
+    ],
+    "repl_defaults": {
+      "uart_num": 0,
+      "baud": 115200,
+      "frame": "8N1",
+      "overridden_at_board_level": false
+    }
+  },
+  "execution": {
+    "environment": "Apple Silicon macOS + Docker; ESP-IDF official image espressif/idf:v5.5.4 (digest sha256:b9f2d6ea...) plus quilt and future; proxy and paths redacted",
+    "idf_version": "v5.5.4",
+    "container_image": "uiflow-idf:v5.5.4 (local, from espressif/idf:v5.5.4)",
+    "task_id": "",
+    "session_id": "",
+    "started_at": "2026-09-21T09:18:00+00:00",
+    "finished_at": "2026-09-21T09:40:30+00:00",
+    "board_seconds": {"M5STACK_StickS3": 60, "M5STACK_StopWatch": 251}
+  },
+  "checks": [
+    {
+      "name": "子模块与补丁",
+      "status": "PASS",
+      "detail": "顶层与嵌套子模块按需初始化；make -C m5stack patch 对 micropython / IDF / M5Unified / esp-adf / esp32-camera / lv_binding 全部应用成功"
+    },
+    {
+      "name": "StickS3 构建",
+      "status": "PASS",
+      "detail": "make BOARD=M5STACK_StickS3 pack_all 退出码 0；8,384,512 B 镜像；体积与 v2.5.3 发布镜像一致"
+    },
+    {
+      "name": "StopWatch 构建",
+      "status": "PASS",
+      "detail": "make BOARD=M5STACK_StopWatch pack_all 退出码 0；16,773,120 B 镜像（含 LVGL/M5UI）；体积与 v2.5.3 发布镜像一致"
+    },
+    {
+      "name": "UART REPL 编译开关",
+      "status": "PASS",
+      "detail": "两个 ELF 均含 uart_stdout_init (362 B) / uart_stdout_tx_strn (58 B) / uart_irq_handler (111 B)；这些符号仅在 MICROPY_HW_ENABLE_UART_REPL 为 1 时编译"
+    },
+    {
+      "name": "镜像完整性",
+      "status": "PASS",
+      "detail": "pack_all 汇总 bootloader + partition-table + nvs + micropython.bin + fs-system + fs-user，无 makeimg 缺文件错误"
+    },
+    {
+      "name": "实机烧录",
+      "status": "NOT RUN",
+      "detail": "用户明确要求先不烧录"
+    },
+    {
+      "name": "串口 REPL 握手",
+      "status": "NOT RUN",
+      "detail": "未接设备、未开串口"
+    },
+    {
+      "name": "UART0 引脚复用检查",
+      "status": "NOT RUN",
+      "detail": "仓库文档无 UART 章节；烧录前需确认 GPIO43/44 在 StickS3 / StopWatch 上是否引出或与其他功能复用"
+    }
+  ],
+  "evidence": [
+    "evidence/artifacts-and-symbols.txt",
+    "evidence/build-transcript-summary.txt.gz",
+    "evidence/mpconfigboard.h.StickS3",
+    "evidence/mpconfigboard.h.StopWatch",
+    "patches/0001-enable-uart-repl-sticks3-stopwatch.patch"
+  ],
+  "notes": [
+    "构建踩坑：make 默认 python3 缺 distutils，需 PYTHON=<IDF venv python>；docker exec 不跑 entrypoint，需先 source export.sh；tools/littlefs/prebuilt 被 gitignore，需现场构建；lv_binding_micropython 自身的 lvgl 与 pycparser 子模块必须初始化。",
+    "本次改动未提交、未推送；用户若需要上游 MR 需另行授权。",
+    "内网代理地址、容器内绝对路径与任务端点已按脱敏规则省略。"
+  ]
+}
