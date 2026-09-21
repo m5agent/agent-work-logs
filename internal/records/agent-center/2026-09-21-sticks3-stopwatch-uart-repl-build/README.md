@@ -35,3 +35,10 @@
 - 未烧录、未接串口，因此没有任何设备行为证据；
 - 未确认 UART REPL 使用的物理引脚（MicroPython ESP32 端口默认 `MICROPY_HW_UART_REPL=0` 即 UART0，115200 8N1，未在板级配置里重定义）；
 - 未提交上游：改动停留在工作区，未创建分支或 MR（用户未要求）。
+
+## Follow-up（2026-09-21 晚）
+
+两枚产物随后已烧录到硬件区 StickS3 / StopWatch 并完成串口 REPL 编程验证（含刷前 `not_micropython`
+对照、刷后 `repl_exec` 执行 MicroPython），见
+`../2026-09-21-sticks3-stopwatch-uart-repl-flash-and-repl-test/`。本记录中「未烧录」的结论仅对该记录的
+时点成立。

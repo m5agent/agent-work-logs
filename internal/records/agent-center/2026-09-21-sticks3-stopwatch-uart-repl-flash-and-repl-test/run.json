@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "date": "2026-09-21",
+  "kind": "hardware_test",
+  "overall_status": "PASS",
+  "publish": "internal",
+  "title": "StickS3 / StopWatch 刷入 UART-REPL UIFlow2 v2.5.3 并验证串口 REPL 可编程",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "uiflow_micropython (develop_m5things)",
+    "base_commit": "d3277da229b914aa6a3707ab68730719fa1b75f0",
+    "local_change": "MICROPY_HW_ENABLE_UART_REPL=1 in both board mpconfigboard.h",
+    "related_record": "../2026-09-21-sticks3-stopwatch-uart-repl-build/"
+  },
+  "hardware": {
+    "devices": [
+      {"display_name": "sticks3", "dut": "M5Stack StickS3 (ESP32-S3, 8 MB flash)", "node_id": "80f1b2d1785b", "ip": "192.168.20.68", "fixture": "P4 test fixture (ids redacted)"},
+      {"display_name": "stopwatch", "dut": "M5Stack StopWatch (ESP32-S3R8, 16 MB flash)", "node_id": "80f1b2d17872", "ip": "192.168.20.54", "fixture": "P4 test fixture (ids redacted)"}
+    ],
+    "power": "fixture DEV USB / 5VOUT as previously configured",
+    "serial_baud": 115200
+  },
+  "firmware": {
+    "version": "UIFlow2 v2.5.3 UART-REPL build",
+    "build_stamp": "MicroPython 78ff170de9-dirty on 2026-09-21",
+    "artifacts": [
+      {"board": "M5STACK_StickS3", "artifact_id": "fw-d17892d9235a409f", "file": "uiflow2-sticks3-v2.5.3-uart-repl.bin", "size": 8384512, "sha256": "411305db702887ccc194c9ff1094add87611147bdfc971e6fd69d123766e13fd", "flash_ms": 126896, "address": 0, "baud": 115200},
+      {"board": "M5STACK_StopWatch", "artifact_id": "fw-1b04a056a6a44d80", "file": "uiflow2-stopwatch-v2.5.3-uart-repl.bin", "size": 16773120, "sha256": "61c3a52389fb0753a196fed189a2ac7dbae882ca88827106fdaf6317990d6868", "flash_ms": 241361, "address": 0, "baud": 115200}
+    ],
+    "repl": {"uart_num": 0, "baud": 115200, "frame": "8N1", "reachable_via_test_center_serial": true},
+    "previous_firmware": [
+      {"board": "M5STACK_StickS3", "artifact_id": "fw-321ef190bde44c5c", "sha256": "b07b78f17a342a0b3b5a62d46a6a2b64273ed088d7d60a5a5cd090da93a95e65"},
+      {"board": "M5STACK_StopWatch", "artifact_id": "fw-3ee527ab34b24a56", "sha256": "973f843ac11eedc439c0872bf38fe39d7da82fa1bd005751fe50879be9e9a780"}
+    ]
+  },
+  "execution": {
+    "environment": "Apple Silicon macOS + internal Device Test Center (endpoints redacted); high-level task API only, lease-held",
+    "task_id": "task-bda4e491c6654f7b (pre-flight sticks3, failed not_micropython); task-0136e81c43884ea3 (pre-flight stopwatch, failed not_micropython); task-129b76b65ece4d96 (flash sticks3, passed); task-2714ae1a60c94634 (flash stopwatch, passed); task-4ce48b77de9f482f (uart state sticks3, passed); task-de040846a42d49ea (uart state stopwatch, passed); task-239ad3e9b3ef4d85 (probe sticks3, passed); task-75c92ae4480d47d0 (probe stopwatch, passed); task-e8ea3df15b1f4e88 (display sticks3, passed); task-4c5548b03fef466e (display stopwatch, passed); task-2abd366b5de44f3d (verify sticks3, passed); task-f666c9fc0e88461e (verify stopwatch, passed)",
+    "session_id": "ser-8d2e996d007dd6df (sticks3 serial), ser-c28ca1fbcb3a7932 (stopwatch serial)",
+    "started_at": "2026-09-21T09:51:56+00:00",
+    "finished_at": "2026-09-21T10:05:44+00:00",
+    "leases": ["lease-e019e505495e48bd (sticks3, released)", "lease-3dddc85698774be5 (stopwatch, released)"]
+  },
+  "checks": [
+    {"name": "预检: 出厂镜像 REPL 可达性", "status": "FAIL", "detail": "两台设备 repl_exec 均返回 not_micropython (ESP_ERR_NOT_FOUND)，与用户“只能通过 USB 控制”的现象一致"},
+    {"name": "StickS3 烧录", "status": "PASS", "detail": "artifact fw-d17892d9235a409f；设备回报 sha256=411305db…；flash_ms=126896；rebooted=true"},
+    {"name": "StopWatch 烧录", "status": "PASS", "detail": "artifact fw-1b04a056a6a44d80；设备回报 sha256=61c3a523…；flash_ms=241361；rebooted=true"},
+    {"name": "UART0 REPL 生效", "status": "PASS", "detail": "两块板 repl_exec 返回 stdout；machine.UART(0) 被占用，仅 UART1 可打开；固件指纹 78ff170de9-dirty on 2026-09-21"},
+    {"name": "MicroPython 程序写入执行", "status": "PASS", "detail": "M5.begin() / M5.Display 尺寸 / IMU / 电池电压 / 模块导入均回读真实值；StickS3 135x240 且无 lvgl，StopWatch 468x468 且 lvgl+m5ui 可导入"},
+    {"name": "屏幕输出", "status": "PARTIAL", "detail": "StickS3 相机帧可读出点亮与文字条带；StopWatch 相机画面过暗，未取得可读屏幕证据"},
+    {"name": "设备备注更新", "status": "PASS", "detail": "两节点 target.notes 更新为 UART-REPL 构建信息，config_version 2655 / 2702"},
+    {"name": "Lease 释放", "status": "PASS", "detail": "两条 Lease 状态 released，节点回到 idle 且 allocatable=true"},
+    {"name": "NVS 保持", "status": "NOT RUN", "detail": "分区偏移未变（0x9000/0x6000），但未回读 NVS 校验实验室 Wi-Fi 预置与 boot_option"}
+  ],
+  "evidence": [
+    "evidence/task-records.json",
+    "evidence/lease-release.json",
+    "evidence/sticks3-display-after-repl.jpg",
+    "evidence/stopwatch-display-after-repl.jpg"
+  ],
+  "notes": [
+    "关键推断：治具串口接的是 DUT UART0，因为出厂镜像（UART REPL 关闭）上 repl_exec 失败、刷入 UART-REPL 固件后同一链路成功。",
+    "两块板出厂 UIFlow2 默认只在 USB 上开 REPL，这正是用户“只能通过 USB 控制”的根因。",
+    "LEGACY: 同日早期记录里“治具 UART 上 UIFlow2 只输出 ERROR 级日志、REPL 不在该链路上”的说法是在出厂镜像下观察到的，对 UART-REPL 构建不成立。",
+    "按钮用例读到 false 属正常（无外部按压），不作为失败项。"
+  ]
+}
