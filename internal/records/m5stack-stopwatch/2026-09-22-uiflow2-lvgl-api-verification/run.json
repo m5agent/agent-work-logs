@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "date": "2026-09-22",
+  "kind": "hardware_test",
+  "overall_status": "PARTIAL",
+  "title": "UIFlow2 API and LVGL verification on M5Stack StopWatch (post firmware/skill update)",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "",
+    "base_commit": "",
+    "note": "User-assigned re-verification of the uiflow2-coder skill documentation against updated UIFlow2 firmware"
+  },
+  "hardware": {
+    "board": "M5Stack StopWatch",
+    "mcu": "ESP32-S3R8",
+    "display": "468x468, 16bpp, round, not EPD",
+    "peripherals_attached": "none",
+    "touch": "not present (M5.Touch.getCount()==0)",
+    "lvgl_indev": "none registered (lv.indev_active()==False)",
+    "node_identifier": "withheld"
+  },
+  "firmware": {
+    "uiflow2": "v2.5.3",
+    "micropython": "1.27.0 (3.4.0; 78ff170de9-dirty, 2026-09-22, mpy 11014)",
+    "build": "M5STACK_StopWatch",
+    "lvgl": "9.3.0",
+    "artifact_sha256_prefix": "973f843a"
+  },
+  "execution": {
+    "environment": "trusted single-user workstation; device test center repl_exec over LAN (endpoint withheld)",
+    "task_id": "aae44601-c2fc-446a-a315-c92974c263b6",
+    "session_id": "01a0c372-054e-7fd2-a748-6363e1d904ea",
+    "date_utc_offset": "+08:00"
+  },
+  "checks": [
+    {"id": "fonts-lcd", "name": "M5.Lcd.FONTS 22 fonts: setFont/drawString/textWidth/fontHeight", "status": "PASS", "conclusion": "all 22 fonts render; documented deprecated->replacement mapping confirmed on hardware"},
+    {"id": "fonts-cjk", "name": "CJK rendering (CN/JA/KR)", "status": "PASS", "conclusion": "all four CJK font entries render and report text widths"},
+    {"id": "fonts-lvgl", "name": "LVGL fonts montserrat 12..48 + Alibaba CJK", "status": "PASS", "conclusion": "all 11 LVGL fonts usable on lv.label/m5ui labels with measured metrics"},
+    {"id": "display-params", "name": "rotation/color depth/text size/cursor/brightness/canvas bpp", "status": "PASS", "conclusion": "rotation 0-3, depth 16/8/24, brightness via Display/Lcd/Widgets, canvas bpp 2/8/16/24"},
+    {"id": "display-draw", "name": "38 M5.Display/Lcd drawing and text APIs", "status": "PASS", "conclusion": "all exercised without error on hardware"},
+    {"id": "m5ui-widgets", "name": "28 m5ui widget classes constructor + method presence + parameter matrix", "status": "PASS", "conclusion": "all 28 construct; documented-method diff yields 5 missing methods"},
+    {"id": "m5ui-events", "name": "m5ui add_event_cb with synthetic LVGL event", "status": "PASS", "conclusion": "callback fired once"},
+    {"id": "lvgl-core", "name": "LVGL core: object/geometry/style/flags/states/color/display/event", "status": "PASS", "conclusion": "60+ operations succeed; display 468x468 rotation 0"},
+    {"id": "lvgl-layout-anim", "name": "LVGL flex/grid layout, anim, timeline, timer, group", "status": "PASS", "conclusion": "APIs present and callable; layout coordinates need a refresh pass before reading"},
+    {"id": "lvgl-widgets", "name": "LVGL native widgets: label/arc/bar/chart/table/canvas/image", "status": "PARTIAL", "conclusion": "widget APIs work; file-image loading returned 0x0 and is unverified"},
+    {"id": "hardware-interfaces", "name": "RTC/Power(read-only)/IMU/ALS/Touch/buttons/Speaker/Mic", "status": "PASS", "conclusion": "all callable; Power.getType()==bool True and getExtCurrent==getExtVoltage are anomalous"},
+    {"id": "rtc-init-order", "name": "Decisive RTC init tuple order", "status": "PASS", "conclusion": "init=(year,month,day,hour,minute,second,weekday,microsecond); weekday recomputed; corrects prior report"},
+    {"id": "speaker-volume", "name": "Speaker volume percentage semantics", "status": "PASS", "conclusion": "setter accepts fraction(<=1) or percent(>1); getter returns 0-100; corrects prior report"},
+    {"id": "module-availability", "name": "Module import surface", "status": "PASS", "conclusion": "21 modules importable; CoreS3-only modules correctly absent"},
+    {"id": "repl-transfer", "name": "repl_exec payload integrity", "status": "FAIL", "conclusion": "silent byte loss above ~300-400 chars; >500 chars corrupts consistently"},
+    {"id": "raw-lvgl-without-init", "name": "Using lv.* without m5ui.init()", "status": "FAIL", "conclusion": "device hangs (repl_timeout, no exception); required one DUT reset to recover"},
+    {"id": "peripherals-undocumented", "name": "I2C/ADC/PWM/Unit on StopWatch", "status": "NOT RUN", "conclusion": "no peripherals attached and no pinout documented; refused to guess pins"},
+    {"id": "physical-input", "name": "Physical button/touch interaction", "status": "NOT RUN", "conclusion": "no actuator in fixture; board has no touchscreen"},
+    {"id": "network-flows", "name": "HTTP/MQTT/BLE/ESP-NOW round trips", "status": "NOT RUN", "conclusion": "STA not connected; no credentials or peer; not authorized to change network config"},
+    {"id": "power-output-setters", "name": "Power output/charge setters", "status": "NOT RUN", "conclusion": "slot is powered through Grove/5V; toggling outputs risks interrupting DUT power"}
+  ],
+  "evidence": [
+    {"path": "evidence/uiflow2-api-test-output-redacted.md", "kind": "summary", "note": "redacted stdout excerpts, failure reproductions, transfer-loss measurements"},
+    {"path": "code/", "kind": "code", "note": "reproducible test scripts and the verified small-chunk REPL uploader"}
+  ],
+  "notes": [
+    "Device state change: exactly one DUT reset was performed to recover from the LVGL-without-init hang.",
+    "RTC was set to 2026-09-22 10:30 local as part of the init-order test.",
+    "Corrections vs the 2026-09-21 record: RTC init order claim was wrong; Speaker volume-percent claim was wrong.",
+    "Fixed in the updated skill: M5Led class name, M5Scale parameter name, image example path, roller-less doc rot.",
+    "Still present: M5Msgbox/M5Win 5 missing methods, M5Roller.event, M5Button.unset_shadow/set_pressed_effect, RTC API doc absent, Power doc gaps, Scale ROUND_INNER KeyError, hide_series/value2raw arity, missing WAV asset, support tables without StopWatch."
+  ]
+}

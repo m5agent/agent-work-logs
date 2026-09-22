@@ -1,0 +1,27 @@
+import M5
+from M5 import *
+import time
+print("D2_START")
+M5.begin()
+M5.Speaker.begin()
+time.sleep_ms(100)
+print("D2_V0", M5.Speaker.getVolume(), M5.Speaker.getVolumePercentage())
+M5.Speaker.setVolumePercentage(0.9)
+print("D2_AFTER_0.9", M5.Speaker.getVolume(), M5.Speaker.getVolumePercentage())
+M5.Speaker.setVolumePercentage(80)
+print("D2_AFTER_80", M5.Speaker.getVolume(), M5.Speaker.getVolumePercentage())
+M5.Speaker.setVolumePercentage(50)
+print("D2_AFTER_50", M5.Speaker.getVolume(), M5.Speaker.getVolumePercentage())
+M5.Speaker.setVolume(128)
+print("D2_AFTER_SETVOL_128", M5.Speaker.getVolume(), M5.Speaker.getVolumePercentage())
+M5.Speaker.setVolumePercentage(100)
+print("D2_AFTER_100", M5.Speaker.getVolume(), M5.Speaker.getVolumePercentage())
+from hardware import RTC
+rtc = RTC()
+rtc.init((2026, 1, 2, 3, 4, 5, 6, 0))
+print("D2_RTC_1_2_3_4_5_6", rtc.local_datetime())
+rtc.init((2026, 1, 2, 23, 58, 59, 6, 0))
+print("D2_RTC_23_58_59", rtc.local_datetime())
+rtc.init((2026, 9, 22, 10, 30, 0, 2, 0))
+print("D2_RTC_RESTORED", rtc.local_datetime())
+print("D2_DONE")

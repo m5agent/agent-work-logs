@@ -1,0 +1,41 @@
+import M5
+from M5 import *
+import m5ui, lvgl as lv
+print("E1_START")
+M5.begin()
+m5ui.init()
+page0 = m5ui.M5Page(bg_c=0x000000)
+page0.screen_load()
+out=[]
+def R(k, fn):
+    try:
+        v=fn(); out.append((k, "OK" if v is None else "OK:"+str(v)))
+    except Exception as e:
+        out.append((k, "FAIL "+repr(e)))
+R("widgets_title", lambda: Widgets.Title("Title", 3, 0xFFFFFF, 0x0000FF, Widgets.FONTS.Montserrat18))
+R("widgets_fonts_list", lambda: sorted([n for n in dir(Widgets.FONTS) if not n.startswith("_")]))
+R("lcd_loadFont", lambda: M5.Lcd.loadFont if hasattr(M5.Lcd, "loadFont") else "missing")
+R("lcd_unloadFont", lambda: M5.Lcd.unloadFont if hasattr(M5.Lcd, "unloadFont") else "missing")
+R("lcd_setEpdMode", lambda: M5.Lcd.setEpdMode(lv.EPD_MODE.FULL) if hasattr(lv, "EPD_MODE") else "no EPD_MODE enum")
+R("lcd_powerSaveOn", lambda: M5.Lcd.powerSaveOn())
+R("lcd_powerSaveOff", lambda: M5.Lcd.powerSaveOff())
+R("lcd_getBrightness", lambda: M5.Lcd.getBrightness())
+R("display_getBrightness", lambda: M5.Display.getBrightness())
+R("m5ui_event_loop_1arg", lambda: m5ui.event_loop(1))
+R("m5ui_deinit", lambda: m5ui.deinit())
+R("m5ui_reinit", lambda: m5ui.init())
+R("spk_stop_all", lambda: M5.Speaker.stop())
+R("spk_getPlayingChannels", lambda: M5.Speaker.getPlayingChannels())
+R("spk_isEnabled", lambda: M5.Speaker.isEnabled())
+R("spk_isRunning", lambda: M5.Speaker.isRunning())
+R("spk_end", lambda: M5.Speaker.end())
+R("mic_config_rate", lambda: M5.Mic.config("sample_rate"))
+R("imu_mag", lambda: M5.Imu.getMag())
+R("power_setLed", lambda: M5.Power.setLed(60))
+R("power_setLed_off", lambda: M5.Power.setLed(0))
+R("power_getKeyState", lambda: M5.Power.getKeyState())
+R("power_setVibration0", lambda: M5.Power.setVibration(0))
+R("rtc_timezone", lambda: __import__("hardware").RTC().timezone())
+print("E1_RESULT")
+for k,v in out: print("  ", k, "=", v)
+print("E1_DONE")
