@@ -1,0 +1,55 @@
+# ADF 音频崩溃根因（修复前固件，StickS3）
+
+## 1. 复现
+
+`repl_exec` -> `audio.Player(None)`（线程延迟 3s 调用，以便监视器已恢复）。
+设备序列号/节点标识已脱敏。
+
+## 2. 串口日志（节选，原文件 2,127 B）
+
+```
+ADF_CALL_NOW
+
+A fatal error occurred. The crash dump printed below may be used to help
+...
+MPY version : 78ff170de9-dirty on 2026-09-21
+IDF version : v5.5.4-dirty
+Machine     : M5STACK StickS3 with ESP32-S3-PICO-1
+
+Guru Meditation Error: Core  1 panic'ed (StoreProhibited). Exception was unhandled.
+
+Core  1 register dump:
+PC      : 0x421212bf  PS      : 0x00060030  A0      : 0x82121516  A1      : 0x3fcd03d0
+EXCCAUSE: 0x0000001d   EXCVADDR: 0x00000000
+
+Backtrace: 0x421212bc:0x3fcd03d0 0x42121513:0x3fcd0490 0x421216a9:0x3fcd04e0 0x42120a11:0x3fcd0530
+ 0x42095ba3:0x3fcd0550 0x4202be7a:0x3fcd0610 0x4202c197:0x3fcd08b0 0x420a1269:0x3fcd08f0
+ 0x420a259d:0x3fcd0910 0x420a265f:0x3fcd0930 0x40379962:0x3fcd0950 0x4209c89c:0x3fcd0a00
+ 0x420a259d:0x3fcd0a60 0x420c67ab:0x3fcd0a80 0x420b8045:0x3fcd0b20
+
+ELF file SHA256: ef0886e06
+```
+
+## 3. ELF 反查（xtensa-esp32s3-elf-addr2line，对应固件 ELF sha256 ef0886e0602ede5f...）
+
+```
+0x421212bc: set_drv_fs at .../espressif__esp_codec_dev/platform/audio_codec_data_i2s.c:267
+0x42121513: set_fs at .../audio_codec_data_i2s.c:390
+0x421216a9: _i2s_data_set_fmt at .../audio_codec_data_i2s.c:606 (inlined ...:560)
+0x42120a11: esp_codec_dev_open at .../espressif__esp_codec_dev/esp_codec_dev.c:179
+0x42095ba3: board_codec_init at m5stack/boards/M5STACK_StickS3/board_init.c:147
+0x4202be7a: audio_player_create at m5stack/cmodules/adf_module/audio_player.c:145
+0x4202c197: audio_player_make_new at m5stack/cmodules/adf_module/audio_player.c:208
+0x420a1269: type_call / 0x420a259d: mp_call_function_n_kw / ... (MicroPython VM)
+```
+
+## 4. 结论
+
+`i2s_channel_reconfig_std_slot()` 返回非 0 后，esp_codec_dev 在失败分支执行
+`*(int *) 0 = 0;`（`audio_codec_data_i2s.c:265-268`）主动触发 StoreProhibited。
+失败原因是 `board_codec_init()` 在交出 I2S 通道前已 `i2s_channel_enable()`，通道不处于
+READY 状态，且该函数没有校验 `ut_i2c_init()/ut_i2s_init()` 的返回值与句柄有效性。
+
+另一处独立缺陷：`m5stack/cmodules/adf_module/vfs_stream.c` 的 `_vfs_open()` 只接受
+`file:/` 形式的 URI，示例使用的普通路径会 `Error, need file path to open` ->
+`AEL_STATUS_ERROR_OPEN`，随后流水线阻塞。

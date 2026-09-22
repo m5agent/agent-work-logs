@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "date": "2026-09-22",
+  "kind": "code_change",
+  "overall_status": "PASS",
+  "publish": "internal",
+  "title": "UIFlow2 音频/显示绑定崩溃与文档缺陷修复并实机验证（内网 MR !563）",
+  "source": {
+    "issue": "internal GitLab project 163 issues #6 #7 #8 #9 #10; MR !563",
+    "pull_request": "!563 (m5agent/uiflow2-fixes-20260922 -> develop_m5things)",
+    "repository": "m5stack-uiflow-2.0-project-group/uiflow_micropython",
+    "base_commit": "d3277da229b914aa6a3707ab68730719fa1b75f0",
+    "branch_tip": "5c1066501"
+  },
+  "hardware": {
+    "dut": [
+      "M5Stack StickS3",
+      "M5Stack StopWatch"
+    ],
+    "fixture": "internal hardware test center (identifiers redacted)",
+    "note": "两台设备均由测试中台 flash_and_smoke_test 任务烧录并复测"
+  },
+  "firmware": {
+    "version": "UIFlow2 v2.5.3 + fix branch (local UART_REPL=1 change, not part of the MR)",
+    "artifacts": [
+      {
+        "board": "M5STACK_StickS3",
+        "file": "uiflow-38312aea-esp32s3-spiram-8mb-sticks3-v2.5.3-20260922.bin",
+        "size": 8384512,
+        "sha256": "770f0b1c8efe9bcff89b89e87c55f5d25ce40537cc031dbc187f66a9f07b17dc",
+        "flash_task": "task-050cad7317254f5a"
+      },
+      {
+        "board": "M5STACK_StopWatch",
+        "file": "uiflow-9f4966cb-esp32s3-spiram-16mb-stopwatch-v2.5.3-20260922.bin",
+        "size": 16773120,
+        "sha256": "e0dd917acb9c32724e3fce7fbed730d3bdf0239eaf5bb6bb23576bcc1b36f523",
+        "flash_task": "task-be7ef188323a4b29"
+      }
+    ]
+  },
+  "execution": {
+    "environment": "Apple Silicon macOS + local uiflow-idf:v5.5.4 container + internal device test center",
+    "task_id": "",
+    "session_id": "",
+    "started_at": "2026-09-22T09:00:00+08:00",
+    "finished_at": "2026-09-22T10:00:00+08:00"
+  },
+  "checks": [
+    {
+      "name": "#6 Speaker.setVolumePercentage semantics",
+      "status": "PASS",
+      "detail": "50 -> 127/49.8%, 0.25 -> 63/24.7%, 100 -> 255/100.0% on both boards"
+    },
+    {
+      "name": "#7 font argument validation",
+      "status": "PASS",
+      "detail": "Lcd.drawString(...,1) and Widgets.Label.setFont(7) raise TypeError; real font objects still draw"
+    },
+    {
+      "name": "#8 lv_utils freeze follows LVGL",
+      "status": "PASS",
+      "detail": "StickS3 (no LVGL) no longer ships lv_utils; StopWatch (LVGL) still imports lv_utils and m5ui"
+    },
+    {
+      "name": "#9 documentation code blocks compile",
+      "status": "PASS",
+      "detail": "regenerated docs: 2543 python blocks, 0 syntax errors (was 9/2303); class/param/path fixes applied"
+    },
+    {
+      "name": "#9 RTC example claim re-checked",
+      "status": "PARTIAL",
+      "detail": "init() takes hour at index 3; original example was correct, change reverted, issue comment posted"
+    },
+    {
+      "name": "#10 ADF audio root cause",
+      "status": "PASS",
+      "detail": "ELF backtrace -> esp_codec_dev set_drv_fs NULL write after failed slot reconfig"
+    },
+    {
+      "name": "#10 ADF record + playback",
+      "status": "PASS",
+      "detail": "Mic.end+Speaker.end then Recorder.record 2s -> 3206 B; Player.play sync returns (both boards)"
+    },
+    {
+      "name": "#10 no reboot on wrong usage",
+      "status": "PASS",
+      "detail": "without teardown: OSError + 'i2s_new_channel(0) failed: ESP_ERR_NOT_FOUND', device stays alive"
+    },
+    {
+      "name": "build for both boards",
+      "status": "PASS",
+      "detail": "pack_all exit 0 for M5STACK_StickS3 and M5STACK_StopWatch"
+    },
+    {
+      "name": "internal MR created",
+      "status": "PASS",
+      "detail": "MR !563 opened with Closes #6 #7 #8 #9 #10"
+    },
+    {
+      "name": "other boards re-tested",
+      "status": "NOT RUN",
+      "detail": "CoreS3/AtomS3/Tab5 etc. not re-tested on hardware"
+    },
+    {
+      "name": "MR merged / issues closed",
+      "status": "NOT RUN",
+      "detail": "awaiting maintainer review"
+    }
+  ],
+  "evidence": [
+    "evidence/crash-root-cause.txt",
+    "evidence/verify-sticks3.txt",
+    "evidence/verify-stopwatch.txt",
+    "evidence/issues-and-mr.md"
+  ],
+  "notes": [
+    "修复前 audio.Player(None) 触发 StoreProhibited 重启；根因是该组件在 I2S slot 重配失败时主动写地址 0，而板级初始化提前 enable 了通道。",
+    "vfs_stream 只接受 file:/ URI，示例的普通路径会打开失败并阻塞，已修复为两种形式都接受。",
+    "issue #9 中 RTC 参数顺序的怀疑不成立，已在 issue 上更正并回退示例改动（commit 5c106650）。",
+    "验证固件带本地台架改动 MICROPY_HW_ENABLE_UART_REPL=1，不包含在 MR 内。"
+  ]
+}

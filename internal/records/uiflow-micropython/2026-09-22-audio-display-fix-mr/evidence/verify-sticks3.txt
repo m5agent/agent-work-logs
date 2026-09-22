@@ -1,0 +1,52 @@
+# StickS3 修复后实机验证（UIFlow2 v2.5.3，源码 tip 5c1066501）
+
+固件：uiflow-38312aea-esp32s3-spiram-8mb-sticks3-v2.5.3-20260922.bin
+sha256 770f0b1c8efe9bcff89b89e87c55f5d25ce40537cc031dbc187f66a9f07b17dc（含本地台架改动 UART_REPL=1）
+烧录任务：task-050cad7317254f5a（state=passed，含 serial_expect "WiFi initialized"）
+
+## #6 Speaker 音量百分比
+
+```
+M5.Speaker.setVolumePercentage(50)   -> VOL50  127 49.8
+M5.Speaker.setVolumePercentage(0.25) -> VOL025  63 24.7
+M5.Speaker.setVolumePercentage(100)  -> VOL100 255 100.0
+```
+
+## #7 字体参数校验
+
+```
+M5.Lcd.drawString("x", 10, 10, 1)            -> FONT_INT_TYPEERROR   （修复前：StoreProhibited 重启）
+M5.Lcd.drawString("ok", 10, 30, FONTS.Montserrat18) -> FONT_OBJ_OK
+M5.Widgets.Label("t", 10, 60).setFont(7)     -> WIDGET_FONT_INT_TYPEERROR
+```
+
+## #8 lv_utils 不再冻结进无 LVGL 板卡
+
+```
+IMPORT_ERR lv_utils no module named 'lv_utils'   （修复前：no module named 'lvgl'）
+IMPORT_ERR m5ui    no module named 'm5ui'
+IMPORT_ERR lvgl    no module named 'lvgl'
+```
+
+## #10 ADF 音频
+
+不做 M5 音频栈回收（与 M5.Speaker 抢 I2S）时：
+
+```
+[串口] E (10038) sticks3: i2s_new_channel(0) failed: ESP_ERR_NOT_FOUND
+       E (10038) sticks3: ut_i2s_init failed
+[Python] ADF_PLAYER_ERROR OSError('audio: codec/I2S init failed (ES8311/I2S unavailable)',)
+```
+
+按文档流程 `M5.Mic.end()` + `M5.Speaker.end()` 后（/flash/adf_log.txt）：
+
+```
+M5_AUDIO_ENDED
+ADF_IMPORT_OK
+RECORDER_OK
+RECORD_DONE 3206          # 2 s / 8 kHz AMR = 3206 B
+PLAYER_OK
+PLAY_DONE
+```
+
+两个场景设备均未重启（修复前为 Guru Meditation + 自动重启）。

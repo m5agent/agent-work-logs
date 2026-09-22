@@ -1,0 +1,47 @@
+# StopWatch 修复后实机验证（UIFlow2 v2.5.3，源码 tip 5c1066501）
+
+固件：uiflow-9f4966cb-esp32s3-spiram-16mb-stopwatch-v2.5.3-20260922.bin
+sha256 e0dd917acb9c32724e3fce7fbed730d3bdf0239eaf5bb6bb23576bcc1b36f523（含本地台架改动 UART_REPL=1）
+烧录任务：task-be7ef188323a4b29（state=passed，含 serial_expect "WiFi initialized"）
+
+## #6 Speaker 音量百分比
+
+```
+M5.Speaker.setVolumePercentage(50)   -> VOL50  127 49.8
+M5.Speaker.setVolumePercentage(0.25) -> VOL025  63 24.7
+```
+
+## #7 字体参数校验
+
+```
+M5.Lcd.drawString("x", 10, 10, 1)  -> FONT_INT_TYPEERROR
+M5.Lcd.drawString("ok", 10, 40, M5.Lcd.FONTS.Montserrat18) -> FONT_OBJ_OK
+M5.Widgets.Label("t", 10, 80).setFont(3) -> WIDGET_INT_TYPEERROR
+```
+
+## #8 LVGL 板卡仍保留 lv_utils（回归检查）
+
+```
+LV_UTILS_OK
+M5UI_OK
+```
+
+## #10 ADF 音频（/flash/adf_log.txt）
+
+```
+M5_AUDIO_ENDED
+RECORDER_OK
+RECORD_DONE 3206
+PLAY_DONE
+```
+
+## #9 RTC 布局复核（用于更正 issue 中的怀疑）
+
+```
+rtc.init((2026, 9, 22, 11, 22, 33, 44, 0))
+-> local_datetime() = (2026, 9, 22, 1, 11, 22, 33, 888)
+```
+
+即 `init()` 的布局为 (year, month, day, hour, minute, second, 忽略, usec)；
+`datetime()/local_datetime()` 返回 (year, month, day, weekday, hour, minute, second, usec)。
+原示例正确，本 MR 已回退该示例改动。
