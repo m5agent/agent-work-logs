@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "date": "2026-09-22",
+  "kind": "report",
+  "overall_status": "PARTIAL",
+  "title": "M5GFX x ESP-IDF stable build compatibility on ESP32-S3 (StickS3)",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "m5stack/M5GFX",
+    "base_commit": "0.2.30",
+    "note": "User-assigned check: does the latest stable ESP-IDF work with M5GFX for StickS3; control is the vendored 0.2.28 from uiflow_micropython 44e3786b"
+  },
+  "hardware": {
+    "board": "M5Stack StickS3",
+    "mcu": "ESP32-S3",
+    "note": "Target esp32s3 only; no physical device was used in this record"
+  },
+  "firmware": {
+    "artifact": "m5gfx-idf-compat.bin",
+    "note": "Build artifact only; never flashed"
+  },
+  "execution": {
+    "environment": "Apple Silicon macOS + internal ESP-IDF container build dispatcher with official espressif/idf images (linux/arm64)",
+    "task_id": "",
+    "session_id": "",
+    "started_at": "2026-09-22T15:15:00+08:00",
+    "finished_at": "2026-09-22T15:35:00+08:00"
+  },
+  "checks": [
+    {"name": "M5GFX 0.2.30 + IDF v6.0.2 (latest stable) / esp32s3", "status": "PASS", "detail": "build+link succeeded, app 368960 B, 0 compiler warnings"},
+    {"name": "M5GFX 0.2.30 + IDF v5.5.5 / esp32s3", "status": "PASS", "detail": "build+link succeeded, app 367152 B, 0 compiler warnings"},
+    {"name": "M5GFX 0.2.30 + IDF v5.4.4 / esp32s3", "status": "PASS", "detail": "build+link succeeded, app 381728 B, 0 compiler warnings"},
+    {"name": "M5GFX 0.2.28 (firmware version) + IDF v6.0.2 / esp32s3", "status": "PASS", "detail": "build+link succeeded, app 368016 B, 1 harmless warning (unused variable)"},
+    {"name": "IDF 6 support present in M5GFX source", "status": "PASS", "detail": "62 ESP_IDF_VERSION guards; SPI bus, LEDC backlight and I2C reset paths all have explicit >=6.0.0 branches"},
+    {"name": "runtime behaviour on a real StickS3", "status": "NOT RUN", "detail": "no flash, no power-up; display init and board autodetect not verified on hardware"},
+    {"name": "M5Unified + M5GFX combination", "status": "NOT RUN", "detail": "only M5GFX was built"},
+    {"name": "other chips / IDF 6.1+", "status": "NOT RUN", "detail": "out of scope"}
+  ],
+  "evidence": [
+    "evidence/build-matrix.md",
+    "evidence/compiler-diagnostics.txt",
+    "evidence/m5gfx-idf-version-guards.txt",
+    "code/"
+  ],
+  "notes": [
+    "No device state was changed: no flash, no reset, no slot reservation.",
+    "Build ran in one-shot containers via the internal dispatcher; only the official espressif/idf images were used.",
+    "This record contains no internal endpoints, IPs, node ids or device identifiers."
+  ]
+}
