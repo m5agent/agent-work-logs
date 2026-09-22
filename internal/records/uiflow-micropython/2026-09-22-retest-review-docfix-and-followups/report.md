@@ -72,7 +72,7 @@ Markdown 做全量 Python 代码块 `compile()` 审计 → **2543 块、0 语法
 ## 5. MR 与交付状态
 
 - 分支：`m5agent/uiflow2-fixes-20260922`
-- 新增提交：`0391a91c`（本轮 8 处文档/示例修复 + 8 个生成 md）
+- 新增提交：`0391a91c`（本轮 8 处文档/示例修复 + 8 个生成 md）、`838c18a2`（同步移除 `m5ui/scale.py` docstring 里列出的 `ROUND_INNER`，保持文档一致）
 - MR：`!563`（`Closes #6 #7 #8 #9 #10`）已追加评论说明本轮改动与新开 issue
 - 未合并、issue 未关闭，最终由维护者评审
 

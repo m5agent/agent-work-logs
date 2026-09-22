@@ -16,8 +16,8 @@
    `docs/source` 不符的条目（例如 `hardware/i2c` 的 StickS3 引脚说明与 `controllers/sticks3`
    的加速度单位在当前分支其实已修正）。
 2. 对**由源码与真机双重确认**的 8 处文档/示例缺陷直接修复，并同步重新生成
-   `tools/knowledge-base/uiflow2-coder/docs` 下受影响的 8 个 md；提交 `0391a91c` 已并入既有
-   MR `!563`（同一修复分支）。
+   `tools/knowledge-base/uiflow2-coder/docs` 下受影响的 8 个 md；提交 `0391a91c` 与 `838c18a2` 已并入
+   既有 MR `!563`（同一修复分支）；修复后的文档已同步到生效的 `uiflow2-coder` skill。
 3. 对**不能只改文档就了结**的 5 类问题，在内网仓库新开 issue `#11`–`#15`。
 4. 验证：重新生成的文档全量 Python 代码块 `compile()` 审计 → 2543 块、0 语法错误。
 
@@ -29,6 +29,7 @@
 - 实机或服务执行：本轮不新增实机操作，回顾对象是当日两份已在实机完成的复测报告。
 - 日志、测量或协议：`evidence/doc-fix.diff`（本轮全部改动）、`evidence/doc-fix-stat.txt`、
   `evidence/followups.md`（新开 issue 清单）、`evidence/doc-block-audit.txt`（2543 块 0 错）。
+- skill 同步：`python3 tools/knowledge-base/sync_uiflow2_skill.py --skill-dir ~/.codex/skills/uiflow2-coder --skip-copy-shell` → 367 篇 docs、质量计数器 0、repo/system skill 树逐字节一致。
 
 ## 文件
 
