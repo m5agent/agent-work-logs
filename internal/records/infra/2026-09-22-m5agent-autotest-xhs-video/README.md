@@ -31,7 +31,7 @@
 
 - `report.md`：完整报告（选题、脚本、制作管线、验证与边界）
 - `run.json`：结构化记录
-- `evidence/`：渲染校验、配音时间轴、抽帧
+- `evidence/`：渲染校验、配音时间轴、抽帧、封面候选（`cover.png`）
 - `video/`：成片
 - `code/`：可重建的 Remotion composition 与音频脚本
 - `patches/`：不适用
