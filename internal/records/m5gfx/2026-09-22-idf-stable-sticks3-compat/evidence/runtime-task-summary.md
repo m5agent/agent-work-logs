@@ -50,6 +50,6 @@ so the slot's pre-test state — firmware *and* NVS — is back in place.
 
 ## Evidence formatting
 
-The serial captures under  are the device output with CRLF line endings and
+The serial captures named `*serial.txt` are the device output with CRLF line endings and
 trailing padding stripped; the payload text is otherwise unchanged. The minimal-app capture kept
 running after the task window, so it contains ticks beyond the 38 s reported in the summary.
