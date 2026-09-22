@@ -9,3 +9,11 @@
 
 To rebuild: place the M5GFX source tree at `components/M5GFX`, then build the project for
 `esp32s3` with the pinned IDF version.
+
+## Minimal runtime app (second scenario)
+
+`minimal-main.cpp` is the small app used for the second runtime scenario: it calls
+`display.init()`, logs `M5GFX_INIT_OK=<bool> W=<width> H=<height>`, draws solid colour
+blocks, logs `M5GFX_DRAW_DONE`, then loops at 1 Hz with `vTaskDelay` so the task watchdog
+stays fed. Build it exactly like the other project (`components/M5GFX`, target `esp32s3`,
+IDF v6.0.2), with `minimal-main.cpp` as `main/main.cpp`.

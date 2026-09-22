@@ -2,8 +2,8 @@
   "schema_version": 1,
   "date": "2026-09-22",
   "kind": "report",
-  "overall_status": "PARTIAL",
-  "title": "M5GFX x ESP-IDF stable build compatibility on ESP32-S3 (StickS3)",
+  "overall_status": "PASS",
+  "title": "M5GFX x ESP-IDF stable compatibility on StickS3 (ESP32-S3): build matrix + hardware runtime check",
   "source": {
     "issue": "",
     "pull_request": "",
@@ -14,38 +14,109 @@
   "hardware": {
     "board": "M5Stack StickS3",
     "mcu": "ESP32-S3",
-    "note": "Target esp32s3 only; no physical device was used in this record"
+    "display": "135x240 (reported by M5GFX after init)",
+    "note": "Internal hardware test center slot (identifiers withheld); pre-test firmware flashed back at the end"
   },
   "firmware": {
-    "artifact": "m5gfx-idf-compat.bin",
-    "note": "Build artifact only; never flashed"
+    "artifacts": [
+      {
+        "name": "m5gfx-0.2.30-idf6-sticks3-merged.bin",
+        "artifact_id": "fw-86a7050720fe4e1c",
+        "size": 434496,
+        "sha256": "5000f77e1b515925038b9d563f37096e110b5acda51e82d737033df2a73f3940"
+      },
+      {
+        "name": "m5gfx-0.2.30-idf6-sticks3-minimal.bin",
+        "artifact_id": "fw-24a336a20c494fba",
+        "size": 390672,
+        "sha256": "2b26453207d10065b6cc57c84cf81fd3c18f89c1e87340fc801d868cbae873f5"
+      },
+      {
+        "name": "uiflow2-sticks3-v2.5.3-fix3-38312aea.bin (restored)",
+        "artifact_id": "fw-00498fd00ff84da1",
+        "size": 8384512,
+        "sha256": "770f0b1c8efe9bcff89b89e87c55f5d25ce40537cc031dbc187f66a9f07b17dc"
+      }
+    ],
+    "note": "Test images were built with IDF v6.0.2 for esp32s3 and flashed at address 0; the pre-test UIFlow2 image was flashed back afterwards"
   },
   "execution": {
     "environment": "Apple Silicon macOS + internal ESP-IDF container build dispatcher with official espressif/idf images (linux/arm64)",
     "task_id": "",
     "session_id": "",
     "started_at": "2026-09-22T15:15:00+08:00",
-    "finished_at": "2026-09-22T15:35:00+08:00"
+    "finished_at": "2026-09-22T15:35:00+08:00",
+    "note": "Build matrix in one-shot containers; hardware runtime check via the internal device test center under a TTL lease"
   },
   "checks": [
-    {"name": "M5GFX 0.2.30 + IDF v6.0.2 (latest stable) / esp32s3", "status": "PASS", "detail": "build+link succeeded, app 368960 B, 0 compiler warnings"},
-    {"name": "M5GFX 0.2.30 + IDF v5.5.5 / esp32s3", "status": "PASS", "detail": "build+link succeeded, app 367152 B, 0 compiler warnings"},
-    {"name": "M5GFX 0.2.30 + IDF v5.4.4 / esp32s3", "status": "PASS", "detail": "build+link succeeded, app 381728 B, 0 compiler warnings"},
-    {"name": "M5GFX 0.2.28 (firmware version) + IDF v6.0.2 / esp32s3", "status": "PASS", "detail": "build+link succeeded, app 368016 B, 1 harmless warning (unused variable)"},
-    {"name": "IDF 6 support present in M5GFX source", "status": "PASS", "detail": "62 ESP_IDF_VERSION guards; SPI bus, LEDC backlight and I2C reset paths all have explicit >=6.0.0 branches"},
-    {"name": "runtime behaviour on a real StickS3", "status": "NOT RUN", "detail": "no flash, no power-up; display init and board autodetect not verified on hardware"},
-    {"name": "M5Unified + M5GFX combination", "status": "NOT RUN", "detail": "only M5GFX was built"},
-    {"name": "other chips / IDF 6.1+", "status": "NOT RUN", "detail": "out of scope"}
+    {
+      "name": "M5GFX 0.2.30 + IDF v6.0.2 (latest stable) / esp32s3",
+      "status": "PASS",
+      "detail": "build+link succeeded, app 368960 B, 0 compiler warnings"
+    },
+    {
+      "name": "M5GFX 0.2.30 + IDF v5.5.5 / esp32s3",
+      "status": "PASS",
+      "detail": "build+link succeeded, app 367152 B, 0 compiler warnings"
+    },
+    {
+      "name": "M5GFX 0.2.30 + IDF v5.4.4 / esp32s3",
+      "status": "PASS",
+      "detail": "build+link succeeded, app 381728 B, 0 compiler warnings"
+    },
+    {
+      "name": "M5GFX 0.2.28 (firmware version) + IDF v6.0.2 / esp32s3",
+      "status": "PASS",
+      "detail": "build+link succeeded, app 368016 B, 1 harmless warning (unused variable)"
+    },
+    {
+      "name": "IDF 6 support present in M5GFX source",
+      "status": "PASS",
+      "detail": "62 ESP_IDF_VERSION guards; SPI bus, LEDC backlight and I2C reset paths all have explicit >=6.0.0 branches"
+    },
+    {
+      "name": "runtime behaviour on a real StickS3",
+      "status": "PASS",
+      "detail": "build_test scenario: serial 'I (346) M5GFX: [Autodetect] board_M5StickS3'; minimal scenario: M5GFX_INIT_OK=1 W=135 H=240, M5GFX_DRAW_DONE, ticks 0..37 over 38 s, 0 watchdog/panic; both tasks passed"
+    },
+    {
+      "name": "M5Unified + M5GFX combination",
+      "status": "NOT RUN",
+      "detail": "only M5GFX was built and run"
+    },
+    {
+      "name": "other chips / IDF 6.1+",
+      "status": "NOT RUN",
+      "detail": "out of scope"
+    },
+    {
+      "name": "on-screen content read from camera",
+      "status": "PARTIAL",
+      "detail": "LCD visibly lit in both frames but the fixture camera over-exposes the small bright panel; exact content not readable"
+    },
+    {
+      "name": "restore pre-test firmware and release slot",
+      "status": "PASS",
+      "detail": "flashed fw-00498fd00ff84da1 back (task-fa81d1a7fc9b4e57, serial 'WiFi initialized' matched); UIFlow2 V2.5.3 banner confirmed; node idle/allocatable; lease released"
+    }
   ],
   "evidence": [
     "evidence/build-matrix.md",
     "evidence/compiler-diagnostics.txt",
     "evidence/m5gfx-idf-version-guards.txt",
+    "evidence/runtime-task-summary.md",
+    "evidence/runtime-1-build-example-serial.txt",
+    "evidence/runtime-2-minimal-serial.txt",
+    "evidence/runtime-camera-1-build-example.jpg",
+    "evidence/runtime-camera-2-minimal.jpg",
+    "evidence/runtime-camera-summary.txt",
+    "evidence/restore-verification-serial.txt",
     "code/"
   ],
   "notes": [
-    "No device state was changed: no flash, no reset, no slot reservation.",
-    "Build ran in one-shot containers via the internal dispatcher; only the official espressif/idf images were used.",
-    "This record contains no internal endpoints, IPs, node ids or device identifiers."
+    "No internal endpoints, addressing details or device identifiers are stored in this record.",
+    "The upstream build_test example blocks CPU1 for ~5 s and trips the task watchdog once; the minimal scenario isolates this as example behaviour, not a library/IDF incompatibility.",
+    "The slot was restored to its pre-test firmware (byte-identical image that also carries the original NVS) and released.",
+    "The first-round record (build matrix only, runtime NOT RUN) is preserved in this same directory; this update appends the runtime round."
   ]
 }

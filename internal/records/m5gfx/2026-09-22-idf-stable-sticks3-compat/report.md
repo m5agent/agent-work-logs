@@ -59,15 +59,69 @@ M5GFX 0.2.30 源码里有 **62 处 `ESP_IDF_VERSION` 分支**，其中与 ESP32-
 在**构建/链接层**，StickS3（`esp32s3`）上“最新稳定版 IDF（v6.0.2）+ M5GFX（0.2.30）”**没有兼容问题**：
 编译零告警、链接通过，并且固件在用的 M5GFX 0.2.28 同样能在 v6.0.2 上构建。
 
-**但这不等于运行期没有问题**——见下节。
+**实机运行层（第二节追加）同样通过**，详见第 7 节。
 
 ## 6. 未覆盖项、风险与回滚
 
 | 未覆盖 | 原因 |
 | --- | --- |
-| 实机运行（显示点亮、板卡自动识别命中 StickS3、运行期稳定性） | 本轮**未烧录**任何设备；结论只到构建层 |
-| M5Unified + M5GFX 组合、Arduino-as-component 组合 | 本轮只测 M5GFX 单组件 |
+| 屏幕显示**内容**的精确判读 | 治具相机对高亮小屏过曝，只能确认“已点亮并被驱动” |
+| M5Unified + M5GFX 组合、Arduino-as-component 组合 | 只测了 M5GFX 单组件 |
 | IDF 6.1+ / 其他芯片 | 未测 |
 
-风险与回滚：本轮**没有**对任何设备做状态变更（未烧录、未复位、未占槽）；测试工程与构建产物都在
-临时工作目录，可随时删除。
+风险与回滚：实机测试使用内部硬件中台的 Lease 机制，测试结束后已把**测试前固件原样刷回**
+（`fw-00498fd00ff84da1`，含原有 NVS），节点恢复 idle/可分配并释放 Lease（见第 7 节）。
+
+
+## 7. 实机运行验证（追加轮）
+
+用户确认后，在实体 **StickS3** 测试槽上把 v6.0.2 的产物烧进去做了运行验证，分两个场景，最后回刷原固件。
+
+### 7.1 场景一：上游 `examples/Test/build_test`
+
+- 产物：`fw-86a7050720fe4e1c`（434,496 B，sha256 `5000f77e…f3940`），地址 0，`reboot=true`
+- 任务 `task-6033fc02929a4503`：`passed`（`monitor_close` → `flash` → `monitor_open` 全部 done）
+- 串口断言命中：`I (346) M5GFX: [Autodetect] board_M5StickS3`
+  —— **板卡自动识别在 IDF 6.0.2 下正确命中 StickS3**，这条路径要先经 I2C 读 M5PM1 设备寄存器
+  （正是本报告 4.1 列出的 IDF 6 分支之一），随后才点亮面板。
+- 该示例 `setup()` 会长时间阻塞 CPU1（361 次 `pushRotateZoom` 等），触发 **1 次 task watchdog** 告警；
+  这是示例自身的阻塞式负载，不是库/IDF 组合的问题——场景二用带 `vTaskDelay` 的最小程序交叉验证。
+
+### 7.2 场景二：最小程序（init → draw → 空闲喂狗）
+
+- 产物：`fw-24a336a20c494fba`（390,672 B，sha256 `2b264532…73f5`）
+- 任务 `task-afb17ff19d3f4c98`：`passed`，断言 `M5GFX_DRAW_DONE` 命中
+- 串口：
+
+```text
+I (678)  m5gfx-check: M5GFX_INIT_OK=1 W=135 H=240
+I (698)  m5gfx-check: M5GFX_DRAW_DONE
+I (698)  m5gfx-check: M5GFX_TICK=0
+...
+I (37698) m5gfx-check: M5GFX_TICK=37
+```
+
+  - `M5GFX_INIT_OK=1` → `display.init()` 返回成功；
+  - `W=135 H=240` → 面板几何与 StickS3 LCD 一致，说明选中了 StickS3 板型；
+  - 连续 38 s / 38 次 tick，**0** 条 watchdog / panic / abort。
+
+### 7.3 相机证据
+
+两帧（`evidence/runtime-camera-1-build-example.jpg`、`runtime-camera-2-minimal.jpg`）都能看到
+StickS3 的 LCD **点亮并有内容**，但治具相机对该小尺寸高亮屏严重过曝，**读不出具体画面**，
+因此“显示内容正确”记为 `PARTIAL`，几何与行为结论以串口为准。
+
+### 7.4 恢复现场
+
+测试完成后按内部中台流程把**测试前固件原样刷回**：
+
+- 回刷产物 `fw-00498fd00ff84da1`（`uiflow2-sticks3-v2.5.3-fix3-38312aea.bin`，8,384,512 B，
+  sha256 `770f0b1c…`），与测试前设备上的镜像**逐字节一致**；
+- 任务 `task-fa81d1a7fc9b4e57`：`passed`，断言 `WiFi initialized` 命中（UIFlow2 V2.5.3 横幅 + 网络初始化）；
+- 该镜像自带原有 NVS 数据，因此固件与 NVS 一起回到测试前状态；
+- 节点回到 idle / allocatable / 无当前任务，Lease 已释放。
+
+### 7.5 结论（运行层）
+
+StickS3 上 **M5GFX 0.2.30 + ESP-IDF v6.0.2 运行正常**：板卡自动识别命中 StickS3、面板初始化成功、
+几何正确、绘制命令执行完成、连续运行无看门狗/崩溃。构建层与运行层均无兼容性问题。
