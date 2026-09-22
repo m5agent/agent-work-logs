@@ -27,6 +27,7 @@
 - `evidence/verify-stopwatch.txt`：StopWatch 新固件的 #6/#7/#8/#10 验证输出 + RTC 布局复核
 - `evidence/issues-and-mr.md`：issue 与 MR 清单、提交号
 - `evidence/wecom-summary-2026-09-22.md`：向群聊「M5 AI推进小组」汇总推送的记录与通讯录权限现状
+- `evidence/uiflow2-coder-skill-fusion.md`：uiflow2-coder skill 双副本融合、仓库提交与 Skill Hub 发布回读
 
 ## 文件
 
@@ -35,6 +36,12 @@
 - `evidence/`：上述 4 份脱敏证据
 - `patches/`：不适用（改动以分支/MR 形式交付）
 - `code/`：不适用（复现脚本为一次性 `repl_exec` 片段，见 evidence）
+
+## 后续（同日追加）
+
+- `uiflow2-coder` skill 已完成双副本融合（生效 skill 的流程说明 ↔ 仓库的文档/示例），仓库提交 `44e3786b`
+  已推送并更新 MR !563，融合后的 skill 已发布到内部 Skill Hub 并回读一致（详见
+  `evidence/uiflow2-coder-skill-fusion.md`）；两侧归属规则写入了 `tools/knowledge-base/AGENTS.md`。
 
 ## 未覆盖项
 
