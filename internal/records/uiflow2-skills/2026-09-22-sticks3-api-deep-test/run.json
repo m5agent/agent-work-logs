@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "date": "2026-09-22",
+  "kind": "hardware_test",
+  "overall_status": "PARTIAL",
+  "title": "UIFlow2 文档/skill 与 StickS3 显示·字体 API 深度实测",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "m5stack/uiflow_micropython",
+    "base_commit": "44e3786b"
+  },
+  "hardware": {
+    "dut": "M5Stack StickS3",
+    "board_id": "0x1a (26)",
+    "fixture": "内部设备测试台架（标识已脱敏）"
+  },
+  "firmware": {
+    "name": "UIFlow2 StickS3（本地重建，UART REPL 已启用）",
+    "version": "V2.5.3",
+    "idf": "v5.5.4-dirty",
+    "build_date": "2026-09-21"
+  },
+  "execution": {
+    "environment": "Apple Silicon 工作站 + 内网设备测试台架（端点已脱敏）",
+    "task_id": "216a5efd-30e7-4ad4-b54f-ab5232e0771e",
+    "session_id": "cx-01a0c306-18ce-7b41-b5e1-d45f5fef3a7b"
+  },
+  "checks": [
+    {
+      "name": "REPL probe",
+      "status": "PASS",
+      "evidence": "exec_ok=true, MicroPython 3.4.0"
+    },
+    {
+      "name": "font sweep (22 fonts incl. CJK/JP/KR)",
+      "status": "PASS",
+      "evidence": "22/22 setFont+fontHeight+textWidth+drawString"
+    },
+    {
+      "name": "text parameters (color/size/cursor/scroll/center/right/printf)",
+      "status": "PASS",
+      "evidence": "setTextSize 1/2/3 -> width 51/102/153"
+    },
+    {
+      "name": "drawing primitives (17)",
+      "status": "PASS",
+      "evidence": "incl. 9-arg drawEllipseArc/fillEllipseArc"
+    },
+    {
+      "name": "rotation/brightness/color depth",
+      "status": "PASS",
+      "evidence": "rot 0-3 wh swap; brightness round-trip exact"
+    },
+    {
+      "name": "canvas bpp/psram matrix",
+      "status": "PASS",
+      "evidence": "14 combos created+drawn+pushed"
+    },
+    {
+      "name": "image decode + missing file behavior",
+      "status": "PASS",
+      "evidence": "6 files OK; missing file silent (no exception)"
+    },
+    {
+      "name": "widgets parameter names",
+      "status": "FAIL",
+      "evidence": "Image(file=)/4th-positional parent and Circle(fg_color=)/setColor(fg_color=) raise TypeError"
+    },
+    {
+      "name": "LabelPlus/ImagePlus documented forms",
+      "status": "PASS",
+      "evidence": "constructed and methods callable"
+    },
+    {
+      "name": "WLAN AP example order",
+      "status": "FAIL",
+      "evidence": "config() before active(True) -> OSError Wifi Invalid Mode"
+    },
+    {
+      "name": "ADF audio on StickS3",
+      "status": "FAIL",
+      "evidence": "OSError codec/I2S init failed (ES8311/I2S unavailable); no hang"
+    },
+    {
+      "name": "regression: Speaker.setVolumePercentage",
+      "status": "PASS",
+      "evidence": "50 -> volume 127, percentage 49.8"
+    },
+    {
+      "name": "regression: drawString non-font arg",
+      "status": "PASS",
+      "evidence": "TypeError raised, device keeps running"
+    },
+    {
+      "name": "regression: docs code-block syntax",
+      "status": "PASS",
+      "evidence": "2543 blocks, 0 syntax errors"
+    },
+    {
+      "name": "units/network/IR-RX/buttons/USB-HID",
+      "status": "NOT RUN",
+      "evidence": "no peripherals/credentials/remote/operator/USB host observation"
+    }
+  ],
+  "evidence": [],
+  "notes": [
+    "原始设备命令输出保存在内部任务工作区；本记录为脱敏摘要。",
+    "所有结论来自真机 stdout 与命令 ID，不依赖单次工具状态。",
+    "测试期间调用了 Power.setBatteryCharge(True)/setChargeCurrent(100)/setChargeVoltage(4200)（安全值，未恢复默认，因无读取接口）；设备随后已复位并保持应用运行。",
+    "测试脚本已从 /flash 清除，亮度恢复 128，串口会话已关闭，节点保持 idle/allocatable。"
+  ]
+}
