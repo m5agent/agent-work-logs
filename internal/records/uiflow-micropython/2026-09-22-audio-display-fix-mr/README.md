@@ -26,6 +26,7 @@
 - `evidence/verify-sticks3.txt`：StickS3 新固件的 #6/#7/#8/#10 验证输出
 - `evidence/verify-stopwatch.txt`：StopWatch 新固件的 #6/#7/#8/#10 验证输出 + RTC 布局复核
 - `evidence/issues-and-mr.md`：issue 与 MR 清单、提交号
+- `evidence/wecom-summary-2026-09-22.md`：向群聊「M5 AI推进小组」汇总推送的记录与通讯录权限现状
 
 ## 文件
 
