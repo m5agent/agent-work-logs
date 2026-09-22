@@ -1,0 +1,235 @@
+commit 0391a91c017441802eccb57403e98a36416ef846
+Author: m5agent <dev.bot@m5stack.com>
+Date:   Tue Sep 22 11:44:55 2026 +0800
+
+    docs: correct Widgets.Image/Circle signatures, IR callback arity and event/mode docs
+
+    - Widgets.Image: constructor is Image(img, x, y, scale_x, scale_y, parent);
+      setImage takes img; document the previously undocumented setScale.
+    - Widgets.Circle: constructor/setColor use color/fill_c, not fg_color/bg_color.
+    - hardware.IR: rx_cb invokes cb(data, addr, ctrl); document the repeat flag.
+    - m5ui roller: add_event_cb replaces the non-existent event() helper.
+    - m5ui chart: hide_series needs the 'hidden' argument.
+    - m5ui scale: lv.scale.MODE.ROUND_INNER is not supported by M5Scale.
+    - WLAN AP example: activate the interface before configuring it.
+    - Speaker.setVolumePercentage: document the fraction/percent setter semantics.
+
+diff --git a/docs/source/hardware/ir.rst b/docs/source/hardware/ir.rst
+index a6faacd7..7fe3e434 100644
+--- a/docs/source/hardware/ir.rst
++++ b/docs/source/hardware/ir.rst
+@@ -139,11 +139,11 @@ Methods
+
+ .. method:: IR.rx_cb(cb)
+
+-    Registers a callback for infrared reception. When an NEC-format IR signal is received, the callback is invoked with two arguments: ``(data, addr)``.
++    Registers a callback for infrared reception. When an NEC-format IR signal is received, the callback is invoked with three arguments: ``(data, addr, ctrl)``.
+
+     Only supported on boards with an IR receiver (e.g. StickS3).
+
+-    :param cb: Callback function with signature ``cb(data, addr)``. ``data`` and ``addr`` are 8-bit values (0–255).
++    :param cb: Callback function with signature ``cb(data, addr, ctrl)``. ``data`` and ``addr`` are 8-bit values (0–255); ``ctrl`` is ``0`` for a new key press and ``-1`` for a repeat.
+
+     UiFlow2:
+
+diff --git a/docs/source/hardware/speaker.rst b/docs/source/hardware/speaker.rst
+index 62a24ab2..e9f15d78 100644
+--- a/docs/source/hardware/speaker.rst
++++ b/docs/source/hardware/speaker.rst
+@@ -232,7 +232,12 @@ Methods
+
+ .. method:: Speaker.setVolumePercentage(percentage: float) -> None
+
+-    Set the master volume level for audio output as a percentage. ``percentage`` ranges from 0% to 100%.
++    Set the master volume level for audio output as a percentage.
++
++    ``percentage`` accepts both a fraction in the range ``0.0`` to ``1.0`` and a
++    percentage in the range ``1`` to ``100``. Use :meth:`Speaker.getVolumePercentage`
++    to read the current value back as a number between 0 and 100
++    (e.g. ``setVolumePercentage(50)`` -> ``127/255`` and ``50.2``).
+
+     UIFLOW2:
+
+diff --git a/docs/source/m5ui/chart.rst b/docs/source/m5ui/chart.rst
+index cff02895..28f3ef8d 100644
+--- a/docs/source/m5ui/chart.rst
++++ b/docs/source/m5ui/chart.rst
+@@ -305,11 +305,12 @@ M5Chart
+                 chart_0.remove_series(series_0)
+
+
+-    .. py:method:: hide_series(series)
++    .. py:method:: hide_series(series, hidden)
+
+-        Hide a data series on the chart.
++        Show or hide a data series on the chart.
+
+-        :param lv.chart.Series series: The data series to hide.
++        :param lv.chart.Series series: The data series to show or hide.
++        :param bool hidden: If True, hide the series; if False, show it.
+         :return: None
+
+         UiFlow2 Code Block:
+@@ -320,7 +321,7 @@ M5Chart
+
+             .. code-block:: python
+
+-                chart_0.hide_series(series_0)
++                chart_0.hide_series(series_0, True)
+
+
+     .. py:method:: set_next_value(series, value)
+diff --git a/docs/source/m5ui/roller.rst b/docs/source/m5ui/roller.rst
+index 51cfee51..79ea052f 100644
+--- a/docs/source/m5ui/roller.rst
++++ b/docs/source/m5ui/roller.rst
+@@ -131,11 +131,11 @@ M5Roller
+                 roller_0.toggle_state(lv.STATE.CHECKED)
+
+
+-    .. py:method:: event(callback, event, user_data=None)
++    .. py:method:: add_event_cb(handler, event, user_data=None)
+
+         Add an event callback to the roller. The callback will be called when the specified event occurs.
+
+-        :param callback: The callback function to call.
++        :param function handler: The callback function to call.
+         :param int event: The event to listen for.
+         :param user_data: Optional user data to pass to the callback.
+         :return: None
+@@ -151,7 +151,7 @@ M5Roller
+                 def roller_callback(event_obj):
+                     print("Roller value changed")
+
+-                roller_0.event(roller_callback, lv.EVENT.VALUE_CHANGED)
++                roller_0.add_event_cb(roller_callback, lv.EVENT.VALUE_CHANGED, None)
+
+
+     .. py:method:: set_bg_color(color, opa, part)
+diff --git a/docs/source/m5ui/scale.rst b/docs/source/m5ui/scale.rst
+index e4ba9196..cd72d661 100644
+--- a/docs/source/m5ui/scale.rst
++++ b/docs/source/m5ui/scale.rst
+@@ -150,9 +150,10 @@ M5Scale
+                 - `lv.scale.MODE.HORIZONTAL_BOTTOM`: Horizontal bottom scale.
+                 - `lv.scale.MODE.VERTICAL_LEFT`: Vertical left scale.
+                 - `lv.scale.MODE.VERTICAL_RIGHT`: Vertical right scale.
+-                - `lv.scale.MODE.ROUND_INNER`: Round inner scale.
+                 - `lv.scale.MODE.ROUND_OUTER`: Round outer scale.
+
++            ``lv.scale.MODE.ROUND_INNER`` is not supported by M5Scale and raises ``KeyError``.
++
+         UiFlow2 Code Block:
+
+             |set_mode.png|
+diff --git a/docs/source/widgets/circle.rst b/docs/source/widgets/circle.rst
+index 4a206787..5d3bee48 100644
+--- a/docs/source/widgets/circle.rst
++++ b/docs/source/widgets/circle.rst
+@@ -24,25 +24,25 @@ UIFLOW2 Example:
+ Constructors
+ ------------
+
+-.. class:: Widgets.Circle(x: int, y: int, r: int, fg_color: int=0xffffff, bg_color: int=0xffffff)
++.. class:: Widgets.Circle(x: int, y: int, r: int, color: int=0xffffff, fill_c: int=0x000000)
+
+     Create a Circle object. It accepts the following parameters:
+
+         - ``x`` is the starting X-axis coordinate displayed.
+         - ``y`` is the starting Y-axis coordinate displayed.
+         - ``r`` is the radius of the circle.
+-        - ``fg_color`` is the foreground color of the displayed circle.
+-        - ``bg_color`` is the background color of the displayed circle.
++        - ``color`` is the outline color of the displayed circle.
++        - ``fill_c`` is the fill color of the displayed circle.
+
+ Methods
+ -------
+
+-.. method:: Widgets.setColor(fg_color: int=0xffffff, bg_color: int=0x000000)
++.. method:: Widgets.Circle.setColor(color: int=0xffffff, fill_c: int=0x000000)
+
+     Set the color of the Circle object. Accept the following parameters:
+
+-        - ``fg_color`` is the foreground color of the displayed circle.
+-        - ``bg_color`` is the background color of the displayed circle.
++        - ``color`` is the outline color of the displayed circle.
++        - ``fill_c`` is the fill color of the displayed circle.
+
+     UIFLOW2:
+
+diff --git a/docs/source/widgets/image.rst b/docs/source/widgets/image.rst
+index 498a4fad..210d67ac 100644
+--- a/docs/source/widgets/image.rst
++++ b/docs/source/widgets/image.rst
+@@ -24,13 +24,15 @@ UIFLOW2 Example:
+ Constructors
+ ------------
+
+-.. class:: Widgets.Image(str: file, x: int, y: int, parent)
++.. class:: Widgets.Image(img: str, x: int, y: int, scale_x: float=None, scale_y: float=None, parent=None)
+
+     Create an Image object. It accepts the following parameters:
+
+-        - ``file`` is the path to the image file to be displayed. Supported formats are BMP, JPG, and PNG.
++        - ``img`` is the path to the image file to be displayed. Supported formats are BMP, JPG, and PNG.
+         - ``x`` is the starting X-axis coordinate where the image will be displayed.
+         - ``y`` is the starting Y-axis coordinate where the image will be displayed.
++        - ``scale_x`` is the horizontal scale factor applied when drawing the image. Defaults to 1.0.
++        - ``scale_y`` is the vertical scale factor applied when drawing the image. Defaults to 1.0.
+         - ``parent`` is the graphical object on which the image will be drawn. If not provided, the default display will be used.
+
+ Methods
+@@ -47,11 +49,11 @@ Methods
+
+         |setCursor.png|
+
+-.. method:: Image.setImage(str: file)
++.. method:: Image.setImage(img: str)
+
+     Set the image to be displayed.
+
+-        - ``file`` is the path to the new image file to be displayed.
++        - ``img`` is the path to the new image file to be displayed.
+
+     UIFLOW2:
+
+@@ -62,10 +64,22 @@ Methods
+
+ .. method:: Image.setVisible(visible: bool)
+
+-    Set the visibility of the Imgae object. Accept the following parameters:
++    Set the visibility of the Image object. Accept the following parameters:
+
+         - ``visible`` is the visibility of the displayed image.
+
+     UIFLOW2:
+
+         |setVisible.png|
++
++
++.. method:: Image.setScale(scale_x: float, scale_y: float)
++
++    Set the horizontal and vertical scale factors used when drawing the image.
++
++        - ``scale_x`` is the horizontal scale factor. A value of 1.0 keeps the original width.
++        - ``scale_y`` is the vertical scale factor. A value of 1.0 keeps the original height.
++
++    UIFLOW2:
++
++        |setScale.png|
+diff --git a/examples/system/wlan_ap/wlan_ap_cores3_example.py b/examples/system/wlan_ap/wlan_ap_cores3_example.py
+index 7344e626..c431bf3f 100644
+--- a/examples/system/wlan_ap/wlan_ap_cores3_example.py
++++ b/examples/system/wlan_ap/wlan_ap_cores3_example.py
+@@ -29,9 +29,9 @@ def setup():
+     label2 = Widgets.Label("label2", 2, 145, 1.0, 0xFFFFFF, 0x222222, Widgets.FONTS.DejaVu18)
+
+     wlan = network.WLAN(network.AP_IF)
++    wlan.active(True)
+     wlan.config(max_clients=4)
+     wlan.config(essid="M5CoreS3AP")
+-    wlan.active(True)
+
+
+ # Please connect to the AP named M5CoreS3.

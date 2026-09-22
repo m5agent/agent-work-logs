@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "date": "2026-09-22",
+  "kind": "code_change",
+  "overall_status": "PARTIAL",
+  "title": "Review the StickS3 and StopWatch UIFlow2 retest results: fix doc defects directly, file follow-up issues",
+  "source": {
+    "issue": "internal #11 #12 #13 #14 #15 (opened in this run); existing #6-#10",
+    "pull_request": "!563 (m5agent/uiflow2-fixes-20260922 -> develop_m5things)",
+    "repository": "m5stack-uiflow-2.0-project-group/uiflow_micropython",
+    "base_commit": "44e3786b",
+    "note": "Input was the two same-day hardware-test records: internal/records/uiflow2-skills/2026-09-22-sticks3-api-deep-test and internal/records/m5stack-stopwatch/2026-09-22-uiflow2-lvgl-api-verification"
+  },
+  "hardware": {
+    "dut": [
+      "M5Stack StickS3",
+      "M5Stack StopWatch"
+    ],
+    "fixture": "internal hardware test center (identifiers redacted)",
+    "note": "No new hardware run in this record; results reviewed from the two same-day retest records"
+  },
+  "firmware": {
+    "version": "UIFlow2 v2.5.3 (local rebuild; bench-only MICROPY_HW_ENABLE_UART_REPL=1 not part of the MR)",
+    "artifacts": []
+  },
+  "execution": {
+    "environment": "Apple Silicon macOS workstation; docs regenerated with tools/knowledge-base/rst2md_en.py",
+    "task_id": "",
+    "session_id": "",
+    "started_at": "2026-09-22T11:35:00+08:00",
+    "finished_at": "2026-09-22T11:55:00+08:00"
+  },
+  "checks": [
+    {
+      "name": "re-verify StickS3 report findings against current docs/source",
+      "status": "PASS",
+      "detail": "8 of the reported items are real; hardware/i2c pin note and sticks3 accel unit were already fixed in 38312aea; ncir2 line not located"
+    },
+    {
+      "name": "fix widgets/image.rst signature + setScale",
+      "status": "PASS",
+      "detail": "matches m5widgets_image_make_new allowed_args (img,x,y,scale_x,scale_y,parent) and member table setScale"
+    },
+    {
+      "name": "fix widgets/circle.rst parameter names",
+      "status": "PASS",
+      "detail": "constructor/setColor use color/fill_c per m5widgets_circle_make_new and setColor"
+    },
+    {
+      "name": "fix hardware/ir.rst callback arity",
+      "status": "PASS",
+      "detail": "ir.py adapter calls the user callback with (data, addr, ctrl)"
+    },
+    {
+      "name": "fix m5ui roller event -> add_event_cb",
+      "status": "PASS",
+      "detail": "M5Roller has no event(); LVGL binding exposes add_event_cb"
+    },
+    {
+      "name": "fix m5ui chart hide_series signature",
+      "status": "PASS",
+      "detail": "hide_series requires (series, hidden)"
+    },
+    {
+      "name": "fix m5ui scale ROUND_INNER claim",
+      "status": "PASS",
+      "detail": "M5Scale._positions has no ROUND_INNER key -> KeyError; documented as unsupported"
+    },
+    {
+      "name": "fix WLAN AP example ordering",
+      "status": "PASS",
+      "detail": "active(True) now precedes config(); config() before activation raised OSError on hardware"
+    },
+    {
+      "name": "document Speaker.setVolumePercentage dual semantics",
+      "status": "PASS",
+      "detail": "setter accepts 0.0-1.0 fraction or 1-100 percent; getter returns 0-100"
+    },
+    {
+      "name": "regenerate uiflow2-coder docs",
+      "status": "PASS",
+      "detail": "rst2md_en.py regenerated docs; 8 md files changed"
+    },
+    {
+      "name": "python code-block syntax audit",
+      "status": "PASS",
+      "detail": "2543 python code blocks compiled, 0 syntax errors"
+    },
+    {
+      "name": "commit and push to the existing fix branch",
+      "status": "PASS",
+      "detail": "0391a91c pushed to m5agent/uiflow2-fixes-20260922; MR !563 updated"
+    },
+    {
+      "name": "file follow-up issues",
+      "status": "PASS",
+      "detail": "internal issues #11 #12 #13 #14 #15 opened"
+    },
+    {
+      "name": "behaviour fixes for the newly filed issues",
+      "status": "NOT RUN",
+      "detail": "out of scope this round; they need code changes and hardware re-verification"
+    },
+    {
+      "name": "rebuild firmware and re-run examples after the doc fix",
+      "status": "NOT RUN",
+      "detail": "docs-only change; verified at text/syntax level only"
+    }
+  ],
+  "evidence": [
+    "evidence/doc-fix.diff",
+    "evidence/doc-fix-stat.txt",
+    "evidence/doc-block-audit.txt",
+    "evidence/followups.md"
+  ],
+  "notes": [
+    "The StickS3 retest record listed hardware/i2c and the sticks3 accel unit as still broken; both were already correct in the current docs/source and are recorded here as non-issues.",
+    "Only docs/source, examples/ and the generated skill docs were committed; board mpconfigboard.h bench changes stay local.",
+    "No internal URLs, IPs, node ids or device identifiers are stored in this record."
+  ]
+}
