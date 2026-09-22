@@ -2,6 +2,7 @@
 
 | 日期 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- |
+| 2026-09-22 | 企业微信长任务无法送达的修复 | PASS | [查看](2026-09-22-wecom-long-task-delivery/) |
 | 2026-09-18 | 企业微信桥接并发提到 10 与权限放开 | PASS | [查看](2026-09-18-wecom-bridge-full-access/) |
 | 2026-09-18 | 企业微信桥接会话并发与能力边界 | PASS | [查看](2026-09-18-wecom-bridge-concurrency-and-capability/) |
 | 2026-09-18 | 企业微信桥接服务沙箱网络修复 | PASS | [查看](2026-09-18-wecom-bridge-sandbox-network/) |
