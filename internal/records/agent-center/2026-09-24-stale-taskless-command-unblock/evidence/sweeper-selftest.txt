@@ -1,0 +1,21 @@
+中台 stale taskless command 自愈逻辑 实机自测（2026-09-24，服务重启后）
+
+自测方法：直接向中台库插入一条合成命令行（state=acked、task_id=NULL、op=repl_exec），让运行中的 sweeper 处理；
+         不经过设备、不调用节点侧 ack/result。测完删除该行与其事件，避免污染历史。
+
+[用例 A：超过预算 → 应被回收]
+  cmd_id=cmd-selftest-62223b94d7
+  声明 timeout_ms=5000，age=600011 ms（约 10 min）
+  sweeper 执行后 state=failed
+  error.code=stale_taskless_command
+  error.age_ms=600011  error.budget_ms=125000（= 5000 + 120000 宽限，符合预期）
+  事件：[{"type": "command.failed", "reason": "stale_taskless_command", "err": {"code": "stale_taskless_command", "msg": "taskless command stayed unresolved past its budget", "previous_state": "acked", "age_ms": 600011, "budget_ms": 125000}}]
+  节点可用性：allocatable=True, availability_reason=None（回收后恢复）
+
+[用例 B：未超预算 → 必须保持阻塞，不得误杀]
+  cmd_id=cmd-selftest-756732d44e（声明 timeout_ms=60000，age=60000 ms < 预算 180000 ms）
+  自测后 state=acked（未被回收）
+  节点可用性：allocatable=False, availability_reason=command_active（在途命令依旧阻止分配，符合设计）
+
+[清理]
+  两个用例的命令行与事件均已删除；复查 `SELECT ... WHERE cmd_id LIKE 'cmd-selftest-%'` 为空。

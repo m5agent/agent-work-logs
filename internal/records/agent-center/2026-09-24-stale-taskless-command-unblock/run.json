@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "date": "2026-09-24",
+  "kind": "service_debug",
+  "overall_status": "PASS",
+  "publish": "internal",
+  "title": "中台卡死 taskless 命令导致节点长期不可分配：现场解封 + sweeper 自愈修复",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "esp-flasher-by-esp32p4 (center_server)",
+    "base_commit": "90c3add",
+    "fix_commit": "35a2efd"
+  },
+  "hardware": {
+    "dut": "M5Stack StopWatch 测试节点（标识已脱敏，固件 UIFlow2 v2.5.3）",
+    "fixture": "内部 P4 治具节点（标识已脱敏）",
+    "power": "fixture usb_power 供电；uart_trusted=true",
+    "serial_baud": 115200
+  },
+  "firmware": {
+    "artifact": "UIFlow2.0 StopWatch v2.5.3（本次未改固件）",
+    "sha256": "973f843ac11eedc439c0872bf38fe39d7da82fa1bd005751fe50879be9e9a780",
+    "size": 16773120,
+    "flash_address": 0,
+    "target": "esp32s3"
+  },
+  "execution": {
+    "environment": "macOS 工作站 + 内部设备中台（launchd 托管，端点已脱敏）",
+    "task_id": "",
+    "session_id": "",
+    "started_at": "2026-09-24T01:50:00+00:00",
+    "finished_at": "2026-09-24T02:20:00+00:00"
+  },
+  "checks": [
+    {
+      "name": "现场状态核对",
+      "status": "PASS",
+      "detail": "5 台在线且 idle，但 allocatable_nodes=4；问题节点 allocatable=false / availability_reason=command_active"
+    },
+    {
+      "name": "根因定位",
+      "status": "PASS",
+      "detail": "taskless repl_exec cmd-be1a5a9cac7c4d48 停在 acked 46.7h；node_availability() 把它判为阻塞，且无任何超时/对账机制"
+    },
+    {
+      "name": "跨节点对照",
+      "status": "PASS",
+      "detail": "该节点 1000 条命令仅 1 条非终态；其它 4 台节点阻塞命令数为 0"
+    },
+    {
+      "name": "立即解封",
+      "status": "PASS",
+      "detail": "补写 failed 结果后 state=failed、allocatable=true、availability_reason=null"
+    },
+    {
+      "name": "代码修复",
+      "status": "PASS",
+      "detail": "sweeper 增加 taskless 命令超时回收；预算=声明 timeout_ms+120s，未声明走 60min；只处理与阻塞同集合的命令"
+    },
+    {
+      "name": "新增单测",
+      "status": "PASS",
+      "detail": "4/4：超预算回收并释放节点、未超预算不回收、无声明超时 10min 不回收、task 命令不被回收"
+    },
+    {
+      "name": "全量单测与检查",
+      "status": "PASS",
+      "detail": "Ran 88 tests OK；py_compile 通过；git diff --check 通过；补丁对 base 90c3add apply --check 通过"
+    },
+    {
+      "name": "服务重启生效",
+      "status": "PASS",
+      "detail": "launchd kickstart 后 /health 200、PID 变更、5/5 节点 online/idle/allocatable、无异常日志"
+    },
+    {
+      "name": "实机自测（合成数据）",
+      "status": "PASS",
+      "detail": "超预算合成 acked 命令被运行中的 sweeper 数秒内回收（budget_ms=125000 符合预期）并写 command.failed 事件；未超预算者保持 acked；自测数据已删除"
+    },
+    {
+      "name": "task 命令卡死场景",
+      "status": "NOT RUN",
+      "detail": "本次刻意收窄到 taskless 命令；task 命令卡在 acked 仍会让节点 busy（已知剩余缺口）"
+    }
+  ],
+  "evidence": [
+    "evidence/stale-command-diagnosis.txt",
+    "evidence/sweeper-selftest.txt",
+    "evidence/test-and-deploy.txt",
+    "patches/0001-retire-stale-taskless-commands.patch"
+  ],
+  "notes": [
+    "直接给卡死命令补 result 是运维处置：uiflow-code-test skill 允许，device-test-center skill 有通用禁止；本次经用户明确批准后执行。",
+    "修复只覆盖 taskless 命令；task 命令卡死属于 task 生命周期问题，需要单独设计。",
+    "控制台仍只显示 command_active，不显示命令 ID/时长（需新增接口字段，按‘不改接口’约束未做）。",
+    "改动已推送到内部中台仓库 main（commit 35a2efd）。",
+    "本记录不含中台地址与节点 ID。"
+  ]
+}

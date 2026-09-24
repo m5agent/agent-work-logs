@@ -1,0 +1,26 @@
+代码验证与部署（2026-09-24）
+
+[代码改动]（内部中台仓库，commit 35a2efd，base 90c3add，已推送 main）
+- center_server/center_server/store.py
+  * 新增常量 TASKLESS_COMMAND_RESULT_GRACE_MS=120000、TASKLESS_COMMAND_STALE_TIMEOUT_MS=3600000
+  * 新增 Store.taskless_command_budget_ms(args_json) 与 Store.reap_stale_taskless_commands(ts)
+  * 只处理 task_id IS NULL 且 state in (pending,dispatched,acked)、op 非 monitor_open/close 的命令（与阻塞判定集合一致）
+- center_server/center_server/main.py
+  * 新增 fail_stale_taskless_commands()，为每条被回收命令写 command.failed 事件（reason=stale_taskless_command）
+  * refresh_time_driven_tasks() 追加调用（随既有的 1s 后台 sweeper 一起跑）
+- center_server/tests/test_control_plane.py
+  * 新增 4 个用例：超预算回收并释放节点 / 未超预算不回收 / 无声明超时走 60min 兜底且 10min 不回收 / 带 task 的命令不被此路径回收
+
+[验证]
+- py_compile: run.py / __init__.py / schemas.py / store.py / main.py 全部通过
+- 单测: `python -B -m unittest discover -s tests -t .` → Ran 88 tests, OK（含新增 4 个用例）
+- git diff --check: OK
+- patch 校验: 0001 补丁对 base 90c3add 执行 `git apply --check` 通过
+
+[部署]
+- 服务由 launchd 托管（KeepAlive=true）；用 `launchctl kickstart -k` 重启
+- 重启后 /health 200；进程 PID 变更（旧 78299 → 新 27648），启动日志无异常
+- 重启后 /api/v1/overview：5/5 节点 online / idle / allocatable，active_tasks=0，leased_nodes=0
+
+[实机自测]
+- 见 sweeper-selftest.txt：超预算的合成 acked 命令被运行中的 sweeper 在数秒内回收，未超预算的在途命令保持阻塞状态

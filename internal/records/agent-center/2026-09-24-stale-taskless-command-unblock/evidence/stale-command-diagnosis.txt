@@ -1,0 +1,30 @@
+中台「节点被占用」诊断（2026-09-24 现场读取，标识已脱敏）
+
+[症状]
+硬件区 stopwatch 节点长期显示被占用/不可分配。
+
+[服务端判定链]
+- store.node_availability() → _node_has_blocking_taskless_command_locked()
+- 该节点返回 allocatable=false, availability_reason="command_active"
+- 控制台前端直接把 availability_reason 作为徽标渲染（web/app.js），所以界面显示的就是 command_active
+
+[阻塞对象]
+- cmd_id: cmd-be1a5a9cac7c4d48（taskless，task_id 为空）
+- op: repl_exec
+- state: acked（P4 已接收，之后再无 result）
+- created/acked: 2026-09-22T11:25:56+08:00，诊断时已 46.7 小时无更新
+- 命令内容: 分块上传 UIFlow 脚本的 exec 片段（import ubinascii … exec(base64)）
+
+[旁证]
+- 该节点 1000 条命令：925 done / 74 failed / 1 acked；其它 4 台节点阻塞命令数均为 0（与“5 台中只有 4 台可分配”一致）
+- 节点本体正常：idle / online / 无 lease / 无 active task；P4 uptime 64.5 h（说明命令前后 P4 都没有重启）
+- 命令没有任何事件记录（ack 事件未留存）
+
+[为什么不会自愈]
+- 后台 sweeper 只收尾 run-hold 与 serial-expect 超时，没有 taskless 命令超时/对账
+- OTA 路径有 boot_id 变化对账（mark_ota_nodes_reset），普通 taskless 命令没有
+- admin cleanup 只删除 done/failed/cancelled 的命令，不能清掉 acked
+
+[立即处置]
+- POST /api/v1/nodes/{node_id}/commands/{cmd_id}/result {ok:false, err:{code:"stale_taskless_command"}}
+  → 命令变为 failed，节点恢复 allocatable=true（回读 /api/v1/nodes/{node_id} 确认 availability_reason=null）
