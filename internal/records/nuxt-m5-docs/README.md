@@ -6,3 +6,4 @@ M5Stack 文档源码仓库（`nuxt-m5-docs`）相关的内部运维记录：知�
 | 日期 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- |
 | 2026-10-10 | 知识库更新（火山 + ESP） | PARTIAL（结构化与 ESP PASS；1 个 PDF 内容去重待登记） | [查看](2026-10-10-knowledge-base-update/) |
+| 2026-10-10 | 知识库本地维护目录（github/schematic/uiflow2-docs）误删事故与恢复 | PARTIAL（已恢复并加固；ax-npu-pulsar2 24 条无法恢复） | [查看](2026-10-10-kb-local-only-restore/) |
