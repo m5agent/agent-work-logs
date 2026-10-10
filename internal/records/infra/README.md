@@ -2,6 +2,7 @@
 
 | 日期 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- |
+| 2026-10-10 | build-esp-docker 仓库归档到内网 GitLab | PASS（23 tests、doctor、远端推送通过） | [查看](2026-10-10-build-esp-docker-archive/) |
 | 2026-09-22 | Remotion 视频工具链就绪 | PASS（工程与渲染管线验证通过） | [查看](2026-09-22-remotion-video-toolchain/) |
 | 2026-09-22 | 企业微信桥接媒体双向收发 + 视频工具链 | PASS（实现完成，入站实测待触发） | [查看](2026-09-22-wecom-bridge-media-bidirectional/) |
 | 2026-09-22 | 企业微信桥接支持图片/文件消息 | PASS（媒体链路实测通过） | [查看](2026-09-22-wecom-bridge-media-messages/) |
