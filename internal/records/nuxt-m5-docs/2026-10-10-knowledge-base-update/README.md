@@ -4,7 +4,7 @@
 - 结果：`PARTIAL`（结构化知识库 PASS；ESP PASS；非结构化 1 个 PDF 待登记）
 - 工作类型：`service_debug`
 - 问题来源：用户要求更新 M5Stack 文档知识库
-- 源码版本：`nuxt-m5-docs @ 5cb98720d`（工作区另含未提交的知识库状态文件）
+- 源码版本：`nuxt-m5-docs @ 7c0bfc3e5`（知识库状态文件已直接推送 master，无 PR）
 - 环境：macOS 工作站；Python 3.13（仓库根 `.venv`）；火山知识库与 ESP 知识库维护脚本
 
 ## 结论
@@ -39,4 +39,4 @@
   去重另一侧文档已被其它本地名占用，未强行复用 doc_id，避免后续误删共享文档。
 - ESP 远端历史孤儿文档按既定安全默认**保留**（`--delete-orphans` 未开启），未做清理。
 - 火山 KB 中遗留 Windows 反斜杠形式的历史 doc_name 未清理（约千条量级），属既有技术债。
-- `nuxt-m5-docs` 的知识库状态文件（哈希缓存、注册表）尚在本地工作区，未提交、未推送。
+- `nuxt-m5-docs` 的知识库状态文件（哈希缓存、注册表）已直接提交并推送到仓库 `master`，commit `7c0bfc3e506caa35b048eaf45f24f1c201706a30`（无 PR）。

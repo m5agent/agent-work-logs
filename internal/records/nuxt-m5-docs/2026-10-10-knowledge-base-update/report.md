@@ -23,7 +23,8 @@
 - 改动范围：仅数据/状态文件，未修改上游脚本逻辑。
   - 新增 `tools/knowledge/requirements.txt`（依赖固化）。
   - 更新 `tools/knowledge/.file_hash_cache.json`、`tools/knowledge/document_registry.json`
-    （脚本按设计的增量状态文件，均在本地工作区，未提交）。
+    （脚本按设计的增量状态文件），并直接提交推送到 `nuxt-m5-docs` 的 `master`，
+    commit `7c0bfc3e506caa35b048eaf45f24f1c201706a30`（无 PR）。
 
 ## 证据
 
@@ -67,7 +68,7 @@ ESP：
 | device_response | 不适用 | 非硬件任务 |
 | data_behavior | PARTIAL | 结构化覆盖 1944/1944；非结构化 465/466 已登记，1 个内容去重 |
 | visual_or_physical | 不适用 | 非硬件任务 |
-| delivery | PASS | 状态文件已就地更新；报告留档 |
+| delivery | PASS | 状态文件已提交推送 `master`（`7c0bfc3e5`，无 PR）；报告留档 |
 
 ## 验证边界
 
