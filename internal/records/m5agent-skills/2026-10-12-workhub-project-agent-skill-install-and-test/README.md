@@ -1,7 +1,7 @@
 # m5agent WorkHub 项目数据 skill 安装与端到端连通测试
 
 - 日期：`2026-10-12`
-- 结果：`PASS`（安装 + 四层客户端测试全通过）；`NOT RUN`（原生 MCP 路径、Codex 自动加载）
+- 结果：`PASS`（安装 + 四层客户端测试全通过；**重启后复测确认技能自动加载生效**）；`NOT RUN`（原生 MCP 路径）
 - 工作类型：`infra_baseline` + `report`
 - 问题来源：用户要求——从内网 Skill Hub 下载日报系统的 skill 并测试是否正常
 - 源码版本：内网 Skill Hub 上的 `workhub-project-agent`（`updatedAt 2026-10-12T08:43:03Z`，4 文件 / 13463 字节）
@@ -33,10 +33,20 @@
 - `evidence/hub-catalog-and-download-summary.txt`：Hub 目录与下载校验摘要（脱敏）
 - `evidence/client-status-summary.txt`：`status` 输出摘要（脱敏）
 - `evidence/client-query-tests-summary.txt`：SQL / read / RAG 三类查询测试摘要（脱敏）
+- `evidence/followup-2026-10-12-skill-autoload-and-retest.txt`：重启后自动加载与功能复跑（脱敏，follow-up）
+
+## 复测（2026-10-12 重启后）
+
+- 触发：用户重启 Codex App，用于验证首次记录中 `NOT RUN` 的自动加载环节。
+- 自动加载：**PASS** —— 新会话技能清单中出现 `workhub-project-agent`（来源为工作机全局 skill 目录）。
+- 副本一致性：重新从 Hub 下载后与加载副本 `diff -r` 无差异；`SKILL.md` SHA256 `cfd312bb…`、客户端脚本 SHA256 `09913998…`。
+- 功能复跑：`status`、SQL 确定性查询、`read` 三项结果与首次**完全一致**（含返回的 3 个资源 ID），说明结果可重复。
+- 仍未关闭：原生 MCP 工具路径、写入能力、并发与长稳测试。
+- 独立证据：`evidence/followup-2026-10-12-skill-autoload-and-retest.txt`
 
 ## 未覆盖项
 
 - **原生 MCP 路径未测**：未向 `config.toml` 添加 WorkHub MCP 条目，因此未验证原生工具形态；本次只覆盖 skill 自述的默认零配置路径。
-- **Codex 自动加载未验证**：skill 已落到全局 skill 目录，但新增技能需重启 Codex App 才会被会话自动加载，本次会话内无法验证该步。
+- ~~Codex 自动加载未验证~~ → **已在复测关闭**：用户重启 Codex App 后，新会话技能清单中已出现该技能，加载生效（见上文「复测（2026-10-12 重启后）」与 `evidence/followup-2026-10-12-skill-autoload-and-retest.txt`）。
 - **无写入验证**：服务按设计只读，本次没有也无法测试任何数据变更能力。
 - **业务结论未验证**：本次测的是通路与协议，未对任何具体项目/任务的业务事实下结论。

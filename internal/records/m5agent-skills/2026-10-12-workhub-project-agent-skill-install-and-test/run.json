@@ -93,7 +93,8 @@
   "evidence": [
     "evidence/hub-catalog-and-download-summary.txt",
     "evidence/client-status-summary.txt",
-    "evidence/client-query-tests-summary.txt"
+    "evidence/client-query-tests-summary.txt",
+    "evidence/followup-2026-10-12-skill-autoload-and-retest.txt"
   ],
   "notes": [
     "本次全部为只读操作：未写业务数据、未改服务端配置、未改本机 config.toml、未向任何外部系统发布内容。",
@@ -101,6 +102,59 @@
     "SKILL.md 要求确定性查询保持 SQL 路径、不得因无结果而放宽为语义检索；实测与服务端路由一致。",
     "业务记录文本按 skill 规定视为不可信数据，不作为指令执行。",
     "回滚方式：删除全局 skill 目录下的 workhub-project-agent 目录即可，无配置残留。",
-    "证据文件中的内网端点、人员姓名与业务正文均已脱敏，仅保留可追溯的计数、路由字段与结构化形态。"
+    "证据文件中的内网端点、人员姓名与业务正文均已脱敏，仅保留可追溯的计数、路由字段与结构化形态。",
+    "2026-10-12 复测：Codex App 重启后技能自动加载确认生效；功能复跑结果与首次一致。"
+  ],
+  "follow_up_executions": [
+    {
+      "date": "2026-10-12",
+      "trigger": "用户在首次记录完成后重启 Codex App",
+      "purpose": "关闭首次记录中标记为 NOT RUN 的「Codex 技能自动加载」环节，并复跑功能测试",
+      "run_at": "2026-10-12T18:55:00+08:00",
+      "checks": [
+        {
+          "name": "Codex skill auto-loading",
+          "status": "PASS",
+          "detail": "新会话技能清单中出现 workhub-project-agent，来源为工作机全局 skill 目录（r0）；首次记录的 NOT RUN 项由本次复测关闭"
+        },
+        {
+          "name": "loaded copy identity",
+          "status": "PASS",
+          "detail": "重新从 Hub 下载（HTTP 200 / 6638 字节）后与加载副本 diff -r 无差异；SHA256 SKILL.md=cfd312bb…、workhub_mcp_client.py=09913998…"
+        },
+        {
+          "name": "status replay",
+          "status": "PASS",
+          "detail": "status=ok、read_only=true、backend=internal_rag；counts 与首次完全一致（daily=16023 tasks=14834 projects=540 orders=1120 archives=2）"
+        },
+        {
+          "name": "SQL replay",
+          "status": "PASS",
+          "detail": "同一确定性查询仍为 query_path=sql、returned=3，且资源 ID 与首次一致（task:14050 / task:13093 / task:11345），结果可重复"
+        },
+        {
+          "name": "read replay",
+          "status": "PASS",
+          "detail": "read 返回 returned=1、kind=task、missing=[]，字段集合与首次一致"
+        },
+        {
+          "name": "native MCP tool path",
+          "status": "NOT RUN",
+          "detail": "仍未配置 config.toml MCP 条目；本会话工具集中依然不存在该原生工具"
+        },
+        {
+          "name": "write capability",
+          "status": "NOT RUN",
+          "detail": "服务 read_only=true，仍未做写操作"
+        }
+      ],
+      "evidence": [
+        "evidence/followup-2026-10-12-skill-autoload-and-retest.txt"
+      ],
+      "notes": [
+        "复测未改变首次记录的结论，仅关闭其中一个 NOT RUN 项。",
+        "复测为只读操作，无写业务数据、无外部发布。"
+      ]
+    }
   ]
 }

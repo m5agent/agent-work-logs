@@ -126,3 +126,35 @@ freshness.latest_success: projects 当日 11:24 (+08:00)；daily 当日 03:24Z
 - 影响面：新增 4 个文件到全局 skill 目录；不影响既有技能。
 - 回滚：删除该技能目录即可；因未修改任何配置，无需其他回滚动作。
 - 数据边界：本记录不含内网端点、IP、端口与任何业务正文；涉及人员姓名与任务正文的内容一律未写入。
+
+## 复测（2026-10-12，Codex App 重启后）
+
+### 触发与目的
+
+首次记录把「Codex 技能自动加载」标为 `NOT RUN`（新增技能需重启 Codex App 才会被会话加载）。用户在记录
+提交后重启了 Codex App，因此追加本次独立复测以关闭该未决项，并复跑功能测试以确认结果可重复。
+
+### 复测结果
+
+| 检查项 | 首次结果 | 复测结果 | 判定 |
+| --- | --- | --- | --- |
+| 技能自动加载 | `NOT RUN` | 新会话技能清单中出现 `workhub-project-agent`，来源为工作机全局 skill 目录 | `PASS`（关闭原未决项） |
+| 加载副本一致性 | `PASS`（`diff -r` 无差异） | 重新从 Hub 下载后仍 `diff -r` 无差异；`SKILL.md` SHA256 `cfd312bb…`、客户端脚本 SHA256 `09913998…` | `PASS` |
+| `status` | ok / read_only=true / backend=internal_rag | 一致 | `PASS` |
+| 计数 | daily=16023 tasks=14834 projects=540 orders=1120 archives=2 | 完全一致 | `PASS` |
+| SQL 确定性查询 | `query_path=sql`、`returned=3` | `query_path=sql`、`returned=3`，返回的 3 个资源 ID 亦一致 | `PASS` |
+| `read` 取证 | `returned=1`、`kind=task` | `returned=1`、`kind=task`、`missing=[]`，字段集合一致 | `PASS` |
+| freshness | daily / projects 为当日 | 快照时间未推进（上游当日尚未再同步） | 无变化，非失败 |
+| 原生 MCP 工具路径 | `NOT RUN` | 仍未配置；本会话工具集中依然不存在该原生工具 | `NOT RUN` |
+| 写入能力 | `NOT RUN` | 服务 `read_only=true`，未做写操作 | `NOT RUN` |
+
+### 结论变化说明
+
+- **状态变化**：仅「Codex 技能自动加载」由 `NOT RUN` 变为 `PASS`；首次记录的其他结论均未改变。
+- 首次记录与其证据**保持原样未覆盖**；本次复测作为独立 follow-up execution 追加，
+  证据见 `evidence/followup-2026-10-12-skill-autoload-and-retest.txt`。
+- 复测全程只读，未写入业务数据，未做任何外部发布。
+
+### 仍未覆盖
+
+原生 MCP 条目形态、写入能力、并发与长稳测试，均保持未验证状态，补测条件与首次记录相同。

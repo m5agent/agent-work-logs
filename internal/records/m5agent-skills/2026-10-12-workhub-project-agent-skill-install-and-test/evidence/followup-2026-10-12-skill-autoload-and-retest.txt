@@ -1,0 +1,41 @@
+# 复测记录：Codex App 重启后的技能加载与功能复跑（脱敏）
+# 采集时间：2026-10-12 ~18:5x (+08:00)
+# 说明：本文件为 summary。端点与地址已移除；未收录人员姓名与业务正文。
+# 性质：独立 follow-up execution，不覆盖首次记录。
+
+## 触发条件
+用户在首次记录完成后重启了 Codex App，用于验证首次记录中标记为 NOT RUN 的「技能自动加载」环节。
+
+## 1. 技能自动加载（首次 NOT RUN -> 本次 PASS）
+- 观察点：新会话的系统技能清单中出现该技能条目。
+- 条目内容：name=workhub-project-agent；来源根目录为工作机全局 skill 目录（r0）。
+- 加载副本：<global-skills>/workhub-project-agent/SKILL.md，front matter `name: workhub-project-agent`。
+- 结论：新增技能在重启后被 Codex 正确发现并注入，首次记录的 NOT RUN 项由本次复测关闭。
+
+## 2. 加载副本与 Hub 包一致性
+- 重新从 Hub 下载：HTTP 200，6638 字节。
+- 与加载副本 `diff -r`：无差异（加载副本 == Hub 当前包）。
+- 文件哈希（SHA256）：
+  - SKILL.md                        cfd312bb3c6eec48f7e5bdee27d2c2092bfd6388357b3f4705084dffb84ed1ef
+  - scripts/workhub_mcp_client.py  099139983086d52e31710c94175325851e908adeefe52796e5fc91ad7b6ec41c9
+
+## 3. 功能复跑（与首次记录同形命令，便于逐项比对）
+| 检查 | 首次结果 | 复测结果 | 判定 |
+| --- | --- | --- | --- |
+| status | ok / read_only=true / backend=internal_rag | 一致 | 无变化 |
+| counts | daily=16023 tasks=14834 projects=540 orders=1120 archives=2 | 完全一致 | 数据快照未变 |
+| SQL 确定性查询（PID 未完成任务） | query_path=sql, returned=3 | query_path=sql, returned=3 | 记录 ID 亦一致 |
+| read 单资源取证 | returned=1, kind=task | returned=1, kind=task, missing=[] | 通过 |
+| freshness | daily/projects 为当日 | 未推进（快照时间与首次相同） | 说明上游当日尚未再同步 |
+
+- SQL 复跑返回的资源 ID 与首次完全一致（task:14050 / task:13093 / task:11345），说明查询结果可重复。
+- read 返回字段集合与首次一致：fetched_at, kind, pid, resource, source, text, tid, title, uid, version。
+
+## 4. 仍未验证
+- 原生 MCP 工具路径（`config.toml` 条目形式）仍未配置，因此仍未实测；本会话工具集中依然不存在该原生工具，继续按 SKILL.md 使用自带客户端。
+- 仍未做写入验证（服务 read_only=true）。
+- 仍未做并发、压力与长稳测试。
+
+## 5. 数据边界
+- 复测期间读到的业务正文与人员标识未写入本记录。
+- 全程只读，无写操作，无外部发布。
