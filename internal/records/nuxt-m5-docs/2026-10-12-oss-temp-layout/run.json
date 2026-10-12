@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-12",
+  "kind": "code_change",
+  "overall_status": "PASS",
+  "title": "nuxt-m5-docs 知识库：OSS 临时上传目录收纳改造",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "nuxt-m5-docs",
+    "base_commit": "5a61ce02ccf33e4f3dcf010515f4945d13b5cb45"
+  },
+  "hardware": {},
+  "firmware": {},
+  "execution": {
+    "environment": "macOS workstation; repo-root .venv (Python 3.13)",
+    "task_id": "",
+    "session_id": ""
+  },
+  "checks": [
+    {"layer": "build", "status": "PASS", "detail": "py_compile OK; unittest 14/15 (1 pre-existing macOS path issue)"},
+    {"layer": "transport", "status": "PASS", "detail": "objects written to temp/kb/<timestamp>/ and re-read from OSS"},
+    {"layer": "data_behavior", "status": "PASS", "detail": "structured 2/2 ok; ESP idempotent, remote index.json matches local"},
+    {"layer": "delivery", "status": "PASS", "detail": "code 8201ee93c and state 5a61ce02c pushed to master, no PR"}
+  ],
+  "evidence": ["evidence/temp-layout.md"],
+  "notes": [
+    "OSS temp prefix changed from root-level temp_<unixts>/ to temp/kb/<YYYYMMDD-HHMMSS>/.",
+    "Object keys normalized to drop leading ./ segments.",
+    "Historical temp_* objects were deleted by the user before this change."
+  ]
+}
