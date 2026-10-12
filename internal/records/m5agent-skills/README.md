@@ -1,0 +1,9 @@
+# m5agent-skills 记录
+
+`m5agent` 本机全局技能（`~/.codex/skills`）相关的内部记录：技能获取与安装、技能内容审计、
+技能自带客户端/工具链的连通与行为验证。
+
+| 日期 | 主题 | 结果 | 记录 |
+| --- | --- | --- | --- |
+| 2026-09-21 | UIFlow2 coding skill 与官方文档审计（StickS3 真机链路） | PARTIAL（静态与工具链验证 PASS；真机 REPL 结构性不可用） | [查看](2026-09-21-uiflow2-coder-skill-audit/) |
+| 2026-10-12 | WorkHub 项目数据 skill 安装与端到端连通测试 | PASS（安装 + 四层客户端测试；原生 MCP 与自动加载 NOT RUN） | [查看](2026-10-12-workhub-project-agent-skill-install-and-test/) |

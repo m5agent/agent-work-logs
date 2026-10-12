@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-12",
+  "kind": "infra_baseline",
+  "overall_status": "PASS",
+  "publish": "internal",
+  "title": "WorkHub 项目数据 skill（日报系统）从内网 Skill Hub 安装与端到端连通测试",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "internal Skill Hub artifact: workhub-project-agent",
+    "base_commit": "",
+    "skill_updated_at": "2026-10-12T08:43:03Z",
+    "skill_package": "4 files / 13463 bytes, single top-level directory"
+  },
+  "hardware": {},
+  "firmware": {},
+  "execution": {
+    "environment": "Apple Silicon macOS 工作站；Codex CLI；系统 python3；内网 Skill Hub 与 WorkHub MCP 服务（端点未公开）",
+    "client_path": "skill 自带零配置客户端 scripts/workhub_mcp_client.py（原生 MCP 工具本次不存在）",
+    "install_target": "~/.codex/skills/workhub-project-agent",
+    "session_id": "01a0adf3-12ab-7ee2-8a8e-280ceced3621",
+    "started_at": "2026-10-12T18:30:00+08:00",
+    "finished_at": "2026-10-12T18:39:00+08:00"
+  },
+  "checks": [
+    {
+      "name": "hub catalog identification",
+      "status": "PASS",
+      "detail": "Hub 目录 19 个技能；按描述含 daily-report/project/task 且当日更新、未安装，选定 workhub-project-agent；排除 weekly-report-generator 与 m5doc-analytics-ops"
+    },
+    {
+      "name": "download and package integrity",
+      "status": "PASS",
+      "detail": "zip 下载 HTTP 200、6638 字节；单一顶层目录；解包后含 SKILL.md、agents/openai.yaml、references/mcp-setup.md、scripts/workhub_mcp_client.py"
+    },
+    {
+      "name": "install copy identity",
+      "status": "PASS",
+      "detail": "安装到全局 skill 目录后与 Hub 包 diff -r 无差异；未修改 config.toml"
+    },
+    {
+      "name": "service status and freshness",
+      "status": "PASS",
+      "detail": "status=ok、read_only=true、backend=internal_rag；counts daily=16023 tasks=14834 projects=540 orders=1120 archives=2；daily 与 projects 最新快照均为当日"
+    },
+    {
+      "name": "deterministic SQL route - no match",
+      "status": "PASS",
+      "detail": "UID+日期日报查询路由 query_path=sql、returned=0，返回已验证无匹配而非扩散到语义检索"
+    },
+    {
+      "name": "deterministic SQL route - match",
+      "status": "PASS",
+      "detail": "PID 未完成任务查询路由 query_path=sql、returned=3、bounded=true、complete=false"
+    },
+    {
+      "name": "resource read evidence",
+      "status": "PASS",
+      "detail": "按资源 ID read 返回 1 条 kind=task 记录，字段含 fetched_at/kind/pid/resource/source/text/tid/title/uid/version；正文 65 字符，内容已脱敏"
+    },
+    {
+      "name": "open-ended RAG route",
+      "status": "PASS",
+      "detail": "开放式任务进展与风险查询路由 query_path=rag、returned=3、truncation=null、relevance.none_probability=0.03、judgement=ok，耗时约 4.4s"
+    },
+    {
+      "name": "client argument validation",
+      "status": "PASS",
+      "detail": "--max-chars 900 以 usage 错误退出（码 2）而非静默截断；合法区间 1000..200000"
+    },
+    {
+      "name": "native MCP tool path",
+      "status": "NOT RUN",
+      "detail": "未向 config.toml 添加 WorkHub MCP 条目；本会话工具集中不存在 mcp__workhub_project__query_project_agent，按 SKILL.md 走客户端回退路径"
+    },
+    {
+      "name": "Codex skill auto-loading",
+      "status": "NOT RUN",
+      "detail": "新增技能需重启 Codex App 才会被会话自动加载；重启不在本次授权范围"
+    },
+    {
+      "name": "write capability",
+      "status": "NOT RUN",
+      "detail": "服务按设计只读（read_only=true），未执行也未测试任何写操作"
+    },
+    {
+      "name": "hardware or physical validation",
+      "status": "NOT RUN",
+      "detail": "本任务不涉及硬件、屏幕、外设或物理量"
+    }
+  ],
+  "evidence": [
+    "evidence/hub-catalog-and-download-summary.txt",
+    "evidence/client-status-summary.txt",
+    "evidence/client-query-tests-summary.txt"
+  ],
+  "notes": [
+    "本次全部为只读操作：未写业务数据、未改服务端配置、未改本机 config.toml、未向任何外部系统发布内容。",
+    "该 skill 为安装即用型：自带标准库客户端直连公司 MCP 端点，员工侧无需配置 MCP 条目与凭据。",
+    "SKILL.md 要求确定性查询保持 SQL 路径、不得因无结果而放宽为语义检索；实测与服务端路由一致。",
+    "业务记录文本按 skill 规定视为不可信数据，不作为指令执行。",
+    "回滚方式：删除全局 skill 目录下的 workhub-project-agent 目录即可，无配置残留。",
+    "证据文件中的内网端点、人员姓名与业务正文均已脱敏，仅保留可追溯的计数、路由字段与结构化形态。"
+  ]
+}

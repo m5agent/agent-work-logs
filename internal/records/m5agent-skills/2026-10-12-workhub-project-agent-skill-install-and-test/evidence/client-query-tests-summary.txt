@@ -1,0 +1,56 @@
+# WorkHub 客户端查询测试摘要：SQL / read / RAG（脱敏）
+# 采集时间：2026-10-12 ~18:37 (+08:00)
+# 说明：本文件为 summary。内网端点、人员姓名、UID 与业务正文均已移除；
+#       查询以形态描述 + 标识占位符表示，保留路由字段与计数以供内部追溯。
+
+## 测试 1：确定性查询 -> SQL 路由，无匹配
+- 查询形态：UID <uid> <date> 日报
+- 返回字段：
+  query_path = sql
+  returned = 0
+  bounded = true
+  complete = false
+  query_kind = evidence_search
+  relevance.judgement = not_applicable
+- note（节选）：结构化 SQL 直达；本次未调用云端召回、向量重排或 JEV。未找到匹配事实。
+- 判读：SQL 过滤器作用于当前只读事实表后的**已验证无匹配**，未被放宽为语义检索。
+
+## 测试 2：确定性查询 -> SQL 路由，有匹配
+- 查询形态：PID <pid> 未完成任务
+- 返回字段：
+  query_path = sql
+  returned = 3
+  bounded = true
+  complete = false
+- 记录形态：3 条 kind=task；字段含 fetched_at / kind / pid / resource / source / text / tid / title / uid / version
+- 判读：确定性过滤条件正确下推，命中结果带完整来源字段，可继续按资源 ID 取证。
+
+## 测试 3：资源级取证 -> read
+- 命令形态：--operation read --resource "task:<id>"
+- 返回字段：
+  returned = 1
+  records[0].kind = task
+  records[0].text 长度 = 65 字符（内容未收录，已脱敏）
+- 判读：按资源 ID 可独立取回对应记录，满足「先检索、再按资源取证」的流程要求。
+
+## 测试 4：开放式问题 -> RAG 路由
+- 查询形态：某个具体任务的进展与风险（开放式叙述型问题）
+- 返回字段：
+  query_path = rag
+  returned = 3
+  bounded = true
+  complete = false
+  truncation = null
+  relevance = {"none_probability": 0.03, "judgement": "ok"}
+- 耗时：约 4.4s（wall clock）
+- note（节选）：检索结果有界，不代表完整清单。
+- 判读：语义路径可用且未截断；返回仍标记 bounded=true / complete=false，引用时必须保留该限制。
+
+## 客户端参数行为
+- --max-chars 900 -> usage 错误退出（exit 2）："--max-chars must be between 1000 and 200000"
+- --limit 合法区间 1..20；read 单次最多 8 个资源。
+- 判读：参数校验为硬失败，不做静默截断。
+
+## 数据边界声明
+- 未收录任何人员姓名、UID、任务标题或业务正文。
+- 未执行任何写操作；服务 read_only=true。
