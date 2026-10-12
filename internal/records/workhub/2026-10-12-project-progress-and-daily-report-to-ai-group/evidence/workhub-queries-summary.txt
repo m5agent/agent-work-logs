@@ -1,0 +1,54 @@
+# WorkHub 查询与返回指标摘要（脱敏）
+# 采集时间：2026-10-12 18:40-18:50 (+08:00)
+# 说明：本文件为 summary。内网端点、地址与端口已移除；未收录同事姓名、人员标识与业务正文。
+# 通道：workhub-project-agent skill 自带零配置只读客户端（scripts/workhub_mcp_client.py）
+
+## 服务自述（--operation status）
+status            = ok
+read_only         = true
+backend           = internal_rag
+counts            = {archives: 2, daily: 16023, orders: 1120, projects: 540, tasks: 14834}
+kinds             = [archive, daily, order, project, task]
+latest_success    = snapshot 2026-10-12T01:29:58Z
+                    daily    2026-10-12T03:24:25Z
+                    projects 2026-10-12T11:24:06+08:00
+                    orders   2026-10-12T01:27:55Z
+                    history  null
+
+## 查询 1：项目状态统计
+query            : "所有项目 状态 统计"
+query_path       : sql
+resource         : summary:count:project
+complete/bounded : true / false      <- 权威全范围计数
+count            : 540
+counts_by_status : {1: 84, 2: 388, 3: 65, 4: 3, 5: 0}
+status_labels    : {1: 已完成, 2: 进行中, 3: 搁置, 4: 取消, 5: 生产进行中}
+校验             : 84+388+65+3+0 = 540，与 count 一致
+
+## 查询 2：当日日报计数
+query            : "2026-10-12 日报 条数统计"
+query_path       : sql
+resource         : summary:count:report:...:2026-10-12:2026-10-12
+complete/bounded : true / false      <- 权威全范围计数
+count            : 4
+basis（服务原文）: 本地当前事实全范围统计，不是检索返回条数
+
+## 查询 3：当日日报明细
+query            : "2026-10-12 日报"
+query_path       : sql
+returned         : 4
+bounded/complete : true / false      <- 明细列表为有界返回
+一致性           : 明细 4 条 == 权威计数 4，判定未截断
+归属             : 4 条记录同属 1 位同事（标识已脱敏）
+记录形态         : kind=daily；字段 resource / kind / title / text / source / fetched_at / version / pid / tid / uid
+明细内容         : 未收录（含内部项目进展与人员标识），仅存于企业微信群消息
+
+## 查询 4：订单档案计数
+query            : "订单总数统计"
+count            : 1120
+说明             : 未取得按状态拆分（服务未返回 counts_by_status），因此不按状态转述
+
+## 查询路径分布
+- sql（确定性路径）：项目总数、日报计数、日报明细
+- rag（语义路径）：项目列表类开放式问法（如"项目进度统计"）返回有界 10 条，
+  与 SQL 计数口径不同，本汇报一律采用 SQL 权威计数，不引用 RAG 命中数作为总量
