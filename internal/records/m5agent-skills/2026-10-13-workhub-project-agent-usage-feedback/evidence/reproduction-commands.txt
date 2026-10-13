@@ -1,0 +1,20 @@
+# 复现命令与观察结果摘录（脱敏）
+# 采集时间：2026-10-13 16:40-16:55 (+08:00)
+# 说明：内网端点已移除；日期/标识以占位符表示。
+
+| 编号 | 命令（等价形式） | 观察结果 |
+| --- | --- | --- |
+| 1 | search --query "UID 1000 到 5000 <日期> 日报 条数统计" | scope.uids=[1000]；count=0（区间被静默取首值） |
+| 2 | search --query "只查项目档案 不要日报 不要任务" | returned=20；kinds={daily:20} |
+| 3 | search --query "项目" | kinds={project:3, task:14, daily:3}；total=20 |
+| 4 | search --query "<日期> 日报 第21到40条" | 返回与第一页相同的记录（offset 被忽略） |
+| 5 | search --query "UID 小于 <id> <日期> 日报 条数统计" | 比较被忽略；count 仍为全量 |
+| 6 | read --resource project:<PID> | percent/stage/hours/assignee_name/status 均为 null；logs 仅少数非空 |
+| 7 | search --query "订单总数统计" | query_path=rag；complete=false |
+| 8 | search --query "订单状态统计" | 无 summary:count 记录 |
+
+## 分组与路由补充观察
+- `所有项目 状态 统计` → query_path=sql、complete=true（可用权威计数）
+- `项目进度统计` → query_path=rag、complete=false（同一意图不同信封）
+- `--max-chars 900` → usage 错误退出（下限 1000，未文档化）
+- `--cursor` 与 `--snapshot-id` 必须成对；只传其一报错
