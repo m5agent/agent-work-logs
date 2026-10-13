@@ -22,37 +22,116 @@
     "finished_at": "2026-10-13T16:55:00+08:00"
   },
   "checks": [
-    {"name": "P0 silent misinterpretation of ranges", "status": "PASS",
-     "detail": "复现：范围输入只取首值（scope.uids=[1000]、count=0），调用方无法察觉只查了一个人"},
-    {"name": "P0 missing entity filter", "status": "PASS",
-     "detail": "复现：\u300c只查项目档案 不要日报 不要任务\u300d返回 20 条 daily；查询\u300c项目\u300d返回 project/task/daily 混装"},
-    {"name": "P0 inconsistent total semantics", "status": "PASS",
-     "detail": "同一字段分别代表业务总数（项目 540）、本次命中数（日报 453）与页上限（rag 20）"},
-    {"name": "P1 undocumented CLI limits", "status": "PASS",
-     "detail": "--max-chars 900 触发 usage 退出；--limit 1..20、cursor/snapshot 成对约束等未在文档中给出"},
-    {"name": "P1 route rules incomplete", "status": "PASS",
-     "detail": "同意图不同措辞落到不同路径；订单类计数无论措辞均为 rag（complete=false），文档未说明"},
-    {"name": "P1 empty-field semantics undocumented", "status": "PASS",
-     "detail": "read 项目记录时 percent/stage/hours/assignee_name/status 全为 null；空值易被误读为 0"},
-    {"name": "P2 capability gaps quantified", "status": "PASS",
-     "detail": "无员工维度接口与 group-by：实际付出 逐UID计数53 + 姓名解析53 + 正则回捞30 + 逐PID17 次调用"},
-    {"name": "reproduction list provided", "status": "PASS",
-     "detail": "8 条命令与观察结果逐条列出，供优化人员复验"},
-    {"name": "pagination improvement acknowledged", "status": "PASS",
-     "detail": "cursor+snapshot_id 分页使 453 条 / 23 页可完整取回，解决此前无法枚举的问题"},
-    {"name": "server-side design intent confirmed", "status": "NOT RUN",
-     "detail": "未与技能发布方沟通，仅呈现 agent 侧观察"},
-    {"name": "pagination edge cases", "status": "NOT RUN",
-     "detail": "未测并发、快照过期、游标失效"},
-    {"name": "feedback delivered to maintainers", "status": "NOT RUN",
-     "detail": "未在 Skill Hub 留言；是否对外反馈待用户决定"}
+    {
+      "name": "P0 silent misinterpretation of ranges",
+      "status": "PASS",
+      "detail": "复现：范围输入只取首值（scope.uids=[1000]、count=0），调用方无法察觉只查了一个人"
+    },
+    {
+      "name": "P0 missing entity filter",
+      "status": "PASS",
+      "detail": "复现：「只查项目档案 不要日报 不要任务」返回 20 条 daily；查询「项目」返回 project/task/daily 混装"
+    },
+    {
+      "name": "P0 inconsistent total semantics",
+      "status": "PASS",
+      "detail": "同一字段分别代表业务总数（项目 540）、本次命中数（日报 453）与页上限（rag 20）"
+    },
+    {
+      "name": "P1 undocumented CLI limits",
+      "status": "PASS",
+      "detail": "--max-chars 900 触发 usage 退出；--limit 1..20、cursor/snapshot 成对约束等未在文档中给出"
+    },
+    {
+      "name": "P1 route rules incomplete",
+      "status": "PASS",
+      "detail": "同意图不同措辞落到不同路径；订单类计数无论措辞均为 rag（complete=false），文档未说明"
+    },
+    {
+      "name": "P1 empty-field semantics undocumented",
+      "status": "PASS",
+      "detail": "read 项目记录时 percent/stage/hours/assignee_name/status 全为 null；空值易被误读为 0"
+    },
+    {
+      "name": "P2 capability gaps quantified",
+      "status": "PASS",
+      "detail": "无员工维度接口与 group-by：实际付出 逐UID计数53 + 姓名解析53 + 正则回捞30 + 逐PID17 次调用"
+    },
+    {
+      "name": "reproduction list provided",
+      "status": "PASS",
+      "detail": "8 条命令与观察结果逐条列出，供优化人员复验"
+    },
+    {
+      "name": "pagination improvement acknowledged",
+      "status": "PASS",
+      "detail": "cursor+snapshot_id 分页使 453 条 / 23 页可完整取回，解决此前无法枚举的问题"
+    },
+    {
+      "name": "server-side design intent confirmed",
+      "status": "NOT RUN",
+      "detail": "未与技能发布方沟通，仅呈现 agent 侧观察"
+    },
+    {
+      "name": "pagination edge cases",
+      "status": "NOT RUN",
+      "detail": "未测并发、快照过期、游标失效"
+    },
+    {
+      "name": "feedback delivered to maintainers",
+      "status": "NOT RUN",
+      "detail": "未在 Skill Hub 留言；是否对外反馈待用户决定"
+    },
+    {
+      "name": "wecom delivery of retrospective",
+      "status": "PASS",
+      "detail": "按用户指定的会话列表第 3 项（未命名群聊）发送 markdown，正文 4266 字节，返回 success=true；发送前重新获取会话列表并校验类型为 group"
+    },
+    {
+      "name": "group membership verification",
+      "status": "NOT RUN",
+      "detail": "机器人未获通讯录授权（errcode 850002），无法确认群成员；目标由用户按会话列表顺序指定"
+    }
   ],
-  "evidence": ["evidence/reproduction-commands.txt"],
+  "evidence": [
+    "evidence/reproduction-commands.txt",
+    "evidence/feedback-delivery.txt"
+  ],
   "notes": [
     "复盘按 P0（静默错解）/ P1（文档缺失）/ P2（能力缺口）分级，P0 优先。",
     "所有结论均有复现命令与观察结果，未使用推断。",
     "复盘同时记录了 agent 侧自身的失误（如曾凭推断断言 rag 不返回 summary:count，实测后更正）。",
     "建议改进项区分「只改文档」与「改接口」两类，便于排期。",
     "本记录不含内网端点、同事姓名与产品名称。"
+  ],
+  "follow_up_executions": [
+    {
+      "date": "2026-10-13",
+      "trigger": "用户要求把优化结论发到指定企业微信会话",
+      "run_at": "2026-10-13T17:05:00+08:00",
+      "checks": [
+        {
+          "name": "target resolution",
+          "status": "PASS",
+          "detail": "因无通讯录授权无法自动判定目标群，向用户列出可发送会话；用户选定第 3 项（未命名群聊）"
+        },
+        {
+          "name": "send",
+          "status": "PASS",
+          "detail": "重新获取会话列表→取当次第 3 项→校验 group 类型→发送 markdown 4266 字节→success=true"
+        },
+        {
+          "name": "delivery receipt",
+          "status": "NOT RUN",
+          "detail": "会话列表 last_msg_time 只反映入站消息，无法自证群内已显示"
+        }
+      ],
+      "evidence": [
+        "evidence/feedback-delivery.txt"
+      ],
+      "notes": [
+        "目标群成员未验证；若投递有误需群内补发更正（消息不可撤回）。"
+      ]
+    }
   ]
 }
