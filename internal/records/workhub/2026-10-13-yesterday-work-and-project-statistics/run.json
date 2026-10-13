@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-13",
+  "kind": "report",
+  "overall_status": "PASS",
+  "publish": "internal",
+  "title": "2026-10-12 全公司工作与项目情况统计（WorkHub 日报全量）",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "internal WorkHub MCP (read-only)",
+    "base_commit": "",
+    "request": "用户要求：统计一下昨天（2026-10-12）的工作和项目情况"
+  },
+  "hardware": {},
+  "firmware": {},
+  "execution": {
+    "environment": "Apple Silicon 工作站；workhub-project-agent 新版零配置只读客户端（游标分页）；内网端点未公开",
+    "data_snapshot": {
+      "daily": "2026-10-13T07:20:24Z",
+      "projects": "2026-10-13T07:20:35Z",
+      "orders": "2026-10-13T07:06:13Z"
+    },
+    "session_id": "01a0adf3-12ab-7ee2-8a8e-280ceced3621",
+    "started_at": "2026-10-13T15:20:00+08:00",
+    "finished_at": "2026-10-13T15:45:00+08:00"
+  },
+  "checks": [
+    {"name": "cursor pagination completeness", "status": "PASS",
+     "detail": "6 页取满 117 条；末页 has_more=false、complete=true；累计 117 == 首屏 total 117 == 独立计数查询 117"},
+    {"name": "record parsing", "status": "PASS",
+     "detail": "117 条全部解析成功（日期/人员标识/项目标识/任务标识/项目名/任务类型/正文），解析失败 0"},
+    {"name": "headcount aggregation", "status": "PASS",
+     "detail": "去重 53 人；分布 9×1、8×1、4×7、3×7、2×14、1×23，合计 117 与 53 均自洽"},
+    {"name": "project aggregation", "status": "PASS",
+     "detail": "去重 65 个项目当日有日报活动（在册 540，约占 12%）"},
+    {"name": "task-type and theme aggregation", "status": "PASS",
+     "detail": "任务类型前 8：贴纸设计5/虚拟图设计4/临时任务4/输出资料4/结构设计3/原理图设计v0.1 3/产品测试3/产品认证3；主题命中：软件开发41、测试验证41、设计视觉30、文档资料21、物料15、打样签样7、会议评审7"},
+    {"name": "project status snapshot", "status": "PASS",
+     "detail": "count=540，complete=true；进行中387/已完成84/搁置66/取消3/生产进行中0，求和等于总数；状态标签取服务返回值"},
+    {"name": "snapshot-time caveat validated", "status": "PASS",
+     "detail": "同日中午快照时点为 4 条，全量回填后为 117 条，印证当日查看会显著偏少"},
+    {"name": "name resolution (auxiliary)", "status": "PASS",
+     "detail": "23 人由参与项目汇总记录命中，其余 30 人由任务记录“执行人 <姓名> UID <n>”模式补全，53/53 成功；未用通讯录核验"},
+    {"name": "per-employee coverage", "status": "NOT RUN",
+     "detail": "未取得应提交人员名单，不能判定是否有人漏交"},
+    {"name": "project milestone verification", "status": "NOT RUN",
+     "detail": "项目侧仅取状态计数，未逐项目核对里程碑与延期"},
+    {"name": "hardware or physical validation", "status": "NOT RUN",
+     "detail": "本任务不涉及硬件"}
+  ],
+  "evidence": ["evidence/fetch-and-aggregation.txt"],
+  "notes": [
+    "取全依赖新版技能的游标分页能力；旧版无分页时同一查询只能取到前 20 条，不可当全量。",
+    "所有计数均来自 complete=true 路径或由完整分页结果聚合，未使用 RAG 命中数。",
+    "人员姓名为交叉解析结果，仅作展示；本记录按要求未写入姓名。",
+    "项目产品名称未写入本记录，避免涉及未发布产品的对外风险。",
+    "全程只读：未写业务数据、未改服务端与配置。"
+  ]
+}
