@@ -1,0 +1,41 @@
+# Hub 版本元数据与逐文件差异摘要（脱敏）
+# 采集时间：2026-10-13 13:50-14:05 (+08:00)
+# 说明：本文件为 summary。内网端点/地址已移除。
+
+## Hub 版本演进
+| updateCount | updatedAt | size | 发布方 | 说明 |
+| --- | --- | --- | --- | --- |
+| 5 | 2026-10-12T08:43:03Z | 13463 | 原始 | 2026-10-12 本机安装的版本 |
+| 6 | 2026-10-13T01:54:15Z | 18307 | m5agent | 文档改进（参数限制 / 计数优先 / 新鲜度三节） |
+| 7 | 2026-10-13T05:32:55Z | 20077 | 他方 | 本次拉取：上游重写 |
+
+## 逐文件差异（本机此前后 → Hub 新版）
+| 文件 | 新增行 | 删除行 | 字节数变化 |
+| --- | --- | --- | --- |
+| SKILL.md | 68 | 82 | 8869 → 7806 |
+| agents/openai.yaml | 1 | 1 | 304 → 378 |
+| references/mcp-setup.md | 31 | 17 | 2763 → 3905 |
+| scripts/workhub_mcp_client.py | 36 | 4 | 6371 → 7988 |
+
+## 客户端脚本改动要点（审阅结论）
+1. 新增 `--query-plan`：接受 JSON 对象（intent/entity/uid/pid/tid/date_range/window/status/grouping），
+   校验为对象后解析为结构化数据透传给 MCP；脚本注释明确 "never arbitrary SQL"。
+2. 新增 `--cursor` 与 `--snapshot-id`：用于翻页续取，强制两者成对出现；仅 `search` 可用。
+3. `--limit` 默认值 8 → 20，帮助文本改为 "Search page size (not a business-result limit)"。
+4. `read` 取消"最多 8 个 resource"限制，改为可重复任意次。
+5. 未发现凭据读取/硬编码、外部命令执行、写操作或越权调用；仍为只读查询客户端。
+
+## SKILL.md 结构对照
+- 新版小节：`## Query workflow`、`## Response boundaries`（仅两节，流程叙述展开在 Query workflow 内）
+- 新版新增关键规则：
+  - 有游标分页时须用同一 `snapshot_id` + `cursor=next_cursor` 反复取页，直到 `has_more=false` 且 `complete=true`；
+    `limit` 只当页大小，不得把首页或 `returned` 当业务总量。
+  - 「某日工作情况」：按指定北京日历日期取该日**全部**日报行。
+  - 「最近项目进度」：取最近 7 个自然日；不额外制造自然周报表。
+- 本机上午新增的小节在新版中不存在（被上游重写覆盖）。
+
+## 安装校验
+- `diff -r <Hub 解包目录> ~/.codex/skills/workhub-project-agent` → 无差异
+- `scripts/workhub_mcp_client.py` SHA256 = bde992b8a1e8075a7fb8708a7376e13c10262a094123964be35ad97524c6707c
+- `references/mcp-setup.md` SHA256 = aaf3d61609eef0d42e55b8505b386c21382748d64947fa8723412a37c2a2884d
+- `agents/openai.yaml` SHA256 = 909607f804982765c494ad598f7996bf202731cdf16981c8edec9967e67a342c

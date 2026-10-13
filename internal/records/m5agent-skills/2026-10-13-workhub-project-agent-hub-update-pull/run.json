@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-13",
+  "kind": "infra_baseline",
+  "overall_status": "PASS",
+  "publish": "internal",
+  "title": "workhub-project-agent：拉取 Skill Hub 上游更新并验证游标分页能力",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "internal Skill Hub artifact: workhub-project-agent",
+    "base_commit": "",
+    "request": "用户要求：去 skill hub 更新一下（澄清为：用 Hub 新版本更新本机技能）",
+    "hub_version_pulled": "updateCount=7, updatedAt=2026-10-13T05:32:55Z, size=20077",
+    "previous_local_version": "updateCount=6, updatedAt=2026-10-13T01:54:15Z, size=18307（当日 09:54 由 m5agent 发布）"
+  },
+  "hardware": {},
+  "firmware": {},
+  "execution": {
+    "environment": "Apple Silicon 工作站；skill 自带只读客户端；内网 Skill Hub（端点未公开）",
+    "install_target": "~/.codex/skills/workhub-project-agent",
+    "changed_files": ["SKILL.md", "agents/openai.yaml", "references/mcp-setup.md", "scripts/workhub_mcp_client.py"],
+    "session_id": "01a0adf3-12ab-7ee2-8a8e-280ceced3621",
+    "started_at": "2026-10-13T13:50:00+08:00",
+    "finished_at": "2026-10-13T14:05:00+08:00"
+  },
+  "checks": [
+    {
+      "name": "detect newer hub version",
+      "status": "PASS",
+      "detail": "Hub updateCount=7 / updatedAt=2026-10-13T05:32:55Z，晚于本机先前版本（updateCount=6 / 01:54:15Z），确认为他方发布的新版本"
+    },
+    {
+      "name": "client change review",
+      "status": "PASS",
+      "detail": "客户端新增 --query-plan（JSON 对象校验后透传，注释明确 never arbitrary SQL）、--cursor、--snapshot-id（强制成对）、--limit 默认 8→20、read 取消 8 条上限；无凭据读取、无外部命令执行、无写入行为"
+    },
+    {
+      "name": "skill doc change review",
+      "status": "PASS",
+      "detail": "SKILL.md +68/-82 行：删除本地三个小节，改为游标分页取全量流程，新增某日工作情况与最近 7 天项目进度取数规则"
+    },
+    {
+      "name": "package structure and install",
+      "status": "PASS",
+      "detail": "单一顶层目录 4 文件；安装后 diff -r 与 Hub 包无差异"
+    },
+    {
+      "name": "server pagination support",
+      "status": "PASS",
+      "detail": "首屏返回 total=117 / returned=20 / has_more=true / snapshot_id / next_cursor，证明服务端实现分页协议"
+    },
+    {
+      "name": "full pagination walk",
+      "status": "PASS",
+      "detail": "2026-10-12 日报共 6 页取满 117 条；末页 has_more=false、complete=true；累计 117 == total 117 == 独立计数查询 117"
+    },
+    {
+      "name": "pagination parameter discipline",
+      "status": "PASS",
+      "detail": "续页沿用同一 snapshot_id 与上一页 next_cursor，符合新版 SKILL.md 规定；未跨快照拼页"
+    },
+    {
+      "name": "coverage statistics",
+      "status": "PASS",
+      "detail": "昨日日报去重覆盖 53 位同事、65 个项目"
+    },
+    {
+      "name": "codex skill reload after update",
+      "status": "NOT RUN",
+      "detail": "技能更新需重启 Codex App 才重新注入；本次未重启，当前会话内仍为旧内容"
+    },
+    {
+      "name": "upstream author intent",
+      "status": "NOT RUN",
+      "detail": "未与发布者确认设计意图，仅做行为与安全审阅"
+    },
+    {
+      "name": "pagination edge cases",
+      "status": "NOT RUN",
+      "detail": "未验证跨日大范围、快照过期、游标失效、并发写入一致性等边界"
+    },
+    {
+      "name": "hardware or physical validation",
+      "status": "NOT RUN",
+      "detail": "本任务不涉及硬件"
+    }
+  ],
+  "evidence": [
+    "evidence/hub-version-and-diff.txt",
+    "evidence/pagination-verification.txt"
+  ],
+  "notes": [
+    "Hub 上 updateCount=7 的更新由他方发布，与 m5agent 上午的 updateCount=6 不是同一次；本次为拉取而非发布。",
+    "新版把 --limit 的语义从业务结果上限改为页大小，默认值 8→20；不显式传参时单次返回行数会变多，属预期变化。",
+    "新版 SKILL.md 不含 m5agent 上午新增的三个小节；其完整性判定思路被 complete=true 与本流水线替代。",
+    "本次验证直接解决了上午统计任务中无法枚举单日 117 条日报的限制。",
+    "全程只读：未写业务数据、未改服务端、未改 config.toml；仅替换本机技能目录 4 个文件。",
+    "回滚备份：2026-10-13-workhub-project-agent-local-before-hub-pull.zip（拉取前本机副本）与 2026-10-13-workhub-project-agent-pre-update.zip（更早的 Hub 版本）。",
+    "本记录不含内网端点/IP/端口与同事姓名。"
+  ]
+}
