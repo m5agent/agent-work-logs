@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-13",
+  "kind": "report",
+  "overall_status": "PASS",
+  "publish": "internal",
+  "title": "2026-10-12 工作与项目汇报（图表版）发布至企业微信「M5 AI推进小组」",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "local report workspace",
+    "base_commit": "",
+    "request": "用户要求：把前一日统计做成图文版推到「M5 AI推进小组」",
+    "derived_from": "internal/records/workhub/2026-10-13-yesterday-work-and-project-statistics/"
+  },
+  "hardware": {},
+  "firmware": {},
+  "execution": {
+    "environment": "Apple Silicon 工作站；diagram-design 技能（system 字体源）；默认 python3 + Playwright（chromium-1243）；wecom-cli 1.3.0",
+    "workspace": "~/Documents/reports/2026-10-12-work-report/",
+    "session_id": "01a0adf3-12ab-7ee2-8a8e-280ceced3621",
+    "started_at": "2026-10-13T15:28:00+08:00",
+    "finished_at": "2026-10-13T15:45:00+08:00"
+  },
+  "checks": [
+    {"name": "toolchain readiness for PNG export", "status": "PASS",
+     "detail": "默认 python3 可导入 playwright；浏览器缓存含 chromium-1243 与 chromium_headless_shell-1243；无需补装依赖"},
+    {"name": "diagram spec compliance", "status": "PASS",
+     "detail": "按 references/type-bar.md：类别 8 与 7（均在 4–8 上限内）、数值轴自 0 起、每图仅 1 个 accent 焦点条、网格线 ink@0.08 与轴线 ink@0.25"},
+    {"name": "chinese typography fallback", "status": "PASS",
+     "detail": "按 style-guide system 字体源：省略 Google Fonts 请求，中文标签使用系统 + 中文回退字面栈；导出无字体告警"},
+    {"name": "png export", "status": "PASS",
+     "detail": "按 references/export.md 的 Playwright 脚本导出，omit_background=True，仅截取 SVG；两张 PNG 均为 2000×1000"},
+    {"name": "visual review and fix", "status": "PASS",
+     "detail": "首版项目图长项目名溢出被截断，改为两行并加宽标签列后重新导出并复检合格"},
+    {"name": "data consistency with upstream record", "status": "PASS",
+     "detail": "图中数值与同批统计记录一致：117 条 / 53 人 / 65 项目；项目与主题分布逐项对应"},
+    {"name": "wecom delivery", "status": "PASS",
+     "detail": "1 条 markdown（1378 字节）+ 2 张 image，三次发送均返回 success=true；发送前重新获取会话列表并唯一匹配"},
+    {"name": "outbound receipt confirmation", "status": "NOT RUN",
+     "detail": "会话列表 last_msg_time 仅反映入站消息，CLI 侧无法自证群内已显示"},
+    {"name": "brand skin onboarding", "status": "NOT RUN",
+     "detail": "使用技能出厂默认皮肤并在交付中披露；未运行 onboarding 定制 M5Stack 品牌 token"},
+    {"name": "mobile client rendering", "status": "NOT RUN",
+     "detail": "未在企业微信移动端核验图片显示效果"},
+    {"name": "hardware or physical validation", "status": "NOT RUN",
+     "detail": "本任务不涉及硬件"}
+  ],
+  "evidence": ["evidence/delivery-summary.txt"],
+  "notes": [
+    "首版自绘 Pillow 汇报卡片因不符合用户期望被废弃，改用 diagram-design 技能按其柱状图规范重做。",
+    "主题分布存在并列最高，按“每图最多 1 个 accent 条”的规范取其一为焦点，并在图例明确标注并列关系。",
+    "图表本体含内部业务信息（项目名与同事姓名），仅存本机工作目录，未纳入本仓库。",
+    "wecom-cli 实测要点沿用：媒体上传必须显式 --type image，否则按 file 上传并在发送时报 40007。",
+    "全程未改服务端与配置，未写入任何业务数据。"
+  ]
+}
