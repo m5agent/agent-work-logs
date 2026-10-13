@@ -1,0 +1,43 @@
+# workhub-project-agent 更新改动摘要（脱敏）
+# 采集时间：2026-10-13 09:45-09:56 (+08:00)
+# 说明：本文件为 summary。内网端点/地址已移除；不含同事姓名与业务明细。
+
+## 发布前后对照
+
+| 项 | 发布前（Hub=本地） | 发布后 |
+| --- | --- | --- |
+| updateCount | 5 | 6 |
+| updatedAt | 2026-10-12T08:43:03Z | 2026-10-13T01:54:15Z |
+| 包 size | 13463 | 18307 |
+| fileCount | 4 | 4 |
+| SKILL.md 字节数 | 4595 | 8869 |
+| SKILL.md SHA256 | cfd312bb3c6eec48f7e5bdee27d2c2092bfd6388357b3f4705084dffb84ed1ef | 4d22b5cb33267e3d3fe4e568e86bdfac6c02e83658a7111b3b4ac428eb9fb3a1 |
+| 上传 zip | — | 9090 字节 / 8 条目 / 单一顶层目录 |
+
+## SKILL.md：新增三个小节（纯增量，无删除行）
+
+### 1. `## Bundled client constraints`
+新增参数区间表，覆盖 `--operation` / `--limit` / `--max-chars` / `--resource` / `--endpoint`，
+并说明超范围时是 usage 错误（exit 2）而不是静默截断；补充 `read` 响应的 `missing` 字段用法。
+
+### 2. `## Aggregate and "digest" questions`
+新增"计数优先"两步法：先发带计数词的查询拿 `summary:count:*`（校验收 `complete=true`），
+再发明细查询并与权威计数比对，相等才可称全量。含 SQL/RAG 路由措辞对照表，
+以及"summary 记录在两条路径都会出现，只有 SQL 信封能证明是全范围计数"的澄清。
+
+### 3. `## Freshness`
+新增新鲜度条款：读取 `freshness.latest_success` 并在依赖时效的答案中**披露快照时间**；
+说明"今天的记录很少"通常是快照时点效应，不能径自推断无人工作。
+
+### 其他
+- 调用示例补充 macOS/Linux 形式（原文只有 PowerShell），原 PowerShell 示例保留。
+- front matter（name / description）**未改动**，避免影响技能触发条件。
+
+## agents/openai.yaml
+`default_prompt` 单行修改：加入"凡涉及总数先跑计数查询"的要求。
+
+## references/mcp-setup.md
+补充 macOS/Linux 调用代码块；补充客户端参数区间说明。原有内容保留。
+
+## 未改动
+`scripts/workhub_mcp_client.py` —— 客户端脚本逐字节未变，更新前后行为一致。

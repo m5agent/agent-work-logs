@@ -1,0 +1,50 @@
+# workhub-project-agent 更新验证实测记录（脱敏）
+# 采集时间：2026-10-13 09:45-09:56 (+08:00)
+# 说明：本文件为 summary。内网端点/地址已移除；查询以形态描述表示。
+
+## A. 结构校验
+- SKILL.md front matter 与发布前逐字节一致（diff 无输出）→ 技能触发的 name/description 未变。
+- 包内文件清单：SKILL.md / agents/openai.yaml / references/mcp-setup.md / scripts/workhub_mcp_client.py（4 文件，无多余文件）。
+- 本地副本无 .DS_Store / __MACOSX / *.pyc 等杂物。
+
+## B. 写入文档的参数限制逐条实测
+| 命令 | 观察结果 |
+| --- | --- |
+| `--operation search --query x --max-chars 900` | `error: --max-chars must be between 1000 and 200000`，exit 2 |
+| `--operation search --query x --limit 21` | `error: --limit must be between 1 and 20` |
+| `--operation read`（无 --resource） | `error: read requires at least one --resource` |
+| `--operation search --query x --resource task:1` | `error: --resource is only valid for read` |
+| `--operation read` 传 9 个 --resource | `error: read accepts at most 8 --resource values` |
+
+## C. 计数优先两步法实测（2026-10-13）
+- 计数查询（含计数词）：`query_path=sql`、`complete=true`、`bounded=false`、`summary count=4`
+- 明细查询：`query_path=sql`、`returned=4`、`bounded=true`
+- 判定：明细条数 == 权威计数 → 明细未截断（若小于计数则必须声明为截断）
+
+## D. 措辞 → 路由 实测对照
+| 查询措辞 | query_path | complete | bounded | 是否带 summary:count |
+| --- | --- | --- | --- | --- |
+| `所有项目 状态 统计` | sql | true | false | 是（count=540） |
+| `项目进度统计` | rag | false | true | 是（count=540，同一个值） |
+| `2026-10-13 日报 条数统计` | sql | true | false | 是（count=4） |
+| `订单总数统计` | rag | false | true | 是（count=1120） |
+| `订单 条数统计` | rag | false | true | 是（count=1120） |
+| `统计 所有订单 数量` | rag | false | true | 是（count=1120） |
+| `订单状态统计` | rag | false | true | 否 |
+
+结论（已写入 SKILL.md）：
+- summary 计数记录不是 SQL 路径独有；**只有 SQL 信封（complete=true）能证明该计数来自全范围扫描**。
+- 订单类计数用尽三种计数措辞都落在 rag 路径，因此不能把订单计数当作 SQL 权威计数示例。
+
+## E. 发布与回读
+- 打包：单一顶层目录 `workhub-project-agent`，SKILL.md 在目录根部；zip 9090 字节 / 8 条目。
+- 上传：`POST /api/skills/upload`（multipart 字段 archive）→ HTTP 201。
+- 目录变更：`updateCount 5 → 6`、`updatedAt 2026-10-13T01:54:15Z`、`size 13463 → 18307`。
+- 回读：`GET /api/skills/workhub-project-agent/download` → HTTP 200 / 8558 字节；解包后与本地副本 `diff -r` 无差异。
+- 哈希：`SKILL.md` SHA256 `4d22b5cb33267e3d3fe4e568e86bdfac6c02e83658a7111b3b4ac428eb9fb3a1`（本地与线上一致）。
+
+## F. 修订留痕
+起草稿曾含两条错误断言：
+1. "`项目进度统计` 走 rag 则没有 summary 记录" —— 实测为**有** summary:count:project；
+2. "`订单总数统计` 可作为 SQL 计数示例" —— 实测为 rag 路径。
+两条均在发布前改正，最终文档不含该错误表述。
