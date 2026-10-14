@@ -9,7 +9,8 @@
     "pull_request": "",
     "repository": "internal GitLab: imliubo-projects/esp-flasher-by-esp32p4",
     "base_commit": "35a2efd",
-    "fix_commit": "e29770c"
+    "fix_commit": "e29770c",
+    "fix_commit_2": "8bd4d4a"
   },
   "hardware": {
     "nodes_online": 5,
@@ -136,6 +137,21 @@
       "name": "camera_thumbnail_fix_live",
       "status": "PASS",
       "evidence": "new frame /thumb 320x240 7405 B; legacy frames fall back to their own image"
+    },
+    {
+      "name": "restart_mid_task_recovery_fix",
+      "status": "PASS",
+      "evidence": "isolated HTTP e2e: task failed(node_restarted), node idle/allocatable, task.failed event emitted"
+    },
+    {
+      "name": "cross_node_result_rejection_fix",
+      "status": "PASS",
+      "evidence": "live: 404 on foreign command result/ack, no state change, no wrongly attributed events"
+    },
+    {
+      "name": "regression_suite_after_fixes",
+      "status": "PASS",
+      "evidence": "95 tests pass on a clean worktree with both patches applied"
     }
   ],
   "evidence": [
@@ -146,13 +162,16 @@
     "code/test_restart_mid_task_repro.py",
     "evidence/redacted-camera-retrieval-followup.md",
     "evidence/redacted-camera-thumbnail-fix.md",
-    "patches/0001-fix-camera-thumbnails.patch"
+    "patches/0001-fix-camera-thumbnails.patch",
+    "evidence/redacted-restart-and-cross-node-fix.md",
+    "patches/0002-fix-restart-and-cross-node-results.patch"
   ],
   "notes": [
     "Severity order: restart recovery > cross-node result reporting > missing auth > path sanitizer > retention > input validation.",
     "Optimization: firmware publish_frame builds an unused cJSON object, duplicating the base64 payload.",
     "No source changes were made in this review.",
     "Follow-up review of the camera retrieval path: per-frame thumb is wrong-frame and not downscaled.",
-    "Fixed F7/F8 (per-frame downscaled thumbnails) and pushed to the internal repo main branch; F1-F5 remain unfixed."
+    "Fixed F7/F8 (per-frame downscaled thumbnails) and pushed to the internal repo main branch; F1-F5 remain unfixed.",
+    "Fixed F1 (restart recovery) and F2 (cross-node result/ack acceptance); F3-F5 and the minor validation items remain open."
   ]
 }

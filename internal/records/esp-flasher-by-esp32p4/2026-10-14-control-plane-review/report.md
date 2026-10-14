@@ -27,7 +27,7 @@
 
 ## 3. 缺陷清单
 
-### F1 节点在任务执行中重启后，任务无法回收且节点永久 busy —— 高（可靠性）
+### F1 节点在任务执行中重启后，任务无法回收且节点永久 busy —— 高（可靠性）【已修复，见 §9】
 
 **现象**：任务执行期间 P4 重启（boot_id 变化）后，任务保持 `flashing`、命令保持 `pending`、
 节点被钉在 `busy` 且 `allocatable=false`，`finished_at` 恒为空。
@@ -45,7 +45,7 @@ serial_expect 超时、无任务命令过期三类，任务级命令没有兜底
 **建议**：boot_id 变化时同步失败任务拥有的在飞命令（`error=node_restarted`），将任务置为 `failed`、
 清空 `current_task_id` 并让节点回到 idle/error；另加任务级兜底超时（与 taskless reaper 对称）。
 
-### F2 跨节点上报命令结果被当作成功 —— 高（完整性）
+### F2 跨节点上报命令结果被当作成功 —— 高（完整性）【已修复，见 §9】
 
 **现象**：用节点 A 的身份给「属于节点 B 的命令」上报结果，接口返回 **200** 和该命令的完整视图。
 
@@ -196,3 +196,27 @@ patch 见 `patches/0001-fix-camera-thumbnails.patch`（仅改 `store.py` / `main
 - 干净 worktree 套用 patch 后全量测试 **175 passed**（含 3 个新增回归用例）。
 
 限制：仅验证 JPEG；未验证 Linux/Docker 形态下 Pillow 的可用性（缺失时自动降级）；配额统计口径未改。
+
+## 9. 修复：任务重启回收 + 跨节点结果校验（F1 / F2 已修复）
+
+**修复提交**：`8bd4d4a`（内部仓库 main，基线 `e29770c`），patch 见
+`patches/0002-fix-restart-and-cross-node-results.patch`。
+
+1. **F1**：boot_id 变化时，除原有的无任务命令对账外，新增任务级对账——把该节点在飞的
+   任务命令置为 `failed(node_restarted)`，对应任务置为 `failed`，清空 `current_task_id`、
+   把 `busy` 节点恢复 `idle`，并写 `task.failed(reason=node_restart_recovery)` 事件；
+   心跳/注册不再把节点钉回"中心已不认为活跃"的任务。
+2. **F2**：命令 ack/result 上报前先校验命令归属节点，跨节点（或不存在）直接 404，
+   不再返回命令视图、不再写错误归属的审计事件、不再推进 OTA 状态机。
+
+验证：
+
+- 独立实例（真实服务代码 + 临时库）HTTP 端到端：任务中重启后 `task=failed(error=node_restarted)`、
+  节点 `idle/allocatable=true`、事件含 `node_restart_recovery`；跨节点 result/ack 均 404、
+  原命令状态不变、错误归属事件 0 条；
+- 生产实例重启后实测：跨节点上报返回 404（修复前 200），命令状态未变，事件表无新增错误归属记录；
+- 干净 worktree 套用 patch 后全量 **95 passed**（新增 4 个回归用例）。
+
+限制：F1 未在真实 P4 上触发（需在任务执行中重启真实节点），验证为独立实例 HTTP 端到端 + 单元回归；
+未覆盖"任务在途时取消并发重启"组合与压力场景。证据见
+`evidence/redacted-restart-and-cross-node-fix.md`。

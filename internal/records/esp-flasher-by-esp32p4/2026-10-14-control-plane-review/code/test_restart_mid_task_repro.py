@@ -1,4 +1,8 @@
-"""Isolated reproduction: does a node restart reconcile task-owned commands?
+"""Isolated check: a node restart must reconcile task-owned commands.
+
+History: written on 2026-10-14 to reproduce F1 (the task stayed non-terminal and the
+node stayed busy). After fix 8bd4d4a the same scenario must end with the task
+failed and the node allocatable again, which is what this file now asserts.
 
 Run from the center_server checkout (repo @ 35a2efd):
 
@@ -43,13 +47,15 @@ class RestartMidTaskRepro(ControlPlaneTest):
         commands_after = api.store.list_commands_for_task(task.task_id)
         availability = api.store.node_availability(node)
 
-        # Observed behaviour (the defect): the task and its command stay
-        # non-terminal and the node stays busy forever.
-        assert reloaded["state"] not in ("passed", "failed", "cancelled")
-        assert commands_after[0]["state"] in ("pending", "dispatched", "acked")
-        assert node_after["current_task_id"] == task.task_id
-        assert availability["allocatable"] is False
-        assert availability["availability_reason"] == "busy"
+        # Fixed behaviour (8bd4d4a): restart reconciliation fails the task-owned
+        # command, fails the task and frees the node again.
+        assert reloaded["state"] == "failed"
+        assert reloaded["error_code"] == "node_restarted"
+        assert reloaded["finished_at"] is not None
+        assert commands_after[0]["state"] == "failed"
+        assert commands_after[0]["error"]["code"] == "node_restarted"
+        assert node_after["current_task_id"] is None
+        assert availability["allocatable"] is True
 
     def test_taskless_command_is_reconciled_by_same_restart(self) -> None:
         node = "repro-restart-taskless"

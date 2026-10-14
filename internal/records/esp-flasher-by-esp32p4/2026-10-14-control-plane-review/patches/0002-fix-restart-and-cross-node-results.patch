@@ -1,0 +1,326 @@
+diff --git a/center_server/center_server/main.py b/center_server/center_server/main.py
+index 8accc83..eb7fb04 100644
+--- a/center_server/center_server/main.py
++++ b/center_server/center_server/main.py
+@@ -1478,7 +1478,7 @@ def register_node(request: Request, req: NodeRegisterRequest) -> NodeRegisterRes
+         "server": {"base_url": base_url},
+         "target": {},
+     }
+-    node, restarted_commands = store.upsert_node_registration(payload, desired_config)
++    node, restarted_commands, restarted_tasks = store.upsert_node_registration(payload, desired_config)
+     config_source = node["desired_config"].get("source", "merged")
+     store.create_event(
+         "node.registered",
+@@ -1488,6 +1488,7 @@ def register_node(request: Request, req: NodeRegisterRequest) -> NodeRegisterRes
+             "config_source": config_source,
+             "config_version": node["config_version"],
+             "restarted_commands": len(restarted_commands),
++            "restarted_tasks": len(restarted_tasks),
+             "reset_reason": reset_reason,
+             "running_partition": req.running_partition,
+             "last_flash_op": req.last_flash_op,
+@@ -1501,6 +1502,16 @@ def register_node(request: Request, req: NodeRegisterRequest) -> NodeRegisterRes
+             node_id=node_id,
+             cmd_id=command["cmd_id"],
+         )
++    for task in restarted_tasks:
++        store.create_event(
++            "task.failed",
++            {
++                "err": {"code": task.get("error_code"), "msg": task.get("error_message")},
++                "reason": "node_restart_recovery",
++            },
++            node_id=node_id,
++            task_id=task["task_id"],
++        )
+     record_ota_reset_after_reboot(
+         node_id, req.fw, req.boot_id, reset_reason, req.last_flash_op
+     )
+diff --git a/center_server/center_server/store.py b/center_server/center_server/store.py
+index 55d865a..5f42232 100644
+--- a/center_server/center_server/store.py
++++ b/center_server/center_server/store.py
+@@ -566,21 +566,116 @@ class Store:
+         ).fetchall()
+         return [self.command_from_row(row) for row in updated]
+ 
++    def _fail_inflight_task_commands_on_restart_locked(
++        self,
++        node_id: str,
++        previous_boot_id: str | None,
++        boot_id: str | None,
++        ts: int,
++    ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
++        """Fail in-flight task commands and their tasks when a node restarts.
++
++        The taskless reconciliation skips task-owned commands, so before this a
++        reboot during a task left the command pending, the task non-terminal and
++        the node pinned to ``current_task_id`` — permanently busy with no timeout
++        path to recover.
++        """
++        if not previous_boot_id or not boot_id or previous_boot_id == boot_id:
++            return [], []
++
++        rows = self._conn.execute(
++            """
++            SELECT * FROM commands
++            WHERE node_id=? AND task_id IS NOT NULL
++              AND state IN ('pending','dispatched','acked')
++            ORDER BY created_at
++            """,
++            (node_id,),
++        ).fetchall()
++        if not rows:
++            return [], []
++
++        error = {
++            "code": "node_restarted",
++            "msg": "node restarted before the task command completed",
++            "previous_boot_id": previous_boot_id,
++            "boot_id": boot_id,
++        }
++        command_ids = [row["cmd_id"] for row in rows]
++        self._conn.executemany(
++            """
++            UPDATE commands
++            SET state='failed', error_json=?, updated_at=?
++            WHERE cmd_id=? AND state IN ('pending','dispatched','acked')
++            """,
++            [(json_dumps(error), ts, cmd_id) for cmd_id in command_ids],
++        )
++
++        task_ids: list[str] = []
++        for row in rows:
++            if row["task_id"] not in task_ids:
++                task_ids.append(row["task_id"])
++
++        failed_tasks: list[dict[str, Any]] = []
++        for task_id in task_ids:
++            task = self._conn.execute("SELECT * FROM tasks WHERE task_id=?", (task_id,)).fetchone()
++            if not task or task["state"] in TERMINAL_TASK_STATES:
++                continue
++            self._conn.execute(
++                """
++                UPDATE tasks SET state='failed', error_code='node_restarted',
++                    error_message=?, finished_at=COALESCE(finished_at, ?)
++                WHERE task_id=? AND state NOT IN ('passed','failed','cancelled')
++                """,
++                (error["msg"], ts, task_id),
++            )
++            self._conn.execute(
++                """
++                UPDATE nodes
++                SET current_task_id=NULL,
++                    node_state=CASE WHEN node_state='busy' THEN 'idle' ELSE node_state END,
++                    target_state=CASE
++                        WHEN target_state IN ('running','test_running','flashing','rebooting') THEN 'test_failed'
++                        ELSE target_state
++                    END
++                WHERE current_task_id=?
++                """,
++                (task_id,),
++            )
++            refreshed = self._conn.execute("SELECT * FROM tasks WHERE task_id=?", (task_id,)).fetchone()
++            if refreshed:
++                failed_tasks.append(self.task_from_row(refreshed))
++
++        updated = self._conn.execute(
++            f"SELECT * FROM commands WHERE cmd_id IN ({','.join('?' for _ in command_ids)}) ORDER BY created_at",
++            command_ids,
++        ).fetchall()
++        return [self.command_from_row(r) for r in updated], failed_tasks
++
+     def upsert_node_registration(
+         self,
+         payload: dict[str, Any],
+         config: dict[str, Any],
+-    ) -> tuple[dict[str, Any], list[dict[str, Any]]]:
++    ) -> tuple[dict[str, Any], list[dict[str, Any]], list[dict[str, Any]]]:
+         ts = now_ms()
+         node_id = payload["node_id"]
+         with self._lock, self._conn:
+             current = self._conn.execute("SELECT * FROM nodes WHERE node_id=?", (node_id,)).fetchone()
++            previous_boot_id = str(current["boot_id"]) if current and current["boot_id"] else None
++            next_boot_id = str(payload["boot_id"]) if payload.get("boot_id") else None
+             restarted_commands = self._fail_inflight_taskless_commands_on_restart_locked(
+                 node_id,
+-                str(current["boot_id"]) if current and current["boot_id"] else None,
+-                str(payload["boot_id"]) if payload.get("boot_id") else None,
++                previous_boot_id,
++                next_boot_id,
+                 ts,
+             )
++            restarted_task_commands, restarted_tasks = self._fail_inflight_task_commands_on_restart_locked(
++                node_id,
++                previous_boot_id,
++                next_boot_id,
++                ts,
++            )
++            restarted_commands = restarted_commands + restarted_task_commands
+             local_config = payload.get("local_config") or {}
+             poe_target = payload.get("target") or local_config.get("target")
+             poe_display_name = payload.get("display_name") or local_config.get("display_name")
+@@ -682,7 +777,7 @@ class Store:
+                 ),
+             )
+             node = self.get_node(node_id)
+-            return node, restarted_commands  # type: ignore[return-value]
++            return node, restarted_commands, restarted_tasks  # type: ignore[return-value]
+ 
+     def list_nodes(self) -> list[dict[str, Any]]:
+         with self._lock:
+@@ -724,6 +819,11 @@ class Store:
+                 node_state = "busy"
+                 if active_task["state"] == "running_test" and active_task["current_step"] == "run_hold":
+                     target_state = "test_running"
++            elif current_task_id:
++                # A node that just rebooted may still report the task it was
++                # running; never re-pin it to a task the center no longer sees
++                # as active (the restart reconciliation just failed it).
++                current_task_id = None
+             elif json_loads(desired_config_json).get("maintenance") is True:
+                 node_state = "maintenance"
+             self._conn.execute(
+@@ -1097,6 +1197,11 @@ class Store:
+         state = "acked" if accepted else "failed"
+         error = None if accepted else {"code": "rejected", "msg": msg}
+         with self._lock, self._conn:
++            owner = self._conn.execute("SELECT node_id FROM commands WHERE cmd_id=?", (cmd_id,)).fetchone()
++            if not owner or owner["node_id"] != node_id:
++                # Never accept a report for another node's command: the scoped
++                # UPDATE would be a silent no-op while the caller sees success.
++                return None
+             self._conn.execute(
+                 """
+                 UPDATE commands SET state=?, acked_at=?, updated_at=?, error_json=?
+@@ -1110,6 +1215,11 @@ class Store:
+         ts = now_ms()
+         state = "done" if ok else "failed"
+         with self._lock, self._conn:
++            owner = self._conn.execute("SELECT node_id FROM commands WHERE cmd_id=?", (cmd_id,)).fetchone()
++            if not owner or owner["node_id"] != node_id:
++                # Cross-node reports must not produce success, audit events or OTA
++                # state transitions for a command that belongs to another node.
++                return None
+             self._conn.execute(
+                 """
+                 UPDATE commands SET state=?, result_json=?, error_json=?, updated_at=?
+diff --git a/center_server/tests/test_control_plane.py b/center_server/tests/test_control_plane.py
+index c997d3b..5a50882 100644
+--- a/center_server/tests/test_control_plane.py
++++ b/center_server/tests/test_control_plane.py
+@@ -20,6 +20,7 @@ os.environ["CENTER_DATA_DIR"] = _IMPORT_DATA_DIR
+ 
+ from center_server import main as api  # noqa: E402
+ from center_server.schemas import (  # noqa: E402
++    AckRequest,
+     ArtifactCreateRequest,
+     CommandCreateRequest,
+     FixturePowerSetRequest,
+@@ -2420,14 +2421,6 @@ class ControlPlaneTest(unittest.TestCase):
+         self.assertNotIn("X-Center-Operator-Key", web_issue_headers)
+ 
+ 
+-class CameraThumbnailRegressionTest(ControlPlaneTest):
+-    """Regression coverage for the 2026-10-14 camera retrieval review.
+-
+-    Before the fix every frame pointed its thumb_path at the node-wide
+-    latest-thumb.jpg mirror, so /thumb answered with the newest frame's picture
+-    and no downscaling ever happened.
+-    """
+-
+     @staticmethod
+     def _jpeg(color: tuple[int, int, int], size: tuple[int, int] = (640, 480)) -> bytes:
+         import io
+@@ -2519,5 +2512,91 @@ class CameraThumbnailRegressionTest(ControlPlaneTest):
+         assert not thumb.exists()
+         assert shared_mirror.is_file()
+ 
++    def test_task_owned_command_and_task_fail_when_node_restarts(self) -> None:
++        node = "restart-mid-task-node"
++        self.register_version(node, "0.2.10", "boot-A")
++        task = self.create_flash_task(node)
++
++        commands = api.store.list_commands_for_task(task.task_id)
++        self.assertEqual(["pending"], [c["state"] for c in commands])
++        self.assertEqual("busy", api.store.get_node(node)["node_state"])
++
++        # Same node, new boot_id: the P4 rebooted in the middle of the task.
++        self.register_version(node, "0.2.10", "boot-B")
++
++        command = api.store.get_command(commands[0]["cmd_id"])
++        self.assertEqual("failed", command["state"])
++        self.assertEqual("node_restarted", command["error"]["code"])
++
++        reloaded = api.store.get_task(task.task_id)
++        self.assertEqual("failed", reloaded["state"])
++        self.assertEqual("node_restarted", reloaded["error_code"])
++        self.assertIsNotNone(reloaded["finished_at"])
++
++        node_row = api.store.get_node(node)
++        self.assertIsNone(node_row["current_task_id"])
++        self.assertEqual("idle", node_row["node_state"])
++        self.assertTrue(api.store.node_availability(node)["allocatable"])
++
++        events = api.store.list_events(node_id=node, limit=50)
++        reasons = [
++            (event["data"] or {}).get("reason")
++            for event in events
++            if event["type"] in ("task.failed", "command.failed")
++        ]
++        self.assertIn("node_restart_recovery", reasons)
++
++    def test_same_boot_id_keeps_running_task(self) -> None:
++        node = "restart-same-boot-node"
++        self.register_version(node, "0.2.10", "boot-A")
++        task = self.create_flash_task(node)
++
++        # A plain re-registration (same boot) must not touch the running task.
++        self.register_version(node, "0.2.10", "boot-A")
++
++        self.assertEqual("flashing", api.store.get_task(task.task_id)["state"])
++        self.assertEqual("busy", api.store.get_node(node)["node_state"])
++        self.assertFalse(api.store.node_availability(node)["allocatable"])
++
++    def test_cross_node_result_is_rejected_without_side_effects(self) -> None:
++        owner, other = "result-owner-node", "result-other-node"
++        self.register(owner)
++        self.register(other)
++        command = api.store.create_command(owner, "repl_exec", {"code": "print('x')", "timeout_ms": 5000})
++        api.store.next_command_for_node(owner)
++        api.store.update_command_ack(owner, command["cmd_id"], True, None)
++
++        self.assertIsNone(
++            api.store.update_command_result(other, command["cmd_id"], True, {"spoof": True}, None)
++        )
++
++        with self.assertRaises(HTTPException) as raised:
++            self.run_async(
++                api.command_result(other, command["cmd_id"], ResultRequest(ok=True, data={"spoof": True}))
++            )
++        self.assertEqual(404, raised.exception.status_code)
++
++        after = api.store.get_command(command["cmd_id"])
++        self.assertEqual("acked", after["state"])
++        self.assertIsNone(after["result"])
++        spurious = [
++            event for event in api.store.list_events(node_id=other, limit=50)
++            if event["type"] == "command.done"
++        ]
++        self.assertEqual([], spurious)
++
++    def test_cross_node_ack_is_rejected(self) -> None:
++        owner, other = "ack-owner-node", "ack-other-node"
++        self.register(owner)
++        self.register(other)
++        command = api.store.create_command(owner, "repl_exec", {"code": "print('x')", "timeout_ms": 5000})
++        api.store.next_command_for_node(owner)
++
++        self.assertIsNone(api.store.update_command_ack(other, command["cmd_id"], True, None))
++        with self.assertRaises(HTTPException) as raised:
++            api.command_ack(other, command["cmd_id"], AckRequest(status="accepted"))
++        self.assertEqual(404, raised.exception.status_code)
++        self.assertEqual("dispatched", api.store.get_command(command["cmd_id"])["state"])
++
+ if __name__ == "__main__":
+     unittest.main()
