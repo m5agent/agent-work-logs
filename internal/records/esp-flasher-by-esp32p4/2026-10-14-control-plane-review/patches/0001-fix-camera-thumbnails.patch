@@ -1,0 +1,232 @@
+diff --git a/center_server/center_server/main.py b/center_server/center_server/main.py
+index 44eb2c9..8accc83 100644
+--- a/center_server/center_server/main.py
++++ b/center_server/center_server/main.py
+@@ -2556,7 +2556,15 @@ def camera_latest(node_id: str) -> CameraFrameView:
+ def camera_file_response(node_id: str, frame: dict[str, Any], thumb: bool = False) -> FileResponse:
+     if frame["node_id"] != node_id:
+         raise HTTPException(status_code=404, detail="camera frame not found")
+-    path = Path(frame["thumb_path"] if thumb and frame.get("thumb_path") else frame["path"])
++    path = Path(frame["path"])
++    if thumb:
++        # Frames written before the 2026-10-14 fix point their thumb_path at the
++        # node-wide latest-thumb.jpg mirror; serving it would answer with another
++        # frame's picture. Only accept this frame's own thumbnail and otherwise
++        # fall back to this frame's full image.
++        candidate = frame.get("thumb_path")
++        if candidate and Path(candidate).name.startswith(f"{frame['frame_id']}_thumb"):
++            path = Path(candidate)
+     if not path.is_file():
+         raise HTTPException(status_code=404, detail="camera image file not found")
+     return FileResponse(path, media_type="image/jpeg", filename=f"{frame['frame_id']}.jpg")
+diff --git a/center_server/center_server/store.py b/center_server/center_server/store.py
+index ebfc7c8..55d865a 100644
+--- a/center_server/center_server/store.py
++++ b/center_server/center_server/store.py
+@@ -25,6 +25,34 @@ def json_dumps(value: Any) -> str:
+     return json.dumps(value if value is not None else {}, ensure_ascii=False, separators=(",", ":"))
+ 
+ 
++CAMERA_THUMB_MAX_EDGE = 320
++CAMERA_THUMB_QUALITY = 70
++
++
++def make_camera_thumbnail(data: bytes) -> bytes | None:
++    """Downscale a camera JPEG for the per-frame /thumb endpoints.
++
++    Returns None when Pillow is unavailable or the payload cannot be decoded;
++    callers fall back to the full-size frame bytes so the endpoint still serves
++    the correct frame instead of failing.
++    """
++    try:
++        import io
++
++        from PIL import Image
++    except Exception:
++        return None
++    try:
++        with Image.open(io.BytesIO(data)) as image:
++            converted = image.convert("RGB")
++            converted.thumbnail((CAMERA_THUMB_MAX_EDGE, CAMERA_THUMB_MAX_EDGE))
++            out = io.BytesIO()
++            converted.save(out, format="JPEG", quality=CAMERA_THUMB_QUALITY, optimize=True)
++            return out.getvalue()
++    except Exception:
++        return None
++
++
+ def json_loads(value: str | None, default: Any = None) -> Any:
+     if not value:
+         return {} if default is None else default
+@@ -3322,6 +3350,10 @@ class Store:
+         day = time.strftime("%Y%m%d", time.localtime(ts_ms / 1000))
+         return self._camera_node_dir(node_id) / day / f"{self._safe_name(frame_id)}.jpg"
+ 
++    def _camera_frame_thumb_path(self, node_id: str, frame_id: str, ts_ms: int) -> Path:
++        day = time.strftime("%Y%m%d", time.localtime(ts_ms / 1000))
++        return self._camera_node_dir(node_id) / day / f"{self._safe_name(frame_id)}_thumb.jpg"
++
+     def open_camera_session(
+         self,
+         node_id: str,
+@@ -3422,11 +3454,21 @@ class Store:
+         path.parent.mkdir(parents=True, exist_ok=True)
+         path.write_bytes(data)
+ 
++        # Each frame keeps its own thumbnail; the shared latest-thumb.jpg mirror
++        # is only a convenience copy for the newest frame. Serving the mirror for
++        # an older frame_id would return a different picture (see the 2026-10-14
++        # camera retrieval review).
++        thumb_path = self._camera_frame_thumb_path(node_id, frame_id, ts)
++        thumb_bytes = make_camera_thumbnail(data)
++        if thumb_bytes is None:
++            thumb_bytes = data
++        thumb_path.write_bytes(thumb_bytes)
++
+         latest = self._camera_node_dir(node_id) / "latest.jpg"
+         latest_thumb = self._camera_node_dir(node_id) / "latest-thumb.jpg"
+         latest.parent.mkdir(parents=True, exist_ok=True)
+         shutil.copyfile(path, latest)
+-        shutil.copyfile(path, latest_thumb)
++        shutil.copyfile(thumb_path, latest_thumb)
+ 
+         size = len(data)
+         metadata = metadata or {}
+@@ -3462,7 +3504,7 @@ class Store:
+                     size,
+                     sha256_hex,
+                     str(path),
+-                    str(latest_thumb),
++                    str(thumb_path),
+                     seq,
+                     device_ts_ms,
+                     ts,
+@@ -3568,6 +3610,11 @@ class Store:
+         size = int(row["size"] or 0)
+         self._conn.execute("DELETE FROM camera_frames WHERE frame_id=?", (row["frame_id"],))
+         self._safe_unlink(row["path"], [self.camera_dir])
++        # Only per-frame thumbnails are removed here. Legacy rows point at the
++        # shared latest-thumb.jpg mirror, which must survive pruning.
++        thumb = row["thumb_path"]
++        if thumb and Path(thumb).name.startswith(f"{row['frame_id']}_thumb"):
++            self._safe_unlink(thumb, [self.camera_dir])
+         return size
+ 
+     def _prune_camera_frames_for_node_locked(self, node_id: str) -> dict[str, int]:
+diff --git a/center_server/requirements.txt b/center_server/requirements.txt
+index 39c2afd..66c8091 100644
+--- a/center_server/requirements.txt
++++ b/center_server/requirements.txt
+@@ -1,2 +1,3 @@
+ fastapi>=0.111,<1
+ uvicorn[standard]>=0.30,<1
++Pillow>=10,<12
+diff --git a/center_server/tests/test_control_plane.py b/center_server/tests/test_control_plane.py
+index 3ec10dc..c997d3b 100644
+--- a/center_server/tests/test_control_plane.py
++++ b/center_server/tests/test_control_plane.py
+@@ -2420,5 +2420,104 @@ class ControlPlaneTest(unittest.TestCase):
+         self.assertNotIn("X-Center-Operator-Key", web_issue_headers)
+ 
+ 
++class CameraThumbnailRegressionTest(ControlPlaneTest):
++    """Regression coverage for the 2026-10-14 camera retrieval review.
++
++    Before the fix every frame pointed its thumb_path at the node-wide
++    latest-thumb.jpg mirror, so /thumb answered with the newest frame's picture
++    and no downscaling ever happened.
++    """
++
++    @staticmethod
++    def _jpeg(color: tuple[int, int, int], size: tuple[int, int] = (640, 480)) -> bytes:
++        import io
++
++        from PIL import Image
++
++        image = Image.new("RGB", size, color)
++        buf = io.BytesIO()
++        image.save(buf, format="JPEG", quality=90)
++        return buf.getvalue()
++
++    @staticmethod
++    def _sha(data: bytes) -> str:
++        import hashlib
++
++        return hashlib.sha256(data).hexdigest()
++
++    def test_per_frame_thumbnail_is_own_frame_and_downscaled(self) -> None:
++        import io
++
++        from PIL import Image
++
++        node = "camera-thumb-node"
++        self.register(node)
++        first = self._jpeg((255, 0, 0))
++        second = self._jpeg((0, 0, 255))
++
++        frame_a, _ = api.store.ingest_camera_frame(
++            node, first, self._sha(first), frame_id="cap-thumb-a", width=640, height=480
++        )
++        frame_b, _ = api.store.ingest_camera_frame(
++            node, second, self._sha(second), frame_id="cap-thumb-b", width=640, height=480
++        )
++
++        assert frame_a["thumb_path"].endswith("cap-thumb-a_thumb.jpg")
++        assert frame_b["thumb_path"].endswith("cap-thumb-b_thumb.jpg")
++        assert Path(frame_a["thumb_path"]) != Path(frame_b["thumb_path"])
++
++        thumb_a = Path(frame_a["thumb_path"]).read_bytes()
++        thumb_b = Path(frame_b["thumb_path"]).read_bytes()
++        assert thumb_a != thumb_b
++
++        original = Image.open(io.BytesIO(first))
++        thumb = Image.open(io.BytesIO(thumb_a))
++        assert max(thumb.size) <= 320
++        assert thumb.size[0] < original.size[0]
++        assert len(thumb_a) < len(first)
++
++        response_a = api.camera_file_response(node, frame_a, thumb=True)
++        response_b = api.camera_file_response(node, frame_b, thumb=True)
++        assert Path(response_a.path) == Path(frame_a["thumb_path"])
++        assert Path(response_b.path) == Path(frame_b["thumb_path"])
++
++    def test_legacy_thumbnail_row_falls_back_to_own_image(self) -> None:
++        node = "camera-legacy-node"
++        self.register(node)
++        data = self._jpeg((0, 255, 0))
++        frame, _ = api.store.ingest_camera_frame(
++            node, data, self._sha(data), frame_id="cap-legacy-thumb"
++        )
++        shared_mirror = Path(frame["path"]).parent.parent / "latest-thumb.jpg"
++        with api.store._lock, api.store._conn:
++            api.store._conn.execute(
++                "UPDATE camera_frames SET thumb_path=? WHERE frame_id=?",
++                (str(shared_mirror), "cap-legacy-thumb"),
++            )
++        row = api.store.get_camera_frame("cap-legacy-thumb")
++        response = api.camera_file_response(node, row, thumb=True)
++        assert Path(response.path) == Path(row["path"])
++
++    def test_prune_removes_per_frame_thumbnail_and_keeps_shared_mirror(self) -> None:
++        node = "camera-prune-node"
++        self.register(node)
++        data = self._jpeg((10, 20, 30))
++        frame, _ = api.store.ingest_camera_frame(
++            node, data, self._sha(data), frame_id="cap-prune-thumb"
++        )
++        thumb = Path(frame["thumb_path"])
++        shared_mirror = Path(frame["path"]).parent.parent / "latest-thumb.jpg"
++        assert thumb.is_file() and shared_mirror.is_file()
++
++        with api.store._lock, api.store._conn:
++            row = api.store._conn.execute(
++                "SELECT * FROM camera_frames WHERE frame_id=?", ("cap-prune-thumb",)
++            ).fetchone()
++            api.store._delete_camera_frame_locked(row)
++
++        assert not Path(frame["path"]).exists()
++        assert not thumb.exists()
++        assert shared_mirror.is_file()
++
+ if __name__ == "__main__":
+     unittest.main()

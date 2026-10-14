@@ -173,3 +173,26 @@ serial_expect 超时、无任务命令过期三类，任务级命令没有兜底
 
 实测顺畅路径（建议按此使用）：带 `max_age_ms` 的抓拍命中缓存约 5 ms；无在途命令的新鲜抓拍约 0.8–1.0 s
 内联返回；超时返回 202 并提示轮询 latest。证据见 `evidence/redacted-camera-retrieval-followup.md`。
+
+## 8. 修复：相机缩略图（F7 / F8 已修复并实机验证）
+
+**修复提交**：`e29770c`（内部仓库 main，作者 m5agent <dev.bot@m5stack.com>），基线 `35a2efd`，
+patch 见 `patches/0001-fix-camera-thumbnails.patch`（仅改 `store.py` / `main.py` / `requirements.txt` /
+`tests/test_control_plane.py`）。
+
+改动内容：
+
+1. 建帧时生成**本帧自己的**缩略图 `<frame_id>_thumb.jpg`（最长边 320 px、JPEG q70，Pillow；
+   不可用时降级为同帧全尺寸拷贝），`thumb_path` 指向它；
+2. `latest-thumb.jpg` 镜像改为写入缩略图字节（`latest.jpg` 仍是全尺寸）；
+3. 读取时只认本帧缩略图，旧数据（指向共享镜像的行）回退到**本帧全图**，不再返回最新帧；
+4. 清理帧时删除本帧缩略图，绝不删除共享镜像；
+5. `requirements.txt` 增加 `Pillow>=10,<12`，并补 3 个回归用例。
+
+验证（详见 `evidence/redacted-camera-thumbnail-fix.md`）：
+
+- 实机重启后新抓拍：`/image` 640×480 / 20380 B，`/thumb` **320×240 / 7405 B**（约原图 36%）；
+- 旧帧 `/thumb` 返回**本帧自己的图**（sha 与同帧 `/image` 一致），不再返回最新帧；
+- 干净 worktree 套用 patch 后全量测试 **175 passed**（含 3 个新增回归用例）。
+
+限制：仅验证 JPEG；未验证 Linux/Docker 形态下 Pillow 的可用性（缺失时自动降级）；配额统计口径未改。
