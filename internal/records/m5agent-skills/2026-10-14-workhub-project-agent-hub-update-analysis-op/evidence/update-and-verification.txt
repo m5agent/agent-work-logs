@@ -1,0 +1,69 @@
+# 版本变更与验证明细（脱敏）
+# 采集时间：2026-10-14 16:50-17:10 (+08:00)
+# 说明：本文件为 summary。内网端点/地址已移除；不含同事姓名与产品名。
+
+## 一、版本对照
+| 项 | 拉取前 | 拉取后 |
+| --- | --- | --- |
+| updateCount | 7 | 17 |
+| updatedAt | 2026-10-13T05:32:55Z | 2026-10-14T07:01:18Z |
+| 包大小 | 20077 | 31461 |
+| 文件数 | 4 | 5（新增 references/progress-expert-prompt.md） |
+| SKILL.md | 7806 B | 12582 B |
+| scripts 客户端 | 7988 B | 10273 B |
+| references/mcp-setup.md | 3905 B | 6026 B |
+| agents/openai.yaml | 378 B | 395 B |
+
+## 二、客户端改动审阅
+- `--operation` 新增 `analysis`。
+- 新增参数：`--analysis-profile {progress_summary,long_window}`、`--date-start`、`--date-end`、
+  `--date-range START END`、`--pid`、`--uid`、`--no-evidence`、`--max-tasks`(1–500)、`--max-projects`(1–200)；
+  analysis 支持 `--cursor`+`--snapshot-id` 翻页。
+- 约束：analysis 与 search/read 参数互斥；缺日期报错；cursor/snapshot 必须成对。
+- 审阅结论：无凭据读取/硬编码、无外部命令执行、无写操作；仍为只读查询客户端。
+
+## 三、新增文档
+- `references/progress-expert-prompt.md`（2185 B）：规定 `operation="analysis"` 的管理层材料输出规范——
+  必须先翻页到 `has_more=false` 再合并；停滞判断以 `stall_days` / `state` / `progress_series` 为准；
+  卡点归类限「真实停滞 / 等待外部 / 管理真空」；全文 ≤2200 字；结尾给 3–6 条「管理层关注」并带 PID 与人名。
+- SKILL.md 新增小节「Report activity dates」：说明 `last_report_date` 只是关联日报最新业务日期、不等于实际进度；
+  历史窗口不应要求全局 `last_report_date <= end`；`last_date`/`latest_date` 为窗口内最新。
+
+## 四、验证命令与结果
+### 1. analysis 全量（long_window，2026-09-01~2026-10-13）
+- 4 页取完：projects 157/157、tasks 740/740；末页 has_more=false、complete=true、bounded=false
+- analysis_version=progress-v2
+- summary：daily_report_count 2967、date_count 33、project_count 157、task_count 740、person_count 56、
+  total_hours 10292.0、completed_task_count 271、stalled_task_count 9、risk_task_count 96
+- tasks 字段：progress_series、last_percent、max_percent、stall_days、state、signals、latest_excerpt、evidence_ids
+- 任务 state 分布（首页样本 200）：stalled 9 / completed 96 / dormant 95；stall_days>0 共 44
+
+### 2. analysis 短窗口（progress_summary，2026-10-07~2026-10-13）
+- summary：daily_report_count 556、date_count 6、project_count 95、task_count 268、person_count 54、
+  total_hours 1952.0、completed 47、stalled 2、risk 46
+
+### 3. entity 强制过滤（对应反馈 P0）
+- entity=project → 20/20 project；entity=task → 20/20 task；entity=daily → 20/20 daily
+
+### 4. 多值与区间（对应反馈 P0）
+- `{"uid":[9001,8011]}` → total=239；单独查分别 146 与 93 → 239 = 146+93（列表被正确解析）
+- `{"pid":[431,296]}` → total=164，首页同时含两个 PID
+- 自然语言区间「UID 1000 到 5000 …」→ HTTP 422，提示「ID 区间/多值写法不会被解析（原样只取第一个 ID）；
+  多个 ID 请用 query_plan 的 uid/pid/tid 列表」——由静默降级改为显式报错
+
+### 5. 订单状态拆分（对应反馈 P2）
+- 订单计数返回 13 个状态桶（如「已发货 296」「签收 702」「已付款 37」等）与 9 个分组标签
+  （cancelled / failed / paid / production / received / reviewing / unfinished / unshipped）
+
+### 6. 参数校验
+- analysis 缺日期 → `analysis requires --date-start and --date-end`
+- `--max-tasks 600` 或 `--max-projects 300` → `--max-tasks must be 1-500 and --max-projects must be 1-200`
+
+### 7. 冒烟
+- `status` → ok / read_only=true
+- `read project:<PID>` → returned=1、missing=[]
+
+## 五、仍未修（引用时需注意）
+- 项目层 `percent` / `stage` / `hours` / `status` 字段仍为空（上游改以 analysis 从日报确定性聚合，未回填该层）。
+- SKILL.md 仍未列出 CLI 参数范围（如 `--max-chars` 1000–200000），但客户端对越界值硬报错，影响可控。
+- 空值语义（空 ≠ 0）未在文档中说明。
