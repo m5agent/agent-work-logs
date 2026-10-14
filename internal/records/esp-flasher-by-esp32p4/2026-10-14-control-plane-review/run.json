@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-14",
+  "kind": "report",
+  "overall_status": "PARTIAL",
+  "title": "ESP-Flasher: firmware / center server / skill code review with live hardware runs",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "internal GitLab: imliubo-projects/esp-flasher-by-esp32p4",
+    "base_commit": "35a2efd"
+  },
+  "hardware": {
+    "nodes_online": 5,
+    "node_firmware": "0.2.10",
+    "dut_used": "UIFlow2 StickS3 v2.5.3 device on one node",
+    "identifier_policy": "node ids and endpoints redacted"
+  },
+  "firmware": {
+    "node_firmware": "0.2.10",
+    "verified_ops": ["monitor_close", "reset_target", "monitor_open"],
+    "not_verified_ops": ["flash", "self_update", "flash_soak", "fixture_power_set"]
+  },
+  "execution": {
+    "environment": "control plane 0.1.7 on an internal LAN endpoint; repo @ 35a2efd",
+    "task_id": "task-925cd6f36ce94aa4",
+    "session_id": "serial sessions on the exercised node"
+  },
+  "checks": [
+    {"name": "unit_suite_baseline", "status": "PASS", "evidence": "88 tests passed"},
+    {"name": "real_task_monitor_reset_serial", "status": "PASS", "evidence": "task-925cd6f36ce94aa4 passed; DUT boot banner captured"},
+    {"name": "camera_capture_latest", "status": "PASS", "evidence": "640x480 JPEG 19016 B, latest.jpg byte-identical"},
+    {"name": "fixture_measurements", "status": "PASS", "evidence": "valid sample; all channels ~0 mV (outputs off)"},
+    {"name": "concurrent_lease_guard", "status": "PASS", "evidence": "one 200 + one 409 node_reserved"},
+    {"name": "concurrent_task_guard", "status": "PASS", "evidence": "one 200 + one 409 node_busy"},
+    {"name": "task_cancel_releases_node", "status": "PASS", "evidence": "cancelled then idle/allocatable"},
+    {"name": "artifact_sha_validation", "status": "PASS", "evidence": "422 sha256_mismatch on mismatch; matching hash downloads byte-identical"},
+    {"name": "restart_mid_task_recovery", "status": "FAIL", "evidence": "isolated repro: task stays flashing, command pending, node busy/not allocatable"},
+    {"name": "cross_node_result_rejection", "status": "FAIL", "evidence": "200 returned for foreign cmd; spurious command.done event written"},
+    {"name": "control_plane_auth", "status": "FAIL", "evidence": "task/lease/camera/storage endpoints reachable without credentials"},
+    {"name": "node_id_path_sanitizer", "status": "FAIL", "evidence": "unit-level: sanitizer keeps '..' as a path component"},
+    {"name": "scheduled_data_retention", "status": "NOT RUN", "evidence": "cleanup_runs=0; events 300013 rows / ~121 MB DB"},
+    {"name": "ota_rollout_flow", "status": "NOT RUN", "evidence": "not exercised in this review"}
+  ],
+  "evidence": [
+    "evidence/redacted-api-probe-summary.md",
+    "evidence/redacted-restart-mid-task-repro.md",
+    "evidence/redacted-real-hardware-tasks.md",
+    "evidence/redacted-db-growth-summary.md",
+    "code/test_restart_mid_task_repro.py"
+  ],
+  "notes": [
+    "Severity order: restart recovery > cross-node result reporting > missing auth > path sanitizer > retention > input validation.",
+    "Optimization: firmware publish_frame builds an unused cJSON object, duplicating the base64 payload.",
+    "No source changes were made in this review."
+  ]
+}
