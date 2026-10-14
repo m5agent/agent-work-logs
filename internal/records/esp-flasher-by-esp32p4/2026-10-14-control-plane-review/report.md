@@ -147,3 +147,29 @@ serial_expect 超时、无任务命令过期三类，任务级命令没有兜底
 - F4 未在运行环境触发（仅路径计算验证），以免污染集群节点表。
 - 未做并发压力与长时间浸泡；未验证 OTA 的 pause/resume/cancel 与回滚。
 - 本次为评审任务，未修改源码；如需修复，建议按 F1 → F2 → F3 → F4 → F5 顺序推进并各自补回归用例。
+
+## 7. 追加复查（同日）：相机取图链路
+
+针对"取图顺不顺畅"的追问，对 capture / latest / frames 三个层面做了实测复查，新增两项发现：
+
+### F7 逐帧 thumb 返回最新帧（中高，正确性）
+
+- 424 条帧记录只有 3 个不同的 `thumb_path`：每节点共享一个 `latest-thumb.jpg`。
+- 实测：帧 `cap-65fd00f07889490a`（20616 B，sha `7248b9e6…`）的 `/thumb` 返回 19016 B、
+  sha `afa7958c…`＝**最新帧**；`cap-271baa5fdf494160`（11976 B）同样返回最新帧。
+- `CameraFrameView.thumb_url` 就是这个路径，按它取图会拿到另一帧画面（视觉证据流程受影响）。
+
+### F8 thumb 未做降采样（中，性能/语义）
+
+- `/camera/latest.jpg` 与 `/camera/latest-thumb.jpg` 字节数与 SHA256 完全相同（19016 B / `afa7958c…`）。
+- `latest-thumb.jpg` 是整幅 `copyfile`，没有任何缩放，所谓缩略图没有带宽收益。
+
+### 其他轻微问题
+
+- 配额只统计帧 `size`，未计入每节点两份镜像文件。
+- `409 camera_capture_active` 无重试提示；约 1.5 s 命令窗口内连续新鲜抓拍必然 409。
+- 图片响应为 `attachment` 且无 `Cache-Control`（有 ETag）。
+- 无"列出帧"专用端点；`/dashboard/summary` 不含相机活动，只有 `/overview.camera_activity`（每节点最新一条）。
+
+实测顺畅路径（建议按此使用）：带 `max_age_ms` 的抓拍命中缓存约 5 ms；无在途命令的新鲜抓拍约 0.8–1.0 s
+内联返回；超时返回 202 并提示轮询 latest。证据见 `evidence/redacted-camera-retrieval-followup.md`。
