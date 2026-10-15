@@ -102,3 +102,24 @@ python3 tools/knowledge-base/sync_uiflow2_skill.py \
 - **下游未同步**：`nuxt-m5-docs` 的 `uiflow2-docs/` 未更新，需另行授权。
 - **回滚方式**：MR 可在 GitLab 直接 reopen；skill 可在 Hub 用既有版本重新上传，或解压本地备份 `~/Documents/skill-hub-backups/2026-10-15-uiflow2-coder-before-sync.zip` 覆盖生效副本。
 - 同步工作区残留未跟踪的 `uv.lock`（校验命令产生），未提交、未删除。
+
+## 7. 同日追加：提交 PR 与刷新知识库文档副本
+
+用户随后追加指令：更新完 skill 后直接向原仓库提交 PR，并把更新后的文档同步到知识库文档目录。
+
+1. **PR `!571`**：按仓库 `CLAUDE.md` 要求补 `Signed-off-by` 后重做提交（`30745425` → `863deda5`），推送分支并创建 MR，
+   目标为仓库默认分支 `develop_m5things`。观测终态：`opened`、`draft=false`、`has_conflicts=false`、`mergeable`；
+   改动 18 个文件全部位于 `tools/knowledge-base/uiflow2-coder/`，未触碰 `m5stack/`、`examples/`、`docs/source/`。
+   未由我方合并，留待维护者处理。
+2. **知识库文档副本**：`nuxt-m5-docs/static/zh_CN/uiflow2-docs/`（`.gitignore` 忽略、本地维护）刷新为与 skill `docs/`
+   递归一致，368 篇 Markdown；刷新前状态备份为 `skill-hub-backups/2026-10-15-uiflow2-docs-before-refresh.zip`。
+3. **新发现的文档回退**：刷新前该目录与 2026-09-22 生效 skill 逐字节一致，而那份文档来自已关闭的 MR `!563` 分支，
+   含 9 份 `docs/source` 文档修复。`!563` 未合并，因此从 `develop_m5things` 重新生成后有 22 篇文档与刷新前不同，
+   其中约 10 篇内容回退（`Mic.recordWavFile` 章节消失、`Widgets.Image` 参数与 `setScale` 章节消失、`OP90/OP180`
+   示例代码块去缩进、`hardware/i2c` 引脚提示消失等）。这些差异可逐条追溯到上游 `docs/source` 当前内容，
+   即生成链正确、缺陷在上游源码侧。
+
+**建议后续**：若要恢复这些文档修复，应另开一个只改 `docs/source` 的文档 PR（与本次 skill 同步 PR 分离），
+并在真机或文档构建侧确认后再提交。
+
+**修正说明**：本记录第 6 节原写「未推送」「下游未同步」，二者均已被同日追加指令覆盖，原文保留以保留时间线。

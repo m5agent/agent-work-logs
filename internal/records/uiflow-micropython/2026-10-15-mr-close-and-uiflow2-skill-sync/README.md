@@ -34,9 +34,18 @@
 
 ## 未覆盖项
 
-- **未推送**：同步结果只存在于本地分支 `m5agent/knowledge-base-sync-20261015`（`30745425`），未 push、未开新 MR；向 UIFlow 仓库写远端超出本次授权范围。
+- **~~未推送~~（已由同日追加指令撤销）**：参见下节「同日追加」。
 - **未实机验证**：本轮不涉及刷机、串口或设备行为，验收层级止于 `build`（生成/校验）与 `delivery`（Hub 发布回读）。
 - **新文档未经真机复核**：Chain Pedal 等 12 篇新页面来自 `docs/source` 与 `m5stack/libs` docstring，只做了生成质量与结构校验。
-- **`uiflow2-docs` 下游未同步**：`nuxt-m5-docs` 的 `static/zh_CN/uiflow2-docs/` 取自本 skill 的 `docs/`，按既有约定每次知识库更新需同步，本轮未执行（未获授权）。
+- **~~`uiflow2-docs` 下游未同步~~（已由同日追加指令撤销）**：参见下节「同日追加」。
 - **issue 未收口**：`#6`–`#15` 仍全部处于 `opened`。
 - 同步工作区残留未跟踪的 `uv.lock`（校验命令 `uv run --with pyyaml` 产生），未提交、未删除。
+
+## 同日追加（用户新指令）
+
+用户随后要求：更新完 skill 后直接向原仓库提交 PR（只改 skill 相关文档），并把更新后的文档复制到知识库文档目录。
+
+- **已提交 PR `!571`**：分支 `m5agent/knowledge-base-sync-20261015` @ `863deda5`（按仓库 `CLAUDE.md` 补 `Signed-off-by`，SHA 由 `30745425` 变更而来）→ `develop_m5things`；`opened` / `draft=false` / `has_conflicts=false` / `mergeable`；改动 18 个文件全部在 `tools/knowledge-base/uiflow2-coder/` 内。未由我方合并。
+- **知识库文档已同步**：`nuxt-m5-docs/static/zh_CN/uiflow2-docs/` 刷新为与 skill `docs/` 递归一致（368 篇），刷新前状态已备份。
+- **发现文档回退**：刷新前该目录与 2026-09-22 生效 skill 一致，含已关闭 MR `!563` 的未合并文档修复；重新生成后有 22 篇文档与刷新前不同，其中约 10 篇内容回退（`hardware/mic`、`widgets/image`、`unit/op90`、`unit/op180`、`hardware/i2c`、`m5ui/chart`、`m5ui/scale`、`hardware/speaker` 等）。原因是上游 `docs/source` 仍保留这些缺陷。详见 `evidence/pr-571-and-kb-copy.md`。
+- 证据：`evidence/pr-571-and-kb-copy.md`
