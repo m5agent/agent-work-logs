@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-15",
+  "kind": "service_debug",
+  "overall_status": "PARTIAL",
+  "title": "知识库更新（火山结构化/非结构化 + ESP）",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "nuxt-m5-docs",
+    "base_commit": "12aabc75c"
+  },
+  "hardware": {},
+  "firmware": {},
+  "execution": {
+    "environment": "macOS workstation; repo-root .venv (Python 3.13); local proxy for S3/OSS egress; scripts under tools/knowledge",
+    "task_id": "",
+    "session_id": ""
+  },
+  "checks": [
+    {
+      "layer": "build",
+      "status": "PASS",
+      "detail": "extract_md_to_csv scanned 3184 markdown, produced 3183 CSVs (1 empty skipped), 0 failures, 31978 rows"
+    },
+    {
+      "layer": "transport",
+      "status": "PASS",
+      "detail": "Huoshan structured incremental: 72 changed -> first pass 40 ok/32 failed, retry pass 32/32 ok, dry-run then 0 pending"
+    },
+    {
+      "layer": "transport",
+      "status": "PARTIAL",
+      "detail": "Huoshan unstructured: 466 PDF links, 1 new entry failed twice with upload timeout (raw.githubusercontent source); 465 registered"
+    },
+    {
+      "layer": "transport",
+      "status": "PASS",
+      "detail": "ESP: first run uploaded 72 of 3115 files (3043 unchanged, 0 deleted); index.json regenerated and uploaded"
+    },
+    {
+      "layer": "data_behavior",
+      "status": "PASS",
+      "detail": "ESP second run uploaded 0 / 3115 unchanged / 0 deleted; remote index.json byte-identical to local (sha256 c296b1a93486809a884563f84d5d056f40a81c5c6f670e747228c98488285d50, 432171 bytes)"
+    },
+    {
+      "layer": "data_behavior",
+      "status": "PASS",
+      "detail": "registry: structured 3184 entries all with doc_id; unstructured 467 entries all with doc_id; 1 pdf link still unregistered"
+    },
+    {
+      "layer": "delivery",
+      "status": "PASS",
+      "detail": "state files committed as 12aabc75c and pushed to origin/master (9530d9617..12aabc75c)"
+    }
+  ],
+  "evidence": [
+    "evidence/huoshan-sync.md",
+    "evidence/esp-sync.md"
+  ],
+  "notes": [
+    "Repos pulled: nuxt-m5-docs 5a61ce02c -> 9530d9617 (7 commits, 175 files); M5-Git-Doc and m5stack-schematics-text already up to date.",
+    "Input dirs verified by rsync --dry-run: github/arduino (7 libs), github/StackFlow, github/uiflow-micropython, schematic, uiflow2-docs all showed 0 changes, so no copy was needed this round.",
+    "Huoshan structured uploads failed 32 times in the first pass with an empty doc_id returned by the API; the script keeps the old hash so those files re-entered the change set and succeeded on retry.",
+    "Residual: 1 PDF (IIC_IP5306_REG_V1.4.pdf, hosted on raw.githubusercontent.com) times out on upload; only the Chinese counterpart exists on OSS and it is already registered.",
+    "ESP ignore-keyword hits: 69; entries without verified index link rules are intentionally excluded from index.json.",
+    "Credential hygiene finding (not changed this round): upload scripts inline OSS/Volcengine/S3 access keys and document_registry.json stores pre-signed OSS URLs containing OSSAccessKeyId.",
+    "No remote deletions were performed: ESP keeps orphans by default and non-script-managed PDFs were preserved."
+  ]
+}
