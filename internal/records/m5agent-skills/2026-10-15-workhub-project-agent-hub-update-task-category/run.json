@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-15",
+  "kind": "infra_baseline",
+  "overall_status": "PASS",
+  "publish": "internal",
+  "title": "workhub-project-agent：拉取 Hub 更新（task_category / read 分页）并验证",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "internal Skill Hub artifact: workhub-project-agent",
+    "base_commit": "",
+    "request": "用户要求：再去 skillhub 更新一下日报 skill",
+    "hub_version": "updateCount=21, updatedAt=2026-10-15T04:04:18Z, size=38676, fileCount=5",
+    "previous_version": "updateCount=17, updatedAt=2026-10-14T07:01:18Z, size=31461, fileCount=5"
+  },
+  "hardware": {},
+  "firmware": {},
+  "execution": {
+    "environment": "Apple Silicon 工作站；技能自带只读客户端；内网 Skill Hub 与 WorkHub MCP（端点未公开）",
+    "install_target": "~/.codex/skills/workhub-project-agent",
+    "changed_files": ["SKILL.md", "agents/openai.yaml", "references/mcp-setup.md", "references/progress-expert-prompt.md", "scripts/workhub_mcp_client.py"],
+    "session_id": "01a0adf3-12ab-7ee2-8a8e-280ceced3621",
+    "started_at": "2026-10-15T13:45:00+08:00",
+    "finished_at": "2026-10-15T14:10:00+08:00"
+  },
+  "checks": [
+    {"name": "client code review", "status": "PASS",
+     "detail": "新增 --task-category；read 支持分页（limit 1-100 + snapshot/cursor）；search 可仅用 --query-plan；无凭据读取/外部命令/写操作"},
+    {"name": "install identity", "status": "PASS",
+     "detail": "与 Hub 包 diff -r 无差异；同时清理本地多余的 scripts/__pycache__"},
+    {"name": "task_category filter", "status": "PASS",
+     "detail": "risk：selected 20 任务 / 16 项目（tasks_total=20）；all：108 / 54；分页随子集收敛"},
+    {"name": "read pagination", "status": "PASS",
+     "detail": "3 个资源、limit=1：首页 returned=1/has_more=true/total=3，随后仅带 snapshot+cursor 可续页；连续 3 次复跑正常"},
+    {"name": "search with query-plan only", "status": "PASS",
+     "detail": "entity=project + pid 列表 → query_path=sql、total=3、PID 与请求一致"},
+    {"name": "argument validation", "status": "PASS",
+     "detail": "search 无 query/plan 报错；search --limit 51 报错；read --limit 100 通过"},
+    {"name": "risk subset precision regression", "status": "PASS",
+     "detail": "取全 20 条：completed 3 条、含「问题」15/20、明确阻塞措辞仅 1 条 → 判定精度未修，仅新增筛选"},
+    {"name": "blocker signal fix", "status": "NOT RUN",
+     "detail": "期望的判定修正未出现；已标注该子集不可直接引用"},
+    {"name": "codex skill reload", "status": "NOT RUN",
+     "detail": "内容更新需重启 Codex App 才重新注入，本次未重启"},
+    {"name": "management material generation", "status": "NOT RUN",
+     "detail": "只验证能力与字段，未按 progress-expert-prompt 产出成稿"},
+    {"name": "pagination edge cases", "status": "NOT RUN",
+     "detail": "未测快照过期、游标失效"}
+  ],
+  "evidence": ["evidence/update-and-verification.txt"],
+  "notes": [
+    "本次为拉取上游更新，非本地改写。",
+    "上游对 2026-10-14 反馈的响应是新增 task_category 筛选与使用约束，但 blocker 判定逻辑本身未改。",
+    "风险子集当前含已完成与常规「问题点修改」类任务，引用前必须人工核对。",
+    "验证中出现过一次不可复现的 read 续页参数报错，连续复跑 3 次正常，未记为缺陷。",
+    "回滚备份：~/Documents/skill-hub-backups/2026-10-15-workhub-project-agent-before-pull.zip。",
+    "本记录不含内网端点、同事姓名与产品名称。"
+  ]
+}

@@ -11,3 +11,4 @@
 | 2026-10-13 | workhub-project-agent：拉取 Hub 上游更新并验证游标分页 | PASS（安装一致 + 6 页取满 117 条；重启加载与分页边界 NOT RUN） | [查看](2026-10-13-workhub-project-agent-hub-update-pull/) |
 | 2026-10-13 | workhub-project-agent 使用复盘与优化建议（交技能优化人员） | PASS（P0 静默错解/文档缺失/能力缺口分级 + 8 条复现） | [查看](2026-10-13-workhub-project-agent-usage-feedback/) |
 | 2026-10-14 | workhub-project-agent：拉取 Hub 大版本（新增 analysis 操作）并验证 | PASS（安装一致 + analysis 端到端 + 反馈项回归；重启加载与管理层成稿 NOT RUN） | [查看](2026-10-14-workhub-project-agent-hub-update-analysis-op/) |
+| 2026-10-15 | workhub-project-agent：拉取 Hub 更新（task_category / read 分页）并验证 | PASS（新能力验证通过；blocker 判定精度仍未修） | [查看](2026-10-15-workhub-project-agent-hub-update-task-category/) |

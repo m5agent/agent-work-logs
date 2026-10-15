@@ -1,0 +1,57 @@
+# 版本变更与验证明细（脱敏）
+# 采集时间：2026-10-15 13:45-14:10 (+08:00)
+# 说明：内网端点已移除；不含同事姓名与产品名。
+
+## 一、版本对照
+| 项 | 拉取前 | 拉取后 |
+| --- | --- | --- |
+| updateCount | 17 | 21 |
+| updatedAt | 2026-10-14T07:01:18Z | 2026-10-15T04:04:18Z |
+| 包大小 | 31461 | 38676 |
+| 文件数 | 5 | 5 |
+| SKILL.md | 12582 B | 16360 B |
+| scripts 客户端 | 10273 B | 11228 B |
+| references/mcp-setup.md | 6026 B | 8219 B |
+| references/progress-expert-prompt.md | 2185 B | 2394 B |
+| agents/openai.yaml | 395 B | 475 B |
+
+## 二、客户端改动审阅
+1. 新增 `--task-category {all,risk,stalled,completed,active}`（analysis 专用）。
+2. `read` 支持分页：`--limit` 上限放宽到 100，支持 `--snapshot-id` + `--cursor`；`search` 仍为 1–20。
+3. `search` 允许**只用** `--query-plan`（不强制 `--query`）。
+4. 报错信息更明确（如「search --limit must be between 1 and 20」「read --limit must be between 1 and 100」）。
+5. 审阅结论：无凭据读取/硬编码、无外部命令执行、无写操作；仍为只读客户端。
+
+## 三、文档改动要点
+- SKILL.md 新增使用约束：「问卡点/风险/阻塞必须传 `task_category="risk"`，只接收风险任务和相关项目；
+  不要把普通任务带入卡点分析」。
+- 补充首次 analysis 响应会**物化服务端短时快照**，后续分页取自同一快照，不再读实时表；`max_tasks`/`max_projects` 为传输页大小。
+- `progress-expert-prompt.md` 增加同口径约束（卡点分析不得自行补回全量任务）。
+
+## 四、验证命令与结果
+| 验证项 | 形态 | 结果 |
+| --- | --- | --- |
+| risk 过滤 | analysis `--task-category risk`（单日） | selected_task_count 20、selected_project_count 16；pagination.tasks_total=20 |
+| all 对照 | analysis `--task-category all`（同日） | selected 108 / 54 |
+| read 分页 | `read` 3 个资源、`--limit 1`，随后仅带 snapshot+cursor 续页 | 首页 returned=1、has_more=true、total=3；续页正常返回，连续 3 次复跑均 OK |
+| search 仅 query-plan | `{"entity":"project","pid":[431,296,324]}` | query_path=sql、total=3、返回 PID 与请求完全一致 |
+| search 参数校验 | 无 query 无 plan | 报错 "search requires --query or --query-plan" |
+| search limit 边界 | `--limit 51` | 报错 "search --limit must be between 1 and 20" |
+| read limit 边界 | `--limit 100` | 通过 |
+
+## 五、风险子集精度回归（未修）
+- `task_category=risk` 取全 20 条：
+  - state 分布：active 17、completed 3
+  - 已完成（100%）3 条
+  - 正文含「问题」15/20
+  - 含明确阻塞措辞（等待/依赖/受阻/卡住/未到货/缺料/卡点/外部）：仅 1 条
+- 典型误报：某条正文为「任务完成度：100%……模具化设计和结构问题点修改，报价资料已发出」，state=completed，仍标 `blocker`。
+- 结论：`task_category` 提供了**筛选**，但未提升**判定质量**；该子集不能直接当卡点清单使用。
+
+## 六、本地清理
+- 本机技能目录存在 `scripts/__pycache__`（Python 导入产生），已删除；清理后与 Hub 包 `diff -r` 无差异。
+
+## 七、仍未修（引用时需注意）
+- `blocker`/签名判定精度（本次仅加筛选，未改判定）。
+- 项目层 `percent`/`stage` 仍为空值。
+- CLI 参数范围仍未全部写入 SKILL.md（客户端可硬报错兜底）。
