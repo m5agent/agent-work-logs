@@ -29,6 +29,7 @@
 - 只读探针 3（设备匹配）：`evidence/probe-device-match.summary.json`
 - 设计文档：`evidence/design.md`
 - 可交付 Skill：`code-skill/firmware-review-agent/`
+- 对方对接材料：`deliverable/`（人读文档 + OpenAPI 变更片段）
 
 ## 文件
 

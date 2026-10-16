@@ -1,0 +1,402 @@
+# M5Burner Agent Review —— 变更建议 OpenAPI 3.1 片段
+# 用途：可直接 diff/合并进现有 /v3/api-docs 定义，或整份喂给编码 Agent 作为实现输入。
+# 约定：仅包含「变更/新增」部分；未列出的现有接口保持原样。
+# 版本：v1.0  日期：2026-10-16
+openapi: 3.1.0
+info:
+  title: M5Burner Agent Review - Proposed Changes
+  version: 1.0.0
+  description: |
+    Agent 固件审查接口的分阶段审查、租约、幂等与可回读能力建议。
+    所有新增字段均为可选或新增端点，向后兼容。
+
+servers:
+  - url: /api/v1
+
+tags:
+  - name: 第三方固件审核
+
+security:
+  - AgentToken: []
+
+paths:
+  /integrations/firmwares/agent-review/firmware-reviews:
+    get:
+      tags: [第三方固件审核]
+      summary: 查询审核列表（新增过滤：status / stage / updatedAfter）
+      operationId: listAgentFirmwareReviews
+      parameters:
+        - { name: status,       in: query, required: false, schema: { $ref: '#/components/schemas/ReviewStatus' } }
+        - { name: stage,        in: query, required: false, schema: { $ref: '#/components/schemas/ReviewStage' } }
+        - { name: updatedAfter, in: query, required: false, schema: { type: string, format: date-time } }
+        - { name: pageNum,      in: query, required: false, schema: { type: integer, format: int32, default: 1 } }
+        - { name: pageSize,     in: query, required: false, schema: { type: integer, format: int32, default: 20 } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code: { type: integer }
+                  msg:  { type: string }
+                  total: { type: integer, format: int64 }
+                  rows:
+                    type: array
+                    items: { $ref: '#/components/schemas/FirmwareReviewDetailVO' }
+    post:
+      tags: [第三方固件审核]
+      summary: 提交固件版本 Agent 审核结果（新增幂等键与结构化字段）
+      operationId: reviewFirmwareByAgent
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: false
+          description: 客户端幂等键；重复提交返回首次结果并置 replayed=true
+          schema: { type: string, maxLength: 128 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FirmwareAgentReviewRequest' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AjaxResultFirmwareReviewResultVO' }
+
+  /integrations/firmwares/agent-review/firmware-reviews/{versionId}:
+    get:
+      tags: [第三方固件审核]
+      summary: 查询单个固件版本审核状态与历史（新增）
+      operationId: getAgentFirmwareReview
+      parameters:
+        - { name: versionId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AjaxResultFirmwareReviewDetail' }
+        '404':
+          description: 未找到
+
+  /integrations/firmwares/agent-review/firmware-reviews/{versionId}/claim:
+    post:
+      tags: [第三方固件审核]
+      summary: 领取审查任务（新增，带 TTL 租约）
+      operationId: claimFirmwareReview
+      parameters:
+        - { name: versionId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ClaimRequest' }
+      responses:
+        '200':
+          description: 领取成功
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AjaxResultClaim' }
+        '409':
+          description: 已被他人领取
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AjaxResultClaimConflict' }
+    delete:
+      tags: [第三方固件审核]
+      summary: 释放审查租约（新增）
+      operationId: releaseFirmwareReviewClaim
+      parameters:
+        - { name: versionId, in: path, required: true, schema: { type: string } }
+        - { $ref: '#/components/parameters/ReviewLease' }
+      responses:
+        '200': { description: 已释放或本已释放 }
+
+  /integrations/firmwares/agent-review/firmware-reviews/{versionId}/claim/renew:
+    post:
+      tags: [第三方固件审核]
+      summary: 续租审查任务（新增）
+      operationId: renewFirmwareReviewClaim
+      parameters:
+        - { name: versionId, in: path, required: true, schema: { type: string } }
+        - { $ref: '#/components/parameters/ReviewLease' }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: { ttlMs: { type: integer, format: int64, minimum: 60000 } }
+      responses:
+        '200': { description: 已续租 }
+        '409': { description: 租约已失效或被他人持有 }
+
+  /integrations/firmwares/agent-review/firmware-reviews/stages:
+    post:
+      tags: [第三方固件审核]
+      summary: 分阶段提交审查结果（新增）
+      description: |
+        允许 Agent 先完成 CONTENT / STATIC 并推进状态到 AgentPartial，
+        HARDWARE 阶段可稍后补交。服务端据已完成阶段推导 afterStatus。
+      operationId: submitFirmwareReviewStage
+      parameters:
+        - { $ref: '#/components/parameters/ReviewLease' }
+        - name: Idempotency-Key
+          in: header
+          required: false
+          schema: { type: string, maxLength: 128 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FirmwareReviewStageRequest' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AjaxResultFirmwareReviewStageResult' }
+        '409':
+          description: 租约无效或条目已被他人领取
+
+components:
+  securitySchemes:
+    # 现有实现：自定义头；补上定义以便 OpenAPI 生成器自动注入
+    AgentToken:
+      type: apiKey
+      in: header
+      name: X-WebBurner-Agent-Token
+      description: |
+        Agent 通道凭据。必须声明为 required，否则生成的客户端会漏带该头
+        （现状：参数声明 required=false 且未注册 securityScheme，但实际缺失返回 401）。
+
+  parameters:
+    ReviewLease:
+      name: X-Review-Lease
+      in: header
+      required: false
+      description: claim 返回的一次性租约 token
+      schema: { type: string }
+
+  schemas:
+    ReviewStage:
+      type: string
+      enum: [CONTENT, STATIC, HARDWARE]
+
+    StageResult:
+      type: string
+      enum: [PASS, FAIL, NOT_RUN, PARTIAL]
+
+    ReviewStatus:
+      type: string
+      description: 建议状态枚举
+      enum:
+        - PENDING
+        - AGENT_REVIEWING
+        - AGENT_PARTIAL
+        - AGENT_REVIEWED
+        - PUBLISHED
+        - REJECTED
+        - WITHDRAWN
+
+    FindingSeverity:
+      type: string
+      enum: [INFO, WARN, BLOCK]
+
+    FindingCode:
+      type: string
+      description: 建议固定枚举，便于聚合统计
+      enum:
+        - DESC_VIOLENCE
+        - DESC_PORN
+        - DESC_ILLEGAL
+        - DESC_AD
+        - DESC_EMPTY
+        - DESC_PLACEHOLDER
+        - DEVICE_MISMATCH
+        - BIN_HASH_MISMATCH
+        - BIN_FORMAT_INVALID
+        - FLASH_FAILED
+        - NO_BOOT_LOG
+        - FUNCTION_TEST_FAILED
+        - NO_MATCHING_HARDWARE
+
+    Finding:
+      type: object
+      required: [code, severity]
+      properties:
+        code:     { $ref: '#/components/schemas/FindingCode' }
+        severity: { $ref: '#/components/schemas/FindingSeverity' }
+        field:    { type: string, description: 命中的字段名，如 versionDescription }
+        detail:   { type: string }
+        excerpt:  { type: string, description: 命中的原始片段（截断） }
+
+    AgentIdentity:
+      type: object
+      properties:
+        name:    { type: string, example: m5agent }
+        version: { type: string, example: 0.1.0 }
+
+    ClaimRequest:
+      type: object
+      required: [owner]
+      properties:
+        owner: { type: string, example: m5agent/review-worker-1 }
+        ttlMs: { type: integer, format: int64, minimum: 60000, default: 600000 }
+
+    ClaimView:
+      type: object
+      properties:
+        leaseId:   { type: string }
+        token:     { type: string, description: 仅返回一次，服务端只存哈希 }
+        expiresAt: { type: string, format: date-time }
+
+    ClaimConflict:
+      type: object
+      properties:
+        owner:       { type: string }
+        expiresAt:   { type: string, format: date-time }
+        remainingMs: { type: integer, format: int64 }
+
+    FirmwareReviewStageRequest:
+      type: object
+      required: [versionId, stage, result]
+      properties:
+        versionId:   { type: string }
+        stage:       { $ref: '#/components/schemas/ReviewStage' }
+        result:      { $ref: '#/components/schemas/StageResult' }
+        contentHash: { type: string, description: BIN sha256 或资料内容 hash，用于判断条目是否已变更 }
+        findings:
+          type: array
+          items: { $ref: '#/components/schemas/Finding' }
+        evidenceUrl: { type: string, description: 结构化证据包地址（可选） }
+        agent:       { $ref: '#/components/schemas/AgentIdentity' }
+
+    FirmwareReviewStageResult:
+      type: object
+      properties:
+        versionId:    { type: string }
+        beforeStatus: { $ref: '#/components/schemas/ReviewStatus' }
+        afterStatus:  { $ref: '#/components/schemas/ReviewStatus' }
+        stages:
+          type: object
+          additionalProperties: { $ref: '#/components/schemas/StageResult' }
+        replayed: { type: boolean, description: true = 命中幂等键，返回首次结果 }
+
+    FirmwareAgentReviewRequest:
+      type: object
+      required: [conclusion, passed, versionId]
+      properties:
+        versionId:  { type: string }
+        passed:     { type: boolean, description: 是否通过 Agent 实机测试 }
+        conclusion: { type: string, maxLength: 200 }
+        # --- 新增（均可选） ---
+        reasonCode:  { $ref: '#/components/schemas/FindingCode' }
+        evidenceUrl: { type: string }
+        stages:
+          type: object
+          additionalProperties: { $ref: '#/components/schemas/StageResult' }
+
+    FirmwareReviewResultVO:
+      type: object
+      properties:
+        versionId:             { type: string }
+        beforeStatus:          { $ref: '#/components/schemas/ReviewStatus' }
+        afterStatus:           { $ref: '#/components/schemas/ReviewStatus' }
+        reason:                { type: string }
+        currentVersionUpdated: { type: boolean }
+        emailQueued:           { type: boolean }
+        agentReviewResult:     { type: string }
+        replayed:              { type: boolean, description: 新增：是否命中幂等键 }
+
+    FirmwareReviewDetailVO:
+      type: object
+      description: 沿用现有字段，新增 stages / reviewHistory / deviceModels
+      properties:
+        firmwareId:          { type: string }
+        versionId:           { type: string }
+        firmwareName:        { type: string }
+        versionName:         { type: string }
+        status:              { $ref: '#/components/schemas/ReviewStatus' }
+        allowedActions:      { type: array, items: { type: string } }
+        agentReviewResult:   { type: string }
+        binFile:
+          type: object
+          properties:
+            fileName:    { type: string }
+            fileSize:    { type: integer, format: int64 }
+            sha256:      { type: string }
+            downloadUrl: { type: string, description: '建议明确：是否签名、是否有有效期' }
+        deviceNames:
+          type: array
+          items: { type: string }
+          description: 现有自由文本字段（保留）
+        deviceModels:
+          type: array
+          description: 新增：机器可读设备标识，用于与硬件侧选机
+          items:
+            type: object
+            properties:
+              modelId:   { type: string, example: chain_dualkey }
+              modelName: { type: string, example: Chain DualKey }
+              sku:       { type: string, example: C152 }
+              targetChip: { type: string, example: esp32s3 }
+        stages:
+          type: object
+          additionalProperties: { $ref: '#/components/schemas/StageResult' }
+        reviewHistory:
+          type: array
+          items:
+            type: object
+            properties:
+              stage:    { $ref: '#/components/schemas/ReviewStage' }
+              result:   { $ref: '#/components/schemas/StageResult' }
+              at:       { type: string, format: date-time }
+              agent:    { type: string }
+              operator: { type: string, description: agent | human }
+
+    FirmwareReviewDetail:
+      allOf:
+        - $ref: '#/components/schemas/FirmwareReviewDetailVO'
+
+    AjaxResultFirmwareReviewResultVO:
+      type: object
+      properties:
+        code:      { type: integer, format: int32 }
+        msg:       { type: string }
+        data:      { $ref: '#/components/schemas/FirmwareReviewResultVO' }
+        requestId: { type: string, description: 建议作为稳定对账标识 }
+
+    AjaxResultFirmwareReviewStageResult:
+      type: object
+      properties:
+        code:      { type: integer, format: int32 }
+        msg:       { type: string }
+        data:      { $ref: '#/components/schemas/FirmwareReviewStageResult' }
+        requestId: { type: string }
+
+    AjaxResultFirmwareReviewDetail:
+      type: object
+      properties:
+        code:      { type: integer, format: int32 }
+        msg:       { type: string }
+        data:      { $ref: '#/components/schemas/FirmwareReviewDetail' }
+        requestId: { type: string }
+
+    AjaxResultClaim:
+      type: object
+      properties:
+        code: { type: integer, format: int32 }
+        msg:  { type: string }
+        data: { $ref: '#/components/schemas/ClaimView' }
+
+    AjaxResultClaimConflict:
+      type: object
+      properties:
+        code: { type: integer, format: int32, example: 409 }
+        msg:  { type: string, example: already claimed }
+        data: { $ref: '#/components/schemas/ClaimConflict' }
