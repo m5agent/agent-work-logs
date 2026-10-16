@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-16",
+  "kind": "report",
+  "overall_status": "PASS",
+  "title": "M5Burner Agent Review x Device Test Center automated firmware review design",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "esp-flasher-by-esp32p4",
+    "base_commit": "8bd4d4a"
+  },
+  "hardware": {
+    "inventory_observed": 5,
+    "used": 0,
+    "note": "read-only inventory only; no device was flashed, reset or powered"
+  },
+  "firmware": {
+    "pending_versions_observed": 2,
+    "pending_revisions_observed": 3,
+    "sha256": "1d79fd1909f591b9a3535da4994bf6a3704cddedc57ceb98494f0af5bb323437",
+    "size": 8384512,
+    "declared_vs_actual": "match"
+  },
+  "execution": {
+    "environment": "macOS host; internal test center control plane; internal burner service; read-only probes",
+    "task_id": "",
+    "session_id": ""
+  },
+  "checks": [
+    {"name": "openapi_reachable", "status": "PASS", "detail": "GET /v3/api-docs -> 200, 97 paths, no auth"},
+    {"name": "agent_token_scope", "status": "PASS", "detail": "agent token limited to 4 agent-review endpoints; wrong/missing -> 401; admin requires JWT bearer"},
+    {"name": "firmware_download_route", "status": "PASS", "detail": "version download endpoint requires JWT (401 for agent token); binFile.downloadUrl works anonymously"},
+    {"name": "bin_sha256_and_size", "status": "PASS", "detail": "downloaded bin matches declared sha256 and size exactly"},
+    {"name": "device_match", "status": "FAIL", "detail": "declared deviceNames have no matching DUT in the test center pool"},
+    {"name": "flash_and_run", "status": "NOT RUN", "detail": "design phase is read-only; no authorization given"},
+    {"name": "submit_conclusion", "status": "NOT RUN", "detail": "no submission performed"}
+  ],
+  "evidence": [
+    "evidence/api-facts.md",
+    "evidence/probe-pending.summary.json",
+    "evidence/probe-verify.summary.json",
+    "evidence/probe-device-match.summary.json",
+    "evidence/design.md"
+  ],
+  "notes": [
+    "No internal endpoint, node id, firmware id or credential is stored in this record.",
+    "passed=true/false to afterStatus mapping is unconfirmed (not enumerated in the API schema)."
+  ]
+}
