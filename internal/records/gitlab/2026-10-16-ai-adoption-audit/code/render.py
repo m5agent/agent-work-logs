@@ -18,12 +18,19 @@ def load(name):
 repos = load("repo-metrics.json")
 people = load("people-metrics.json")
 projects = load("projects.json")
+root_scan = load("root-agents-scan.json")
+visible_nonself = [r for r in root_scan if not (r.get("kind") == "user" and str(r.get("path") or "").startswith("dev.bot/"))]
+visible_root_present = sum(r.get("root_agents") is True for r in visible_nonself)
+visible_root_missing = sum(r.get("root_agents") is False for r in visible_nonself)
 summary = {
-    "visible_projects": len(projects),
+    "all_visible_projects": len(projects),
+    "visible_projects": len(visible_nonself),
+    "self_projects_removed": len(projects) - len(visible_nonself),
     "repos": len(repos),
     "personal": sum(1 for r in repos if r["namespace_kind"] == "user"),
     "group": sum(1 for r in repos if r["namespace_kind"] == "group"),
     "commits": sum(r["commits_30d"] for r in repos),
+    "self_commits_removed": sum(r["self_commits_removed_30d"] for r in repos) + (848 - sum(r["commits_30d"] + r["self_commits_removed_30d"] for r in repos)),
     "direct": sum(1 for r in repos if r["direct_evidence"]),
     "sampled_repos": sum(1 for r in repos if r["sample_count"] > 0),
     "sampled_commits": sum(r["sample_count"] for r in repos),
@@ -32,11 +39,23 @@ summary = {
     "grades": {g: sum(1 for r in repos if r["grade"] == g) for g in "ABCD"},
     "personal_grades": {g: sum(1 for r in repos if r["namespace_kind"] == "user" and r["grade"] == g) for g in "ABCD"},
     "group_grades": {g: sum(1 for r in repos if r["namespace_kind"] == "group" and r["grade"] == g) for g in "ABCD"},
+    "root_agents_present": sum(1 for r in repos if r["has_root_agents_md"]),
+    "root_agents_missing": sum(1 for r in repos if not r["has_root_agents_md"]),
+    "any_agents_present": sum(1 for r in repos if r["has_any_agents_md"]),
+    "any_agents_missing": sum(1 for r in repos if not r["has_any_agents_md"]),
+    "visible_root_agents_present": visible_root_present,
+    "visible_root_agents_missing": visible_root_missing,
+    "agent_like_commits": sum(r["agent_like_commits_all"] for r in repos),
+    "direct_agent_commits": sum(r["direct_agent_commits_all"] for r in repos),
+    "structured_only_commits": sum(r["structured_only_commits_all"] for r in repos),
+    "no_agent_like_repos": sum(1 for r in repos if r["no_agent_like_commits"]),
+    "no_direct_repos": sum(1 for r in repos if r["direct_agent_commits_all"] == 0),
     "evidence_counts": Counter({k: sum(1 for r in repos if k in r["evidence_reasons"].split(";")) for k in [
         "agent_instructions", "agent_tool_config", "agent_roles_or_prompts", "agent_author_commits",
         "ai_branch_names", "ai_commit_messages", "ai_merge_request_text", "ai_artifacts_or_knowledge_paths"
     ]}),
 }
+
 
 GRADE_LABEL = {"A": "A", "B": "B", "C": "C", "D": "D"}
 EV_LABEL = {"DIRECT": "直接证据", "INDIRECT": "间接信号", "NONE_OBSERVED": "未观察到证据"}
@@ -177,27 +196,29 @@ def render_report():
         return "| " + " | ".join(headers) + " |\n|" + "|".join(["---"] * len(headers)) + "|\n" + "\n".join("| " + " | ".join(str(x).replace("|", "\\|") for x in row) + " |" for row in rows)
     lines = []
     lines += [
-        "# 内部 GitLab AI 优化度审计报告",
+        "# 内部 GitLab AI 优化度审计报告（修订版）",
         "",
-        f"- 审计日期：`2026-10-16`",
-        f"- 审计范围：dev.bot 可见 {summary['visible_projects']} 个 GitLab 项目；近 30 天有提交的 {summary['repos']} 个仓库进入主榜。",
-        f"- 时间窗：30 天主榜 `2026-09-16` 至 `2026-10-16`；90 天趋势 `2026-07-16` 至 `2026-10-16`。",
-        f"- 数据规模：{summary['commits']} 次 30 天提交，{summary['personal']} 个个人仓库，{summary['group']} 个组仓库。",
-        f"- 交付层级：内部审计；未做逐仓构建、烧录或运行验证。",
+        "- 审计日期：`2026-10-16`",
+        f"- 审计范围：dev.bot 可见 {summary['all_visible_projects']} 个项目；剔除 {summary['self_projects_removed']} 个 dev.bot 自有仓库后为 {summary['visible_projects']} 个。",
+        f"- 主榜：近 30 天在非自有仓库中有剩余非自有提交的 {summary['repos']} 个仓库，其中个人 {summary['personal']} 个、组 {summary['group']} 个。",
+        f"- 数据规模：{summary['commits']} 次非自有提交；另有 {summary['self_commits_removed']} 次自有提交已从统计中剔除。",
+        "- 时间窗：30 天主榜 `2026-09-16` 至 `2026-10-16`；90 天趋势 `2026-07-16` 起。",
         "",
         "## 执行摘要",
         "",
-        f"本次共计算 {summary['repos']} 个仓库的 AI 优化度，综合分为 0–100；AI 证据层占 70 分，工程优化层占 30 分。结果分布为 A/B/C/D = {summary['grades']['A']}/{summary['grades']['B']}/{summary['grades']['C']}/{summary['grades']['D']}。",
-        f"直接 AI 证据仓库 {summary['direct']} 个，抽样审查仓库 {summary['sampled_repos']} 个、抽样提交 {summary['sampled_commits']} 个。人员榜中实名人类 {summary['human_people']} 人，agent/机器人账号 {summary['agent_people']} 个，另列不混排。",
+        f"修订版已排除 m5agent/dev.bot 自有仓库和自有提交，并按提交人、显式 AI 关键词和结构化详细说明重新分类 agent-like 提交。仓库综合分仍按 AI 证据 70 分、工程优化 30 分计算，结果分布为 A/B/C/D = {summary['grades']['A']}/{summary['grades']['B']}/{summary['grades']['C']}/{summary['grades']['D']}。",
+        f"AGENTS.md 在活跃仓库中的初始化率很低：根目录缺失 {summary['root_agents_missing']}/{summary['repos']}（{100*summary['root_agents_missing']/summary['repos']:.1f}%）；若嵌套目录也算，缺失 {summary['any_agents_missing']}/{summary['repos']}（{100*summary['any_agents_missing']/summary['repos']:.1f}%）。",
+        f"agent-like 提交为 {summary['agent_like_commits']}/{summary['commits']}（{100*summary['agent_like_commits']/summary['commits']:.1f}%）；其中提交人或显式 AI 关键词直接命中的为 {summary['direct_agent_commits']} 次（{100*summary['direct_agent_commits']/summary['commits']:.1f}%），仅通过结构化详细说明识别的新增 {summary['structured_only_commits']} 次（{100*summary['structured_only_commits']/summary['commits']:.1f}%）。",
+        f"仓库覆盖方面，{summary['no_agent_like_repos']}/{summary['repos']}（{100*summary['no_agent_like_repos']/summary['repos']:.1f}%）未观察到 agent-like 提交；严格只按作者或显式 AI 关键词，{summary['no_direct_repos']}/{summary['repos']}（{100*summary['no_direct_repos']/summary['repos']:.1f}%）没有直接证据。",
         "",
-        "### 关键判断",
+        "### 重点结论",
         "",
-        "- AI 工具使用证据主要集中在少数高活跃仓库：`AGENTS.md`/`CLAUDE.md`、`.github/agents`/`.github/prompts`、`m5agent` 提交、`codex/`/`m5agent/` 分支和 AI 关键词提交消息。",
-        "- 个人仓库与组仓库的平均分接近，但个人仓库贡献了更多近期提交；差异主要来自命名空间活跃度，而不是平台类型本身。",
-        "- 多数仓库能观察到工程基础或提交活跃度，却没有直接 AI 使用证据；报告统一写成“未观察到 AI 证据”，不推断代码作者。",
-        f"- 90 天趋势标签：加速 {sum(1 for r in repos if r['trend']=='ACCELERATING')}、稳定 {sum(1 for r in repos if r['trend']=='STEADY')}、降温 {sum(1 for r in repos if r['trend']=='COOLING')}、新增/持平 {sum(1 for r in repos if r['trend']=='NEW_OR_FLAT')}。",
+        "- 自有仓库和自有提交不计入主榜；原先 `agent-work-logs`、`build-esp-docker` 等自有仓库及 m5agent 提交已移除。",
+        "- 当前 agent-like 提交远低于把自有提交计入时的水平，说明此前的高占比主要来自 m5agent 自身活动。",
+        "- 结构化说明识别是启发式补充，不是 AI 作者证明；报告同时保留直接证据和非直接结构信号的边界。",
+        "- AGENTS.md 缺失仍是最大基础设施缺口，尤其是个人仓库；许多仓库即使有详细提交，也没有把 agent 约定固化到仓库中。",
         "",
-        f"![AI 优化度总览](ai-adoption-overview.png)",
+        "![AI 优化度总览](ai-adoption-overview.png)",
         "",
         "## 方法与评分",
         "",
@@ -209,7 +230,15 @@ def render_report():
         "| 工程优化 | 20 | CI、格式化、lint/typecheck、测试、文档、依赖锁定或版本固定 |",
         "| 改动质量 | 10 | 约定式提交、提交粒度、抽样 diff 中测试/文档同步、生成物/二进制/回滚风险 |",
         "",
-        "证据等级：`DIRECT` 为直接证据，`INDIRECT` 只有工程或规范信号，`NONE_OBSERVED` 为本次未观察到 AI 证据。所有仓库均保留 `confidence` 和 `diff_review` 边界。",
+        "agent-like 提交补充分类：直接命中提交人或显式 AI 关键词；结构化命中要求至少 4 个非空行、至少 160 字符，并包含列表、结构化标题字段或测试/验证/构建等关键词。结构化识别只作为补充信号，不自动抬高综合分。",
+        "",
+        "## AGENTS.md 与 agent-like 提交",
+        "",
+        f"- 全部可见项目剔除自有仓库后：{summary['visible_root_agents_present']}/{summary['visible_projects']} 根目录有 AGENTS.md，缺失 {summary['visible_root_agents_missing']}/{summary['visible_projects']}（{100*summary['visible_root_agents_missing']/summary['visible_projects']:.1f}%）。",
+        f"- 非自有活跃仓库：根目录有 AGENTS.md {summary['root_agents_present']} 个，缺失 {summary['root_agents_missing']} 个（{100*summary['root_agents_missing']/summary['repos']:.1f}%）。",
+        f"- 含嵌套目录：有 AGENTS.md {summary['any_agents_present']} 个，缺失 {summary['any_agents_missing']} 个（{100*summary['any_agents_missing']/summary['repos']:.1f}%）。",
+        f"- agent-like 提交：{summary['agent_like_commits']}/{summary['commits']}（{100*summary['agent_like_commits']/summary['commits']:.1f}%）。",
+        f"- 没有 agent-like 提交的仓库：{summary['no_agent_like_repos']}/{summary['repos']}（{100*summary['no_agent_like_repos']/summary['repos']:.1f}%）。",
         "",
         "## 仓库结果",
         "",
@@ -234,32 +263,32 @@ def render_report():
         "",
         "## 实名人员榜",
         "",
-        "只统计 30 天内非合并提交不少于 3 次的人；agent/机器人账号单列。人员分是 AI 协作成熟度，不是绩效分。",
+        "自有提交已剔除；只统计 30 天内非合并提交不少于 3 次的实名人员。人员分是协作成熟度，不是绩效分。",
         "",
-        md_table(["类型", "姓名", "非合并提交", "活跃仓库", "AI 消息提交", "AI 分支仓库", "分数", "级别"], [
-            [p["person_type"], p["display_name"], p["nonmerge_commits_30d"], p["active_repos_30d"], p["ai_message_commits_30d"], p["ai_branch_repos_30d"], p["ai_collaboration_score"], p["grade"]]
+        md_table(["姓名", "非合并提交", "活跃仓库", "AI 消息提交", "AI 分支仓库", "分数", "级别"], [
+            [p["display_name"], p["nonmerge_commits_30d"], p["active_repos_30d"], p["ai_message_commits_30d"], p["ai_branch_repos_30d"], p["ai_collaboration_score"], p["grade"]]
             for p in humans
         ]),
         "",
-        "### Agent/机器人账号（单列）",
+        "### Agent/机器人账号",
         "",
-        md_table(["账号", "非合并提交", "活跃仓库", "AI 消息提交", "AI 分支仓库", "分数", "级别"], [[p["display_name"], p["nonmerge_commits_30d"], p["active_repos_30d"], p["ai_message_commits_30d"], p["ai_branch_repos_30d"], p["ai_collaboration_score"], p["grade"]] for p in agents]),
+        "本轮已按要求剔除 m5agent/dev.bot 自有提交，因此不再列入人员对比。",
         "",
         "## 团队建议",
         "",
-        "1. **先补可追溯的 AI 使用约定。** 高频仓库优先加入 `AGENTS.md`/`CLAUDE.md`、agent 分支命名和提交/ MR 说明，避免只有结果、没有使用路径。",
-        "2. **把 AI 适配和工程质量分开看。** CI、测试、格式化、文档和依赖锁定仍然是基础项，不能因为“有 agent”就跳过。",
-        "3. **给高活跃个人仓库做轻量治理。** 个人仓库开发速度快，但本次观察到部分超大提交、生成物或二进制进入历史；应约定变更粒度、产物目录和 review 边界。",
-        "4. **人员层面采用试点而不是考核。** 对没有直接 AI 证据但提交纪律较好的人，建议在一个仓库试点 agent 分支/ trailer；对有直接证据的人，要求把验证和未覆盖项写进提交或 MR。",
-        "5. **建立月度追踪。** 复用本次 CSV 字段，按月比较直接证据、工程优化和改动质量，不要把一次静态审计当成最终结论。",
+        "1. **先把 AGENTS.md 作为仓库级基础项。** 个人仓库和开发仓优先在根目录初始化；复杂仓库再增加模块级 AGENTS.md。",
+        "2. **区分直接 AI 证据和结构化疑似提交。** 不要用详细说明单独证明 AI 作者身份，但可以把它作为流程改进观察项。",
+        "3. **人员层面采用试点而不是考核。** 对没有直接 agent 证据的活跃仓库，先试点 agent 分支、显式 trailer、结构化验证说明。",
+        "4. **继续治理大提交和生成物。** 排除 vendored/build 内容，拆分大改动，让 agent-like 证据和人工审查都更可信。",
+        "5. **建立月度追踪。** 复用 CSV 字段，按月比较非自有 AGENTS.md 初始化率、agent-like 提交占比和工程质量。",
         "",
         "## 未覆盖项与解释边界",
         "",
-        "- 没有逐仓构建、烧录、硬件验证或运行测试；“代码是否由 AI 生成”不能仅凭代码风格推断。",
-        "- 30 天主榜只覆盖默认分支提交；未合并分支只用于分支名和工具使用证据。",
-        "- 90 天趋势以同一 79 个 30 天主榜仓库为基数；90 天新增但近 30 天无提交的仓库仅做总体范围说明。",
-        "- 人员身份按显示名归并，同名可能被合并；`people-ai-metrics.csv` 保留稳定匿名 `person_id`，不在报告中输出邮箱。",
-        "- 审计为只读；没有修改、评论、合并、打标签或推送任何被审计仓库。归档只进入内部 work-log 仓库。",
+        "- 没有逐仓构建、烧录、硬件验证或运行测试；“代码是否由 AI 生成”不能仅凭提交说明或代码风格推断。",
+        "- 主干统计只覆盖默认分支提交；未合并分支只用于分支名和工具使用证据。",
+        "- 自有仓库和自有提交已剔除；人员身份按显示名归并，同名可能被合并。",
+        "- 结构化识别是启发式，不等于证明 AI 作者；CSV 同时保留直接证据和结构化补充字段。",
+        "- 审计为只读；没有修改、评论、合并、打标签或推送任何被审计仓库。",
         "",
         "## 文件索引",
         "",
@@ -296,13 +325,13 @@ def render_dashboard():
     personal = sorted([r for r in repos if r["namespace_kind"] == "user"], key=lambda r: -r["total_score"])[:8]
     group = sorted([r for r in repos if r["namespace_kind"] == "group"], key=lambda r: -r["total_score"])[:8]
     html_doc = f'''<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>内部 GitLab AI 优化度审计</title><style>{common_css()}</style></head>
-<body><main class="wrap"><div class="eyebrow">INTERNAL AUDIT · 2026-10-16</div><h1>内部 GitLab AI 优化度审计</h1><p>范围：dev.bot 当前可见的 {summary['visible_projects']} 个项目；主榜为近 30 天有提交的 {summary['repos']} 个仓库。分数是“AI 使用与适配证据”和“工程优化信号”的组合，不代表代码作者证明。</p>
+<body><main class="wrap"><div class="eyebrow">INTERNAL AUDIT · REVISED · 2026-10-16</div><h1>内部 GitLab AI 优化度审计</h1><p>范围：dev.bot 可见 {summary['all_visible_projects']} 个项目，剔除 {summary['self_projects_removed']} 个 dev.bot 自有仓库后为 {summary['visible_projects']} 个；主榜为近 30 天有剩余非自有提交的 {summary['repos']} 个仓库。m5agent/dev.bot 自有提交已全部剔除。</p>
 <div class="kpis">
-<div class="kpi"><b>{summary['visible_projects']}</b><span>可见项目</span></div><div class="kpi"><b>{summary['repos']}</b><span>30 天提交活跃仓库</span></div><div class="kpi"><b>{summary['personal']}</b><span>个人命名空间</span></div><div class="kpi"><b>{summary['group']}</b><span>组命名空间</span></div><div class="kpi"><b>{summary['commits']}</b><span>30 天提交</span></div><div class="kpi"><b>{summary['direct']}</b><span>直接 AI 证据仓库</span></div>
-</div><div class="grid"><section class="card"><h3>等级分布</h3>{heatmap_svg()}<p class="small">颜色深浅表示数量；珊瑚色为重点单元。完整 79 仓明细见下方表格。</p></section><section class="card"><h3>证据类型覆盖</h3><div class="bars">{''.join(f'<div class="bar-row"><div class="bar-label"><span>{e(k)}</span><b>{v}</b></div><div class="bar-track"><i style="width:{max(2,v/max(1,max(summary["evidence_counts"].values()))*100):.1f}%"></i></div></div>' for k,v in summary["evidence_counts"].items())}</div><p class="small">同一仓库可命中多种证据；只统计直接或半直接 AI 路径。</p></section></div>
-<div class="rule"></div><h2>仓库分数概览</h2><div class="grid"><section class="card"><h3>综合 Top 8</h3><div class="bars">{bar_rows(top)}</div></section><section class="card"><h3>个人仓库 Top 8</h3><div class="bars">{bar_rows(personal)}</div></section></div><div class="grid"><section class="card"><h3>组仓库 Top 8</h3><div class="bars">{bar_rows(group)}</div></section><section class="card"><h3>解释口径</h3><p>“直接证据”包括仓库自身 agent 配置、agent 作者/分支、AI commit/MR 文本和明确 AI 工作流。工程分来自 CI、测试、格式化、文档、依赖锁定和抽样 diff。未观察到证据不等于未使用 AI。</p><div class="legend"><span><i class="dot"></i>直接证据</span><span><i class="dot" style="background:#3b7a57"></i>AI 优先 70 分</span><span><i class="dot" style="background:#a36b17"></i>工程 30 分</span></div></section></div>
+<div class="kpi"><b>{summary['visible_projects']}</b><span>非自有可见项目</span></div><div class="kpi"><b>{summary['repos']}</b><span>非自有活跃仓库</span></div><div class="kpi"><b>{summary['commits']}</b><span>非自有提交</span></div><div class="kpi"><b>{summary['root_agents_missing']}</b><span>根目录缺 AGENTS.md</span></div><div class="kpi"><b>{summary['agent_like_commits']}</b><span>agent-like 提交</span></div><div class="kpi"><b>{summary['no_agent_like_repos']}</b><span>无 agent-like 提交仓库</span></div>
+</div><div class="grid"><section class="card"><h3>等级分布</h3>{heatmap_svg()}<p class="small">颜色深浅表示数量；珊瑚色为重点单元。完整 {summary['repos']} 仓明细见下方表格。</p></section><section class="card"><h3>AGENTS.md 与 agent-like 提交</h3><div class="bars"><div class="bar-row"><div class="bar-label"><span>根目录 AGENTS.md 缺失</span><b>{summary['root_agents_missing']}/{summary['repos']} · {100*summary['root_agents_missing']/summary['repos']:.1f}%</b></div><div class="bar-track"><i class="accent" style="width:{100*summary['root_agents_missing']/summary['repos']:.1f}%"></i></div></div><div class="bar-row"><div class="bar-label"><span>含嵌套 AGENTS.md 仍缺失</span><b>{summary['any_agents_missing']}/{summary['repos']} · {100*summary['any_agents_missing']/summary['repos']:.1f}%</b></div><div class="bar-track"><i style="width:{100*summary['any_agents_missing']/summary['repos']:.1f}%"></i></div></div><div class="bar-row"><div class="bar-label"><span>agent-like 提交占比</span><b>{summary['agent_like_commits']}/{summary['commits']} · {100*summary['agent_like_commits']/summary['commits']:.1f}%</b></div><div class="bar-track"><i style="width:{100*summary['agent_like_commits']/summary['commits']:.1f}%"></i></div></div></div><p class="small">直接命中来源为提交人或显式 AI 关键词；结构化说明只作为补充识别。</p></section></div>
+<div class="rule"></div><h2>仓库分数概览</h2><div class="grid"><section class="card"><h3>综合 Top 8</h3><div class="bars">{bar_rows(top)}</div></section><section class="card"><h3>个人仓库 Top 8</h3><div class="bars">{bar_rows(personal)}</div></section></div><div class="grid"><section class="card"><h3>组仓库 Top 8</h3><div class="bars">{bar_rows(group)}</div></section><section class="card"><h3>解释口径</h3><p>直接证据包括仓库自身 agent 配置、agent 作者/分支、AI commit/MR 文本和明确 AI 工作流；agent-like 补充分类只看提交人或显式关键词，以及结构化详细说明。工程分来自 CI、测试、格式化、文档、依赖锁定和抽样 diff。未观察到证据不等于未使用 AI。</p><div class="legend"><span><i class="dot"></i>直接证据</span><span><i class="dot" style="background:#3b7a57"></i>agent-like 补充分类</span><span><i class="dot" style="background:#a36b17"></i>工程 30 分</span></div></section></div>
 <h2>完整仓库明细</h2><div class="toolbar"><input id="search" type="search" placeholder="搜索仓库、证据或建议"><select id="kind"><option value="">全部命名空间</option><option value="user">个人</option><option value="group">组</option></select><span class="small" id="count"></span></div><div style="overflow:auto"><table id="repo-table"><thead><tr><th>#</th><th>仓库</th><th>类型</th><th>AI 分</th><th>工程分</th><th>改动质量</th><th>总分</th><th>证据 / 趋势</th><th>证据信号</th><th>建议</th></tr></thead><tbody>{rows}</tbody></table></div>
-<h2>人员协作视图</h2><p>只展示 30 天内非合并提交不少于 3 次的实名人员；agent/机器人账号单列。人员分是协作成熟度，不是绩效分。</p><div style="overflow:auto"><table><thead><tr><th>类型</th><th>人员</th><th>非合并提交</th><th>活跃仓库</th><th>AI 消息提交</th><th>AI 分支仓库</th><th>成熟度</th><th>级别</th><th>建议</th></tr></thead><tbody>{people_rows}</tbody></table></div>
+<h2>人员协作视图</h2><p>自有提交已剔除；只展示 30 天内非合并提交不少于 3 次的实名人员。人员分是协作成熟度，不是绩效分。</p><div style="overflow:auto"><table><thead><tr><th>类型</th><th>人员</th><th>非合并提交</th><th>活跃仓库</th><th>AI 消息提交</th><th>AI 分支仓库</th><th>成熟度</th><th>级别</th><th>建议</th></tr></thead><tbody>{people_rows}</tbody></table></div>
 <h2>未覆盖项</h2><p>未逐仓构建、烧录、运行验证；未根据代码风格推断作者；未修改被审计仓库。CSV 包含所有字段和置信度，HTML 表格为完整明细。</p></main>
 <script>const rows=[...document.querySelectorAll('#repo-table tbody tr')];const q=document.getElementById('search'),k=document.getElementById('kind'),c=document.getElementById('count');function f(){{const s=q.value.toLowerCase(),kk=k.value;let n=0;rows.forEach(r=>{{const ok=(!s||r.dataset.search.includes(s))&&(!kk||r.dataset.kind===kk);r.style.display=ok?'':'none';if(ok)n++;}});c.textContent=`显示 ${{n}} / ${{rows.length}} 个仓库`;}}q.addEventListener('input',f);k.addEventListener('change',f);f();</script></body></html>'''
     (OUT / "ai-adoption-repo-dashboard.html").write_text(html_doc, encoding="utf-8")
@@ -319,8 +348,8 @@ def render_overview():
     )
     html_doc = f'''<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI 优化度总览</title><style>{common_css()}
     .overview{{display:grid;grid-template-columns:1.1fr .9fr;gap:24px}}.wide{{grid-column:1/-1}}.mini{{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}}.mini table{{font-size:12px}}.mini td,.mini th{{padding:7px 8px}}.overview .bars{{gap:9px}}
-    </style></head><body><main class="wrap"><div class="eyebrow">INTERNAL AUDIT · AI ADOPTION SCORECARD</div><h1>内部 GitLab AI 优化度审计</h1><p>可见项目 {summary['visible_projects']} 个 · 30 天主榜 {summary['repos']} 个仓库 · {summary['commits']} 次提交 · 直接证据仓库 {summary['direct']} 个 · A/B/C/D = {summary['grades']['A']}/{summary['grades']['B']}/{summary['grades']['C']}/{summary['grades']['D']}</p>
-    <div class="overview"><section class="card"><h3>等级分布</h3>{heatmap_svg()}</section><section class="card"><h3>统计口径</h3><div class="mini"><div class="kpi"><b>{summary['personal']}</b><span>个人仓库</span></div><div class="kpi"><b>{summary['group']}</b><span>组仓库</span></div><div class="kpi"><b>{summary['sampled_commits']}</b><span>抽样 diff 提交</span></div><div class="kpi"><b>{summary['human_people']}</b><span>实名人员样本</span></div></div></section>
+    </style></head><body><main class="wrap"><div class="eyebrow">INTERNAL AUDIT · AI ADOPTION SCORECARD</div><h1>内部 GitLab AI 优化度审计</h1><p>非自有可见项目 {summary['visible_projects']} 个 · 非自有活跃仓库 {summary['repos']} 个 · 非自有提交 {summary['commits']} 次 · 根目录缺 AGENTS.md {summary['root_agents_missing']}/{summary['repos']} · agent-like 提交 {summary['agent_like_commits']}/{summary['commits']} · A/B/C/D = {summary['grades']['A']}/{summary['grades']['B']}/{summary['grades']['C']}/{summary['grades']['D']}</p>
+    <div class="overview"><section class="card"><h3>等级分布</h3>{heatmap_svg()}</section><section class="card"><h3>统计口径</h3><div class="mini"><div class="kpi"><b>{summary['personal']}</b><span>个人仓库</span></div><div class="kpi"><b>{summary['group']}</b><span>组仓库</span></div><div class="kpi"><b>{summary['root_agents_missing']}</b><span>缺根 AGENTS.md</span></div><div class="kpi"><b>{summary['agent_like_commits']}</b><span>agent-like 提交</span></div></div></section>
     <section class="card"><h3>综合 Top 10</h3><div class="bars">{bar_rows(top,10)}</div></section><section class="card"><h3>大提交/生成物风险 Top 10</h3><div class="bars">{''.join(f'<div class="bar-row"><div class="bar-label"><span>{e(r["project_path"])}</span><b>{r["median_commit_lines"]}</b></div><div class="bar-track"><i style="width:{min(100,max(2,r["median_commit_lines"]/max(1,risks[0]["median_commit_lines"])*100)):.1f}%"></i></div></div>' for r in risks)}</div></section>
     <section class="card wide"><h3>实名人员协作成熟度 Top 12</h3><table><thead><tr><th>人员</th><th>非合并提交</th><th>活跃仓库</th><th>AI 消息</th><th>AI 分支</th><th>成熟度</th><th>级别</th></tr></thead><tbody>{''.join(f'<tr><td><b>{e(p["display_name"])}</b></td><td class="num">{p["nonmerge_commits_30d"]}</td><td class="num">{p["active_repos_30d"]}</td><td class="num">{p["ai_message_commits_30d"]}</td><td class="num">{p["ai_branch_repos_30d"]}</td><td class="num"><b>{p["ai_collaboration_score"]}</b></td><td>{p["grade"]}</td></tr>' for p in humans)}</tbody></table></section>
     <section class="card wide"><h3>完整仓库评分卡</h3><div style="overflow:auto"><table><thead><tr><th>仓库</th><th>AI/70</th><th>工程/20</th><th>改动/10</th><th>总分</th><th>证据</th></tr></thead><tbody>{rows}</tbody></table></div><p class="small">完整证据、趋势和建议见 HTML 看板与 CSV。PNG 是静态快照，不包含悬停和筛选状态。</p></section></div></main></body></html>'''

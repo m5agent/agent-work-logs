@@ -3,7 +3,7 @@
   "date": "2026-10-16",
   "kind": "report",
   "overall_status": "REVIEW",
-  "title": "内部 GitLab 近30天 AI 优化度审计",
+  "title": "内部 GitLab 近30天 AI 优化度审计（修订版，排除自有仓库与提交）",
   "source": {
     "issue": "",
     "pull_request": "",
@@ -19,24 +19,29 @@
   },
   "checks": [
     {
-      "name": "project inventory",
+      "name": "scope exclusion",
       "status": "PASS",
-      "detail": "1004 visible projects queried; 79 repos had commits in the 30-day window"
+      "detail": "Excluded dev.bot self-owned repositories and m5agent/dev.bot-authored commits"
+    },
+    {
+      "name": "non-self inventory",
+      "status": "PASS",
+      "detail": "1002 visible non-self projects; 76 repositories with remaining non-self commits"
+    },
+    {
+      "name": "AGENTS.md scan",
+      "status": "PASS",
+      "detail": "Root and nested AGENTS.md scanned for active repositories; root scan extended to all visible non-self projects"
+    },
+    {
+      "name": "agent-like classification",
+      "status": "PASS",
+      "detail": "43 agent-like commits out of 718; direct evidence 15, structured-only supplement 28"
     },
     {
       "name": "repository scoring",
       "status": "PASS",
-      "detail": "79 repos scored with 70/30 two-layer rubric; all components within bounds"
-    },
-    {
-      "name": "people aggregation",
-      "status": "PASS",
-      "detail": "19 named/agent groups with at least 3 non-merge commits; bots separated"
-    },
-    {
-      "name": "sample diff review",
-      "status": "PASS",
-      "detail": "166 sampled commit diffs across 70 repos; sample boundaries recorded"
+      "detail": "76 repos scored with 70/30 rubric and revised grade bands"
     },
     {
       "name": "chart rendering",
@@ -72,9 +77,10 @@
     }
   ],
   "notes": [
+    "Revised report excludes m5agent/dev.bot self-owned repositories and commits.",
+    "Agent-like classification includes direct identity/keyword evidence and structured-message heuristics; the latter is not proof of AI authorship.",
     "No hardware/build/runtime validation was performed.",
-    "No audited repository was modified, reviewed, merged, labelled, or pushed.",
-    "Only the internal work-log repository is updated.",
-    "Raw API cache and credentials are not archived."
+    "No audited repository was modified.",
+    "Only the internal work-log repository is updated."
   ]
 }

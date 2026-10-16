@@ -19,6 +19,7 @@ SAMPLES = ROOT / "work" / "audit" / "samples"
 AI_RE = re.compile(r"codex|claude|cursor|copilot|m5agent|dev\.bot|generated with|co-authored-by", re.I)
 AI_BRANCH_RE = re.compile(r"(^|[/_-])(codex|claude|cursor|copilot|m5agent|agent)([/_-]|$)", re.I)
 BOT_RE = re.compile(r"m5agent|dev\.bot|(^|[\s._-])bot([\s._-]|$)", re.I)
+SELF_RE = re.compile(r"(^|[\s._-])(m5agent|dev\.bot)([\s._-]|$)", re.I)
 CONVENTIONAL_RE = re.compile(r"^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([^)]*\))?:", re.I)
 AGENT_INSTR_RE = re.compile(r"(^|/)(AGENTS\.md|CLAUDE\.md|GEMINI\.md|\.cursorrules|\.windsurfrules|\.aider\.conf\.yml|copilot-instructions\.md)$", re.I)
 TOOL_CONFIG_RE = re.compile(r"(^|/)(\.mcp\.json|\.claude/|\.codex/|\.codex_backups/|\.cursor/|\.gemini/)|(^|/)\.agents/skills/", re.I)
@@ -34,6 +35,28 @@ LOCK_FILE_RE = re.compile(r"(^|/)(package-lock\.json|pnpm-lock\.yaml|yarn\.lock|
 CI_RE = re.compile(r"(^|/)(\.gitlab-ci\.yml|\.github/workflows/[^/]+)$", re.I)
 CODE_RE = re.compile(r"\.(c|cc|cpp|cxx|h|hpp|ino|py|js|jsx|ts|tsx|go|rs|java|kt|kts|swift|m|mm|rb|php|sh|bash|cmake)$", re.I)
 BINARY_RE = re.compile(r"\.(png|jpe?g|gif|webp|pdf|zip|gz|7z|bin|elf|hex|uf2|so|dylib|dll|exe|woff2?|ttf|otf|mp4|mov)$", re.I)
+STRUCT_HEADER_RE = re.compile(r"(?im)^(#{1,4}\s+|\*\*?(summary|changes?|validation|verification|testing|tested|impact|risk|rollback|notes?|why|root cause|what changed|how tested)\b|[A-Za-z][A-Za-z ]{2,30}:\s*$)")
+STRUCT_BULLET_RE = re.compile(r"(?m)^\s*(?:[-*+]|\d+[.)])\s+\S")
+STRUCT_VERIFY_RE = re.compile(r"(?i)\b(test(?:ed|ing)?|verif(?:y|ied|ication)|validated|validation|build(?:ing| passed)?|flash(?:ed)?|hardware|repro(?:duced|duction)?|smoke|pytest|unit test|lint)\b")
+
+
+def is_self_project(project):
+    path = project.get("path_with_namespace") or ""
+    ns = project.get("namespace") or {}
+    return path.startswith("dev.bot/") or ns.get("full_path") == "dev.bot"
+
+
+def is_self_commit(c):
+    who = ((c.get("author_name") or "") + " " + (c.get("author_email") or "")).strip()
+    return bool(SELF_RE.search(who))
+
+
+def agent_like_flags(c):
+    message = commit_message(c)
+    lines = [x for x in message.splitlines() if x.strip()]
+    direct = bool(BOT_RE.search((c.get("author_name") or "") + " " + (c.get("author_email") or ""))) or bool(AI_RE.search(message))
+    structured = len(lines) >= 4 and len(message) >= 160 and bool(STRUCT_BULLET_RE.search(message) or STRUCT_HEADER_RE.search(message) or STRUCT_VERIFY_RE.search(message))
+    return direct, structured
 
 
 def load_records():
@@ -43,7 +66,7 @@ def load_records():
             d = json.loads(f.read_text())
         except Exception:
             continue
-        if d.get("commits_30d"):
+        if d.get("commits_30d") and not is_self_project(d.get("project") or {}) and any(not is_self_commit(c) for c in d["commits_30d"]):
             recs.append(d)
     return recs
 
@@ -105,15 +128,23 @@ def score_repo(rec):
     pid = int(p["id"])
     path = p.get("path_with_namespace", "")
     ns = p.get("namespace") or {}
-    commits30 = rec.get("commits_30d") or []
-    commits90 = rec.get("commits_90d") or []
-    branches = rec.get("branches") or []
+    raw_commits30 = rec.get("commits_30d") or []
+    raw_commits90 = rec.get("commits_90d") or []
+    self_commits_30d = [c for c in raw_commits30 if is_self_commit(c)]
+    self_commits_90d = [c for c in raw_commits90 if is_self_commit(c)]
+    commits30 = [c for c in raw_commits30 if not is_self_commit(c)]
+    commits90 = [c for c in raw_commits90 if not is_self_commit(c)]
+    branches = [b for b in (rec.get("branches") or []) if "m5agent" not in (b.get("name") or "").lower()]
     mrs = rec.get("merge_requests_90d") or []
     paths = all_paths(rec)
-    sample = load_samples(pid)
+    sample = [s for s in load_samples(pid) if not SELF_RE.search(str(s.get("author_name") or ""))]
 
     nonmerge = [c for c in commits30 if not is_merge(c)]
     merges = [c for c in commits30 if is_merge(c)]
+    agent_like_all = [c for c in commits30 if any(agent_like_flags(c))]
+    direct_agent_all = [c for c in commits30 if agent_like_flags(c)[0]]
+    structured_only_all = [c for c in commits30 if (not agent_like_flags(c)[0]) and agent_like_flags(c)[1]]
+    agent_like_nonmerge = [c for c in nonmerge if any(agent_like_flags(c))]
     authors = sorted({((c.get("author_name") or "") + "|" + (c.get("author_email") or "")).strip("|") for c in nonmerge if c.get("author_name") or c.get("author_email")})
     agent_auth = [c for c in nonmerge if BOT_RE.search((c.get("author_name") or "") + " " + (c.get("author_email") or ""))]
     ai_msgs = [c for c in commits30 if AI_RE.search(commit_message(c))]
@@ -129,6 +160,7 @@ def score_repo(rec):
     ai_mrs = [m for m in mrs if AI_RE.search(" ".join([str(m.get("title") or ""), str(m.get("description") or ""), str(m.get("source_branch") or "")]))]
 
     inst = sorted(x for x in paths if AGENT_INSTR_RE.search(x))
+    agents_paths = sorted(x for x in paths if x.split("/")[-1].lower() == "agents.md")
     tools = sorted(x for x in paths if TOOL_CONFIG_RE.search(x))
     roles = sorted(x for x in paths if AGENT_ROLE_RE.search(x))
     workflow_files = sorted(x for x in paths if CI_RE.search(x) and (x.startswith(".github/workflows/") or x == ".gitlab-ci.yml"))
@@ -244,7 +276,7 @@ def score_repo(rec):
     change_quality = min(10, conv_points + size_points + sync_points + anomaly_points)
 
     total = min(100, direct_score + engineering + change_quality)
-    grade = "A" if total >= 45 else "B" if total >= 30 else "C" if total >= 15 else "D"
+    grade = "A" if total >= 35 else "B" if total >= 20 else "C" if total >= 12 else "D"
     direct_evidence = bool(inst or tools or roles or agent_auth or ai_branch_active or ai_msgs or ai_workflow_files or ai_mrs or artifact_paths)
     evidence_reasons = []
     if inst: evidence_reasons.append("agent_instructions")
@@ -297,6 +329,19 @@ def score_repo(rec):
         "trend": trend,
         "merge_commits_30d": len(merges),
         "nonmerge_commits_30d": len(nonmerge),
+        "self_commits_removed_30d": len(self_commits_30d),
+        "self_commits_removed_90d": len(self_commits_90d),
+        "has_root_agents_md": "AGENTS.md" in paths,
+        "has_any_agents_md": bool(agents_paths),
+        "agents_md_paths": ";".join(agents_paths),
+        "agent_like_commits_all": len(agent_like_all),
+        "direct_agent_commits_all": len(direct_agent_all),
+        "structured_only_commits_all": len(structured_only_all),
+        "agent_like_commits_nonmerge": len(agent_like_nonmerge),
+        "agent_like_pct_all": round(100 * len(agent_like_all) / len(commits30), 1) if commits30 else 0.0,
+        "direct_agent_pct_all": round(100 * len(direct_agent_all) / len(commits30), 1) if commits30 else 0.0,
+        "structured_only_pct_all": round(100 * len(structured_only_all) / len(commits30), 1) if commits30 else 0.0,
+        "no_agent_like_commits": len(agent_like_all) == 0,
         "authors_30d": len(authors),
         "agent_author_commits": len(agent_auth),
         "ai_message_commits": len(ai_msgs),
@@ -374,6 +419,8 @@ def person_metrics(records, repo_metrics):
             name = (c.get("author_name") or "").strip()
             email = (c.get("author_email") or "").strip().lower()
             if not name and not email:
+                continue
+            if SELF_RE.search(name + " " + email):
                 continue
             key = name.lower() if name else email
             person = people.setdefault(key, {
@@ -457,7 +504,7 @@ def person_metrics(records, repo_metrics):
             "direct_ai_score": direct,
             "engineering_hygiene_score": hygiene,
             "ai_collaboration_score": total,
-            "grade": "A" if total >= 45 else "B" if total >= 30 else "C" if total >= 15 else "D",
+            "grade": "A" if total >= 35 else "B" if total >= 20 else "C" if total >= 12 else "D",
         })
     out.sort(key=lambda x: (x["person_type"] != "human", -x["ai_collaboration_score"], -x["nonmerge_commits_30d"], x["display_name"]))
     return out
