@@ -16,7 +16,7 @@
 - 部署：LaunchAgent `state = running`，本机 `<loopback>:8090` 与局域网 `<LAN-IP>:8090` 的 `/api/health` 均 200
 - 聚合：实时快照 5/5 设备在线、0 busy、1 个企微 agent 在跑；7 个服务条目（5 up + 2 not_configured）
 - 测试：`pytest tests/ -q` → 8 passed
-- 截图：`evidence/overview.png`、`evidence/hardware.png`
+- 截图：`evidence/overview.png`、`evidence/hardware.png`（首版）；`evidence/ui-*-2026-10-18.png`（展览向改版）
 - 脱敏快照：`evidence/redacted-snapshot.json`
 
 ## 文件
