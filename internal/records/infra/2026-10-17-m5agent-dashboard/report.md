@@ -66,3 +66,10 @@
 大字号指标、硬件设备墙、agent 卡片 + 最近会话、极简服务列表、单行事件 ticker；移除 pid/cwd/版本/延迟等细节，
 事件按 message 去重并补充相机帧大小。数据模型与后端接口未变。截图见 `evidence/ui-overview-2026-10-18.png`、
 `evidence/ui-hardware-2026-10-18.png`、`evidence/ui-agents-2026-10-18.png`。
+
+### 7.1 第二版：动效与忙碌态（2026-10-18，`21e89d5`）
+
+补充动效层（光晕漂移、12h 脉冲、数字滚动、sparkline、设备旋转环、打字动画、ticker 扫光、错峰入场），
+并新增 `?demo=1` 忙碌态预览（4 agents / 3 台总线设备 / 4 个活跃任务）。
+真实忙碌态用 3 个临时 `codex exec`（sleep 300）会话验证：看板同时显示 4 个 agent，截图后已清理。
+同时修复 agent 识别：忽略仅含 "codex exec" 字样的 shell 命令，并对 wrapper/binary 去重。
