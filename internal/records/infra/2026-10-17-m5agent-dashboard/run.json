@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-17",
+  "kind": "infra_baseline",
+  "overall_status": "PASS",
+  "title": "m5agent unified read-only dashboard",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "local:<dashboard-checkout>",
+    "base_commit": "bdae5a1"
+  },
+  "hardware": {
+    "device_center_nodes": 5,
+    "online": 5,
+    "busy": 0
+  },
+  "firmware": {},
+  "execution": {
+    "environment": "macOS, Python 3.13 venv, uvicorn 0.0.0.0:8090, LaunchAgent com.m5agent.dashboard",
+    "task_id": "",
+    "session_id": ""
+  },
+  "checks": [
+    {"name": "unit_smoke_tests", "status": "PASS", "evidence": "8 passed"},
+    {"name": "local_health", "status": "PASS", "evidence": "<loopback>:8090/api/health -> 200"},
+    {"name": "lan_health", "status": "PASS", "evidence": "<LAN-IP>:8090/api/health -> 200"},
+    {"name": "launchagent_running", "status": "PASS", "evidence": "launchctl state=running"},
+    {"name": "live_snapshot", "status": "PASS", "evidence": "5/5 devices online, 1 active agent, 7 service entries"},
+    {"name": "firmware_review_integration", "status": "NOT RUN", "evidence": "service not online yet"},
+    {"name": "soak_test", "status": "NOT RUN", "evidence": "not performed"}
+  ],
+  "evidence": [
+    "evidence/overview.png",
+    "evidence/hardware.png",
+    "evidence/redacted-snapshot.json",
+    "evidence/verification.md"
+  ],
+  "notes": [
+    "Read-only aggregator; existing service UIs remain the place for writes.",
+    "Adapters are modular; add one module and register it in aggregator.ADAPTERS.",
+    "No remote repository yet (no GitLab API token available)."
+  ]
+}
