@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-20",
+  "kind": "service_debug",
+  "overall_status": "PASS",
+  "title": "M5Burner 自动化固件审查 API 与 esp-emulator 联调探测",
+  "source": {
+    "issue": "用户要求验证现有自动化固件审核 API 与 esp-emulator 能力",
+    "pull_request": "",
+    "repository": "M5Burner agent-review; espressif/esp-emulator; Device Test Center",
+    "base_commit": "esp-emulator 017d587c590abee41488abaa43dffeb867694ade"
+  },
+  "hardware": {},
+  "firmware": {
+    "sha256": "1d79fd1909f591b9a3535da4994bf6a3704cddedc57ceb98494f0af5bb323437",
+    "size": 8384512,
+    "chip": "esp32s3"
+  },
+  "execution": {
+    "environment": "macOS Apple Silicon; esp-emu 0.49.0; ESP-IDF v5.5.5; live Agent Review API read/claim; Device Test Center read-only",
+    "task_id": "",
+    "session_id": ""
+  },
+  "checks": [
+    {"name": "OpenAPI", "status": "PASS", "detail": "99 paths; 6 agent-review paths"},
+    {"name": "pending firmware", "status": "PASS", "detail": "3 items before claim; 2 after temporary claim"},
+    {"name": "claim", "status": "PASS", "detail": "HTTP 200; lease token returned; no final decision submitted"},
+    {"name": "download and hash", "status": "PASS", "detail": "size and sha256 match server response"},
+    {"name": "ESP image static parse", "status": "PASS", "detail": "valid ESP32-S3 bootloader/app/partition table"},
+    {"name": "device declaration consistency", "status": "FAIL", "detail": "AIR_QUALITY declaration conflicts with StickS3 artifact filename"},
+    {"name": "device pool match", "status": "FAIL", "detail": "no Air Quality node; 5 nodes online"},
+    {"name": "esp-emu application boot", "status": "PARTIAL", "detail": "ROM and bootloader pass; app stops in I2C initialization; no application prompt in 60s"},
+    {"name": "hardware acceptance", "status": "NOT RUN", "detail": "no flash, reset, power, REPL, serial or camera evidence"}
+  ],
+  "evidence": [
+    "evidence/api-current.md",
+    "evidence/probe-summary.json",
+    "evidence/dry-run-review.json",
+    "evidence/emulator-boot.log",
+    "evidence/partition-table.csv",
+    "evidence/app-image-info.txt",
+    "evidence/device-pool-summary.json"
+  ],
+  "notes": [
+    "Final pass/reject was intentionally not submitted.",
+    "Claim expiration and idempotency fields were observed; there is still no explicit release/detail/history/evidence endpoint.",
+    "The same BIN is used by all three pending versions."
+  ]
+}
