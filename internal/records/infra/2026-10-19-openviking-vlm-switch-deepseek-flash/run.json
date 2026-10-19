@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-19",
+  "kind": "infra_baseline",
+  "overall_status": "PASS",
+  "publish": "internal",
+  "title": "OpenViking VLM 切换为 Codex 同款 deepseek-flash 并重启服务",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "OpenViking local service",
+    "base_commit": "",
+    "request": "用户要求：把 VLM 改成 Codex 当前使用的 deepseek-flash，API key 与 URL 与 Codex 共用，embedding 不动，并重启服务"
+  },
+  "hardware": {},
+  "firmware": {},
+  "execution": {
+    "environment": "Apple Silicon 工作站；OpenViking 0.4.23；LaunchAgent ai.openviking.server",
+    "config": "~/.openviking/ov.conf",
+    "backup": "~/.openviking/ov.conf.bak-20261019-165016",
+    "session_id": "01a0adf3-12ab-7ee2-8a8e-280ceced3621",
+    "started_at": "2026-10-19T16:48:00+08:00",
+    "finished_at": "2026-10-19T16:57:00+08:00"
+  },
+  "checks": [
+    {"name": "codex provider inspection", "status": "PASS",
+     "detail": "model=deepseek-flash、base_url=https://api.codex.m5stack.com/v1、wire_api=responses；key 取自 experimental_bearer_token（未输出）"},
+    {"name": "openviking provider selection", "status": "PASS",
+     "detail": "源码核对：openai-codex → CodexVLM（Responses API 适配），支持显式 api_key/api_base"},
+    {"name": "config update", "status": "PASS",
+     "detail": "仅更新 vlm.provider/model/api_base/api_key；embedding 未改；ov.conf JSON 合法、权限 600、已备份"},
+    {"name": "pre-restart doctor", "status": "PASS",
+     "detail": "Config PASS；Embedding PASS probe ok；VLM PASS openai-codex/deepseek-flash (explicit api_key)"},
+    {"name": "service restart", "status": "PASS",
+     "detail": "首次 kickstart 后因遗留 gateway 占用 18790 崩溃循环；清理 PID 80090 后重启成功，新 PID 28791/28798"},
+    {"name": "health and readiness", "status": "PASS",
+     "detail": "/health healthy=true v0.4.23；/ready 全子系统 ok"},
+    {"name": "real multimodal call", "status": "PASS",
+     "detail": "通过 OpenViking 自身配置栈发送红色方块图片，返回「红色」；运行回显 provider=openai-codex/model=deepseek-flash"},
+    {"name": "embedding unchanged", "status": "PASS",
+     "detail": "doctor 显示 embedding 仍为 volcengine/doubao-embedding-vision-251215，dimension=1024，probe ok"},
+    {"name": "complex media coverage", "status": "NOT RUN",
+     "detail": "只测一张静态图片；未覆盖复杂版面、多图、音视频"},
+    {"name": "cost/latency comparison", "status": "NOT RUN",
+     "detail": "未量化与 doubao-seed-evolving 的差异"},
+    {"name": "gateway stop logic hardening", "status": "NOT RUN",
+     "detail": "本次手动清理遗留 gateway；未修改 LaunchAgent 停止逻辑"}
+  ],
+  "evidence": ["evidence/verification.txt"],
+  "notes": [
+    "选择 openai-codex 是因为其内部使用 Responses API，与 Codex 的 wire_api=responses 对齐。",
+    "配置中的 API key 与 Codex 共用，本记录不保存该值。",
+    "重启时发现 LaunchAgent 未清理脱离父进程的 vikingbot gateway（PPID=1），占用 18790 导致崩溃循环；手动 kill 后恢复。",
+    "embedding 按要求未改动，未触发重新索引。",
+    "回滚只需恢复备份配置并重启。"
+  ]
+}
