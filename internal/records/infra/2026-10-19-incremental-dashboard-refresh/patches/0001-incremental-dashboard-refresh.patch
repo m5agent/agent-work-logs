@@ -1,0 +1,430 @@
+diff --git a/backend/static/agents.html b/backend/static/agents.html
+index ba7f116..8cff62f 100644
+--- a/backend/static/agents.html
++++ b/backend/static/agents.html
+@@ -2,7 +2,7 @@
+ <html lang="zh-CN">
+ <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ <meta name="theme-color" content="#07090d">
+-<title>Agents · M5 AI Operations</title><link rel="stylesheet" href="/static/styles.css?v=20261019a"></head>
++<title>Agents · M5 AI Operations</title><link rel="stylesheet" href="/static/styles.css?v=20261019c"></head>
+ <body data-page="agents">
+ <div class="shell">
+   <header class="top">
+@@ -26,5 +26,5 @@
+ 
+   <footer><span>M5 AI OPERATIONS</span><span>READ-ONLY AGGREGATION · 5S LIVE SYNC</span><span>Detailed controls stay in source systems</span></footer>
+ </div>
+-<script src="/static/app.js?v=20261019a"></script>
++<script src="/static/app.js?v=20261019c"></script>
+ </body></html>
+diff --git a/backend/static/app.js b/backend/static/app.js
+index faa54d5..8a364b3 100644
+--- a/backend/static/app.js
++++ b/backend/static/app.js
+@@ -3,7 +3,6 @@ const page = document.body.dataset.page || "overview";
+ const DEMO = new URLSearchParams(location.search).get("demo") === "1";
+ const SNAPSHOT_URL = DEMO ? "/static/demo-snapshot.json" : "/api/snapshot";
+ let snapshot = null;
+-let firstRender = true;
+ 
+ const ROBOT_SVG = `
+ <svg viewBox="0 0 260 280" role="img" aria-label="AI employee robot">
+@@ -48,6 +47,76 @@ const ROBOT_SVG = `
+ 
+ const $ = (id) => document.getElementById(id);
+ const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
++const htmlCache = new WeakMap();
++
++function setText(el, value) {
++  const next = String(value ?? "");
++  if (el && el.textContent !== next) el.textContent = next;
++}
++
++function syncAttributes(current, desired) {
++  for (const attr of desired.attributes) {
++    if (current.getAttribute(attr.name) !== attr.value) current.setAttribute(attr.name, attr.value);
++  }
++  for (const attr of [...current.attributes]) {
++    if (!desired.hasAttribute(attr.name)) current.removeAttribute(attr.name);
++  }
++}
++
++function syncNode(current, desired) {
++  if (current.nodeType === Node.TEXT_NODE || current.nodeType === Node.COMMENT_NODE) {
++    if (current.nodeValue !== desired.nodeValue) current.nodeValue = desired.nodeValue;
++    return;
++  }
++  syncAttributes(current, desired);
++  if (!desired.firstElementChild) {
++    if (current.textContent !== desired.textContent) current.textContent = desired.textContent;
++    return;
++  }
++  syncChildren(current, desired);
++}
++
++function syncChildren(parent, desiredParent) {
++  const existing = [...parent.childNodes];
++  const keyed = new Map();
++  for (const node of existing) {
++    if (node.nodeType === Node.ELEMENT_NODE && node.dataset.key) keyed.set(node.dataset.key, node);
++  }
++  const desiredChildren = [...desiredParent.childNodes];
++  const used = new Set();
++  let next = null;
++  for (let i = desiredChildren.length - 1; i >= 0; i -= 1) {
++    const desired = desiredChildren[i];
++    const desiredKey = desired.nodeType === Node.ELEMENT_NODE ? desired.dataset.key : "";
++    const candidate = existing[i];
++    let node = desiredKey
++      ? keyed.get(desiredKey)
++      : candidate && !(candidate.nodeType === Node.ELEMENT_NODE && candidate.dataset.key) ? candidate : null;
++    if (!node || node.nodeType !== desired.nodeType || node.nodeName !== desired.nodeName) {
++      node = desired.cloneNode(true);
++    } else {
++      syncNode(node, desired);
++    }
++    used.add(node);
++    parent.insertBefore(node, next);
++    next = node;
++  }
++  for (const node of existing) if (!used.has(node)) node.remove();
++}
++
++function patchHTML(el, html) {
++  if (!el) return false;
++  if (htmlCache.get(el) === html) return false;
++  if (!el.firstChild) {
++    el.innerHTML = html;
++  } else {
++    const template = document.createElement("template");
++    template.innerHTML = html.trim();
++    syncChildren(el, template.content);
++  }
++  htmlCache.set(el, html);
++  return true;
++}
+ 
+ function fmtAgo(seconds) {
+   if (seconds == null || Number.isNaN(Number(seconds))) return "—";
+@@ -114,42 +183,49 @@ function updateRobot() {
+     attention: ["ATTENTION", `${alerts} signal${alerts === 1 ? "" : "s"} need review`],
+   }[mode];
+   if (el) {
+-    el.innerHTML = ROBOT_SVG;
+-    el.className = `robot ${mode}`;
++    if (!el.firstElementChild) el.innerHTML = ROBOT_SVG;
++    const className = `robot ${mode}`;
++    if (el.className !== className) el.className = className;
+     el.dataset.mode = mode;
+   }
+   const label = $("robot-label");
+-  if (label) label.textContent = copy[0];
++  setText(label, copy[0]);
+   const detail = $("robot-detail");
+-  if (detail) detail.textContent = copy[1];
++  setText(detail, copy[1]);
+   const shift = $("shift-value");
+-  if (shift) shift.textContent = mode === "multi" ? "MULTI-AGENT" : mode === "working" ? "EXECUTING" : mode === "attention" ? "REVIEW" : "AUTONOMOUS";
++  setText(shift, mode === "multi" ? "MULTI-AGENT" : mode === "working" ? "EXECUTING" : mode === "attention" ? "REVIEW" : "AUTONOMOUS");
+   const live = $("live-text");
+-  if (live) live.textContent = alerts ? "ATTENTION REQUIRED" : "ALL SYSTEMS NOMINAL";
++  setText(live, alerts ? "ATTENTION REQUIRED" : "ALL SYSTEMS NOMINAL");
+   document.body.dataset.agentMode = mode;
+ }
+ 
+-function tickClock() { const el = $("clock"); if (el) el.textContent = new Date().toLocaleString("zh-CN", { hour12: false }); }
++function tickClock() { setText($("clock"), new Date().toLocaleString("zh-CN", { hour12: false })); }
+ tickClock();
+ setInterval(tickClock, 1000);
+ 
++const countAnimations = new WeakMap();
+ function animateCount(el, target) {
+-  if (!el || el.dataset.done) return;
+-  el.dataset.done = "1";
++  if (!el) return;
++  const state = countAnimations.get(el);
++  if (state?.target === target) return;
++  if (state?.frame) cancelAnimationFrame(state.frame);
++  const from = state?.target ?? 0;
++  const animation = { target, frame: 0 };
++  countAnimations.set(el, animation);
+   const start = performance.now(); const duration = 700;
+   const tick = (now) => {
+     const progress = Math.min(1, (now - start) / duration);
+     const eased = 1 - Math.pow(1 - progress, 3);
+-    el.textContent = String(Math.round(target * eased));
+-    if (progress < 1) requestAnimationFrame(tick);
++    setText(el, Math.round(from + (target - from) * eased));
++    if (progress < 1) animation.frame = requestAnimationFrame(tick);
+   };
+-  requestAnimationFrame(tick);
++  animation.frame = requestAnimationFrame(tick);
+ }
+ 
+ function metric(value, label, sub, cls = "", opts = {}) {
+   const numeric = typeof value === "number" || /^\d+$/.test(String(value));
+-  const spark = opts.spark ? `<div class="spark">${opts.spark.map((v) => `<i style="height:${Math.max(3, Math.round((v / (opts.max || 1)) * 22))}px"></i>`).join("")}</div>` : "";
+-  return `<div class="stat ${cls}" style="animation-delay:${opts.delay || 0}ms">
++  const spark = opts.spark ? `<div class="spark">${opts.spark.map((v, i) => `<i data-key="spark-${i}" style="height:${Math.max(3, Math.round((v / (opts.max || 1)) * 22))}px"></i>`).join("")}</div>` : "";
++  return `<div class="stat ${cls}" data-key="${esc(opts.key || label)}" style="animation-delay:${opts.delay || 0}ms">
+     <div class="value" ${numeric ? `data-count="${value}"` : ""}>${esc(value)}</div>
+     <div class="label">${esc(label)}</div><div class="sub">${esc(sub)}</div>${spark}</div>`;
+ }
+@@ -157,14 +233,14 @@ function renderPulse() {
+   const el = $("pulse"); if (!el) return;
+   const buckets = snapshot.activity?.buckets || [];
+   const max = snapshot.activity?.max || Math.max(1, ...buckets);
+-  el.innerHTML = (buckets.length ? buckets : new Array(12).fill(0)).map((v, i) => {
++  patchHTML(el, (buckets.length ? buckets : new Array(12).fill(0)).map((v, i) => {
+     const h = 4 + Math.round((v / max) * 24);
+-    return `<i class="bar" style="height:${h}px;animation-delay:${i * 90}ms" title="${v} events"></i>`;
+-  }).join("");
++    return `<i class="bar" data-key="pulse-${i}" style="height:${h}px;animation-delay:${i * 90}ms" title="${v} events"></i>`;
++  }).join(""));
+ }
+ function deviceTile(d, index = 0) {
+   const busy = d.state === "busy"; const offline = !d.online;
+-  return `<div class="device ${busy ? "busy" : ""} ${offline ? "offline" : ""}" style="animation-delay:${index * 45}ms">
++  return `<div class="device ${busy ? "busy" : ""} ${offline ? "offline" : ""}" data-key="${esc(d.id || d.name || index)}" style="animation-delay:${index * 45}ms">
+     <div class="device-module"><span>M5 // NODE</span><span>${String(index + 1).padStart(2, "0")}</span></div>
+     <div class="head"><span class="title">${esc(d.name)}</span><span class="ring"></span></div>
+     <div class="state-line">${offline ? "Offline" : busy ? "In use" : "Idle"} <span class="muted">· ${d.allocatable ? "ready" : "reserved"}</span></div>
+@@ -173,7 +249,7 @@ function deviceTile(d, index = 0) {
+   </div>`;
+ }
+ function agentCard(a, index = 0) {
+-  return `<div class="agent-card" style="animation-delay:${index * 55}ms">
++  return `<div class="agent-card" data-key="${esc(a.id || a.title || index)}" style="animation-delay:${index * 55}ms">
+     <div class="agent-orb"><span class="agent-orb-head"><i></i><i></i></span><span class="agent-orb-body"></span></div>
+     <div class="body">
+       <div class="title">${esc(a.title || a.id)}</div>
+@@ -183,15 +259,15 @@ function agentCard(a, index = 0) {
+   </div>`;
+ }
+ function serviceRow(svc) {
+-  return `<div class="svc"><span class="dot ${esc(svc.status)}"></span><span class="name">${esc(svc.name)}</span><span class="state">${esc(stateWord(svc.status))}</span></div>`;
++  return `<div class="svc" data-key="${esc(svc.id || svc.name)}"><span class="dot ${esc(svc.status)}"></span><span class="name">${esc(svc.name)}</span><span class="state">${esc(stateWord(svc.status))}</span></div>`;
+ }
+ function renderTicker(targetId = "events-panel") {
+   const el = $(targetId); if (!el) return;
+   const events = (snapshot.events || []).filter((e) => !String(e.message || "").startsWith("node.registered"));
+   const latest = events[0];
+-  el.innerHTML = latest
+-    ? `<div class="ticker"><span class="label">Latest</span><span class="text">${esc(serviceName(latest.service))} · ${esc(latest.message)}</span></div>`
+-    : `<div class="ticker"><span class="label">Latest</span><span class="text">No high-signal activity recently</span></div>`;
++  patchHTML(el, latest
++    ? `<div class="ticker" data-key="ticker"><span class="label">Latest</span><span class="text">${esc(serviceName(latest.service))} · ${esc(latest.message)}</span></div>`
++    : `<div class="ticker" data-key="ticker"><span class="label">Latest</span><span class="text">No high-signal activity recently</span></div>`);
+ }
+ function renderEvents(targetId) {
+   const el = $(targetId); if (!el) return;
+@@ -202,78 +278,80 @@ function renderEvents(targetId) {
+     seen.add(key); events.push(event);
+     if (events.length >= 8) break;
+   }
+-  el.innerHTML = events.length ? events.map((e) => `<div class="event ${esc(e.level)}"><span class="time">${fmtTime(e.ts)}</span><span class="msg">${esc(serviceName(e.service))} · ${esc(e.message)}</span></div>`).join("") : `<div class="empty">No recent events</div>`;
++  patchHTML(el, events.length ? events.map((e) => {
++    const key = `${e.ts || ""}:${e.service || ""}:${e.message || ""}`;
++    return `<div class="event ${esc(e.level)}" data-key="${esc(key)}"><span class="time">${fmtTime(e.ts)}</span><span class="msg">${esc(serviceName(e.service))} · ${esc(e.message)}</span></div>`;
++  }).join("") : `<div class="empty" data-key="empty-events">No recent events</div>`);
+ }
+ 
+ function renderOverview() {
+   const s = snapshot.summary;
+   const buckets = snapshot.activity?.buckets || [];
+   const max = snapshot.activity?.max || Math.max(1, ...buckets);
+-  $("stats").innerHTML = [
+-    metric(s.services_up, "SERVICES", `of ${s.services_total} online`, s.services_down ? "warn" : "good", { delay: 0 }),
+-    metric(s.devices_online, "DEVICES", `${s.devices_busy} in use`, s.devices_busy ? "warn" : "good", { delay: 60 }),
+-    metric(s.active_agents, "AGENTS", "working now", s.active_agents ? "warn" : "good", { delay: 120, spark: buckets, max }),
+-    metric(s.active_tasks, "TASKS", "active", s.active_tasks ? "warn" : "good", { delay: 180 }),
+-  ].join("");
++  patchHTML($("stats"), [
++    metric(s.services_up, "SERVICES", `of ${s.services_total} online`, s.services_down ? "warn" : "good", { key: "services", delay: 0 }),
++    metric(s.devices_online, "DEVICES", `${s.devices_busy} in use`, s.devices_busy ? "warn" : "good", { key: "devices", delay: 60 }),
++    metric(s.active_agents, "AGENTS", "working now", s.active_agents ? "warn" : "good", { key: "agents", delay: 120, spark: buckets, max }),
++    metric(s.active_tasks, "TASKS", "active", s.active_tasks ? "warn" : "good", { key: "tasks", delay: 180 }),
++  ].join(""));
+   document.querySelectorAll("[data-count]").forEach((el) => animateCount(el, Number(el.dataset.count)));
+ 
+-  $("services-panel").innerHTML = (snapshot.services || []).map(serviceRow).join("") || `<div class="empty">No services</div>`;
+-  $("devices-panel").innerHTML = `<div class="device-grid">${(snapshot.devices || []).map(deviceTile).join("")}</div>`;
++  patchHTML($("services-panel"), (snapshot.services || []).map(serviceRow).join("") || `<div class="empty" data-key="empty-services">No services</div>`);
++  patchHTML($("devices-panel"), `<div class="device-grid" data-key="device-grid">${(snapshot.devices || []).map(deviceTile).join("")}</div>`);
+   const recent = (snapshot.recent_agents || []).slice(0, 3);
+-  const recentHtml = recent.length ? `<div class="recent-mini"><div class="label">Recently idle</div>${recent.map((a) => `<div class="item">${esc(a.title)} <span>· ${fmtTime(a.last_active)}</span></div>`).join("")}</div>` : "";
+-  $("agents-panel").innerHTML = ((snapshot.agents || []).map(agentCard).join("") || `<div class="empty">No agents working</div>`) + recentHtml;
++  const recentHtml = recent.length ? `<div class="recent-mini" data-key="recent-mini"><div class="label">Recently idle</div>${recent.map((a) => `<div class="item" data-key="${esc(a.id)}">${esc(a.title)} <span>· ${fmtTime(a.last_active)}</span></div>`).join("")}</div>` : "";
++  patchHTML($("agents-panel"), ((snapshot.agents || []).map(agentCard).join("") || `<div class="empty" data-key="empty-agents">No agents working</div>`) + recentHtml);
+   renderTicker();
+ }
+ 
+ function renderHardware() {
+   const s = snapshot.summary;
+-  $("hw-stats").innerHTML = [
+-    metric(`${s.devices_online}/${s.devices_total}`, "ONLINE", "heartbeat healthy", "good"),
+-    metric((snapshot.devices || []).filter((d) => d.allocatable).length, "AVAILABLE", "ready to allocate", "good", { delay: 60 }),
+-    metric(s.devices_busy, "IN USE", "currently allocated", s.devices_busy ? "warn" : "good", { delay: 120 }),
+-  ].join("");
+-  $("device-grid").innerHTML = (snapshot.devices || []).map(deviceTile).join("") || `<div class="empty">No devices</div>`;
++  patchHTML($("hw-stats"), [
++    metric(`${s.devices_online}/${s.devices_total}`, "ONLINE", "heartbeat healthy", "good", { key: "hw-online" }),
++    metric((snapshot.devices || []).filter((d) => d.allocatable).length, "AVAILABLE", "ready to allocate", "good", { key: "hw-available", delay: 60 }),
++    metric(s.devices_busy, "IN USE", "currently allocated", s.devices_busy ? "warn" : "good", { key: "hw-in-use", delay: 120 }),
++  ].join(""));
++  patchHTML($("device-grid"), (snapshot.devices || []).map(deviceTile).join("") || `<div class="empty" data-key="empty-devices">No devices</div>`);
+   renderEvents("hw-events");
+ }
+ 
+ function taskLine(t) {
+-  return `<div class="task-line"><span class="title">${esc(t.title || t.id)}</span>${sourceTag(t.source)}<span class="meta">${esc(t.status || "")}${t.created_at ? " · " + fmtTime(t.created_at) : ""}</span></div>`;
++  return `<div class="task-line" data-key="${esc(t.id || t.title)}"><span class="title">${esc(t.title || t.id)}</span>${sourceTag(t.source)}<span class="meta">${esc(t.status || "")}${t.created_at ? " · " + fmtTime(t.created_at) : ""}</span></div>`;
+ }
+ function renderTasks() {
+-  $("active-tasks").innerHTML = (snapshot.active_tasks || []).map(taskLine).join("") || `<div class="empty">No active tasks</div>`;
+-  $("recent-tasks").innerHTML = (snapshot.tasks || []).slice(0, 12).map(taskLine).join("") || `<div class="empty">No recent tasks</div>`;
++  patchHTML($("active-tasks"), (snapshot.active_tasks || []).map(taskLine).join("") || `<div class="empty" data-key="empty-active-tasks">No active tasks</div>`);
++  patchHTML($("recent-tasks"), (snapshot.tasks || []).slice(0, 12).map(taskLine).join("") || `<div class="empty" data-key="empty-recent-tasks">No recent tasks</div>`);
+   renderEvents("task-events");
+ }
+ 
+ function renderAgents() {
+-  $("active-agents").innerHTML = (snapshot.agents || []).map(agentCard).join("") || `<div class="empty">No agents working</div>`;
+-  $("recent-agents").innerHTML = (snapshot.recent_agents || []).map((a) => `
+-    <div class="agent-card"><div class="agent-orb dormant"><span class="agent-orb-head"><i></i><i></i></span><span class="agent-orb-body"></span></div>
++  patchHTML($("active-agents"), (snapshot.agents || []).map(agentCard).join("") || `<div class="empty" data-key="empty-agents">No agents working</div>`);
++  patchHTML($("recent-agents"), (snapshot.recent_agents || []).map((a) => `
++    <div class="agent-card" data-key="${esc(a.id || a.title)}"><div class="agent-orb dormant"><span class="agent-orb-head"><i></i><i></i></span><span class="agent-orb-body"></span></div>
+       <div class="body"><div class="title">${esc(a.title)}</div><div class="meta-line">${sourceTag(a.source)}<span>last active ${fmtTime(a.last_active)}</span></div></div>
+-    </div>`).join("") || `<div class="empty">No recent sessions</div>`;
++    </div>`).join("") || `<div class="empty" data-key="empty-recent-agents">No recent sessions</div>`);
+ }
+ 
+ function renderServices() {
+   const groups = { hardware: "Hardware", orchestration: "Orchestration", m5agent: "m5agent", review: "Firmware Review", support: "Support", core: "Other" };
+   const byGroup = {};
+   for (const svc of snapshot.services || []) (byGroup[svc.group || "core"] ||= []).push(svc);
+-  $("service-groups").innerHTML = Object.entries(groups).filter(([k]) => byGroup[k]).map(([key, label]) => `
+-    <div class="panel"><h2>${esc(label)} <span class="count">${byGroup[key].length}</span></h2>
+-      ${byGroup[key].map((svc) => `<div class="svc"><span class="dot ${esc(svc.status)}"></span><span class="name">${esc(svc.name)}</span><span class="state">${esc(stateWord(svc.status))}</span>${svc.link ? `<a href="${esc(svc.link)}" target="_blank" rel="noopener">Open</a>` : ""}</div>`).join("")}
+-    </div>`).join("") || `<div class="empty">No services</div>`;
++  patchHTML($("service-groups"), Object.entries(groups).filter(([k]) => byGroup[k]).map(([key, label]) => `
++    <div class="panel" data-key="group-${key}"><h2>${esc(label)} <span class="count">${byGroup[key].length}</span></h2>
++      ${byGroup[key].map((svc) => `<div class="svc" data-key="${esc(svc.id || svc.name)}"><span class="dot ${esc(svc.status)}"></span><span class="name">${esc(svc.name)}</span><span class="state">${esc(stateWord(svc.status))}</span>${svc.link ? `<a href="${esc(svc.link)}" target="_blank" rel="noopener">Open</a>` : ""}</div>`).join("")}
++    </div>`).join("") || `<div class="empty" data-key="empty-service-groups">No services</div>`);
+ }
+ 
+ function render() {
+   if (!snapshot) return;
+   updateRobot();
+   renderPulse();
+-  const refreshed = $("refreshed"); if (refreshed) refreshed.textContent = `synced ${fmtTime(snapshot.generated_at, true)}`;
++  setText($("refreshed"), `synced ${fmtTime(snapshot.generated_at, true)}`);
+   if (page === "overview") renderOverview();
+   if (page === "hardware") renderHardware();
+   if (page === "tasks") renderTasks();
+   if (page === "agents") renderAgents();
+   if (page === "services") renderServices();
+-  firstRender = false;
+ }
+ 
+ async function load() {
+diff --git a/backend/static/hardware.html b/backend/static/hardware.html
+index bc7efa7..ff467ef 100644
+--- a/backend/static/hardware.html
++++ b/backend/static/hardware.html
+@@ -2,7 +2,7 @@
+ <html lang="zh-CN">
+ <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ <meta name="theme-color" content="#07090d">
+-<title>Hardware · M5 AI Operations</title><link rel="stylesheet" href="/static/styles.css?v=20261019a"></head>
++<title>Hardware · M5 AI Operations</title><link rel="stylesheet" href="/static/styles.css?v=20261019c"></head>
+ <body data-page="hardware">
+ <div class="shell">
+   <header class="top">
+@@ -27,5 +27,5 @@
+ 
+   <footer><span>M5 AI OPERATIONS</span><span>READ-ONLY AGGREGATION · 5S LIVE SYNC</span><span>Detailed controls stay in source systems</span></footer>
+ </div>
+-<script src="/static/app.js?v=20261019a"></script>
++<script src="/static/app.js?v=20261019c"></script>
+ </body></html>
+diff --git a/backend/static/index.html b/backend/static/index.html
+index b17f1d0..599c2a2 100644
+--- a/backend/static/index.html
++++ b/backend/static/index.html
+@@ -2,7 +2,7 @@
+ <html lang="zh-CN">
+ <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ <meta name="theme-color" content="#07090d">
+-<title>Overview · M5 AI Operations</title><link rel="stylesheet" href="/static/styles.css?v=20261019a"></head>
++<title>Overview · M5 AI Operations</title><link rel="stylesheet" href="/static/styles.css?v=20261019c"></head>
+ <body data-page="overview">
+ <div class="shell">
+   <header class="top">
+@@ -48,5 +48,5 @@
+ 
+   <footer><span>M5 AI OPERATIONS</span><span>READ-ONLY AGGREGATION · 5S LIVE SYNC</span><span>Detailed controls stay in source systems</span></footer>
+ </div>
+-<script src="/static/app.js?v=20261019a"></script>
++<script src="/static/app.js?v=20261019c"></script>
+ </body></html>
+diff --git a/backend/static/services.html b/backend/static/services.html
+index 5240b2a..4be435d 100644
+--- a/backend/static/services.html
++++ b/backend/static/services.html
+@@ -2,7 +2,7 @@
+ <html lang="zh-CN">
+ <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ <meta name="theme-color" content="#07090d">
+-<title>Services · M5 AI Operations</title><link rel="stylesheet" href="/static/styles.css?v=20261019a"></head>
++<title>Services · M5 AI Operations</title><link rel="stylesheet" href="/static/styles.css?v=20261019c"></head>
+ <body data-page="services">
+ <div class="shell">
+   <header class="top">
+@@ -26,5 +26,5 @@
+ 
+   <footer><span>M5 AI OPERATIONS</span><span>READ-ONLY AGGREGATION · 5S LIVE SYNC</span><span>Detailed controls stay in source systems</span></footer>
+ </div>
+-<script src="/static/app.js?v=20261019a"></script>
++<script src="/static/app.js?v=20261019c"></script>
+ </body></html>
+diff --git a/backend/static/tasks.html b/backend/static/tasks.html
+index 20d1813..651ae8a 100644
+--- a/backend/static/tasks.html
++++ b/backend/static/tasks.html
+@@ -2,7 +2,7 @@
+ <html lang="zh-CN">
+ <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ <meta name="theme-color" content="#07090d">
+-<title>Tasks · M5 AI Operations</title><link rel="stylesheet" href="/static/styles.css?v=20261019a"></head>
++<title>Tasks · M5 AI Operations</title><link rel="stylesheet" href="/static/styles.css?v=20261019c"></head>
+ <body data-page="tasks">
+ <div class="shell">
+   <header class="top">
+@@ -26,5 +26,5 @@
+ 
+   <footer><span>M5 AI OPERATIONS</span><span>READ-ONLY AGGREGATION · 5S LIVE SYNC</span><span>Detailed controls stay in source systems</span></footer>
+ </div>
+-<script src="/static/app.js?v=20261019a"></script>
++<script src="/static/app.js?v=20261019c"></script>
+ </body></html>
+diff --git a/docs/ui.md b/docs/ui.md
+index 4c7376e..7a845a4 100644
+--- a/docs/ui.md
++++ b/docs/ui.md
+@@ -10,6 +10,13 @@
+ - Agent：全部正在工作的 agent；最近结束的会话在“Recently idle”中折叠
+ - 服务：按分组展示服务与支撑进程，附原有 Web 入口
+ 
++## 增量刷新
++
++- 每 5 秒拉取一次快照，但按稳定 key 对 DOM 做增量更新。
++- 未变化的设备、Agent、服务、任务与事件节点不会被替换，入场动画不会重复播放。
++- 机器人 SVG 只挂载一次；状态变化只切换 class 和文案。
++- 页面滚动位置、展开状态以及持续动画在刷新时保持不变。
++
+ ## 机器人
+ 
+ - 有 agent 工作时：眼睛眨眼、天线呼吸、扫描线动画，文案“N 个 agent 正在工作”

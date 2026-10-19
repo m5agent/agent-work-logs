@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-19",
+  "kind": "code_change",
+  "overall_status": "PASS",
+  "title": "m5agent 统一看板 DOM 增量刷新",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "m5agent-dashboard",
+    "base_commit": "f4bb0a86196695cf6de105f078d02a576fc30b3e",
+    "fix_commit": "bd7a6f5"
+  },
+  "hardware": {},
+  "firmware": {},
+  "execution": {
+    "environment": "Apple Silicon engineering workstation; installed LaunchAgent; Chrome browser",
+    "task_id": "",
+    "session_id": ""
+  },
+  "checks": [
+    {
+      "name": "unit and smoke tests",
+      "status": "PASS",
+      "evidence": "12 passed; one dependency deprecation warning"
+    },
+    {
+      "name": "JavaScript syntax",
+      "status": "PASS",
+      "evidence": "node --check backend/static/app.js"
+    },
+    {
+      "name": "overview DOM identity across refresh",
+      "status": "PASS",
+      "evidence": "agent, device, service, metric, ticker and robot SVG references unchanged"
+    },
+    {
+      "name": "scroll and details state",
+      "status": "PASS",
+      "evidence": "scroll position and expanded Recently idle details survived refresh"
+    },
+    {
+      "name": "subpage DOM identity",
+      "status": "PASS",
+      "evidence": "Agents, Hardware, Tasks and Services sampled nodes unchanged"
+    },
+    {
+      "name": "reorder and empty-state morph",
+      "status": "PASS",
+      "evidence": "keyed reorder, list-to-empty and empty-to-list transitions passed"
+    },
+    {
+      "name": "browser console",
+      "status": "PASS",
+      "evidence": "no error entries"
+    },
+    {
+      "name": "M5Stack hardware exercise",
+      "status": "NOT RUN",
+      "evidence": "not applicable to this host-side presentation change"
+    }
+  ],
+  "evidence": [
+    "evidence/browser-validation.txt",
+    "evidence/dashboard-incremental-refresh.png",
+    "evidence/pytest.txt",
+    "evidence/node-check.txt",
+    "evidence/commit.txt",
+    "patches/0001-incremental-dashboard-refresh.patch"
+  ],
+  "notes": [
+    "Dashboard remains read-only; no backend API or data contract changed.",
+    "Animations remain active, but their DOM nodes are no longer replaced on every refresh."
+  ]
+}
