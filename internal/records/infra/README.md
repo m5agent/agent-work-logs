@@ -2,6 +2,7 @@
 
 | 日期 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- |
+| 2026-10-19 | m5agent 统一只读看板：识别 Codex Desktop/TUI 进行中会话 | PASS（生命周期识别 + 实时快照 + 页面验证） | [查看](2026-10-19-active-agent-turn-detection/) |
 | 2026-10-19 | OpenViking VLM 切换为 Codex 同款 deepseek-flash（embedding 不变） | PASS（配置切换 + 真实多模态调用；遗留网关端口问题已排障） | [查看](2026-10-19-openviking-vlm-switch-deepseek-flash/) |
 | 2026-10-17 | m5agent 统一只读看板 | PASS（本机+局域网，8 tests，真实聚合） | [查看](2026-10-17-m5agent-dashboard/) |
 | 2026-10-10 | build-esp-docker 仓库归档到内网 GitLab | PASS（23 tests、doctor、远端推送通过） | [查看](2026-10-10-build-esp-docker-archive/) |

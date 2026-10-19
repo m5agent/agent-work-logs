@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-19",
+  "kind": "code_change",
+  "overall_status": "PASS",
+  "title": "m5agent 统一看板：Codex app-server 工作中状态识别",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "m5agent-dashboard",
+    "base_commit": "6546a850a747aa017bd51d01321a56a0999aaa75",
+    "fix_commit": "f4bb0a8"
+  },
+  "hardware": {},
+  "firmware": {},
+  "execution": {
+    "environment": "Apple Silicon engineering workstation; installed LaunchAgent; live Codex Desktop/TUI turns",
+    "task_id": "",
+    "session_id": ""
+  },
+  "checks": [
+    {
+      "name": "unit and smoke tests",
+      "status": "PASS",
+      "evidence": "12 passed; one dependency deprecation warning"
+    },
+    {
+      "name": "rollout open-turn classification",
+      "status": "PASS",
+      "evidence": "task_started without terminal event is active; task_complete and turn_aborted close it"
+    },
+    {
+      "name": "live snapshot classification",
+      "status": "PASS",
+      "evidence": "active_agents=2, recent_agents=8, active and recent sets do not overlap"
+    },
+    {
+      "name": "browser visual state",
+      "status": "PASS",
+      "evidence": "two live turns under Working Now; completed turns under Recently idle"
+    },
+    {
+      "name": "patch apply check",
+      "status": "PASS",
+      "evidence": "patch applies cleanly against the declared base commit"
+    },
+    {
+      "name": "M5Stack hardware exercise",
+      "status": "NOT RUN",
+      "evidence": "not applicable to this host-side dashboard classification change"
+    }
+  ],
+  "evidence": [
+    "evidence/pytest.txt",
+    "evidence/live-validation.txt",
+    "evidence/dashboard-agents-working.png",
+    "evidence/commit.txt",
+    "patches/0001-active-agent-turn-detection.patch"
+  ],
+  "notes": [
+    "Dashboard remains read-only; no process attach, signal, device operation or credential access was added.",
+    "Default active-session freshness window is 1800 seconds and can be overridden with DASHBOARD_ACTIVE_SESSION_GRACE."
+  ]
+}
