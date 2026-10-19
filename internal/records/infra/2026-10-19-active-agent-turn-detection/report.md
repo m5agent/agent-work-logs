@@ -61,6 +61,10 @@ recent_agents = 8
 active ∩ recent = empty
 ```
 
+其中一个 turn 完成后再次读取快照：`active_agents` 从 2 变为 1，已结束会话出现在
+`recent_agents` 首位，仍进行中的看板任务保留在 `agents`，两个集合继续无交集。该迁移说明
+`task_complete` 能立即结束活动状态，而不是依赖超时。
+
 浏览器验证：
 
 - 两个真实进行中的 Codex 会话位于 `Working Now`。

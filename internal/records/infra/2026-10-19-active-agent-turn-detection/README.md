@@ -17,6 +17,7 @@
 
 - 运行：`pytest tests -q` 为 `12 passed`。
 - 实时快照：`active_agents=2`、`recent_agents=8`，活动与会话列表无重复。
+- 状态迁移：其中一个 turn 完成后，活动数从 2 变为 1，该会话随即出现在 `Recently idle`。
 - 浏览器：Chrome 中两个进行中会话显示在 Agents 页 `Working Now`，已结束会话位于
   `Recently idle`；截图见 `evidence/dashboard-agents-working.png`。
 - 部署：重启 LaunchAgent 后，页面、静态资源和 `/api/snapshot` 均返回 HTTP 200。
