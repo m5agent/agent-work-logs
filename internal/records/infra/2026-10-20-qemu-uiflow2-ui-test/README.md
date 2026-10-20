@@ -17,6 +17,8 @@
 
 这不是只验证“程序启动”：画面、输入和状态更新都发生在同一次 UIFlow2 运行中。
 
+StopWatch 是圆形 AMOLED。QEMU 对 CO5300 的 466×466 方形 framebuffer 做内切圆裁剪后输出，截图中的四角黑色区域对应实际不可见的玻璃外区域。
+
 ## 关键证据
 
 - 触摸前：`evidence/ui-test-before.png`

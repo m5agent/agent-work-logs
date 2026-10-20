@@ -99,6 +99,34 @@ index 4a7faf2..9da4ec7 100644
  }
  
  static const MemoryRegionOps uart_ops = {
+diff --git a/hw/m5stopwatch/co5300.c b/hw/m5stopwatch/co5300.c
+index 1f17ebc..4a3d461 100644
+--- a/hw/m5stopwatch/co5300.c
++++ b/hw/m5stopwatch/co5300.c
+@@ -210,10 +210,23 @@ static void co_update(void *opaque)
+     uint32_t br = s->bright;
+     int vw = want_w, vh = want_h;
+     int x0 = s->full ? 0 : VIS_X0, y0 = s->full ? 0 : VIS_Y0;
++    /*
++     * The CO5300 controller has a square 466x466 framebuffer, but the
++     * StopWatch glass is circular.  Mask the corners in the QEMU console
++     * output so screendumps show the same visible area as the real panel.
++     * The memory dump itself remains untouched.
++     */
++    int cx = vw / 2, cy = vh / 2;
++    int radius2 = (vw / 2) * (vw / 2);
+     for (int y = 0; y < vh; y++) {
+         const uint16_t *src = &s->mem[(y + y0) * MEM_W + x0];
+         uint32_t *d = dst + y * stride;
+         for (int x = 0; x < vw; x++) {
++            int dx = x - cx, dy = y - cy;
++            if (!s->full && dx * dx + dy * dy > radius2) {
++                d[x] = 0xff000000u;
++                continue;
++            }
+             uint16_t p = src[x];
+             if (s->invert) {
+                 p = ~p;
 diff --git a/hw/m5stopwatch/esp32s3_fe.c b/hw/m5stopwatch/esp32s3_fe.c
 new file mode 100644
 index 0000000..4068f0e

@@ -10,30 +10,32 @@ last_color = None
 def draw_ui():
     d = M5.Display
     d.fillScreen(d.COLOR.BLACK)
+    d.drawCircle(233, 233, 228, d.COLOR.BLUE)
+
     d.setTextColor(d.COLOR.WHITE)
     d.setTextSize(2)
-    d.setCursor(38, 28)
-    d.print("UIFlow2 UI TEST")
+    d.setCursor(110, 70)
+    d.print("UIFlow2 UI")
 
     d.setTextSize(1)
-    d.setCursor(38, 72)
-    d.print("StopWatch QEMU / local main.py")
-    d.drawRect(38, 100, 390, 2, d.COLOR.BLUE)
+    d.setCursor(150, 102)
+    d.print("StopWatch QEMU")
 
     d.setTextSize(2)
     d.setTextColor(d.COLOR.GREEN)
-    d.setCursor(38, 170)
+    d.setCursor(160, 160)
     d.print("touches: %d" % touches)
 
+    d.setTextSize(1)
     d.setTextColor(last_color if last_color is not None else d.COLOR.WHITE)
-    d.setCursor(38, 220)
+    d.setCursor(80, 196)
     d.print(last)
 
-    d.fillRect(83, 300, 300, 96, d.COLOR.BLUE)
+    d.fillCircle(233, 300, 68, d.COLOR.BLUE)
     d.setTextColor(d.COLOR.WHITE)
     d.setTextSize(3)
-    d.setCursor(150, 324)
-    d.print("TAP ME")
+    d.setCursor(195, 285)
+    d.print("TAP")
 
 
 M5.begin()
@@ -49,9 +51,9 @@ while True:
         x = M5.Touch.getX()
         y = M5.Touch.getY()
         if not was_pressed:
-            if 83 <= x <= 383 and 300 <= y <= 396:
+            if (x - 233) * (x - 233) + (y - 300) * (y - 300) <= 68 * 68:
                 touches += 1
-                last = "BUTTON OK  count=%d" % touches
+                last = "BUTTON OK count=%d" % touches
                 last_color = M5.Display.COLOR.GREEN
             else:
                 last = "TOUCH %d,%d" % (x, y)

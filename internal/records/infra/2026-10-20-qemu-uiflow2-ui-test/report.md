@@ -73,6 +73,8 @@ PASS before=.../before.ppm after=.../after.ppm serial=.../serial.log
 
 见 `evidence/ui-test-before.png` 和 `evidence/ui-test-after.png`。
 
+StopWatch 的 CO5300 framebuffer 是 466×466 方形内存，实际面板是圆形。QEMU console 输出已应用内切圆 mask；截图的四角黑色区域是面板外区域，不是 UI 背景。
+
 ## 6. 验收
 
 | 层级 | 结果 | 说明 |

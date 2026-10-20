@@ -12,6 +12,8 @@
 
 官方 UIFlow2 v2.5.3 现在可以在 QEMU 中越过 ROM、二级 bootloader 和板级探测，进入 UIFlow2 启动器，并在 466×466 CO5300 屏幕上显示完整 UI。修复后同一 QEMU 仍可启动官方 UserDemo，未出现回归。
 
+StopWatch 的 CO5300 framebuffer 是 466×466 方形内存，实际玻璃是圆形 AMOLED。QEMU 输出到 console 时已按内切圆裁剪四角，截图展示的是圆形可见区域；framebuffer 内存本身仍是方形。
+
 这不是单点问题。主要阻塞依次为：
 
 1. ESP32-S3 SENS/SAR ADC 未建模，UIFlow2 在 `SENS_MEAS1_DONE_SAR` 上永久等待。
