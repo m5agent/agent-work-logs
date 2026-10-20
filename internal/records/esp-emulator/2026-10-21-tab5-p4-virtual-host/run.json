@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-21",
+  "kind": "code_change",
+  "overall_status": "PASS",
+  "title": "Tab5 ESP32-P4 UIFlow2 virtual host and full ESP32 matrix",
+  "source": {
+    "issue": "internal virtual-host adaptation requirement",
+    "pull_request": "",
+    "repository": "esp-emulator",
+    "base_commit": "8304e384b73986f2a0b9639b40d4d062ed70fa7a",
+    "implementation_commit": "57c102fc020ed8502b893493185bc5b62ba10e2e",
+    "result_commit": "d7249d0f6c17aad30827b3976bb2143821612fe9",
+    "companion_repository": "uiflow_micropython",
+    "companion_base_commit": "122954de2a66cc10b0217607475e47859e73454f",
+    "companion_state": "patch worktree; top-level commit unchanged"
+  },
+  "hardware": {},
+  "firmware": {
+    "version": "UIFlow2 v2.5.3",
+    "chip": "ESP32-P4",
+    "wireless_coprocessor": "ESP32-C6 ESP-Hosted 2.12.6",
+    "virtual_flash_size": 16777216,
+    "display": "physical 1280x720 landscape; raw M5GFX panel memory 720x1280",
+    "touch_driver": "ST7123"
+  },
+  "execution": {
+    "environment": "macOS ARM64, esp-emu 0.50.0, ESP-IDF v5.5.4, esptool socket transport",
+    "task_id": "",
+    "session_id": "01a15744-50af-7482-b810-f1e1837e6340"
+  },
+  "checks": [
+    {
+      "name": "Tab5 UIFlow2 build",
+      "status": "PASS",
+      "detail": "Built micropython.elf, micropython.bin and a 16 MiB merged image with an emulator-only partition layout below the 8 MiB download limit."
+    },
+    {
+      "name": "Tab5 esptool virtual flash",
+      "status": "PASS",
+      "detail": "Application and VFS chunks were written through real esptool sessions; the final 16 MiB virtual flash matched the expected image byte-for-byte."
+    },
+    {
+      "name": "Tab5 P4/C6 ESP-Hosted",
+      "status": "PASS",
+      "detail": "P4 booted with rev0 ROM/eFuse and connected to the C6 network adapter over the hosted bridge."
+    },
+    {
+      "name": "Tab5 display and touch",
+      "status": "PASS",
+      "detail": "Rendered physical 1280x720; logical touch 640,520 mapped to raw 199,640 and changed the UI counter from 0 to 1."
+    },
+    {
+      "name": "Full virtual-host matrix",
+      "status": "PASS",
+      "detail": "13 PASS, 0 FAIL, 1 EXCLUDED; CardputerZero excluded as a Linux ARM64 target."
+    },
+    {
+      "name": "Browser Playwright UI",
+      "status": "PASS",
+      "detail": "Playwright loaded all 14 device cards, verified the StickS3 profile, and captured two StopWatch frames through the browser runtime."
+    },
+    {
+      "name": "Real Tab5 hardware",
+      "status": "NOT RUN",
+      "detail": "This record contains simulation evidence only."
+    }
+  ],
+  "evidence": [
+    "evidence/matrix-summary-redacted.json",
+    "evidence/tab5-result.json",
+    "evidence/tab5-before.png",
+    "evidence/tab5-after.png",
+    "evidence/tab5-p4-redacted.log",
+    "evidence/tab5-c6-redacted.log",
+    "evidence/tab5-esptool-redacted.stdout",
+    "evidence/REDACTION.md",
+    "evidence/browser-playwright.log"
+  ],
+  "notes": [
+    "The emulator-only partition layout works around an esp-emu P4 download address limitation; production partition layout is unchanged.",
+    "LVGL Python bindings are disabled only in the emulator build.",
+    "Simulation PASS is not a real-hardware claim."
+  ]
+}
