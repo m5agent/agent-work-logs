@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-20",
+  "kind": "code_change",
+  "overall_status": "PARTIAL",
+  "title": "ESP-Emulator full UIFlow2 virtual-host matrix",
+  "source": {
+    "issue": "internal multi-device virtual-host task",
+    "pull_request": "",
+    "repository": "esp-emulator",
+    "base_commit": "27851cb",
+    "result_commit": "f6faee8"
+  },
+  "hardware": {},
+  "firmware": {
+    "version": "UIFlow2 v2.5.3",
+    "mode": "official merged flash image loaded as QEMU MTD drive; test vfs replaces boot.py/main.py"
+  },
+  "execution": {
+    "environment": "macOS ARM64; QEMU 9.2.2 ESP32-S3/LX6; separate ESP32-C6 QEMU tree; esp-emu 0.49.0 for Tab5 blocker check",
+    "task_id": "",
+    "session_id": "01a15744-50af-7482-b810-f1e1837e6340"
+  },
+  "checks": [
+    {
+      "name": "Full UIFlow2 virtual-host matrix",
+      "status": "PARTIAL",
+      "detail": "12 PASS, 0 FAIL, 2 BLOCKED (Tab5 P4 backend and CardputerZero non-ESP32 backend)."
+    },
+    {
+      "name": "ESP32-S3 display and input matrix",
+      "status": "PASS",
+      "detail": "StopWatch, StickS3, AtomS3R, CoreS3, Cardputer-ADV, StamPLC, StackChan, PaperColor and PaperMono pass target-size frame and input-redraw assertions."
+    },
+    {
+      "name": "Nesso N1 visual validation",
+      "status": "PASS",
+      "detail": "QEMU PPM row padding was handled correctly; 135x240 UI and touch coordinate/counter redraw are clean."
+    },
+    {
+      "name": "NanoC6 console validation",
+      "status": "PASS",
+      "detail": "USB-Serial-JTAG log contains NANOC6_BOOT_FLAG, MAIN_START, BOARD 140 and LOOP."
+    },
+    {
+      "name": "Core2 display and touch validation",
+      "status": "PASS",
+      "detail": "320x240 frame and FT5x06 touch redraw pass with -m 0 after cleaning stale QEMU processes."
+    },
+    {
+      "name": "Tab5 P4 smoke",
+      "status": "BLOCKED",
+      "detail": "esp-emu 0.49.0 faults on address 0x19 through ROM/bootloader and direct app paths; eFuse revisions 1.0, 1.1 and 3.0 do not change the result."
+    },
+    {
+      "name": "Device profile and browser regression",
+      "status": "PASS",
+      "detail": "Catalog/profile tests, JSON/Python/JS checks, 14-device browser load and StopWatch live frame test pass."
+    }
+  ],
+  "evidence": [
+    "evidence/matrix-summary-redacted.json",
+    "evidence/device-matrix-contact-sheet.png",
+    "evidence/screenshots/*/before.png",
+    "evidence/screenshots/*/after.png",
+    "evidence/screenshots/*/serial.log",
+    "evidence/logs/*.stdout",
+    "evidence/logs/*.stderr"
+  ],
+  "notes": [
+    "Simulation evidence is not real-hardware validation.",
+    "The current UI harness replaces user LittleFS files; it is not USB/esptool protocol-level flashing.",
+    "Tab5 remains blocked by the public P4 backend and missing DSI/touch models.",
+    "CardputerZero is a Linux ARM64 target, not an ESP32 UIFlow2 device."
+  ]
+}
