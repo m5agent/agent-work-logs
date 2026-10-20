@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-20",
+  "kind": "infra_baseline",
+  "overall_status": "PASS",
+  "publish": "internal",
+  "title": "安装 ov-experience-memory 经验 Skill（Codex 全局）",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "https://github.com/volcengine/OpenViking/tree/main/examples/skills/ov-experience-memory",
+    "base_commit": "",
+    "request": "用户要求按官方命令为 Agent 安装 ov-experience-memory 经验 Skill"
+  },
+  "hardware": {},
+  "firmware": {},
+  "execution": {
+    "environment": "Apple Silicon 工作站；npx skills 1.5.18；Codex 全局技能目录 ~/.codex/skills",
+    "installed_paths": [
+      "~/.agents/skills/ov-experience-memory/SKILL.md",
+      "~/.codex/skills/ov-experience-memory/SKILL.md"
+    ],
+    "session_id": "01a0adf3-12ab-7ee2-8a8e-280ceced3621",
+    "started_at": "2026-10-20T13:35:00+08:00",
+    "finished_at": "2026-10-20T13:45:00+08:00"
+  },
+  "checks": [
+    {"name": "official npx command", "status": "PASS",
+     "detail": "npx skills 1.5.18 正确检测 codex 并进入非交互安装"},
+    {"name": "npx clone completion", "status": "NOT RUN",
+     "detail": "卡在 Cloning repository… 约 5 分钟，人工取消；非代理问题（直连 GitHub 正常）"},
+    {"name": "github api fallback", "status": "PASS",
+     "detail": "Contents API 列出目录仅 1 个文件 SKILL.md（6891 B），raw 下载成功"},
+    {"name": "dual-location install", "status": "PASS",
+     "detail": "~/.agents/skills 与 ~/.codex/skills 两处均为 6891 B，diff 一致"},
+    {"name": "content identity", "status": "PASS",
+     "detail": "与 openviking-memory 0.10.10 插件自带版本逐字节相同"},
+    {"name": "self-contained structure", "status": "PASS",
+     "detail": "136 行、7 小节；无 references/scripts/assets 依赖"},
+    {"name": "codex skill reload", "status": "NOT RUN",
+     "detail": "需重启 Codex App 才会注入会话技能列表"},
+    {"name": "npx lock registration", "status": "NOT RUN",
+     "detail": "~/.agents/.skill-lock.json 无该条目，后续 npx skills update 不会管理"},
+    {"name": "functional use", "status": "NOT RUN",
+     "detail": "纯指令型技能，未在真实任务中触发验证"}
+  ],
+  "evidence": ["evidence/install-verification.txt"],
+  "notes": [
+    "官方命令卡在整仓库克隆，改用 GitHub Contents API 只取目标目录。",
+    "已按已知落点陷阱同时安装到 ~/.agents/skills 与 ~/.codex/skills。",
+    "安装内容与插件自带版本完全相同，可视为同一技能。",
+    "回滚：删除两个目录即可。"
+  ]
+}

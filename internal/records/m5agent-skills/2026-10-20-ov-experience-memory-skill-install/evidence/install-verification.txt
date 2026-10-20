@@ -1,0 +1,33 @@
+# ov-experience-memory 安装校验（脱敏）
+# 采集时间：2026-10-20 13:35-13:45 (+08:00)
+
+## 一、官方命令路径
+- 命令：npx skills add https://github.com/volcengine/OpenViking/tree/main/examples/skills/ov-experience-memory
+- CLI 版本：1.5.18
+- 行为：自动检测到 codex Agent，进入非交互安装
+- 结果：在 "Cloning repository…" 阶段持续约 5 分钟未完成，人工取消
+- 备注：直连 GitHub 正常（curl 200，约 3.7s）；代理 7890 反而超时；判断为整仓库克隆耗时/卡顿
+
+## 二、替代路径（GitHub Contents API）
+- API：GET https://api.github.com/repos/volcengine/OpenViking/contents/examples/skills/ov-experience-memory?ref=main
+- 返回：仅 1 个文件 `SKILL.md`（6891 B）
+- 下载：raw download_url → 写入 ~/.agents/skills/ov-experience-memory/SKILL.md
+
+## 三、安装落点
+| 路径 | 大小 | 说明 |
+| --- | --- | --- |
+| ~/.agents/skills/ov-experience-memory/SKILL.md | 6891 B | npx skills 标准落点 |
+| ~/.codex/skills/ov-experience-memory/SKILL.md | 6891 B | Codex 实际加载目录（手工复制） |
+- diff：两处完全一致
+- 与插件自带版本（openviking-memory 0.10.10）对比：**完全相同**
+
+## 四、结构
+- front matter：name=ov-experience-memory
+- 小节：Preconditions / Select Runtime Tools / Retrieval Workflow / Servers Without the Home Alias /
+  Applying Retrieved Experience / Session Evidence / Example
+- 行数：136
+- 依赖：无（无 references/scripts/assets 引用）
+
+## 五、注意
+- ~/.agents/.skill-lock.json 中**没有**该技能条目（因未走完 npx 安装流程），后续 `npx skills update` 不会管理它。
+- Codex 需重启才会加载新增技能。
