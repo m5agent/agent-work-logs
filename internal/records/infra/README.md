@@ -2,6 +2,7 @@
 
 | 日期 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- |
+| 2026-10-20 | 多主控模拟设备官方实物图与尺寸校准 | PASS（官方透明实物图默认展示、尺寸/重量/屏幕参数补齐；固件屏透视贴合未接） | [查看](2026-10-20-device-photo-shell-calibration/) |
 | 2026-10-20 | 多主控模拟设备外壳真实化 | PASS（官方主图校准、14/14 页面回归；像素级工业复刻 PARTIAL） | [查看](2026-10-20-device-shell-realism/) |
 | 2026-10-20 | 多主控 M5Stack 模拟设备平台 | PARTIAL（14 设备档案/UI、StopWatch 真实运行、C6/P4 启动实测；11 板显示适配待接入） | [查看](2026-10-20-multi-device-simulator-platform/) |
 | 2026-10-20 | M5StopWatch-Emulator UIFlow2 全链路可行性调查 | PARTIAL（预览/REPL/16 MB 烧录通过；UIFlow2 板级 HAL 与 Web Serial 未接） | [查看](2026-10-20-m5stopwatch-emulator-uiflow2/) |
