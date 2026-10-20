@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-20",
+  "kind": "report",
+  "overall_status": "PARTIAL",
+  "title": "M5StopWatch-QEMU 与浏览器模拟器 UIFlow2 自动化对比",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "https://github.com/zqqf16/M5StopWatch-QEMU",
+    "base_commit": "32d86576e783988fef1a489cb362dfda92a7aeda"
+  },
+  "hardware": {},
+  "firmware": {
+    "qemu_userdemo": {
+      "sha256": "6395799089341e0ae96072c2a3418d469d6797b2ab8ee0cab1c9ed24a42acbbe",
+      "bytes": 3854192
+    },
+    "qemu_uiflow2": {
+      "version": "v2.5.3",
+      "sha256": "99d6482befe094de47bf68ce43618d3868bd62fb1fc72f0b55c0d0c2ea4e7f8d",
+      "bytes": 16773120
+    }
+  },
+  "execution": {
+    "environment": "macOS Apple Silicon; M5StopWatch-QEMU v0.1.0 Darwin-arm64; QMP; HTTP; Playwright",
+    "task_id": "",
+    "session_id": ""
+  },
+  "checks": [
+    {"name": "QEMU UserDemo boot/UI", "status": "PASS", "detail": "unmodified factory image displayed 466x466 UI"},
+    {"name": "QEMU UIFlow2 boot", "status": "FAIL", "detail": "official v2.5.3 stops at ROM entry; black frame"},
+    {"name": "QEMU key injection", "status": "PASS", "detail": "A+B long press changed frame ETag"},
+    {"name": "QEMU sensor injection", "status": "PASS", "detail": "QOM accel/battery updates accepted"},
+    {"name": "QEMU frame polling", "status": "PASS", "detail": "107 polls in 5 s; avg 10.73 ms; P95 12.39 ms"},
+    {"name": "QEMU UIFlow2 REPL", "status": "NOT RUN", "detail": "UIFlow2 never reached application layer"},
+    {"name": "browser UserDemo frame path", "status": "PASS", "detail": "previous project evidence; 466x466 frames and input API"},
+    {"name": "browser UIFlow2 UI", "status": "FAIL", "detail": "official binary fails; local source display remains 0x0"},
+    {"name": "multi-device QEMU machines", "status": "NOT RUN", "detail": "only m5stopwatch machine exists"}
+  ],
+  "evidence": [
+    "evidence/source-analysis.md",
+    "evidence/target-comparison.md",
+    "evidence/automation-measurements.md",
+    "evidence/qemu-automation-metrics.json",
+    "evidence/qemu-userdemo-guide.png",
+    "evidence/qemu-userdemo-launcher.png",
+    "evidence/qemu-userdemo-serial.log",
+    "evidence/qemu-uiflow2-black.png",
+    "evidence/qemu-uiflow2-serial.log",
+    "evidence/qemu-upstream-web-ui.png"
+  ],
+  "notes": [
+    "QEMU is the stronger backend for unmodified-firmware automation, but UIFlow2 currently stops at ROM.",
+    "The existing browser platform remains stronger for multi-device catalog, shells and device-center presentation.",
+    "QEMU frame retrieval is JPEG/PNG screendump polling, not a continuous pixel stream.",
+    "QEMU patches and binaries are GPL-2.0-or-later; project wrappers are MIT."
+  ]
+}

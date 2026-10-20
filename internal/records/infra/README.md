@@ -2,6 +2,7 @@
 
 | 日期 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- |
+| 2026-10-20 | M5StopWatch-QEMU 与浏览器模拟器 UIFlow2 自动化对比 | PARTIAL（QEMU 自动化接口更强；UIFlow2 仅到 ROM，UserDemo 正常） | [查看](2026-10-20-qemu-vs-browser-uiflow2-automation/) |
 | 2026-10-20 | 多主控模拟设备官方实物图与尺寸校准 | PASS（官方透明实物图默认展示、尺寸/重量/屏幕参数补齐；固件屏透视贴合未接） | [查看](2026-10-20-device-photo-shell-calibration/) |
 | 2026-10-20 | 多主控模拟设备外壳真实化 | PASS（官方主图校准、14/14 页面回归；像素级工业复刻 PARTIAL） | [查看](2026-10-20-device-shell-realism/) |
 | 2026-10-20 | 多主控 M5Stack 模拟设备平台 | PARTIAL（14 设备档案/UI、StopWatch 真实运行、C6/P4 启动实测；11 板显示适配待接入） | [查看](2026-10-20-multi-device-simulator-platform/) |
