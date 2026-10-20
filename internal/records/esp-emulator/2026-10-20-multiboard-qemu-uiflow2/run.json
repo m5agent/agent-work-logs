@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-20",
+  "kind": "code_change",
+  "overall_status": "PARTIAL",
+  "title": "ESP-Emulator 多主控 QEMU/UIFlow2 虚拟主机扩展",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "esp-emulator",
+    "base_commit": "40b0f85"
+  },
+  "hardware": {},
+  "firmware": {
+    "version": "UIFlow2 v2.5.3",
+    "mode": "official merged flash image loaded as QEMU MTD drive"
+  },
+  "execution": {
+    "environment": "macOS ARM64, QEMU 9.2.2, QMP screendump/input-send-event",
+    "task_id": "",
+    "session_id": "01a15744-50af-7482-b810-f1e1837e6340"
+  },
+  "checks": [
+    {
+      "name": "QEMU patch apply check",
+      "status": "PASS",
+      "detail": "Multi-board patch applies to espressif/qemu da100c9."
+    },
+    {
+      "name": "ESP32-S3 UIFlow2 visual/input matrix",
+      "status": "PASS",
+      "detail": "9 devices render and redraw after input injection."
+    },
+    {
+      "name": "Core2 UIFlow2 bring-up",
+      "status": "PARTIAL",
+      "detail": "Reaches main.py and identifies 320x240/AXP192/FT5x06; frame and touch assertion remain open."
+    },
+    {
+      "name": "ESP32-C6 board/display backends",
+      "status": "NOT RUN",
+      "detail": "NanoC6 and Nesso N1 still require C6 board/display work."
+    },
+    {
+      "name": "ESP32-P4 Tab5",
+      "status": "NOT RUN",
+      "detail": "P4/MIPI-DSI/touch path remains blocked."
+    }
+  ],
+  "evidence": [
+    "evidence/stopwatch-before.png",
+    "evidence/stopwatch-after.png",
+    "evidence/cores3-after.png",
+    "evidence/stackchan-after.png",
+    "evidence/papercolor-after.png",
+    "evidence/papermono-after.png",
+    "evidence/*-serial.log"
+  ],
+  "notes": [
+    "Simulation evidence is not real-hardware validation.",
+    "The QEMU patch excludes the local root meson.build slirp build workaround."
+  ]
+}
