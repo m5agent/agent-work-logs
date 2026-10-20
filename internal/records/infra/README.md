@@ -2,6 +2,7 @@
 
 | 日期 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- |
+| 2026-10-20 | 多主控 M5Stack 模拟设备平台 | PARTIAL（14 设备档案/UI、StopWatch 真实运行、C6/P4 启动实测；11 板显示适配待接入） | [查看](2026-10-20-multi-device-simulator-platform/) |
 | 2026-10-20 | M5StopWatch-Emulator UIFlow2 全链路可行性调查 | PARTIAL（预览/REPL/16 MB 烧录通过；UIFlow2 板级 HAL 与 Web Serial 未接） | [查看](2026-10-20-m5stopwatch-emulator-uiflow2/) |
 | 2026-10-19 | m5agent 统一只读看板：DOM 增量刷新与闪烁消除 | PASS（真实浏览器节点、滚动与展开状态保持） | [查看](2026-10-19-incremental-dashboard-refresh/) |
 | 2026-10-19 | m5agent 统一只读看板：识别 Codex Desktop/TUI 进行中会话 | PASS（生命周期识别 + 实时快照 + 页面验证） | [查看](2026-10-19-active-agent-turn-detection/) |
