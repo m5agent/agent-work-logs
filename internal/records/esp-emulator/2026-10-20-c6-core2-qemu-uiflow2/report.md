@@ -111,6 +111,25 @@ PASS machine=esp32c6 size=135x240 input=touch:67,160
 | 输入重绘 | PASS | 不适用 | PASS（状态变化） |
 | 真机 | NOT RUN | NOT RUN | NOT RUN |
 
+### S3 回归
+
+为避免 Core2/C6 共用的 GPIO/SPI 改动影响已有设备，本轮重新执行了 8 台
+ESP32-S3 的完整首帧+输入断言：
+
+```text
+PASS machine=m5sticks3 size=135x240 input=key:a
+PASS machine=m5atoms3r size=128x128 input=key:a
+PASS machine=m5cores3 size=320x240 input=touch:160,183
+PASS machine=m5cardputeradv size=240x135 input=key:a
+PASS machine=m5stamplc size=240x135 input=key:a
+PASS machine=m5stackchan size=320x240 input=touch:160,183
+PASS machine=m5papercolor size=400x600 input=key:a
+PASS machine=m5papermono size=480x800 input=touch:240,650
+```
+
+StopWatch 没有在本轮缓存固件的 runner 中重跑，沿用前序记录的
+`PASS` 证据；本轮未产生新的 StopWatch 证据。
+
 ## 风险与回滚
 
 - Core2 暂依赖 `-m 0`，PSRAM/cache 仍需单独修复；

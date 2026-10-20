@@ -20,6 +20,9 @@ Nesso N1 已完成 M5GFX 板型探测、ST7789 `135x240` 显示路径、QMP
 触摸重绘，`M5.getBoard()` 返回 `23`；当前 screenshot 仍有行对齐伪影，
 状态为 `PARTIAL`，不能把这次结果当作最终显示验收。
 
+Core2/C6 改动后的 S3 回归已复跑 8 台，全部通过首帧+输入断言；
+StopWatch 沿用前序记录，未在本轮新增重跑证据。
+
 Tab5 仍为 `NOT RUN`：公开 UIFlow2 v2.5.3 在 ESP32-P4 bootloader 阶段
 触发 `Load access fault`，且 MIPI-DSI/触摸/C6 协处理器模型未完成。
 
