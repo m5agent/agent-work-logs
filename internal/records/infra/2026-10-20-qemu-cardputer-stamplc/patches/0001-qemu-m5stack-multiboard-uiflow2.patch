@@ -1,0 +1,1678 @@
+diff --git a/hw/gpio/esp32_gpio.c b/hw/gpio/esp32_gpio.c
+index 9da4ec7..91bc656 100644
+--- a/hw/gpio/esp32_gpio.c
++++ b/hw/gpio/esp32_gpio.c
+@@ -45,6 +45,10 @@ void esp32_gpio_set_input(int pin, int level)
+     } else {
+         g_ext_in &= ~(1ULL << pin);
+     }
++    if (getenv("M5SW_GPIO_TRACE") && (pin == 11 || pin == 12)) {
++        fprintf(stderr, "[gpio] ext input pin=%d level=%d line=%d\n",
++                pin, level, esp32_gpio_get_line(pin));
++    }
+ }
+ 
+ void esp32_gpio_add_out_listener(int pin, esp32_gpio_out_cb cb, void *opaque)
+@@ -164,6 +168,20 @@ static void esp32_gpio_write(void *opaque, hwaddr addr,
+     default:
+         if (addr < sizeof(g_regs)) {
+             g_regs[addr / 4] = value;
++            /*
++             * GPIO_PIN0_REG starts at 0x74 on ESP32-S3.  M5GFX's
++             * pinMode(input*) uses gpio_ll_od_enable(), which leaves the
++             * output enable set and relies on open-drain + latch-high
++             * semantics so an external low can still pull the line down.
++             */
++            if (addr >= 0x74 && addr < 0x74 + GPIO_NPINS * 4) {
++                uint64_t pin_bit = 1ULL << ((addr - 0x74) / 4);
++                if (value & (1u << 2)) {
++                    g_open_drain |= pin_bit;
++                } else {
++                    g_open_drain &= ~pin_bit;
++                }
++            }
+         }
+         break;
+     }
+diff --git a/hw/m5stopwatch/esp32s3_gpspi.c b/hw/m5stopwatch/esp32s3_gpspi.c
+index 171c0d7..7553fce 100644
+--- a/hw/m5stopwatch/esp32s3_gpspi.c
++++ b/hw/m5stopwatch/esp32s3_gpspi.c
+@@ -42,6 +42,9 @@ struct Esp32s3GpspiState {
+     uint32_t regs[0x40];
+     ESPGdmaState *gdma;
+     Co5300State *panel;
++    M5SpiPanelState *spi_panel;
++    uint32_t gdma_periph;
++    int dc_pin;
+     /* DMA cursor */
+     bool dma_reload;
+     uint32_t desc_addr;
+@@ -55,11 +58,18 @@ static void gpspi_update_irq(Esp32s3GpspiState *s)
+     qemu_set_irq(s->irq, !!(s->regs[R_DMA_INT_RAW / 4] & s->regs[R_DMA_INT_ENA / 4]));
+ }
+ 
+-static void sink(Esp32s3GpspiState *s, const uint8_t *b, uint32_t n)
++static void sink(Esp32s3GpspiState *s, const uint8_t *b, uint32_t n,
++                 bool command_phase)
+ {
++    if (s->dc_pin >= 0) {
++        command_phase = !esp32_gpio_get_line(s->dc_pin);
++    }
+     if (s->panel && n) {
+         co5300_write(s->panel, b, n);
+     }
++    if (s->spi_panel && n) {
++        m5_spi_panel_write(s->spi_panel, b, n, command_phase);
++    }
+ }
+ 
+ /* Pull n bytes from the GDMA out-link chain bound to SPI2 */
+@@ -71,8 +81,9 @@ static uint32_t gpspi_dma_pull(Esp32s3GpspiState *s, uint8_t *dst, uint32_t n)
+     }
+     if (s->dma_reload) {
+         uint32_t ch;
+-        if (!esp_gdma_get_channel_periph(s->gdma, GDMA_SPI2, ESP_GDMA_OUT_IDX, &ch)) {
+-            qemu_log_mask(LOG_GUEST_ERROR, "gpspi: no GDMA out channel for SPI2\n");
++        if (!esp_gdma_get_channel_periph(s->gdma, s->gdma_periph,
++                                         ESP_GDMA_OUT_IDX, &ch)) {
++            qemu_log_mask(LOG_GUEST_ERROR, "gpspi: no GDMA out channel\n");
+             return 0;
+         }
+         uint32_t link = esp_gdma_read_chan_register(s->gdma, ESP_GDMA_OUT_IDX, ch, GDMA_LINK_REG);
+@@ -115,7 +126,7 @@ static void gpspi_exec(Esp32s3GpspiState *s)
+         for (uint32_t i = 0; i < nb; i++) {
+             tmp[i] = v >> (8 * i);
+         }
+-        sink(s, tmp, nb);
++        sink(s, tmp, nb, true);
+     }
+     if (user & USER_ADDR) {
+         uint32_t bits = ((s->regs[R_USER1 / 4] >> 27) & 0x1f) + 1;
+@@ -124,7 +135,7 @@ static void gpspi_exec(Esp32s3GpspiState *s)
+         for (uint32_t i = 0; i < nb; i++) {
+             tmp[i] = v >> (8 * (nb - 1 - i));
+         }
+-        sink(s, tmp, nb);
++        sink(s, tmp, nb, false);
+     }
+     if (user & USER_MOSI) {
+         uint32_t bits = (s->regs[R_MS_DLEN / 4] & 0x3ffff) + 1;
+@@ -135,7 +146,7 @@ static void gpspi_exec(Esp32s3GpspiState *s)
+                 s->buf_size = nb;
+             }
+             uint32_t got = gpspi_dma_pull(s, s->buf, nb);
+-            sink(s, s->buf, got);
++            sink(s, s->buf, got, false);
+         } else {
+             uint8_t w[64];
+             for (int i = 0; i < 16; i++) {
+@@ -143,7 +154,7 @@ static void gpspi_exec(Esp32s3GpspiState *s)
+                 w[i * 4 + 0] = v; w[i * 4 + 1] = v >> 8;
+                 w[i * 4 + 2] = v >> 16; w[i * 4 + 3] = v >> 24;
+             }
+-            sink(s, w, MIN(nb, 64));
++            sink(s, w, MIN(nb, 64), false);
+         }
+     }
+     s->regs[R_DMA_INT_RAW / 4] |= INT_TRANS_DONE;
+@@ -161,6 +172,9 @@ static uint64_t gpspi_read(void *opaque, hwaddr addr, unsigned size)
+     case R_DATE:
+         return 0x2101190;
+     default:
++        if (s->spi_panel && addr >= R_W0 && addr < R_W0 + 0x40) {
++            return m5_spi_panel_read_id(s->spi_panel);
++        }
+         return addr < 0x100 ? s->regs[addr / 4] : 0;
+     }
+ }
+@@ -232,6 +246,23 @@ static void gpspi_register(void)
+ }
+ type_init(gpspi_register)
+ 
++void esp32s3_gpspi_attach(DeviceState *dev, ESPGdmaState *gdma,
++                          Co5300State *co, M5SpiPanelState *spi,
++                          uint32_t gdma_periph)
++{
++    Esp32s3GpspiState *s = ESP32S3_GPSPI(dev);
++    s->gdma = gdma;
++    s->panel = co;
++    s->spi_panel = spi;
++    s->gdma_periph = gdma_periph;
++    s->dc_pin = -1;
++}
++
++void esp32s3_gpspi_set_dc_pin(DeviceState *dev, int pin)
++{
++    ESP32S3_GPSPI(dev)->dc_pin = pin;
++}
++
+ /* ---- board glue ---- */
+ #include "hw/xtensa/esp32s3_intc.h"
+ #include "hw/qdev-properties.h"
+diff --git a/hw/m5stopwatch/esp32s3_i2c.c b/hw/m5stopwatch/esp32s3_i2c.c
+index bf451a8..a4f6d61 100644
+--- a/hw/m5stopwatch/esp32s3_i2c.c
++++ b/hw/m5stopwatch/esp32s3_i2c.c
+@@ -105,6 +105,10 @@ static void s3i2c_run(Esp32s3I2CState *s)
+                 if (s->need_addr) {
+                     s->need_addr = false;
+                     bool recv = b & 1;
++                    if (getenv("M5SW_I2C_CTRL_TRACE")) {
++                        fprintf(stderr, "[i2c-ctrl] addr-byte=%02x recv=%d\n",
++                                b, recv);
++                    }
+                     if (i2c_start_transfer(s->bus, b >> 1, recv) != 0) {
+                         s->in_xfer = false;
+                         s->nacked = true;
+@@ -121,7 +125,13 @@ static void s3i2c_run(Esp32s3I2CState *s)
+                     s->int_raw |= INT_NACK;
+                     s3i2c_end_xfer(s);
+                     s->tx_rd = s->tx_wr = 0;
+-                    return;
++                    /*
++                     * Keep processing the remaining command words.  ESP-IDF
++                     * programs a trailing END/STOP after a checked write; on
++                     * a missing device the controller still completes that
++                     * command list instead of stranding it after NACK.
++                     */
++                    break;
+                 }
+             }
+             break;
+@@ -195,6 +205,13 @@ static void s3i2c_write(void *opaque, hwaddr addr, uint64_t val, unsigned size)
+         }
+         s->regs[addr / 4] = val & ~(CTR_TRANS_START | CTR_CONF_UPGATE | CTR_FSM_RST);
+         if (val & CTR_TRANS_START) {
++            if (getenv("M5SW_I2C_CTRL_TRACE")) {
++                char *path = object_get_canonical_path(OBJECT(s));
++                fprintf(stderr,
++                        "[i2c-ctrl] %s start cmd=%08x,%08x,%08x,%08x\n",
++                        path, s->cmd[0], s->cmd[1], s->cmd[2], s->cmd[3]);
++                g_free(path);
++            }
+             s3i2c_run(s);
+             s3i2c_update_irq(s);
+         }
+diff --git a/hw/m5stopwatch/esp32s3_soft_i2c.c b/hw/m5stopwatch/esp32s3_soft_i2c.c
+index 7465d28..a972537 100644
+--- a/hw/m5stopwatch/esp32s3_soft_i2c.c
++++ b/hw/m5stopwatch/esp32s3_soft_i2c.c
+@@ -21,9 +21,6 @@
+ #include "hw/i2c/i2c.h"
+ #include "m5stopwatch.h"
+ 
+-#define SOFT_I2C_SDA 47
+-#define SOFT_I2C_SCL 48
+-
+ typedef enum {
+     SOFT_I2C_IDLE,
+     SOFT_I2C_ADDR,
+@@ -36,6 +33,8 @@ typedef enum {
+ 
+ typedef struct M5StopwatchSoftI2C {
+     I2CBus *bus;
++    int sda_pin;
++    int scl_pin;
+     int sda;
+     int scl;
+     bool active;
+@@ -50,21 +49,34 @@ typedef struct M5StopwatchSoftI2C {
+     uint8_t rx;
+ } M5StopwatchSoftI2C;
+ 
++static void soft_i2c_trace(const char *fmt, ...)
++{
++    va_list ap;
++
++    if (!getenv("M5SW_SOFT_I2C_TRACE")) {
++        return;
++    }
++    va_start(ap, fmt);
++    vfprintf(stderr, fmt, ap);
++    va_end(ap);
++}
++
+ static void soft_i2c_release_sda(M5StopwatchSoftI2C *s)
+ {
+-    esp32_gpio_set_input(SOFT_I2C_SDA, 1);
+-    s->sda = esp32_gpio_get_line(SOFT_I2C_SDA);
++    esp32_gpio_set_input(s->sda_pin, 1);
++    s->sda = esp32_gpio_get_line(s->sda_pin);
+ }
+ 
+ static void soft_i2c_drive_sda(M5StopwatchSoftI2C *s, int level)
+ {
+-    esp32_gpio_set_input(SOFT_I2C_SDA, level ? 1 : 0);
+-    s->sda = esp32_gpio_get_line(SOFT_I2C_SDA);
++    esp32_gpio_set_input(s->sda_pin, level ? 1 : 0);
++    s->sda = esp32_gpio_get_line(s->sda_pin);
+ }
+ 
+ static void soft_i2c_end(M5StopwatchSoftI2C *s)
+ {
+     if (s->in_xfer) {
++        soft_i2c_trace("[soft-i2c] end\n");
+         i2c_end_transfer(s->bus);
+         s->in_xfer = false;
+     }
+@@ -77,13 +89,16 @@ static void soft_i2c_line(void *opaque, int pin, int level)
+     int old_sda = s->sda;
+     int old_scl = s->scl;
+ 
+-    if (pin == SOFT_I2C_SDA) {
++    if (pin == s->sda_pin) {
+         s->sda = level;
+-    } else if (pin == SOFT_I2C_SCL) {
++    } else if (pin == s->scl_pin) {
+         s->scl = level;
+     } else {
+         return;
+     }
++    soft_i2c_trace("[soft-i2c] %s=%d sda=%d scl=%d\n",
++                   pin == s->sda_pin ? "sda" : "scl",
++                   level, s->sda, s->scl);
+ 
+     /* START: SDA falls while SCL is high. */
+     if (old_scl && old_sda && !s->sda && s->scl) {
+@@ -119,8 +134,12 @@ static void soft_i2c_line(void *opaque, int pin, int level)
+                 if (s->state == SOFT_I2C_ADDR) {
+                     uint8_t addr = s->shift >> 1;
+                     s->read = s->shift & 1;
++                    soft_i2c_trace("[soft-i2c] addr=%02x read=%d\n",
++                                   addr, s->read);
+                     s->in_xfer = (i2c_start_transfer(s->bus, addr,
+                                                      s->read) == 0);
++                    soft_i2c_trace("[soft-i2c] start-transfer=%d\n",
++                                   s->in_xfer);
+                     s->ack_pending = s->in_xfer;
+                     s->ack_step = false;
+                     soft_i2c_release_sda(s);
+@@ -128,6 +147,8 @@ static void soft_i2c_line(void *opaque, int pin, int level)
+                 } else {
+                     bool ack = s->in_xfer &&
+                                i2c_send(s->bus, s->shift) == 0;
++                    soft_i2c_trace("[soft-i2c] tx=%02x ack=%d\n",
++                                   s->shift, ack);
+                     s->ack_pending = ack;
+                     s->ack_step = false;
+                     soft_i2c_release_sda(s);
+@@ -170,6 +191,7 @@ static void soft_i2c_line(void *opaque, int pin, int level)
+                 soft_i2c_release_sda(s);
+                 if (s->read) {
+                     s->rx = s->in_xfer ? i2c_recv(s->bus) : 0xff;
++                    soft_i2c_trace("[soft-i2c] rx=%02x\n", s->rx);
+                     s->state = SOFT_I2C_RX;
+                     s->bit = 0;
+                     soft_i2c_drive_sda(s, (s->rx >> 7) & 1);
+@@ -226,15 +248,22 @@ static void soft_i2c_line(void *opaque, int pin, int level)
+     }
+ }
+ 
+-void m5stopwatch_soft_i2c_init(I2CBus *bus)
++void m5stopwatch_soft_i2c_init_pins(I2CBus *bus, int sda_pin, int scl_pin)
+ {
+     M5StopwatchSoftI2C *s = g_new0(M5StopwatchSoftI2C, 1);
+ 
+     s->bus = bus;
++    s->sda_pin = sda_pin;
++    s->scl_pin = scl_pin;
+     s->sda = 1;
+     s->scl = 1;
+-    esp32_gpio_set_open_drain(SOFT_I2C_SDA, true);
+-    esp32_gpio_set_open_drain(SOFT_I2C_SCL, true);
+-    esp32_gpio_add_out_listener(SOFT_I2C_SDA, soft_i2c_line, s);
+-    esp32_gpio_add_out_listener(SOFT_I2C_SCL, soft_i2c_line, s);
++    esp32_gpio_set_open_drain(sda_pin, true);
++    esp32_gpio_set_open_drain(scl_pin, true);
++    esp32_gpio_add_out_listener(sda_pin, soft_i2c_line, s);
++    esp32_gpio_add_out_listener(scl_pin, soft_i2c_line, s);
++}
++
++void m5stopwatch_soft_i2c_init(I2CBus *bus)
++{
++    m5stopwatch_soft_i2c_init_pins(bus, 47, 48);
+ }
+diff --git a/hw/m5stopwatch/m5_spi_panel.c b/hw/m5stopwatch/m5_spi_panel.c
+new file mode 100644
+index 0000000..ece0487
+--- /dev/null
++++ b/hw/m5stopwatch/m5_spi_panel.c
+@@ -0,0 +1,380 @@
++/*
++ * Generic SPI display panel for M5Stack ESP32-S3 boards.
++ *
++ * The StopWatch uses a QSPI CO5300 panel.  StickS3/AtomS3R/CoreS3 use
++ * ordinary SPI panels (ST7789/GC9107/ILI9342) with the command/data
++ * distinction carried by the GP-SPI command and MOSI phases.
++ *
++ * This model implements the common MIPI-DCS command subset used by
++ * M5GFX: CASET, RASET, RAMWR, MADCTL, COLMOD, sleep/display on/off and
++ * inversion.  It keeps a controller-sized RGB565 framebuffer and exposes
++ * the visible window (panel width/height with controller offsets) through
++ * a QEMU console.
++ *
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++#include "qemu/osdep.h"
++#include "qapi/error.h"
++#include "hw/qdev-core.h"
++#include "hw/qdev-properties.h"
++#include "ui/console.h"
++#include "ui/input.h"
++#include "m5stopwatch.h"
++
++static unsigned m5_panel_trace_count;
++
++struct M5SpiPanelState {
++    DeviceState parent_obj;
++    QemuConsole *con;
++    uint16_t *mem;
++    uint32_t mem_w, mem_h;
++    uint32_t vis_w, vis_h;
++    uint32_t off_x, off_y;
++    bool physical_invert;
++    bool controller_invert;
++    bool dirty;
++    bool disp_on;
++    bool sleep;
++    uint8_t madctl;
++    uint8_t colmod;
++    uint8_t cmd;
++    uint8_t params[4];
++    unsigned pidx;
++    uint16_t xs, xe, ys, ye, cx, cy;
++    bool pixel_mode;
++    uint8_t pix_hi;
++    bool pix_half;
++    uint32_t key_a_pin, key_b_pin;
++    uint32_t read_id;
++    uint32_t glass_rotation;
++    bool apply_madctl;
++    bool touch;
++    bool keyboard;
++    bool plc_keys;
++    int mouse_x, mouse_y;
++    bool mouse_btn;
++};
++
++static void m5_panel_reset_window(M5SpiPanelState *s)
++{
++    s->cx = s->xs;
++    s->cy = s->ys;
++}
++
++static void m5_panel_put_pixel(M5SpiPanelState *s, uint16_t px)
++{
++    int x = s->cx, y = s->cy;
++    if (s->apply_madctl) {
++        if (s->madctl & 0x20) { int t = x; x = y; y = t; }
++        if (s->madctl & 0x40) { x = s->mem_w - 1 - x; }
++        if (s->madctl & 0x80) { y = s->mem_h - 1 - y; }
++    }
++    if (x >= 0 && x < (int)s->mem_w && y >= 0 && y < (int)s->mem_h) {
++        s->mem[y * s->mem_w + x] = px;
++    }
++    if (++s->cx > s->xe) {
++        s->cx = s->xs;
++        if (++s->cy > s->ye) {
++            s->cy = s->ys;
++        }
++    }
++}
++
++void m5_spi_panel_write(M5SpiPanelState *s, const uint8_t *buf, uint32_t len,
++                        bool command_phase)
++{
++    if (getenv("M5SW_SPI_TRACE") && m5_panel_trace_count < 10000) {
++        for (uint32_t i = 0; i < len && m5_panel_trace_count < 10000; i++) {
++            fprintf(stderr, "[m5panel] %c %02x\n",
++                    command_phase ? 'C' : 'D', buf[i]);
++            m5_panel_trace_count++;
++        }
++    }
++    for (uint32_t i = 0; i < len; i++) {
++        uint8_t b = buf[i];
++        if (command_phase) {
++            if (getenv("M5SW_SPI_WINDOW_TRACE") && (b == 0x2A || b == 0x2B)) {
++                fprintf(stderr, "[m5panel-window] cmd=%02x\n", b);
++            }
++            s->cmd = b;
++            s->pidx = 0;
++            s->pixel_mode = false;
++            switch (b) {
++            case 0x28: s->disp_on = false; s->dirty = true; break;
++            case 0x29: s->disp_on = true; s->dirty = true; break;
++            case 0x10: s->sleep = true; s->dirty = true; break;
++            case 0x11: s->sleep = false; s->dirty = true; break;
++            case 0x20: s->controller_invert = false; s->dirty = true; break;
++            case 0x21: s->controller_invert = true; s->dirty = true; break;
++            case 0x01:
++                s->disp_on = false;
++                s->sleep = true;
++                s->madctl = 0;
++                s->controller_invert = false;
++                break;
++            default:
++                break;
++            }
++            continue;
++        }
++
++        switch (s->cmd) {
++        case 0x2A:
++            if (getenv("M5SW_SPI_WINDOW_TRACE")) {
++                fprintf(stderr, "[m5panel-window] 2a[%u]=%02x\n", s->pidx, b);
++            }
++            if (s->pidx < 4) {
++                s->params[s->pidx++] = b;
++            }
++            if (s->pidx == 4) {
++                s->xs = (s->params[0] << 8) | s->params[1];
++                s->xe = (s->params[2] << 8) | s->params[3];
++            }
++            break;
++        case 0x2B:
++            if (getenv("M5SW_SPI_WINDOW_TRACE")) {
++                fprintf(stderr, "[m5panel-window] 2b[%u]=%02x\n", s->pidx, b);
++            }
++            if (s->pidx < 4) {
++                s->params[s->pidx++] = b;
++            }
++            if (s->pidx == 4) {
++                s->ys = (s->params[0] << 8) | s->params[1];
++                s->ye = (s->params[2] << 8) | s->params[3];
++            }
++            break;
++        case 0x2C:
++        case 0x3C:
++            if (!s->pixel_mode) {
++                m5_panel_reset_window(s);
++                s->pixel_mode = true;
++                s->pix_half = false;
++            }
++            if (!s->pix_half) {
++                s->pix_hi = b;
++                s->pix_half = true;
++            } else {
++                m5_panel_put_pixel(s, (s->pix_hi << 8) | b);
++                s->pix_half = false;
++                s->dirty = true;
++            }
++            break;
++        case 0x36:
++            s->madctl = b;
++            s->dirty = true;
++            break;
++        case 0x3A:
++            s->colmod = b;
++            break;
++        default:
++            break;
++        }
++    }
++}
++
++uint32_t m5_spi_panel_read_id(M5SpiPanelState *s)
++{
++    return s->read_id;
++}
++
++static void m5_panel_update(void *opaque)
++{
++    M5SpiPanelState *s = opaque;
++    DisplaySurface *surf = qemu_console_surface(s->con);
++    if (!surf || surface_bits_per_pixel(surf) != 32 ||
++        surface_width(surf) != s->vis_w || surface_height(surf) != s->vis_h) {
++        surf = qemu_create_displaysurface(s->vis_w, s->vis_h);
++        dpy_gfx_replace_surface(s->con, surf);
++        s->dirty = true;
++    }
++    if (!s->dirty) {
++        return;
++    }
++    s->dirty = false;
++    uint32_t *dst = (uint32_t *)surface_data(surf);
++    int stride = surface_stride(surf) / 4;
++    bool on = s->disp_on && !s->sleep;
++    bool invert = s->physical_invert ^ s->controller_invert;
++    for (uint32_t y = 0; y < s->vis_h; y++) {
++        uint32_t *d = dst + y * stride;
++        for (uint32_t x = 0; x < s->vis_w; x++) {
++            uint32_t mx = x + s->off_x;
++            uint32_t my = y + s->off_y;
++            switch (s->glass_rotation & 3) {
++            case 1:
++                mx = s->off_x + y;
++                my = s->off_y + s->vis_w - 1 - x;
++                break;
++            case 2:
++                mx = s->off_x + s->vis_w - 1 - x;
++                my = s->off_y + s->vis_h - 1 - y;
++                break;
++            case 3:
++                mx = s->off_x + s->vis_h - 1 - y;
++                my = s->off_y + x;
++                break;
++            default:
++                break;
++            }
++            uint16_t p = s->mem[my * s->mem_w + mx];
++            if (invert) {
++                p = ~p;
++            }
++            uint32_t r = ((p >> 11) & 0x1f) * 255 / 31;
++            uint32_t g = ((p >> 5) & 0x3f) * 255 / 63;
++            uint32_t b = (p & 0x1f) * 255 / 31;
++            if (!on) {
++                r = g = b = 0;
++            }
++            d[x] = 0xff000000u | (r << 16) | (g << 8) | b;
++        }
++    }
++    dpy_gfx_update(s->con, 0, 0, s->vis_w, s->vis_h);
++}
++
++static void m5_panel_invalidate(void *opaque)
++{
++    ((M5SpiPanelState *)opaque)->dirty = true;
++}
++
++static const GraphicHwOps m5_panel_ops = {
++    .invalidate = m5_panel_invalidate,
++    .gfx_update = m5_panel_update,
++};
++
++static void m5_panel_input(DeviceState *dev, QemuConsole *src, InputEvent *evt)
++{
++    M5SpiPanelState *s = M5_SPI_PANEL(dev);
++    if (getenv("M5SW_INPUT_TRACE")) {
++        fprintf(stderr, "[m5panel-input] type=%d\n", evt->type);
++    }
++    switch (evt->type) {
++    case INPUT_EVENT_KIND_KEY: {
++        InputKeyEvent *key = evt->u.key.data;
++        int q = qemu_input_key_value_to_qcode(key->key);
++        int down = key->down;
++        if (getenv("M5SW_INPUT_TRACE")) {
++            fprintf(stderr, "[m5panel-input] qcode=%d down=%d\n", q, down);
++        }
++        if (s->keyboard) {
++            uint8_t event = down ? 0x81 : 0x01;
++            m5sw_keyboard_event(event);
++            break;
++        }
++        if (s->plc_keys) {
++            if (q == Q_KEY_CODE_A) {
++                m5sw_plc_key_set(0, down);
++            } else if (q == Q_KEY_CODE_B) {
++                m5sw_plc_key_set(1, down);
++            } else if (q == Q_KEY_CODE_C) {
++                m5sw_plc_key_set(2, down);
++            }
++            break;
++        }
++        switch (q) {
++        case Q_KEY_CODE_A: case Q_KEY_CODE_LEFT: case Q_KEY_CODE_1:
++            esp32_gpio_set_input(s->key_a_pin, !down);
++            break;
++        case Q_KEY_CODE_B: case Q_KEY_CODE_RIGHT: case Q_KEY_CODE_2:
++            esp32_gpio_set_input(s->key_b_pin, !down);
++            break;
++        case Q_KEY_CODE_P: case Q_KEY_CODE_3:
++            m5sw_pwr_button(down);
++            break;
++        default:
++            break;
++        }
++        break;
++    }
++    case INPUT_EVENT_KIND_ABS: {
++        InputMoveEvent *m = evt->u.abs.data;
++        int v = qemu_input_scale_axis(m->value, INPUT_EVENT_ABS_MIN,
++                                      INPUT_EVENT_ABS_MAX, 0, s->vis_w - 1);
++        if (m->axis == INPUT_AXIS_X) {
++            s->mouse_x = v;
++        } else if (m->axis == INPUT_AXIS_Y) {
++            s->mouse_y = qemu_input_scale_axis(m->value, INPUT_EVENT_ABS_MIN,
++                                               INPUT_EVENT_ABS_MAX, 0, s->vis_h - 1);
++        }
++        break;
++    }
++    case INPUT_EVENT_KIND_BTN: {
++        InputBtnEvent *b = evt->u.btn.data;
++        if (b->button == INPUT_BUTTON_LEFT) {
++            s->mouse_btn = b->down;
++        }
++        break;
++    }
++    default:
++        break;
++    }
++}
++
++static void m5_panel_input_sync(DeviceState *dev)
++{
++    M5SpiPanelState *s = M5_SPI_PANEL(dev);
++    if (s->touch) {
++        m5sw_ft_touch_set(s->mouse_btn, s->mouse_x, s->mouse_y);
++    }
++}
++
++static const QemuInputHandler m5_panel_input_handler = {
++    .name = "M5Stack SPI panel keys",
++    .mask = INPUT_EVENT_MASK_KEY | INPUT_EVENT_MASK_BTN | INPUT_EVENT_MASK_ABS,
++    .event = m5_panel_input,
++    .sync = m5_panel_input_sync,
++};
++
++static void m5_panel_realize(DeviceState *dev, Error **errp)
++{
++    M5SpiPanelState *s = M5_SPI_PANEL(dev);
++    s->mem = g_new0(uint16_t, s->mem_w * s->mem_h);
++    s->con = graphic_console_init(dev, 0, &m5_panel_ops, s);
++    qemu_console_resize(s->con, s->vis_w, s->vis_h);
++    s->dirty = true;
++    s->sleep = true;
++    s->xe = s->mem_w - 1;
++    s->ye = s->mem_h - 1;
++    m5_panel_reset_window(s);
++    QemuInputHandlerState *hs = qemu_input_handler_register(dev, &m5_panel_input_handler);
++    qemu_input_handler_activate(hs);
++}
++
++static Property m5_panel_props[] = {
++    DEFINE_PROP_UINT32("mem-width", M5SpiPanelState, mem_w, 240),
++    DEFINE_PROP_UINT32("mem-height", M5SpiPanelState, mem_h, 320),
++    DEFINE_PROP_UINT32("vis-width", M5SpiPanelState, vis_w, 135),
++    DEFINE_PROP_UINT32("vis-height", M5SpiPanelState, vis_h, 240),
++    DEFINE_PROP_UINT32("offset-x", M5SpiPanelState, off_x, 52),
++    DEFINE_PROP_UINT32("offset-y", M5SpiPanelState, off_y, 40),
++    DEFINE_PROP_UINT32("key-a-pin", M5SpiPanelState, key_a_pin, 10),
++    DEFINE_PROP_UINT32("key-b-pin", M5SpiPanelState, key_b_pin, 9),
++    DEFINE_PROP_UINT32("read-id", M5SpiPanelState, read_id, 0x00007683),
++    DEFINE_PROP_UINT32("glass-rotation", M5SpiPanelState, glass_rotation, 0),
++    DEFINE_PROP_BOOL("apply-madctl", M5SpiPanelState, apply_madctl, true),
++    DEFINE_PROP_BOOL("touch", M5SpiPanelState, touch, false),
++    DEFINE_PROP_BOOL("keyboard", M5SpiPanelState, keyboard, false),
++    DEFINE_PROP_BOOL("plc-keys", M5SpiPanelState, plc_keys, false),
++    DEFINE_PROP_BOOL("invert", M5SpiPanelState, physical_invert, true),
++    DEFINE_PROP_END_OF_LIST(),
++};
++
++static void m5_panel_class_init(ObjectClass *klass, void *data)
++{
++    DeviceClass *dc = DEVICE_CLASS(klass);
++    dc->realize = m5_panel_realize;
++    device_class_set_props(dc, m5_panel_props);
++}
++
++static const TypeInfo m5_panel_info = {
++    .name = TYPE_M5_SPI_PANEL,
++    .parent = TYPE_DEVICE,
++    .instance_size = sizeof(M5SpiPanelState),
++    .class_init = m5_panel_class_init,
++};
++
++static void m5_panel_register(void)
++{
++    type_register_static(&m5_panel_info);
++}
++type_init(m5_panel_register)
+diff --git a/hw/m5stopwatch/m5atoms3r.c b/hw/m5stopwatch/m5atoms3r.c
+new file mode 100644
+index 0000000..c928cd9
+--- /dev/null
++++ b/hw/m5stopwatch/m5atoms3r.c
+@@ -0,0 +1,74 @@
++/*
++ * M5Stack AtomS3R board glue: ESP32-S3-PICO-1-N8R8 + ST7735S
++ * 128x128 SPI panel, BMI270 IMU and one GPIO button.
++ *
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++#include "qemu/osdep.h"
++#include "hw/xtensa/esp32s3_intc.h"
++#include "hw/dma/esp_gdma.h"
++#include "hw/qdev-properties.h"
++#include "qapi/error.h"
++#include "m5stopwatch.h"
++
++void m5atoms3r_board_init(MemoryRegion *sys_mem, DeviceState *intmatrix,
++                          ESPGdmaState *gdma)
++{
++    m5stopwatch_sens_init(sys_mem);
++    m5stopwatch_regi2c_init(sys_mem);
++    m5stopwatch_fe_init(sys_mem);
++    m5stopwatch_phy_init(sys_mem);
++
++    DeviceState *i2c0 = qdev_new(TYPE_ESP32S3_I2C);
++    sysbus_realize_and_unref(SYS_BUS_DEVICE(i2c0), &error_fatal);
++    MemoryRegion *i2c0_mr = sysbus_mmio_get_region(SYS_BUS_DEVICE(i2c0), 0);
++    memory_region_add_subregion_overlap(sys_mem, 0x60013000, i2c0_mr, 1);
++
++    DeviceState *i2c1 = qdev_new(TYPE_ESP32S3_I2C);
++    sysbus_realize_and_unref(SYS_BUS_DEVICE(i2c1), &error_fatal);
++    MemoryRegion *i2c1_mr = sysbus_mmio_get_region(SYS_BUS_DEVICE(i2c1), 0);
++    memory_region_add_subregion_overlap(sys_mem, 0x60027000, i2c1_mr, 1);
++    sysbus_connect_irq(SYS_BUS_DEVICE(i2c0), 0,
++                       qdev_get_gpio_in(intmatrix, ETS_I2C_EXT0_INTR_SOURCE));
++    sysbus_connect_irq(SYS_BUS_DEVICE(i2c1), 0,
++                       qdev_get_gpio_in(intmatrix, ETS_I2C_EXT1_INTR_SOURCE));
++
++    I2CBus *bus = (I2CBus *)qdev_get_child_bus(i2c0, "i2c");
++    esp32s3_i2c_set_bus(i2c1, bus);
++
++    /*
++     * Keep the first AtomS3R bring-up display/input focused.  The BMI270
++     * model needs a follow-up fix for the post-soft-reset transaction
++     * sequence before it can be attached without blocking UIFlow startup.
++     */
++
++    DeviceState *spi = qdev_new(TYPE_ESP32S3_GPSPI);
++    sysbus_realize_and_unref(SYS_BUS_DEVICE(spi), &error_fatal);
++    MemoryRegion *spi_mr = sysbus_mmio_get_region(SYS_BUS_DEVICE(spi), 0);
++    memory_region_add_subregion_overlap(sys_mem, 0x60025000, spi_mr, 1);
++    MemoryRegion *spi2_alias = g_new(MemoryRegion, 1);
++    memory_region_init_alias(spi2_alias, NULL, "m5atoms3r.spi2-alias",
++                             spi_mr, 0, memory_region_size(spi_mr));
++    memory_region_add_subregion_overlap(sys_mem, 0x60024000, spi2_alias, 1);
++    sysbus_connect_irq(SYS_BUS_DEVICE(spi), 0,
++                       qdev_get_gpio_in(intmatrix, ETS_SPI3_INTR_SOURCE));
++    sysbus_connect_irq(SYS_BUS_DEVICE(spi), 0,
++                       qdev_get_gpio_in(intmatrix, ETS_SPI2_INTR_SOURCE));
++
++    DeviceState *panel = qdev_new(TYPE_M5_SPI_PANEL);
++    qdev_prop_set_uint32(panel, "mem-width", 132);
++    qdev_prop_set_uint32(panel, "mem-height", 132);
++    qdev_prop_set_uint32(panel, "vis-width", 128);
++    qdev_prop_set_uint32(panel, "vis-height", 128);
++    qdev_prop_set_uint32(panel, "offset-x", 2);
++    qdev_prop_set_uint32(panel, "offset-y", 1);
++    qdev_prop_set_uint32(panel, "key-a-pin", 41);
++    qdev_prop_set_uint32(panel, "key-b-pin", 41);
++    qdev_prop_set_uint32(panel, "read-id", 0x00007683);
++    qdev_prop_set_uint32(panel, "glass-rotation", 0);
++    qdev_prop_set_bit(panel, "apply-madctl", false);
++    qdev_prop_set_bit(panel, "invert", true);
++    qdev_realize_and_unref(panel, NULL, &error_fatal);
++    esp32s3_gpspi_attach(spi, gdma, NULL, M5_SPI_PANEL(panel), GDMA_SPI3);
++    esp32s3_gpspi_set_dc_pin(spi, 42);
++}
+diff --git a/hw/m5stopwatch/m5cardputeradv.c b/hw/m5stopwatch/m5cardputeradv.c
+new file mode 100644
+index 0000000..7ff6c93
+--- /dev/null
++++ b/hw/m5stopwatch/m5cardputeradv.c
+@@ -0,0 +1,78 @@
++/*
++ * M5Stack Cardputer-ADV board glue: ESP32-S3FN8 + ST7789 240x135,
++ * TCA8418 keyboard controller and BMI270 IMU.
++ *
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++#include "qemu/osdep.h"
++#include "hw/xtensa/esp32s3_intc.h"
++#include "hw/dma/esp_gdma.h"
++#include "hw/qdev-properties.h"
++#include "qapi/error.h"
++#include "m5stopwatch.h"
++
++void m5cardputeradv_board_init(MemoryRegion *sys_mem, DeviceState *intmatrix,
++                               ESPGdmaState *gdma)
++{
++    m5stopwatch_sens_init(sys_mem);
++    m5stopwatch_regi2c_init(sys_mem);
++    m5stopwatch_fe_init(sys_mem);
++    m5stopwatch_phy_init(sys_mem);
++
++    DeviceState *i2c0 = qdev_new(TYPE_ESP32S3_I2C);
++    sysbus_realize_and_unref(SYS_BUS_DEVICE(i2c0), &error_fatal);
++    MemoryRegion *i2c0_mr = sysbus_mmio_get_region(SYS_BUS_DEVICE(i2c0), 0);
++    memory_region_add_subregion_overlap(sys_mem, 0x60013000, i2c0_mr, 1);
++
++    DeviceState *i2c1 = qdev_new(TYPE_ESP32S3_I2C);
++    sysbus_realize_and_unref(SYS_BUS_DEVICE(i2c1), &error_fatal);
++    MemoryRegion *i2c1_mr = sysbus_mmio_get_region(SYS_BUS_DEVICE(i2c1), 0);
++    memory_region_add_subregion_overlap(sys_mem, 0x60027000, i2c1_mr, 1);
++    sysbus_connect_irq(SYS_BUS_DEVICE(i2c0), 0,
++                       qdev_get_gpio_in(intmatrix, ETS_I2C_EXT0_INTR_SOURCE));
++    sysbus_connect_irq(SYS_BUS_DEVICE(i2c1), 0,
++                       qdev_get_gpio_in(intmatrix, ETS_I2C_EXT1_INTR_SOURCE));
++
++    I2CBus *bus = (I2CBus *)qdev_get_child_bus(i2c0, "i2c");
++    esp32s3_i2c_set_bus(i2c1, bus);
++
++    static const struct { const char *model; uint8_t addr; } devs[] = {
++        { "tca8418", 0x34 },
++        { "bmi270", 0x68 },
++    };
++    for (int i = 0; i < ARRAY_SIZE(devs); i++) {
++        DeviceState *d = qdev_new(TYPE_M5SW_I2C_DEV);
++        qdev_prop_set_string(d, "model", devs[i].model);
++        qdev_prop_set_uint8(d, "address", devs[i].addr);
++        object_property_add_child(qdev_get_machine(), devs[i].model, OBJECT(d));
++        qdev_realize_and_unref(d, (BusState *)bus, &error_fatal);
++    }
++
++    DeviceState *spi = qdev_new(TYPE_ESP32S3_GPSPI);
++    sysbus_realize_and_unref(SYS_BUS_DEVICE(spi), &error_fatal);
++    MemoryRegion *spi_mr = sysbus_mmio_get_region(SYS_BUS_DEVICE(spi), 0);
++    memory_region_add_subregion_overlap(sys_mem, 0x60025000, spi_mr, 1);
++    MemoryRegion *spi2_alias = g_new(MemoryRegion, 1);
++    memory_region_init_alias(spi2_alias, NULL, "m5cardputeradv.spi2-alias",
++                             spi_mr, 0, memory_region_size(spi_mr));
++    memory_region_add_subregion_overlap(sys_mem, 0x60024000, spi2_alias, 1);
++    sysbus_connect_irq(SYS_BUS_DEVICE(spi), 0,
++                       qdev_get_gpio_in(intmatrix, ETS_SPI3_INTR_SOURCE));
++    sysbus_connect_irq(SYS_BUS_DEVICE(spi), 0,
++                       qdev_get_gpio_in(intmatrix, ETS_SPI2_INTR_SOURCE));
++
++    DeviceState *panel = qdev_new(TYPE_M5_SPI_PANEL);
++    qdev_prop_set_uint32(panel, "mem-width", 320);
++    qdev_prop_set_uint32(panel, "mem-height", 240);
++    qdev_prop_set_uint32(panel, "vis-width", 240);
++    qdev_prop_set_uint32(panel, "vis-height", 135);
++    qdev_prop_set_uint32(panel, "offset-x", 40);
++    qdev_prop_set_uint32(panel, "offset-y", 53);
++    qdev_prop_set_uint32(panel, "read-id", 0x00000081);
++    qdev_prop_set_bit(panel, "apply-madctl", false);
++    qdev_prop_set_bit(panel, "keyboard", true);
++    qdev_prop_set_bit(panel, "invert", true);
++    qdev_realize_and_unref(panel, NULL, &error_fatal);
++    esp32s3_gpspi_attach(spi, gdma, NULL, M5_SPI_PANEL(panel), GDMA_SPI3);
++    esp32s3_gpspi_set_dc_pin(spi, 34);
++}
+diff --git a/hw/m5stopwatch/m5cores3.c b/hw/m5stopwatch/m5cores3.c
+new file mode 100644
+index 0000000..09f0443
+--- /dev/null
++++ b/hw/m5stopwatch/m5cores3.c
+@@ -0,0 +1,85 @@
++/*
++ * M5Stack CoreS3 board glue: ESP32-S3 + ILI9342 320x240 SPI panel,
++ * AXP2101 PMIC, AW9523 GPIO expander and FT5x06-compatible touch.
++ *
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++#include "qemu/osdep.h"
++#include "hw/xtensa/esp32s3_intc.h"
++#include "hw/dma/esp_gdma.h"
++#include "hw/qdev-properties.h"
++#include "qapi/error.h"
++#include "m5stopwatch.h"
++
++void m5cores3_board_init(MemoryRegion *sys_mem, DeviceState *intmatrix,
++                         ESPGdmaState *gdma)
++{
++    m5stopwatch_sens_init(sys_mem);
++    m5stopwatch_regi2c_init(sys_mem);
++    m5stopwatch_fe_init(sys_mem);
++    m5stopwatch_phy_init(sys_mem);
++
++    DeviceState *i2c0 = qdev_new(TYPE_ESP32S3_I2C);
++    sysbus_realize_and_unref(SYS_BUS_DEVICE(i2c0), &error_fatal);
++    MemoryRegion *i2c0_mr = sysbus_mmio_get_region(SYS_BUS_DEVICE(i2c0), 0);
++    memory_region_add_subregion_overlap(sys_mem, 0x60013000, i2c0_mr, 1);
++
++    DeviceState *i2c1 = qdev_new(TYPE_ESP32S3_I2C);
++    sysbus_realize_and_unref(SYS_BUS_DEVICE(i2c1), &error_fatal);
++    MemoryRegion *i2c1_mr = sysbus_mmio_get_region(SYS_BUS_DEVICE(i2c1), 0);
++    memory_region_add_subregion_overlap(sys_mem, 0x60027000, i2c1_mr, 1);
++    sysbus_connect_irq(SYS_BUS_DEVICE(i2c0), 0,
++                       qdev_get_gpio_in(intmatrix, ETS_I2C_EXT0_INTR_SOURCE));
++    sysbus_connect_irq(SYS_BUS_DEVICE(i2c1), 0,
++                       qdev_get_gpio_in(intmatrix, ETS_I2C_EXT1_INTR_SOURCE));
++
++    I2CBus *bus = (I2CBus *)qdev_get_child_bus(i2c0, "i2c");
++    esp32s3_i2c_set_bus(i2c1, bus);
++
++    static const struct { const char *model; uint8_t addr; } devs[] = {
++        { "axp2101", 0x34 },
++        { "aw9523", 0x58 },
++        { "ft5x06", 0x38 },
++        { "bmi270", 0x68 },
++        { "rx8130", 0x32 },
++        { "es8311", 0x18 },
++    };
++    for (int i = 0; i < ARRAY_SIZE(devs); i++) {
++        DeviceState *d = qdev_new(TYPE_M5SW_I2C_DEV);
++        qdev_prop_set_string(d, "model", devs[i].model);
++        qdev_prop_set_uint8(d, "address", devs[i].addr);
++        object_property_add_child(qdev_get_machine(), devs[i].model, OBJECT(d));
++        qdev_realize_and_unref(d, (BusState *)bus, &error_fatal);
++    }
++    m5stopwatch_soft_i2c_init_pins(bus, 12, 11);
++
++    DeviceState *spi = qdev_new(TYPE_ESP32S3_GPSPI);
++    sysbus_realize_and_unref(SYS_BUS_DEVICE(spi), &error_fatal);
++    MemoryRegion *spi_mr = sysbus_mmio_get_region(SYS_BUS_DEVICE(spi), 0);
++    memory_region_add_subregion_overlap(sys_mem, 0x60025000, spi_mr, 1);
++    MemoryRegion *spi2_alias = g_new(MemoryRegion, 1);
++    memory_region_init_alias(spi2_alias, NULL, "m5cores3.spi2-alias",
++                             spi_mr, 0, memory_region_size(spi_mr));
++    memory_region_add_subregion_overlap(sys_mem, 0x60024000, spi2_alias, 1);
++    sysbus_connect_irq(SYS_BUS_DEVICE(spi), 0,
++                       qdev_get_gpio_in(intmatrix, ETS_SPI3_INTR_SOURCE));
++    sysbus_connect_irq(SYS_BUS_DEVICE(spi), 0,
++                       qdev_get_gpio_in(intmatrix, ETS_SPI2_INTR_SOURCE));
++
++    DeviceState *panel = qdev_new(TYPE_M5_SPI_PANEL);
++    qdev_prop_set_uint32(panel, "mem-width", 320);
++    qdev_prop_set_uint32(panel, "mem-height", 240);
++    qdev_prop_set_uint32(panel, "vis-width", 320);
++    qdev_prop_set_uint32(panel, "vis-height", 240);
++    qdev_prop_set_uint32(panel, "offset-x", 0);
++    qdev_prop_set_uint32(panel, "offset-y", 0);
++    qdev_prop_set_uint32(panel, "key-a-pin", 0);
++    qdev_prop_set_uint32(panel, "key-b-pin", 0);
++    qdev_prop_set_uint32(panel, "read-id", 0x000000e3);
++    qdev_prop_set_bit(panel, "apply-madctl", false);
++    qdev_prop_set_bit(panel, "touch", true);
++    qdev_prop_set_bit(panel, "invert", true);
++    qdev_realize_and_unref(panel, NULL, &error_fatal);
++    esp32s3_gpspi_attach(spi, gdma, NULL, M5_SPI_PANEL(panel), GDMA_SPI3);
++    esp32s3_gpspi_set_dc_pin(spi, 35);
++}
+diff --git a/hw/m5stopwatch/m5stamplc.c b/hw/m5stopwatch/m5stamplc.c
+new file mode 100644
+index 0000000..f888184
+--- /dev/null
++++ b/hw/m5stopwatch/m5stamplc.c
+@@ -0,0 +1,72 @@
++/*
++ * M5Stack StamPLC board glue: ESP32-S3FN8 + ST7789 240x135,
++ * PI4IOE5V6408 industrial I/O expander and three front-panel keys.
++ *
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++#include "qemu/osdep.h"
++#include "hw/xtensa/esp32s3_intc.h"
++#include "hw/dma/esp_gdma.h"
++#include "hw/qdev-properties.h"
++#include "qapi/error.h"
++#include "m5stopwatch.h"
++
++void m5stamplc_board_init(MemoryRegion *sys_mem, DeviceState *intmatrix,
++                          ESPGdmaState *gdma)
++{
++    m5stopwatch_sens_init(sys_mem);
++    m5stopwatch_regi2c_init(sys_mem);
++    m5stopwatch_fe_init(sys_mem);
++    m5stopwatch_phy_init(sys_mem);
++
++    DeviceState *i2c0 = qdev_new(TYPE_ESP32S3_I2C);
++    sysbus_realize_and_unref(SYS_BUS_DEVICE(i2c0), &error_fatal);
++    MemoryRegion *i2c0_mr = sysbus_mmio_get_region(SYS_BUS_DEVICE(i2c0), 0);
++    memory_region_add_subregion_overlap(sys_mem, 0x60013000, i2c0_mr, 1);
++
++    DeviceState *i2c1 = qdev_new(TYPE_ESP32S3_I2C);
++    sysbus_realize_and_unref(SYS_BUS_DEVICE(i2c1), &error_fatal);
++    MemoryRegion *i2c1_mr = sysbus_mmio_get_region(SYS_BUS_DEVICE(i2c1), 0);
++    memory_region_add_subregion_overlap(sys_mem, 0x60027000, i2c1_mr, 1);
++    sysbus_connect_irq(SYS_BUS_DEVICE(i2c0), 0,
++                       qdev_get_gpio_in(intmatrix, ETS_I2C_EXT0_INTR_SOURCE));
++    sysbus_connect_irq(SYS_BUS_DEVICE(i2c1), 0,
++                       qdev_get_gpio_in(intmatrix, ETS_I2C_EXT1_INTR_SOURCE));
++
++    I2CBus *bus = (I2CBus *)qdev_get_child_bus(i2c0, "i2c");
++    esp32s3_i2c_set_bus(i2c1, bus);
++
++    DeviceState *io = qdev_new(TYPE_M5SW_I2C_DEV);
++    qdev_prop_set_string(io, "model", "pi4ioe");
++    qdev_prop_set_uint8(io, "address", 0x43);
++    object_property_add_child(qdev_get_machine(), "pi4ioe", OBJECT(io));
++    qdev_realize_and_unref(io, (BusState *)bus, &error_fatal);
++
++    DeviceState *spi = qdev_new(TYPE_ESP32S3_GPSPI);
++    sysbus_realize_and_unref(SYS_BUS_DEVICE(spi), &error_fatal);
++    MemoryRegion *spi_mr = sysbus_mmio_get_region(SYS_BUS_DEVICE(spi), 0);
++    memory_region_add_subregion_overlap(sys_mem, 0x60025000, spi_mr, 1);
++    MemoryRegion *spi2_alias = g_new(MemoryRegion, 1);
++    memory_region_init_alias(spi2_alias, NULL, "m5stamplc.spi2-alias",
++                             spi_mr, 0, memory_region_size(spi_mr));
++    memory_region_add_subregion_overlap(sys_mem, 0x60024000, spi2_alias, 1);
++    sysbus_connect_irq(SYS_BUS_DEVICE(spi), 0,
++                       qdev_get_gpio_in(intmatrix, ETS_SPI3_INTR_SOURCE));
++    sysbus_connect_irq(SYS_BUS_DEVICE(spi), 0,
++                       qdev_get_gpio_in(intmatrix, ETS_SPI2_INTR_SOURCE));
++
++    DeviceState *panel = qdev_new(TYPE_M5_SPI_PANEL);
++    qdev_prop_set_uint32(panel, "mem-width", 320);
++    qdev_prop_set_uint32(panel, "mem-height", 240);
++    qdev_prop_set_uint32(panel, "vis-width", 240);
++    qdev_prop_set_uint32(panel, "vis-height", 135);
++    qdev_prop_set_uint32(panel, "offset-x", 40);
++    qdev_prop_set_uint32(panel, "offset-y", 53);
++    qdev_prop_set_uint32(panel, "read-id", 0x00000081);
++    qdev_prop_set_bit(panel, "apply-madctl", false);
++    qdev_prop_set_bit(panel, "plc-keys", true);
++    qdev_prop_set_bit(panel, "invert", true);
++    qdev_realize_and_unref(panel, NULL, &error_fatal);
++    esp32s3_gpspi_attach(spi, gdma, NULL, M5_SPI_PANEL(panel), GDMA_SPI3);
++    esp32s3_gpspi_set_dc_pin(spi, 6);
++}
+diff --git a/hw/m5stopwatch/m5sticks3.c b/hw/m5stopwatch/m5sticks3.c
+new file mode 100644
+index 0000000..9e55d58
+--- /dev/null
++++ b/hw/m5stopwatch/m5sticks3.c
+@@ -0,0 +1,106 @@
++/*
++ * M5Stack StickS3 board glue: ESP32-S3 + ST7789 135x240 SPI panel,
++ * M5PM1 PMIC, BMI270 IMU and two GPIO buttons.
++ *
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++#include "qemu/osdep.h"
++#include "hw/xtensa/esp32s3_intc.h"
++#include "hw/dma/esp_gdma.h"
++#include "hw/qdev-properties.h"
++#include "qapi/error.h"
++#include "m5stopwatch.h"
++
++M5Board m5_board;
++
++void m5sticks3_board_init(MemoryRegion *sys_mem, DeviceState *intmatrix,
++                          ESPGdmaState *gdma)
++{
++    m5stopwatch_sens_init(sys_mem);
++    m5stopwatch_regi2c_init(sys_mem);
++    m5stopwatch_fe_init(sys_mem);
++    m5stopwatch_phy_init(sys_mem);
++
++    DeviceState *i2c0 = qdev_new(TYPE_ESP32S3_I2C);
++    sysbus_realize_and_unref(SYS_BUS_DEVICE(i2c0), &error_fatal);
++    MemoryRegion *i2c0_mr = sysbus_mmio_get_region(SYS_BUS_DEVICE(i2c0), 0);
++    memory_region_add_subregion_overlap(sys_mem, 0x60013000, i2c0_mr, 1);
++
++    DeviceState *i2c1 = qdev_new(TYPE_ESP32S3_I2C);
++    sysbus_realize_and_unref(SYS_BUS_DEVICE(i2c1), &error_fatal);
++    MemoryRegion *i2c1_mr = sysbus_mmio_get_region(SYS_BUS_DEVICE(i2c1), 0);
++    memory_region_add_subregion_overlap(sys_mem, 0x60027000, i2c1_mr, 1);
++    sysbus_connect_irq(SYS_BUS_DEVICE(i2c0), 0,
++                       qdev_get_gpio_in(intmatrix, ETS_I2C_EXT0_INTR_SOURCE));
++    sysbus_connect_irq(SYS_BUS_DEVICE(i2c1), 0,
++                       qdev_get_gpio_in(intmatrix, ETS_I2C_EXT1_INTR_SOURCE));
++
++    I2CBus *bus = (I2CBus *)qdev_get_child_bus(i2c0, "i2c");
++    esp32s3_i2c_set_bus(i2c1, bus);
++
++    static const struct { const char *model; uint8_t addr; } devs[] = {
++        { "m5pm1", 0x6E }, { "bmi270", 0x68 },
++    };
++    for (int i = 0; i < ARRAY_SIZE(devs); i++) {
++        DeviceState *d = qdev_new(TYPE_M5SW_I2C_DEV);
++        qdev_prop_set_string(d, "model", devs[i].model);
++        qdev_prop_set_uint8(d, "address", devs[i].addr);
++        object_property_add_child(qdev_get_machine(), devs[i].model, OBJECT(d));
++        qdev_realize_and_unref(d, (BusState *)bus, &error_fatal);
++    }
++    m5stopwatch_soft_i2c_init(bus);
++
++    DeviceState *spi = qdev_new(TYPE_ESP32S3_GPSPI);
++    sysbus_realize_and_unref(SYS_BUS_DEVICE(spi), &error_fatal);
++    MemoryRegion *spi_mr = sysbus_mmio_get_region(SYS_BUS_DEVICE(spi), 0);
++    memory_region_add_subregion_overlap(sys_mem, 0x60025000, spi_mr, 1);
++    MemoryRegion *spi2_alias = g_new(MemoryRegion, 1);
++    memory_region_init_alias(spi2_alias, NULL, "m5sticks3.spi2-alias",
++                             spi_mr, 0, memory_region_size(spi_mr));
++    memory_region_add_subregion_overlap(sys_mem, 0x60024000, spi2_alias, 1);
++    sysbus_connect_irq(SYS_BUS_DEVICE(spi), 0,
++                       qdev_get_gpio_in(intmatrix, ETS_SPI3_INTR_SOURCE));
++    sysbus_connect_irq(SYS_BUS_DEVICE(spi), 0,
++                       qdev_get_gpio_in(intmatrix, ETS_SPI2_INTR_SOURCE));
++
++    DeviceState *panel = qdev_new(TYPE_M5_SPI_PANEL);
++    qdev_prop_set_uint32(panel, "mem-width", 240);
++    qdev_prop_set_uint32(panel, "mem-height", 320);
++    qdev_prop_set_uint32(panel, "vis-width", 135);
++    qdev_prop_set_uint32(panel, "vis-height", 240);
++    qdev_prop_set_uint32(panel, "offset-x", 52);
++    qdev_prop_set_uint32(panel, "offset-y", 40);
++    qdev_prop_set_uint32(panel, "key-a-pin", 11);
++    qdev_prop_set_uint32(panel, "key-b-pin", 12);
++    qdev_prop_set_bit(panel, "invert", true);
++    qdev_realize_and_unref(panel, NULL, &error_fatal);
++    esp32s3_gpspi_attach(spi, gdma, NULL, M5_SPI_PANEL(panel), GDMA_SPI3);
++    esp32s3_gpspi_set_dc_pin(spi, 45);
++}
++
++void m5_board_init(MemoryRegion *sys_mem, DeviceState *intmatrix,
++                   ESPGdmaState *gdma)
++{
++    switch (m5_board) {
++    case M5_BOARD_STOPWATCH:
++        m5stopwatch_board_init(sys_mem, intmatrix, gdma);
++        break;
++    case M5_BOARD_STICKS3:
++        m5sticks3_board_init(sys_mem, intmatrix, gdma);
++        break;
++    case M5_BOARD_ATOMS3R:
++        m5atoms3r_board_init(sys_mem, intmatrix, gdma);
++        break;
++    case M5_BOARD_CORES3:
++        m5cores3_board_init(sys_mem, intmatrix, gdma);
++        break;
++    case M5_BOARD_CARDPUTER_ADV:
++        m5cardputeradv_board_init(sys_mem, intmatrix, gdma);
++        break;
++    case M5_BOARD_STAMPLC:
++        m5stamplc_board_init(sys_mem, intmatrix, gdma);
++        break;
++    default:
++        break;
++    }
++}
+diff --git a/hw/m5stopwatch/m5stopwatch.h b/hw/m5stopwatch/m5stopwatch.h
+index ec883c2..ea3c29c 100644
+--- a/hw/m5stopwatch/m5stopwatch.h
++++ b/hw/m5stopwatch/m5stopwatch.h
+@@ -15,6 +15,21 @@ OBJECT_DECLARE_SIMPLE_TYPE(Esp32s3GpspiState, ESP32S3_GPSPI)
+ #define TYPE_CO5300 "co5300"
+ OBJECT_DECLARE_SIMPLE_TYPE(Co5300State, CO5300)
+ 
++#define TYPE_M5_SPI_PANEL "m5.spi-panel"
++OBJECT_DECLARE_SIMPLE_TYPE(M5SpiPanelState, M5_SPI_PANEL)
++
++typedef enum {
++    M5_BOARD_NONE = 0,
++    M5_BOARD_STOPWATCH,
++    M5_BOARD_STICKS3,
++    M5_BOARD_ATOMS3R,
++    M5_BOARD_CORES3,
++    M5_BOARD_CARDPUTER_ADV,
++    M5_BOARD_STAMPLC,
++} M5Board;
++
++extern M5Board m5_board;
++
+ /* GPIO glue (implemented in hw/gpio/esp32_gpio.c) */
+ typedef void (*esp32_gpio_out_cb)(void *opaque, int pin, int level);
+ void esp32_gpio_set_input(int pin, int level);
+@@ -25,9 +40,20 @@ int esp32_gpio_get_line(int pin);
+ /* Display byte sink interface used by GP-SPI2 */
+ void co5300_cs(Co5300State *s, int level);
+ void co5300_write(Co5300State *s, const uint8_t *buf, uint32_t len);
++struct ESPGdmaState;
++void m5_spi_panel_write(M5SpiPanelState *s, const uint8_t *buf, uint32_t len,
++                        bool command_phase);
++uint32_t m5_spi_panel_read_id(M5SpiPanelState *s);
++void esp32s3_gpspi_attach(DeviceState *dev, struct ESPGdmaState *gdma,
++                          Co5300State *co, M5SpiPanelState *spi,
++                          uint32_t gdma_periph);
++void esp32s3_gpspi_set_dc_pin(DeviceState *dev, int pin);
+ 
+ /* Touch injection into the CST820 model */
+ void m5sw_touch_set(int pressed, int x, int y);
++void m5sw_ft_touch_set(int pressed, int x, int y);
++void m5sw_keyboard_event(uint8_t event);
++void m5sw_plc_key_set(int key, bool pressed);
+ void m5sw_pwr_button(int pressed);
+ 
+ /* Board helper */
+@@ -39,3 +65,16 @@ void m5stopwatch_regi2c_init(MemoryRegion *sys_mem);
+ void m5stopwatch_fe_init(MemoryRegion *sys_mem);
+ void m5stopwatch_phy_init(MemoryRegion *sys_mem);
+ void m5stopwatch_soft_i2c_init(I2CBus *bus);
++void m5stopwatch_soft_i2c_init_pins(I2CBus *bus, int sda_pin, int scl_pin);
++void m5_board_init(MemoryRegion *sys_mem, DeviceState *intmatrix,
++                   struct ESPGdmaState *gdma);
++void m5sticks3_board_init(MemoryRegion *sys_mem, DeviceState *intmatrix,
++                          struct ESPGdmaState *gdma);
++void m5atoms3r_board_init(MemoryRegion *sys_mem, DeviceState *intmatrix,
++                          struct ESPGdmaState *gdma);
++void m5cores3_board_init(MemoryRegion *sys_mem, DeviceState *intmatrix,
++                         struct ESPGdmaState *gdma);
++void m5cardputeradv_board_init(MemoryRegion *sys_mem, DeviceState *intmatrix,
++                               struct ESPGdmaState *gdma);
++void m5stamplc_board_init(MemoryRegion *sys_mem, DeviceState *intmatrix,
++                          struct ESPGdmaState *gdma);
+diff --git a/hw/m5stopwatch/m5sw_i2c_devs.c b/hw/m5stopwatch/m5sw_i2c_devs.c
+index aa80cfd..a01cc95 100644
+--- a/hw/m5stopwatch/m5sw_i2c_devs.c
++++ b/hw/m5stopwatch/m5sw_i2c_devs.c
+@@ -16,7 +16,20 @@
+ #include "qom/object.h"
+ #include "m5stopwatch.h"
+ 
+-enum { M_GENERIC, M_PM1, M_IOE1, M_CST820, M_BMI270, M_RX8130, M_ES8311 };
++enum {
++    M_GENERIC,
++    M_PM1,
++    M_IOE1,
++    M_CST820,
++    M_BMI270,
++    M_RX8130,
++    M_ES8311,
++    M_AXP2101,
++    M_AW9523,
++    M_FT5X06,
++    M_TCA8418,
++    M_PI4IOE,
++};
+ 
+ typedef struct M5swI2CDev {
+     I2CSlave parent_obj;
+@@ -37,7 +50,13 @@ typedef struct M5swI2CDev {
+ OBJECT_DECLARE_SIMPLE_TYPE(M5swI2CDev, M5SW_I2C_DEV)
+ 
+ static M5swI2CDev *g_touch;
++static M5swI2CDev *g_ft_touch;
+ static M5swI2CDev *g_pm1;
++static M5swI2CDev *g_keyboard;
++static uint8_t g_key_events[16];
++static unsigned g_key_event_head;
++static unsigned g_key_event_count;
++static uint8_t g_plc_keys = 0x07;
+ 
+ void m5sw_pwr_button(int pressed)
+ {
+@@ -58,6 +77,42 @@ void m5sw_touch_set(int pressed, int x, int y)
+     g_touch_y = y;
+ }
+ 
++void m5sw_ft_touch_set(int pressed, int x, int y)
++{
++    if (!g_ft_touch) {
++        return;
++    }
++    g_ft_touch->regs[0x02] = pressed ? 1 : 0;
++    g_ft_touch->regs[0x03] = (x >> 8) & 0x0f;
++    g_ft_touch->regs[0x04] = x & 0xff;
++    g_ft_touch->regs[0x05] = (y >> 8) & 0x0f;
++    g_ft_touch->regs[0x06] = y & 0xff;
++    esp32_gpio_set_input(21, !pressed);
++}
++
++void m5sw_keyboard_event(uint8_t event)
++{
++    if (g_key_event_count == ARRAY_SIZE(g_key_events)) {
++        return;
++    }
++    g_key_events[(g_key_event_head + g_key_event_count) % ARRAY_SIZE(g_key_events)] = event;
++    g_key_event_count++;
++    esp32_gpio_set_input(11, 0);
++}
++
++void m5sw_plc_key_set(int key, bool pressed)
++{
++    if (key < 0 || key > 2) {
++        return;
++    }
++    uint8_t bit = 1u << (2 - key);
++    if (pressed) {
++        g_plc_keys &= ~bit;
++    } else {
++        g_plc_keys |= bit;
++    }
++}
++
+ static inline uint8_t bcd(int v) { return ((v / 10) << 4) | (v % 10); }
+ static inline int unbcd(uint8_t v) { return (v >> 4) * 10 + (v & 0xf); }
+ 
+@@ -113,6 +168,51 @@ static uint8_t dev_read_reg(M5swI2CDev *s, uint8_t r)
+             return b[r];
+         }
+         break;
++    case M_AW9523:
++        if (r == 0x10) {
++            return 0x23;
++        }
++        break;
++    case M_AXP2101:
++        if (r == 0x49) {
++            uint8_t v = s->regs[r];
++            s->regs[r] = 0;
++            return v;
++        }
++        break;
++    case M_FT5X06:
++        if (r == 0xA3) {
++            return 0x51;
++        }
++        if (r == 0xA6) {
++            return 0x10; /* ILI9342C firmware id */
++        }
++        if (r == 0xA8) {
++            return 0x11; /* M5Stack vendor id */
++        }
++        break;
++    case M_TCA8418:
++        if (r == 0x03) {
++            return g_key_event_count;
++        }
++        if (r == 0x04 && g_key_event_count) {
++            uint8_t event = g_key_events[g_key_event_head];
++            g_key_event_head = (g_key_event_head + 1) % ARRAY_SIZE(g_key_events);
++            g_key_event_count--;
++            if (!g_key_event_count) {
++                esp32_gpio_set_input(11, 1);
++            }
++            return event;
++        }
++        break;
++    case M_PI4IOE:
++        if (r == 0x01) {
++            return 0x01;
++        }
++        if (r == 0x0F) {
++            return g_plc_keys;
++        }
++        break;
+     case M_PM1:
+         if (r == 0x12) {                                 /* GPIO_IN: G2 = CHG_STAT (active low) */
+             return (s->regs[0x12] & ~0x04) | (s->charging ? 0 : 0x04);
+@@ -315,6 +415,32 @@ static void dev_realize(DeviceState *dev, Error **errp)
+         s->regs[0xFD] = 0x83;   /* CHIP ID1 */
+         s->regs[0xFE] = 0x11;   /* CHIP ID2 */
+         s->regs[0xFF] = 0x00;   /* version */
++    } else if (!strcmp(m, "axp2101")) {
++        s->model = M_AXP2101;
++        s->regs[0x03] = 0x4A;   /* chip id required by AXP2101_Class::begin */
++        s->regs[0x00] = 0x28;   /* battery present + VBUS good */
++        s->regs[0x18] = 0x06;
++        s->regs[0x90] = 0xBF;
++        s->regs[0x49] = 0x04;   /* one short power-key event */
++    } else if (!strcmp(m, "aw9523")) {
++        s->model = M_AW9523;
++        s->regs[0x10] = 0x23;   /* M5GFX CoreS3 identity */
++    } else if (!strcmp(m, "ft5x06")) {
++        s->model = M_FT5X06;
++        s->regs[0xA3] = 0x51;
++        s->regs[0xA6] = 0x10;
++        s->regs[0xA8] = 0x11;
++        s->regs[0x02] = 0;
++        g_ft_touch = s;
++    } else if (!strcmp(m, "tca8418")) {
++        s->model = M_TCA8418;
++        s->regs[0x03] = 0;
++        s->regs[0x04] = 0;
++        g_keyboard = s;
++    } else if (!strcmp(m, "pi4ioe")) {
++        s->model = M_PI4IOE;
++        s->regs[0x01] = 0x01;
++        s->regs[0x0F] = g_plc_keys;
+     } else {
+         s->model = M_GENERIC;
+     }
+diff --git a/hw/nvram/esp_efuse.c b/hw/nvram/esp_efuse.c
+index 7ee3fd6..2bd1f7e 100644
+--- a/hw/nvram/esp_efuse.c
++++ b/hw/nvram/esp_efuse.c
+@@ -321,6 +321,7 @@ static void esp_efuse_op_timer_start(ESPEfuseState *s)
+ static uint64_t esp_efuse_read(void *opaque, hwaddr addr, unsigned int size)
+ {
+     ESPEfuseState *s = ESP_EFUSE(opaque);
++    uint64_t value;
+ 
+ #if EFUSE_DEBUG
+     info_report("[EFUSE] Reading 0x%08lx (size: %d)", addr, size);
+@@ -337,12 +338,17 @@ static uint64_t esp_efuse_read(void *opaque, hwaddr addr, unsigned int size)
+         }
+ 
+         if (size == 1) {
+-            return *((uint8_t*) base);
++            value = *((uint8_t*) base);
+         } else if (size == 2) {
+-            return *((uint16_t*) base);
++            value = *((uint16_t*) base);
+         } else {
+-            return *((uint32_t*) base);
++            value = *((uint32_t*) base);
+         }
++        if (getenv("M5SW_EFUSE_TRACE")) {
++            fprintf(stderr, "[efuse] rd 0x%03lx size=%u -> 0x%08lx\n",
++                    (unsigned long)addr, size, (unsigned long)value);
++        }
++        return value;
+     }
+ 
+     /* Treat the interrupt-related cases separately, make sure we only access the registers below as 32-bit words */
+diff --git a/hw/xtensa/esp32s3.c b/hw/xtensa/esp32s3.c
+index ec1cf07..9b4829f 100644
+--- a/hw/xtensa/esp32s3.c
++++ b/hw/xtensa/esp32s3.c
+@@ -54,7 +54,6 @@
+ #include "hw/xtensa/esp32s3_clk.h"
+ #include "hw/dma/esp32s3_gdma.h"
+ #include "../m5stopwatch/m5stopwatch.h"
+-static bool m5stopwatch_board;
+ #include "hw/misc/esp32s3_sha.h"
+ #include "hw/misc/esp32s3_aes.h"
+ #include "hw/misc/esp32s3_rsa.h"
+@@ -293,9 +292,12 @@ static void esp32s3_machine_init_psram(Esp32s3SocState *ms, uint32_t size_mbytes
+     DeviceState *psram = qdev_new(TYPE_SSI_PSRAM);
+     qdev_prop_set_uint32(psram, "size_mbytes", size_mbytes);
+     qdev_prop_set_uint8(psram, "cs", 1);
+-    if (m5stopwatch_board) {
+-        /* ESP32-S3R8: 8 MB octal (OPI) PSRAM */
+-        qdev_prop_set_bit(psram, "is_octal", true);
++    if (m5_board != M5_BOARD_NONE) {
++        /*
++         * StopWatch/StickS3/AtomS3R use octal PSRAM.  The current CoreS3
++         * UIFlow2 board build uses the quad-PSRAM SX configuration.
++         */
++        qdev_prop_set_bit(psram, "is_octal", m5_board != M5_BOARD_CORES3);
+     }
+     qdev_realize(psram, spi_bus, &error_fatal);
+     ms->psram = SSI_PSRAM(psram);
+@@ -662,7 +664,7 @@ static void esp32s3_machine_init(MachineState *machine)
+     object_initialize_child(OBJECT(ss), "timg0", &ss->timg[0], TYPE_ESP32S3_TIMG);
+     object_initialize_child(OBJECT(ss), "timg1", &ss->timg[1], TYPE_ESP32S3_TIMG);
+     object_initialize_child(OBJECT(ss), "systimer", &ss->systimer, TYPE_ESP32S3_SYSTIMER);
+-    if (!m5stopwatch_board) {
++    if (m5_board == M5_BOARD_NONE) {
+         object_initialize_child(OBJECT(ss), "rgb", &ss->rgb, TYPE_ESP_RGB);
+     }
+ 
+@@ -868,7 +870,7 @@ static void esp32s3_machine_init(MachineState *machine)
+     }
+ 
+     /* RGB display realization (QEMU virtual framebuffer; replaced by the CO5300 on m5stopwatch) */
+-    if (!m5stopwatch_board) {
++    if (m5_board == M5_BOARD_NONE) {
+         /* Give the internal RAM memory region to the display */
+         ss->rgb.intram = dram;
+         sysbus_realize(SYS_BUS_DEVICE(&ss->rgb), &error_fatal);
+@@ -883,8 +885,8 @@ static void esp32s3_machine_init(MachineState *machine)
+     
+     esp32s3_machine_init_sd(ss);
+ 
+-    if (m5stopwatch_board) {
+-        m5stopwatch_board_init(sys_mem, intmatrix_dev, ESP_GDMA(&ss->gdma));
++    if (m5_board != M5_BOARD_NONE) {
++        m5_board_init(sys_mem, intmatrix_dev, ESP_GDMA(&ss->gdma));
+     }
+ 
+     /* Need MMU initialized prior to ELF loading,
+@@ -1015,7 +1017,7 @@ type_init(esp32s3_machine_type_init);
+ /* M5Stack StopWatch (ESP32-S3R8 + CO5300 AMOLED + I2C peripherals) */
+ static void m5stopwatch_machine_init(MachineState *machine)
+ {
+-    m5stopwatch_board = true;
++    m5_board = M5_BOARD_STOPWATCH;
+     esp32s3_machine_init(machine);
+ }
+ 
+@@ -1044,3 +1046,163 @@ static void m5stopwatch_machine_type_init(void)
+ 
+ type_init(m5stopwatch_machine_type_init);
+ 
++/* M5Stack StickS3 (ESP32-S3 + ST7789 135x240 + M5PM1 + BMI270) */
++static void m5sticks3_machine_init(MachineState *machine)
++{
++    m5_board = M5_BOARD_STICKS3;
++    esp32s3_machine_init(machine);
++}
++
++static void m5sticks3_machine_class_init(ObjectClass *oc, void *data)
++{
++    MachineClass *mc = MACHINE_CLASS(oc);
++    mc->desc = "M5Stack StickS3 (ESP32-S3, ST7789 135x240)";
++    mc->init = m5sticks3_machine_init;
++    mc->max_cpus = 2;
++    mc->default_cpus = 2;
++    mc->default_ram_size = 8 * MiB;
++    mc->fixup_ram_size = esp32s3_fixup_ram_size;
++}
++
++static const TypeInfo m5sticks3_info = {
++    .name = MACHINE_TYPE_NAME("m5sticks3"),
++    .parent = TYPE_ESP32S3_MACHINE,
++    .instance_size = sizeof(Esp32s3MachineState),
++    .class_init = m5sticks3_machine_class_init,
++};
++
++static void m5sticks3_machine_type_init(void)
++{
++    type_register_static(&m5sticks3_info);
++}
++
++type_init(m5sticks3_machine_type_init);
++
++/* M5Stack AtomS3R (ESP32-S3-PICO-1-N8R8 + ST7735 128x128) */
++static void m5atoms3r_machine_init(MachineState *machine)
++{
++    m5_board = M5_BOARD_ATOMS3R;
++    esp32s3_machine_init(machine);
++}
++
++static void m5atoms3r_machine_class_init(ObjectClass *oc, void *data)
++{
++    MachineClass *mc = MACHINE_CLASS(oc);
++    mc->desc = "M5Stack AtomS3R (ESP32-S3-PICO-1-N8R8, ST7735 128x128)";
++    mc->init = m5atoms3r_machine_init;
++    mc->max_cpus = 2;
++    mc->default_cpus = 2;
++    mc->default_ram_size = 8 * MiB;
++    mc->fixup_ram_size = esp32s3_fixup_ram_size;
++}
++
++static const TypeInfo m5atoms3r_info = {
++    .name = MACHINE_TYPE_NAME("m5atoms3r"),
++    .parent = TYPE_ESP32S3_MACHINE,
++    .instance_size = sizeof(Esp32s3MachineState),
++    .class_init = m5atoms3r_machine_class_init,
++};
++
++static void m5atoms3r_machine_type_init(void)
++{
++    type_register_static(&m5atoms3r_info);
++}
++
++type_init(m5atoms3r_machine_type_init);
++
++/* M5Stack CoreS3 (ESP32-S3 + ILI9342 320x240 + AXP2101/AW9523/FT5x06) */
++static void m5cores3_machine_init(MachineState *machine)
++{
++    m5_board = M5_BOARD_CORES3;
++    esp32s3_machine_init(machine);
++}
++
++static void m5cores3_machine_class_init(ObjectClass *oc, void *data)
++{
++    MachineClass *mc = MACHINE_CLASS(oc);
++    mc->desc = "M5Stack CoreS3 (ESP32-S3, ILI9342 320x240)";
++    mc->init = m5cores3_machine_init;
++    mc->max_cpus = 2;
++    mc->default_cpus = 2;
++    mc->default_ram_size = 8 * MiB;
++    mc->fixup_ram_size = esp32s3_fixup_ram_size;
++}
++
++static const TypeInfo m5cores3_info = {
++    .name = MACHINE_TYPE_NAME("m5cores3"),
++    .parent = TYPE_ESP32S3_MACHINE,
++    .instance_size = sizeof(Esp32s3MachineState),
++    .class_init = m5cores3_machine_class_init,
++};
++
++static void m5cores3_machine_type_init(void)
++{
++    type_register_static(&m5cores3_info);
++}
++
++type_init(m5cores3_machine_type_init);
++
++/* M5Stack Cardputer-ADV (ESP32-S3FN8 + ST7789 240x135 + TCA8418) */
++static void m5cardputeradv_machine_init(MachineState *machine)
++{
++    m5_board = M5_BOARD_CARDPUTER_ADV;
++    esp32s3_machine_init(machine);
++}
++
++static void m5cardputeradv_machine_class_init(ObjectClass *oc, void *data)
++{
++    MachineClass *mc = MACHINE_CLASS(oc);
++    mc->desc = "M5Stack Cardputer-ADV (ESP32-S3FN8, ST7789 240x135)";
++    mc->init = m5cardputeradv_machine_init;
++    mc->max_cpus = 2;
++    mc->default_cpus = 2;
++    mc->default_ram_size = 8 * MiB;
++    mc->fixup_ram_size = esp32s3_fixup_ram_size;
++}
++
++static const TypeInfo m5cardputeradv_info = {
++    .name = MACHINE_TYPE_NAME("m5cardputeradv"),
++    .parent = TYPE_ESP32S3_MACHINE,
++    .instance_size = sizeof(Esp32s3MachineState),
++    .class_init = m5cardputeradv_machine_class_init,
++};
++
++static void m5cardputeradv_machine_type_init(void)
++{
++    type_register_static(&m5cardputeradv_info);
++}
++
++type_init(m5cardputeradv_machine_type_init);
++
++/* M5Stack StamPLC (ESP32-S3FN8 + ST7789 240x135 + PI4IOE) */
++static void m5stamplc_machine_init(MachineState *machine)
++{
++    m5_board = M5_BOARD_STAMPLC;
++    esp32s3_machine_init(machine);
++}
++
++static void m5stamplc_machine_class_init(ObjectClass *oc, void *data)
++{
++    MachineClass *mc = MACHINE_CLASS(oc);
++    mc->desc = "M5Stack StamPLC (ESP32-S3FN8, ST7789 240x135)";
++    mc->init = m5stamplc_machine_init;
++    mc->max_cpus = 2;
++    mc->default_cpus = 2;
++    mc->default_ram_size = 8 * MiB;
++    mc->fixup_ram_size = esp32s3_fixup_ram_size;
++}
++
++static const TypeInfo m5stamplc_info = {
++    .name = MACHINE_TYPE_NAME("m5stamplc"),
++    .parent = TYPE_ESP32S3_MACHINE,
++    .instance_size = sizeof(Esp32s3MachineState),
++    .class_init = m5stamplc_machine_class_init,
++};
++
++static void m5stamplc_machine_type_init(void)
++{
++    type_register_static(&m5stamplc_info);
++}
++
++type_init(m5stamplc_machine_type_init);
++
+diff --git a/hw/xtensa/meson.build b/hw/xtensa/meson.build
+index 960f227..f01f2a5 100644
+--- a/hw/xtensa/meson.build
++++ b/hw/xtensa/meson.build
+@@ -20,6 +20,12 @@ xtensa_ss.add(when: 'CONFIG_XTENSA_ESP32S3', if_true: files(
+   '../m5stopwatch/esp32s3_phy.c',
+   '../m5stopwatch/esp32s3_soft_i2c.c',
+   '../m5stopwatch/co5300.c',
++  '../m5stopwatch/m5_spi_panel.c',
++  '../m5stopwatch/m5sticks3.c',
++  '../m5stopwatch/m5atoms3r.c',
++  '../m5stopwatch/m5cores3.c',
++  '../m5stopwatch/m5cardputeradv.c',
++  '../m5stopwatch/m5stamplc.c',
+   '../m5stopwatch/m5sw_i2c_devs.c',
+ ))
+ 
