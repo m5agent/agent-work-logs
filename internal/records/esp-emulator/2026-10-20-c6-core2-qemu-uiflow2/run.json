@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-20",
+  "kind": "code_change",
+  "overall_status": "PARTIAL",
+  "title": "ESP-Emulator C6/Core2 QEMU UIFlow2 virtual hosts",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "esp-emulator",
+    "base_commit": "40b0f85"
+  },
+  "hardware": {},
+  "firmware": {
+    "version": "UIFlow2 v2.5.3",
+    "mode": "official merged flash image loaded as QEMU MTD drive; vfs replaced with test boot.py/main.py"
+  },
+  "execution": {
+    "environment": "macOS ARM64, QEMU 9.2.2, QMP screendump/input-send-event",
+    "task_id": "",
+    "session_id": "01a15744-50af-7482-b810-f1e1837e6340"
+  },
+  "checks": [
+    {
+      "name": "C6 QEMU UIFlow2 boot and console",
+      "status": "PASS",
+      "detail": "Official NanoC6 image runs replaced boot.py/main.py; M5.begin reports board 140 through USB-Serial-JTAG."
+    },
+    {
+      "name": "Nesso N1 board/display/touch path",
+      "status": "PARTIAL",
+      "detail": "M5GFX reports board 23 and 135x240; QMP touch redraws, but screendump has row-alignment artifacts."
+    },
+    {
+      "name": "Core2 full frame and touch",
+      "status": "PASS",
+      "detail": "Official UIFlow2 renders 320x240 and FT5x06 touch redraws the counter with QEMU -m 0."
+    },
+    {
+      "name": "QEMU patch apply checks",
+      "status": "PASS",
+      "detail": "C6 patch applies to febae18 and multi-board patch applies to da100c9."
+    },
+    {
+      "name": "Tab5 P4/MIPI-DSI",
+      "status": "NOT RUN",
+      "detail": "Public v2.5.3 hits a P4 bootloader Load access fault; P4/DSI/touch models remain unfinished."
+    }
+  ],
+  "evidence": [
+    "evidence/core2-before.ppm",
+    "evidence/core2-after.ppm",
+    "evidence/nesso-before.png",
+    "evidence/nesso-after.png",
+    "evidence/nesso-before.ppm",
+    "evidence/nesso-after.ppm",
+    "evidence/nanoc6-serial.log",
+    "patches/0001-qemu-c6-m5stack-uiflow2-adapters.patch",
+    "patches/0001-qemu-m5stack-multiboard-uiflow2.patch"
+  ],
+  "notes": [
+    "Simulation evidence is not real-hardware validation.",
+    "Nesso N1 visual output remains PARTIAL because of row-alignment artifacts.",
+    "The QEMU patches exclude local root meson.build build workarounds."
+  ]
+}
