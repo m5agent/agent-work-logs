@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-20",
+  "kind": "code_change",
+  "overall_status": "PASS",
+  "title": "M5Stack QEMU first ESP32-S3 multi-board UIFlow2 batch",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "M5StopWatch-QEMU + local M5Stack emulator workspace",
+    "base_commit": "local esp-emulator@96d6c0d; M5StopWatch-QEMU@da100c9 + 0001-stopwatch-uiflow2"
+  },
+  "hardware": {},
+  "firmware": {
+    "sticks3_sha256": "770f0b1c8efe9bcff89b89e87c55f5d25ce40537cc031dbc187f66a9f07b17dc",
+    "atoms3r_sha256": "91c0f97c904271d4c47d240165fbf5589d44aa0d753ca17d685bfdce5bff199a",
+    "cores3_sha256": "1324f12d3ddd5392f47a9eff537f9ce0b01a8e6e36d829b6bd22cdf82d2c1264",
+    "uiflow2_version": "v2.5.3"
+  },
+  "execution": {
+    "environment": "macOS arm64, QEMU 9.2.2, QMP, LittleFS",
+    "task_id": "",
+    "session_id": ""
+  },
+  "checks": [
+    {
+      "name": "qemu_profiles",
+      "status": "PASS",
+      "command": "python3 platform/tools/qemu_profiles.py --check && python3 platform/tests/test_qemu_profiles.py"
+    },
+    {
+      "name": "sticks3_display_button",
+      "status": "PASS",
+      "frame": "135x240",
+      "input": "key:a",
+      "counter": "0 -> 1"
+    },
+    {
+      "name": "atoms3r_display_button",
+      "status": "PASS",
+      "frame": "128x128",
+      "input": "key:a",
+      "counter": "0 -> 1"
+    },
+    {
+      "name": "cores3_display_touch",
+      "status": "PASS",
+      "frame": "320x240",
+      "input": "touch:160,183",
+      "counter": "0 -> 1"
+    },
+    {
+      "name": "stopwatch_regression",
+      "status": "PASS",
+      "command": "tests/uiflow2/stopwatch_ui_test/run_test.py"
+    }
+  ],
+  "evidence": [
+    "evidence/sticks3-before.png",
+    "evidence/sticks3-after.png",
+    "evidence/atoms3r-before.png",
+    "evidence/atoms3r-after.png",
+    "evidence/cores3-before.png",
+    "evidence/cores3-after.png",
+    "evidence/stopwatch-regression-before.png",
+    "evidence/stopwatch-regression-after.png"
+  ],
+  "notes": [
+    "Simulation evidence only; real hardware validation remains required for external hardware claims.",
+    "CoreS3 peripheral functions such as audio, camera, RTC, IMU and RGB LED are not fully asserted.",
+    "No firmware binaries are committed; SHA256 values are recorded."
+  ]
+}

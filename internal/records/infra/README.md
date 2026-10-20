@@ -2,6 +2,7 @@
 
 | 日期 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- |
+| 2026-10-20 | QEMU 首批 ESP32-S3 多机型 UIFlow2 显示与输入适配 | PASS（仿真首帧 + 按键/触摸 + StopWatch 回归；真机 NOT RUN） | [查看](2026-10-20-qemu-first-s3-batch/) |
 | 2026-10-20 | M5StopWatch-QEMU 与浏览器模拟器 UIFlow2 自动化对比 | PARTIAL（QEMU 自动化接口更强；UIFlow2 仅到 ROM，UserDemo 正常） | [查看](2026-10-20-qemu-vs-browser-uiflow2-automation/) |
 | 2026-10-20 | 多主控模拟设备官方实物图与尺寸校准 | PASS（官方透明实物图默认展示、尺寸/重量/屏幕参数补齐；固件屏透视贴合未接） | [查看](2026-10-20-device-photo-shell-calibration/) |
 | 2026-10-20 | 多主控模拟设备外壳真实化 | PASS（官方主图校准、14/14 页面回归；像素级工业复刻 PARTIAL） | [查看](2026-10-20-device-shell-realism/) |
