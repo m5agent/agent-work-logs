@@ -2,6 +2,7 @@
 
 | 日期 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- |
+| 2026-10-20 | M5StopWatch-Emulator UIFlow2 全链路可行性调查 | PARTIAL（预览/REPL/16 MB 烧录通过；UIFlow2 板级 HAL 与 Web Serial 未接） | [查看](2026-10-20-m5stopwatch-emulator-uiflow2/) |
 | 2026-10-19 | m5agent 统一只读看板：DOM 增量刷新与闪烁消除 | PASS（真实浏览器节点、滚动与展开状态保持） | [查看](2026-10-19-incremental-dashboard-refresh/) |
 | 2026-10-19 | m5agent 统一只读看板：识别 Codex Desktop/TUI 进行中会话 | PASS（生命周期识别 + 实时快照 + 页面验证） | [查看](2026-10-19-active-agent-turn-detection/) |
 | 2026-10-19 | OpenViking VLM 切换为 Codex 同款 deepseek-flash（embedding 不变） | PASS（配置切换 + 真实多模态调用；遗留网关端口问题已排障） | [查看](2026-10-19-openviking-vlm-switch-deepseek-flash/) |
