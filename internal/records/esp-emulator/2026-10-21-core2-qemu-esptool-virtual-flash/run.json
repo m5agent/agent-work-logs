@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-21",
+  "kind": "code_change",
+  "overall_status": "PASS",
+  "title": "Core2 QEMU ROM esptool virtual flash",
+  "source": {
+    "issue": "internal virtual-host adaptation requirement",
+    "pull_request": "",
+    "repository": "esp-emulator",
+    "base_commit": "d7249d0f6c17aad30827b3976bb2143821612fe9",
+    "result_commit": "3b4425c55e12cbd4fe97cd8cd55747386d497403",
+    "companion_repository": "M5StopWatch-QEMU/build/qemu",
+    "companion_base_commit": "da100c9",
+    "companion_state": "existing patch worktree plus UART baud-scale patch"
+  },
+  "hardware": {},
+  "firmware": {
+    "version": "UIFlow2 v2.5.3",
+    "chip": "ESP32-D0WDQ6",
+    "machine": "m5core2",
+    "virtual_flash_size": 16777216,
+    "display": "320x240",
+    "input": "FT5x06 touch"
+  },
+  "execution": {
+    "environment": "macOS ARM64, QEMU m5core2, esptool 5.6.0, ROM UART download mode",
+    "task_id": "",
+    "session_id": "01a15744-50af-7482-b810-f1e1837e6340"
+  },
+  "checks": [
+    {
+      "name": "Core2 image build",
+      "status": "PASS",
+      "detail": "Built the 16 MiB UIFlow2 UI test image; image SHA256 is 3c9c32980b639146b64179d39bc800dafd2b222891665b470464871844b62b45."
+    },
+    {
+      "name": "QEMU ROM esptool write",
+      "status": "PASS",
+      "detail": "esptool 5.6.0 identified ESP32-D0WDQ6, wrote 12043684 bytes through the no-stub ROM path, and reported Hash of data verified."
+    },
+    {
+      "name": "Virtual flash byte comparison",
+      "status": "PASS",
+      "detail": "The final 16 MiB virtual flash matched the built image byte-for-byte."
+    },
+    {
+      "name": "Core2 display and touch",
+      "status": "PASS",
+      "detail": "The same written flash booted UIFlow2, reported board 2 and display 320x240, and emitted CORE2_TOUCH 57 159 1 after QMP input."
+    },
+    {
+      "name": "Full virtual-host matrix",
+      "status": "PASS",
+      "detail": "13 PASS, 0 FAIL, 1 EXCLUDED; all 13 ESP32 hosts used emulator-backed esptool virtual flash."
+    },
+    {
+      "name": "Real Core2 hardware",
+      "status": "NOT RUN",
+      "detail": "This record contains simulation evidence only."
+    }
+  ],
+  "evidence": [
+    "evidence/matrix-summary-redacted.json",
+    "evidence/core2-result.json",
+    "evidence/core2-esptool-redacted.stdout",
+    "evidence/core2-serial-redacted.log",
+    "evidence/core2-qemu-flash-redacted.log",
+    "evidence/core2-before.png",
+    "evidence/core2-after.png",
+    "evidence/REDACTION.md",
+    "patches/0001-esp32-uart-configurable-rx-baud-scale.patch"
+  ],
+  "notes": [
+    "The QEMU UART baud-scale property is set only for the Core2 virtual flash process; normal boots retain scale 1.",
+    "The ROM no-stub path is used because the flasher stub remains unstable in this QEMU ESP32 model.",
+    "Simulation PASS is not a real-hardware claim."
+  ]
+}
