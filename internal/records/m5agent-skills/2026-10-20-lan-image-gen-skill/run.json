@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-20",
+  "kind": "infra_baseline",
+  "overall_status": "PASS",
+  "publish": "internal",
+  "title": "配置内网文生图 Skill（LAN OpenAI Images 端点）",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "local Codex skill",
+    "base_commit": "",
+    "request": "用户要求配置文生图 skill，使用指定内网端点、主/备模型与共享 key"
+  },
+  "hardware": {},
+  "firmware": {},
+  "execution": {
+    "environment": "Apple Silicon 工作站；Codex 全局技能目录 ~/.codex/skills；端点 http://192.168.20.38:8080/v1",
+    "skill_path": "~/.codex/skills/lan-image-gen",
+    "config_path": "~/.config/m5agent/lan-image-gen.json (mode 600)",
+    "session_id": "01a0adf3-12ab-7ee2-8a8e-280ceced3621",
+    "started_at": "2026-10-20T14:20:00+08:00",
+    "finished_at": "2026-10-20T14:40:00+08:00"
+  },
+  "checks": [
+    {"name": "endpoint_reachability", "status": "PASS", "detail": "无鉴权 /v1/models → 401 API_KEY_REQUIRED；端口 8080 可连接"},
+    {"name": "auth_and_model_catalog", "status": "PASS", "detail": "带 Bearer → 200，返回 gpt-image-2.5-flare 与 gpt-image-2.5-sunburst"},
+    {"name": "primary_generation", "status": "PASS", "detail": "HTTP 200、约 16.1 s、b64_json、约 993 KB PNG"},
+    {"name": "fallback_logic", "status": "PASS", "detail": "不存在的模型 → 404 model_not_found → 自动切换 sunburst 成功，约 25.6 s，fallback_used=true"},
+    {"name": "size_behavior", "status": "PASS", "detail": "size 为提示：1024x1024 实测返回 1254x1254/1536x1024/1448x1086；1024x1536 精确；1536x1024→2172x724"},
+    {"name": "secret_hygiene", "status": "PASS", "detail": "配置 mode 600；技能目录内密钥模式扫描 0 命中；记录不含密钥"},
+    {"name": "multi_image", "status": "NOT RUN", "detail": "未测 --n > 1"},
+    {"name": "transparent_and_formats", "status": "NOT RUN", "detail": "未测 --background/--output-format"},
+    {"name": "codex_skill_reload", "status": "NOT RUN", "detail": "需重启 Codex App 才加载新技能"}
+  ],
+  "evidence": ["evidence/verification.txt"],
+  "notes": [
+    "密钥仅存放于本机 600 配置文件，不在技能目录、记录或记忆中。",
+    "内置 imagegen 技能未修改；新技能为独立的 LAN 端点封装。",
+    "服务端不保证 size 精确返回，脚本输出实际尺寸。",
+    "主模型与备用模型均已实测可用。"
+  ]
+}

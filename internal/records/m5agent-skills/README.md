@@ -5,6 +5,7 @@
 
 | 日期 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- |
+| 2026-10-20 | 配置内网文生图 Skill（LAN OpenAI Images 端点） | PASS（主/备模型均实测；密钥仅本机 600 配置） | [查看](2026-10-20-lan-image-gen-skill/) |
 | 2026-10-20 | 安装 ov-experience-memory 经验 Skill（Codex 全局） | PASS（API 直取安装；npx 克隆卡住已绕行） | [查看](2026-10-20-ov-experience-memory-skill-install/) |
 | 2026-09-21 | UIFlow2 coding skill 与官方文档审计（StickS3 真机链路） | PARTIAL（静态与工具链验证 PASS；真机 REPL 结构性不可用） | [查看](2026-09-21-uiflow2-coder-skill-audit/) |
 | 2026-10-12 | WorkHub 项目数据 skill 安装与端到端连通测试 | PASS（安装 + 四层客户端测试；原生 MCP 与自动加载 NOT RUN） | [查看](2026-10-12-workhub-project-agent-skill-install-and-test/) |

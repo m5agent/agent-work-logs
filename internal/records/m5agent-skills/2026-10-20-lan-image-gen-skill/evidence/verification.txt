@@ -1,0 +1,42 @@
+# LAN 文生图端点验证明细（脱敏）
+# 采集时间：2026-10-20 14:20-14:35 (+08:00)
+# 说明：本文件不含 API key。
+
+## 一、端点与鉴权
+- 无鉴权请求 `GET /v1/models` → HTTP 401 `API_KEY_REQUIRED`
+- 带鉴权 → HTTP 200，返回 2 个模型：
+  - gpt-image-2.5-flare
+  - gpt-image-2.5-sunburst
+- 端口连通：192.168.20.38:8080 可连接
+
+## 二、主模型生成
+- 请求：POST /v1/images/generations，model=gpt-image-2.5-flare，size=1024x1024，n=1
+- 响应：HTTP 200，约 16.1 s，返回 `b64_json`
+- 响应字段：background / created / data / output_format / quality / safety_identifier / size / usage
+- data[0] 字段：b64_json / generation_id / model / size
+- 产物：约 992,688 B；实际尺寸 1536x1024
+
+## 三、备用模型与自动回退
+- 故意指定 `gpt-image-2.5-does-not-exist`
+- 第一次尝试：HTTP 404 `model_not_found`（"not available for this group"）
+- 自动回退到 `gpt-image-2.5-sunburst`：HTTP 200，约 25.6 s
+- 产物：约 1,056,799 B；实际尺寸 1448x1086
+- 脚本摘要：`fallback_used = true`
+
+## 四、尺寸行为观测
+| 请求 size | 实测返回 |
+| --- | --- |
+| 1024x1024 | 1254x1254 / 1536x1024 / 1448x1086（多次调用不一致） |
+| 1024x1536 | 1024x1536 |
+| 1536x1024 | 2172x724 |
+
+结论：`size` 仅作提示，服务端可能重映射；脚本输出实际返回尺寸。
+
+## 五、安全
+- 配置：`~/.config/m5agent/lan-image-gen.json`，mode 600
+- 技能目录内密钥模式扫描：0 命中
+- 本记录与仓库均不含密钥
+
+## 六、技能文件
+- SKILL.md（约 2.9 KB）
+- scripts/generate_image.py（约 5.7 KB，可执行）
