@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-21",
+  "kind": "code_change",
+  "overall_status": "PARTIAL",
+  "title": "ESP-Emulator ESP32-C6 RMT IR data path",
+  "source": {
+    "repository": "esp-emulator",
+    "base_commit": "0128afd",
+    "result_commit": "0db6dcc",
+    "issue": "internal peripheral simulation completeness request"
+  },
+  "hardware": {},
+  "firmware": {"version": "UIFlow2 v2.5.3", "devices": ["NanoC6", "Nesso N1"]},
+  "execution": {
+    "environment": "macOS ARM64, QEMU ESP32-C6, UIFlow2 v2.5.3",
+    "command": "run_device_matrix.py and run_peripheral_matrix.py",
+    "session_id": "01a15744-50af-7482-b810-f1e1837e6340"
+  },
+  "checks": [
+    {"name": "nanoc6_ir", "status": "PASS", "detail": "Console marker and NEC 0x56/0xA3 capture."},
+    {"name": "nesso_ir", "status": "PASS", "detail": "Nesso peripheral regression and NEC capture."},
+    {"name": "c6_rmt_model", "status": "PASS", "detail": "TX/RX channels, FIFO, symbol RAM and completion IRQs."},
+    {"name": "catalog", "status": "PASS", "detail": "56 models: 48 simulated, 8 planned."},
+    {"name": "qemu_patch_apply_check", "status": "PASS", "detail": "C6 patch applies cleanly to febae18."},
+    {"name": "real_hardware", "status": "NOT RUN", "detail": "Simulation only."}
+  ],
+  "evidence": [
+    "evidence/test-summary.json",
+    "evidence/nesso-ir-test.png",
+    "evidence/patch-sha256.txt",
+    "patches/0001-qemu-c6-m5stack-uiflow2-adapters.patch"
+  ],
+  "notes": [
+    "ESP32-C6 RMT RX injection is implemented but not hardware-validated.",
+    "ESP32-C6 LEDC buzzer remains planned."
+  ]
+}
