@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-21",
+  "kind": "code_change",
+  "overall_status": "PARTIAL",
+  "title": "ESP-Emulator peripheral controller and data-plane closure",
+  "source": {
+    "issue": "internal all-device peripheral simulation requirement",
+    "pull_request": "",
+    "repository": "esp-emulator",
+    "base_commit": "52bc47cd98d441b5356c3247219c35d4c98cadb5",
+    "result_commit": "560d406",
+    "public_url": "https://github.com/m5agent/m5stack-esp-emulator",
+    "companion_repository": "M5StopWatch-QEMU/build/qemu",
+    "companion_base_commit": "da100c909249926b9f4458f18e4f2d216d08f51a",
+    "companion_state": "qemu-multi-board-uiflow2 + qemu-core2-qemu-esptool + peripheral data-plane patch"
+  },
+  "hardware": {},
+  "firmware": {
+    "version": "UIFlow2 v2.5.3",
+    "devices": [
+      "StickS3",
+      "AtomS3R",
+      "CoreS3",
+      "StopWatch",
+      "StamPLC",
+      "13-device virtual-host regression"
+    ]
+  },
+  "execution": {
+    "environment": "macOS ARM64, QEMU 9.2.2, UIFlow2 v2.5.3",
+    "command": "run_peripheral_matrix.py + run_device_matrix.py + catalog checks + QEMU build",
+    "task_id": "",
+    "session_id": "01a15744-50af-7482-b810-f1e1837e6340"
+  },
+  "checks": [
+    {
+      "name": "Peripheral matrix",
+      "status": "PARTIAL",
+      "detail": "5 PASS, 1 PARTIAL; only CoreS3 LTR553 M5.Als remains partial."
+    },
+    {
+      "name": "Full UIFlow2 device matrix",
+      "status": "PASS",
+      "detail": "13 PASS, 1 EXCLUDED, 0 FAIL."
+    },
+    {
+      "name": "BMI270",
+      "status": "PASS",
+      "detail": "Full config upload and accel/gyro readback pass on StickS3, AtomS3R, CoreS3 and StopWatch."
+    },
+    {
+      "name": "BMM150",
+      "status": "PASS",
+      "detail": "Sensor Hub magnetometer readback matches board axis conversion."
+    },
+    {
+      "name": "INA226",
+      "status": "PASS",
+      "detail": "Manufacturer/die ID, calibration, 12 V bus voltage and 0.5 A current pass."
+    },
+    {
+      "name": "GC0308 camera",
+      "status": "PASS",
+      "detail": "camera.snapshot returns 320x240x153600 bytes through LCD_CAM and GDMA and is displayed."
+    },
+    {
+      "name": "Peripheral CI contract",
+      "status": "PASS",
+      "detail": "47 models and 14 devices validate; evidence and high-bandwidth data-plane rules pass."
+    },
+    {
+      "name": "QEMU patch apply check",
+      "status": "PASS",
+      "detail": "Incremental patch applies cleanly after the two declared prerequisite patches."
+    },
+    {
+      "name": "Audio, IR, SD, USB, RF",
+      "status": "NOT RUN",
+      "detail": "PCM ring buffers, packet mailboxes and virtual endpoints remain follow-up work."
+    },
+    {
+      "name": "Real hardware",
+      "status": "NOT RUN",
+      "detail": "This record contains simulation evidence only."
+    },
+    {
+      "name": "Public delivery",
+      "status": "NOT RUN",
+      "detail": "External publication is gated on real-hardware validation."
+    }
+  ],
+  "evidence": [
+    "evidence/sticks3-peripheral-test.png",
+    "evidence/atoms3r-peripheral-test.png",
+    "evidence/cores3-peripheral-test.png",
+    "evidence/cores3-camera-probe.png",
+    "evidence/stamplc-peripheral-test.png",
+    "evidence/stopwatch-peripheral-test.png",
+    "patches/0001-m5stack-peripheral-models-and-data-planes.patch"
+  ],
+  "notes": [
+    "Simulation PASS is not a real-hardware claim.",
+    "Camera frames are deterministic or host-injected RGB565 data through the LCD_CAM/GDMA path.",
+    "New devices must declare official evidence, every capability and any high-bandwidth data plane."
+  ]
+}
