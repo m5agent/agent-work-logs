@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-22",
+  "kind": "code_change",
+  "overall_status": "PARTIAL",
+  "title": "Device-local peripheral coverage and missing RTC/buzzer/input paths",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "m5agent/m5stack-esp-emulator",
+    "base_commit": "5209837",
+    "change_commit": "3117324a02a0099d90f33cd5457d91fb368eae76"
+  },
+  "hardware": {
+    "targets": [
+      "ESP32-S3 UIFlow2 virtual devices",
+      "ESP32 LX6 Core2 virtual device",
+      "ESP32-C6 virtual devices"
+    ],
+    "real_hardware": "NOT RUN"
+  },
+  "firmware": {
+    "uiflow2": "2.5.3",
+    "esp_idf": "v5.5.4",
+    "emulator": "local M5StopWatch-QEMU worktree based on Espressif QEMU 9.2.2"
+  },
+  "execution": {
+    "environment": "macOS arm64, Python 3, QEMU xtensa, no physical DUT",
+    "task_id": "",
+    "session_id": ""
+  },
+  "checks": [
+    {
+      "name": "device_local_model_coverage",
+      "status": "PASS",
+      "evidence": "66 matrix cases and 7 external cases have explicit case_models; all simulated components have a device-local case"
+    },
+    {
+      "name": "peripheral_matrix",
+      "status": "PASS",
+      "evidence": "66/66 matrix cases, 264/264 checks"
+    },
+    {
+      "name": "platform_tests",
+      "status": "PASS",
+      "evidence": "47/47 Python tests"
+    },
+    {
+      "name": "rtc_external_chip_path",
+      "status": "PASS",
+      "evidence": "RX8130 and PCF8563 direct I2C register write/read plus progression checks"
+    },
+    {
+      "name": "papermono_buzzer_pcm",
+      "status": "PASS",
+      "evidence": "GPIO42 I2S TX/GDMA capture produced non-silent 3500 Hz buzzer PCM"
+    },
+    {
+      "name": "papermono_papercolor_power_key",
+      "status": "PASS",
+      "evidence": "QMP P key reaches board power-key state on both EPD devices"
+    },
+    {
+      "name": "atoms3r_vfs_range_regression",
+      "status": "PASS",
+      "evidence": "LP5562 and IR retry 2/2 PASS after VFS range correction"
+    },
+    {
+      "name": "tab5_peripheral_completeness",
+      "status": "PARTIAL",
+      "evidence": "native P4 backend still lacks dynamic I2C/RTC injection, I2S, CSI, USB Host, SDIO and controller-level touch"
+    },
+    {
+      "name": "real_hardware_validation",
+      "status": "NOT RUN",
+      "evidence": "no physical device was connected or flashed"
+    }
+  ],
+  "evidence": [
+    "evidence/peripheral-matrix-summary.json",
+    "evidence/platform-tests.txt",
+    "evidence/runtime-interfaces-summary.json",
+    "evidence/atoms3r-retry-summary.json",
+    "patches/0001-papermono-buzzer-and-power-key.patch"
+  ],
+  "notes": [
+    "Simulation-only record; no real-hardware claim.",
+    "machine.RTC is not accepted as evidence for an external RX8130 or PCF8563 device.",
+    "Core2 cache panic remains an open stability issue."
+  ]
+}

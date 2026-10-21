@@ -2,6 +2,7 @@
 
 | 日期 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- |
+| 2026-10-22 | 设备本机外设覆盖、RTC 直连与 PaperMono 蜂鸣器 | PARTIAL（模拟 66/66 cases、264/264 checks、平台 47/47 PASS；真机与 Tab5 P4 后端未覆盖） | [查看](2026-10-22-device-local-peripheral-coverage/) |
 | 2026-10-21 | Cardputer-ADV 共享 SPI、ST25R3916 NFC 与 CC1101 Cap | PARTIAL（外设 59 PASS / 设备 13 PASS；真机未覆盖） | [查看](2026-10-21-shared-spi-nfc-cc1101/) |
 | 2026-10-21 | Nesso IMU/LoRa 与 Cardputer IMU 数据面 | PARTIAL（外设 57 PASS / 设备 13 PASS；C6 蜂鸣器与真机未覆盖） | [查看](2026-10-21-nesso-imu-lora-cardputer-imu/) |
 | 2026-10-21 | ESP32-C6 RMT 红外数据面闭环 | PARTIAL（NanoC6/Nesso IR PASS；C6 RX、LEDC 蜂鸣器、真机未覆盖） | [查看](2026-10-21-c6-rmt-ir/) |

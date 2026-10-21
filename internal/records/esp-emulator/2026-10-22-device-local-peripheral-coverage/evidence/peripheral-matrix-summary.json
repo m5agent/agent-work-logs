@@ -1,0 +1,2687 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-10-22T07:43:32.472349+08:00",
+  "device": null,
+  "scenario_manifest": null,
+  "scenario_manifest_sha256": null,
+  "results": {
+    "sticks3-peripherals": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "imu_identity",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        },
+        {
+          "name": "imu_values",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        },
+        {
+          "name": "buttons_a_b_pwr",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        },
+        {
+          "name": "power",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "serial.log"
+      ],
+      "reason": "BMI270 accel/gyro, A/B/P buttons and M5PM1 power telemetry are all visible through the UIFlow2 API.",
+      "validation": "PASS serial markers: STICKS3_IMU_TYPE 6, STICKS3_BATTERY 87 4000 0, STICKS3_BTN_A 1, STICKS3_BTN_B 1, STICKS3_BTN_PWR 1, STICKS3_IMU 0.250 -0.500 0.750\n"
+    },
+    "sticks3-audio": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "es8311_configure",
+          "status": "PASS",
+          "evidence": [
+            "qom",
+            "pcm",
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "speaker_tone",
+          "status": "PASS",
+          "evidence": [
+            "qom",
+            "pcm",
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "i2s_gdma_capture",
+          "status": "PASS",
+          "evidence": [
+            "qom",
+            "pcm",
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "speaker_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "qom",
+            "pcm",
+            "frame-marker"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "qom",
+        "pcm",
+        "frame-marker"
+      ],
+      "reason": "Speaker.begin(), ES8311 I2C setup, I2S TX, cyclic GDMA descriptor completion and host PCM capture all pass.",
+      "validation": "PCM bytes=66560 samples=33280 nonzero=33270 peak_to_peak=2881\nPASS StickS3 audio marker rgb=(0,255,0)\n"
+    },
+    "sticks3-mic": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "es8311_configure",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "mic_record",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "i2s_rx_pcm_injection",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "mic_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "frame-marker"
+      ],
+      "reason": "The official Mic API records through I2S RX and cyclic GDMA; host PCM injection is returned non-silent to the UIFlow2 buffer.",
+      "validation": "PASS StickS3 mic marker rgb=(0,255,0)\n"
+    },
+    "cardputer-adv-sd": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "sdspi_init",
+          "status": "PASS",
+          "evidence": [
+            "disk",
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "sdspi_write_block",
+          "status": "PASS",
+          "evidence": [
+            "disk",
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "sdspi_readback",
+          "status": "PASS",
+          "evidence": [
+            "disk",
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "sd_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "disk",
+            "frame-marker"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "disk",
+        "frame-marker"
+      ],
+      "reason": "The documented Cardputer-ADV SPI SD pins are used with the machine.SDCard block API; a 512-byte write and readback match the raw QEMU SD image.",
+      "validation": "disk image=/tmp/m5-peripheral-matrix-final-clean/cardputer-adv-sd/sd.img sector=100 length=512 match=True\nPASS Cardputer-ADV SD marker rgb=(0,255,0)\n"
+    },
+    "cardputer-adv-imu": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "cardputer_bmi270_init",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "cardputer_bmi270_accel",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "cardputer_bmi270_gyro",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "cardputer_imu_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "frame-marker"
+      ],
+      "reason": "The Cardputer-ADV BMI270 at I2C 0x69 is initialized by M5Unified and QOM physical values reach Imu.getAccel/getGyro.",
+      "validation": "PASS Cardputer-ADV BMI270 marker rgb=(0,255,0)\n"
+    },
+    "cardputer-adv-keyboard": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "tca8418_matrix_event",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "keyboard_i2c_decode",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "keyboard_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "frame-marker"
+      ],
+      "reason": "A QMP key event enters the TCA8418 matrix-controller FIFO, raises the controller interrupt path, and is decoded by the official UIFlow2 KeyboardI2C API.",
+      "validation": "PASS Cardputer-ADV TCA8418 marker rgb=(0,255,0)\n"
+    },
+    "cardputer-adv-nfc": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "cardputer_nfc_spi_detect",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "cardputer_nfc_page_read",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "cardputer_nfc_page_write_verify",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "cardputer_nfc_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "frame-marker"
+      ],
+      "reason": "The Cardputer-ADV ST25R3916 is reached over the shared SPI2 bus with NFC CS G6; Type 2 UID/page reads and a page-8 write and readback pass.",
+      "validation": "PASS Cardputer-ADV NFC marker rgb=(0,255,0)\n"
+    },
+    "cardputer-adv-cc1101": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "cardputer_cc1101_spi_configure",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "cardputer_cc1101_tx",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "cardputer_cc1101_rx_loopback",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "cardputer_cc1101_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "frame-marker"
+      ],
+      "reason": "The Cardputer-ADV CC1101 Cap configures over shared SPI2 with CS G5, sends M5CC1101 and receives the chip FIFO loopback through the official cap.CC1101Cap API.",
+      "validation": "PASS Cardputer-ADV CC1101 marker rgb=(0,255,0)\n"
+    },
+    "cardputer-adv-audio": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "es8311_configure",
+          "status": "PASS",
+          "evidence": [
+            "pcm",
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "speaker_tone",
+          "status": "PASS",
+          "evidence": [
+            "pcm",
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "i2s_gdma_capture",
+          "status": "PASS",
+          "evidence": [
+            "pcm",
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "speaker_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "pcm",
+            "frame-marker"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "pcm",
+        "frame-marker"
+      ],
+      "reason": "The official Speaker API drives ES8311 and NS4150B through I2S TX and cyclic GDMA; host PCM capture contains the generated tone.",
+      "validation": "PCM bytes=32768 samples=16384 nonzero=16356 peak_to_peak=46091\nPASS Cardputer-ADV audio marker rgb=(0,255,0)\n"
+    },
+    "cardputer-adv-mic": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "es8311_configure",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "mic_record",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "i2s_rx_pcm_injection",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "mic_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "frame-marker"
+      ],
+      "reason": "The official Mic API records through ES8311, I2S RX and cyclic GDMA; deterministic host PCM injection reaches the buffer.",
+      "validation": "PASS Cardputer-ADV mic marker rgb=(0,255,0)\n"
+    },
+    "atoms3r-peripherals": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "imu_identity",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        },
+        {
+          "name": "imu_values",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        },
+        {
+          "name": "magnetometer",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        },
+        {
+          "name": "button",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "serial.log"
+      ],
+      "reason": "BMI270 accel/gyro, BMM150 magnetometer and the user button are verified through UIFlow2.",
+      "validation": "PASS serial markers: ATOMS3R_IMU_TYPE 6, ATOMS3R_BTN 1, ATOMS3R_ACCEL -0.50 -0.25 0.75, ATOMS3R_GYRO -20.02 -10.01 30.03, ATOMS3R_MAG -29.99 -19.49 -89.96\n"
+    },
+    "sticks3-ir": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "rmt_nec_tx",
+          "status": "PASS",
+          "evidence": [
+            "rmt-nec"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "rmt-nec"
+      ],
+      "reason": "The official hardware.IR UIFlow2 API sends NEC address/command through RMT channel 0 and the transmitted RMT symbols decode back to the expected packet.",
+      "validation": "PASS NEC symbols=34 address=0x56 command=0xa3\n"
+    },
+    "sticks3-ir-rx": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "rmt_nec_rx",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "ir_rx_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "frame-marker"
+      ],
+      "reason": "QEMU injects a NEC packet into RMT channel 4 hardware memory; the official hardware.IR callback receives address 0x56 and command 0xA3, and the UIFlow2 UI draws its success marker.",
+      "validation": "PASS IR RX marker rgb=(0,255,0)\n"
+    },
+    "cores3-peripherals": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "imu_identity",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        },
+        {
+          "name": "imu_values",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        },
+        {
+          "name": "magnetometer",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        },
+        {
+          "name": "ambient_light",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        },
+        {
+          "name": "proximity",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        },
+        {
+          "name": "touch",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        },
+        {
+          "name": "btn_pwr",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        },
+        {
+          "name": "power",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        },
+        {
+          "name": "rtc",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "serial.log"
+      ],
+      "reason": "IMU, magnetometer, touch, PWR, power, RTC and LTR553 ambient light/proximity all pass through their real buses.",
+      "validation": "PASS serial markers: CORES3_IMU_TYPE 6, CORES3_POWER 87 4000 1, CORES3_ALS 640 321, CORES3_MAG, CORES3_TOUCH, CORES3_BTN_PWR 1, CORES3_IMU 0.250 -0.500 0.750, CORES3_RTC 2026-10-22 06:07:08\n"
+    },
+    "cores3-usb-hid": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "max3421e_config",
+          "status": "PASS",
+          "evidence": [
+            "qom"
+          ]
+        },
+        {
+          "name": "usb_chapter9_enumeration",
+          "status": "PASS",
+          "evidence": [
+            "qom"
+          ]
+        },
+        {
+          "name": "usb_hid_report_descriptor",
+          "status": "PASS",
+          "evidence": [
+            "qom"
+          ]
+        },
+        {
+          "name": "usb_hid_interrupt_in_report",
+          "status": "PASS",
+          "evidence": [
+            "qom"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "qom"
+      ],
+      "reason": "The official module.USBModule enumerates a MAX3421E HID device over the CoreS3 M-Bus SPI register/FIFO path and returns the QOM-injected mouse report.",
+      "validation": null
+    },
+    "cores3-camera": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "camera_init",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        },
+        {
+          "name": "camera_snapshot",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        },
+        {
+          "name": "camera_display",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "serial.log"
+      ],
+      "reason": "GC0308 init, ESP32-S3 LCD_CAM capture, GDMA frame delivery, camera.snapshot(), and camera image display all pass.",
+      "validation": "PASS serial markers: CORES3_CAMERA_PASS 320x240 153600 bytes\n"
+    },
+    "stackchan-camera": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "stackchan_camera_init",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        },
+        {
+          "name": "stackchan_camera_snapshot",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        },
+        {
+          "name": "stackchan_camera_display",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "serial.log"
+      ],
+      "reason": "StackChan GC0308 SCCB, ESP32-S3 LCD_CAM, GDMA frame delivery, snapshot and camera image display all pass.",
+      "validation": "PASS serial markers: CORES3_CAMERA_PASS 320x240 153600 bytes\n"
+    },
+    "cores3-audio": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "aw88298_configure",
+          "status": "PASS",
+          "evidence": [
+            "pcm",
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "speaker_tone",
+          "status": "PASS",
+          "evidence": [
+            "pcm",
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "i2s_gdma_capture",
+          "status": "PASS",
+          "evidence": [
+            "pcm",
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "speaker_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "pcm",
+            "frame-marker"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "pcm",
+        "frame-marker"
+      ],
+      "reason": "Speaker.begin(), AW88298 setup, I2S TX, cyclic GDMA descriptor completion and host PCM capture all pass.",
+      "validation": "PCM bytes=33280 samples=16640 nonzero=16612 peak_to_peak=11523\nPASS CoreS3 audio marker rgb=(0,255,0)\n"
+    },
+    "cores3-mic": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "es7210_configure",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "mic_record",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "i2s_rx_pcm_injection",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "mic_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "frame-marker"
+      ],
+      "reason": "The official Mic API records through ES7210, I2S RX and cyclic GDMA; deterministic host PCM injection reaches the buffer.",
+      "validation": "PASS CoreS3 mic marker rgb=(0,255,0)\n"
+    },
+    "stamplc-peripherals": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "relay",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        },
+        {
+          "name": "digital_inputs",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        },
+        {
+          "name": "rgb",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        },
+        {
+          "name": "ina226_identity",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        },
+        {
+          "name": "ina226_bus_voltage",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        },
+        {
+          "name": "ina226_current",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        },
+        {
+          "name": "rx8130_rtc_write_read",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "serial.log"
+      ],
+      "reason": "Relay, digital inputs, RGB LED state, RX8130 RTC and INA226 bus/current telemetry are exercised through UIFlow2 libraries.",
+      "validation": "PASS serial markers: STAMPLC_PERIPHERAL_MAIN, STAMPLC_RELAY 1 PRESS 1, STAMPLC_INPUTS, STAMPLC_INA 12.00 0.500, STAMPLC_RGB True False False, STAMPLC_RTC 2026-10-22 07:08:09\n"
+    },
+    "stopwatch-peripherals": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "imu_identity",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        },
+        {
+          "name": "imu_values",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        },
+        {
+          "name": "power",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        },
+        {
+          "name": "rtc_write_read",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        },
+        {
+          "name": "touch",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        },
+        {
+          "name": "buttons_a_b_pwr",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "serial.log"
+      ],
+      "reason": "BMI270, M5PM1 power, RX8130 RTC, CST820 touch and A/B/PWR keys are verified through the StopWatch UIFlow2 firmware.",
+      "validation": "PASS serial markers: STOPWATCH_IMU_TYPE 6, STOPWATCH_POWER 87 4000 1, STOPWATCH_RTC 2026-10-22 07:08:09, STOPWATCH_TOUCH, STOPWATCH_BTN_A 1, STOPWATCH_BTN_B 1, STOPWATCH_BTN_PWR 1, STOPWATCH_ACCEL 0.25 -0.50 0.75\n"
+    },
+    "papermono-peripherals": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "imu_identity",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        },
+        {
+          "name": "imu_values",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        },
+        {
+          "name": "power",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        },
+        {
+          "name": "rtc_write_read",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        },
+        {
+          "name": "touch",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        },
+        {
+          "name": "user_key",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        },
+        {
+          "name": "power_key",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        },
+        {
+          "name": "sd_block_read_write",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "serial.log"
+      ],
+      "reason": "BMI270, M5PM1 power, RX8130 RTC, touch, user and power keys, and SDMMC block read/write are verified on PaperMono.",
+      "validation": "PASS serial markers: PAPERMONO_IMU_TYPE 6, PAPERMONO_POWER 87 4000 1, PAPERMONO_RTC 2026-10-22 07:08:09, PAPERMONO_SD rw ok, PAPERMONO_TOUCH, PAPERMONO_KEY 1, PAPERMONO_PWR 1, PAPERMONO_ACCEL 0.25 -0.50 0.75\n"
+    },
+    "papermono-buzzer": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "speaker_begin",
+          "status": "PASS",
+          "evidence": [
+            "serial.log",
+            "pcm",
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "gpio42_i2s_tx",
+          "status": "PASS",
+          "evidence": [
+            "serial.log",
+            "pcm",
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "buzzer_pcm_capture",
+          "status": "PASS",
+          "evidence": [
+            "serial.log",
+            "pcm",
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "papermono_buzzer_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "serial.log",
+            "pcm",
+            "frame-marker"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "serial.log",
+        "pcm",
+        "frame-marker"
+      ],
+      "reason": "The official Speaker API drives PaperMono GPIO42 through ESP32-S3 I2S TX and cyclic GDMA; host PCM capture contains the buzzer tone.",
+      "validation": "PASS serial markers: PAPERMONO_BUZZER ok 3500Hz\nPCM bytes=66560 samples=33280 nonzero=17836 peak_to_peak=65535\nPASS PaperMono buzzer marker rgb=(0,0,0)\n"
+    },
+    "papermono-pdm-mic": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "pdm_mic_begin",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "pdm_mic_record",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "pdm_i2s_rx_injection",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "pdm_mic_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "frame-marker"
+      ],
+      "reason": "The built-in PDM microphone records through I2S RX and cyclic GDMA; deterministic host PCM injection reaches the UIFlow2 buffer.",
+      "validation": "PASS PaperMono PDM mic marker rgb=(0,0,0)\n"
+    },
+    "papermono-rgb": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "papermono_rgb_set",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "papermono_m5pm1_neopixel_ram",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "papermono_rgb_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "frame-marker"
+      ],
+      "reason": "M5.Led programs the PaperMono RGB LED and the RGB565 value is read back from the M5PM1 NeoPixel RAM over I2C.",
+      "validation": "PASS PaperMono RGB marker rgb=(0,0,0)\n"
+    },
+    "papercolor-peripherals": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "m5pm1_power",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        },
+        {
+          "name": "rx8130_rtc_write_read",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        },
+        {
+          "name": "user_key",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        },
+        {
+          "name": "power_key",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        },
+        {
+          "name": "papercolor_peripheral_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "serial.log"
+      ],
+      "reason": "The PaperColor M5PM1 power telemetry, RX8130 RTC, user key and power key are exercised through their board data paths.",
+      "validation": "PASS serial markers: PAPERCOLOR_PERIPHERAL_MAIN, PAPERCOLOR_POWER 87 4000 1, PAPERCOLOR_RTC 2026-10-22 07:08:09, PAPERCOLOR_KEY 1, PAPERCOLOR_PWR 1\n"
+    },
+    "papercolor-sd": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "sdspi_init",
+          "status": "PASS",
+          "evidence": [
+            "disk",
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "sdspi_write_block",
+          "status": "PASS",
+          "evidence": [
+            "disk",
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "sdspi_readback",
+          "status": "PASS",
+          "evidence": [
+            "disk",
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "sd_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "disk",
+            "frame-marker"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "disk",
+        "frame-marker"
+      ],
+      "reason": "The documented PaperColor SPI SD pins are used with machine.SDCard; a 512-byte block write/readback and raw image sector contents both match.",
+      "validation": "disk image=/tmp/m5-peripheral-matrix-final-clean/papercolor-sd/sd.img sector=100 length=512 match=True\nPASS PaperColor SD marker rgb=(0,0,0)\n"
+    },
+    "papercolor-audio": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "es8311_configure",
+          "status": "PASS",
+          "evidence": [
+            "pcm",
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "speaker_tone",
+          "status": "PASS",
+          "evidence": [
+            "pcm",
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "i2s_gdma_capture",
+          "status": "PASS",
+          "evidence": [
+            "pcm",
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "speaker_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "pcm",
+            "frame-marker"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "pcm",
+        "frame-marker"
+      ],
+      "reason": "The official Speaker API drives ES8311/AW8737A through I2S TX and cyclic GDMA; host PCM capture contains the generated tone.",
+      "validation": "PCM bytes=66560 samples=33280 nonzero=33274 peak_to_peak=2881\nPASS PaperColor audio marker rgb=(0,0,0)\n"
+    },
+    "papercolor-sht4x": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "sht4x_measure",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "sht4x_crc",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "sht4x_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "frame-marker"
+      ],
+      "reason": "The onboard SHT4X sensor responds to the official hardware.SHT4X API through I2C; temperature/humidity decoding and CRCs pass.",
+      "validation": "PASS PaperColor SHT4X marker rgb=(0,0,0)\n"
+    },
+    "papercolor-mic": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "es7210_configure",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "mic_record",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "i2s_rx_pcm_injection",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "mic_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "frame-marker"
+      ],
+      "reason": "The official Mic API records through ES7210, I2S RX and cyclic GDMA; deterministic host PCM injection reaches the buffer.",
+      "validation": "PASS PaperColor mic marker rgb=(0,0,0)\n"
+    },
+    "papermono-nfc": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "nfc_detect",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "nfc_page_read",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "nfc_page_write_verify",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "nfc_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "frame-marker"
+      ],
+      "reason": "The official hardware.NFC API drives ST25R3916 I2C registers and FIFO commands, detects a deterministic NTAG, reads page 4, writes page 8 with TEST, and reads the same value back.",
+      "validation": "PASS NFC marker rgb=(0,0,0)\n"
+    },
+    "papermono-lora": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "lora_configure",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "lora_tx",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "lora_rx_loopback",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "lora_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "frame-marker"
+      ],
+      "reason": "The native lora.SX1262 driver configures an 868 MHz LoRa modem through SPI command/register/FIFO transfers, sends M5LORA and receives the same packet through the SX1262 data plane.",
+      "validation": "PASS LoRa marker rgb=(0,0,0)\n"
+    },
+    "stackchan-nfc": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "nfc_detect",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "nfc_page_read",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "nfc_page_write_verify",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "nfc_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "frame-marker"
+      ],
+      "reason": "The same official hardware.NFC and ST25R3916 I2C model detects the deterministic NTAG on StackChan and verifies a page-12 write.",
+      "validation": "PASS NFC marker rgb=(0,0,0)\n"
+    },
+    "stackchan-touch": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "si12t_config",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "si12t_touch",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "si12t_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "frame-marker"
+      ],
+      "reason": "The official Si12T driver configures the body touch controller over I2C; QOM injects touch bits and UIFlow2 decodes point 0.",
+      "validation": "PASS Si12T touch marker rgb=(0,255,0)\n"
+    },
+    "stackchan-rgb": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "m5ioe1_led_cfg",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "neopixel_ram",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "rgb_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "frame-marker"
+      ],
+      "reason": "The official M5IOE1 NeoPixel driver writes 12 RGB565 values through I2C and reads the LED RAM back from the expander model.",
+      "validation": "PASS StackChan RGB marker rgb=(0,255,0)\n"
+    },
+    "stackchan-audio": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "aw88298_configure",
+          "status": "PASS",
+          "evidence": [
+            "pcm",
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "speaker_tone",
+          "status": "PASS",
+          "evidence": [
+            "pcm",
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "i2s_gdma_capture",
+          "status": "PASS",
+          "evidence": [
+            "pcm",
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "speaker_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "pcm",
+            "frame-marker"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "pcm",
+        "frame-marker"
+      ],
+      "reason": "The official Speaker API drives AW88298 and I2S TX through cyclic GDMA; host PCM capture contains the generated tone.",
+      "validation": "PCM bytes=33280 samples=16640 nonzero=16612 peak_to_peak=11523\nPASS StackChan audio marker rgb=(0,255,0)\n"
+    },
+    "stackchan-mic": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "es7210_configure",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "mic_record",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "i2s_rx_pcm_injection",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "mic_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "frame-marker"
+      ],
+      "reason": "The official Mic API records through ES7210, I2S RX and cyclic GDMA; host PCM injection reaches the UIFlow2 buffer.",
+      "validation": "PASS StackChan mic marker rgb=(0,255,0)\n"
+    },
+    "stackchan-peripherals": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "stackchan_imu",
+          "status": "PASS",
+          "evidence": [
+            "serial.log",
+            "rmt-nec",
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "stackchan_magnetometer",
+          "status": "PASS",
+          "evidence": [
+            "serial.log",
+            "rmt-nec",
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "stackchan_axp2101_power",
+          "status": "PASS",
+          "evidence": [
+            "serial.log",
+            "rmt-nec",
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "stackchan_display_touch",
+          "status": "PASS",
+          "evidence": [
+            "serial.log",
+            "rmt-nec",
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "stackchan_aw9523",
+          "status": "PASS",
+          "evidence": [
+            "serial.log",
+            "rmt-nec",
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "stackchan_ina226",
+          "status": "PASS",
+          "evidence": [
+            "serial.log",
+            "rmt-nec",
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "stackchan_ltr553_als",
+          "status": "PASS",
+          "evidence": [
+            "serial.log",
+            "rmt-nec",
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "stackchan_rtc_bm8563",
+          "status": "PASS",
+          "evidence": [
+            "serial.log",
+            "rmt-nec",
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "stackchan_ir_tx_rx",
+          "status": "PASS",
+          "evidence": [
+            "serial.log",
+            "rmt-nec",
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "stackchan_peripheral_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "serial.log",
+            "rmt-nec",
+            "frame-marker"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "serial.log",
+        "rmt-nec",
+        "frame-marker"
+      ],
+      "reason": "BMI270 and BMM150 samples, AXP2101 power telemetry, display touch, AW9523 output/input registers, INA226 battery telemetry, LTR553 ambient light, the BM8563-compatible PCF8563 RTC and NEC IR TX/RX all pass through the StackChan board controllers.",
+      "validation": "PASS NEC symbols=34 address=0x56 command=0xa3\nPASS StackChan peripherals marker rgb=(0,255,0)\n"
+    },
+    "stackchan-servo": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "servo_ping",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "servo_torque",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "servo_write",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "servo_readback",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "servo_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "frame-marker"
+      ],
+      "reason": "The official SCS servo driver uses UART1 to ping, enable torque and write/read back both StackChan servo positions through the SCSCL protocol model.",
+      "validation": "PASS StackChan servo marker rgb=(0,255,0)\n"
+    },
+    "stopwatch-vibration": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "vibration_pwm_on",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "vibration_pwm_off",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "vibration_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "frame-marker"
+      ],
+      "reason": "Power.setVibration drives M5IOE1 PWM1 on the StopWatch; the PWM duty and enable bit are read back from the expander registers.",
+      "validation": "PASS vibration marker rgb=(0,127,0)\n"
+    },
+    "stopwatch-audio": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "es8311_configure",
+          "status": "PASS",
+          "evidence": [
+            "pcm",
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "speaker_tone",
+          "status": "PASS",
+          "evidence": [
+            "pcm",
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "i2s_gdma_capture",
+          "status": "PASS",
+          "evidence": [
+            "pcm",
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "speaker_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "pcm",
+            "frame-marker"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "pcm",
+        "frame-marker"
+      ],
+      "reason": "The official Speaker API drives ES8311/AW8737A through I2S TX and cyclic GDMA; host PCM capture contains the generated tone.",
+      "validation": "PCM bytes=67584 samples=33792 nonzero=33790 peak_to_peak=11522\nPASS StopWatch audio marker rgb=(0,127,0)\n"
+    },
+    "stopwatch-mic": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "es8311_configure",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "mic_record",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "i2s_rx_pcm_injection",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "mic_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "frame-marker"
+      ],
+      "reason": "The official Mic API records through ES8311, I2S RX and cyclic GDMA; deterministic host PCM injection reaches the buffer.",
+      "validation": "PASS StopWatch mic marker rgb=(0,127,0)\n"
+    },
+    "atoms3r-lp5562": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "lp5562_enable",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "lp5562_pwm_readback",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "lp5562_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "frame-marker"
+      ],
+      "reason": "The LP5562 I2C RGB controller accepts enable/mode/PWM writes and returns the three independent channel values over the real bus.",
+      "validation": "PASS LP5562 marker rgb=(0,255,0)\n"
+    },
+    "atoms3r-ir": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "atoms3r_rmt_nec_tx",
+          "status": "PASS",
+          "evidence": [
+            "rmt-nec"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "rmt-nec"
+      ],
+      "reason": "AtomS3R hardware.IR sends NEC through ESP32-S3 RMT0 and the captured symbols decode to address 0x56/command 0xA3.",
+      "validation": "PASS NEC symbols=34 address=0x56 command=0xa3\n"
+    },
+    "cardputer-adv-ir": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "cardputer_adv_rmt_nec_tx",
+          "status": "PASS",
+          "evidence": [
+            "rmt-nec"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "rmt-nec"
+      ],
+      "reason": "Cardputer-ADV hardware.IR sends NEC through ESP32-S3 RMT0 and the captured symbols decode to address 0x56/command 0xA3.",
+      "validation": "PASS NEC symbols=34 address=0x56 command=0xa3\n"
+    },
+    "papercolor-ir": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "papercolor_rmt_nec_tx",
+          "status": "PASS",
+          "evidence": [
+            "rmt-nec"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "rmt-nec"
+      ],
+      "reason": "PaperColor hardware.IR sends NEC through ESP32-S3 RMT0 and the captured symbols decode to address 0x56/command 0xA3.",
+      "validation": "PASS NEC symbols=34 address=0x56 command=0xa3\n"
+    },
+    "core2-peripherals": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "ft6336_touch",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "pcf8563_rtc_write_read",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "power_key",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "core2_peripheral_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "frame-marker"
+      ],
+      "reason": "Core2 FT6336-compatible touch, PCF8563-compatible RTC and the power key are exercised through the official UIFlow2 APIs.",
+      "validation": "PASS Core2 peripherals marker rgb=(0,255,0)\n"
+    },
+    "core2-audio": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "speaker_tone",
+          "status": "PASS",
+          "evidence": [
+            "qom",
+            "pcm",
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "esp32_i2s_dma_capture",
+          "status": "PASS",
+          "evidence": [
+            "qom",
+            "pcm",
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "axp2101_ns4168_enable",
+          "status": "PASS",
+          "evidence": [
+            "qom",
+            "pcm",
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "speaker_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "qom",
+            "pcm",
+            "frame-marker"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "qom",
+        "pcm",
+        "frame-marker"
+      ],
+      "reason": "Core2 v1.1 Speaker drives ESP32 I2S1 and NS4168 through real IDF DMA descriptors, with AXP2101 ALDO3 enabled and host PCM containing the generated tone.",
+      "validation": "PCM bytes=355328 samples=177664 nonzero=47920 peak_to_peak=46091\nPASS Core2 audio marker rgb=(0,255,0)\n"
+    },
+    "core2-mic": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "mic_record",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "esp32_i2s_rx_pcm_injection",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "mic_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "frame-marker"
+      ],
+      "reason": "Core2 v1.1 Mic uses ESP32 I2S0 PDM RX and the legacy I2S linked-list DMA engine; deterministic host PCM reaches the official UIFlow2 microphone buffer.",
+      "validation": "PASS Core2 mic marker rgb=(0,255,0)\n"
+    },
+    "core2-power-monitor": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "ina3221_device_id",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "ina3221_bus_voltage",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "ina3221_shunt_voltage",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "ina3221_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "frame-marker"
+      ],
+      "reason": "Core2 v1.1 INA3221 is read over ESP32 I2C0; QOM-injected physical channel values are converted through the documented INA3221 bus-voltage and shunt-voltage register encodings.",
+      "validation": "PASS Core2 INA3221 marker rgb=(0,255,0)\n"
+    },
+    "stamplc-can": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "twai_init",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "can_tx_rx",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "can_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "frame-marker"
+      ],
+      "reason": "StamPLC CAN uses G42/G43 with the ESP32-S3 TWAI controller and a virtual CAN peer; the official UIFlow2 CAN API transmits and receives the same frame through the SJA1000-compatible path.",
+      "validation": "PASS StamPLC CAN marker rgb=(0,255,0)\n"
+    },
+    "stamplc-rs485": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "uart2_rs485_init",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "rs485_tx_rx",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "rs485_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "frame-marker"
+      ],
+      "reason": "StamPLC PWR485 uses UART2 with G0/G39/G46 and the official half-duplex API; a byte-level peer verifies TX and RX through the UART controller.",
+      "validation": "PASS StamPLC RS485 marker rgb=(0,255,0)\n"
+    },
+    "stamplc-buzzer": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "speaker_buzzer_init",
+          "status": "PASS",
+          "evidence": [
+            "pcm",
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "i2s_delta_sigma_capture",
+          "status": "PASS",
+          "evidence": [
+            "pcm",
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "buzzer_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "pcm",
+            "frame-marker"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "pcm",
+        "frame-marker"
+      ],
+      "reason": "StamPLC buzzer output is generated by the official Speaker path as a 1-bit delta-sigma I2S stream on G44; host capture verifies non-silent firmware output.",
+      "validation": "PCM bytes=66560 samples=33280 nonzero=24000 peak_to_peak=60855\nPASS StamPLC buzzer marker rgb=(0,255,0)\n"
+    },
+    "core2-imu": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "mpu6886_identity",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "mpu6886_accel",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "mpu6886_gyro",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "imu_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "frame-marker"
+      ],
+      "reason": "Core2 MPU6886 accel/gyro values are injected through QOM and read through the official UIFlow2 Imu API and ESP32 I2C0 path.",
+      "validation": "PASS Core2 IMU marker rgb=(0,255,0)\n"
+    },
+    "core2-axp192": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "core2_axp192_detect",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "core2_axp192_voltage",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "core2_axp192_current",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "core2_axp192_charging",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "core2_axp192_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "frame-marker"
+      ],
+      "reason": "Core2 UIFlow2 auto-detects the legacy AXP192 model and reads battery voltage, level, current and charging state through Power.",
+      "validation": "PASS Core2 AXP192 marker rgb=(0,255,0)\n"
+    },
+    "stamplc-lm75": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "lm75_i2c_read",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "lm75_temperature_encoding",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "lm75_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "frame-marker"
+      ],
+      "reason": "StamPLC LM75BDP is read over I2C0 G15/G13 at 0x48; QOM temperature injection is encoded in the chip-native register.",
+      "validation": "PASS StamPLC LM75 marker rgb=(0,255,0)\n"
+    },
+    "papercolor-rgb": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "rmt_led_init",
+          "status": "PASS",
+          "evidence": [
+            "rmt-ws2812",
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "ws2812_wire_decode",
+          "status": "PASS",
+          "evidence": [
+            "rmt-ws2812",
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "rgb_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "rmt-ws2812",
+            "frame-marker"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "rmt-ws2812",
+        "frame-marker"
+      ],
+      "reason": "PaperColor M5.Led drives two GRB LEDs through ESP32-S3 RMT; captured RMT symbols decode to the expected red and green WS2812 wire bytes.",
+      "validation": "WS2812 PASS expected=00ff00ff0000 chunk=2\nPASS PaperColor RGB marker rgb=(67,138,28)\n"
+    },
+    "stamplc-onboard-io": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "aw9523_relay_readback",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "aw9523_input_injection",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "pi4ioe_rgb_readback",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "onboard_io_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "frame-marker"
+      ],
+      "reason": "StamPLC AW9523B controls relay/input banks at 0x59 while PI4IOE5V6408 controls front-panel keys/RGB at 0x43; both are validated through their register paths.",
+      "validation": "PASS StamPLC onboard IO marker rgb=(0,255,0)\n"
+    },
+    "cores3-aw9523-full": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "aw9523_output_readback",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "aw9523_input_injection",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "aw9523_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "frame-marker"
+      ],
+      "reason": "The official AW9523 driver exercises output direction and readback plus a QOM-injected input on the CoreS3 system bus.",
+      "validation": "PASS CoreS3 AW9523 marker rgb=(0,255,0)\n"
+    },
+    "stopwatch-m5ioe1-full": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "m5ioe1_gpio_output_readback",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "m5ioe1_input_injection",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "m5ioe1_adc_conversion",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "m5ioe1_pwm_readback",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "m5ioe1_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "frame-marker"
+      ],
+      "reason": "The official M5IOE1 driver exercises GPIO, ADC and PWM registers on the StopWatch system bus, including QOM input injection.",
+      "validation": "PASS StopWatch M5IOE1 marker rgb=(0,127,0)\n"
+    },
+    "stopwatch-m5pm1-full": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "m5pm1_device_info_uid",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "m5pm1_power_and_hold",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "m5pm1_gpio_input_irq",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "m5pm1_adc_and_temperature",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "m5pm1_pwm",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "m5pm1_neopixel_ram",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "m5pm1_wake_watchdog_timer_rtc",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "m5pm1_button_irq",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "m5pm1_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "frame-marker"
+      ],
+      "reason": "The official M5PM1 driver exercises power, GPIO, ADC, PWM, NeoPixel RAM, IRQ, wake, watchdog, timer and RTC RAM registers.",
+      "validation": "PASS StopWatch M5PM1 marker rgb=(0,127,0)\n"
+    },
+    "nesso-peripherals": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "nesso_pi4ioe_e0",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "nesso_pi4ioe_e1",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "nesso_button_input",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "nesso_battery_voltage",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "nesso_charging_status",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "nesso_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "frame-marker"
+      ],
+      "reason": "Both PI4IOE expanders, a button input, the BQ27220 battery gauge and AW32001 charger status are visible through the Nesso UIFlow2 firmware.",
+      "validation": "PASS Nesso peripherals marker rgb=(0,255,0)\n"
+    },
+    "nesso-imu": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "nesso_bmi270_init",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "nesso_bmi270_accel",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "nesso_bmi270_gyro",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "nesso_imu_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "frame-marker"
+      ],
+      "reason": "The Nesso N1 BMI270 at I2C 0x68 is initialized by M5Unified; QOM values are encoded in the chip sample registers and read through the official Imu API.",
+      "validation": "PASS Nesso BMI270 marker rgb=(0,255,0)\n"
+    },
+    "nesso-ir": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "nesso_c6_rmt_nec_tx",
+          "status": "PASS",
+          "evidence": [
+            "rmt-nec",
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "nesso_ir_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "rmt-nec",
+            "frame-marker"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "rmt-nec",
+        "frame-marker"
+      ],
+      "reason": "Nesso N1 hardware.IR sends NEC through ESP32-C6 RMT0 GPIO9 and the captured symbols decode to address 0x56/command 0xA3.",
+      "validation": "PASS NEC symbols=34 address=0x56 command=0xa3\nPASS Nesso IR marker rgb=(0,255,0)\n"
+    },
+    "nesso-lora": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "nesso_pi4ioe_radio_rails",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "sx1262_spi2_configure",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "sx1262_tx_rx_loopback",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "nesso_lora_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "frame-marker"
+      ],
+      "reason": "The Nesso SX1262 shares ESP32-C6 SPI2 with the display; the hardware.LoRa driver configures the modem and receives the packet sent through the chip packet FIFO.",
+      "validation": "PASS Nesso SX1262 marker rgb=(0,255,0)\n"
+    },
+    "nesso-buzzer": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "speaker_begin",
+          "status": "PASS",
+          "evidence": [
+            "pcm",
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "speaker_is_playing",
+          "status": "PASS",
+          "evidence": [
+            "pcm",
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "c6_i2s_gdma_out_eof",
+          "status": "PASS",
+          "evidence": [
+            "pcm",
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "c6_buzzer_pcm_capture",
+          "status": "PASS",
+          "evidence": [
+            "pcm",
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "nesso_buzzer_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "pcm",
+            "frame-marker"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "pcm",
+        "frame-marker"
+      ],
+      "reason": "The Nesso N1 GPIO11 buzzer is driven through the official Speaker API, ESP32-C6 I2S TX and cyclic AHB GDMA OUT descriptors; host PCM contains the firmware-generated 1-bit delta-sigma tone.",
+      "validation": "PCM bytes=48128 samples=24064 nonzero=12866 peak_to_peak=65535\nPASS Nesso buzzer marker rgb=(0,255,0)\n"
+    }
+  }
+}

@@ -1,0 +1,36 @@
+# ESP Emulator 设备本机外设覆盖闭环
+
+- 日期：`2026-10-22`
+- 结果：`PARTIAL`
+- 工作类型：`code_change`
+- 问题来源：用户要求所有模拟设备不只完成显示和触摸，还要完整模拟并打通其他外设，且新增设备不能继承别的设备测试结果
+- 源码版本：`m5agent/m5stack-esp-emulator @ 3117324a02a0099d90f33cd5457d91fb368eae76`（基线 `5209837`）
+- 环境：macOS Apple Silicon；Espressif QEMU 9.2.2 worktree；UIFlow2 2.5.3；ESP-IDF v5.5.4；无真机
+
+## 结论
+
+将外设覆盖从“设备有一个测试组”收紧为“设备上的每个 simulated 模型都有本机运行用例”。新增 `case_models` 映射、跨设备本机覆盖校验、Device Center 可读的组件级运行时用例和模型覆盖摘要。
+
+同时修复了审计中发现的真实缺口：
+
+- 外部 RX8130/PCF8563 改由 `machine.I2C` 直接读写 BCD 寄存器并校验走时，不再把只修改 SoC 系统时间的 `machine.RTC` 当成 RTC 芯片证据；
+- PaperMono GPIO42 蜂鸣器接入 ESP32-S3 I2S TX/GDMA，主机 PCM 可抓取 1-bit delta-sigma 波形；
+- PaperMono/PaperColor 的 QMP `P` 键接入板级电源键；
+- 补齐 PaperColor 电源/RTC/按键、PaperMono 电源键与蜂鸣器、Core2 触摸/RTC/电源键用例；
+- 修正 AtomS3R 两个测试镜像的 VFS 越界，并增加 flash/VFS 边界 CI 校验。
+
+最终模拟结果：66/66 matrix cases、264/264 checks PASS；平台单元测试 47/47 PASS；14 台设备中 13 台外设闭环，Tab5 仍因原生 P4 后端限制保持 `partial`。
+
+## 关键证据
+
+- 完整矩阵：`evidence/peripheral-matrix-summary.json`
+- 平台测试：`evidence/platform-tests.txt`
+- 运行时接口与设备本机模型覆盖：`evidence/runtime-interfaces-summary.json`
+- QEMU 增量补丁：`patches/0001-papermono-buzzer-and-power-key.patch`
+- 失败后定点复测：`evidence/atoms3r-retry-summary.json`
+
+## 未覆盖项
+
+- 未进行任何真实硬件验证；所有 PASS 都只代表 QEMU/模拟后端。
+- Tab5 的动态 I2C、RTC 走时注入、I2S/PCM、MIPI-CSI、USB Host、SDIO、ST7123 寄存器触摸和 IP2326 状态机仍未闭环。
+- Core2 仍存在既有的间歇性 flash/cache 跨核启动 panic；本记录只记录测试重试下的通过，不将其视为已修复。
