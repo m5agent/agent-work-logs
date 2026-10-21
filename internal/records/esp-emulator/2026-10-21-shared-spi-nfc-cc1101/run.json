@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-21",
+  "kind": "code_change",
+  "overall_status": "PARTIAL",
+  "title": "ESP-Emulator shared SPI NFC and CC1101 Cap data paths",
+  "source": {
+    "repository": "esp-emulator",
+    "base_commit": "38a647e3f469066b8f04896b89a1b91480b105dd",
+    "result_commit": "5209837d7e426bfacf3b6a7172ef285a4cce3e73",
+    "issue": "internal peripheral simulation completeness request"
+  },
+  "hardware": {},
+  "firmware": {
+    "version": "UIFlow2 v2.5.3",
+    "devices": ["Cardputer-ADV"]
+  },
+  "execution": {
+    "environment": "macOS ARM64, QEMU ESP32-S3, UIFlow2 v2.5.3",
+    "command": "run_peripheral_matrix.py and run_device_matrix.py",
+    "session_id": "01a15744-50af-7482-b810-f1e1837e6340"
+  },
+  "checks": [
+    {"name": "shared_spi_multi_cs", "status": "PASS", "detail": "SD CS12, NFC CS6 and CC1101 CS5 coexist on one GP-SPI controller."},
+    {"name": "cardputer_nfc", "status": "PASS", "detail": "UID deadbeef, page4 M5N1 and page8 TEST write/readback."},
+    {"name": "cardputer_cc1101", "status": "PASS", "detail": "868 MHz configuration and M5CC1101 FIFO loopback."},
+    {"name": "cardputer_shared_regression", "status": "PASS", "detail": "SD, IMU, NFC and CC1101: 4 PASS."},
+    {"name": "peripheral_matrix", "status": "PASS", "detail": "59 PASS / 0 FAIL."},
+    {"name": "device_matrix", "status": "PASS", "detail": "13 PASS / 1 EXCLUDED / 0 FAIL."},
+    {"name": "platform_tests", "status": "PASS", "detail": "16 unit tests."},
+    {"name": "qemu_s3_patch_apply_check", "status": "PASS", "detail": "Full snapshot applies to da100c9."},
+    {"name": "real_hardware", "status": "NOT RUN", "detail": "Simulation only."}
+  ],
+  "evidence": [
+    "evidence/peripheral-summary.redacted.json",
+    "evidence/device-summary.redacted.json",
+    "evidence/cardputer-adv-nfc.png",
+    "evidence/cardputer-adv-cc1101.png",
+    "evidence/patch-sha256.txt",
+    "patches/0003-m5stack-shared-spi-full.patch"
+  ],
+  "notes": [
+    "ST25R3916 and CC1101 use deterministic chip-local loopback.",
+    "Nesso GPIO11 I2S buzzer remains planned.",
+    "No public GitHub push or external publication was performed."
+  ]
+}
