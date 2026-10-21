@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-21",
+  "kind": "code_change",
+  "overall_status": "PARTIAL",
+  "title": "ESP-Emulator Nesso IMU/LoRa and Cardputer IMU data paths",
+  "source": {
+    "repository": "esp-emulator",
+    "base_commit": "0db6dcc",
+    "result_commit": "38a647e3f469066b8f04896b89a1b91480b105dd",
+    "issue": "internal peripheral simulation completeness request"
+  },
+  "hardware": {},
+  "firmware": {
+    "version": "UIFlow2 v2.5.3",
+    "devices": ["Nesso N1", "Cardputer-ADV"]
+  },
+  "execution": {
+    "environment": "macOS ARM64, QEMU ESP32-C6/ESP32-S3, UIFlow2 v2.5.3",
+    "command": "run_peripheral_matrix.py and run_device_matrix.py",
+    "session_id": "01a15744-50af-7482-b810-f1e1837e6340"
+  },
+  "checks": [
+    {"name": "cardputer_bmi270", "status": "PASS", "detail": "I2C 0x69 accel/gyro API closure."},
+    {"name": "nesso_bmi270", "status": "PASS", "detail": "I2C 0x68 accel/gyro API closure."},
+    {"name": "nesso_sx1262", "status": "PASS", "detail": "Shared SPI pins, command/FIFO and M5LORA loopback."},
+    {"name": "peripheral_matrix", "status": "PASS", "detail": "57 PASS / 0 FAIL."},
+    {"name": "device_matrix", "status": "PASS", "detail": "13 PASS / 1 EXCLUDED / 0 FAIL."},
+    {"name": "platform_tests", "status": "PASS", "detail": "16 unit tests."},
+    {"name": "c6_patch_apply_check", "status": "PASS", "detail": "Applies cleanly to febae18."},
+    {"name": "nesso_i2s_buzzer", "status": "NOT RUN", "detail": "I2S/GDMA starts but DMA buffer capture remains zero; model stays planned."},
+    {"name": "real_hardware", "status": "NOT RUN", "detail": "Simulation only."}
+  ],
+  "evidence": [
+    "evidence/peripheral-summary.redacted.json",
+    "evidence/device-summary.redacted.json",
+    "evidence/nesso-imu.png",
+    "evidence/nesso-lora.png",
+    "evidence/cardputer-adv-imu.png",
+    "evidence/patch-sha256.txt",
+    "patches/0001-qemu-c6-m5stack-uiflow2-adapters.patch"
+  ],
+  "notes": [
+    "The C6 I2S buzzer is still planned.",
+    "C6 SPI2 DMA TRANS_DONE semantics are required by the hardware SPI polling path.",
+    "No public GitHub push or external publication was performed."
+  ]
+}

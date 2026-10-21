@@ -1,0 +1,3236 @@
+diff --git a/hw/block/m25p80.c b/hw/block/m25p80.c
+index 46dbe7c..e3666fe 100644
+--- a/hw/block/m25p80.c
++++ b/hw/block/m25p80.c
+@@ -512,6 +512,7 @@ struct Flash {
+     bool wp_level;
+     bool write_enable;
+     bool four_bytes_address_mode;
++    bool force_four_bytes_address;
+     bool reset_enable;
+     bool quad_enable;
+     bool aai_enable;
+@@ -959,6 +960,9 @@ static void reset_memory(Flash *s)
+         break;
+     }
+ 
++    if (s->force_four_bytes_address) {
++        s->four_bytes_address_mode = true;
++    }
+     trace_m25p80_reset_done(s);
+ }
+ 
+@@ -1732,6 +1736,7 @@ static int m25p80_pre_save(void *opaque)
+ static Property m25p80_properties[] = {
+     /* This is default value for Micron flash */
+     DEFINE_PROP_BOOL("write-enable", Flash, write_enable, false),
++    DEFINE_PROP_BOOL("four-bytes-address", Flash, force_four_bytes_address, false),
+     DEFINE_PROP_UINT32("nonvolatile-cfg", Flash, nonvolatile_cfg, 0x8FFF),
+     DEFINE_PROP_UINT8("spansion-cr1nv", Flash, spansion_cr1nv, 0x0),
+     DEFINE_PROP_UINT8("spansion-cr2nv", Flash, spansion_cr2nv, 0x8),
+diff --git a/hw/dma/esp32c6_gdma.c b/hw/dma/esp32c6_gdma.c
+index fe18085..48e31f7 100644
+--- a/hw/dma/esp32c6_gdma.c
++++ b/hw/dma/esp32c6_gdma.c
+@@ -12,6 +12,9 @@
+ 
+ static void esp32c6_gdma_init(Object *obj)
+ {
++    ESP32C6GdmaState *s = ESP32C6_GDMA(obj);
++
++    s->parent.parent.ram_addr = 0x40800000;
+ }
+ 
+ static const TypeInfo esp32c6_gdma_info = {
+diff --git a/hw/dma/esp_gdma.c b/hw/dma/esp_gdma.c
+index 6640fca..08a6e9b 100644
+--- a/hw/dma/esp_gdma.c
++++ b/hw/dma/esp_gdma.c
+@@ -252,7 +252,7 @@ static void esp_gdma_get_restart_buffer(ESPGdmaState *s, uint32_t chan, uint32_t
+     DmaConfigState* state = &s->ch_conf[dir][chan];
+     // GdmaLinkedList* list = NULL;
+     /* The next node to use is taken from state->state's lowest 18 bit. Append it to the DRAM address */
+-    const uint32_t dram_upper_bits = ESP_GDMA_RAM_ADDR & (~R_GDMA_OUT_STATE_LINK_DSCR_ADDR_MASK);
++    const uint32_t dram_upper_bits = s->ram_addr & (~R_GDMA_OUT_STATE_LINK_DSCR_ADDR_MASK);
+     const uint32_t guest_addr = dram_upper_bits | FIELD_EX32(state->state, GDMA_OUT_STATE, LINK_DSCR_ADDR);
+ 
+     *out = guest_addr;
+@@ -304,7 +304,8 @@ bool esp_gdma_read_channel(ESPGdmaState *s, uint32_t chan, uint8_t* buffer, uint
+                                              R_GDMA_INTERRUPT_OUT_EOF_MASK);
+ 
+     /* Get the guest DRAM address */
+-    uint32_t out_addr = ((ESP_GDMA_RAM_ADDR >> 20) << 20) | FIELD_EX32(state->link, GDMA_OUT_LINK, ADDR);
++    uint32_t out_addr = ((s->ram_addr >> 20) << 20) |
++                        FIELD_EX32(state->link, GDMA_OUT_LINK, ADDR);
+ 
+     /* Boolean to mark whether we need to check the owner for in and out buffers */
+     const bool owner_check_out = FIELD_EX32(state->conf1, GDMA_OUT_CONF1, CHECK_OWNER);
+@@ -400,6 +401,51 @@ bool esp_gdma_read_channel(ESPGdmaState *s, uint32_t chan, uint8_t* buffer, uint
+     return !error;
+ }
+ 
++uint32_t esp32c6_gdma_snapshot_out_channel(ESPGdmaState *s, uint32_t chan,
++                                           uint8_t *buffer, uint32_t size)
++{
++    DmaConfigState *state = &s->ch_conf[ESP_GDMA_OUT_IDX][chan];
++    const uint32_t high = (s->ram_addr >> 20) << 20;
++    uint32_t addr = high | FIELD_EX32(state->link, GDMA_OUT_LINK, ADDR);
++    const uint32_t start = addr;
++    uint32_t consumed = 0;
++
++    for (int i = 0; addr && i < 256 && consumed < size; i++) {
++        GdmaLinkedList desc;
++        uint32_t copy;
++
++        if (!esp_gdma_read_descr(s, addr, &desc)) {
++            break;
++        }
++        copy = MIN(desc.config.length, size - consumed);
++        if (getenv("M5SW_GDMA_SNAPSHOT_TRACE")) {
++            uint8_t head[16] = { 0 };
++            uint32_t head_len = MIN(copy, sizeof(head));
++            if (head_len) {
++                esp_gdma_read_guest(s, desc.buf_addr, head, head_len);
++            }
++            fprintf(stderr,
++                    "[c6-gdma-snapshot] dscr=%08x buf=%08x len=%u owner=%u eof=%u head=",
++                    addr, desc.buf_addr, desc.config.length,
++                    desc.config.owner, desc.config.suc_eof);
++            for (uint32_t i = 0; i < head_len; i++) {
++                fprintf(stderr, "%02x", head[i]);
++            }
++            fprintf(stderr, "\n");
++        }
++        if (copy && !esp_gdma_read_guest(s, desc.buf_addr,
++                                         buffer + consumed, copy)) {
++            break;
++        }
++        consumed += copy;
++        if (!desc.next_addr || desc.next_addr == start) {
++            break;
++        }
++        addr = desc.next_addr;
++    }
++    return consumed;
++}
++
+ 
+ /**
+  * @brief Write data to the guest RAM pointed by the linked list configured in the given DmaConfigState index.
+@@ -417,7 +463,8 @@ bool esp_gdma_write_channel(ESPGdmaState *s, uint32_t chan, uint8_t* buffer, uin
+                                              R_GDMA_INTERRUPT_IN_SUC_EOF_MASK);
+ 
+     /* Get highest 12 bits of the DRAM address */
+-    uint32_t in_addr = ((ESP_GDMA_RAM_ADDR >> 20) << 20) | FIELD_EX32(state->link, GDMA_IN_LINK, ADDR);
++    uint32_t in_addr = ((s->ram_addr >> 20) << 20) |
++                       FIELD_EX32(state->link, GDMA_IN_LINK, ADDR);
+ 
+     /* Boolean to mark whether we need to check the owner for in buffers */
+     const bool owner_check_in = FIELD_EX32(state->conf1, GDMA_IN_CONF1, CHECK_OWNER);
+@@ -563,7 +610,7 @@ static void esp_gdma_check_and_start_mem_transfer(ESPGdmaState *s, uint32_t chan
+                               R_GDMA_INTERRUPT_OUT_EOF_MASK  );
+ 
+         /* Get highest 12 bits of the DRAM address */
+-        const uint32_t high = (ESP_GDMA_RAM_ADDR >> 20) << 20;
++        const uint32_t high = (s->ram_addr >> 20) << 20;
+ 
+         /* TODO: in an inlink, when burst mode is enabled, size and buffer address must be word-aligned. */
+         /* If a start was performed, the first descriptor address to process is in DMA_OUT_LINK_CHn register,
+@@ -978,6 +1025,7 @@ static void esp_gdma_init(Object *obj)
+     if (klass->m_channel_count == 0 || klass->m_channel_count > 16) {
+         error_report("[GDMA] %s: invalid number of DMA channels (%zu)", __func__, klass->m_channel_count);
+     }
++    s->ram_addr = ESP_GDMA_RAM_ADDR;
+ 
+     /* Initialize the DmaConfigState arrays */
+     for (int dir = 0; dir < ESP_GDMA_CONF_COUNT; dir++) {
+diff --git a/hw/gpio/esp32_gpio.c b/hw/gpio/esp32_gpio.c
+index 4fea1f5..befd8b3 100644
+--- a/hw/gpio/esp32_gpio.c
++++ b/hw/gpio/esp32_gpio.c
+@@ -1,5 +1,5 @@
+ /*
+- * ESP32 GPIO emulation
++ * ESP32/C3/C6 GPIO emulation
+  *
+  * Copyright (c) 2019 Espressif Systems (Shanghai) Co. Ltd.
+  *
+@@ -19,30 +19,205 @@
+ #include "hw/qdev-properties.h"
+ #include "hw/gpio/esp32_gpio.h"
+ 
++#define GPIO_NPINS 54
+ 
++static uint64_t g_ext_in = ~0ULL;
++static uint32_t g_regs[0x200];
++static uint64_t g_open_drain;
++static uint64_t g_force_mask;
++static uint64_t g_force_level;
++static struct {
++    esp32_gpio_out_cb cb;
++    void *opaque;
++} g_listeners[GPIO_NPINS];
++
++static uint64_t gpio_line64(void);
++
++void esp32_gpio_set_input(int pin, int level)
++{
++    if (pin < 0 || pin >= GPIO_NPINS) {
++        return;
++    }
++    if (level) {
++        g_ext_in |= 1ULL << pin;
++    } else {
++        g_ext_in &= ~(1ULL << pin);
++    }
++}
++
++void esp32_gpio_add_out_listener(int pin, esp32_gpio_out_cb cb, void *opaque)
++{
++    if (pin >= 0 && pin < GPIO_NPINS) {
++        g_listeners[pin].cb = cb;
++        g_listeners[pin].opaque = opaque;
++    }
++}
++
++void esp32_gpio_set_open_drain(int pin, bool enable)
++{
++    if (pin < 0 || pin >= GPIO_NPINS) {
++        return;
++    }
++    if (enable) {
++        g_open_drain |= 1ULL << pin;
++    } else {
++        g_open_drain &= ~(1ULL << pin);
++    }
++}
++
++void esp32_gpio_force_line(int pin, int level)
++{
++    if (pin < 0 || pin >= GPIO_NPINS) {
++        return;
++    }
++    g_force_mask |= 1ULL << pin;
++    if (level) {
++        g_force_level |= 1ULL << pin;
++    } else {
++        g_force_level &= ~(1ULL << pin);
++    }
++}
++
++int esp32_gpio_get_line(int pin)
++{
++    if (pin < 0 || pin >= GPIO_NPINS) {
++        return 1;
++    }
++    return (gpio_line64() >> pin) & 1;
++}
++
++static uint64_t gpio_out64(void)
++{
++    return (uint64_t)g_regs[0x04 / 4] |
++           ((uint64_t)g_regs[0x10 / 4] << 32);
++}
++
++static uint64_t gpio_en64(void)
++{
++    return (uint64_t)g_regs[0x20 / 4] |
++           ((uint64_t)g_regs[0x2c / 4] << 32);
++}
++
++static uint64_t gpio_line64(void)
++{
++    uint64_t out = gpio_out64();
++    uint64_t en = gpio_en64();
++    uint64_t driven = out & en;
++    uint64_t line = (driven & ~g_open_drain)
++                  | ((driven & g_ext_in) & g_open_drain)
++                  | (~en & g_ext_in);
++
++    return (line & ~g_force_mask) | (g_force_level & g_force_mask);
++}
++
++static void gpio_notify(uint64_t before, uint64_t after)
++{
++    uint64_t diff = before ^ after;
++
++    for (int i = 0; diff && i < GPIO_NPINS; i++) {
++        if ((diff >> i) & 1) {
++            if (g_listeners[i].cb) {
++                g_listeners[i].cb(g_listeners[i].opaque, i,
++                                  (after >> i) & 1);
++            }
++        }
++    }
++}
+ 
+ static uint64_t esp32_gpio_read(void *opaque, hwaddr addr, unsigned int size)
+ {
+     Esp32GpioState *s = ESP32_GPIO(opaque);
+-    uint64_t r = 0;
++    uint64_t in = gpio_line64();
++
+     switch (addr) {
+     case A_GPIO_STRAP:
+-        r = s->strap_mode;
+-        break;
+-
++        return s->strap_mode;
++    case 0x3c:
++        return (uint32_t)in;
++    case 0x40:
++        return (uint32_t)(in >> 32) & 0x3fffff;
++    case 0x08:
++    case 0x0c:
++    case 0x14:
++    case 0x18:
++    case 0x24:
++    case 0x28:
++    case 0x30:
++    case 0x34:
++        return 0;
+     default:
+-        break;
++        if (addr < sizeof(g_regs)) {
++            return g_regs[addr / 4];
++        }
++        return 0;
+     }
+-    return r;
+ }
+ 
+ static void esp32_gpio_write(void *opaque, hwaddr addr,
+-                       uint64_t value, unsigned int size)
++                             uint64_t value, unsigned int size)
+ {
++    uint64_t before = gpio_line64();
++
++    switch (addr) {
++    case 0x08:
++        g_regs[0x04 / 4] |= value;
++        break;
++    case 0x0c:
++        g_regs[0x04 / 4] &= ~value;
++        break;
++    case 0x14:
++        g_regs[0x10 / 4] |= value;
++        break;
++    case 0x18:
++        g_regs[0x10 / 4] &= ~value;
++        break;
++    case 0x24:
++        g_regs[0x20 / 4] |= value;
++        break;
++    case 0x28:
++        g_regs[0x20 / 4] &= ~value;
++        break;
++    case 0x30:
++        g_regs[0x2c / 4] |= value;
++        break;
++    case 0x34:
++        g_regs[0x2c / 4] &= ~value;
++        break;
++    case 0x48:
++        g_regs[0x44 / 4] |= value;
++        break;
++    case 0x4c:
++        g_regs[0x44 / 4] &= ~value;
++        break;
++    case 0x54:
++        g_regs[0x50 / 4] |= value;
++        break;
++    case 0x58:
++        g_regs[0x50 / 4] &= ~value;
++        break;
++    case A_GPIO_STRAP:
++    case 0x3c:
++    case 0x40:
++        break;
++    default:
++        if (addr < sizeof(g_regs)) {
++            g_regs[addr / 4] = value;
++            if (addr >= 0x74 && addr < 0x74 + GPIO_NPINS * 4) {
++                uint64_t bit = 1ULL << ((addr - 0x74) / 4);
++                if (value & (1u << 2)) {
++                    g_open_drain |= bit;
++                } else {
++                    g_open_drain &= ~bit;
++                }
++            }
++        }
++        break;
++    }
++    gpio_notify(before, gpio_line64());
+ }
+ 
+-static const MemoryRegionOps uart_ops = {
+-    .read =  esp32_gpio_read,
++static const MemoryRegionOps esp32_gpio_ops = {
++    .read = esp32_gpio_read,
+     .write = esp32_gpio_write,
+     .endianness = DEVICE_LITTLE_ENDIAN,
+ };
+@@ -60,18 +235,15 @@ static void esp32_gpio_init(Object *obj)
+     Esp32GpioState *s = ESP32_GPIO(obj);
+     SysBusDevice *sbd = SYS_BUS_DEVICE(obj);
+ 
+-    /* Set the default value for the strap_mode property */
+-    object_property_set_int(obj, "strap_mode", ESP32_STRAP_MODE_FLASH_BOOT, &error_fatal);
+-
+-    memory_region_init_io(&s->iomem, obj, &uart_ops, s,
++    object_property_set_int(obj, "strap_mode", ESP32_STRAP_MODE_FLASH_BOOT,
++                            &error_fatal);
++    memory_region_init_io(&s->iomem, obj, &esp32_gpio_ops, s,
+                           TYPE_ESP32_GPIO, 0x1000);
+     sysbus_init_mmio(sbd, &s->iomem);
+     sysbus_init_irq(sbd, &s->irq);
+ }
+ 
+ static Property esp32_gpio_properties[] = {
+-    /* The strap_mode needs to be explicitly set in the instance init, thus, set
+-     * the default value to 0. */
+     DEFINE_PROP_UINT32("strap_mode", Esp32GpioState, strap_mode, 0),
+     DEFINE_PROP_END_OF_LIST(),
+ };
+diff --git a/hw/i2c/esp32_i2c.c b/hw/i2c/esp32_i2c.c
+index 5f4022f..abd89fd 100644
+--- a/hw/i2c/esp32_i2c.c
++++ b/hw/i2c/esp32_i2c.c
+@@ -100,6 +100,11 @@ static void esp32_i2c_write(void * opaque, hwaddr addr, uint64_t value, unsigned
+ {
+     Esp32I2CState * s = Esp32_I2C(opaque);
+ 
++    if (getenv("M5SW_I2C_REG_TRACE")) {
++        fprintf(stderr, "[esp32-i2c] wr 0x%03" HWADDR_PRIx " = 0x%08" PRIx64 "\n",
++                addr, value);
++    }
++
+     switch(addr) {
+     case A_I2C_CTR:
+         if (FIELD_EX32(value, I2C_CTR, MS_MODE) != 1) {
+diff --git a/hw/i2c/meson.build b/hw/i2c/meson.build
+index e72dca0..d8fd45c 100644
+--- a/hw/i2c/meson.build
++++ b/hw/i2c/meson.build
+@@ -17,6 +17,7 @@ i2c_ss.add(when: 'CONFIG_OMAP', if_true: files('omap_i2c.c'))
+ i2c_ss.add(when: 'CONFIG_PPC4XX', if_true: files('ppc4xx_i2c.c'))
+ i2c_ss.add(when: 'CONFIG_XTENSA_ESP32', if_true: files('esp32_i2c.c'))
+ i2c_ss.add(when: 'CONFIG_XTENSA_ESP32S3', if_true: files('esp32_i2c.c'))
++i2c_ss.add(when: 'CONFIG_RISCV_ESP32C6', if_true: files('esp32_i2c.c'))
+ i2c_ss.add(when: 'CONFIG_PCA954X', if_true: files('i2c_mux_pca954x.c'))
+ i2c_ss.add(when: 'CONFIG_PMBUS', if_true: files('pmbus_device.c'))
+ i2c_ss.add(when: 'CONFIG_BCM2835_I2C', if_true: files('bcm2835_i2c.c'))
+diff --git a/hw/misc/esp32c6_board_i2c.c b/hw/misc/esp32c6_board_i2c.c
+new file mode 100644
+index 0000000..434fc03
+--- /dev/null
++++ b/hw/misc/esp32c6_board_i2c.c
+@@ -0,0 +1,416 @@
++/*
++ * Minimal I2C devices used by the Arduino Nesso N1 board.
++ *
++ * The board detector needs PI4IOE1/PI4IOE2 ACKs and the board's
++ * FT5x06-compatible touch controller.  The models are deliberately
++ * register-level rather than full peripheral emulations so firmware can
++ * complete autodetection and UI input without a physical board.
++ *
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++#include "qemu/osdep.h"
++#include "qemu/log.h"
++#include "qemu/module.h"
++#include <math.h>
++#include "qapi/error.h"
++#include "qapi/visitor.h"
++#include "hw/i2c/i2c.h"
++#include "hw/qdev-properties.h"
++#include "hw/gpio/esp32_gpio.h"
++#include "hw/misc/esp32c6_board_i2c.h"
++
++enum {
++    C6_DEV_GENERIC,
++    C6_DEV_FT5X06,
++    C6_DEV_PI4IOE,
++    C6_DEV_BMI270,
++    C6_DEV_BQ27220,
++    C6_DEV_AW32001,
++};
++
++typedef struct C6BoardI2CDev {
++    I2CSlave parent_obj;
++    char *model_name;
++    int model;
++    uint8_t regs[256];
++    uint8_t ptr;
++    uint8_t read_start;
++    bool ptr_set;
++    uint8_t bq_write_count;
++    uint16_t bq_subreg;
++    int64_t battery_mv;
++    int64_t battery_current_ma;
++    int64_t battery_level;
++    double accel[3];
++    double gyro[3];
++    bool charging;
++} C6BoardI2CDev;
++
++OBJECT_DECLARE_SIMPLE_TYPE(C6BoardI2CDev, ESP32C6_BOARD_I2C_DEV)
++
++static C6BoardI2CDev *g_ft;
++static int g_touch_pressed;
++static int g_touch_x;
++static int g_touch_y;
++static uint8_t g_buttons = 0x03;
++static C6BoardI2CDev *g_nesso_pi4ioe[2];
++static C6BoardI2CDev *g_nesso_aw32001;
++
++static uint8_t nesso_pi4ioe_input(C6BoardI2CDev *s)
++{
++    uint8_t external = (s == g_nesso_pi4ioe[0]) ? g_buttons : 0xff;
++    return external & ~s->regs[0x03];
++}
++
++static void nesso_pi4ioe_update_irq(C6BoardI2CDev *s)
++{
++    if (s == g_nesso_pi4ioe[0]) {
++        esp32_gpio_force_line(3, s->regs[0x13] == 0);
++    }
++}
++
++void esp32c6_ft_touch_set(int pressed, int x, int y)
++{
++    g_touch_pressed = pressed;
++    g_touch_x = x;
++    g_touch_y = y;
++    if (g_ft) {
++        g_ft->regs[0x02] = pressed ? 1 : 0;
++        g_ft->regs[0x03] = (x >> 8) & 0x0f;
++        g_ft->regs[0x04] = x & 0xff;
++        g_ft->regs[0x05] = (y >> 8) & 0x0f;
++        g_ft->regs[0x06] = y & 0xff;
++    }
++    esp32_gpio_force_line(3, !pressed);
++}
++
++void esp32c6_pi4ioe_button_set(int button, bool pressed)
++{
++    uint8_t old;
++
++    if (button < 0 || button > 1) {
++        return;
++    }
++    old = g_buttons;
++    if (pressed) {
++        g_buttons &= ~(1u << button);
++    } else {
++        g_buttons |= 1u << button;
++    }
++    if (g_nesso_pi4ioe[0] && old != g_buttons) {
++        g_nesso_pi4ioe[0]->regs[0x13] |= old ^ g_buttons;
++    }
++}
++
++static uint8_t c6_i2c_read(C6BoardI2CDev *s, uint8_t reg)
++{
++    if (getenv("M5SW_C6_I2C_TRACE")) {
++        fprintf(stderr, "[c6-i2c] read model=%d reg=%02x\n", s->model, reg);
++    }
++    if (s->model == C6_DEV_FT5X06) {
++        switch (reg) {
++        case 0x02:
++            return g_touch_pressed ? 1 : 0;
++        case 0x03:
++            return (g_touch_x >> 8) & 0x0f;
++        case 0x04:
++            return g_touch_x & 0xff;
++        case 0x05:
++            return (g_touch_y >> 8) & 0x0f;
++        case 0x06:
++            return g_touch_y & 0xff;
++        case 0xA3:
++            return 0x51;
++        case 0xA6:
++            return 0x10;
++        case 0xA8:
++            return 0x11;
++        default:
++            break;
++        }
++    } else if (s->model == C6_DEV_PI4IOE) {
++        if (reg == 0x01) {
++            uint8_t value = s->regs[reg];
++            s->regs[reg] &= ~0x02;
++            return value;
++        }
++        if (reg == 0x0f) {
++            return nesso_pi4ioe_input(s);
++        }
++        if (reg == 0x13) {
++            uint8_t value = s->regs[reg];
++            s->regs[reg] = 0;
++            nesso_pi4ioe_update_irq(s);
++            return value;
++        }
++    } else if (s->model == C6_DEV_BMI270) {
++        if (reg >= 0x0c && reg <= 0x17) {
++            int index = (reg - 0x0c) / 2;
++            double value = index < 3
++                ? s->accel[index] * 32768.0 / 8.0
++                : s->gyro[index - 3] * 32768.0 / 2000.0;
++            int32_t raw = (int32_t)lrint(value);
++            raw = MAX(-32768, MIN(raw, 32767));
++            return ((reg - 0x0c) & 1)
++                ? ((uint16_t)raw >> 8) : ((uint16_t)raw & 0xff);
++        }
++        if (reg == 0x1d) {
++            return 0xc0;                    /* ACC and GYR data ready */
++        }
++        if (reg == 0x21) {
++            return s->regs[0x59] & 1 ? 1 : 0;
++        }
++        if (reg == 0x03) {
++            return 0xc0;
++        }
++    } else if (s->model == C6_DEV_BQ27220) {
++        if (s->read_start == 0x3e) {
++            unsigned offset = reg - 0x3e;
++            static const uint8_t device_type[4] = { 0x20, 0x00, 0x00, 0x00 };
++            return offset < sizeof(device_type) ? device_type[offset] : 0;
++        }
++        if (reg == 0x08 || reg == 0x09) {
++            uint16_t value = s->battery_mv;
++            return reg == 0x08 ? value & 0xff : value >> 8;
++        }
++        if (reg == 0x14 || reg == 0x15) {
++            uint16_t value = (int16_t)s->battery_current_ma;
++            return reg == 0x14 ? value & 0xff : value >> 8;
++        }
++        if (reg == 0x2c || reg == 0x2d) {
++            uint16_t value = s->battery_level;
++            return reg == 0x2c ? value & 0xff : value >> 8;
++        }
++    } else if (s->model == C6_DEV_AW32001) {
++        if (reg == 0x08) {
++            return s->charging ? 0x10 : 0x00;
++        }
++    }
++    return s->regs[reg];
++}
++
++static int c6_i2c_event(I2CSlave *i2c, enum i2c_event event)
++{
++    C6BoardI2CDev *s = (C6BoardI2CDev *)i2c;
++
++    if (event == I2C_START_SEND) {
++        s->ptr_set = false;
++        s->bq_write_count = 0;
++    } else if (event == I2C_START_RECV) {
++        s->read_start = s->ptr;
++    }
++    return 0;
++}
++
++static uint8_t c6_i2c_recv(I2CSlave *i2c)
++{
++    C6BoardI2CDev *s = (C6BoardI2CDev *)i2c;
++    uint8_t value;
++
++    if (s->model == C6_DEV_BQ27220 && s->read_start == 0x3e
++        && s->ptr < 0x40) {
++        value = c6_i2c_read(s, s->ptr++);
++        return value;
++    }
++    value = c6_i2c_read(s, s->ptr++);
++    return value;
++}
++
++static int c6_i2c_send(I2CSlave *i2c, uint8_t data)
++{
++    C6BoardI2CDev *s = (C6BoardI2CDev *)i2c;
++
++    if (s->model == C6_DEV_BQ27220) {
++        if (s->bq_write_count == 0) {
++            s->ptr = data;
++            s->ptr_set = true;
++            if (data != 0x3e) {
++                s->bq_subreg = 0;
++            }
++        } else if (s->bq_write_count == 1) {
++            s->bq_subreg = data;
++        } else if (s->bq_write_count == 2) {
++            s->bq_subreg |= data << 8;
++        }
++        s->bq_write_count++;
++        return 0;
++    }
++    if (!s->ptr_set) {
++        s->ptr = data;
++        s->ptr_set = true;
++        return 0;
++    }
++    if (getenv("M5SW_C6_I2C_TRACE")) {
++        fprintf(stderr, "[c6-i2c] write model=%d reg=%02x data=%02x\n",
++                s->model, s->ptr, data);
++    }
++    if (s->model == C6_DEV_BMI270) {
++        if (s->ptr == 0x5e) {
++            return 0;                       /* INIT_DATA burst */
++        }
++        if (s->ptr == 0x7e && data == 0xb6) {
++            s->regs[0x7c] = 0x03;
++            s->ptr++;
++            return 0;
++        }
++    }
++    if (s->model == C6_DEV_PI4IOE && s->ptr == 0x01 && (data & BIT(0))) {
++        memset(s->regs, 0, sizeof(s->regs));
++        s->regs[0x01] = 0xa2;
++        s->regs[0x07] = 0xff;
++        s->regs[0x0b] = 0xff;
++        s->ptr++;
++        nesso_pi4ioe_update_irq(s);
++        return 0;
++    }
++    if (s->model == C6_DEV_PI4IOE && (s->ptr == 0x0f || s->ptr == 0x13)) {
++        s->ptr++;
++        return 0;
++    }
++    s->regs[s->ptr++] = data;
++    return 0;
++}
++
++static void c6_prop_get_i64(Object *o, Visitor *v, const char *name,
++                            void *op, Error **errp)
++{
++    visit_type_int64(v, name, (int64_t *)op, errp);
++}
++
++static void c6_prop_get_num(Object *o, Visitor *v, const char *name,
++                            void *op, Error **errp)
++{
++    visit_type_number(v, name, (double *)op, errp);
++}
++
++static void c6_prop_set_num(Object *o, Visitor *v, const char *name,
++                            void *op, Error **errp)
++{
++    double value;
++
++    if (visit_type_number(v, name, &value, errp)) {
++        *(double *)op = value;
++    }
++}
++
++static void c6_prop_set_i64(Object *o, Visitor *v, const char *name,
++                            void *op, Error **errp)
++{
++    int64_t value;
++
++    if (visit_type_int64(v, name, &value, errp)) {
++        *(int64_t *)op = value;
++    }
++}
++
++static void c6_prop_get_bool(Object *o, Visitor *v, const char *name,
++                             void *op, Error **errp)
++{
++    visit_type_bool(v, name, (bool *)op, errp);
++}
++
++static void c6_prop_set_bool(Object *o, Visitor *v, const char *name,
++                             void *op, Error **errp)
++{
++    bool value;
++
++    if (visit_type_bool(v, name, &value, errp)) {
++        *(bool *)op = value;
++    }
++}
++
++static void c6_i2c_realize(DeviceState *dev, Error **errp)
++{
++    C6BoardI2CDev *s = (C6BoardI2CDev *)dev;
++    const char *model = s->model_name ? s->model_name : "generic";
++
++    s->model = C6_DEV_GENERIC;
++    if (!strcmp(model, "ft5x06")) {
++        s->model = C6_DEV_FT5X06;
++        g_ft = s;
++    } else if (!strcmp(model, "pi4ioe")) {
++        s->model = C6_DEV_PI4IOE;
++        s->regs[0x01] = 0xa2;
++        s->regs[0x07] = 0xff;
++        s->regs[0x0b] = 0xff;
++        if (s->parent_obj.address == 0x43) {
++            g_nesso_pi4ioe[0] = s;
++        } else if (s->parent_obj.address == 0x44) {
++            g_nesso_pi4ioe[1] = s;
++        }
++    } else if (!strcmp(model, "bmi270")) {
++        static const char *accel_names[] = {
++            "accel-x", "accel-y", "accel-z"
++        };
++        static const char *gyro_names[] = {
++            "gyro-x", "gyro-y", "gyro-z"
++        };
++
++        s->model = C6_DEV_BMI270;
++        s->regs[0x00] = 0x24;
++        s->regs[0x03] = 0xc0;
++        s->regs[0x7c] = 0x03;
++        s->regs[0x1d] = 0xc0;
++        s->accel[2] = 1.0;
++        for (int i = 0; i < 3; i++) {
++            object_property_add(OBJECT(s), accel_names[i], "number",
++                                c6_prop_get_num, c6_prop_set_num,
++                                NULL, &s->accel[i]);
++            object_property_add(OBJECT(s), gyro_names[i], "number",
++                                c6_prop_get_num, c6_prop_set_num,
++                                NULL, &s->gyro[i]);
++        }
++    } else if (!strcmp(model, "bq27220")) {
++        s->model = C6_DEV_BQ27220;
++        s->battery_mv = 4000;
++        s->battery_current_ma = 250;
++        s->battery_level = 87;
++        object_property_add(OBJECT(s), "battery-mv", "int", c6_prop_get_i64,
++                            c6_prop_set_i64, NULL, &s->battery_mv);
++        object_property_add(OBJECT(s), "current-ma", "int", c6_prop_get_i64,
++                            c6_prop_set_i64, NULL, &s->battery_current_ma);
++        object_property_add(OBJECT(s), "battery-level", "int", c6_prop_get_i64,
++                            c6_prop_set_i64, NULL, &s->battery_level);
++    } else if (!strcmp(model, "aw32001")) {
++        s->model = C6_DEV_AW32001;
++        s->regs[0x01] = 0;
++        s->regs[0x02] = 11;                         /* 100 mA */
++        s->regs[0x04] = 39;                         /* 4200 mV */
++        s->regs[0x0a] = 0x49;
++        s->charging = true;
++        object_property_add(OBJECT(s), "charging", "bool", c6_prop_get_bool,
++                            c6_prop_set_bool, NULL, &s->charging);
++        g_nesso_aw32001 = s;
++    }
++}
++
++static Property c6_i2c_props[] = {
++    DEFINE_PROP_STRING("model", C6BoardI2CDev, model_name),
++    DEFINE_PROP_END_OF_LIST(),
++};
++
++static void c6_i2c_class_init(ObjectClass *klass, void *data)
++{
++    DeviceClass *dc = DEVICE_CLASS(klass);
++    I2CSlaveClass *k = I2C_SLAVE_CLASS(klass);
++
++    dc->realize = c6_i2c_realize;
++    device_class_set_props(dc, c6_i2c_props);
++    k->event = c6_i2c_event;
++    k->recv = c6_i2c_recv;
++    k->send = c6_i2c_send;
++}
++
++static const TypeInfo c6_i2c_info = {
++    .name = TYPE_ESP32C6_BOARD_I2C_DEV,
++    .parent = TYPE_I2C_SLAVE,
++    .instance_size = sizeof(C6BoardI2CDev),
++    .class_init = c6_i2c_class_init,
++};
++
++static void c6_i2c_register_types(void)
++{
++    type_register_static(&c6_i2c_info);
++}
++
++type_init(c6_i2c_register_types)
+diff --git a/hw/misc/esp32c6_i2s.c b/hw/misc/esp32c6_i2s.c
+new file mode 100644
+index 0000000..75fe83c
+--- /dev/null
++++ b/hw/misc/esp32c6_i2s.c
+@@ -0,0 +1,334 @@
++/*
++ * ESP32-C6 I2S register, GDMA and PCM data-plane model.
++ *
++ * The controller exposes the same I2S register front-end used by the
++ * ESP-IDF std driver, while the actual buffers are consumed from the C6
++ * AHB GDMA descriptor chain. TX PCM is captured from the guest buffer;
++ * RX PCM can be injected from M5SW_I2S_RX_PCM_FILE.
++ *
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++#include "qemu/osdep.h"
++#include "qemu/timer.h"
++#include "qapi/error.h"
++#include "hw/dma/esp_gdma.h"
++#include "hw/irq.h"
++#include "hw/sysbus.h"
++#include "hw/misc/esp32c6_i2s.h"
++
++#define ESP32C6_I2S_BASE       0x6000c000
++#define ESP32C6_I2S_IRQ_SOURCE 41
++#define TYPE_ESP32C6_I2S "esp32c6.i2s"
++
++#define R_INT_RAW  0x0c
++#define R_INT_ST   0x10
++#define R_INT_ENA  0x14
++#define R_INT_CLR  0x18
++#define R_RX_CONF  0x20
++#define R_TX_CONF  0x24
++#define RX_START   BIT(2)
++#define TX_START   BIT(2)
++#define I2S_PCM_MAX_WRITES 128
++
++typedef struct Esp32C6I2SState {
++    SysBusDevice parent_obj;
++    MemoryRegion iomem;
++    qemu_irq irq;
++    ESPGdmaState *gdma;
++    uint32_t regs[0x1000 / 4];
++    uint32_t int_ena;
++    uint32_t int_raw;
++    bool trace;
++    bool tx_started;
++    bool tx_active;
++    uint32_t tx_channel;
++    uint32_t tx_events;
++    QEMUTimer *tx_timer;
++    FILE *pcm_file;
++    uint32_t pcm_writes;
++    uint32_t pcm_limit;
++    uint64_t pcm_bytes;
++    bool rx_started;
++    bool rx_active;
++    uint32_t rx_channel;
++    uint8_t *rx_pcm;
++    uint32_t rx_pcm_size;
++    uint32_t rx_pcm_pos;
++    QEMUTimer *rx_timer;
++} Esp32C6I2SState;
++
++OBJECT_DECLARE_SIMPLE_TYPE(Esp32C6I2SState, ESP32C6_I2S)
++
++static void i2s_update_irq(Esp32C6I2SState *s)
++{
++    qemu_set_irq(s->irq, !!(s->int_raw & s->int_ena));
++}
++
++static uint64_t i2s_read(void *opaque, hwaddr addr, unsigned size)
++{
++    Esp32C6I2SState *s = opaque;
++
++    switch (addr) {
++    case R_INT_RAW:
++        return s->int_raw;
++    case R_INT_ST:
++        return s->int_raw & s->int_ena;
++    case R_INT_ENA:
++        return s->int_ena;
++    default:
++        return addr < sizeof(s->regs) ? s->regs[addr / 4] : 0;
++    }
++}
++
++static void i2s_capture_pcm(Esp32C6I2SState *s)
++{
++    uint8_t buffer[4096];
++    uint32_t bytes;
++    bool nonzero = false;
++
++    if (!s->gdma || !s->tx_active ||
++        s->pcm_writes >= I2S_PCM_MAX_WRITES) {
++        return;
++    }
++    if (!esp_gdma_get_channel_periph(s->gdma, GDMA_I2S0,
++                                     ESP_GDMA_OUT_IDX, &s->tx_channel)) {
++        return;
++    }
++    bytes = esp32c6_gdma_snapshot_out_channel(
++        s->gdma, s->tx_channel, buffer, sizeof(buffer));
++    if (!bytes) {
++        if (s->trace) {
++            fprintf(stderr, "[c6-i2s] gdma read channel=%u failed\n",
++                    s->tx_channel);
++        }
++        return;
++    }
++    for (uint32_t i = 0; i < bytes; i++) {
++        if (buffer[i]) {
++            nonzero = true;
++            break;
++        }
++    }
++    if (!nonzero) {
++        return;
++    }
++    if (!s->pcm_file) {
++        const char *path = getenv("M5SW_I2S_PCM_FILE");
++        if (!path) {
++            return;
++        }
++        s->pcm_file = fopen(path, "wb");
++        if (!s->pcm_file) {
++            return;
++        }
++    }
++    uint32_t write_size = MIN(bytes, s->pcm_limit - s->pcm_bytes);
++    if (write_size) {
++        fwrite(buffer, 1, write_size, s->pcm_file);
++        fflush(s->pcm_file);
++        s->pcm_bytes += write_size;
++        s->pcm_writes++;
++    }
++    if (s->trace) {
++        fprintf(stderr, "[c6-i2s] capture bytes=%u total=%" PRIu64 "\n",
++                bytes, s->pcm_bytes);
++    }
++}
++
++static void i2s_tx_timer(void *opaque)
++{
++    Esp32C6I2SState *s = opaque;
++
++    if (!s->tx_started || !s->tx_active) {
++        return;
++    }
++    i2s_capture_pcm(s);
++    s->int_raw |= BIT(1);
++    i2s_update_irq(s);
++    if (s->pcm_writes >= I2S_PCM_MAX_WRITES) {
++        return;
++    }
++    timer_mod(s->tx_timer, qemu_clock_get_ms(QEMU_CLOCK_REALTIME) + 10);
++}
++
++static void i2s_load_rx_pcm(Esp32C6I2SState *s)
++{
++    const char *path = getenv("M5SW_I2S_RX_PCM_FILE");
++    g_autofree char *contents = NULL;
++    gsize length = 0;
++
++    if (!path || s->rx_pcm ||
++        !g_file_get_contents(path, &contents, &length, NULL)) {
++        return;
++    }
++    s->rx_pcm = (uint8_t *)g_memdup2(contents, length);
++    s->rx_pcm_size = length;
++    s->rx_pcm_pos = 0;
++}
++
++static void i2s_rx_timer(void *opaque)
++{
++    Esp32C6I2SState *s = opaque;
++    uint8_t buffer[4096];
++    uint32_t available;
++    uint32_t chunk;
++
++    if (!s->rx_started || !s->rx_active || !s->gdma ||
++        !s->rx_pcm || !s->rx_pcm_size) {
++        return;
++    }
++    available = s->rx_pcm_size - s->rx_pcm_pos;
++    if (!available) {
++        s->rx_pcm_pos = 0;
++        available = s->rx_pcm_size;
++    }
++    chunk = MIN(available, sizeof(buffer));
++    memcpy(buffer, s->rx_pcm + s->rx_pcm_pos, chunk);
++    s->rx_pcm_pos = (s->rx_pcm_pos + chunk) % s->rx_pcm_size;
++    esp_gdma_write_channel(s->gdma, s->rx_channel, buffer, chunk);
++    s->int_raw |= BIT(0);
++    i2s_update_irq(s);
++    timer_mod(s->rx_timer, qemu_clock_get_ms(QEMU_CLOCK_REALTIME) + 10);
++}
++
++static void i2s_write(void *opaque, hwaddr addr, uint64_t value,
++                      unsigned size)
++{
++    Esp32C6I2SState *s = opaque;
++    uint32_t v = value;
++
++    if (s->trace) {
++        fprintf(stderr, "[c6-i2s] wr %03x <- %08x\n",
++                (unsigned)addr, v);
++    }
++    switch (addr) {
++    case R_INT_ENA:
++        s->int_ena = v;
++        i2s_update_irq(s);
++        break;
++    case R_INT_CLR:
++        s->int_raw &= ~v;
++        i2s_update_irq(s);
++        break;
++    case R_RX_CONF:
++        if ((v & RX_START) && !s->rx_started && s->gdma &&
++            esp_gdma_get_channel_periph(s->gdma, GDMA_I2S0,
++                                        ESP_GDMA_IN_IDX, &s->rx_channel)) {
++            s->rx_active = true;
++            s->rx_pcm_pos = 0;
++            i2s_load_rx_pcm(s);
++            timer_mod(s->rx_timer,
++                      qemu_clock_get_ms(QEMU_CLOCK_REALTIME) + 2);
++        }
++        s->rx_started = !!(v & RX_START);
++        s->regs[addr / 4] = v & ~BIT(8);
++        break;
++    case R_TX_CONF:
++        if ((v & TX_START) && !s->tx_started) {
++            bool found = s->gdma &&
++                esp_gdma_get_channel_periph(s->gdma, GDMA_I2S0,
++                                            ESP_GDMA_OUT_IDX,
++                                            &s->tx_channel);
++            if (s->trace) {
++                fprintf(stderr, "[c6-i2s] tx start gdma=%p found=%d chan=%u\n",
++                        (void *)s->gdma, found, s->tx_channel);
++            }
++            if (found) {
++                s->tx_active = true;
++                s->pcm_writes = 0;
++                s->pcm_bytes = 0;
++                s->pcm_limit = 4 << 20;
++                s->tx_events = 0;
++                timer_mod(s->tx_timer,
++                          qemu_clock_get_ms(QEMU_CLOCK_REALTIME) + 1);
++            }
++        }
++        s->tx_started = !!(v & TX_START);
++        s->regs[addr / 4] = v & ~BIT(8);
++        break;
++    default:
++        if (addr < sizeof(s->regs)) {
++            s->regs[addr / 4] = v;
++        }
++        break;
++    }
++}
++
++static const MemoryRegionOps i2s_ops = {
++    .read = i2s_read,
++    .write = i2s_write,
++    .endianness = DEVICE_LITTLE_ENDIAN,
++    .valid.min_access_size = 4,
++    .valid.max_access_size = 4,
++};
++
++static void i2s_reset(DeviceState *dev)
++{
++    Esp32C6I2SState *s = ESP32C6_I2S(dev);
++
++    memset(s->regs, 0, sizeof(s->regs));
++    s->int_ena = 0;
++    s->int_raw = 0;
++    s->tx_started = false;
++    s->tx_active = false;
++    s->rx_started = false;
++    s->rx_active = false;
++    if (s->tx_timer) {
++        timer_del(s->tx_timer);
++    }
++    if (s->rx_timer) {
++        timer_del(s->rx_timer);
++    }
++}
++
++static void i2s_init(Object *obj)
++{
++    Esp32C6I2SState *s = ESP32C6_I2S(obj);
++    SysBusDevice *sbd = SYS_BUS_DEVICE(obj);
++
++    memory_region_init_io(&s->iomem, obj, &i2s_ops, s,
++                          "esp32c6.i2s", 0x1000);
++    sysbus_init_mmio(sbd, &s->iomem);
++    sysbus_init_irq(sbd, &s->irq);
++    s->trace = getenv("M5SW_I2S_TRACE") != NULL;
++    s->tx_timer = timer_new_ms(QEMU_CLOCK_REALTIME, i2s_tx_timer, s);
++    s->rx_timer = timer_new_ms(QEMU_CLOCK_REALTIME, i2s_rx_timer, s);
++}
++
++static void i2s_class_init(ObjectClass *klass, void *data)
++{
++    DeviceClass *dc = DEVICE_CLASS(klass);
++    device_class_set_legacy_reset(dc, i2s_reset);
++}
++
++static const TypeInfo esp32c6_i2s_info = {
++    .name = TYPE_ESP32C6_I2S,
++    .parent = TYPE_SYS_BUS_DEVICE,
++    .instance_size = sizeof(Esp32C6I2SState),
++    .instance_init = i2s_init,
++    .class_init = i2s_class_init,
++};
++
++static void esp32c6_i2s_register_types(void)
++{
++    type_register_static(&esp32c6_i2s_info);
++}
++
++type_init(esp32c6_i2s_register_types)
++
++void esp32c6_i2s_board_init(MemoryRegion *sys_mem, ESP32C6GdmaState *gdma,
++                            DeviceState *intmatrix)
++{
++    DeviceState *dev = qdev_new(TYPE_ESP32C6_I2S);
++
++    object_property_add_child(qdev_get_machine(), "i2s0", OBJECT(dev));
++    sysbus_realize_and_unref(SYS_BUS_DEVICE(dev), &error_fatal);
++    Esp32C6I2SState *s = ESP32C6_I2S(dev);
++    s->gdma = &gdma->parent.parent;
++    memory_region_add_subregion_overlap(
++        sys_mem, ESP32C6_I2S_BASE,
++        sysbus_mmio_get_region(SYS_BUS_DEVICE(dev), 0), 1);
++    sysbus_connect_irq(
++        SYS_BUS_DEVICE(dev), 0,
++        qdev_get_gpio_in(intmatrix, ESP32C6_I2S_IRQ_SOURCE));
++}
+diff --git a/hw/misc/esp32c6_nesso_panel.c b/hw/misc/esp32c6_nesso_panel.c
+new file mode 100644
+index 0000000..1cdedce
+--- /dev/null
++++ b/hw/misc/esp32c6_nesso_panel.c
+@@ -0,0 +1,354 @@
++/*
++ * Arduino Nesso N1 ST7789 panel model.
++ *
++ * The board's display is a 135x240 ST7789 behind a 52/40 controller
++ * offset.  This model implements the DCS subset used by M5GFX, keeps an
++ * RGB565 framebuffer, and exposes it through a QEMU console so screendump
++ * and the device-center preview path can consume it.
++ *
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++#include "qemu/osdep.h"
++#include "qemu/main-loop.h"
++#include "qapi/error.h"
++#include "hw/qdev-core.h"
++#include "hw/qdev-properties.h"
++#include "ui/console.h"
++#include "ui/input.h"
++#include "hw/misc/esp32c6_nesso_panel.h"
++#include "hw/misc/esp32c6_board_i2c.h"
++
++#define PANEL_W 135
++#define PANEL_H 240
++#define PANEL_OFF_X 52
++#define PANEL_OFF_Y 40
++#define MEM_W 240
++#define MEM_H 320
++
++struct ESP32C6NessoPanelState {
++    DeviceState parent_obj;
++    QemuConsole *con;
++    QEMUBH *refresh_bh;
++    uint16_t *mem;
++    uint8_t madctl;
++    uint8_t cmd;
++    uint8_t params[4];
++    unsigned pidx;
++    uint16_t xs;
++    uint16_t xe;
++    uint16_t ys;
++    uint16_t ye;
++    uint16_t cx;
++    uint16_t cy;
++    bool pixel_half;
++    uint8_t pix_hi;
++    bool disp_on;
++    bool sleep;
++    bool dirty;
++    unsigned trace_count;
++    bool saw_nonzero;
++    int mouse_x;
++    int mouse_y;
++    bool mouse_down;
++};
++
++static void nesso_panel_reset_window(ESP32C6NessoPanelState *s)
++{
++    s->cx = s->xs;
++    s->cy = s->ys;
++}
++
++static void nesso_panel_put_pixel(ESP32C6NessoPanelState *s, uint16_t px)
++{
++    int x = s->cx;
++    int y = s->cy;
++    if (getenv("M5SW_NESSO_PANEL_PIXEL_TRACE") && s->trace_count++ < 8) {
++        fprintf(stderr, "[nesso-pixel] (%d,%d) window x=%u..%u y=%u..%u\n",
++                x, y, s->xs, s->xe, s->ys, s->ye);
++    }
++    static int row_trace;
++    static int last_y = -1;
++    if (getenv("M5SW_NESSO_ROW_TRACE") && y != last_y && px != 0 &&
++        row_trace < 8) {
++        fprintf(stderr, "[nesso-row] first y=%d x=%d px=%04x\n", y, x, px);
++        last_y = y;
++        row_trace++;
++    }
++    if (px == 0xf800) {
++        s->saw_nonzero = true;
++    } else if (px == 0 && s->saw_nonzero &&
++               getenv("M5SW_NESSO_PANEL_BLACK_TRACE")) {
++        fprintf(stderr, "[nesso-black] x=%d y=%d\n", x, y);
++    }
++
++    /*
++     * M5GFX already applies the board rotation and the 52/40 controller
++     * offset when it programs CASET/RASET.  Apply MADCTL a second time
++     * here and the 135-wide stream is transposed into a diagonal pattern.
++     */
++    if (x >= 0 && x < MEM_W && y >= 0 && y < MEM_H) {
++        s->mem[y * MEM_W + x] = px;
++    }
++    if (++s->cx > s->xe) {
++        s->cx = s->xs;
++        if (++s->cy > s->ye) {
++            s->cy = s->ys;
++        }
++    }
++}
++
++void esp32c6_nesso_panel_write(void *opaque, const uint8_t *buf, uint32_t len,
++                               bool command_phase)
++{
++    ESP32C6NessoPanelState *s = opaque;
++    static unsigned dump_count;
++    if (getenv("M5SW_NESSO_PANEL_DUMP") && s->cmd == 0x2c &&
++        !command_phase) {
++        dump_count++;
++    }
++    if (getenv("M5SW_NESSO_PANEL_DUMP") && s->cmd == 0x2c &&
++        (dump_count <= 2 || (dump_count >= 1000 && dump_count <= 1005)) &&
++        !command_phase) {
++        fprintf(stderr, "[nesso-dump] len=%u first:", len);
++        for (uint32_t i = 0; i < MIN(len, 32u); i++) {
++            fprintf(stderr, " %02x", buf[i]);
++        }
++        fprintf(stderr, "\n");
++    }
++    for (uint32_t i = 0; i < len; i++) {
++        uint8_t b = buf[i];
++
++        if (command_phase) {
++            s->cmd = b;
++            s->pidx = 0;
++            s->pixel_half = false;
++            if (getenv("M5SW_NESSO_PANEL_TRACE")) {
++                fprintf(stderr, "[nesso-panel] CMD %02x\n", b);
++            }
++            switch (b) {
++            case 0x28:
++                s->disp_on = false;
++                s->dirty = true;
++                break;
++            case 0x29:
++                s->disp_on = true;
++                s->dirty = true;
++                break;
++            case 0x10:
++                s->sleep = true;
++                s->dirty = true;
++                break;
++            case 0x11:
++                s->sleep = false;
++                s->dirty = true;
++                break;
++            case 0x01:
++                s->disp_on = false;
++                s->sleep = true;
++                s->madctl = 0;
++                break;
++            case 0x2C:
++            case 0x3C:
++                nesso_panel_reset_window(s);
++                s->trace_count = 0;
++                break;
++            default:
++                break;
++            }
++            continue;
++        }
++
++        if (i == 0 && getenv("M5SW_NESSO_PANEL_TRACE")) {
++            fprintf(stderr, "[nesso-panel] DATA cmd=%02x len=%u first=%02x\n",
++                    s->cmd, len, b);
++        }
++        switch (s->cmd) {
++        case 0x2A:
++            if (s->pidx < 4) {
++                s->params[s->pidx++] = b;
++            }
++            if (s->pidx == 4) {
++                s->xs = (s->params[0] << 8) | s->params[1];
++                s->xe = (s->params[2] << 8) | s->params[3];
++                if (getenv("M5SW_NESSO_PANEL_TRACE")) {
++                    fprintf(stderr, "[nesso-panel] CASET %u..%u\n", s->xs, s->xe);
++                }
++            }
++            break;
++        case 0x2B:
++            if (s->pidx < 4) {
++                s->params[s->pidx++] = b;
++            }
++            if (s->pidx == 4) {
++                s->ys = (s->params[0] << 8) | s->params[1];
++                s->ye = (s->params[2] << 8) | s->params[3];
++                if (getenv("M5SW_NESSO_PANEL_TRACE")) {
++                    fprintf(stderr, "[nesso-panel] RASET %u..%u\n", s->ys, s->ye);
++                }
++            }
++            break;
++        case 0x2C:
++        case 0x3C:
++            if (!s->pixel_half) {
++                s->pix_hi = b;
++                s->pixel_half = true;
++            } else {
++                nesso_panel_put_pixel(s, (s->pix_hi << 8) | b);
++                s->pixel_half = false;
++                s->dirty = true;
++            }
++            break;
++        case 0x36:
++            s->madctl = b;
++            s->dirty = true;
++            break;
++        default:
++            break;
++        }
++    }
++    if (s->dirty && s->refresh_bh) {
++        qemu_bh_schedule(s->refresh_bh);
++    }
++}
++
++static void nesso_panel_update(void *opaque)
++{
++    ESP32C6NessoPanelState *s = opaque;
++    DisplaySurface *surf;
++    uint32_t *dst;
++    int stride;
++
++    if (!s->dirty) {
++        return;
++    }
++    s->dirty = false;
++    surf = qemu_console_surface(s->con);
++    if (!surf || surface_bits_per_pixel(surf) != 32 ||
++        surface_width(surf) != PANEL_W ||
++        surface_height(surf) != PANEL_H) {
++        surf = qemu_create_displaysurface(PANEL_W, PANEL_H);
++        dpy_gfx_replace_surface(s->con, surf);
++    }
++    if (getenv("M5SW_NESSO_UPDATE_TRACE")) {
++        fprintf(stderr, "[nesso-update] surface=%ux%u stride=%d dirty-sample=%04x\n",
++                surface_width(surf), surface_height(surf), surface_stride(surf),
++                s->mem[(PANEL_OFF_Y + 20) * MEM_W + PANEL_OFF_X + 20]);
++    }
++    dst = (uint32_t *)surface_data(surf);
++    stride = surface_stride(surf) / 4;
++    for (int py = 0; py < PANEL_H; py++) {
++        for (int px = 0; px < PANEL_W; px++) {
++            uint16_t p = s->mem[(py + PANEL_OFF_Y) * MEM_W +
++                                (px + PANEL_OFF_X)];
++            uint32_t r = ((p >> 11) & 0x1f) * 255 / 31;
++            uint32_t g = ((p >> 5) & 0x3f) * 255 / 63;
++            uint32_t b = (p & 0x1f) * 255 / 31;
++            if (!s->disp_on || s->sleep) {
++                r = g = b = 0;
++            }
++            dst[py * stride + px] = 0xff000000u | (r << 16) | (g << 8) | b;
++        }
++    }
++    dpy_gfx_update(s->con, 0, 0, PANEL_W, PANEL_H);
++}
++
++static void nesso_panel_refresh(void *opaque)
++{
++    nesso_panel_update(opaque);
++}
++
++static void nesso_panel_input(DeviceState *dev, QemuConsole *src, InputEvent *evt)
++{
++    ESP32C6NessoPanelState *s = (ESP32C6NessoPanelState *)dev;
++
++    switch (evt->type) {
++    case INPUT_EVENT_KIND_KEY: {
++        InputKeyEvent *key = evt->u.key.data;
++        int q = qemu_input_key_value_to_qcode(key->key);
++        if (getenv("M5SW_INPUT_TRACE")) {
++            fprintf(stderr, "[nesso-input] key=%d down=%d\n", q, key->down);
++        }
++        if (q == Q_KEY_CODE_A || q == Q_KEY_CODE_1) {
++            esp32c6_pi4ioe_button_set(0, key->down);
++        } else if (q == Q_KEY_CODE_B || q == Q_KEY_CODE_2) {
++            esp32c6_pi4ioe_button_set(1, key->down);
++        }
++        break;
++    }
++    case INPUT_EVENT_KIND_ABS: {
++        InputMoveEvent *m = evt->u.abs.data;
++        if (m->axis == INPUT_AXIS_X) {
++            s->mouse_x = qemu_input_scale_axis(m->value, INPUT_EVENT_ABS_MIN,
++                                               INPUT_EVENT_ABS_MAX, 0,
++                                               PANEL_W - 1);
++        } else if (m->axis == INPUT_AXIS_Y) {
++            s->mouse_y = qemu_input_scale_axis(m->value, INPUT_EVENT_ABS_MIN,
++                                               INPUT_EVENT_ABS_MAX, 0,
++                                               PANEL_H - 1);
++        }
++        break;
++    }
++    case INPUT_EVENT_KIND_BTN: {
++        InputBtnEvent *b = evt->u.btn.data;
++        if (b->button == INPUT_BUTTON_LEFT) {
++            s->mouse_down = b->down;
++        }
++        break;
++    }
++    default:
++        break;
++    }
++}
++
++static void nesso_panel_input_sync(DeviceState *dev)
++{
++    ESP32C6NessoPanelState *s = (ESP32C6NessoPanelState *)dev;
++    esp32c6_ft_touch_set(s->mouse_down, s->mouse_x, s->mouse_y);
++}
++
++static const QemuInputHandler nesso_panel_input_handler = {
++    .name = "Nesso N1 touch",
++    .mask = INPUT_EVENT_MASK_KEY | INPUT_EVENT_MASK_BTN | INPUT_EVENT_MASK_ABS,
++    .event = nesso_panel_input,
++    .sync = nesso_panel_input_sync,
++};
++
++static const GraphicHwOps nesso_panel_ops = {
++    .gfx_update = nesso_panel_update,
++};
++
++static void nesso_panel_realize(DeviceState *dev, Error **errp)
++{
++    ESP32C6NessoPanelState *s = (ESP32C6NessoPanelState *)dev;
++    QemuInputHandlerState *hs;
++
++    s->mem = g_new0(uint16_t, MEM_W * MEM_H);
++    s->disp_on = true;
++    s->sleep = false;
++    s->con = graphic_console_init(dev, 0, &nesso_panel_ops, s);
++    qemu_console_resize(s->con, PANEL_W, PANEL_H);
++    s->refresh_bh = qemu_bh_new(nesso_panel_refresh, s);
++    hs = qemu_input_handler_register(dev, &nesso_panel_input_handler);
++    qemu_input_handler_activate(hs);
++    qemu_bh_schedule(s->refresh_bh);
++}
++
++static void nesso_panel_class_init(ObjectClass *klass, void *data)
++{
++    DeviceClass *dc = DEVICE_CLASS(klass);
++    dc->realize = nesso_panel_realize;
++}
++
++static const TypeInfo nesso_panel_info = {
++    .name = TYPE_ESP32C6_NESSO_PANEL,
++    .parent = TYPE_DEVICE,
++    .instance_size = sizeof(ESP32C6NessoPanelState),
++    .class_init = nesso_panel_class_init,
++};
++
++static void nesso_panel_register_types(void)
++{
++    type_register_static(&nesso_panel_info);
++}
++
++type_init(nesso_panel_register_types)
+diff --git a/hw/misc/esp32c6_rmt.c b/hw/misc/esp32c6_rmt.c
+new file mode 100644
+index 0000000..4c6ff88
+--- /dev/null
++++ b/hw/misc/esp32c6_rmt.c
+@@ -0,0 +1,281 @@
++/*
++ * ESP32-C6 RMT APB, FIFO and hardware-memory model.
++ *
++ * The UIFlow2 IR stack uses the new RMT TX encoder in non-DMA mode.  This
++ * model accepts both direct memory writes and APB FIFO writes, captures the
++ * resulting rmt_symbol_word_t stream, and raises the channel TX_END interrupt.
++ *
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++#include "qemu/osdep.h"
++#include "qemu/timer.h"
++#include "hw/irq.h"
++#include "hw/qdev-properties.h"
++#include "hw/misc/esp32c6_rmt.h"
++
++#define RMT_MEM_OFFSET      0x400
++#define RMT_MEM_SIZE        0x800
++#define RMT_TX_CHANNELS     2
++#define RMT_SYMBOLS_PER_CH  48
++
++#define RMT_CH_DATA(ch)     (0x00 + (ch) * 4)
++#define RMT_CH_TX_CONF0(ch) (0x10 + (ch) * 4)
++#define RMT_CH_RX_CONF0(ch) (0x18 + (ch) * 8)
++#define RMT_CH_RX_CONF1(ch) (0x1c + (ch) * 8)
++#define RMT_RX_STATUS(ch)   (0x30 + (ch) * 4)
++#define RMT_INT_RAW         0x38
++#define RMT_INT_ST          0x3c
++#define RMT_INT_ENA         0x40
++#define RMT_INT_CLR         0x44
++
++typedef struct Esp32C6RmtState {
++    SysBusDevice parent_obj;
++    MemoryRegion mmio;
++    MemoryRegion mem;
++    qemu_irq irq;
++    uint32_t regs[RMT_MEM_OFFSET / 4];
++    uint32_t symbols[RMT_MEM_SIZE / 4];
++    uint32_t int_ena;
++    uint32_t int_raw;
++    uint32_t pending_tx;
++    uint32_t pending_rx;
++    uint32_t fifo_index[2];
++    bool rx_injected[2];
++    bool trace;
++    QEMUTimer *tx_timer;
++    QEMUTimer *rx_timer;
++    FILE *tx_file;
++} Esp32C6RmtState;
++
++OBJECT_DECLARE_SIMPLE_TYPE(Esp32C6RmtState, ESP32C6_RMT)
++
++static void rmt_update_irq(Esp32C6RmtState *s)
++{
++    qemu_set_irq(s->irq, !!(s->int_raw & s->int_ena));
++}
++
++static void rmt_capture_tx(Esp32C6RmtState *s, uint32_t channel)
++{
++    uint32_t conf = s->regs[RMT_CH_TX_CONF0(channel) / 4];
++    uint32_t blocks = MAX((conf >> 16) & 0x7, 1);
++    uint32_t limit = MIN(blocks * RMT_SYMBOLS_PER_CH,
++                         RMT_SYMBOLS_PER_CH);
++    uint32_t base = channel * RMT_SYMBOLS_PER_CH;
++    uint32_t count = 0;
++
++    for (uint32_t i = 0; i < limit; i++) {
++        uint32_t symbol = s->symbols[base + i];
++        if ((symbol & 0x7fff) == 0 &&
++            ((symbol >> 16) & 0x7fff) == 0) {
++            break;
++        }
++        count++;
++    }
++    if (!s->tx_file) {
++        const char *path = getenv("M5SW_RMT_TX_FILE");
++        if (path) {
++            s->tx_file = fopen(path, "wb");
++        }
++    }
++    if (s->tx_file && count) {
++        fwrite(&s->symbols[base], sizeof(uint32_t), count, s->tx_file);
++        fflush(s->tx_file);
++    }
++    if (s->trace) {
++        fprintf(stderr,
++                "[c6-rmt] tx channel=%u symbols=%u blocks=%u fifo=%u\n",
++                channel, count, blocks, s->fifo_index[channel]);
++    }
++    s->int_raw |= 1u << channel;
++    rmt_update_irq(s);
++}
++
++static void rmt_tx_timer(void *opaque)
++{
++    Esp32C6RmtState *s = opaque;
++    uint32_t pending = s->pending_tx;
++    s->pending_tx = 0;
++
++    for (uint32_t channel = 0; channel < RMT_TX_CHANNELS; channel++) {
++        if (pending & (1u << channel)) {
++            rmt_capture_tx(s, channel);
++        }
++    }
++}
++
++static void rmt_rx_timer(void *opaque)
++{
++    Esp32C6RmtState *s = opaque;
++    uint32_t pending = s->pending_rx;
++    s->pending_rx = 0;
++
++    for (uint32_t channel = 0; channel < 2; channel++) {
++        if (pending & (1u << channel)) {
++            s->int_raw |= 1u << (2 + channel);
++        }
++    }
++    rmt_update_irq(s);
++}
++
++static void rmt_inject_rx(Esp32C6RmtState *s, uint32_t channel)
++{
++    const char *path = getenv("M5SW_RMT_RX_FILE");
++    g_autofree uint8_t *data = NULL;
++    gsize size = 0;
++    uint32_t count;
++    uint32_t base = (2 + channel) * RMT_SYMBOLS_PER_CH;
++
++    if (!path || s->rx_injected[channel] ||
++        !g_file_get_contents(path, (gchar **)&data, &size, NULL)) {
++        return;
++    }
++    count = MIN(size / sizeof(uint32_t), RMT_SYMBOLS_PER_CH);
++    memcpy(&s->symbols[base], data, count * sizeof(uint32_t));
++    s->regs[RMT_RX_STATUS(channel) / 4] = count;
++    s->rx_injected[channel] = true;
++    s->pending_rx |= 1u << channel;
++    timer_mod(s->rx_timer,
++              qemu_clock_get_ms(QEMU_CLOCK_REALTIME) + 20);
++    if (s->trace) {
++        fprintf(stderr, "[c6-rmt] rx channel=%u symbols=%u\n",
++                channel, count);
++    }
++}
++
++static uint64_t rmt_read(void *opaque, hwaddr addr, unsigned size)
++{
++    Esp32C6RmtState *s = opaque;
++
++    if (addr == RMT_INT_RAW) {
++        return s->int_raw;
++    }
++    if (addr == RMT_INT_ST) {
++        return s->int_raw & s->int_ena;
++    }
++    if (addr == RMT_INT_ENA) {
++        return s->int_ena;
++    }
++    return addr < RMT_MEM_OFFSET ? s->regs[addr / 4] : 0;
++}
++
++static void rmt_write(void *opaque, hwaddr addr, uint64_t value,
++                      unsigned size)
++{
++    Esp32C6RmtState *s = opaque;
++    uint32_t v = value;
++
++    if (s->trace) {
++        fprintf(stderr, "[c6-rmt] wr %03x <- %08x\n",
++                (unsigned)addr, v);
++    }
++    if (addr == RMT_INT_ENA) {
++        s->int_ena = v;
++        rmt_update_irq(s);
++        return;
++    }
++    if (addr == RMT_INT_CLR) {
++        s->int_raw &= ~v;
++        rmt_update_irq(s);
++        return;
++    }
++    if (addr < RMT_TX_CHANNELS * 4) {
++        uint32_t channel = addr / 4;
++        uint32_t index = s->fifo_index[channel];
++        if (index < RMT_SYMBOLS_PER_CH) {
++            s->symbols[channel * RMT_SYMBOLS_PER_CH + index] = v;
++            s->fifo_index[channel]++;
++        }
++        s->regs[addr / 4] = v;
++        return;
++    }
++    if (addr >= RMT_CH_TX_CONF0(0) &&
++        addr <= RMT_CH_TX_CONF0(RMT_TX_CHANNELS - 1)) {
++        uint32_t channel = (addr - RMT_CH_TX_CONF0(0)) / 4;
++        if (v & BIT(2)) {
++            s->fifo_index[channel] = 0;
++        }
++        s->regs[addr / 4] = v & ~1u;
++        if (v & BIT(0)) {
++            s->pending_tx |= 1u << channel;
++            timer_mod(s->tx_timer,
++                      qemu_clock_get_ms(QEMU_CLOCK_REALTIME) + 2);
++        }
++        return;
++    }
++    if (addr == RMT_CH_RX_CONF1(0) || addr == RMT_CH_RX_CONF1(1)) {
++        uint32_t channel = (addr - RMT_CH_RX_CONF1(0)) / 8;
++        bool was_enabled = s->regs[addr / 4] & BIT(0);
++        s->regs[addr / 4] = v;
++        if (!was_enabled && (v & BIT(0))) {
++            rmt_inject_rx(s, channel);
++        }
++        return;
++    }
++    if (addr < RMT_MEM_OFFSET) {
++        s->regs[addr / 4] = v;
++    }
++}
++
++static const MemoryRegionOps rmt_ops = {
++    .read = rmt_read,
++    .write = rmt_write,
++    .endianness = DEVICE_LITTLE_ENDIAN,
++    .valid.min_access_size = 4,
++    .valid.max_access_size = 4,
++    .impl.min_access_size = 4,
++    .impl.max_access_size = 4,
++};
++
++static void rmt_reset(DeviceState *dev)
++{
++    Esp32C6RmtState *s = ESP32C6_RMT(dev);
++
++    memset(s->regs, 0, sizeof(s->regs));
++    memset(s->symbols, 0, sizeof(s->symbols));
++    memset(s->fifo_index, 0, sizeof(s->fifo_index));
++    memset(s->rx_injected, 0, sizeof(s->rx_injected));
++    s->int_ena = 0;
++    s->int_raw = 0;
++    s->pending_tx = 0;
++    s->pending_rx = 0;
++    timer_del(s->tx_timer);
++    timer_del(s->rx_timer);
++}
++
++static void rmt_init(Object *obj)
++{
++    Esp32C6RmtState *s = ESP32C6_RMT(obj);
++    SysBusDevice *sbd = SYS_BUS_DEVICE(obj);
++
++    memory_region_init_io(&s->mmio, obj, &rmt_ops, s, TYPE_ESP32C6_RMT,
++                          RMT_MEM_OFFSET);
++    memory_region_init_ram_ptr(&s->mem, obj, TYPE_ESP32C6_RMT ".mem",
++                               RMT_MEM_SIZE, s->symbols);
++    sysbus_init_mmio(sbd, &s->mmio);
++    sysbus_init_mmio(sbd, &s->mem);
++    sysbus_init_irq(sbd, &s->irq);
++    s->trace = getenv("M5SW_RMT_TRACE") != NULL;
++    s->tx_timer = timer_new_ms(QEMU_CLOCK_REALTIME, rmt_tx_timer, s);
++    s->rx_timer = timer_new_ms(QEMU_CLOCK_REALTIME, rmt_rx_timer, s);
++}
++
++static void rmt_class_init(ObjectClass *klass, void *data)
++{
++    DeviceClass *dc = DEVICE_CLASS(klass);
++    device_class_set_legacy_reset(dc, rmt_reset);
++}
++
++static const TypeInfo rmt_info = {
++    .name = TYPE_ESP32C6_RMT,
++    .parent = TYPE_SYS_BUS_DEVICE,
++    .instance_size = sizeof(Esp32C6RmtState),
++    .instance_init = rmt_init,
++    .class_init = rmt_class_init,
++};
++
++static void rmt_register_types(void)
++{
++    type_register_static(&rmt_info);
++}
++
++type_init(rmt_register_types)
+diff --git a/hw/misc/esp32c6_soft_i2c.c b/hw/misc/esp32c6_soft_i2c.c
+new file mode 100644
+index 0000000..3ffeafb
+--- /dev/null
++++ b/hw/misc/esp32c6_soft_i2c.c
+@@ -0,0 +1,221 @@
++/*
++ * Software-I2C bridge for ESP32-C6 board autodetection.
++ *
++ * M5GFX bit-bangs SDA/SCL before it knows which board it is running on.
++ * Decode that GPIO waveform and forward complete transfers to QEMU's I2C
++ * bus, so the same PI4IOE/FT5x06 models answer both the probe and the
++ * hardware-I2C path after handover.
++ *
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++#include "qemu/osdep.h"
++#include "hw/gpio/esp32_gpio.h"
++#include "hw/i2c/i2c.h"
++#include "hw/misc/esp32c6_soft_i2c.h"
++
++typedef enum {
++    C6_SOFT_I2C_IDLE,
++    C6_SOFT_I2C_ADDR,
++    C6_SOFT_I2C_TX,
++    C6_SOFT_I2C_RX,
++    C6_SOFT_I2C_ACK_ADDR,
++    C6_SOFT_I2C_ACK_TX,
++    C6_SOFT_I2C_ACK_RX,
++} C6SoftI2CState;
++
++typedef struct C6SoftI2C {
++    I2CBus *bus;
++    int sda_pin;
++    int scl_pin;
++    int sda;
++    int scl;
++    bool active;
++    bool in_xfer;
++    bool read;
++    C6SoftI2CState state;
++    bool ack_pending;
++    bool master_ack;
++    bool ack_step;
++    unsigned bit;
++    uint8_t shift;
++    uint8_t rx;
++} C6SoftI2C;
++
++static void c6_soft_i2c_drive_sda(C6SoftI2C *s, int level)
++{
++    esp32_gpio_set_input(s->sda_pin, level ? 1 : 0);
++    s->sda = esp32_gpio_get_line(s->sda_pin);
++}
++
++static void c6_soft_i2c_release_sda(C6SoftI2C *s)
++{
++    esp32_gpio_set_input(s->sda_pin, 1);
++    s->sda = esp32_gpio_get_line(s->sda_pin);
++}
++
++static void c6_soft_i2c_end(C6SoftI2C *s)
++{
++    if (s->in_xfer) {
++        i2c_end_transfer(s->bus);
++        s->in_xfer = false;
++    }
++    c6_soft_i2c_release_sda(s);
++}
++
++static void c6_soft_i2c_line(void *opaque, int pin, int level)
++{
++    C6SoftI2C *s = opaque;
++    int old_sda = s->sda;
++    int old_scl = s->scl;
++
++    if (pin == s->sda_pin) {
++        s->sda = level;
++    } else if (pin == s->scl_pin) {
++        s->scl = level;
++    } else {
++        return;
++    }
++
++    if (getenv("M5SW_C6_I2C_TRACE")) {
++        fprintf(stderr, "[c6-soft-i2c] pin=%d level=%d sda=%d scl=%d state=%d\n",
++                pin, level, s->sda, s->scl, s->state);
++    }
++
++    if (old_scl && old_sda && !s->sda && s->scl) {
++        c6_soft_i2c_end(s);
++        s->active = true;
++        s->state = C6_SOFT_I2C_ADDR;
++        s->bit = 0;
++        s->shift = 0;
++        s->ack_step = false;
++        c6_soft_i2c_release_sda(s);
++        return;
++    }
++
++    if (old_scl && !old_sda && s->sda && s->scl) {
++        c6_soft_i2c_end(s);
++        s->active = false;
++        s->state = C6_SOFT_I2C_IDLE;
++        return;
++    }
++
++    if (!s->active) {
++        return;
++    }
++
++    if (!old_scl && s->scl) {
++        switch (s->state) {
++        case C6_SOFT_I2C_ADDR:
++        case C6_SOFT_I2C_TX:
++            s->shift = (s->shift << 1) | (s->sda ? 1 : 0);
++            if (++s->bit == 8) {
++                if (s->state == C6_SOFT_I2C_ADDR) {
++                    uint8_t addr = s->shift >> 1;
++                    s->read = s->shift & 1;
++                    s->in_xfer = i2c_start_transfer(s->bus, addr,
++                                                    s->read) == 0;
++                    s->ack_pending = s->in_xfer;
++                    s->ack_step = false;
++                    c6_soft_i2c_release_sda(s);
++                    s->state = C6_SOFT_I2C_ACK_ADDR;
++                } else {
++                    bool ack = s->in_xfer &&
++                               i2c_send(s->bus, s->shift) == 0;
++                    s->ack_pending = ack;
++                    s->ack_step = false;
++                    c6_soft_i2c_release_sda(s);
++                    s->state = C6_SOFT_I2C_ACK_TX;
++                }
++                s->bit = 0;
++            }
++            break;
++        case C6_SOFT_I2C_RX:
++            s->shift = (s->shift << 1) | (s->sda ? 1 : 0);
++            if (++s->bit == 8) {
++                s->state = C6_SOFT_I2C_ACK_RX;
++                s->ack_step = false;
++            }
++            break;
++        case C6_SOFT_I2C_ACK_RX:
++            if (s->ack_step) {
++                s->master_ack = s->sda;
++                s->ack_step = false;
++                s->bit = 0;
++            }
++            break;
++        default:
++            break;
++        }
++        return;
++    }
++
++    if (old_scl && !s->scl) {
++        switch (s->state) {
++        case C6_SOFT_I2C_ACK_ADDR:
++            if (!s->ack_step) {
++                c6_soft_i2c_drive_sda(s, s->ack_pending ? 0 : 1);
++                s->ack_step = true;
++            } else {
++                c6_soft_i2c_release_sda(s);
++                if (s->read) {
++                    s->rx = s->in_xfer ? i2c_recv(s->bus) : 0xff;
++                    s->state = C6_SOFT_I2C_RX;
++                    s->bit = 0;
++                    c6_soft_i2c_drive_sda(s, (s->rx >> 7) & 1);
++                } else {
++                    s->state = C6_SOFT_I2C_TX;
++                    s->bit = 0;
++                }
++            }
++            break;
++        case C6_SOFT_I2C_ACK_TX:
++            if (!s->ack_step) {
++                c6_soft_i2c_drive_sda(s, s->ack_pending ? 0 : 1);
++                s->ack_step = true;
++            } else {
++                c6_soft_i2c_release_sda(s);
++                s->state = C6_SOFT_I2C_TX;
++                s->bit = 0;
++            }
++            break;
++        case C6_SOFT_I2C_RX:
++            if (s->bit > 0 && s->bit < 8) {
++                c6_soft_i2c_drive_sda(s, (s->rx >> (7 - s->bit)) & 1);
++            }
++            break;
++        case C6_SOFT_I2C_ACK_RX:
++            if (!s->ack_step) {
++                c6_soft_i2c_release_sda(s);
++                s->ack_step = true;
++            } else if (s->master_ack && s->in_xfer) {
++                i2c_nack(s->bus);
++                s->state = C6_SOFT_I2C_IDLE;
++            } else if (s->in_xfer) {
++                s->rx = i2c_recv(s->bus);
++                s->state = C6_SOFT_I2C_RX;
++                s->bit = 0;
++                c6_soft_i2c_drive_sda(s, (s->rx >> 7) & 1);
++            } else {
++                s->state = C6_SOFT_I2C_IDLE;
++            }
++            break;
++        default:
++            break;
++        }
++    }
++}
++
++void esp32c6_soft_i2c_init_pins(I2CBus *bus, int sda_pin, int scl_pin)
++{
++    C6SoftI2C *s = g_new0(C6SoftI2C, 1);
++
++    s->bus = bus;
++    s->sda_pin = sda_pin;
++    s->scl_pin = scl_pin;
++    s->sda = 1;
++    s->scl = 1;
++    esp32_gpio_set_open_drain(sda_pin, true);
++    esp32_gpio_set_open_drain(scl_pin, true);
++    esp32_gpio_add_out_listener(sda_pin, c6_soft_i2c_line, s);
++    esp32_gpio_add_out_listener(scl_pin, c6_soft_i2c_line, s);
++}
+diff --git a/hw/misc/esp32c6_sx1262.c b/hw/misc/esp32c6_sx1262.c
+new file mode 100644
+index 0000000..75f9cce
+--- /dev/null
++++ b/hw/misc/esp32c6_sx1262.c
+@@ -0,0 +1,331 @@
++/*
++ * Semtech SX1262 SPI modem model for the Arduino Nesso N1.
++ *
++ * This implements the command/status/register/FIFO protocol and a local TX
++ * loopback packet path. RF propagation and multi-device airtime are out of
++ * scope; bytes still pass through the ESP32-C6 SPI2 controller on the board
++ * MOSI/MISO/SCK pins and GPIO23 chip select.
++ *
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++#include "qemu/osdep.h"
++#include "qemu/log.h"
++#include "hw/gpio/esp32_gpio.h"
++#include "hw/misc/esp32c6_sx1262.h"
++
++#define SX1262_MAX_PACKET 255
++
++typedef enum {
++    SX_IDLE,
++    SX_ARGS,
++    SX_RESPONSE,
++    SX_WRITE_BUFFER,
++    SX_READ_BUFFER,
++} Sx1262Mode;
++
++typedef struct Esp32C6Sx1262State {
++    Sx1262Mode mode;
++    uint8_t opcode;
++    uint8_t args[16];
++    uint8_t arg_count;
++    uint8_t expected_args;
++    uint8_t response[264];
++    uint16_t response_len;
++    uint16_t response_pos;
++    uint8_t tx_packet[SX1262_MAX_PACKET];
++    uint8_t rx_packet[SX1262_MAX_PACKET];
++    uint16_t tx_len;
++    uint16_t rx_len;
++    uint16_t rx_pos;
++    uint16_t irq_status;
++    uint16_t registers[16];
++    int soft_cs;
++    int soft_sck;
++    int soft_mosi;
++    int soft_miso;
++    bool soft_selected;
++    int soft_sck_level;
++    uint8_t soft_tx_byte;
++    uint8_t soft_rx_byte;
++    uint8_t soft_bit_count;
++} Esp32C6Sx1262State;
++
++static uint8_t sx1262_status(void)
++{
++    return 0x20; /* STDBY_RC, command status OK */
++}
++
++static void sx1262_set_response(Esp32C6Sx1262State *s,
++                                const uint8_t *data, uint16_t size)
++{
++    memcpy(s->response, data, MIN(size, sizeof(s->response)));
++    s->response_len = MIN(size, sizeof(s->response));
++    s->response_pos = 0;
++    s->mode = SX_RESPONSE;
++}
++
++static void sx1262_command(Esp32C6Sx1262State *s)
++{
++    uint8_t response[4] = { sx1262_status(), 0, 0, 0 };
++
++    switch (s->opcode) {
++    case 0x02: /* CLR_IRQ_STATUS */
++        s->irq_status &= ~(((uint16_t)s->args[0] << 8) | s->args[1]);
++        s->mode = SX_IDLE;
++        break;
++    case 0x07: /* CLR_ERRORS */
++        s->mode = SX_IDLE;
++        break;
++    case 0x08: /* CFG_DIO_IRQ */
++        s->mode = SX_IDLE;
++        break;
++    case 0x0d: { /* WRITE_REGISTER */
++        uint16_t addr = ((uint16_t)s->args[0] << 8) | s->args[1];
++        s->registers[(addr >> 4) & 0xf] = s->args[2];
++        s->mode = SX_IDLE;
++        break;
++    }
++    case 0x0e: /* WRITE_BUFFER */
++        s->tx_len = 0;
++        s->mode = SX_WRITE_BUFFER;
++        break;
++    case 0x12: /* GET_IRQ_STATUS */
++        response[1] = s->irq_status >> 8;
++        response[2] = s->irq_status;
++        sx1262_set_response(s, response, 3);
++        break;
++    case 0x13: /* GET_RX_BUFFER_STATUS */
++        response[1] = s->rx_len;
++        response[2] = 0;
++        sx1262_set_response(s, response, 3);
++        break;
++    case 0x14: /* GET_PACKET_STATUS */
++        response[1] = 0xb0;
++        response[2] = 0x08;
++        response[3] = 0xb0;
++        sx1262_set_response(s, response, 4);
++        break;
++    case 0x17: /* GET_ERROR */
++        sx1262_set_response(s, response, 3);
++        break;
++    case 0x1d: { /* READ_REGISTER */
++        uint16_t addr = ((uint16_t)s->args[0] << 8) | s->args[1];
++        response[0] = s->registers[(addr >> 4) & 0xf];
++        sx1262_set_response(s, response, 1);
++        break;
++    }
++    case 0x1e: /* READ_BUFFER */
++        s->rx_pos = 0;
++        response[0] = sx1262_status();
++        sx1262_set_response(s, response, 1);
++        s->mode = SX_READ_BUFFER;
++        break;
++    case 0x80: /* SET_STANDBY */
++    case 0x84: /* SET_SLEEP */
++    case 0x82: /* SET_RX */
++    case 0x83: /* SET_TX */
++    case 0x86: /* SET_RF_FREQUENCY */
++    case 0x89: /* CALIBRATE */
++    case 0x8a: /* SET_PACKET_TYPE */
++    case 0x8b: /* SET_MODULATION_PARAMS */
++    case 0x8c: /* SET_PACKET_PARAMS */
++    case 0x8e: /* SET_TX_PARAMS */
++    case 0x8f: /* SET_BUFFER_BASE_ADDRESS */
++    case 0x95: /* SET_PA_CONFIG */
++    case 0x97: /* SET_DIO3_AS_TCXO_CTRL */
++    case 0x98: /* CALIBRATE_IMAGE */
++    case 0x9d: /* SET_DIO2_AS_RF_SWITCH_CTRL */
++        if (s->opcode == 0x83) {
++            memcpy(s->rx_packet, s->tx_packet, s->tx_len);
++            s->rx_len = s->tx_len;
++            s->irq_status = 1; /* TX_DONE */
++        } else if (s->opcode == 0x82 && s->rx_len) {
++            s->irq_status = 2; /* RX_DONE */
++        }
++        s->mode = SX_IDLE;
++        break;
++    case 0xc0: /* GET_STATUS */
++        response[0] = sx1262_status();
++        sx1262_set_response(s, response, 1);
++        break;
++    default:
++        s->mode = SX_IDLE;
++        break;
++    }
++}
++
++static uint8_t sx1262_transfer(void *opaque, uint8_t value)
++{
++    Esp32C6Sx1262State *s = opaque;
++
++    if (getenv("M5SW_SX1262_TRACE")) {
++        fprintf(stderr, "[c6-sx1262] mode=%d tx=%02x\n", s->mode, value);
++    }
++
++    switch (s->mode) {
++    case SX_IDLE:
++        s->opcode = value;
++        s->arg_count = 0;
++        s->expected_args = 0;
++        s->response_pos = 0;
++        s->response_len = 0;
++        switch (value) {
++        case 0x02: s->expected_args = 2; break;
++        case 0x07: s->expected_args = 1; break;
++        case 0x08: s->expected_args = 8; break;
++        case 0x0d: s->expected_args = 3; break;
++        case 0x0e: s->expected_args = 1; break;
++        case 0x1d: s->expected_args = 3; break;
++        case 0x1e: s->expected_args = 1; break;
++        case 0x80: s->expected_args = 1; break;
++        case 0x82: s->expected_args = 3; break;
++        case 0x83: s->expected_args = 3; break;
++        case 0x84: s->expected_args = 1; break;
++        case 0x86: s->expected_args = 4; break;
++        case 0x89: s->expected_args = 1; break;
++        case 0x8a: s->expected_args = 1; break;
++        case 0x8b: s->expected_args = 4; break;
++        case 0x8c: s->expected_args = 6; break;
++        case 0x8e: s->expected_args = 2; break;
++        case 0x8f: s->expected_args = 2; break;
++        case 0x95: s->expected_args = 4; break;
++        case 0x97: s->expected_args = 4; break;
++        case 0x98: s->expected_args = 2; break;
++        case 0x9d: s->expected_args = 1; break;
++        default: break;
++        }
++        if (s->expected_args == 0) {
++            sx1262_command(s);
++        } else {
++            s->mode = SX_ARGS;
++        }
++        return sx1262_status();
++    case SX_ARGS:
++        if (s->arg_count < sizeof(s->args)) {
++            s->args[s->arg_count] = value;
++        }
++        s->arg_count++;
++        if (s->arg_count >= s->expected_args) {
++            sx1262_command(s);
++        }
++        return sx1262_status();
++    case SX_RESPONSE:
++        if (s->response_pos < s->response_len) {
++            return s->response[s->response_pos++];
++        }
++        return sx1262_status();
++    case SX_WRITE_BUFFER:
++        if (s->tx_len < SX1262_MAX_PACKET) {
++            s->tx_packet[s->tx_len++] = value;
++        }
++        return sx1262_status();
++    case SX_READ_BUFFER:
++        if (!s->response_pos) {
++            s->response_pos++;
++            return sx1262_status();
++        }
++        if (s->rx_pos < s->rx_len) {
++            return s->rx_packet[s->rx_pos++];
++        }
++        return 0;
++    default:
++        return sx1262_status();
++    }
++}
++
++static void sx1262_soft_prepare_next(Esp32C6Sx1262State *s)
++{
++    if (s->mode == SX_RESPONSE &&
++        s->response_pos < s->response_len) {
++        s->soft_rx_byte = s->response[s->response_pos];
++    } else if (s->mode == SX_READ_BUFFER &&
++               s->response_pos > 0 && s->rx_pos < s->rx_len) {
++        s->soft_rx_byte = s->rx_packet[s->rx_pos];
++    } else {
++        s->soft_rx_byte = sx1262_status();
++    }
++}
++
++static void sx1262_cs_changed(void *opaque, int pin, int level)
++{
++    Esp32C6Sx1262State *s = opaque;
++
++    if (getenv("M5SW_SX1262_TRACE")) {
++        fprintf(stderr, "[c6-sx1262] cs pin=%d level=%d\n", pin, level);
++    }
++    if (level) {
++        s->mode = SX_IDLE;
++        s->response_pos = 0;
++        s->response_len = 0;
++    }
++}
++
++static void sx1262_soft_pin_changed(void *opaque, int pin, int level)
++{
++    Esp32C6Sx1262State *s = opaque;
++
++    if (pin == s->soft_cs) {
++        sx1262_cs_changed(opaque, pin, level);
++        s->soft_selected = !level;
++        s->soft_bit_count = 0;
++        s->soft_tx_byte = 0;
++        s->soft_rx_byte = sx1262_status();
++        esp32_gpio_force_line(s->soft_miso,
++                              !!(s->soft_rx_byte & 0x80));
++        return;
++    }
++    if (pin != s->soft_sck || !s->soft_selected) {
++        return;
++    }
++    if (level && !s->soft_sck_level) {
++        s->soft_tx_byte = (s->soft_tx_byte << 1) |
++                          esp32_gpio_get_line(s->soft_mosi);
++        s->soft_bit_count++;
++        if (s->soft_bit_count == 8) {
++            sx1262_transfer(s, s->soft_tx_byte);
++            sx1262_soft_prepare_next(s);
++            s->soft_tx_byte = 0;
++            s->soft_bit_count = 0;
++        }
++    } else if (!level) {
++        esp32_gpio_force_line(s->soft_miso,
++                              !!(s->soft_rx_byte & 0x80));
++        s->soft_rx_byte <<= 1;
++    }
++    s->soft_sck_level = level;
++}
++
++void esp32c6_sx1262_attach(DeviceState *spi, int cs_pin,
++                           int busy_pin, int dio1_pin)
++{
++    Esp32C6Sx1262State *s = g_new0(Esp32C6Sx1262State, 1);
++
++    esp32c3_spi_set_m5_slave(spi, cs_pin, s, sx1262_transfer);
++    esp32_gpio_add_out_listener(cs_pin, sx1262_cs_changed, s);
++    esp32_gpio_set_input(busy_pin, 0);
++    esp32_gpio_force_line(busy_pin, 0);
++    esp32_gpio_set_input(dio1_pin, 0);
++    esp32_gpio_force_line(dio1_pin, 0);
++}
++
++void esp32c6_sx1262_attach_soft_spi(int cs_pin, int sck_pin,
++                                   int mosi_pin, int miso_pin,
++                                   int busy_pin, int dio1_pin)
++{
++    Esp32C6Sx1262State *s = g_new0(Esp32C6Sx1262State, 1);
++
++    s->soft_cs = cs_pin;
++    s->soft_sck = sck_pin;
++    s->soft_mosi = mosi_pin;
++    s->soft_miso = miso_pin;
++    s->soft_rx_byte = sx1262_status();
++    esp32_gpio_add_out_listener(cs_pin, sx1262_soft_pin_changed, s);
++    esp32_gpio_add_out_listener(sck_pin, sx1262_soft_pin_changed, s);
++    esp32_gpio_add_out_listener(mosi_pin, sx1262_soft_pin_changed, s);
++    esp32_gpio_set_input(busy_pin, 0);
++    esp32_gpio_force_line(busy_pin, 0);
++    esp32_gpio_set_input(dio1_pin, 0);
++    esp32_gpio_force_line(dio1_pin, 0);
++    esp32_gpio_set_input(miso_pin, 1);
++    esp32_gpio_force_line(miso_pin, 1);
++}
+diff --git a/hw/misc/meson.build b/hw/misc/meson.build
+index 0ac4b77..f99c722 100644
+--- a/hw/misc/meson.build
++++ b/hw/misc/meson.build
+@@ -166,10 +166,16 @@ system_ss.add(when: 'CONFIG_RISCV_ESP32C6', if_true: files(
+   'esp32c6_lp.c',
+   'esp32c6_modem.c',
+   'esp32c6_pcr.c',
++  'esp32c6_rmt.c',
++  'esp32c6_i2s.c',
+   'esp32c6_spi_mem.c',
++  'esp32c6_sx1262.c',
+   'esp_sha.c',
+   'esp32c3_sha.c',
+   'esp32c6_sha.c',
++  'esp32c6_board_i2c.c',
++  'esp32c6_nesso_panel.c',
++  'esp32c6_soft_i2c.c',
+ ))
+ 
+ system_ss.add(when: 'CONFIG_XTENSA_ESP32S3', if_true: files(
+diff --git a/hw/riscv/esp32c6.c b/hw/riscv/esp32c6.c
+index f8b5d9c..0c76a05 100644
+--- a/hw/riscv/esp32c6.c
++++ b/hw/riscv/esp32c6.c
+@@ -45,9 +45,17 @@
+ #include "hw/riscv/esp32c6_intmatrix.h"
+ #include "hw/misc/esp32c6_intpri.h"
+ #include "hw/misc/esp32c6_sha.h"
++#include "hw/i2c/esp32_i2c.h"
++#include "hw/misc/esp32c6_board_i2c.h"
++#include "hw/misc/esp32c6_nesso_panel.h"
++#include "hw/misc/esp32c6_rmt.h"
++#include "hw/misc/esp32c6_soft_i2c.h"
++#include "hw/misc/esp32c6_sx1262.h"
++#include "hw/misc/esp32c6_i2s.h"
+ #include "hw/timer/esp32c6_timg.h"
+ #include "hw/timer/esp32c6_systimer.h"
+ #include "hw/ssi/esp32c6_spi.h"
++#include "hw/ssi/esp32c3_spi.h"
+ #include "hw/dma/esp32c6_gdma.h"
+ 
+ #define ESP32C6_RESET_ADDRESS       0x40000000
+@@ -57,6 +65,8 @@
+ #define ESP32C6_IRAM_SIZE           (512 * 1024)
+ #define ESP32C6_RTC_SIZE            (16 * 1024)
+ #define ESP32C6_IROM_SIZE           (320 * 1024)
++#define ESP32C6_APB_SARADC_SIZE    0x100
++#define ESP32C6_APB_SARADC_BASE    0x6000e000
+ 
+ struct Esp32C6MachineState {
+     MachineState parent;
+@@ -85,6 +95,10 @@ struct Esp32C6MachineState {
+     ESP32C6SpiMemState spi_mem;
+     ESP32C6I2cAnaMstState i2c_ana_mst;
+     ESP32C6ModemState modem;
++    DeviceState *i2c0;
++    DeviceState *spi2;
++    uint32_t saradc_regs[ESP32C6_APB_SARADC_SIZE / sizeof(uint32_t)];
++    MemoryRegion saradc_iomem;
+ };
+ 
+ #define TYPE_ESP32C6_MACHINE MACHINE_TYPE_NAME("esp32c6")
+@@ -142,6 +156,7 @@ static void esp32c6_init_spi_flash(Esp32C6MachineState *ms, BlockBackend *blk)
+     DeviceState *flash_dev = qdev_new(flash_model);
+     qdev_prop_set_drive(flash_dev, "drive", blk);
+     qdev_prop_set_uint8(flash_dev, "cs", 1);
++    qdev_prop_set_bit(flash_dev, "four-bytes-address", true);
+     qdev_realize(flash_dev, spi_bus, &error_fatal);
+     qdev_connect_gpio_out_named(spi_master, SSI_GPIO_CS, 0,
+                                 qdev_get_gpio_in_named(flash_dev, SSI_GPIO_CS, 0));
+@@ -230,6 +245,52 @@ static void esp32c6_load_firmware(MachineState *machine)
+     }
+ }
+ 
++/*
++ * The C6 bootloader calibrates the temperature sensor through the APB
++ * SARADC and spins on APB_SARADC_INT_RAW[31] after starting a one-shot
++ * ADC1 sample.  The real conversion latency is not relevant to firmware
++ * boot, so report the done bit as soon as the start bit is written.
++ */
++static uint64_t esp32c6_saradc_read(void *opaque, hwaddr addr,
++                                     unsigned int size)
++{
++    Esp32C6MachineState *s = opaque;
++    uint32_t value;
++
++    if (addr >= ESP32C6_APB_SARADC_SIZE || (addr & 3)) {
++        return 0;
++    }
++    value = s->saradc_regs[addr / 4];
++    if (addr == 0x44 && (s->saradc_regs[0x20 / 4] & (1u << 31))) {
++        value |= 1u << 31;
++    }
++    return value;
++}
++
++static void esp32c6_saradc_write(void *opaque, hwaddr addr,
++                                 uint64_t value, unsigned int size)
++{
++    Esp32C6MachineState *s = opaque;
++
++    if (addr >= ESP32C6_APB_SARADC_SIZE || (addr & 3)) {
++        return;
++    }
++    if (addr == 0x44) {
++        s->saradc_regs[addr / 4] &= ~(uint32_t)value;
++        return;
++    }
++    s->saradc_regs[addr / 4] = (uint32_t)value;
++    if (addr == 0x20 && (value & (1u << 31))) {
++        s->saradc_regs[0x44 / 4] |= 1u << 31;
++    }
++}
++
++static const MemoryRegionOps esp32c6_saradc_ops = {
++    .read = esp32c6_saradc_read,
++    .write = esp32c6_saradc_write,
++    .endianness = DEVICE_LITTLE_ENDIAN,
++};
++
+ static void esp32c6_machine_init(MachineState *machine)
+ {
+     BlockBackend *blk = NULL;
+@@ -355,6 +416,23 @@ static void esp32c6_machine_init(MachineState *machine)
+         }
+     }
+ 
++    /* HP SPI2: display bus on Nesso N1. */
++    {
++        ms->spi2 = qdev_new(TYPE_ESP32C3_SPI);
++        qdev_prop_set_bit(ms->spi2, "m5-spi2", true);
++        sysbus_realize_and_unref(SYS_BUS_DEVICE(ms->spi2), &error_fatal);
++        MemoryRegion *mr = sysbus_mmio_get_region(SYS_BUS_DEVICE(ms->spi2), 0);
++        memory_region_add_subregion_overlap(sys_mem, 0x60081000, mr, 0);
++
++        DeviceState *panel = qdev_new(TYPE_ESP32C6_NESSO_PANEL);
++        object_property_add_child(qdev_get_machine(), "nesso-panel",
++                                  OBJECT(panel));
++        qdev_realize(panel, NULL, &error_fatal);
++        esp32c3_spi_set_m5_sink(ms->spi2, panel,
++                                esp32c6_nesso_panel_write);
++        esp32c6_sx1262_attach_soft_spi(23, 20, 21, 22, 19, 15);
++    }
++
+     /* UARTs */
+     for (int i = 0; i < ESP32C6_UART_COUNT; ++i) {
+         const hwaddr uart_base[] = { DR_REG_UART_BASE, DR_REG_UART1_BASE };
+@@ -372,6 +450,67 @@ static void esp32c6_machine_init(MachineState *machine)
+         memory_region_add_subregion_overlap(sys_mem, DR_REG_GPIO_BASE, mr, 0);
+     }
+ 
++    /* RMT: TX channels 0/1, RX channels 2/3, plus hardware symbol RAM. */
++    {
++        DeviceState *rmt = qdev_new(TYPE_ESP32C6_RMT);
++        sysbus_realize_and_unref(SYS_BUS_DEVICE(rmt), &error_fatal);
++        memory_region_add_subregion_overlap(
++            sys_mem, 0x60006000,
++            sysbus_mmio_get_region(SYS_BUS_DEVICE(rmt), 0), 1);
++        memory_region_add_subregion_overlap(
++            sys_mem, 0x60006400,
++            sysbus_mmio_get_region(SYS_BUS_DEVICE(rmt), 1), 1);
++        sysbus_connect_irq(SYS_BUS_DEVICE(rmt), 0,
++                           qdev_get_gpio_in(intmatrix_dev, 49));
++    }
++
++    /*
++     * ESP32-C6 HP I2C0.  Nesso N1 exposes its PI4IOE expanders and FT5x06
++     * touch controller through this bus.  The same bus is also attached to
++     * the software-I2C bridge used by M5GFX's pre-board-detect probe.
++     */
++    {
++        ms->i2c0 = qdev_new(TYPE_ESP32_I2C);
++        sysbus_realize_and_unref(SYS_BUS_DEVICE(ms->i2c0), &error_fatal);
++        MemoryRegion *mr = sysbus_mmio_get_region(SYS_BUS_DEVICE(ms->i2c0), 0);
++        memory_region_add_subregion_overlap(sys_mem, DR_REG_I2C_EXT_BASE, mr, 0);
++        sysbus_connect_irq(SYS_BUS_DEVICE(ms->i2c0), 0,
++                           qdev_get_gpio_in(intmatrix_dev,
++                                            C6_ETS_I2C_EXT0_INTR_SOURCE));
++
++        I2CBus *i2c_bus = (I2CBus *)qdev_get_child_bus(ms->i2c0, "i2c");
++        static const struct {
++            const char *name;
++            const char *model;
++            uint8_t address;
++        } board_i2c_devs[] = {
++            { "nesso-pi4ioe1", "pi4ioe", 0x43 },
++            { "nesso-pi4ioe2", "pi4ioe", 0x44 },
++            { "nesso-ft5x06", "ft5x06", 0x38 },
++            { "nesso-bmi270", "bmi270", 0x68 },
++            { "nesso-bq27220", "bq27220", 0x55 },
++            { "nesso-aw32001", "aw32001", 0x49 },
++        };
++        for (int i = 0; i < ARRAY_SIZE(board_i2c_devs); i++) {
++            DeviceState *dev = qdev_new(TYPE_ESP32C6_BOARD_I2C_DEV);
++            qdev_prop_set_string(dev, "model", board_i2c_devs[i].model);
++            qdev_prop_set_uint8(dev, "address", board_i2c_devs[i].address);
++            object_property_add_child(qdev_get_machine(), board_i2c_devs[i].name,
++                                      OBJECT(dev));
++            qdev_realize_and_unref(dev, (BusState *)i2c_bus, &error_fatal);
++        }
++        esp32c6_soft_i2c_init_pins(i2c_bus, 10, 8);
++    }
++
++    /*
++     * Nesso N1 strap topology seen by M5GFX: GPIO18 is tied low and the
++     * SYS I2C pads are pulled high.  The touch controller owns GPIO3.
++     */
++    esp32_gpio_set_input(18, 0);
++    esp32_gpio_set_input(8, 1);
++    esp32_gpio_set_input(10, 1);
++    esp32_gpio_force_line(3, 1);
++
+     /* Cache (EXTMEM) */
+     {
+         if (blk) {
+@@ -427,6 +566,16 @@ static void esp32c6_machine_init(MachineState *machine)
+         memory_region_add_subregion_overlap(sys_mem, ESP32C6_I2C_ANA_MST_BASE, mr, 0);
+     }
+ 
++    /* APB SARADC: bootloader temperature-sensor calibration handshake. */
++    {
++        memory_region_init_io(&ms->saradc_iomem, OBJECT(machine),
++                              &esp32c6_saradc_ops, ms,
++                              "esp32c6.apb_saradc",
++                              ESP32C6_APB_SARADC_SIZE);
++        memory_region_add_subregion_overlap(sys_mem, ESP32C6_APB_SARADC_BASE,
++                                            &ms->saradc_iomem, 0);
++    }
++
+     /* GDMA */
+     {
+         object_property_set_link(OBJECT(&ms->gdma), "soc_mr", OBJECT(dram), &error_abort);
+@@ -441,6 +590,9 @@ static void esp32c6_machine_init(MachineState *machine)
+         }
+     }
+ 
++    /* I2S0: Nesso N1 GPIO11 1-bit delta-sigma buzzer output. */
++    esp32c6_i2s_board_init(sys_mem, &ms->gdma, intmatrix_dev);
++
+     /* SHA */
+     {
+         ms->sha.parent.parent.gdma = ESP_GDMA(&ms->gdma);
+diff --git a/hw/riscv/esp32c6_intmatrix.c b/hw/riscv/esp32c6_intmatrix.c
+index 74c36a9..bcff67a 100644
+--- a/hw/riscv/esp32c6_intmatrix.c
++++ b/hw/riscv/esp32c6_intmatrix.c
+@@ -70,6 +70,19 @@ static bool line_should_assert(ESP32C6IntMatrixState *s, int line)
+            (s->irq_prio[line] >= s->irq_thres);
+ }
+ 
++static void trace_irq_line(ESP32C6IntMatrixState *s, int line)
++{
++    if (!getenv("M5SW_C6_IRQ_TRACE")) {
++        return;
++    }
++    for (int i = 0; i < ESP32C6_INT_MATRIX_INPUTS; i++) {
++        if (s->irq_map[i] == line && LEVELS_SET(s->irq_levels, i)) {
++            fprintf(stderr, "[c6-irq] line=%d source=%d\n", line, i);
++            return;
++        }
++    }
++}
++
+ static void update_line(ESP32C6IntMatrixState *s, int line)
+ {
+     if (line == 0) {
+@@ -77,6 +90,7 @@ static void update_line(ESP32C6IntMatrixState *s, int line)
+     }
+ 
+     if (line_should_assert(s, line)) {
++        trace_irq_line(s, line);
+         qemu_irq_raise(s->out_irqs[line]);
+     } else {
+         qemu_irq_lower(s->out_irqs[line]);
+diff --git a/hw/ssi/esp32c3_spi.c b/hw/ssi/esp32c3_spi.c
+index e8bd33a..08546c9 100644
+--- a/hw/ssi/esp32c3_spi.c
++++ b/hw/ssi/esp32c3_spi.c
+@@ -19,6 +19,7 @@
+ #include "hw/qdev-properties.h"
+ #include "hw/ssi/ssi.h"
+ #include "hw/ssi/esp32c3_spi.h"
++#include "hw/gpio/esp32_gpio.h"
+ #include "qemu/error-report.h"
+ 
+ #define SPI1_DEBUG      0
+@@ -48,6 +49,8 @@ typedef struct ESP32C3SpiTransaction {
+ 
+     uint32_t addr;
+     uint32_t addr_bytes;
++    uint8_t mode_byte;
++    bool has_mode_byte;
+ 
+     uint32_t dummy_bytes;
+ 
+@@ -76,22 +79,26 @@ static uint64_t esp32c3_spi_read(void *opaque, hwaddr addr, unsigned int size)
+             r = s->mem_ctrl1;
+             break;
+         case A_SPI_MEM_CTRL2:
++            if (s->m5_spi2) {
++                r = s->mem_user;
++                break;
++            }
+             r = s->mem_ctrl2;
+             break;
+         case A_SPI_MEM_CLOCK:
+-            r = s->mem_clock;
++            r = s->m5_spi2 ? s->mem_user1 : s->mem_clock;
+             break;
+         case A_SPI_MEM_USER:
+             r = s->mem_user;
+             break;
+         case A_SPI_MEM_USER1:
+-            r = s->mem_user1;
++            r = s->m5_spi2 ? s->mem_mosi_len : s->mem_user1;
+             break;
+         case A_SPI_MEM_USER2:
+             r = s->mem_user2;
+             break;
+         case A_SPI_MEM_MISO_DLEN:
+-            r = s->mem_miso_len;
++            r = s->m5_spi2 ? s->mem_mosi_len : s->mem_miso_len;
+             break;
+         case A_SPI_MEM_MOSI_DLEN:
+             r = s->mem_mosi_len;
+@@ -99,8 +106,29 @@ static uint64_t esp32c3_spi_read(void *opaque, hwaddr addr, unsigned int size)
+         case A_SPI_MEM_RD_STATUS:
+             r = s->mem_rd_st;
+             break;
++        case 0x34:
++            r = s->dma_int_ena;
++            break;
++        case 0x38:
++            r = 0;
++            break;
++        case 0x3c:
++            r = s->dma_int_raw;
++            break;
++        case 0x44:
++            r = 0;
++            break;
+         case A_SPI_MEM_W0...A_SPI_MEM_W15:
+             r = s->data_reg[(addr - A_SPI_MEM_W0) / sizeof(uint32_t)];
++            /*
++             * Nesso N1's ST7789 returns 0x00000081 for the RDDID
++             * transaction used by M5GFX's autodetect.  The generic SPI
++             * model has no panel attached, so provide that one-board ID
++             * explicitly for the C6 display port.
++             */
++            if (s->m5_spi2 && addr == A_SPI_MEM_W0) {
++                r = 0x00000081;
++            }
+             break;
+         case A_SPI_MEM_SUS_STATUS:
+             r = s->mem_sus_st;
+@@ -112,6 +140,24 @@ static uint64_t esp32c3_spi_read(void *opaque, hwaddr addr, unsigned int size)
+             break;
+     }
+ 
++    /*
++     * The M5GFX SPI driver uses the plain SPI_W0..W15 register window at
++     * 0x98 on the C6 HP SPI2 port, while the flash-facing SPI_MEM window
++     * lives at 0x58.  Aliasing the data window for the board display port
++     * lets the generic bus return the ST7789 RDDID value and pixel FIFO.
++     */
++    if (s->m5_spi2 && addr >= 0x98 && addr < 0xd8) {
++        r = s->data_reg[(addr - 0x98) / sizeof(uint32_t)];
++        if (addr == 0x98) {
++            r = 0x00000081;
++        }
++    }
++
++    if (s->m5_spi2 && getenv("M5SW_C6_SPI2_TRACE")) {
++        fprintf(stderr, "[c6-spi2] rd 0x%03" HWADDR_PRIx " = 0x%08" PRIx64 "\n",
++                addr, r);
++    }
++
+ #if SPI1_DEBUG
+     info_report("[SPI1] Reading 0x%lx (0x%lx)", addr, r);
+ #endif
+@@ -127,11 +173,17 @@ static void esp32c3_spi_txrx_buffer(ESP32C3SpiState *s,
+     int bytes = MAX(tx_bytes, rx_bytes);
+     for (int i = 0; i < bytes; ++i) {
+         uint8_t byte = 0;
+-        if (byte < tx_bytes) {
++        uint32_t res;
++        if (i < tx_bytes) {
+             memcpy(&byte, tx + i, 1);
+         }
+-        uint32_t res = ssi_transfer(s->spi, byte);
+-        if (byte < rx_bytes) {
++        if (s->m5_slave_transfer &&
++            !esp32_gpio_get_line(s->m5_slave_cs)) {
++            res = s->m5_slave_transfer(s->m5_slave_opaque, byte);
++        } else {
++            res = ssi_transfer(s->spi, byte);
++        }
++        if (i < rx_bytes) {
+             memcpy(rx + i, &res, 1);
+         }
+     }
+@@ -139,7 +191,12 @@ static void esp32c3_spi_txrx_buffer(ESP32C3SpiState *s,
+ 
+ static void esp32c3_spi_dummy_cycles(ESP32C3SpiState *s, uint32_t dummy_bytes) {
+     for (int i = 0; i < dummy_bytes; i++) {
+-        ssi_transfer(s->spi, 0);
++        if (s->m5_slave_transfer &&
++            !esp32_gpio_get_line(s->m5_slave_cs)) {
++            s->m5_slave_transfer(s->m5_slave_opaque, 0);
++        } else {
++            ssi_transfer(s->spi, 0);
++        }
+     }
+ }
+ 
+@@ -157,9 +214,28 @@ static void esp32c3_spi_perform_transaction(ESP32C3SpiState *s, ESP32C3SpiTransa
+     qemu_set_irq(s->cs_gpio[0], 0);
+     esp32c3_spi_txrx_buffer(s, &t->cmd, t->cmd_bytes, NULL, 0);
+     esp32c3_spi_txrx_buffer(s, &t->addr, t->addr_bytes, NULL, 0);
++    if (t->has_mode_byte) {
++        esp32c3_spi_txrx_buffer(s, &t->mode_byte, 1, NULL, 0);
++    }
+     esp32c3_spi_dummy_cycles(s, t->dummy_bytes);
+     esp32c3_spi_txrx_buffer(s, t->data, t->tx_bytes, t->data, t->rx_bytes);
++    if (s->m5_sink && t->tx_bytes &&
++        (!s->m5_slave_transfer ||
++         esp32_gpio_get_line(s->m5_slave_cs))) {
++        s->m5_sink(s->m5_sink_opaque, t->data, t->tx_bytes,
++                   !esp32_gpio_get_line(16));
++    }
++    if (getenv("M5SW_SPI_DATA_TRACE") && t->rx_bytes) {
++        const uint8_t *p = t->data;
++        fprintf(stderr, "[c6-spi] data cmd=0x%02x addr=0x%08x:",
++                t->cmd, t->addr);
++        for (unsigned i = 0; i < MIN(t->rx_bytes, 16u); i++) {
++            fprintf(stderr, " %02x", p[i]);
++        }
++        fprintf(stderr, "\n");
++    }
+     qemu_set_irq(s->cs_gpio[0], 1);
++    s->dma_int_raw |= BIT(0);
+ }
+ 
+ 
+@@ -228,6 +304,35 @@ static void esp32c3_spi_begin_transaction(ESP32C3SpiState *s)
+         }
+     }
+ 
++    /*
++     * C6's FREAD_DIO/FREAD_QIO path uses four address bytes followed by a
++     * mode byte.  The generic SPI helper only models the address phase, so
++     * append the mode byte explicitly when the controller omitted USR_DUMMY.
++     */
++    if ((t.cmd == 0xbb || t.cmd == 0xeb) && t.dummy_bytes == 0) {
++        t.mode_byte = 0;
++        t.has_mode_byte = true;
++    }
++
++    if (s->m5_spi2 && getenv("M5SW_C6_SPI2_TRACE")) {
++        fprintf(stderr,
++                "[c6-spi2-xfer] cmd=0x%02x addr_bytes=%u tx=%u rx=%u "
++                "user=0x%08x first=%02x dc=%d cs17=%d cs23=%d\n",
++                t.cmd, t.addr_bytes, t.tx_bytes, t.rx_bytes, s->mem_user,
++                t.tx_bytes ? ((uint8_t *)t.data)[0] : 0,
++                esp32_gpio_get_line(16), esp32_gpio_get_line(17),
++                esp32_gpio_get_line(23));
++    }
++
++    if (getenv("M5SW_SPI_TRACE")) {
++        fprintf(stderr,
++                "[c6-spi] tx cmd=0x%02x cmd_bytes=%u addr=0x%08x "
++                "addr_bytes=%u dummy=%u tx=%u rx=%u usr=0x%08x "
++                "mem_addr=0x%08x user1=0x%08x\n",
++                t.cmd, t.cmd_bytes, t.addr, t.addr_bytes, t.dummy_bytes,
++                t.tx_bytes, t.rx_bytes, s->mem_user, s->mem_addr, s->mem_user1);
++    }
++
+     esp32c3_spi_perform_transaction(s, &t);
+ }
+ 
+@@ -329,6 +434,12 @@ static void esp32c3_spi_special_command(ESP32C3SpiState *s, uint32_t command)
+ #endif
+             return;
+     }
++    if (getenv("M5SW_SPI_TRACE")) {
++        fprintf(stderr,
++                "[c6-spi] special=0x%08x cmd=0x%02x addr=0x%08x "
++                "addr_bytes=%u tx=%u rx=%u\n",
++                command, t.cmd, t.addr, t.addr_bytes, t.tx_bytes, t.rx_bytes);
++    }
+     esp32c3_spi_perform_transaction(s, &t);
+ }
+ 
+@@ -339,18 +450,36 @@ static void esp32c3_spi_write(void *opaque, hwaddr addr,
+     ESP32C3SpiState *s = ESP32C3_SPI(opaque);
+     uint32_t wvalue = (uint32_t) value;
+ 
++    if (s->m5_spi2 && getenv("M5SW_C6_SPI2_TRACE")) {
++        fprintf(stderr, "[c6-spi2] wr 0x%03" HWADDR_PRIx " = 0x%08x\n",
++                addr, wvalue);
++    }
++
+ #if SPI1_DEBUG
+     info_report("[SPI1] Writing 0x%lx = %08lx", addr, value);
+ #endif
+ 
+     switch (addr) {
+         case A_SPI_MEM_CMD:
+-            if(wvalue & R_SPI_MEM_CMD_USR_MASK) {
++            if ((wvalue & R_SPI_MEM_CMD_USR_MASK) ||
++                (s->m5_spi2 && (wvalue & (1u << 24)))) {
++                s->dma_int_raw &= ~BIT(0);
+                 esp32c3_spi_begin_transaction(s);
+             } else {
+                 esp32c3_spi_special_command(s, wvalue);
+             }
+             break;
++        case 0x34:
++            s->dma_int_ena = wvalue;
++            break;
++        case 0x38:
++            s->dma_int_raw &= ~wvalue;
++            break;
++        case 0x3c:
++            break;
++        case 0x44:
++            s->dma_int_raw |= wvalue;
++            break;
+         case A_SPI_MEM_ADDR:
+             s->mem_addr = wvalue;
+             break;
+@@ -361,22 +490,40 @@ static void esp32c3_spi_write(void *opaque, hwaddr addr,
+             s->mem_ctrl1 = wvalue;
+             break;
+         case A_SPI_MEM_CTRL2:
+-            s->mem_ctrl2 = wvalue;
++            if (s->m5_spi2) {
++                s->mem_user = wvalue;
++            } else {
++                s->mem_ctrl2 = wvalue;
++            }
+             break;
+         case A_SPI_MEM_CLOCK:
+-            s->mem_clock = wvalue;
++            if (s->m5_spi2) {
++                s->mem_user1 = wvalue;
++            } else {
++                s->mem_clock = wvalue;
++            }
+             break;
+         case A_SPI_MEM_USER:
+             s->mem_user = wvalue;
+             break;
+         case A_SPI_MEM_USER1:
+-            s->mem_user1 = wvalue;
++            if (s->m5_spi2) {
++                s->mem_mosi_len = wvalue;
++                s->mem_miso_len = wvalue;
++            } else {
++                s->mem_user1 = wvalue;
++            }
+             break;
+         case A_SPI_MEM_USER2:
+             s->mem_user2 = wvalue;
+             break;
+         case A_SPI_MEM_MISO_DLEN:
+-            s->mem_miso_len = wvalue;
++            if (s->m5_spi2) {
++                s->mem_mosi_len = wvalue;
++                s->mem_miso_len = wvalue;
++            } else {
++                s->mem_miso_len = wvalue;
++            }
+             break;
+         case A_SPI_MEM_MOSI_DLEN:
+             s->mem_mosi_len = wvalue;
+@@ -397,6 +544,10 @@ static void esp32c3_spi_write(void *opaque, hwaddr addr,
+             break;
+     }
+ 
++    if (s->m5_spi2 && addr >= 0x98 && addr < 0xd8) {
++        s->data_reg[(addr - 0x98) / sizeof(uint32_t)] = wvalue;
++    }
++
+ }
+ 
+ 
+@@ -421,6 +572,8 @@ static void esp32c3_spi_reset_hold(Object *obj, ResetType type)
+     s->mem_user1 = FIELD_DP32(s->mem_user1, SPI_MEM_USER1, USR_DUMMY_CYCLELEN, 7);
+ 
+     s->mem_user2 = FIELD_DP32(s->mem_user2, SPI_MEM_USER2, USR_COMMAND_BITLEN, 7);
++    s->dma_int_ena = 0;
++    s->dma_int_raw = 0;
+ 
+     /* In case more registers are supported in the future (MEM_MISC, MEM_TX_CRC, ...)
+      * update this function with their default values */
+@@ -453,7 +606,28 @@ static void esp32c3_spi_init(Object *obj)
+     qdev_init_gpio_out_named(DEVICE(s), &s->cs_gpio[0], SSI_GPIO_CS, ESP32C3_SPI_CS_COUNT);
+ }
+ 
++void esp32c3_spi_set_m5_sink(DeviceState *dev, void *opaque,
++                             void (*sink)(void *, const uint8_t *, uint32_t,
++                                          bool))
++{
++    ESP32C3SpiState *s = ESP32C3_SPI(dev);
++
++    s->m5_sink_opaque = opaque;
++    s->m5_sink = sink;
++}
++
++void esp32c3_spi_set_m5_slave(DeviceState *dev, int cs_pin, void *opaque,
++                              uint8_t (*transfer)(void *, uint8_t))
++{
++    ESP32C3SpiState *s = ESP32C3_SPI(dev);
++
++    s->m5_slave_cs = cs_pin;
++    s->m5_slave_opaque = opaque;
++    s->m5_slave_transfer = transfer;
++}
++
+ static Property esp32c3_spi_properties[] = {
++    DEFINE_PROP_BOOL("m5-spi2", ESP32C3SpiState, m5_spi2, false),
+     DEFINE_PROP_END_OF_LIST(),
+ };
+ 
+diff --git a/include/hw/dma/esp_gdma.h b/include/hw/dma/esp_gdma.h
+index d555249..ae398a7 100644
+--- a/include/hw/dma/esp_gdma.h
++++ b/include/hw/dma/esp_gdma.h
+@@ -118,6 +118,7 @@ typedef struct ESPGdmaState {
+     DmaConfigState* ch_conf[ESP_GDMA_CONF_COUNT];
+     /* Use this register mainly for enabling and disabling priorities */
+     uint32_t misc_conf;
++    uint32_t ram_addr;
+     /* Keep a pointer to the SoC DRAM */
+     MemoryRegion* soc_mr;
+     AddressSpace dma_as;
+@@ -157,6 +158,8 @@ bool esp_gdma_get_channel_periph(ESPGdmaState *s, GdmaPeripheral periph, int dir
+ 
+ bool esp_gdma_read_channel(ESPGdmaState *s, uint32_t chan, uint8_t* buffer, uint32_t size);
+ bool esp_gdma_write_channel(ESPGdmaState *s, uint32_t chan, uint8_t* buffer, uint32_t size);
++uint32_t esp32c6_gdma_snapshot_out_channel(ESPGdmaState *s, uint32_t chan,
++                                           uint8_t *buffer, uint32_t size);
+ 
+ 
+ /**
+diff --git a/include/hw/gpio/esp32_gpio.h b/include/hw/gpio/esp32_gpio.h
+index 163b41a..465fd71 100644
+--- a/include/hw/gpio/esp32_gpio.h
++++ b/include/hw/gpio/esp32_gpio.h
+@@ -25,3 +25,10 @@ typedef struct Esp32GpioState {
+ typedef struct Esp32GpioClass {
+     SysBusDeviceClass parent_class;
+ } Esp32GpioClass;
++
++typedef void (*esp32_gpio_out_cb)(void *opaque, int pin, int level);
++void esp32_gpio_set_input(int pin, int level);
++void esp32_gpio_add_out_listener(int pin, esp32_gpio_out_cb cb, void *opaque);
++void esp32_gpio_set_open_drain(int pin, bool enable);
++void esp32_gpio_force_line(int pin, int level);
++int esp32_gpio_get_line(int pin);
+diff --git a/include/hw/i2c/esp32_i2c.h b/include/hw/i2c/esp32_i2c.h
+index b17dc75..b12ba7e 100644
+--- a/include/hw/i2c/esp32_i2c.h
++++ b/include/hw/i2c/esp32_i2c.h
+@@ -99,10 +99,11 @@ REG32(I2C_CMD, 0x58);
+ 
+ /* I2C_CMD.OPCODE values */
+ typedef enum {
+-    I2C_OPCODE_RSTART = 0,
++    /* ESP32-C6 uses the same 3-bit field with the C6 opcode values. */
++    I2C_OPCODE_RSTART = 6,
+     I2C_OPCODE_WRITE  = 1,
+-    I2C_OPCODE_READ   = 2,
+-    I2C_OPCODE_STOP   = 3,
++    I2C_OPCODE_READ   = 3,
++    I2C_OPCODE_STOP   = 2,
+     I2C_OPCODE_END    = 4,
+ } i2c_opcode_t;
+ 
+diff --git a/include/hw/misc/esp32c6_board_i2c.h b/include/hw/misc/esp32c6_board_i2c.h
+new file mode 100644
+index 0000000..abba40a
+--- /dev/null
++++ b/include/hw/misc/esp32c6_board_i2c.h
+@@ -0,0 +1,13 @@
++/*
++ * Minimal M5Stack C6 board I2C devices.
++ *
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++#pragma once
++
++#include "hw/i2c/i2c.h"
++
++#define TYPE_ESP32C6_BOARD_I2C_DEV "esp32c6.board-i2c-dev"
++
++void esp32c6_ft_touch_set(int pressed, int x, int y);
++void esp32c6_pi4ioe_button_set(int button, bool pressed);
+diff --git a/include/hw/misc/esp32c6_i2s.h b/include/hw/misc/esp32c6_i2s.h
+new file mode 100644
+index 0000000..1eea710
+--- /dev/null
++++ b/include/hw/misc/esp32c6_i2s.h
+@@ -0,0 +1,12 @@
++/*
++ * ESP32-C6 I2S controller helper.
++ *
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++#pragma once
++
++#include "hw/sysbus.h"
++#include "hw/dma/esp32c6_gdma.h"
++
++void esp32c6_i2s_board_init(MemoryRegion *sys_mem, ESP32C6GdmaState *gdma,
++                            DeviceState *intmatrix);
+diff --git a/include/hw/misc/esp32c6_nesso_panel.h b/include/hw/misc/esp32c6_nesso_panel.h
+new file mode 100644
+index 0000000..5dfe809
+--- /dev/null
++++ b/include/hw/misc/esp32c6_nesso_panel.h
+@@ -0,0 +1,14 @@
++/*
++ * Arduino Nesso N1 ST7789 panel model.
++ *
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++#pragma once
++
++#include "hw/qdev-core.h"
++
++#define TYPE_ESP32C6_NESSO_PANEL "esp32c6.nesso-panel"
++OBJECT_DECLARE_SIMPLE_TYPE(ESP32C6NessoPanelState, ESP32C6_NESSO_PANEL)
++
++void esp32c6_nesso_panel_write(void *opaque, const uint8_t *buf, uint32_t len,
++                               bool command_phase);
+diff --git a/include/hw/misc/esp32c6_reg.h b/include/hw/misc/esp32c6_reg.h
+index 44273a5..d5aa1c1 100644
+--- a/include/hw/misc/esp32c6_reg.h
++++ b/include/hw/misc/esp32c6_reg.h
+@@ -12,6 +12,7 @@
+ /* Peripheral register base addresses (from ESP-IDF soc/esp32c6/register/soc/reg_base.h) */
+ #define DR_REG_UART_BASE                        0x60000000
+ #define DR_REG_UART1_BASE                       0x60001000
++#define DR_REG_I2C_EXT_BASE                     0x60004000
+ #define DR_REG_SPI1_BASE                        0x60003000
+ #define DR_REG_TIMERGROUP0_BASE                 0x60008000
+ #define DR_REG_TIMERGROUP1_BASE                 0x60009000
+@@ -50,6 +51,7 @@
+ #define C6_ETS_GPIO_INTR_SOURCE                 30
+ #define C6_ETS_UART0_INTR_SOURCE                43
+ #define C6_ETS_UART1_INTR_SOURCE                44
++#define C6_ETS_I2C_EXT0_INTR_SOURCE             50
+ #define C6_ETS_USB_SERIAL_JTAG_INTR_SOURCE      48
+ #define C6_ETS_TG0_T0_LEVEL_INTR_SOURCE         51
+ #define C6_ETS_TG0_WDT_LEVEL_INTR_SOURCE        53
+diff --git a/include/hw/misc/esp32c6_rmt.h b/include/hw/misc/esp32c6_rmt.h
+new file mode 100644
+index 0000000..9603e3e
+--- /dev/null
++++ b/include/hw/misc/esp32c6_rmt.h
+@@ -0,0 +1,10 @@
++/*
++ * ESP32-C6 RMT controller.
++ *
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++#pragma once
++
++#include "hw/sysbus.h"
++
++#define TYPE_ESP32C6_RMT "esp32c6.rmt"
+diff --git a/include/hw/misc/esp32c6_soft_i2c.h b/include/hw/misc/esp32c6_soft_i2c.h
+new file mode 100644
+index 0000000..224a6aa
+--- /dev/null
++++ b/include/hw/misc/esp32c6_soft_i2c.h
+@@ -0,0 +1,10 @@
++/*
++ * Software-I2C bridge for ESP32-C6 board probing.
++ *
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++#pragma once
++
++#include "hw/i2c/i2c.h"
++
++void esp32c6_soft_i2c_init_pins(I2CBus *bus, int sda_pin, int scl_pin);
+diff --git a/include/hw/misc/esp32c6_sx1262.h b/include/hw/misc/esp32c6_sx1262.h
+new file mode 100644
+index 0000000..38c1b84
+--- /dev/null
++++ b/include/hw/misc/esp32c6_sx1262.h
+@@ -0,0 +1,14 @@
++/*
++ * ESP32-C6 board helper for the Arduino Nesso N1 SX1262.
++ *
++ * SPDX-License-Identifier: GPL-2.0-or-later
++ */
++#pragma once
++
++#include "hw/ssi/esp32c3_spi.h"
++
++void esp32c6_sx1262_attach(DeviceState *spi, int cs_pin,
++                           int busy_pin, int dio1_pin);
++void esp32c6_sx1262_attach_soft_spi(int cs_pin, int sck_pin,
++                                   int mosi_pin, int miso_pin,
++                                   int busy_pin, int dio1_pin);
+diff --git a/include/hw/ssi/esp32c3_spi.h b/include/hw/ssi/esp32c3_spi.h
+index 3a6e666..2d02526 100644
+--- a/include/hw/ssi/esp32c3_spi.h
++++ b/include/hw/ssi/esp32c3_spi.h
+@@ -42,11 +42,26 @@ typedef struct ESP32C3SpiState {
+     uint32_t mem_miso_len;
+     uint32_t mem_mosi_len;
+     uint32_t mem_rd_st;
++    uint32_t dma_int_ena;
++    uint32_t dma_int_raw;
+     uint32_t data_reg[ESP32C3_SPI_BUF_WORDS];
+     uint32_t mem_sus_st;
+     ESP32C3XtsAesState *xts_aes;
++    bool m5_spi2;
++    void *m5_sink_opaque;
++    void (*m5_sink)(void *opaque, const uint8_t *buf, uint32_t len,
++                    bool command_phase);
++    void *m5_slave_opaque;
++    uint8_t (*m5_slave_transfer)(void *opaque, uint8_t value);
++    int m5_slave_cs;
+ } ESP32C3SpiState;
+ 
++void esp32c3_spi_set_m5_sink(DeviceState *dev, void *opaque,
++                             void (*sink)(void *, const uint8_t *, uint32_t,
++                                          bool));
++void esp32c3_spi_set_m5_slave(DeviceState *dev, int cs_pin, void *opaque,
++                              uint8_t (*transfer)(void *, uint8_t));
++
+ 
+ REG32(SPI_MEM_CMD, 0x000)
+     FIELD(SPI_MEM_CMD, FLASH_READ, 31, 1)

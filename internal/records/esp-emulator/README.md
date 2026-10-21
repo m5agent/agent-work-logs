@@ -2,6 +2,7 @@
 
 | 日期 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- |
+| 2026-10-21 | Nesso IMU/LoRa 与 Cardputer IMU 数据面 | PARTIAL（外设 57 PASS / 设备 13 PASS；C6 蜂鸣器与真机未覆盖） | [查看](2026-10-21-nesso-imu-lora-cardputer-imu/) |
 | 2026-10-21 | ESP32-C6 RMT 红外数据面闭环 | PARTIAL（NanoC6/Nesso IR PASS；C6 RX、LEDC 蜂鸣器、真机未覆盖） | [查看](2026-10-21-c6-rmt-ir/) |
 | 2026-10-21 | 53 项外设矩阵与剩余设备契约 | PARTIAL（53 PASS / 设备 13 PASS；9 个 planned 与真机未覆盖） | [查看](2026-10-21-full-53-device-contract/) |
 | 2026-10-21 | 跨设备 IR / 摄像头 / RGB 补测 | PARTIAL（新增 5 PASS；真机、C6 RMT、Nesso 音频/IR、Tab5、CardputerZero 未覆盖） | [查看](2026-10-21-cross-device-ir-camera-rgb/) |
