@@ -63,6 +63,9 @@ BMI270 软复位后的配置上传因此被截断。修复包括：
   通道状态与 `TX_END/RX_END` 中断。TX 从 RMT0 硬件内存抓取 34 个 NEC
   symbol；RX 向 RMT4 硬件内存注入 34 个 symbol，UIFlow2 `hardware.IR`
   回调返回地址 `0x56`、命令 `0xA3`。
+- PaperMono/StackChan 的 ST25R3916 使用 I2C 模式。模型实现命令/寄存器/
+  FIFO、REQA/WUPA、anticollision、SELECT 和 NTAG 页读写；两台设备均通过
+  UIFlow2 `hardware.NFC` 检测 UID `DEADBEEF` 并完成写页回读。
 
 ### 外设契约
 
@@ -87,7 +90,7 @@ PYTHONPATH=.work/py python3 tests/uiflow2/run_peripheral_matrix.py \
 结果：
 
 ```text
-{"PARTIAL": 1, "PASS": 8}
+{"PARTIAL": 1, "PASS": 10}
 ```
 
 全量设备矩阵：
@@ -130,7 +133,7 @@ QEMU 补丁在干净基线上应用 `qemu-multi-board-uiflow2` 和
 | device_response | PASS | BMI270/BMM150/INA226/RTC/Touch/Relay 返回协议级有效值 |
 | data_behavior | PASS | QOM 注入值随 API 回读变化 |
 | visual_or_physical | PASS | 六台设备最终屏幕截图，摄像头帧实际显示 |
-| IR / SDMMC | PASS | StickS3 NEC TX/RX 34-symbol 闭环；PaperMono SD 块写后回读 |
+| IR / SDMMC / I2C NFC | PASS | StickS3 NEC TX/RX；PaperMono SD 块回读；PaperMono/StackChan NFC 标签读写 |
 | audio/USB/RF | NOT RUN | 分别仍为 partial/planned |
 | real hardware | NOT RUN | 本轮没有实机验收 |
 | delivery | PARTIAL | 源码已本地提交；按实机验证门禁未推送公开仓库 |
@@ -141,7 +144,7 @@ QEMU 补丁在干净基线上应用 `qemu-multi-board-uiflow2` 和
 - CoreS3 LTR553 `M5.Als` 仍返回 0。
 - 音频/麦克风/扬声器尚无 PCM ring buffer。
 - ESP32-C6 RMT/IR、Cardputer/PaperColor SPI SD、USB Host、SX1262、
-  ST25R3916 完整包级协议未闭环。
+  ST25R3916 SPI/NFCCap 路径未闭环。
 - Tab5 P4 的摄像头/音频数据面不在本轮 QEMU S3 模型范围内。
 - 由于没有实机复测，本轮不向公开 GitHub 发布新提交或公开工作记录。
 
