@@ -4,7 +4,7 @@
 - 结果：`PARTIAL`
 - 工作类型：`code_change`
 - 问题来源：用户要求所有模拟设备不只完成显示和触摸，还要完整模拟并打通其他外设，且新增设备不能继承别的设备测试结果
-- 源码版本：`m5agent/m5stack-esp-emulator @ 3117324a02a0099d90f33cd5457d91fb368eae76`（基线 `5209837`）
+- 源码版本：`m5agent/m5stack-esp-emulator @ ed8c321bf27cbcdbdc611010e3c6890174e5f03f`（实现提交 `3117324`，基线 `5209837`）
 - 环境：macOS Apple Silicon；Espressif QEMU 9.2.2 worktree；UIFlow2 2.5.3；ESP-IDF v5.5.4；无真机
 
 ## 结论
