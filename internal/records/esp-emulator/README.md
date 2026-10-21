@@ -2,6 +2,7 @@
 
 | 日期 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- |
+| 2026-10-21 | AXP192 / Core2 legacy 兼容路径闭环 | PARTIAL（AXP192 与 Core2 回归 PASS；真机及 NFC/Tab5 高带宽路径未覆盖） | [查看](2026-10-21-axp192-core2-compatibility/) |
 | 2026-10-21 | M5PM1 完整寄存器模型闭环 | PARTIAL（M5PM1 与电源回归 PASS；真机及 AXP192/NFC/Tab5 高带宽路径未覆盖） | [查看](2026-10-21-m5pm1-register-closure/) |
 | 2026-10-21 | IO 扩展器与 Nesso 电源外设闭环 | PARTIAL（46 PASS；真机及 PMIC/NFC/Tab5 高带宽路径未覆盖） | [查看](2026-10-21-io-expander-power-register-closure/) |
 | 2026-10-21 | StamPLC CAN/RS485/蜂鸣器与传感器闭环 | PARTIAL（41 PASS；真机及 USB/Tab5 高带宽路径未覆盖） | [查看](2026-10-21-stamplc-can-rs485-buzzer-sensor-closure/) |
