@@ -2,6 +2,7 @@
 
 | 日期 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- |
+| 2026-10-21 | PMIC 最终回归与目录拆分 | PARTIAL（48 PASS / 设备 13 PASS；真机与 4 个 planned 高带宽/SPI 项未覆盖） | [查看](2026-10-21-final-pmic-catalog-regression/) |
 | 2026-10-21 | AXP192 / Core2 legacy 兼容路径闭环 | PARTIAL（AXP192 与 Core2 回归 PASS；真机及 NFC/Tab5 高带宽路径未覆盖） | [查看](2026-10-21-axp192-core2-compatibility/) |
 | 2026-10-21 | M5PM1 完整寄存器模型闭环 | PARTIAL（M5PM1 与电源回归 PASS；真机及 AXP192/NFC/Tab5 高带宽路径未覆盖） | [查看](2026-10-21-m5pm1-register-closure/) |
 | 2026-10-21 | IO 扩展器与 Nesso 电源外设闭环 | PARTIAL（46 PASS；真机及 PMIC/NFC/Tab5 高带宽路径未覆盖） | [查看](2026-10-21-io-expander-power-register-closure/) |
