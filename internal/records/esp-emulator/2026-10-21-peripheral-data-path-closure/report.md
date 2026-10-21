@@ -66,6 +66,8 @@ BMI270 软复位后的配置上传因此被截断。修复包括：
 - PaperMono/StackChan 的 ST25R3916 使用 I2C 模式。模型实现命令/寄存器/
   FIFO、REQA/WUPA、anticollision、SELECT 和 NTAG 页读写；两台设备均通过
   UIFlow2 `hardware.NFC` 检测 UID `DEADBEEF` 并完成写页回读。
+- StackChan 的 Si12T 身体触摸补齐 OUTPUT1 三点解码；M5IOE1 的 12 路
+  NeoPixel RGB RAM 通过 I2C 写入并从模型回读 RGB565。
 
 ### 外设契约
 
@@ -90,7 +92,7 @@ PYTHONPATH=.work/py python3 tests/uiflow2/run_peripheral_matrix.py \
 结果：
 
 ```text
-{"PARTIAL": 1, "PASS": 10}
+{"PARTIAL": 1, "PASS": 12}
 ```
 
 全量设备矩阵：
@@ -133,7 +135,7 @@ QEMU 补丁在干净基线上应用 `qemu-multi-board-uiflow2` 和
 | device_response | PASS | BMI270/BMM150/INA226/RTC/Touch/Relay 返回协议级有效值 |
 | data_behavior | PASS | QOM 注入值随 API 回读变化 |
 | visual_or_physical | PASS | 六台设备最终屏幕截图，摄像头帧实际显示 |
-| IR / SDMMC / I2C NFC | PASS | StickS3 NEC TX/RX；PaperMono SD 块回读；PaperMono/StackChan NFC 标签读写 |
+| IR / SDMMC / NFC / body | PASS | StickS3 NEC TX/RX；PaperMono SD；两台设备 NFC；StackChan Si12T 和 RGB RAM |
 | audio/USB/RF | NOT RUN | 分别仍为 partial/planned |
 | real hardware | NOT RUN | 本轮没有实机验收 |
 | delivery | PARTIAL | 源码已本地提交；按实机验证门禁未推送公开仓库 |
