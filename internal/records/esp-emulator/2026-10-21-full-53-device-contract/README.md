@@ -22,7 +22,7 @@ CardputerZero 和 Nesso N1 未完成的外设不再以空白或隐藏方式处�
 
 - 外设矩阵：53/53 PASS
 - 设备矩阵：13 PASS，CardputerZero EXCLUDED
-- 外设目录：54 个模型，47 simulated / 0 partial / 9 planned
+- 外设目录：56 个模型，47 simulated / 0 partial / 9 planned
 - 当前设备已使用的 I2C/SPI/UART/I2S/RMT/GDMA/CAN/SDIO 路径均无 partial
 
 ## 未覆盖项
