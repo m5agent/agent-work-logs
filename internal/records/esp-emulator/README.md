@@ -2,6 +2,7 @@
 
 | 日期 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- |
+| 2026-10-21 | Core2 v1.1 音频与 INA3221 闭环 | PARTIAL（36 PASS；真机及 CAN/RS485/USB/Tab5 高带宽路径未覆盖） | [查看](2026-10-21-core2-v11-audio-ina3221-closure/) |
 | 2026-10-21 | 音频、SPI SD、舵机与传感器数据面闭环 | PARTIAL（33 PASS；真机及 USB/CAN/Tab5 高带宽路径未覆盖） | [查看](2026-10-21-audio-spi-sd-servo-sensor-closure/) |
 | 2026-10-21 | 外设控制器与数据面闭环（IMU/磁力计/INA226/摄像头） | PARTIAL（5 PASS，1 PARTIAL；音频/IR/SD/USB/RF 未闭环） | [查看](2026-10-21-peripheral-data-path-closure/) |
 | 2026-10-21 | StickS3/CoreS3 UIFlow2 外设 API 探测 | PARTIAL（按键/触摸/电源/RTC PASS，IMU/磁力计/相机帧 PARTIAL） | [查看](2026-10-21-uiflow2-peripheral-api-probe/) |

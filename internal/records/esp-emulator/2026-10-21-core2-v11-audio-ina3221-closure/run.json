@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-21",
+  "kind": "code_change",
+  "overall_status": "PARTIAL",
+  "title": "ESP-Emulator Core2 v1.1 audio and INA3221 closure",
+  "source": {
+    "issue": "internal peripheral simulation completeness request",
+    "pull_request": "",
+    "repository": "esp-emulator",
+    "base_commit": "e9f8fc1",
+    "result_commit": "2de6999",
+    "public_url": "https://github.com/m5agent/m5stack-esp-emulator",
+    "companion_repository": "M5StopWatch-QEMU/build/qemu",
+    "companion_base_commit": "da100c9",
+    "companion_state": "existing project board patches plus 0002 incremental patch"
+  },
+  "hardware": {},
+  "firmware": {
+    "version": "UIFlow2 v2.5.3",
+    "devices": [
+      "Core2 v1.1",
+      "StickS3",
+      "CoreS3",
+      "StopWatch",
+      "StackChan",
+      "Cardputer-ADV",
+      "PaperMono",
+      "PaperColor",
+      "AtomS3R",
+      "StamPLC",
+      "Nesso N1",
+      "NanoC6",
+      "Tab5"
+    ]
+  },
+  "execution": {
+    "environment": "macOS ARM64, QEMU multiboard, esp-emu RISC-V, UIFlow2 v2.5.3",
+    "command": "run_peripheral_matrix.py and run_device_matrix.py",
+    "task_id": "",
+    "session_id": "01a15744-50af-7482-b810-f1e1837e6340"
+  },
+  "checks": [
+    {
+      "name": "peripheral_matrix",
+      "status": "PASS",
+      "detail": "36 PASS, 0 FAIL."
+    },
+    {
+      "name": "device_matrix",
+      "status": "PASS",
+      "detail": "13 PASS, 1 EXCLUDED (CardputerZero), 0 FAIL."
+    },
+    {
+      "name": "core2_ns4168_speaker",
+      "status": "PASS",
+      "detail": "ESP32 I2S1 linked-list DMA captured 32768 bytes; nonzero samples 16356; peak-to-peak 46091."
+    },
+    {
+      "name": "core2_axp2101_aldo3",
+      "status": "PASS",
+      "detail": "QOM speaker-enabled became true after the UIFlow2 Speaker path."
+    },
+    {
+      "name": "core2_spm1423_mic",
+      "status": "PASS",
+      "detail": "Deterministic PCM injected through I2S0 PDM RX reached the UIFlow2 microphone buffer."
+    },
+    {
+      "name": "core2_ina3221",
+      "status": "PASS",
+      "detail": "ID 0x3220; bus raw 600 for 4800 mV; shunt raw 60 for 240 mA at 10 milliohm."
+    },
+    {
+      "name": "qemu_patch_apply_check",
+      "status": "PASS",
+      "detail": "0002 applies cleanly to the declared incremental baseline."
+    },
+    {
+      "name": "real_hardware",
+      "status": "NOT RUN",
+      "detail": "All results are simulation evidence."
+    }
+  ],
+  "evidence": [
+    "evidence/peripheral-summary-redacted.json",
+    "evidence/device-summary-redacted.json",
+    "evidence/core2-audio-pcm-summary.txt",
+    "evidence/core2-audio.png",
+    "evidence/core2-mic.png",
+    "evidence/core2-ina3221.png",
+    "patches/0002-m5stack-peripheral-data-paths.patch"
+  ],
+  "notes": [
+    "Simulation PASS is not a real-hardware claim.",
+    "CAN/RS485, buzzer, USB Host and Tab5 high-bandwidth paths remain incomplete.",
+    "CardputerZero remains outside the ESP32 QEMU scope."
+  ]
+}
