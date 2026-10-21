@@ -2,6 +2,7 @@
 
 | 日期 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- |
+| 2026-10-21 | StickS3/CoreS3 UIFlow2 外设 API 探测 | PARTIAL（按键/触摸/电源/RTC PASS，IMU/磁力计/相机帧 PARTIAL） | [查看](2026-10-21-uiflow2-peripheral-api-probe/) |
 | 2026-10-21 | Core2 QEMU ROM esptool 虚拟烧录 | PASS（13 PASS，全部 ESP32 emulator-backed esptool） | [查看](2026-10-21-core2-qemu-esptool-virtual-flash/) |
 | 2026-10-21 | Tab5 ESP32-P4 UIFlow2 虚拟主机 | PASS（13 PASS，CardputerZero EXCLUDED） | [查看](2026-10-21-tab5-p4-virtual-host/) |
 | 2026-10-20 | UIFlow2 esptool 虚拟烧录链路 | PARTIAL（11 台 esptool PASS，Core2 host-image，Tab5 BLOCKED） | [查看](2026-10-20-uiflow2-esptool-virtual-flash/) |

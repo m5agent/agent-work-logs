@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-21",
+  "kind": "code_change",
+  "overall_status": "PARTIAL",
+  "title": "StickS3 and CoreS3 UIFlow2 peripheral API probe",
+  "source": {
+    "issue": "internal UIFlow2 peripheral API validation",
+    "pull_request": "",
+    "repository": "esp-emulator",
+    "base_commit": "72f5bf0f1a3b7da17807487a27ded079a1dc0159",
+    "result_commit": "52bc47cd98d441b5356c3247219c35d4c98cadb5",
+    "public_url": "https://github.com/m5agent/m5stack-esp-emulator",
+    "companion_repository": "M5StopWatch-QEMU/build/qemu",
+    "companion_base_commit": "da100c9",
+    "companion_state": "existing project board patches plus qemu-m5stack-peripherals.patch"
+  },
+  "hardware": {},
+  "firmware": {
+    "version": "UIFlow2 v2.5.3",
+    "devices": [
+      "StickS3 ESP32-S3",
+      "CoreS3 ESP32-S3"
+    ]
+  },
+  "execution": {
+    "environment": "macOS ARM64, QEMU m5sticks3/m5cores3, UIFlow2 v2.5.3",
+    "command": "PYTHONPATH=.work/py python3 tests/uiflow2/run_peripheral_matrix.py --out-dir /tmp/m5-uiflow2-peripheral-matrix",
+    "task_id": "",
+    "session_id": "01a15744-50af-7482-b810-f1e1837e6340"
+  },
+  "checks": [
+    {
+      "name": "StickS3 IMU identity",
+      "status": "PASS",
+      "detail": "Imu.getType() reports BMI270 type 6 and isEnabled() reports true."
+    },
+    {
+      "name": "StickS3 IMU values",
+      "status": "PARTIAL",
+      "detail": "QOM injection of accel and gyro is accepted, but Imu.getAccel()/getGyro() remain all zero."
+    },
+    {
+      "name": "StickS3 buttons",
+      "status": "PASS",
+      "detail": "A, B and PWR counts each change from 0 to 1."
+    },
+    {
+      "name": "StickS3 power",
+      "status": "PASS",
+      "detail": "Battery reports 87 percent, 4000 mV and charging true."
+    },
+    {
+      "name": "CoreS3 IMU",
+      "status": "PARTIAL",
+      "detail": "BMI270 is detected, but accel/gyro values remain zero and BMM150 returns an untrusted all-zero magnetic vector."
+    },
+    {
+      "name": "CoreS3 touch and PWR",
+      "status": "PASS",
+      "detail": "Touch and PWR counts each change from 0 to 1."
+    },
+    {
+      "name": "CoreS3 power and RTC",
+      "status": "PASS",
+      "detail": "AXP2101 reports 87 percent, 4000 mV and charging true; PCF8563 provides a valid local date/time."
+    },
+    {
+      "name": "CoreS3 camera init",
+      "status": "PASS",
+      "detail": "camera.init(RGB565, QVGA) reaches the official UIFlow2 camera path and identifies GC0308."
+    },
+    {
+      "name": "CoreS3 camera snapshot",
+      "status": "PARTIAL",
+      "detail": "camera.snapshot() returns None because ESP32-S3 LCD_CAM capture/DMA is not modeled."
+    },
+    {
+      "name": "StickS3/CoreS3 UI regression",
+      "status": "PASS",
+      "detail": "Existing display/input matrix remains 2 PASS, 0 FAIL."
+    },
+    {
+      "name": "Public CI",
+      "status": "PASS",
+      "detail": "GitHub Actions run 39529315339 completed successfully for commit 52bc47c."
+    },
+    {
+      "name": "Real hardware",
+      "status": "NOT RUN",
+      "detail": "This record contains simulation evidence only."
+    }
+  ],
+  "evidence": [
+    "evidence/matrix-summary-redacted.json",
+    "evidence/sticks3-peripheral-after.png",
+    "evidence/cores3-peripheral-after.png",
+    "evidence/cores3-camera.png",
+    "evidence/REDACTION.md",
+    "patches/qemu-m5stack-peripherals.patch"
+  ],
+  "notes": [
+    "Peripheral API status is reported per capability, not inferred from a changed screen.",
+    "The QEMU patch fixes StickS3/CoreS3 PWR events, AXP2101 power telemetry and CoreS3 PCF8563 RTC.",
+    "The GC0308 identity allows camera initialization, but LCD_CAM frame capture remains unimplemented.",
+    "Simulation PASS or PARTIAL is not a real-hardware claim."
+  ]
+}
