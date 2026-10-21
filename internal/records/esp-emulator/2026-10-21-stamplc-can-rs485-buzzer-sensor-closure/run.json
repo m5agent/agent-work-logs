@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-21",
+  "kind": "code_change",
+  "overall_status": "PARTIAL",
+  "title": "ESP-Emulator StamPLC CAN RS485 buzzer and sensor closure",
+  "source": {
+    "issue": "internal peripheral simulation completeness request",
+    "pull_request": "",
+    "repository": "esp-emulator",
+    "base_commit": "2de6999",
+    "result_commit": "aff5061",
+    "public_url": "https://github.com/m5agent/m5stack-esp-emulator",
+    "companion_repository": "M5StopWatch-QEMU/build/qemu",
+    "companion_base_commit": "da100c9",
+    "companion_state": "existing project board patches plus 0002 incremental patch"
+  },
+  "hardware": {},
+  "firmware": {
+    "version": "UIFlow2 v2.5.3",
+    "devices": [
+      "StamPLC",
+      "Core2 v1.1",
+      "StickS3",
+      "CoreS3",
+      "StopWatch",
+      "StackChan",
+      "Cardputer-ADV",
+      "PaperMono",
+      "PaperColor",
+      "AtomS3R",
+      "Nesso N1",
+      "NanoC6",
+      "Tab5"
+    ]
+  },
+  "execution": {
+    "environment": "macOS ARM64, QEMU multiboard, esp-emu RISC-V, UIFlow2 v2.5.3",
+    "command": "run_peripheral_matrix.py and run_device_matrix.py",
+    "task_id": "",
+    "session_id": "01a15744-50af-7482-b810-f1e1837e6340"
+  },
+  "checks": [
+    {
+      "name": "peripheral_matrix",
+      "status": "PASS",
+      "detail": "41 PASS, 0 FAIL."
+    },
+    {
+      "name": "device_matrix",
+      "status": "PASS",
+      "detail": "13 PASS, 1 EXCLUDED (CardputerZero), 0 FAIL."
+    },
+    {
+      "name": "stamplc_can",
+      "status": "PASS",
+      "detail": "TWAI G42/G43 transmitted and received ID 0x123 with payload M5CAN! through a QEMU CAN-bus peer."
+    },
+    {
+      "name": "stamplc_rs485",
+      "status": "PASS",
+      "detail": "PWR485 UART2 G0/G39/G46 transmitted and received M5RS485 through a byte-level UART peer."
+    },
+    {
+      "name": "stamplc_buzzer",
+      "status": "PASS",
+      "detail": "G44 I2S delta-sigma output produced 65536 bytes, 18432 nonzero samples and peak-to-peak 60855."
+    },
+    {
+      "name": "core2_mpu6886",
+      "status": "PASS",
+      "detail": "QOM accel (0.25,-0.50,0.75) g and gyro (10,-20,30) dps were read exactly by the UIFlow2 Imu API after fixing big-endian register ordering."
+    },
+    {
+      "name": "stamplc_lm75",
+      "status": "PASS",
+      "detail": "QOM 37.5 C encoded as raw 0x2580 and decoded correctly through I2C0."
+    },
+    {
+      "name": "qemu_patch_apply_check",
+      "status": "PASS",
+      "detail": "0002 applies cleanly to the declared incremental baseline."
+    },
+    {
+      "name": "real_hardware",
+      "status": "NOT RUN",
+      "detail": "All results are simulation evidence."
+    }
+  ],
+  "evidence": [
+    "evidence/peripheral-summary-redacted.json",
+    "evidence/device-summary-redacted.json",
+    "evidence/stamplc-buzzer-pcm-summary.txt",
+    "evidence/stamplc-can.png",
+    "evidence/stamplc-rs485.png",
+    "evidence/stamplc-buzzer.png",
+    "evidence/core2-imu.png",
+    "evidence/stamplc-lm75.png",
+    "patches/0002-m5stack-peripheral-data-paths.patch"
+  ],
+  "notes": [
+    "Simulation PASS is not a real-hardware claim.",
+    "Remaining planned peripherals are ES8388, SC2356 and USB Host.",
+    "Eight peripheral models remain partial and require further register/data-plane work.",
+    "CardputerZero remains outside the ESP32 QEMU scope."
+  ]
+}
