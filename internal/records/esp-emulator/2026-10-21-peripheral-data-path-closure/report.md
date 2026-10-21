@@ -52,10 +52,22 @@ BMI270 软复位后的配置上传因此被截断。修复包括：
 - 验证 `camera.snapshot()` 返回 `320x240 / 153600 bytes` 并可由
   `M5.Display.show()` 显示。
 
+### Follow-up：PaperMono SD 与 RMT/NEC 红外
+
+后续把两个高价值外设从占位推进到数据面闭环：
+
+- PaperMono 按键此前被 EPD 面板的 GPIO 输出锁存遮盖，现改为面板驱动的
+  外部机械按键线；SD 通过 QEMU DWC SDMMC 控制器和 `-drive if=sd` 原始镜像，
+  UIFlow2 `SDCard.writeblocks/readblocks` 完成同块回读；
+- ESP32-S3 RMT 原本是 unimplemented。新增 APB 寄存器、`RMTMEM` 符号内存、
+  通道状态与 `TX_END/RX_END` 中断。TX 从 RMT0 硬件内存抓取 34 个 NEC
+  symbol；RX 向 RMT4 硬件内存注入 34 个 symbol，UIFlow2 `hardware.IR`
+  回调返回地址 `0x56`、命令 `0xA3`。
+
 ### 外设契约
 
 新增 `platform/peripherals/catalog.json`、schema、模板和 CI 校验。当前登记
-`47` 个模型、`14` 台设备。校验会检查：
+`48` 个模型、`14` 台设备。校验会检查：
 
 - 设备与 profile 是否一致；
 - 官方文档/原理图 evidence 是否存在；
@@ -69,20 +81,20 @@ BMI270 软复位后的配置上传因此被截断。修复包括：
 
 ```bash
 PYTHONPATH=.work/py python3 tests/uiflow2/run_peripheral_matrix.py \
-  --out-dir /tmp/m5-uiflow2-peripheral-matrix-final2
+  --out-dir /tmp/m5-uiflow2-peripheral-matrix-final
 ```
 
 结果：
 
 ```text
-{"PARTIAL": 1, "PASS": 5}
+{"PARTIAL": 1, "PASS": 8}
 ```
 
 全量设备矩阵：
 
 ```bash
 PYTHONPATH=.work/py python3 tests/uiflow2/run_device_matrix.py \
-  --out-dir /tmp/m5-uiflow2-device-matrix-peripherals \
+  --out-dir /tmp/m5-device-matrix-after-rmt \
   --flash-transport direct --allow-blocked
 ```
 
@@ -114,11 +126,12 @@ QEMU 补丁在干净基线上应用 `qemu-multi-board-uiflow2` 和
 | --- | --- | --- |
 | build | PASS | QEMU 编译；Python 入口编译 |
 | flash | PASS | 全量设备矩阵使用 host image；既有 esptool 链路未回归 |
-| transport | PASS | I2C、GPIO、LCD_CAM、GDMA、SPI/面板路径有实际寄存器/帧行为 |
+| transport | PASS | I2C、GPIO、LCD_CAM、GDMA、DWC SDMMC、RMT、SPI/面板路径有实际寄存器/数据行为 |
 | device_response | PASS | BMI270/BMM150/INA226/RTC/Touch/Relay 返回协议级有效值 |
 | data_behavior | PASS | QOM 注入值随 API 回读变化 |
 | visual_or_physical | PASS | 六台设备最终屏幕截图，摄像头帧实际显示 |
-| audio/IR/SD/USB/RF | NOT RUN | 分别仍为 partial/planned |
+| IR / SDMMC | PASS | StickS3 NEC TX/RX 34-symbol 闭环；PaperMono SD 块写后回读 |
+| audio/USB/RF | NOT RUN | 分别仍为 partial/planned |
 | real hardware | NOT RUN | 本轮没有实机验收 |
 | delivery | PARTIAL | 源码已本地提交；按实机验证门禁未推送公开仓库 |
 
@@ -127,13 +140,14 @@ QEMU 补丁在干净基线上应用 `qemu-multi-board-uiflow2` 和
 - 所有 PASS 均为 QEMU 仿真，不等于实机 PASS。
 - CoreS3 LTR553 `M5.Als` 仍返回 0。
 - 音频/麦克风/扬声器尚无 PCM ring buffer。
-- IR、SD、USB Host、SX1262、ST25R3916 完整包级协议未闭环。
+- ESP32-C6 RMT/IR、Cardputer/PaperColor SPI SD、USB Host、SX1262、
+  ST25R3916 完整包级协议未闭环。
 - Tab5 P4 的摄像头/音频数据面不在本轮 QEMU S3 模型范围内。
 - 由于没有实机复测，本轮不向公开 GitHub 发布新提交或公开工作记录。
 
 ## 风险与回滚
 
-- 回滚源码：`git revert 560d406`。
+- 回滚源码：`git revert 07d2b62`（follow-up），必要时继续回退 `560d406`。
 - 回滚 QEMU：先反向应用增量 patch，再回退到既有板级补丁基线。
 - 摄像头测试图样为确定性仿真数据，不能用于图像质量、曝光、色彩或真实光学性能判断。
 - 外设注入值不得作为电源、射频、音频或传感器实机性能证据。
