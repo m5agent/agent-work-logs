@@ -9,6 +9,7 @@
   - follow-up：`esp-emulator @ 07d2b62`
   - NFC follow-up：`esp-emulator @ 2f401a5`
   - body follow-up：`esp-emulator @ 43e72d8`
+  - actuator follow-up：`esp-emulator @ 2ea62f5`
   - `M5StopWatch-QEMU/build/qemu @ da100c9` + 既有板级补丁 + 本记录增量补丁
   - UIFlow2 `v2.5.3`
 
@@ -29,15 +30,16 @@
 - StickS3 完成 UIFlow2 `hardware.IR` 的 RMT/NEC 发送与接收闭环。
 - PaperMono 和 StackChan 完成 ST25R3916 I2C NFC 标签检测、读页和写页回读。
 - StackChan 完成 Si12T 三点身体触摸和 M5IOE1 12 路 RGB 数据面。
+- StopWatch 完成 M5IOE1 PWM1 振动马达开关与占空比回读。
 
-外设矩阵为 `12 PASS / 1 PARTIAL`；CoreS3 LTR553 的 `M5.Als` 仍返回 0。
+外设矩阵为 `13 PASS / 1 PARTIAL`；CoreS3 LTR553 的 `M5.Als` 仍返回 0。
 全量 UIFlow2 设备矩阵为 `13 PASS / 1 EXCLUDED / 0 FAIL`。总体仍为 `PARTIAL`，
 因为音频 PCM、USB Host、LoRa/NFC 包级协议和部分新主控高带宽外设尚未闭环，
 且所有结果均为仿真，不是实机验收。
 
 ## 关键证据
 
-- 外设矩阵：`{"PARTIAL": 1, "PASS": 12}`
+- 外设矩阵：`{"PARTIAL": 1, "PASS": 13}`
 - 全量矩阵：`{"BLOCKED": 0, "EXCLUDED": 1, "FAIL": 0, "PASS": 13}`
 - StickS3：acc/gyro `0.25 -0.50 0.75 / 10 -20 30`
 - AtomS3R：acc/gyro `-0.50 -0.25 0.75 / -20 -10 30`，
@@ -52,6 +54,7 @@
 - StackChan NFC：同一 UID，page 12 写 `CHAN` 后回读一致
 - StackChan Si12T：touch-bits `2` 解码为 `[2, 0, 0]`
 - StackChan RGB：12 路 LED RAM 读回 RGB565 `0xF800`
+- StopWatch vibration：on duty `2055`，off enable bit `0`
 - Patch 对声明基线 `git apply --check`：PASS
 - 公共仓库测试与设备矩阵：PASS
 
