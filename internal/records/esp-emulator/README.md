@@ -2,6 +2,7 @@
 
 | 日期 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- |
+| 2026-10-21 | IO 扩展器与 Nesso 电源外设闭环 | PARTIAL（46 PASS；真机及 PMIC/NFC/Tab5 高带宽路径未覆盖） | [查看](2026-10-21-io-expander-power-register-closure/) |
 | 2026-10-21 | StamPLC CAN/RS485/蜂鸣器与传感器闭环 | PARTIAL（41 PASS；真机及 USB/Tab5 高带宽路径未覆盖） | [查看](2026-10-21-stamplc-can-rs485-buzzer-sensor-closure/) |
 | 2026-10-21 | Core2 v1.1 音频与 INA3221 闭环 | PARTIAL（36 PASS；真机及 CAN/RS485/USB/Tab5 高带宽路径未覆盖） | [查看](2026-10-21-core2-v11-audio-ina3221-closure/) |
 | 2026-10-21 | 音频、SPI SD、舵机与传感器数据面闭环 | PARTIAL（33 PASS；真机及 USB/CAN/Tab5 高带宽路径未覆盖） | [查看](2026-10-21-audio-spi-sd-servo-sensor-closure/) |

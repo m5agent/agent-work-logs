@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-21",
+  "kind": "code_change",
+  "overall_status": "PARTIAL",
+  "title": "ESP-Emulator IO expander and Nesso power peripheral closure",
+  "source": {
+    "issue": "internal peripheral simulation completeness request",
+    "pull_request": "",
+    "repository": "esp-emulator",
+    "base_commit": "aff5061",
+    "result_commit": "62701d8",
+    "public_url": "https://github.com/m5agent/m5stack-esp-emulator",
+    "companion_repository": "M5StopWatch-QEMU/build/qemu",
+    "companion_base_commit": "da100c9",
+    "companion_state": "existing board patches plus regenerated 0002 incremental patch"
+  },
+  "hardware": {},
+  "firmware": {
+    "version": "UIFlow2 v2.5.3",
+    "devices": [
+      "StickS3",
+      "CoreS3",
+      "StopWatch",
+      "Cardputer-ADV",
+      "Core2 v1.1",
+      "PaperMono",
+      "PaperColor",
+      "Nesso N1",
+      "NanoC6",
+      "Tab5",
+      "AtomS3R",
+      "StackChan",
+      "StamPLC"
+    ]
+  },
+  "execution": {
+    "environment": "macOS ARM64, QEMU multiboard, esp-emu RISC-V, UIFlow2 v2.5.3",
+    "command": "run_peripheral_matrix.py and run_device_matrix.py",
+    "task_id": "",
+    "session_id": "01a15744-50af-7482-b810-f1e1837e6340"
+  },
+  "checks": [
+    {
+      "name": "peripheral_matrix",
+      "status": "PASS",
+      "detail": "46 PASS, 0 FAIL on the final QEMU build."
+    },
+    {
+      "name": "device_matrix",
+      "status": "PASS",
+      "detail": "13 PASS, 1 EXCLUDED (CardputerZero), 0 FAIL."
+    },
+    {
+      "name": "cores3_aw9523",
+      "status": "PASS",
+      "detail": "Output latch readback and QOM input injection reached the official AW9523 driver."
+    },
+    {
+      "name": "stopwatch_m5ioe1",
+      "status": "PASS",
+      "detail": "GPIO output/readback, injected input, ADC 2048 and PWM duty 2048 passed."
+    },
+    {
+      "name": "nesso_peripherals",
+      "status": "PASS",
+      "detail": "Dual PI4IOE output/IRQ, BQ27220 4000 mV / 87% and AW32001 charging passed."
+    },
+    {
+      "name": "catalog",
+      "status": "PASS",
+      "detail": "50 models: 44 simulated, 3 partial, 3 planned."
+    },
+    {
+      "name": "qemu_patch_apply_check",
+      "status": "PASS",
+      "detail": "Both regenerated QEMU patches apply cleanly to their declared baselines."
+    },
+    {
+      "name": "real_hardware",
+      "status": "NOT RUN",
+      "detail": "All results are simulation evidence."
+    }
+  ],
+  "evidence": [
+    "evidence/peripheral-summary-redacted.json",
+    "evidence/device-summary-redacted.json",
+    "evidence/cores3-aw9523-test.png",
+    "evidence/stopwatch-m5ioe1-test.png",
+    "evidence/nesso-peripherals-test.png",
+    "evidence/patch-sha256.txt",
+    "patches/0001-qemu-c6-m5stack-uiflow2-adapters.patch",
+    "patches/0002-m5stack-peripheral-data-paths.patch"
+  ],
+  "notes": [
+    "Simulation PASS is not a real-hardware claim.",
+    "Remaining partial models are M5PM1, AXP192 and ST25R3916.",
+    "Remaining planned models are ES8388, SC2356 and USB Host.",
+    "CardputerZero remains outside the ESP32 QEMU scope."
+  ]
+}
