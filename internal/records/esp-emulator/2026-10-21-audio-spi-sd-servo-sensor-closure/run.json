@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-21",
+  "kind": "code_change",
+  "overall_status": "PARTIAL",
+  "title": "ESP-Emulator audio, SPI SD, servo and sensor data path closure",
+  "source": {
+    "issue": "internal peripheral simulation completeness request",
+    "pull_request": "",
+    "repository": "esp-emulator",
+    "base_commit": "a73a1cb",
+    "result_commit": "e9f8fc1",
+    "public_url": "https://github.com/m5agent/m5stack-esp-emulator",
+    "companion_repository": "M5StopWatch-QEMU/build/qemu",
+    "companion_base_commit": "da100c9",
+    "companion_state": "existing project board patches plus 0002 incremental patch"
+  },
+  "hardware": {},
+  "firmware": {
+    "version": "UIFlow2 v2.5.3",
+    "devices": [
+      "StickS3",
+      "CoreS3",
+      "StopWatch",
+      "StackChan",
+      "Cardputer-ADV",
+      "PaperMono",
+      "PaperColor"
+    ]
+  },
+  "execution": {
+    "environment": "macOS ARM64, QEMU multiboard, esp-emu RISC-V, UIFlow2 v2.5.3",
+    "command": "run_peripheral_matrix.py and run_device_matrix.py",
+    "task_id": "",
+    "session_id": "01a15744-50af-7482-b810-f1e1837e6340"
+  },
+  "checks": [
+    {
+      "name": "peripheral_matrix",
+      "status": "PASS",
+      "detail": "33 PASS, 0 FAIL."
+    },
+    {
+      "name": "device_matrix",
+      "status": "PASS",
+      "detail": "13 PASS, 1 EXCLUDED (CardputerZero), 0 FAIL."
+    },
+    {
+      "name": "i2s_tx_pcm_capture",
+      "status": "PASS",
+      "detail": "Captured non-silent firmware-generated PCM across six ESP32-S3 device classes."
+    },
+    {
+      "name": "i2s_rx_pcm_injection",
+      "status": "PASS",
+      "detail": "Injected PCM reaches UIFlow2 Mic.record buffers through I2S RX and cyclic GDMA."
+    },
+    {
+      "name": "spi_sd",
+      "status": "PASS",
+      "detail": "Cardputer-ADV and PaperColor SD block write/readback and raw image sectors match."
+    },
+    {
+      "name": "stackchan_scs_servo",
+      "status": "PASS",
+      "detail": "UART1 SCSCL PING, torque, write and position readback 500/300."
+    },
+    {
+      "name": "ltr553",
+      "status": "PASS",
+      "detail": "M5.Als tracks QOM light injection from 320 to 640."
+    },
+    {
+      "name": "sht4x",
+      "status": "PASS",
+      "detail": "Temperature/humidity conversion and two CRC8 words pass."
+    },
+    {
+      "name": "real_hardware",
+      "status": "NOT RUN",
+      "detail": "All results are simulation evidence."
+    }
+  ],
+  "evidence": [
+    "evidence/peripheral-summary-redacted.json",
+    "evidence/device-summary-redacted.json",
+    "evidence/audio-pcm-summary.txt",
+    "evidence/cardputer-adv-sd.png",
+    "evidence/papercolor-sht4x.png",
+    "evidence/sticks3-audio.png",
+    "evidence/sticks3-mic.png",
+    "evidence/stackchan-servo.png",
+    "evidence/papermono-pdm-mic.png",
+    "patches/0002-m5stack-peripheral-data-paths.patch"
+  ],
+  "notes": [
+    "Simulation PASS is not a real-hardware claim.",
+    "USB Host, CAN/RS485, buzzer and Tab5 high-bandwidth paths remain incomplete.",
+    "CardputerZero remains outside the ESP32 QEMU scope."
+  ]
+}
