@@ -2,6 +2,7 @@
 
 | 日期 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- |
+| 2026-10-22 | m5agent 统一只读看板：虚拟设备中心与常驻固件审查接入 | PASS（双服务真实聚合 + 页面/响应式验证；未创建虚拟 session） | [查看](2026-10-22-virtual-device-and-firmware-review-dashboard/) |
 | 2026-10-20 | Cardputer-ADV / StamPLC QEMU UIFlow2 显示与输入适配 | PASS（仿真首帧 + 键盘/按键；真机 NOT RUN） | [查看](2026-10-20-qemu-cardputer-stamplc/) |
 | 2026-10-20 | QEMU 首批 ESP32-S3 多机型 UIFlow2 显示与输入适配 | PASS（仿真首帧 + 按键/触摸 + StopWatch 回归；真机 NOT RUN） | [查看](2026-10-20-qemu-first-s3-batch/) |
 | 2026-10-20 | M5StopWatch-QEMU 与浏览器模拟器 UIFlow2 自动化对比 | PARTIAL（QEMU 自动化接口更强；UIFlow2 仅到 ROM，UserDemo 正常） | [查看](2026-10-20-qemu-vs-browser-uiflow2-automation/) |
