@@ -7,7 +7,7 @@
 | 2026-10-22 | StickS3 three.js 外壳复用与接入 | PARTIAL（浏览器/UI/显示与输入桥 PASS；同实例 QEMU 页面送帧、真机与全量矩阵 NOT RUN） | [查看](2026-10-22-sticks3-three-renderer/) |
 | 2026-10-22 | CoreS3 UIFlow2 调色板/透明 PNG 图像条纹 | PARTIAL（reference 与上传固件一致；panel/screendump 逐像素一致；RGBA PNG 最小复现；真机与修复未覆盖） | [查看](2026-10-22-cores3-image-rendering/) |
 | 2026-10-22 | 高难度设备拟真建模 Backlog | REVIEW（仅 StopWatch 接近参考；其余 13 台待专业 Agent） | [查看](2026-10-22-device-visual-fidelity-backlog/) |
-| 2026-10-22 | 虚拟设备租用服务 API | PARTIAL（13 台可创建；readiness/evidence/静态分析/QOM/flash/黑框清理已硬化） | [查看](2026-10-22-device-service-api/) |
+| 2026-10-22 | 虚拟设备租用服务 API | PARTIAL（13 台可创建；readiness/QOM/flash/历史画面硬化；M4 实测 12 台默认容量，真机与混合负载未覆盖） | [查看](2026-10-22-device-service-api/) |
 | 2026-10-22 | 通用固件审查与模拟主机服务架构 | REVIEW（固件范围/实例池/预烧录方案；服务 API 已另有实现记录） | [查看](2026-10-22-generic-firmware-service-architecture/) |
 | 2026-10-22 | Tab5 虚拟烧录能力与 WiFi 网络模拟方案 | PARTIAL（Tab5 烧录/启动 PASS；联网与动态外设 NOT RUN；真机未验证） | [查看](2026-10-22-tab5-flash-and-network-plan/) |
 | 2026-10-22 | 设备本机外设覆盖、运行中状态跃迁与 RTC 直连 | PARTIAL（历史全量 67/272 PASS；最新定向 7/38 PASS、平台 49/49 PASS；最新全量 NOT RUN，真机与 Tab5 P4 后端未覆盖） | [查看](2026-10-22-device-local-peripheral-coverage/) |

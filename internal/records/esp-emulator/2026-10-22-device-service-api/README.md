@@ -88,6 +88,21 @@
 - 重启后批量清理了 6 个无内存会话对应的 orphan 目录，session 目录从
   88 MiB 降至 0 B。
 
+2026-10-22 12 会话容量复测：
+
+- 用户询问 8 台满载资源以及是否只能支撑 8 台；机器实际识别为 Apple M4
+  （10 核、32 GB），不是 M5；
+- 8 台 StickS3 同时运行：CPU 合计约 167.5%（100% 约等于一个核心），
+  RSS 约 983.1 MiB，估算 physical footprint 约 778 MiB；
+- 12 台 StickS3 同时运行：12/12 达到非黑首帧，CPU 合计约 226.9%
+  （约 2.27/10 个主机核心），RSS 约 1457.9 MiB，physical footprint
+  1122 MiB；
+- 12 台满载时系统采样约为 user 20.28% + sys 7.41%，72.30% idle；
+- 12 路并发 `frame.png` 全部 HTTP 200，耗时 18.1–39.5 ms；
+- `/capacity` 约 0.835 ms，第 13 台请求在约 0.872 ms 内返回 429；
+- 默认容量已调整为全局 12 台、单型号 8 台，仍可用 CLI/环境变量继续覆盖；
+- 在线服务已重启并确认 `max_sessions=12`、`max_per_device=8`。
+
 ## 关键证据
 
 - `evidence/integration-summary.json`：三后端和上传固件摘要
@@ -116,6 +131,11 @@
 - `evidence/dashboard-capacity-8.jpg`：扩容后的 `0/8 active` 观察页
 - `evidence/platform-tests-capacity-followup.txt`：平台测试 72/72 PASS
 - `evidence/openapi-capacity-followup.txt`：OpenAPI 3.1.0 v1.1.0 / 28 paths
+- `evidence/capacity-12-followup-summary.json`：8/12 会话资源、延迟和默认值
+- `evidence/capacity-12-frame-latencies.txt`：12 路并发截图耗时
+- `evidence/capacity-12-cpu-memory.txt`：CPU、RSS 和 physical footprint
+- `evidence/capacity-defaults-followup.txt`：12/8 默认值及在线服务复核
+- `patches/0001-capacity-12x8.patch`：以 `2f3b501` 为 base 的容量默认值 patch
 
 ## 未覆盖项
 

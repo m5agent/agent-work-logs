@@ -10,7 +10,10 @@
     "repository": "m5agent/m5stack-esp-emulator",
     "base_commit": "835d0358bad098487cc5a77d4ee4165be14de40c",
         "change_commit": "a6dcfdde73293cf475952df07d63648eea812063",
-    "initial_change_commit": "7ee272621523de66d4079c3fa57ec528eba229a8"
+    "initial_change_commit": "7ee272621523de66d4079c3fa57ec528eba229a8",
+        "capacity_followup_base_commit": "2f3b501",
+        "capacity_followup_patch": "patches/0001-capacity-12x8.patch",
+        "capacity_followup_patch_sha256": "dd1933718b423c4e4efae69d32399505f32c9fa30f1b95d4e0bf3c1f5a572a3d"
   },
   "hardware": {
     "targets": [
@@ -142,6 +145,16 @@
             "evidence": "six StickS3 plus two CoreS3 sessions were active; capacity median latency ~0.37 ms; six concurrent frames returned HTTP 200"
         },
         {
+            "name": "twelve_session_capacity_smoke",
+            "status": "PASS",
+            "evidence": "12 StickS3 sessions reached non-black frames; ~226.9% one-core CPU, 1457.9 MiB RSS, 1122 MiB physical footprint; 12 concurrent frames in 18.1-39.5 ms"
+        },
+        {
+            "name": "capacity_defaults_12x8",
+            "status": "PASS",
+            "evidence": "defaults changed to max_sessions=12 and max_per_device=8; live service restarted and capacity returned 12/8"
+        },
+        {
             "name": "qmp_timeout_isolation",
             "status": "PASS",
             "evidence": "QMP timeout returns HTTP 504, closes the stale connection, and capacity no longer depends on a blocked session snapshot"
@@ -190,7 +203,13 @@
         "evidence/capacity-service-health.txt",
         "evidence/dashboard-capacity-8.jpg",
         "evidence/platform-tests-capacity-followup.txt",
-        "evidence/openapi-capacity-followup.txt"
+        "evidence/openapi-capacity-followup.txt",
+        "evidence/capacity-12-followup-summary.json",
+        "evidence/capacity-12-frame-latencies.txt",
+        "evidence/capacity-12-cpu-memory.txt",
+        "evidence/capacity-defaults-followup.txt",
+        "evidence/capacity-patch-check.txt",
+        "patches/0001-capacity-12x8.patch"
   ],
   "notes": [
     "running means QEMU/QMP process is alive; application readiness requires serial/frame verification.",
@@ -201,7 +220,8 @@
     "Session history is active-only by default; bulk cleanup removes stopped sessions and orphan directories.",
         "Application readiness, evidence ZIP, static analysis and QOM/flash snapshot APIs are implemented.",
         "Stopped sessions retain the last captured frame; the dashboard keeps recent completed sessions visible.",
-        "Default service capacity is 8 global sessions and 6 sessions per model on the current M4 workstation.",
+        "The earlier 8 global / 6 per-model default was superseded by the 12 global / 8 per-model capacity follow-up.",
+        "On the current Apple M4 host, 12 simultaneous StickS3 sessions used about 2.27 of 10 CPU cores and 1.12 GiB physical footprint.",
         "QMP commands are bounded to 10 seconds; session snapshots no longer run while holding the global service lock."
   ]
 }

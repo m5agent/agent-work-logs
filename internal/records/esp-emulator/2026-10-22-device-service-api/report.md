@@ -184,6 +184,45 @@ M5_SERVICE_MAX_PER_DEVICE
 - 重启后批量清理 6 个 orphan session 目录，session 目录从 88 MiB
   降至 0 B。
 
+### 12 会话容量复测与默认值调整
+
+后续验证确认宿主实际为 Apple M4，`Mac16,10`，4 个性能核 + 6 个能效核，
+共 10 个逻辑核，32 GiB 内存。因此不能把此前记录中的 8 台默认值当成
+硬件上限。
+
+8 台 StickS3 同时运行：
+
+- 8 个 QEMU 全部处于 running，并具备持久化末帧；
+- `ps` CPU 合计 167.5%，其中 100% 表示一个完整核心；
+- RSS 合计 983.1 MiB；
+- 按单进程 physical footprint 和 service footprint 估算约 778 MiB；
+- `top` 系统采样为 user 17.27% + sys 7.21%，idle 75.50%；
+- 第 9 个请求在 0.923 ms 内返回 `429 capacity_exhausted`。
+
+12 台 StickS3 同时运行：
+
+- 12/12 在约 13.6 秒内达到非黑首帧；
+- CPU 合计 226.9%，约等于 2.27 个主机核心（主机共 10 核）；
+- RSS 合计 1457.9 MiB，physical footprint 1122 MiB；
+- `top` 系统采样为 user 20.28% + sys 7.41%，idle 72.30%，1 分钟 load
+  average 5.40；
+- 12 路并发 `frame.png` 全部 HTTP 200，单路 18.1–39.5 ms；
+- `/capacity` 为 0.835 ms，第 13 个请求在 0.872 ms 内返回 429。
+
+据此把默认容量调整为：
+
+```text
+max_sessions=12
+max_per_device=8
+```
+
+线上 8787 服务已重启验证新默认值。该结果不意味着 12 是所有设备的固定
+上限；Tab5、持续高负载固件和混合设备仍需独立做容量测试。环境变量和 CLI
+继续用于按部署环境扩大或收紧容量。
+
+对应最小 patch 为 `patches/0001-capacity-12x8.patch`，base
+`2f3b501`，已通过 `git apply --check`。
+
 ### 端口
 
 本机 `8080` 已被 Docker Desktop 容器 `device-test-agent-web-1` 监听。
@@ -252,6 +291,8 @@ M5_SERVICE_MAX_PER_DEVICE
 | completed-session dashboard | PASS | recent stopped session remains visible with saved frame; current running StickS3 shows live UI and serial |
 | capacity default and sizing | PASS | 8 global / 6 per model; measured six StickS3 at ~144.4% CPU and ~695 MiB RSS |
 | eight-session capacity smoke | PASS | 8 active sessions; capacity median latency ~0.37 ms; six concurrent frames HTTP 200 |
+| twelve-session capacity smoke | PASS | 12 StickS3 ready; ~226.9% CPU, 1457.9 MiB RSS, 1122 MiB footprint; 12 frames in 18-39 ms |
+| capacity defaults 12x8 | PASS | default raised to 12 global / 8 per model; live service restarted and verified |
 | QMP timeout isolation | PASS | QMP timeout maps to HTTP 504 and no longer holds capacity behind a stuck session |
 | post-restart service health | PASS | health and capacity HTTP 200 after restart; dashboard shows 0/8 active |
 | warm pool | NOT RUN | 当前为按需冷启动 + flash cache |

@@ -1,0 +1,90 @@
+diff --git a/docs/device-service-api.md b/docs/device-service-api.md
+index 5902658..10eaaed 100644
+--- a/docs/device-service-api.md
++++ b/docs/device-service-api.md
+@@ -27,8 +27,8 @@ served at `/api/v1/openapi.yaml`.
+ ```bash
+ python3 platform/tools/serve.py 8787 \
+   --state-dir platform/.cache/service \
+-  --max-sessions 8 \
+-  --max-per-device 6 \
++  --max-sessions 12 \
++  --max-per-device 8 \
+   --session-ttl 1800
+ ```
+ 
+@@ -42,16 +42,17 @@ M5_SERVICE_MAX_PER_DEVICE=8 \
+ 
+ ### Capacity sizing
+ 
+-The default of `8` global sessions and `6` sessions per model is a
++The default of `12` global sessions and `8` sessions per model is a
+ workstation profile, not a protocol limit. It was measured on the current
+ Apple M4 host with 10 CPU cores and 32 GB RAM:
+ 
+-- six running StickS3 QEMU sessions used roughly 1.4 CPU cores and 695 MiB RSS
+-  in an averaged process sample;
+-- six StickS3 sessions plus two CoreS3 sessions reached the eight-session cap;
+-- six concurrent frame captures completed in about 46 ms wall time;
+-- during the eight-session test, `/capacity` remained responsive with a median
+-  latency of about 0.4 ms.
++- eight running StickS3 QEMU sessions used about 1.68 CPU cores and 983 MiB
++  aggregate RSS;
++- twelve running StickS3 QEMU sessions used about 2.27 CPU cores, 1.46 GiB
++  aggregate RSS and 1.12 GiB physical footprint;
++- all twelve sessions reached a non-black frame;
++- twelve concurrent frame captures completed in 18-39 ms wall time;
++- `/capacity` remained below 1 ms and the next request returned `429`.
+ 
+ Per-device resource use varies with firmware activity and device backend. Use
+ the environment variables or CLI flags to tune the limits for the host and
+diff --git a/docs/simulator-service-architecture.md b/docs/simulator-service-architecture.md
+index 089eb43..a25f365 100644
+--- a/docs/simulator-service-architecture.md
++++ b/docs/simulator-service-architecture.md
+@@ -44,10 +44,11 @@ Recommended default:
+ - optional pre-booted UIFlow2 instances only for demo and live preview.
+ 
+ For the current 10-core Apple M4 workstation, the local service defaults to
+-`max_sessions=8` and `max_per_device=6`. This was validated with six running
+-StickS3 sessions plus two CoreS3 sessions; the workload remained well below the
+-host's total CPU and memory capacity. These values are deployment policy and
+-can be changed through CLI flags or environment variables.
++`max_sessions=12` and `max_per_device=8`. Twelve simultaneous StickS3 sessions
++were validated with non-black frames; the batch used about 2.27 of the host's
++10 CPU cores, 1.46 GiB aggregate RSS and 1.12 GiB physical footprint. These
++values are deployment policy and can be changed through CLI flags or
++environment variables.
+ 
+ “Ready device” and “real-time rendering” are orthogonal. A service can keep a
+ device ready and stream frames from it, or start it on demand and stream frames
+diff --git a/platform/tests/test_device_service.py b/platform/tests/test_device_service.py
+index 364029f..d643a98 100644
+--- a/platform/tests/test_device_service.py
++++ b/platform/tests/test_device_service.py
+@@ -91,8 +91,8 @@ class DeviceServiceUnitTests(unittest.TestCase):
+         self.assertEqual(capacity["modes"]["tab5"], "enabled-partial")
+ 
+     def test_default_capacity_matches_measured_workstation_profile(self):
+-        self.assertEqual(DEFAULT_MAX_SESSIONS, 8)
+-        self.assertEqual(DEFAULT_MAX_PER_DEVICE, 6)
++        self.assertEqual(DEFAULT_MAX_SESSIONS, 12)
++        self.assertEqual(DEFAULT_MAX_PER_DEVICE, 8)
+ 
+     def test_catalog_exposes_sku_and_coverage(self):
+         row = self.service.get_device("cores3")
+diff --git a/platform/tools/device_service.py b/platform/tools/device_service.py
+index 0335d34..187ce34 100644
+--- a/platform/tools/device_service.py
++++ b/platform/tools/device_service.py
+@@ -55,8 +55,8 @@ from run_tab5_ui_test import (  # noqa: E402
+ from firmware_analysis import analyze_firmware, expected_chip_id  # noqa: E402
+ 
+ DEFAULT_STATE_DIR = ROOT / "platform/.cache/service"
+-DEFAULT_MAX_SESSIONS = 8
+-DEFAULT_MAX_PER_DEVICE = 6
++DEFAULT_MAX_SESSIONS = 12
++DEFAULT_MAX_PER_DEVICE = 8
+ QMP_COMMAND_TIMEOUT = 10
+ EXCLUDED_DEVICES = {
+     "cardputer-zero": "CardputerZero uses a separate Linux backend",
