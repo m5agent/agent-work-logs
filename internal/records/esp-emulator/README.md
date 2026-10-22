@@ -2,6 +2,7 @@
 
 | 日期 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- |
+| 2026-10-22 | StopWatch UIFlow2 同实例 WiFi/BLE 验证 | PASS（UART-REPL 测试构建 WiFi+BLE 5/5；Device Service 复现；真机 NOT RUN） | [查看](2026-10-22-stopwatch-uiflow2-wifi-ble/) |
 | 2026-10-22 | CoreS3 UIFlow2 同实例 WiFi/BLE 验证 | PASS（UART-REPL 测试构建 WiFi+BLE 5/5；Device Service 复现；真机 NOT RUN） | [查看](2026-10-22-cores3-uiflow2-wifi-ble/) |
 | 2026-10-22 | ESP32-S3 官方 UIFlow2 网络前置阻塞实测 | PARTIAL（5 台设备均为 board-init-blocked；WiFi/BLE 与真机 NOT RUN） | [查看](2026-10-22-s3-network-blocker-sweep/) |
 | 2026-10-22 | Device Service 设备级网络状态契约 | PASS（三台 validated、三台板级阻塞、Core2/Tab5 不支持；真机 NOT RUN） | [查看](2026-10-22-network-device-status/) |

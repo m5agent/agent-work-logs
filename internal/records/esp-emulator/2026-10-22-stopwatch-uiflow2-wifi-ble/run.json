@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-22",
+  "kind": "code_change",
+  "overall_status": "PASS",
+  "scope": "simulation-only-not-hardware-validation",
+  "title": "StopWatch UIFlow2 same-instance WiFi and BLE",
+  "source": {
+    "repository": "m5agent/m5stack-esp-emulator",
+    "base_commit": "165f111",
+    "result_commit": "f89bdf0",
+    "uiflow_source": "release/2.5.3 db526eccc003335a89c3237112fcf2d1eb2d0904"
+  },
+  "hardware": {
+    "targets": ["StopWatch"],
+    "real_hardware": "NOT RUN"
+  },
+  "firmware": {
+    "uiflow2": "v2.5.3",
+    "base_sha256": "aa554a37e920e5efdbb8f3bdf6c9c84f149f9487670d4b321ba5cdb1223f3d23",
+    "test_image_sha256": "c2dbf3425f06810ef6c38d979a1a54c531d7bf0b2f6f993aca92613a169a204f",
+    "elf_sha256": "587598bafef8d1308d4a29c3380074c3e60a81e2a425b7142d5fe6c4c2a48a15",
+    "emulator_sha256": "a4c3468a4abf3f2e55ca0912fa7cdfbe5e101ecb6ab74a9ec35182d70ba6a771"
+  },
+  "execution": {
+    "environment": "macOS Apple Silicon; esp-emu 0.50.0; ESP32-S3; 16 MiB flash; 8 MiB PSRAM; no physical DUT",
+    "task_id": "",
+    "session_id": "c41a36a1c98c4973ba526eaddfc7dc76"
+  },
+  "checks": [
+    {
+      "name": "uart_repl_test_build",
+      "status": "PASS",
+      "evidence": "same-source UIFlow2 build completed"
+    },
+    {
+      "name": "stopwatch_wifi_scan_association_dhcp",
+      "status": "PASS",
+      "evidence": "UIFLOW_WIFI_RESULT: PASSED"
+    },
+    {
+      "name": "stopwatch_same_instance_wifi_ble",
+      "status": "PASS",
+      "evidence": "5/5 checks"
+    },
+    {
+      "name": "device_service_network_session",
+      "status": "PASS",
+      "evidence": "evidence/device-service-session.json"
+    },
+    {
+      "name": "platform_tests",
+      "status": "PASS",
+      "evidence": "113/113"
+    },
+    {
+      "name": "runtime_coverage",
+      "status": "PASS",
+      "evidence": "RUNTIME_COVERAGE_OK"
+    },
+    {
+      "name": "peripheral_catalog",
+      "status": "PASS",
+      "evidence": "PERIPHERAL_CATALOG_OK"
+    },
+    {
+      "name": "real_hardware",
+      "status": "NOT RUN",
+      "evidence": "no hardware operation"
+    }
+  ],
+  "evidence": [
+    "evidence/stopwatch-wifi-ble-summary.json",
+    "evidence/device-service-session.json",
+    "evidence/test-results.txt",
+    "patches/0001-stopwatch-uart-repl-test.patch"
+  ],
+  "notes": [
+    "The stock image disables UART REPL; the test build enables it for observability.",
+    "The non-fatal i2c.master log is not treated as a network failure.",
+    "The full ELF is retained as part of the BLE/HCI evidence."
+  ]
+}
