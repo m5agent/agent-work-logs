@@ -135,6 +135,7 @@
 - `evidence/capacity-12-frame-latencies.txt`：12 路并发截图耗时
 - `evidence/capacity-12-cpu-memory.txt`：CPU、RSS 和 physical footprint
 - `evidence/capacity-defaults-followup.txt`：12/8 默认值及在线服务复核
+- `evidence/capacity-dashboard-12.png`：重启后观察页 `0/12 active`
 - `patches/0001-capacity-12x8.patch`：以 `2f3b501` 为 base 的容量默认值 patch
 
 ## 未覆盖项
