@@ -73,3 +73,34 @@ MotoNav v7.12.3：
 - 中文结论：已生成；
 - Burner 提交：有接口，但默认未启用；
 - 若要自动/点击提交，需要将运行时 `submit_enabled` 改为 true，并接受 `passed=true` 可能发布的风险。
+
+## 5. 交互与状态差异补充
+
+服务现在每个模拟器任务自动执行：
+
+- 触摸屏幕中心；
+- 按键 `a`；
+- 左滑；
+- 按键 `b`；
+- 每次输入后抓 framebuffer 并比较 SHA-256；
+- QOM 前后 snapshot + diff；
+- Flash 前后 snapshot + diff；
+- 静态字符串扫描（仅线索，不是病毒检测）。
+
+MotoNav 结果：
+
+- 4 项输入全部被接受；
+- 3 项产生画面变化；
+- `a` 键从 MotoNav 首页切换到 MUSIC；
+- `b` 键返回首页；
+- QOM diff 只有 RTC 时间变化；
+- Flash diff `changed_bytes=0`；
+- 静态字符串 12,798 行，未发现 URL/IP/常见恶意关键词；
+- 没有 AV/YARA/网络行为沙箱，不能声称无毒。
+
+证据：
+
+- `evidence/interactions.json`
+- `evidence/qom-diff.json`
+- `evidence/flash-diff.json`
+- `evidence/security-static.json`
