@@ -116,6 +116,36 @@ running -> stopping -> stopped
 浏览器实际验证：页面显示 13 个可创建设备、创建 StickS3、看到实时画面和串口、
 停止会话。页面自身无 JavaScript 错误。
 
+### 停止会话后画面丢失
+
+用户观察到上传 UIFlow 固件烧录成功后，设备在网页上立即变为历史设备并显示
+`stopped`，同时没有画面。检查最新上传固件会话的时间线后确认：
+
+- flash 经真实虚拟 esptool 校验成功；
+- 应用就绪时已获得 31530 个非黑像素、17384-byte PNG；
+- 审查 Agent 读取 QOM 和 evidence bundle 后正常调用 stop/delete；
+- 最终生命周期事件为 `stopped`、`purge=false`。
+
+因此不是烧录失败、QEMU 崩溃或应用重启，而是两个展示/保留问题：
+
+1. 服务只在运行期查询 framebuffer，停止后 `/frame.png` 返回
+   `409 session_not_running`，最后一帧没有持久化；
+2. 网页默认隐藏 stopped 会话，正常清理看起来像设备消失。
+
+修复后：
+
+- 每次成功截图写入 `last-frame.png` 和 `last-frame.json`；
+- 停止运行中会话前补抓最后一帧；
+- stopped 会话仍可通过 `/frame.png` 读取最后画面；
+- session snapshot 返回 `last_frame_available` 和
+  `last_frame_captured_at`；
+- 网页显示活动会话，并保留最近 30 分钟内保存了最后一帧或串口的完成
+  会话；“显示全部历史”可展开更早记录。
+
+同一上传固件复测中，停止前后截图都是 135×240 RGB PNG，停止后
+`/frame.png` 返回 HTTP 200。浏览器实际页面显示 StickS3 `running`、
+UIFlow2 V2.4.6 画面和串口输出。
+
 ### 端口
 
 本机 `8080` 已被 Docker Desktop 容器 `device-test-agent-web-1` 监听。
@@ -164,7 +194,7 @@ running -> stopping -> stopped
 
 | 检查 | 状态 | 依据 |
 | --- | --- | --- |
-| Python tests | PASS | 68/68 |
+| Python tests | PASS | 69/69 |
 | OpenAPI syntax | PASS | 3.1.0 v1.1.0，28 paths |
 | runtime coverage | PASS | 校验通过 |
 | peripheral catalog | PASS | 校验通过 |
@@ -180,6 +210,8 @@ running -> stopping -> stopped
 | QOM/flash snapshot and diff | PASS | BMI270 QOM diff and flash snapshot APIs |
 | history cleanup | PASS | stopped/orphan sessions removed, black-card UI removed |
 | model interface mapping | PASS | button no longer inherits BMI270 QOM |
+| last frame persistence | PASS | stopped session returns the pre-stop 135×240 frame with HTTP 200 |
+| completed-session dashboard | PASS | recent stopped session remains visible with saved frame; current running StickS3 shows live UI and serial |
 | warm pool | NOT RUN | 当前为按需冷启动 + flash cache |
 | full matrix | NOT RUN | 本轮不跑全量 |
 | real hardware | NOT RUN | 无真机 |
@@ -198,5 +230,6 @@ running -> stopping -> stopped
 - 风险：任意 QOM 是可信本地控制面，不应开放给不可信租户；
 - 风险：session 不持久化，服务重启后 lease 丢失；
 - 风险：当前 warm pool 不提供，首次烧录可能等待数十秒；
-- 回滚：撤销本轮硬化提交 `67fbd3e` / `1c11dd8` 可恢复旧服务 API；已生成的 cache 位于
-  `.cache/service`，可单独删除。
+- 回滚：撤销最后一帧持久化提交 `c3b7422` / `42c9d80` 可恢复旧行为；撤销
+  本轮硬化提交 `67fbd3e` / `1c11dd8` 可恢复旧服务 API。已生成的 cache
+  位于 `.cache/service`，可单独删除。

@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-22",
+  "source_commit": "279603b3e5cdade16be5657bf7f6ffa3e37e91bb",
+  "reported_symptom": "The dashboard immediately moved a successful uploaded-firmware StickS3 session to stopped history with no visible frame after the review agent completed its evidence collection.",
+  "observed_session": {
+    "session_id": "9d0748a1e85241b996e2dba0658db35b",
+    "device_id": "sticks3",
+    "firmware_source": "uploaded",
+    "flash_verified": true,
+    "serial_bytes": 670,
+    "application_ready": true,
+    "ready_evidence": {
+      "nonblack_pixels": 31530,
+      "png_bytes": 17384
+    },
+    "final_state": "stopped",
+    "completed_at": "2026-10-22T03:32:46.235293+00:00",
+    "final_event": {
+      "event": "stopped",
+      "purge": false
+    }
+  },
+  "root_cause": [
+    "The review agent completed normally and called the session stop/delete endpoint after gathering evidence.",
+    "Before the fix, stopping the session discarded the only live framebuffer path, so frame.png returned session_not_running.",
+    "The dashboard also hid stopped sessions by default, so a normal cleanup looked like a failed or vanished device."
+  ],
+  "fix": [
+    "Persist last-frame.png and last-frame.json on every successful frame capture.",
+    "Capture and persist the final frame before stopping a running session.",
+    "Serve the persisted frame from frame.png after the session stops.",
+    "Expose last_frame_available and last_frame_captured_at in session snapshots.",
+    "Keep active sessions visible and retain recent completed sessions in the dashboard when a final frame or serial-only view is available."
+  ],
+  "post_fix_verification": {
+    "before_stop_frame": "uploaded-session-frame-before-stop.png",
+    "after_stop_frame": "uploaded-session-frame-after-stop.png",
+    "both_frames": "135x240 RGB PNG",
+    "after_stop_frame_http_status": 200,
+    "dashboard_live_preview": "dashboard-live-preview.png",
+    "dashboard_state": "StickS3 running with UIFlow2 V2.4.6 frame and serial output visible",
+    "platform_tests": "69/69 PASS",
+    "openapi": "3.1.0 version 1.1.0, 28 paths"
+  },
+  "boundaries": [
+    "Simulation-only evidence.",
+    "No physical hardware validation was performed.",
+    "The dashboard retains recent completed sessions, but the API still supports include_stopped=0 for active-only views and explicit history purge."
+  ]
+}

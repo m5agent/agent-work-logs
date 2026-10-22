@@ -4,7 +4,7 @@
 - 结果：`PARTIAL`
 - 工作类型：`code_change`
 - 问题来源：实现可供其他 Agent 随时创建、烧录和使用虚拟 M5Stack 设备的本地服务 API
-- 源码版本：`m5agent/m5stack-esp-emulator @ 67fbd3eb459359577baa6da7ae44ca935e3a3c9d`
+- 源码版本：`m5agent/m5stack-esp-emulator @ 279603b3e5cdade16be5657bf7f6ffa3e37e91bb`
 - 环境：macOS Apple Silicon；QEMU/esp-emu；无真机
 
 ## 结论
@@ -54,6 +54,22 @@
   snapshot/diff、生命周期事件、artifact 列表/删除、旧 API 鉴权和
   capacity `Retry-After`。
 
+2026-10-22 停止后画面与网页历史会话：
+
+- 审查 Agent 在完成上传固件的证据采集后正常调用 stop/delete，最终事件为
+  `stopped`、`purge=false`；
+- 修复前停止会话会丢失唯一实时 framebuffer，且网页默认隐藏 stopped
+  会话，因此看起来像烧录后设备立即消失；
+- 现在每次成功截图都会持久化 `last-frame.png` / `last-frame.json`，
+  停止前再补抓一次，停止后 `/frame.png` 返回最后一帧；
+- session snapshot 增加 `last_frame_available` 和
+  `last_frame_captured_at`；
+- 网页默认保留最近 30 分钟内保存了画面或串口的完成会话，并可用
+  “显示全部历史”展开；
+- 同一上传固件复测中，停止前后截图均为 135×240 RGB PNG，停止后
+  `/frame.png` 返回 HTTP 200；当前观察页显示 StickS3 实时 UIFlow2
+  V2.4.6 画面和串口。
+
 ## 关键证据
 
 - `evidence/integration-summary.json`：三后端和上传固件摘要
@@ -71,6 +87,12 @@
 - `evidence/evidence-bundle-listing.txt`：evidence ZIP 内容
 - `evidence/platform-tests-review-followup.txt`：平台测试 68/68 PASS
 - `evidence/openapi-check-review-followup.txt`：OpenAPI 3.1.0 v1.1.0 / 28 paths
+- `evidence/frame-persistence-followup-summary.json`：停止后画面与网页行为修复摘要
+- `evidence/uploaded-session-frame-before-stop.png`：停止前最后一帧
+- `evidence/uploaded-session-frame-after-stop.png`：停止后由持久化路径返回的同一画面
+- `evidence/dashboard-live-preview.png`：当前 StickS3 实时画面与串口观察页
+- `evidence/platform-tests-frame-persistence-followup.txt`：平台测试 69/69 PASS
+- `evidence/openapi-frame-persistence-followup.txt`：OpenAPI 3.1.0 v1.1.0 / 28 paths
 
 ## 未覆盖项
 
