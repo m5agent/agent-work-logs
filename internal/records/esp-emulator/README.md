@@ -2,6 +2,7 @@
 
 | 日期 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- |
+| 2026-10-22 | CoreS3 three.js 专用外壳优化 | PARTIAL（官方尺寸/3D 外形/真实帧/触摸/电源键 PASS；真机与全量矩阵 NOT RUN） | [查看](2026-10-22-cores3-three-shell/) |
 | 2026-10-22 | Live Sessions 3D 设备预览与 StickS3 运行态 | PARTIAL（实时/历史画面、3D 增量更新、按键注入、设备态持久化 PASS；其他设备探针、真机与全量矩阵 NOT RUN） | [查看](2026-10-22-live-session-3d-device-state/) |
 | 2026-10-22 | StickS3 three.js 外壳复用与接入 | PARTIAL（浏览器/UI/显示与输入桥 PASS；同实例 QEMU 页面送帧、真机与全量矩阵 NOT RUN） | [查看](2026-10-22-sticks3-three-renderer/) |
 | 2026-10-22 | CoreS3 UIFlow2 调色板/透明 PNG 图像条纹 | PARTIAL（reference 与上传固件一致；panel/screendump 逐像素一致；RGBA PNG 最小复现；真机与修复未覆盖） | [查看](2026-10-22-cores3-image-rendering/) |
