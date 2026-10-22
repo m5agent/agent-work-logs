@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-22",
+  "kind": "report",
+  "overall_status": "PASS",
+  "title": "Resident firmware review service architecture and Codex session initialization",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "auto-firmware-review",
+    "base_commit": ""
+  },
+  "hardware": {},
+  "firmware": {},
+  "execution": {
+    "environment": "macOS host; codex-cli 0.154.0",
+    "task_id": "",
+    "session_id": "redacted"
+  },
+  "checks": [
+    {"name": "codex_exec_json", "status": "PASS", "detail": "thread.started/item.completed/turn.completed observed"},
+    {"name": "codex_resume", "status": "PASS", "detail": "resume continued same thread; --skip-git-repo-check required"},
+    {"name": "resume_cwd_sandbox_constraints", "status": "PASS", "detail": "resume rejects -C and -s; cd to original workspace required"},
+    {"name": "service_architecture", "status": "PASS", "detail": "control plane, worker, batches, stats, security boundaries documented"},
+    {"name": "openapi_draft", "status": "PASS", "detail": "11 paths validated as YAML"},
+    {"name": "resident_service_started", "status": "NOT RUN", "detail": "no production config or port changes"},
+    {"name": "batch_scheduler_implemented", "status": "NOT RUN", "detail": "design only"}
+  ],
+  "evidence": [
+    "design/REVIEW_SERVICE_ARCHITECTURE.md",
+    "design/review-service.openapi.yaml",
+    "evidence/codex-session-probe.summary.json"
+  ],
+  "notes": [
+    "No credentials, internal endpoint or Codex thread id stored.",
+    "Codex must not receive Burner/emulator tokens; use task-scoped review tools.",
+    "Do not use --ephemeral for jobs that need crash recovery."
+  ]
+}

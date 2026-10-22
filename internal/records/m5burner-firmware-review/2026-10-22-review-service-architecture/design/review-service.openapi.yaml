@@ -1,0 +1,323 @@
+# 固件审查常驻服务 — 控制面 API 草案
+# 版本：v0.1（2026-10-22）
+openapi: 3.1.0
+info:
+  title: M5Stack Firmware Review Service
+  version: 0.1.0
+  description: |
+    Resident review control plane: discovery, single/batch jobs, Codex sessions,
+    evidence, statistics, and message triggers.
+servers:
+  - url: /api/v1
+security:
+  - bearerAuth: []
+
+paths:
+  /health:
+    get:
+      summary: Health and capacity
+      security: []
+      responses:
+        '200': { description: OK }
+
+  /reviews:
+    get:
+      summary: List review jobs with filters
+      parameters:
+        - { name: status, in: query, schema: { type: string } }
+        - { name: from, in: query, schema: { type: string, format: date-time } }
+        - { name: to, in: query, schema: { type: string, format: date-time } }
+        - { name: device, in: query, schema: { type: string } }
+        - { name: firmware, in: query, schema: { type: string } }
+        - { name: q, in: query, schema: { type: string } }
+        - { name: cursor, in: query, schema: { type: string } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 200, default: 50 } }
+      responses:
+        '200':
+          description: Cursor page
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReviewPage' }
+    post:
+      summary: Create a single review job
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateReviewRequest' }
+      responses:
+        '202':
+          description: Accepted
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReviewJob' }
+
+  /reviews/{job_id}:
+    get:
+      summary: Read one review job
+      parameters:
+        - $ref: '#/components/parameters/JobId'
+      responses:
+        '200':
+          description: Job
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReviewJob' }
+        '404': { description: Not found }
+
+  /reviews/{job_id}/events:
+    get:
+      summary: Read ordered job events
+      parameters:
+        - $ref: '#/components/parameters/JobId'
+        - { name: after, in: query, schema: { type: integer, default: 0 } }
+      responses:
+        '200':
+          description: Events
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EventPage' }
+
+  /reviews/{job_id}/evidence:
+    get:
+      summary: Read the evidence manifest
+      parameters:
+        - $ref: '#/components/parameters/JobId'
+      responses:
+        '200':
+          description: Manifest
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+
+  /batches:
+    post:
+      summary: Create a batch from a filter snapshot
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateBatchRequest' }
+      responses:
+        '202':
+          description: Batch accepted
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReviewBatch' }
+    get:
+      summary: List batches
+      responses:
+        '200':
+          description: Batches
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  batches:
+                    type: array
+                    items: { $ref: '#/components/schemas/ReviewBatch' }
+
+  /batches/{batch_id}:
+    get:
+      summary: Read one batch
+      parameters:
+        - { name: batch_id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Batch
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReviewBatch' }
+
+  /batches/{batch_id}/cancel:
+    post:
+      summary: Cancel queued/running jobs in a batch
+      parameters:
+        - { name: batch_id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Cancellation status
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+
+  /stats:
+    get:
+      summary: Structured statistics for agents and dashboards
+      parameters:
+        - { name: from, in: query, schema: { type: string, format: date-time } }
+        - { name: to, in: query, schema: { type: string, format: date-time } }
+        - { name: group_by, in: query, schema: { type: string, enum: [day, device, firmware, agent, status, lane] } }
+      responses:
+        '200':
+          description: Statistics
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Stats' }
+
+  /agents:
+    get:
+      summary: List review agents and active sessions
+      responses:
+        '200':
+          description: Agents
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+
+  /triggers/message:
+    post:
+      summary: Trigger a review from a signed chat/message event
+      parameters:
+        - name: X-Signature
+          in: header
+          required: true
+          schema: { type: string }
+        - name: Idempotency-Key
+          in: header
+          required: false
+          schema: { type: string, maxLength: 128 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MessageTrigger' }
+      responses:
+        '202':
+          description: Parsed command accepted
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+        '422':
+          description: Ambiguous command; candidates returned
+
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer }
+  parameters:
+    JobId:
+      name: job_id
+      in: path
+      required: true
+      schema: { type: string }
+
+  schemas:
+    CreateReviewRequest:
+      type: object
+      required: [kind, objectId]
+      properties:
+        kind: { type: string, enum: [firmware_version, project_revision] }
+        objectId: { type: string }
+        mode: { type: string, enum: [auto, content_static_only, simulator_only, hardware_only], default: auto }
+        submit: { type: boolean, default: false }
+        reason: { type: string }
+
+    CreateBatchRequest:
+      type: object
+      required: [filter]
+      properties:
+        filter:
+          type: object
+          properties:
+            status: { type: string, default: PENDING }
+            from: { type: string, format: date-time }
+            to: { type: string, format: date-time }
+            deviceCodes:
+              type: array
+              items: { type: string }
+            firmwareIds:
+              type: array
+              items: { type: string }
+            nameContains: { type: string }
+        limit: { type: integer, minimum: 1, maximum: 200, default: 50 }
+        concurrency: { type: integer, minimum: 1, maximum: 8, default: 2 }
+        submit: { type: boolean, default: false }
+        failurePolicy: { type: string, enum: [continue, fail_fast], default: continue }
+
+    ReviewJob:
+      type: object
+      properties:
+        jobId: { type: string }
+        batchId: { type: string }
+        kind: { type: string }
+        objectId: { type: string }
+        firmwareName: { type: string }
+        versionName: { type: string }
+        deviceCodes:
+          type: array
+          items: { type: string }
+        state:
+          type: string
+          enum: [DISCOVERED, QUEUED, CLAIMED, CONTENT_REVIEW, STATIC_REVIEW,
+                 EXECUTION_SELECT, SIM_RUNNING, HW_RUNNING, EVIDENCE_READY,
+                 PROPOSED_RESULT, SUBMITTING, DONE, REJECTED_CONTENT,
+                 QUARANTINED, BLOCKED, FAILED, MANUAL_REVIEW, RESUMABLE,
+                 SUBMIT_UNKNOWN, CANCELLED]
+        executionLane:
+          type: string
+          enum: [SIM_VERIFIED, HW_VERIFIED, SIM_PARTIAL, NOT_RUN, FAIL]
+        passed: { type: boolean, nullable: true }
+        codexThreadId: { type: string }
+        attempt: { type: integer }
+        conclusion: { type: string }
+        serverBeforeStatus: { type: string }
+        serverAfterStatus: { type: string }
+        createdAt: { type: string, format: date-time }
+        startedAt: { type: string, format: date-time }
+        finishedAt: { type: string, format: date-time }
+
+    ReviewPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/ReviewJob' }
+        nextCursor: { type: string, nullable: true }
+
+    ReviewBatch:
+      type: object
+      properties:
+        batchId: { type: string }
+        status: { type: string, enum: [queued, running, partial, done, failed, cancelled] }
+        total: { type: integer }
+        deduplicated: { type: integer }
+        queued: { type: integer }
+        passed: { type: integer }
+        failed: { type: integer }
+        manualReview: { type: integer }
+        skipped: { type: integer }
+        createdAt: { type: string, format: date-time }
+
+    EventPage:
+      type: object
+      properties:
+        events:
+          type: array
+          items:
+            type: object
+            properties:
+              seq: { type: integer }
+              at: { type: string, format: date-time }
+              type: { type: string }
+              payload: { type: object }
+
+    Stats:
+      type: object
+      properties:
+        totals: { type: object, additionalProperties: true }
+        groups:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+
+    MessageTrigger:
+      type: object
+      required: [source, text]
+      properties:
+        source: { type: string, enum: [wecom, codex, web, api] }
+        senderId: { type: string }
+        messageId: { type: string }
+        text: { type: string }
+        replyTo: { type: string }
