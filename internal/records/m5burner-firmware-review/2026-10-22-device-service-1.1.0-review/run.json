@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-22",
+  "kind": "report",
+  "overall_status": "PASS",
+  "title": "esp-emulator device service 1.1.0 review workflow validation",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "esp-emulator",
+    "base_commit": "67fbd3e"
+  },
+  "hardware": {
+    "real_hardware_used": 0,
+    "virtual_device": "sticks3",
+    "note": "isolated virtual session; no physical device write"
+  },
+  "firmware": {
+    "source": "cached reference UIFlow2 image",
+    "source_sha256": "c08196024019273ccadee9b4b3da303567f7ab206fa14edd1af283f04f6e98d8",
+    "padded_flash_sha256": "b3d0ef7e53c9356735cc4372e410d944f7818019fe7400834dcb84b57e25eb16",
+    "flash_verified": true
+  },
+  "execution": {
+    "environment": "m5stack-device-service 1.1.0",
+    "task_id": "",
+    "session_id": "redacted"
+  },
+  "checks": [
+    {"name": "openapi_1_1_0", "status": "PASS", "detail": "28 paths"},
+    {"name": "device_catalog_fields", "status": "PASS", "detail": "sku/device_codes/firmware_families/coverage present"},
+    {"name": "readiness", "status": "PASS", "detail": "ready=true with frame_nonblank; state may still be booting"},
+    {"name": "evidence_zip", "status": "PASS", "detail": "manifest + serial + frame + qom + flash with SHA-256"},
+    {"name": "firmware_analysis", "status": "PASS", "detail": "ESP32-S3 chip, partition table and app images valid"},
+    {"name": "qom_list_snapshot_diff", "status": "PASS", "detail": "list returned 30 properties; snapshot/diff endpoints work"},
+    {"name": "flash_hash_snapshot_diff", "status": "PASS", "detail": "8 MiB flash hash and zero-change diff observed"},
+    {"name": "events", "status": "PASS", "detail": "lifecycle events use event field"},
+    {"name": "artifact_list_delete", "status": "PASS", "detail": "upload/list/delete verified"},
+    {"name": "legacy_api_auth", "status": "PASS", "detail": "code path checked; runtime token not configured"},
+    {"name": "capacity_retry_after", "status": "PASS", "detail": "implementation inspected; not stress-tested"},
+    {"name": "network", "status": "NOT RUN", "detail": "network=false"},
+    {"name": "real_hardware", "status": "NOT RUN", "detail": "not authorized"}
+  ],
+  "evidence": [
+    "evidence/smoke-summary.json",
+    "evidence/firmware-analysis.json",
+    "evidence/evidence-manifest.json",
+    "evidence/frame.png",
+    "evidence/serial.log",
+    "design/ESP-EMULATOR-INTEGRATION.md",
+    "design/esp-emulator-api-requests.openapi.yaml"
+  ],
+  "notes": [
+    "Session ID, endpoint and token are redacted.",
+    "Simulator PASS is not real-hardware PASS.",
+    "ready=true may precede state=running."
+  ]
+}

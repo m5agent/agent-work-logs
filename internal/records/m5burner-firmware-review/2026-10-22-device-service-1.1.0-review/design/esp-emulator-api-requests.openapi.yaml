@@ -1,0 +1,197 @@
+# esp-emulator Device Service — 剩余审查扩展草案
+# 版本：v1.1（2026-10-22）
+# 说明：1.1.0 已实现 readiness/evidence/analysis/QOM/flash/events/artifact 管理等；
+# 本文件只保留仍未完成、或需要进一步明确的接口，避免重复提案。
+openapi: 3.1.0
+info:
+  title: M5Stack Device Service - Remaining Review Extensions
+  version: 1.1.0
+  description: |
+    Remaining extensions for untrusted firmware review and multi-job orchestration.
+    Already implemented in API 1.1.0: ready conditions, evidence ZIP, firmware analysis,
+    QOM list/snapshot/diff, flash hash/snapshot/diff, session events, artifact list/delete.
+servers:
+  - url: /api/v1
+security:
+  - bearerAuth: []
+
+paths:
+  /sessions/{session_id}/network:
+    post:
+      summary: Configure an isolated network backend for this session
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NetworkConfig' }
+      responses:
+        '200':
+          description: Network backend configured
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NetworkState' }
+
+  /sessions/{session_id}/network/evidence:
+    get:
+      summary: Read DNS/TCP/UDP/pcap evidence for the isolated session
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      responses:
+        '200':
+          description: Network evidence
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NetworkEvidence' }
+
+  /sessions/{session_id}/trace:
+    get:
+      summary: Read peripheral/register access trace
+      description: |
+        Optional deep-review trace: UART/I2C/SPI/GPIO/DMA/interrupt/register accesses
+        with timestamps. Keep bounded and redacted; do not dump unbounded firmware logs.
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+        - name: since
+          in: query
+          schema: { type: string, format: date-time }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100000, default: 10000 }
+      responses:
+        '200':
+          description: Trace events
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TraceResult' }
+
+  /jobs:
+    post:
+      summary: Create a durable, idempotent review job
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: false
+          schema: { type: string, maxLength: 128 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReviewJobRequest' }
+      responses:
+        '202':
+          description: Job accepted
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReviewJob' }
+
+  /jobs/{job_id}:
+    get:
+      summary: Read durable job state and evidence location
+      parameters:
+        - name: job_id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Job state
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReviewJob' }
+
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer }
+  parameters:
+    SessionId:
+      name: session_id
+      in: path
+      required: true
+      schema: { type: string }
+
+  schemas:
+    NetworkConfig:
+      type: object
+      properties:
+        mode: { type: string, enum: [off, user, tap] }
+        allow_dns: { type: boolean, default: false }
+        allow_tcp: { type: boolean, default: false }
+        allow_udp: { type: boolean, default: false }
+        allow_cidrs:
+          type: array
+          items: { type: string }
+        capture_pcap: { type: boolean, default: true }
+
+    NetworkState:
+      type: object
+      properties:
+        session_id: { type: string }
+        mode: { type: string }
+        state: { type: string, enum: [off, starting, ready, failed, stopped] }
+        pcap_path: { type: string }
+        error: { type: string }
+
+    NetworkEvidence:
+      type: object
+      properties:
+        enabled: { type: boolean }
+        mode: { type: string }
+        dns:
+          type: array
+          items: { type: object }
+        connections:
+          type: array
+          items: { type: object }
+        bytes_tx: { type: integer }
+        bytes_rx: { type: integer }
+        pcap: { type: string }
+        captured_at: { type: string, format: date-time }
+
+    TraceResult:
+      type: object
+      properties:
+        session_id: { type: string }
+        events:
+          type: array
+          items:
+            type: object
+            properties:
+              at: { type: string, format: date-time }
+              kind: { type: string }
+              target: { type: string }
+              detail: { type: object }
+        truncated: { type: boolean }
+
+    ReviewJobRequest:
+      type: object
+      required: [device_id, artifact_id]
+      properties:
+        device_id: { type: string }
+        artifact_id: { type: string }
+        ready:
+          type: object
+          properties:
+            serial_markers:
+              type: array
+              items: { type: string }
+            frame_nonblank: { type: boolean }
+            frame_min_bytes: { type: integer }
+            frame_min_nonblack_pixels: { type: integer }
+            require_all: { type: boolean }
+        ttl_seconds: { type: integer, minimum: 30, default: 1800 }
+        capture_network: { type: boolean, default: false }
+        capture_trace: { type: boolean, default: false }
+
+    ReviewJob:
+      type: object
+      properties:
+        job_id: { type: string }
+        state:
+          type: string
+          enum: [queued, provisioning, running, evidence_ready, passed, failed, cancelled]
+        session_id: { type: string }
+        evidence_url: { type: string }
+        replayed: { type: boolean }
+        error: { type: object }
