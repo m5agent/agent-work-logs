@@ -1,0 +1,44 @@
+Date: 2026-10-22
+Scope: local Device Service and QEMU simulation
+
+platform tests
+  command: PYTHONPATH=platform/tools python3 -m unittest discover -s platform/tests -p 'test_*.py'
+  result: 77 tests passed
+
+runtime coverage
+  command: python3 platform/tools/runtime_coverage.py --check
+  result: RUNTIME_COVERAGE_OK
+
+peripheral catalog
+  command: python3 platform/tools/peripheral_catalog.py --check
+  result: PERIPHERAL_CATALOG_OK
+
+front-end JavaScript syntax
+  command: node --check platform/web/sessions.js
+  result: PASS
+
+UI smoke
+  device cards: 14
+  StickS3 renderer: sticks3-three
+  session page: API online
+  result: PASS
+
+end-to-end session verification
+  device: sticks3
+  readiness: frame_nonblank=true
+  frame before stop: 135x240 PNG
+  stop state: stopped
+  restart recovery: restored=true, interrupted=false
+  frame after restart: 135x240 RGB PNG
+  event count after restart: 8
+  active capacity after restart: 0/12
+
+routing verification
+  bridge process after restart: state=running
+  authenticated long connection: ready
+  task preamble: functional tests use Device Service; direct QEMU runner is prohibited
+  review-skill boundary: only explicit M5Burner review/approval/publish requests
+
+not run
+  real hardware validation
+  active QEMU process resume after service restart
