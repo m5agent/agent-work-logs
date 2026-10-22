@@ -2,6 +2,7 @@
 
 | 日期 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- |
+| 2026-10-22 | Core2 OpenMAC stock WiFi 扫描 bring-up | PARTIAL（QEMU 9.2.2 可选补丁；stock UIFlow2 scan 4/4 PASS；DHCP/IP/BLE/真机 NOT RUN） | [查看](2026-10-22-core2-openmac-wifi-scan/) |
 | 2026-10-22 | 公开社区固件通用下载与静态 intake | PASS（下载/静态分析；CSI 有效、Open WiFi Scanner CDN 404；运行/真机 NOT RUN） | [查看](2026-10-22-public-firmware-intake/) |
 | 2026-10-22 | Cardputer ADV 公开固件板级/radio lane 分裂 | PARTIAL（I2C 透传 PASS；`esp-emu` board 146 与 QEMU board 14；同实例 WiFi/BLE 与真机 NOT RUN） | [查看](2026-10-22-cardputer-adv-board-vs-radio-lane/) |
 | 2026-10-22 | 网络里程碑全量外设/UI 回归 | PASS（67/67；11 台 S3/C6 validated；真机 NOT RUN） | [查看](2026-10-22-network-rollout-full-matrix/) |
