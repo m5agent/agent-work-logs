@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-23",
+  "kind": "hardware_test",
+  "overall_status": "PARTIAL",
+  "scope": "simulation-only",
+  "title": "Popular public firmware Device Service runtime matrix",
+  "source": {
+    "repository": "m5agent/m5stack-esp-emulator",
+    "result_commit": "2048f085af8dca2c851978755676d153acb57c38",
+    "base_commit": "2048f085af8dca2c851978755676d153acb57c38"
+  },
+  "hardware": {
+    "targets": [
+      "core2",
+      "cores3",
+      "sticks3",
+      "nanoc6",
+      "nesso-n1"
+    ],
+    "real_hardware": "NOT RUN"
+  },
+  "firmware": [
+    {
+      "device": "core2",
+      "name": "Bruce for Core2",
+      "version": "1.16",
+      "firmware_id": "1897200000000000013",
+      "sha256": "734edd3e46ca93f92750598c3ac24d1a4a8d59f5548df6bce228afe5ed007383"
+    },
+    {
+      "device": "cores3",
+      "name": "SecuriSuite",
+      "version": "1.0.0",
+      "firmware_id": "1897200000000002071",
+      "sha256": "70ff64d57e1a18b0b65b00dcc9ad98e1ca6c2174fe1a83db4839a99d3931a956"
+    },
+    {
+      "device": "sticks3",
+      "name": "Bruce 1.15-m5stack-sticks3",
+      "version": "1.15",
+      "firmware_id": "1897200000000002734",
+      "sha256": "410b79846d089b58756f0e6a4f2379ade6c5d1d6c95eb0f47ba6a23997219ffa"
+    },
+    {
+      "device": "nanoc6",
+      "name": "Evil-NanoC6",
+      "version": "v1.0",
+      "firmware_id": "1897200000000000021",
+      "sha256": "97dcb58378b67164eb397bd0904988932fa2210260a1ec67878e2e397f5b8618"
+    },
+    {
+      "device": "nesso-n1",
+      "name": "Nesso_base",
+      "version": "1.1.0",
+      "firmware_id": "1897200000000001056",
+      "sha256": "5aa95f8bf4bc84ece2667c28cfdc4c2c2306628cf90846226946c0cc10a3da24"
+    }
+  ],
+  "execution": {
+    "environment": "macOS Apple Silicon; Device Service /api/v1; QEMU 9.2.2; no physical DUT",
+    "task_id": "",
+    "session_id": "22b3fccba1e643d9b8b1f6ba2c2c956b,d4c583d67eaa4646b45e5cfc44867684,a3a9b6abf04d41e394f109a3e7ccf6e9,6b9c34076f8c412d9247b17b6d7faabb,caa2f0ace2e94f4cad476dc9f911508e"
+  },
+  "checks": [
+    {
+      "name": "core2_bruce_ui",
+      "status": "PASS",
+      "evidence": "non-black 320x240 Bruce frame"
+    },
+    {
+      "name": "cores3_securisuite_ui",
+      "status": "PASS",
+      "evidence": "non-black 320x240 Firmware Launcher"
+    },
+    {
+      "name": "sticks3_bruce_boot",
+      "status": "PARTIAL",
+      "evidence": "app starts; LittleFS/SD init fails; frame black"
+    },
+    {
+      "name": "nanoc6_evil_boot",
+      "status": "FAIL",
+      "evidence": "QIO/QIE loop and flash init assert"
+    },
+    {
+      "name": "nesso_base_boot",
+      "status": "FAIL",
+      "evidence": "flash init assert/reboot loop"
+    },
+    {
+      "name": "cardputer_bruce_runtime",
+      "status": "NOT RUN",
+      "evidence": "static analysis only"
+    },
+    {
+      "name": "wifi_ble_application_behavior",
+      "status": "NOT RUN",
+      "evidence": "no networking feature was invoked"
+    },
+    {
+      "name": "real_hardware",
+      "status": "NOT RUN",
+      "evidence": "no physical DUT operation"
+    }
+  ],
+  "evidence": [
+    "evidence/results.json",
+    "evidence/serial-summary.log",
+    "evidence/core2-bruce.png",
+    "evidence/cores3-securisuite.png"
+  ],
+  "notes": [
+    "Two public firmwares reached non-black UI in Device Service.",
+    "Both tested ESP32-C6 public firmwares failed during flash initialization.",
+    "No WiFi/BLE feature behavior or hardware validation is claimed."
+  ]
+}
