@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-22",
+  "kind": "code_change",
+  "overall_status": "PARTIAL",
+  "title": "Leased virtual M5Stack device service API",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "m5agent/m5stack-esp-emulator",
+    "base_commit": "835d0358bad098487cc5a77d4ee4165be14de40c",
+    "change_commit": "7ee272621523de66d4079c3fa57ec528eba229a8"
+  },
+  "hardware": {
+    "targets": [
+      "StickS3 virtual device",
+      "NanoC6 virtual device",
+      "Core2 virtual device"
+    ],
+    "real_hardware": "NOT RUN"
+  },
+  "firmware": {
+    "reference": "UIFlow2 v2.5.3",
+    "uploaded": "StickS3 merged image",
+    "flash": "esptool virtual flash"
+  },
+  "execution": {
+    "environment": "macOS arm64, QEMU and esp-emu, Python 3.13, no physical DUT",
+    "task_id": "",
+    "session_id": ""
+  },
+  "checks": [
+    {
+      "name": "platform_tests",
+      "status": "PASS",
+      "evidence": "56/56 Python tests"
+    },
+    {
+      "name": "openapi_contract",
+      "status": "PASS",
+      "evidence": "OpenAPI 3.1.0 with 18 documented paths"
+    },
+    {
+      "name": "device_catalog",
+      "status": "PASS",
+      "evidence": "14 catalog rows; 12 creatable; Tab5 and CardputerZero disabled"
+    },
+    {
+      "name": "stick s3_session",
+      "status": "PASS",
+      "evidence": "esp-emu-esptool flash, running session, 135x240 non-black frame, key input accepted"
+    },
+    {
+      "name": "uploaded_firmware_session",
+      "status": "PASS",
+      "evidence": "artifact upload and merged firmware composition produced a bootable 135x240 UIFlow2 frame"
+    },
+    {
+      "name": "nanoc6_session",
+      "status": "PARTIAL",
+      "evidence": "C6 flash and ROM boot serial pass; application VFS marker not present in reference image"
+    },
+    {
+      "name": "core2_session",
+      "status": "PARTIAL",
+      "evidence": "16 MiB QEMU esptool flash and UIFlow2 banner pass; sampled framebuffer was black"
+    },
+    {
+      "name": "warm_pool",
+      "status": "NOT RUN",
+      "evidence": "cold on-demand session with prepared-flash cache implemented"
+    },
+    {
+      "name": "network_simulation",
+      "status": "NOT RUN",
+      "evidence": "disabled by request"
+    },
+    {
+      "name": "tab5_service",
+      "status": "NOT RUN",
+      "evidence": "excluded by request"
+    },
+    {
+      "name": "real_hardware_validation",
+      "status": "NOT RUN",
+      "evidence": "no physical device"
+    }
+  ],
+  "evidence": [
+    "evidence/integration-summary.json",
+    "evidence/sticks3-frame.png",
+    "evidence/uploaded-firmware-frame.png",
+    "evidence/core2-frame.png",
+    "evidence/platform-tests.txt",
+    "evidence/openapi-check.txt"
+  ],
+  "notes": [
+    "running means QEMU/QMP process is alive; application readiness requires serial/frame verification.",
+    "Sessions use one isolated flash copy each.",
+    "Prepared flash cache accelerates repeated exact-artifact sessions.",
+    "Network and Tab5 are intentionally outside this service version."
+  ]
+}
