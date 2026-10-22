@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-22",
+  "kind": "code_change",
+  "overall_status": "PARTIAL",
+  "title": "Core2 OpenETH data plane and stock radio failure baselines",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "https://github.com/m5agent/m5stack-esp-emulator",
+    "base_commit": "0c970a4",
+    "result_commit": "4cff362"
+  },
+  "hardware": {},
+  "firmware": {
+    "core2_openeth": {
+      "bytes": 16777216,
+      "sha256": "d331f40f67eaed894dabc122be73986d8d2041189cb7c3e6878cfbb5d8acc041"
+    },
+    "uiflow2_core2_wifi_probe": {
+      "base_sha256": "b228c0e2d877e77a8a352e917ed84f4da8ea92d15b25e28f431a2999620fe3c4",
+      "image_sha256": "09ce4b051f5d948a361ad3f6f03ba698bc978f1e992b33b92ced1d0ee2c2b58b"
+    },
+    "uiflow2_core2_ble_probe": {
+      "base_sha256": "b228c0e2d877e77a8a352e917ed84f4da8ea92d15b25e28f431a2999620fe3c4",
+      "image_sha256": "b5e66784011e311250c0b994ffa93ecc4119fb99ca35aff5b0c9b7f85e99238f"
+    }
+  },
+  "execution": {
+    "environment": "Espressif QEMU 9.2.2; ESP-IDF v5.5.4; UIFlow2 v2.5.3",
+    "task_id": "",
+    "session_id": ""
+  },
+  "checks": [
+    {
+      "name": "qemu_openeth_build",
+      "status": "PASS",
+      "detail": "classic ESP32 ESP-IDF fixture built with CONFIG_ETH_USE_OPENETH"
+    },
+    {
+      "name": "qemu_openeth_dhcp",
+      "status": "PASS",
+      "detail": "guest obtained a standard libslirp DHCP lease"
+    },
+    {
+      "name": "qemu_openeth_http",
+      "status": "PASS",
+      "detail": "HTTP 200 and complete 1048576-byte body"
+    },
+    {
+      "name": "stock_uiflow2_wifi",
+      "status": "FAIL",
+      "detail": "register_chipv7_phy fault at unmapped 0x60033c00"
+    },
+    {
+      "name": "stock_uiflow2_ble",
+      "status": "FAIL",
+      "detail": "btdm_app_ref_init fault at unmapped 0x3ff7120c"
+    },
+    {
+      "name": "startup_retry_observed",
+      "status": "PASS",
+      "detail": "BLE baseline preserved one pre-main cache panic and selected the clean retry"
+    },
+    {
+      "name": "flash_isolation",
+      "status": "PASS",
+      "detail": "radio run recorded input and post-run SHA independently"
+    },
+    {
+      "name": "platform_unittests",
+      "status": "PASS",
+      "detail": "101 tests passed"
+    },
+    {
+      "name": "runtime_coverage",
+      "status": "PASS",
+      "detail": "RUNTIME_COVERAGE_OK"
+    },
+    {
+      "name": "peripheral_catalog",
+      "status": "PASS",
+      "detail": "PERIPHERAL_CATALOG_OK"
+    },
+    {
+      "name": "real_hardware_radio",
+      "status": "NOT RUN",
+      "detail": "simulation-only investigation"
+    }
+  ],
+  "evidence": [
+    "evidence/core2-summary.json",
+    "evidence/serial-excerpts.txt",
+    "evidence/test-summary.txt"
+  ],
+  "notes": [
+    "OpenETH is Ethernet and must not be reported as WiFi.",
+    "WiFi and BLE failures occur after the probe reaches main.py.",
+    "Stable flasher routes must run from isolated copies because QEMU flash is writable.",
+    "Estimated BLE prototype effort is 6-10 engineer-days; classic WiFi is 10-15 engineer-days for a narrow prototype and substantially longer for broad compatibility."
+  ]
+}
