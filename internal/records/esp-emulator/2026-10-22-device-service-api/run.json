@@ -9,7 +9,7 @@
     "pull_request": "",
     "repository": "m5agent/m5stack-esp-emulator",
     "base_commit": "835d0358bad098487cc5a77d4ee4165be14de40c",
-    "change_commit": "29bddcc0249d6d235329734d0db3621cbd28623e",
+    "change_commit": "67fbd3eb459359577baa6da7ae44ca935e3a3c9d",
     "initial_change_commit": "7ee272621523de66d4079c3fa57ec528eba229a8"
   },
   "hardware": {
@@ -34,17 +34,17 @@
     {
       "name": "platform_tests",
       "status": "PASS",
-      "evidence": "56/56 Python tests"
+      "evidence": "68/68 Python tests"
     },
     {
       "name": "openapi_contract",
       "status": "PASS",
-      "evidence": "OpenAPI 3.1.0 with 18 documented paths"
+      "evidence": "OpenAPI 3.1.0 version 1.1.0 with 28 documented paths"
     },
     {
       "name": "device_catalog",
       "status": "PASS",
-      "evidence": "14 catalog rows; 12 creatable; Tab5 and CardputerZero disabled"
+      "evidence": "14 catalog rows; 13 creatable; Tab5 enabled with partial peripherals; CardputerZero disabled"
     },
     {
       "name": "stick s3_session",
@@ -84,12 +84,47 @@
     {
       "name": "session_dashboard",
       "status": "PASS",
-      "evidence": "browser created and stopped StickS3 session; live frame and serial visible"
+      "evidence": "browser created and stopped StickS3 session; live frame and serial visible; active-only view has no history black cards"
     },
     {
       "name": "default_port_conflict",
       "status": "PASS",
       "evidence": "8080 occupied by device-test-agent-web-1 Docker; service default moved to free port 8787"
+    },
+    {
+      "name": "application_ready_conditions",
+      "status": "PASS",
+      "evidence": "StickS3 frame_nonblank readiness: 31524 nonblack pixels, 17389-byte PNG"
+    },
+    {
+      "name": "evidence_bundle",
+      "status": "PASS",
+      "evidence": "hashed ZIP contains manifest, serial, frame, logs and QOM snapshot"
+    },
+    {
+      "name": "firmware_static_analysis",
+      "status": "PASS",
+      "evidence": "StickS3 image valid, ESP32-S3 chip, 5 partitions, V2.5.3 micropython descriptor"
+    },
+    {
+      "name": "qom_flash_snapshot_diff",
+      "status": "PASS",
+      "evidence": "BMI270 accel-x runtime diff and flash snapshot/diff endpoints"
+    },
+    {
+      "name": "history_and_orphan_cleanup",
+      "status": "PASS",
+      "evidence": "4 stopped sessions and 3 orphan dirs removed; session directory 0 bytes"
+    },
+    {
+      "name": "model_interface_filtering",
+      "status": "PASS",
+      "evidence": "gpio-button no longer inherits BMI270 QOM; full case interfaces remain under case_interfaces"
+    },
+    {
+      "name": "legacy_api_auth",
+      "status": "PASS",
+      "evidence": "legacy catalog endpoints return 401 without configured authorization"
     },
     {
       "name": "real_hardware_validation",
@@ -107,13 +142,22 @@
     "evidence/port-conflict.txt",
     "evidence/dashboard-smoke.txt",
     "evidence/platform-tests.txt",
-    "evidence/openapi-check.txt"
+    "evidence/openapi-check.txt",
+    "evidence/review-hardening-summary.json",
+    "evidence/history-cleanup.txt",
+    "evidence/qom-diff-summary.json",
+    "evidence/sticks3-firmware-analysis.json",
+    "evidence/evidence-bundle-listing.txt",
+    "evidence/platform-tests-review-followup.txt",
+    "evidence/openapi-check-review-followup.txt"
   ],
   "notes": [
     "running means QEMU/QMP process is alive; application readiness requires serial/frame verification.",
     "Sessions use one isolated flash copy each.",
     "Prepared flash cache accelerates repeated exact-artifact sessions.",
     "Network is intentionally outside this service version.",
-    "Tab5 is enabled with partial peripheral status and warnings."
+    "Tab5 is enabled with partial peripheral status and warnings.",
+    "Session history is active-only by default; bulk cleanup removes stopped sessions and orphan directories.",
+    "Application readiness, evidence ZIP, static analysis and QOM/flash snapshot APIs are implemented."
   ]
 }

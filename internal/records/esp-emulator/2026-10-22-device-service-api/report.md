@@ -122,12 +122,50 @@ running -> stopping -> stopped
 服务默认端口改为 `8787`，启动前检查为空闲；旧端口仍可显式传入，
 但会与现有 Docker Web 冲突。
 
+### 服务调用审查与硬化
+
+审查发现：
+
+- 4 个 stopped session 仍留在内存列表，网页为每个会话渲染空 frame；
+- 每个 stopped session 保留 8 MiB 虚拟 Flash，共 24 MiB；
+- 服务重启后旧目录没有对应内存 session，形成 orphan；
+- `gpio-button` 错误继承了同 case 的 BMI270 QOM；
+- `running` 没有应用级就绪门槛，证据需要审查 Agent 自己拼接。
+
+本次修复：
+
+- session 默认只返回活动租约，`include_stopped=1` 才显示历史；
+- 页面增加“显示历史/清理历史”；
+- `DELETE /sessions?state=stopped&purge=1` 同时清理内存 session 和
+  重启后遗留的 orphan 目录；
+- readiness 支持 serial markers、nonblank frame、最小 PNG/非黑像素和
+  `require_all`；
+- evidence ZIP 统一包含 manifest、时间线、串口、日志、frame、QOM 和可选 flash；
+- firmware analysis 检查 ESP image、chip ID、partition table、app image 和
+  app descriptor；
+- QOM 支持 list、递归 snapshot、snapshot diff；
+- flash 支持 hash/bin、snapshot、snapshot diff；
+- 增加 session events、artifact list/delete、SKU/deviceCodes/coverage metadata；
+- legacy catalog API 统一鉴权，容量错误返回 `Retry-After`；
+- runtime interfaces 按 model 的 QOM 路径和能力过滤，case 完整接口放入
+  `case_interfaces`。
+
+真实验证：
+
+- StickS3 readiness 在 31524 个非黑像素和 17389-byte PNG 时通过；
+- BMI270 `accel-x` 0 → 0.5 的 QOM diff 正确识别；
+- evidence ZIP 包含 manifest、serial、frame、logs 和 QOM snapshot；
+- StickS3 UIFlow2 静态分析 valid=true，识别 ESP32-S3、5 个分区和
+  V2.5.3/micropython app descriptor；
+- 4 个 stopped session + 3 个 orphan 目录清理后，session 目录为 0 字节；
+- 网页 active-only 视图显示空状态，不再出现历史黑框。
+
 ## 验证结果
 
 | 检查 | 状态 | 依据 |
 | --- | --- | --- |
-| Python tests | PASS | 56/56 |
-| OpenAPI syntax | PASS | 3.1.0，18 paths |
+| Python tests | PASS | 68/68 |
+| OpenAPI syntax | PASS | 3.1.0 v1.1.0，28 paths |
 | runtime coverage | PASS | 校验通过 |
 | peripheral catalog | PASS | 校验通过 |
 | StickS3 service session | PASS | flash + serial + frame + input |
@@ -136,6 +174,12 @@ running -> stopping -> stopped
 | Core2 service session | PARTIAL | flash/UIFlow banner PASS；视觉未验证 |
 | Tab5 service session | PASS | 16 MiB flash + UIFlow UI + 1280×720 frame + touch；外设 PARTIAL |
 | sessions dashboard | PASS | 浏览器创建 StickS3、实时画面/串口、停止 |
+| application readiness | PASS | StickS3 nonblank frame readiness |
+| evidence bundle | PASS | hashed ZIP with manifest/serial/frame/log/QOM |
+| static firmware analysis | PASS | ESP32-S3 chip, partitions, app descriptor |
+| QOM/flash snapshot and diff | PASS | BMI270 QOM diff and flash snapshot APIs |
+| history cleanup | PASS | stopped/orphan sessions removed, black-card UI removed |
+| model interface mapping | PASS | button no longer inherits BMI270 QOM |
 | warm pool | NOT RUN | 当前为按需冷启动 + flash cache |
 | full matrix | NOT RUN | 本轮不跑全量 |
 | real hardware | NOT RUN | 无真机 |
@@ -154,5 +198,5 @@ running -> stopping -> stopped
 - 风险：任意 QOM 是可信本地控制面，不应开放给不可信租户；
 - 风险：session 不持久化，服务重启后 lease 丢失；
 - 风险：当前 warm pool 不提供，首次烧录可能等待数十秒；
-- 回滚：撤销源码提交 `7ee2726` 可恢复静态目录/旧 API；已生成的 cache 位于
+- 回滚：撤销本轮硬化提交 `67fbd3e` / `1c11dd8` 可恢复旧服务 API；已生成的 cache 位于
   `.cache/service`，可单独删除。
