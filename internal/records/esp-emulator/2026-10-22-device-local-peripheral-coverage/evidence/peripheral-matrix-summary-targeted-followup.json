@@ -1,0 +1,841 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-10-22T09:42:19.817285+08:00",
+  "out_dir": "<targeted-run>",
+  "results": {
+    "cores3-power-transitions": {
+      "status": "PASS",
+      "exit_code": 0,
+      "command": [
+        "python3",
+        "<repo>/tests/uiflow2/run_profile_ui_test.py",
+        "--base",
+        "<repo>/platform/.cache/firmware/cores3/uiflow2.bin",
+        "--machine",
+        "m5cores3",
+        "--files-dir",
+        "<repo>/tests/uiflow2/cores3_power_transitions",
+        "--vfs-offset",
+        "0xAA0000",
+        "--vfs-size",
+        "0x4C0000",
+        "--flash-size",
+        "0x1000000",
+        "--expected-size",
+        "320x240",
+        "--wait",
+        "4",
+        "--post-input-wait",
+        "1",
+        "--efuse-driver",
+        "nvram.esp32s3.efuse",
+        "--qemu",
+        "<repo>/.work/M5StopWatch-QEMU/build/qemu/build/qemu-system-xtensa",
+        "--rom-dir",
+        "<repo>/.work/M5StopWatch-QEMU/build/qemu/pc-bios",
+        "--out-dir",
+        "<targeted-run>/cores3-power-transitions",
+        "--efuse-pkg-version",
+        "0",
+        "--qom-step",
+        "0.8",
+        "/machine/axp2101",
+        "battery-level",
+        "64",
+        "--qom-step",
+        "0",
+        "/machine/axp2101",
+        "vbat-mv",
+        "3600",
+        "--qom-step",
+        "0",
+        "/machine/axp2101",
+        "vin-mv",
+        "0",
+        "--qom-step",
+        "0",
+        "/machine/axp2101",
+        "charging",
+        "false",
+        "--qom-step",
+        "2.0",
+        "/machine/axp2101",
+        "battery-level",
+        "93",
+        "--qom-step",
+        "0",
+        "/machine/axp2101",
+        "vbat-mv",
+        "4200",
+        "--qom-step",
+        "0",
+        "/machine/axp2101",
+        "vin-mv",
+        "5000",
+        "--qom-step",
+        "0",
+        "/machine/axp2101",
+        "charging",
+        "true",
+        "--serial-expect",
+        "CORES3_POWER_TRANS 87 4000 1",
+        "--serial-expect",
+        "CORES3_POWER_TRANS 64 3600 0",
+        "--serial-expect",
+        "CORES3_POWER_TRANS 93 4200 1",
+        "--serial-expect",
+        "CORES3_POWER_TRANS_DONE PASS",
+        "--qom-sequence-settle",
+        "2.0",
+        "--allow-static-frame"
+      ],
+      "output": "<targeted-run>/cores3-power-transitions",
+      "before": "<targeted-run>/cores3-power-transitions/before.png",
+      "after": "<targeted-run>/cores3-power-transitions/after.png",
+      "checks": [
+        {
+          "name": "axp2101_initial_power_state",
+          "status": "PASS",
+          "evidence": [
+            "serial.log",
+            "qom",
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "axp2101_runtime_discharge_state",
+          "status": "PASS",
+          "evidence": [
+            "serial.log",
+            "qom",
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "axp2101_runtime_charge_state",
+          "status": "PASS",
+          "evidence": [
+            "serial.log",
+            "qom",
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "power_runtime_sequence_complete",
+          "status": "PASS",
+          "evidence": [
+            "serial.log",
+            "qom",
+            "frame-marker"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "serial.log",
+        "qom",
+        "frame-marker"
+      ],
+      "validation": "PASS serial markers: CORES3_POWER_TRANS 87 4000 1, CORES3_POWER_TRANS 64 3600 0, CORES3_POWER_TRANS 93 4200 1, CORES3_POWER_TRANS_DONE PASS\nPASS CoreS3 PMIC transitions marker rgb=(0,255,0)\n",
+      "reason": "The UIFlow2 application remains running while AXP2101 battery level, voltage, VBUS and charging state change through a QOM runtime sequence; the official Power API observes every state."
+    },
+    "cores3-camera": {
+      "status": "PASS",
+      "exit_code": 0,
+      "command": [
+        "python3",
+        "<repo>/tests/uiflow2/run_profile_ui_test.py",
+        "--base",
+        "<repo>/platform/.cache/firmware/cores3/uiflow2.bin",
+        "--machine",
+        "m5cores3",
+        "--files-dir",
+        "<repo>/tests/uiflow2/cores3_camera",
+        "--vfs-offset",
+        "0xAA0000",
+        "--vfs-size",
+        "0x4C0000",
+        "--flash-size",
+        "0x1000000",
+        "--expected-size",
+        "320x240",
+        "--wait",
+        "10",
+        "--post-input-wait",
+        "1",
+        "--efuse-driver",
+        "nvram.esp32s3.efuse",
+        "--qemu",
+        "<repo>/.work/M5StopWatch-QEMU/build/qemu/build/qemu-system-xtensa",
+        "--rom-dir",
+        "<repo>/.work/M5StopWatch-QEMU/build/qemu/pc-bios",
+        "--out-dir",
+        "<targeted-run>/cores3-camera",
+        "--efuse-pkg-version",
+        "0",
+        "--input",
+        "key:p",
+        "--qom-set-boot",
+        "/machine/m5-lcd-cam",
+        "auto-increment",
+        "true",
+        "--serial-expect",
+        "CORES3_CAMERA_PASS 320x240 153600 bytes",
+        "--serial-expect",
+        "CORES3_CAMERA_FRAMESTREAM PASS 1",
+        "--allow-static-frame"
+      ],
+      "output": "<targeted-run>/cores3-camera",
+      "before": "<targeted-run>/cores3-camera/before.png",
+      "after": "<targeted-run>/cores3-camera/after.png",
+      "checks": [
+        {
+          "name": "camera_init",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        },
+        {
+          "name": "camera_snapshot",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        },
+        {
+          "name": "camera_display",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        },
+        {
+          "name": "camera_runtime_frame_change",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        },
+        {
+          "name": "camera_runtime_frame_stream",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "serial.log"
+      ],
+      "validation": "PASS serial markers: CORES3_CAMERA_PASS 320x240 153600 bytes, CORES3_CAMERA_FRAMESTREAM PASS 1\n",
+      "reason": "GC0308 init, ESP32-S3 LCD_CAM capture, GDMA frame delivery, camera.snapshot(), and camera image display all pass."
+    },
+    "stackchan-camera": {
+      "status": "PASS",
+      "exit_code": 0,
+      "command": [
+        "python3",
+        "<repo>/tests/uiflow2/run_profile_ui_test.py",
+        "--base",
+        "<repo>/platform/.cache/firmware/stackchan/uiflow2.bin",
+        "--machine",
+        "m5stackchan",
+        "--files-dir",
+        "<repo>/tests/uiflow2/cores3_camera",
+        "--vfs-offset",
+        "0xAA0000",
+        "--vfs-size",
+        "0x4C0000",
+        "--flash-size",
+        "0x1000000",
+        "--expected-size",
+        "320x240",
+        "--wait",
+        "10",
+        "--post-input-wait",
+        "1",
+        "--efuse-driver",
+        "nvram.esp32s3.efuse",
+        "--qemu",
+        "<repo>/.work/M5StopWatch-QEMU/build/qemu/build/qemu-system-xtensa",
+        "--rom-dir",
+        "<repo>/.work/M5StopWatch-QEMU/build/qemu/pc-bios",
+        "--out-dir",
+        "<targeted-run>/stackchan-camera",
+        "--efuse-pkg-version",
+        "0",
+        "--input",
+        "touch:160,183",
+        "--serial-expect",
+        "CORES3_CAMERA_PASS 320x240 153600 bytes",
+        "--allow-static-frame"
+      ],
+      "output": "<targeted-run>/stackchan-camera",
+      "before": "<targeted-run>/stackchan-camera/before.png",
+      "after": "<targeted-run>/stackchan-camera/after.png",
+      "checks": [
+        {
+          "name": "stackchan_camera_init",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        },
+        {
+          "name": "stackchan_camera_snapshot",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        },
+        {
+          "name": "stackchan_camera_display",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "serial.log"
+      ],
+      "validation": "PASS serial markers: CORES3_CAMERA_PASS 320x240 153600 bytes\n",
+      "reason": "StackChan GC0308 SCCB, ESP32-S3 LCD_CAM, GDMA frame delivery, snapshot and camera image display all pass."
+    },
+    "stamplc-peripherals": {
+      "status": "PASS",
+      "exit_code": 0,
+      "command": [
+        "python3",
+        "<repo>/tests/uiflow2/run_profile_ui_test.py",
+        "--base",
+        "<repo>/platform/.cache/firmware/stamplc/uiflow2.bin",
+        "--machine",
+        "m5stamplc",
+        "--files-dir",
+        "<repo>/tests/uiflow2/stamplc_peripherals",
+        "--vfs-offset",
+        "0x641000",
+        "--vfs-size",
+        "0x1BE000",
+        "--flash-size",
+        "0x800000",
+        "--expected-size",
+        "240x135",
+        "--wait",
+        "5",
+        "--post-input-wait",
+        "1",
+        "--efuse-driver",
+        "nvram.esp32s3.efuse",
+        "--qemu",
+        "<repo>/.work/M5StopWatch-QEMU/build/qemu/build/qemu-system-xtensa",
+        "--rom-dir",
+        "<repo>/.work/M5StopWatch-QEMU/build/qemu/pc-bios",
+        "--out-dir",
+        "<targeted-run>/stamplc-peripherals",
+        "--efuse-pkg-version",
+        "0",
+        "--input",
+        "key:a",
+        "--qom-set",
+        "/machine/ina226",
+        "bus-voltage-mv",
+        "12000",
+        "--qom-set",
+        "/machine/ina226",
+        "current-ma",
+        "500",
+        "--qom-set",
+        "/machine/ina226",
+        "shunt-ohms",
+        "0.08",
+        "--qom-step",
+        "1.0",
+        "/machine/ina226",
+        "bus-voltage-mv",
+        "15000",
+        "--qom-step",
+        "0",
+        "/machine/ina226",
+        "current-ma",
+        "750",
+        "--serial-expect",
+        "STAMPLC_PERIPHERAL_MAIN",
+        "--serial-expect",
+        "STAMPLC_RELAY 1 PRESS 1",
+        "--serial-expect",
+        "STAMPLC_INPUTS",
+        "--serial-expect",
+        "STAMPLC_INA 12.00 0.500",
+        "--serial-expect",
+        "STAMPLC_INA 15.00 0.750",
+        "--serial-expect",
+        "STAMPLC_RGB True False False",
+        "--serial-expect",
+        "STAMPLC_RTC 2026-10-22 07:08:09",
+        "--qom-sequence-settle",
+        "1.5"
+      ],
+      "output": "<targeted-run>/stamplc-peripherals",
+      "before": "<targeted-run>/stamplc-peripherals/before.png",
+      "after": "<targeted-run>/stamplc-peripherals/after.png",
+      "checks": [
+        {
+          "name": "relay",
+          "status": "PASS",
+          "evidence": [
+            "serial.log",
+            "qom"
+          ]
+        },
+        {
+          "name": "digital_inputs",
+          "status": "PASS",
+          "evidence": [
+            "serial.log",
+            "qom"
+          ]
+        },
+        {
+          "name": "rgb",
+          "status": "PASS",
+          "evidence": [
+            "serial.log",
+            "qom"
+          ]
+        },
+        {
+          "name": "ina226_identity",
+          "status": "PASS",
+          "evidence": [
+            "serial.log",
+            "qom"
+          ]
+        },
+        {
+          "name": "ina226_bus_voltage",
+          "status": "PASS",
+          "evidence": [
+            "serial.log",
+            "qom"
+          ]
+        },
+        {
+          "name": "ina226_current",
+          "status": "PASS",
+          "evidence": [
+            "serial.log",
+            "qom"
+          ]
+        },
+        {
+          "name": "ina226_runtime_transition",
+          "status": "PASS",
+          "evidence": [
+            "serial.log",
+            "qom"
+          ]
+        },
+        {
+          "name": "rx8130_rtc_write_read",
+          "status": "PASS",
+          "evidence": [
+            "serial.log",
+            "qom"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "serial.log",
+        "qom"
+      ],
+      "validation": "PASS serial markers: STAMPLC_PERIPHERAL_MAIN, STAMPLC_RELAY 1 PRESS 1, STAMPLC_INPUTS, STAMPLC_INA 12.00 0.500, STAMPLC_INA 15.00 0.750, STAMPLC_RGB True False False, STAMPLC_RTC 2026-10-22 07:08:09\n",
+      "reason": "Relay, digital inputs, RGB LED state, RX8130 RTC and INA226 bus/current telemetry are exercised through UIFlow2 libraries."
+    },
+    "papercolor-peripherals": {
+      "status": "PASS",
+      "exit_code": 0,
+      "command": [
+        "python3",
+        "<repo>/tests/uiflow2/run_profile_ui_test.py",
+        "--base",
+        "<repo>/platform/.cache/firmware/papercolor/uiflow2.bin",
+        "--machine",
+        "m5papercolor",
+        "--files-dir",
+        "<repo>/tests/uiflow2/papercolor_peripherals",
+        "--vfs-offset",
+        "0x820000",
+        "--vfs-size",
+        "0x7DF000",
+        "--flash-size",
+        "0x1000000",
+        "--expected-size",
+        "400x600",
+        "--wait",
+        "12",
+        "--post-input-wait",
+        "1",
+        "--efuse-driver",
+        "nvram.esp32s3.efuse",
+        "--qemu",
+        "<repo>/.work/M5StopWatch-QEMU/build/qemu/build/qemu-system-xtensa",
+        "--rom-dir",
+        "<repo>/.work/M5StopWatch-QEMU/build/qemu/pc-bios",
+        "--out-dir",
+        "<targeted-run>/papercolor-peripherals",
+        "--efuse-pkg-version",
+        "0",
+        "--input",
+        "key:a",
+        "--input",
+        "key:p",
+        "--input",
+        "key:a",
+        "--qom-set-boot",
+        "/machine/m5pm1",
+        "vbat-mv",
+        "4000",
+        "--qom-set-boot",
+        "/machine/m5pm1",
+        "vin-mv",
+        "5000",
+        "--qom-set-boot",
+        "/machine/m5pm1",
+        "charging",
+        "true",
+        "--qom-step",
+        "0.8",
+        "/machine/m5pm1",
+        "vbat-mv",
+        "3400",
+        "--qom-step",
+        "1.5",
+        "/machine/m5pm1",
+        "vbat-mv",
+        "4200",
+        "--serial-expect",
+        "PAPERCOLOR_PERIPHERAL_MAIN",
+        "--serial-expect",
+        "PAPERCOLOR_POWER 87 4000 1",
+        "--serial-expect",
+        "PAPERCOLOR_POWER_STATE 3400 1",
+        "--serial-expect",
+        "PAPERCOLOR_POWER_STATE 4200 1",
+        "--serial-expect",
+        "PAPERCOLOR_POWER_DONE PASS",
+        "--serial-expect",
+        "PAPERCOLOR_RTC 2026-10-22 07:08:09",
+        "--serial-expect",
+        "PAPERCOLOR_KEY 1",
+        "--serial-expect",
+        "PAPERCOLOR_PWR 1",
+        "--qom-sequence-settle",
+        "5.0",
+        "--allow-static-frame",
+        "--min-unique-colors",
+        "1"
+      ],
+      "output": "<targeted-run>/papercolor-peripherals",
+      "before": "<targeted-run>/papercolor-peripherals/before.png",
+      "after": "<targeted-run>/papercolor-peripherals/after.png",
+      "checks": [
+        {
+          "name": "m5pm1_power",
+          "status": "PASS",
+          "evidence": [
+            "serial.log",
+            "qom"
+          ]
+        },
+        {
+          "name": "m5pm1_runtime_transition",
+          "status": "PASS",
+          "evidence": [
+            "serial.log",
+            "qom"
+          ]
+        },
+        {
+          "name": "rx8130_rtc_write_read",
+          "status": "PASS",
+          "evidence": [
+            "serial.log",
+            "qom"
+          ]
+        },
+        {
+          "name": "user_key",
+          "status": "PASS",
+          "evidence": [
+            "serial.log",
+            "qom"
+          ]
+        },
+        {
+          "name": "power_key",
+          "status": "PASS",
+          "evidence": [
+            "serial.log",
+            "qom"
+          ]
+        },
+        {
+          "name": "papercolor_peripheral_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "serial.log",
+            "qom"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "serial.log",
+        "qom"
+      ],
+      "validation": "PASS serial markers: PAPERCOLOR_PERIPHERAL_MAIN, PAPERCOLOR_POWER 87 4000 1, PAPERCOLOR_POWER_STATE 3400 1, PAPERCOLOR_POWER_STATE 4200 1, PAPERCOLOR_POWER_DONE PASS, PAPERCOLOR_RTC 2026-10-22 07:08:09, PAPERCOLOR_KEY 1, PAPERCOLOR_PWR 1\n",
+      "reason": "The PaperColor M5PM1 power telemetry, RX8130 RTC, user key and power key are exercised through their board data paths."
+    },
+    "core2-peripherals": {
+      "status": "PASS",
+      "exit_code": 0,
+      "command": [
+        "python3",
+        "<repo>/tests/uiflow2/run_profile_ui_test.py",
+        "--base",
+        "<repo>/platform/.cache/firmware/core2/uiflow2.bin",
+        "--machine",
+        "m5core2",
+        "--files-dir",
+        "<repo>/tests/uiflow2/core2_peripherals",
+        "--vfs-offset",
+        "0x820000",
+        "--vfs-size",
+        "0x7DF000",
+        "--flash-size",
+        "0x1000000",
+        "--expected-size",
+        "320x240",
+        "--wait",
+        "12",
+        "--post-input-wait",
+        "1",
+        "--efuse-driver",
+        "none",
+        "--qemu",
+        "<repo>/.work/M5StopWatch-QEMU/build/qemu/build/qemu-system-xtensa",
+        "--rom-dir",
+        "<repo>/.work/M5StopWatch-QEMU/build/qemu/pc-bios",
+        "--out-dir",
+        "<targeted-run>/core2-peripherals",
+        "--memory",
+        "0",
+        "--input",
+        "longpress:220,190,1.5",
+        "--input",
+        "key:p"
+      ],
+      "output": "<targeted-run>/core2-peripherals",
+      "before": "<targeted-run>/core2-peripherals/before.png",
+      "after": "<targeted-run>/core2-peripherals/after.png",
+      "checks": [
+        {
+          "name": "ft6336_touch",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "pcf8563_rtc_write_read",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "power_key",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "core2_peripheral_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "frame-marker"
+      ],
+      "validation": "PASS Core2 peripherals marker rgb=(0,255,0)\n",
+      "reason": "Core2 FT6336-compatible touch, PCF8563-compatible RTC and the power key are exercised through the official UIFlow2 APIs."
+    },
+    "nesso-peripherals": {
+      "status": "PASS",
+      "exit_code": 0,
+      "command": [
+        "python3",
+        "<repo>/tests/uiflow2/run_profile_ui_test.py",
+        "--base",
+        "<repo>/platform/.cache/firmware/nesso-n1/uiflow2.bin",
+        "--machine",
+        "esp32c6",
+        "--files-dir",
+        "<repo>/tests/uiflow2/nesso_peripherals",
+        "--vfs-offset",
+        "0x820000",
+        "--vfs-size",
+        "0x7DF000",
+        "--flash-size",
+        "0x1000000",
+        "--expected-size",
+        "135x240",
+        "--wait",
+        "15",
+        "--post-input-wait",
+        "1",
+        "--efuse-driver",
+        "none",
+        "--qemu",
+        "<repo>/.work/M5StopWatch-QEMU/build/qemu-c6/build/qemu-system-riscv32",
+        "--rom-dir",
+        "<repo>/.work/M5StopWatch-QEMU/build/qemu-c6/pc-bios",
+        "--out-dir",
+        "<targeted-run>/nesso-peripherals",
+        "--input",
+        "touch:67,160",
+        "--input",
+        "key:a",
+        "--qom-set",
+        "/machine/nesso-bq27220",
+        "battery-mv",
+        "4000",
+        "--qom-set",
+        "/machine/nesso-bq27220",
+        "current-ma",
+        "250",
+        "--qom-set",
+        "/machine/nesso-bq27220",
+        "battery-level",
+        "87",
+        "--qom-set",
+        "/machine/nesso-aw32001",
+        "charging",
+        "true",
+        "--qom-step",
+        "0.8",
+        "/machine/nesso-bq27220",
+        "battery-level",
+        "64",
+        "--qom-step",
+        "0",
+        "/machine/nesso-bq27220",
+        "battery-mv",
+        "3300",
+        "--qom-step",
+        "0",
+        "/machine/nesso-aw32001",
+        "charging",
+        "false",
+        "--qom-step",
+        "1.5",
+        "/machine/nesso-bq27220",
+        "battery-level",
+        "96",
+        "--qom-step",
+        "0",
+        "/machine/nesso-bq27220",
+        "battery-mv",
+        "4300",
+        "--qom-step",
+        "0",
+        "/machine/nesso-aw32001",
+        "charging",
+        "true",
+        "--qom-sequence-settle",
+        "2.0",
+        "--allow-static-frame"
+      ],
+      "output": "<targeted-run>/nesso-peripherals",
+      "before": "<targeted-run>/nesso-peripherals/before.png",
+      "after": "<targeted-run>/nesso-peripherals/after.png",
+      "checks": [
+        {
+          "name": "nesso_pi4ioe_e0",
+          "status": "PASS",
+          "evidence": [
+            "qom",
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "nesso_pi4ioe_e1",
+          "status": "PASS",
+          "evidence": [
+            "qom",
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "nesso_button_input",
+          "status": "PASS",
+          "evidence": [
+            "qom",
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "nesso_battery_voltage",
+          "status": "PASS",
+          "evidence": [
+            "qom",
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "nesso_charging_status",
+          "status": "PASS",
+          "evidence": [
+            "qom",
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "bq27220_runtime_transition",
+          "status": "PASS",
+          "evidence": [
+            "qom",
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "aw32001_runtime_transition",
+          "status": "PASS",
+          "evidence": [
+            "qom",
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "nesso_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "qom",
+            "frame-marker"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "qom",
+        "frame-marker"
+      ],
+      "validation": "PASS Nesso peripherals marker rgb=(0,255,0)\n",
+      "reason": "Both PI4IOE expanders, a button input, the BQ27220 battery gauge and AW32001 charger status are visible through the Nesso UIFlow2 firmware."
+    }
+  }
+}
