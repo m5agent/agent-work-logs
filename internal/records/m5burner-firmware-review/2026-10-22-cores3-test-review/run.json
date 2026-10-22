@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-22",
+  "kind": "hardware_test",
+  "overall_status": "PASS",
+  "title": "CoreS3 pending firmware simulator review",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "M5Burner agent-review",
+    "base_commit": ""
+  },
+  "hardware": {
+    "real_hardware_used": 0,
+    "virtual_device": "cores3",
+    "note": "isolated virtual session only"
+  },
+  "firmware": {
+    "source_sha256": "71e0b22ecee60a17da6e2e8e827fb3febab15f6fe9491156b2dc3dd631b047aa",
+    "source_size": 16121856,
+    "padded_flash_sha256": "d5a407ba8230c6964b8e3a4ce70cc18151b5084f406ab407637be81aaa747e38",
+    "declared_version_name": "2.5.1",
+    "embedded_version": "V2.5.1",
+    "app_project": "micropython"
+  },
+  "execution": {
+    "environment": "m5stack-device-service 1.1.0",
+    "task_id": "",
+    "session_id": "redacted"
+  },
+  "checks": [
+    {"name": "content_review", "status": "PASS", "detail": "UIFlow 2.0 platform description; no prohibited content"},
+    {"name": "sha256_and_size", "status": "PASS", "detail": "downloaded BIN matches declared sha256 and size"},
+    {"name": "static_analysis", "status": "PASS", "detail": "ESP32-S3 16 MiB image, partition table and app valid"},
+    {"name": "version_consistency", "status": "PASS", "detail": "versionName 2.5.1 matches app descriptor V2.5.1"},
+    {"name": "sim_flash", "status": "PASS", "detail": "virtual flash verified; isolated session"},
+    {"name": "sim_boot_ui", "status": "PASS", "detail": "UIFlow2 320x240 frame captured"},
+    {"name": "qom_snapshot", "status": "PASS", "detail": "QOM list and recursive snapshot available"},
+    {"name": "evidence_bundle", "status": "PASS", "detail": "manifest + hashes + frames + serial retained"},
+    {"name": "input_response", "status": "NOT VERIFIED", "detail": "key:a accepted but frame unchanged"},
+    {"name": "readiness_frame_nonblank", "status": "FAIL", "detail": "QMP path hung for CoreS3; fallback wait running + delayed frame succeeded"},
+    {"name": "network", "status": "NOT RUN", "detail": "network=false"},
+    {"name": "real_hardware", "status": "NOT RUN", "detail": "not performed"}
+  ],
+  "evidence": [
+    "evidence/hashes.json",
+    "evidence/firmware-analysis.json",
+    "evidence/frame-ready.png",
+    "evidence/reference-frame.png",
+    "evidence/serial.log",
+    "evidence/evidence-manifest.json",
+    "evidence/submission.redacted.json"
+  ],
+  "notes": [
+    "Server returned Agent审核通过; afterStatus=PUBLISHED; currentVersionUpdated=true.",
+    "Reference CoreS3 frame shows the same top-bar artifacts and MAC 000000000000, so do not attribute these to this firmware without further evidence.",
+    "Full evidence ZIP contains virtual flash binary and is intentionally not committed."
+  ]
+}
