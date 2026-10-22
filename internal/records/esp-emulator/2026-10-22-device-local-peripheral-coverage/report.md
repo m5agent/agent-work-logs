@@ -23,7 +23,7 @@
 - runtime interface API 聚合每台设备本机实际执行的 case，而不是只取一个代表 case；
 - RTC 测试改为直接访问 RX8130/PCF8563 寄存器并验证秒计数前进；
 - 新增 PaperColor、PaperMono 蜂鸣器、Core2 外设用例；
-- 增加多步 QOM 状态序列，在固件持续运行期间验证 CoreS3 AXP2101 电源、StamPLC INA226 电参和 Nesso N1 BQ27220/AW32001 充放电跃迁；
+- 增加多步 QOM 状态序列，在固件持续运行期间验证 CoreS3 AXP2101 电源、StamPLC INA226 电参、Nesso N1 BQ27220/AW32001 充放电和 PaperColor M5PM1 电压跃迁；
 - PaperMono 接入 GPIO42 I2S 蜂鸣器数据面；
 - EPD 面板输入把 QMP `P` 映射到电源键；
 - AtomS3R LP5562/IR 测试 VFS 范围修正为 8 MiB flash 内。
@@ -43,6 +43,7 @@
 
 - 本轮所有结论均为模拟器行为，不可替代真实硬件验收。
 - 动态状态注入通过 QOM 序列完成，但设备中心跨进程调度和真实时间抖动仍未建模。
+- PaperColor 的 UIFlow `Power.isCharging()` 对该板型返回未知/非零语义，因此 M5PM1 运行跃迁只断言电压，不把充电状态伪造成已验证。
 - Tab5 仍是唯一未闭合设备，原因是闭源 `esp-emu 0.50.0` 的 P4 后端缺少动态外设接口。
 - Core2 启动存在已知间歇性 cache panic，本轮通过重试得到矩阵通过，但没有修复根因。
 
