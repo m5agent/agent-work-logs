@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-22",
+  "kind": "report",
+  "overall_status": "PASS",
+  "title": "Firmware review simulator execution lane via esp-emulator",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "esp-emulator",
+    "base_commit": "9e9e57a"
+  },
+  "hardware": {
+    "real_hardware_used": 0,
+    "virtual_device": "sticks3",
+    "note": "isolated virtual session only; no physical device was flashed or reset"
+  },
+  "firmware": {
+    "source": "cached reference UIFlow2 image",
+    "sha256": "c08196024019273ccadee9b4b3da303567f7ab206fa14edd1af283f04f6e98d8",
+    "flash_verified": true
+  },
+  "execution": {
+    "environment": "local m5stack-device-service v1.0.0",
+    "task_id": "",
+    "session_id": "redacted"
+  },
+  "checks": [
+    {
+      "name": "device_catalog",
+      "status": "PASS",
+      "detail": "14 devices; 12 QEMU-backed creatable; Tab5 partial; CardputerZero unsupported"
+    },
+    {
+      "name": "session_create",
+      "status": "PASS",
+      "detail": "HTTP 202; isolated flash copy"
+    },
+    {
+      "name": "flash_verified",
+      "status": "PASS",
+      "detail": "transport=esp-emu-esptool; verified=true"
+    },
+    {
+      "name": "serial_read",
+      "status": "PASS",
+      "detail": "ROM and later I2C/app boot logs readable"
+    },
+    {
+      "name": "frame_capture",
+      "status": "PASS",
+      "detail": "running black frame 174 B; after ~8s UIFlow2 frame 17389 B"
+    },
+    {
+      "name": "qom_read",
+      "status": "PASS",
+      "detail": "/machine/bmi270 accel-x returned 0"
+    },
+    {
+      "name": "app_ready_semantics",
+      "status": "FAIL",
+      "detail": "running returned before application readiness; must require marker or nonblank frame"
+    },
+    {
+      "name": "network",
+      "status": "NOT RUN",
+      "detail": "network disabled in service"
+    },
+    {
+      "name": "real_hardware",
+      "status": "NOT RUN",
+      "detail": "not authorized in this task"
+    }
+  ],
+  "evidence": [
+    "evidence/sticks3-running-black.png",
+    "evidence/sticks3-after-8s-ui.png",
+    "evidence/sticks3-serial-after-8s.json",
+    "design/ESP-EMULATOR-INTEGRATION.md",
+    "design/DESIGN.md",
+    "design/esp-emulator-api-requests.openapi.yaml"
+  ],
+  "notes": [
+    "Session ID and service endpoint are redacted.",
+    "Simulator PASS is not hardware PASS.",
+    "Review workflow now accepts SIM_VERIFIED or HW_VERIFIED; SIM_PARTIAL requires explicit scope approval.",
+    "2026-10-22 pending snapshot: 7 firmware versions (2 StickS3, 2 CoreS3, 3 Air Quality), 4 material revisions."
+  ]
+}

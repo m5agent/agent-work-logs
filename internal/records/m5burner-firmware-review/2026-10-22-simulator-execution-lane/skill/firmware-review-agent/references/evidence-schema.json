@@ -1,0 +1,347 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Firmware Review Result",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "kind",
+    "object_id",
+    "firmware",
+    "device",
+    "agent",
+    "timing",
+    "static_checks",
+    "hardware_checks",
+    "errors",
+    "retries",
+    "overall",
+    "passed",
+    "conclusion",
+    "execution_lane"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "schema_version": {
+      "const": "1"
+    },
+    "kind": {
+      "enum": [
+        "firmware_version",
+        "project_revision"
+      ]
+    },
+    "object_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "firmware_id": {
+      "type": "string"
+    },
+    "content_hash": {
+      "type": "string"
+    },
+    "firmware": {
+      "type": "object",
+      "required": [
+        "sha256",
+        "size"
+      ],
+      "properties": {
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "file_name": {
+          "type": "string"
+        },
+        "declared_sha256": {
+          "type": "string"
+        },
+        "declared_size": {
+          "type": "integer"
+        },
+        "hash_match": {
+          "type": "boolean"
+        }
+      }
+    },
+    "device": {
+      "type": "object",
+      "properties": {
+        "declared_names": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "node_id": {
+          "type": "string"
+        },
+        "profile": {
+          "type": "string"
+        },
+        "match": {
+          "enum": [
+            "exact",
+            "substitute",
+            "none"
+          ]
+        },
+        "device_codes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "sim_device_id": {
+          "type": "string"
+        },
+        "sku": {
+          "type": "string"
+        }
+      }
+    },
+    "test_center": {
+      "type": "object",
+      "properties": {
+        "task_id": {
+          "type": "string"
+        },
+        "lease_id": {
+          "type": "string"
+        },
+        "session_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "agent": {
+      "type": "object",
+      "required": [
+        "skill",
+        "version",
+        "run_id"
+      ],
+      "properties": {
+        "skill": {
+          "const": "firmware-review-agent"
+        },
+        "version": {
+          "type": "string"
+        },
+        "run_id": {
+          "type": "string"
+        }
+      }
+    },
+    "timing": {
+      "type": "object",
+      "required": [
+        "started_at",
+        "finished_at"
+      ],
+      "properties": {
+        "started_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "finished_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "static_checks": {
+      "$ref": "#/$defs/checkList"
+    },
+    "hardware_checks": {
+      "$ref": "#/$defs/checkList"
+    },
+    "errors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "code",
+          "retries"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "retries": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "retries": {
+      "type": "object",
+      "properties": {
+        "download": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "flash": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "serial": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "submit": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "overall": {
+      "enum": [
+        "PASS",
+        "PARTIAL",
+        "FAIL",
+        "NOT RUN",
+        "REVIEW"
+      ]
+    },
+    "passed": {
+      "type": "boolean"
+    },
+    "conclusion": {
+      "type": "string",
+      "maxLength": 1000
+    },
+    "server": {
+      "type": "object",
+      "properties": {
+        "before_status": {
+          "type": "string"
+        },
+        "after_status": {
+          "type": "string"
+        },
+        "current_version_updated": {
+          "type": "boolean"
+        }
+      }
+    },
+    "execution_lane": {
+      "enum": [
+        "SIM_VERIFIED",
+        "HW_VERIFIED",
+        "SIM_PARTIAL",
+        "NOT_RUN",
+        "FAIL"
+      ]
+    },
+    "simulator": {
+      "type": "object",
+      "properties": {
+        "session_id_hash": {
+          "type": "string"
+        },
+        "firmware_id": {
+          "type": "string",
+          "description": "padded flash sha"
+        },
+        "artifact_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "flash": {
+          "type": "object",
+          "properties": {
+            "transport": {
+              "type": "string"
+            },
+            "verified": {
+              "type": "boolean"
+            },
+            "session_isolated_copy": {
+              "type": "boolean"
+            }
+          }
+        },
+        "coverage": {
+          "type": "object",
+          "properties": {
+            "peripheral_status": {
+              "type": "string"
+            },
+            "missing": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "serial_sha256": {
+          "type": "string"
+        },
+        "frame_sha256": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "qom_snapshots": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "simulator_checks": {
+      "$ref": "#/$defs/checkList"
+    }
+  },
+  "$defs": {
+    "checkList": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "status"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "PASS",
+              "PARTIAL",
+              "FAIL",
+              "NOT RUN",
+              "REVIEW"
+            ]
+          },
+          "detail": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}

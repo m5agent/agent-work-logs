@@ -1,0 +1,423 @@
+# esp-emulator Device Service — 审查工作流所需 API 变更片段
+# 版本：v1.0（2026-10-22）
+# 说明：仅列出新增/增强部分，现有接口保持兼容。
+openapi: 3.1.0
+info:
+  title: M5Stack Device Service - Firmware Review Extensions
+  version: 1.0.0
+  description: |
+    面向固件审查的新增能力：应用就绪、证据包、静态分析、QOM/寄存器发现、
+    flash diff、事件时间线、网络证据、持久化 job。
+servers:
+  - url: /api/v1
+security:
+  - bearerAuth: []
+
+paths:
+  /sessions/{session_id}/wait:
+    post:
+      summary: Wait for an explicit application-ready condition
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReadyCondition' }
+      responses:
+        '200':
+          description: Ready
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReadyResult' }
+        '408': { $ref: '#/components/responses/Error' }
+
+  /sessions/{session_id}/evidence:
+    get:
+      summary: Export an immutable evidence bundle
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+        - name: include
+          in: query
+          schema:
+            type: string
+            default: manifest,serial,frames,logs,qom
+      responses:
+        '200':
+          description: ZIP bundle or JSON manifest (negotiated by Accept)
+          content:
+            application/zip:
+              schema: { type: string, format: binary }
+            application/json:
+              schema: { $ref: '#/components/schemas/EvidenceManifest' }
+
+  /sessions/{session_id}/events:
+    get:
+      summary: Read session lifecycle events
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      responses:
+        '200':
+          description: Event list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  events:
+                    type: array
+                    items: { $ref: '#/components/schemas/SessionEvent' }
+
+  /sessions/{session_id}/qom/list:
+    get:
+      summary: List QOM children/properties under a path
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+        - name: path
+          in: query
+          required: true
+          schema: { type: string, example: /machine }
+      responses:
+        '200':
+          description: QOM listing
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/QomListing' }
+
+  /sessions/{session_id}/qom/snapshot:
+    get:
+      summary: Take a QOM/register snapshot
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+        - name: path
+          in: query
+          schema: { type: string, default: /machine }
+        - name: depth
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 8, default: 3 }
+      responses:
+        '200':
+          description: Snapshot
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/QomSnapshot' }
+
+  /sessions/{session_id}/qom/diff:
+    get:
+      summary: Compare two QOM snapshots
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+        - name: before
+          in: query
+          required: true
+          schema: { type: string }
+        - name: after
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Diff
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/QomDiff' }
+
+  /sessions/{session_id}/flash:
+    get:
+      summary: Download or hash the session virtual flash
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+        - name: format
+          in: query
+          schema: { type: string, enum: [bin, sha256], default: sha256 }
+      responses:
+        '200':
+          description: Flash binary or hash metadata
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+            application/json:
+              schema: { $ref: '#/components/schemas/FlashHash' }
+
+  /sessions/{session_id}/flash/diff:
+    get:
+      summary: Compare flash snapshots / filesystem content
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+        - name: before
+          in: query
+          required: true
+          schema: { type: string }
+        - name: after
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Flash diff summary
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FlashDiff' }
+
+  /firmware/analyze:
+    post:
+      summary: Static-analyze a firmware image without booting it
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [artifact_id]
+              properties:
+                artifact_id: { type: string }
+                device_id: { type: string }
+                kind: { type: string, enum: [merged, segmented] }
+                segments:
+                  type: array
+                  items: { $ref: '#/components/schemas/Segment' }
+      responses:
+        '200':
+          description: Analysis result
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FirmwareAnalysis' }
+
+  /sessions/{session_id}/network/evidence:
+    get:
+      summary: Read network evidence for the isolated session
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+      responses:
+        '200':
+          description: Network evidence summary
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NetworkEvidence' }
+
+  /jobs:
+    post:
+      summary: Create an idempotent review job (upload -> firmware -> session -> evidence)
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: false
+          schema: { type: string, maxLength: 128 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReviewJobRequest' }
+      responses:
+        '202':
+          description: Job accepted
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReviewJob' }
+
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer }
+  parameters:
+    SessionId:
+      name: session_id
+      in: path
+      required: true
+      schema: { type: string }
+  responses:
+    Error:
+      description: Service error
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: object
+                properties:
+                  code: { type: string }
+                  message: { type: string }
+
+  schemas:
+    ReadyCondition:
+      type: object
+      properties:
+        timeout_seconds: { type: number, default: 60 }
+        ready:
+          type: object
+          properties:
+            serial_markers:
+              type: array
+              items: { type: string }
+            frame_nonblank: { type: boolean }
+            frame_min_bytes: { type: integer, minimum: 1 }
+            require_all: { type: boolean, default: true }
+
+    ReadyResult:
+      type: object
+      properties:
+        session_id: { type: string }
+        state: { type: string }
+        ready: { type: boolean }
+        ready_reason: { type: string }
+        serial_marker: { type: string }
+        first_serial_at: { type: string, format: date-time }
+        first_frame_at: { type: string, format: date-time }
+
+    EvidenceManifest:
+      type: object
+      properties:
+        session: { type: object }
+        firmware: { type: object }
+        flash: { type: object }
+        files:
+          type: array
+          items:
+            type: object
+            properties:
+              name: { type: string }
+              sha256: { type: string }
+              bytes: { type: integer }
+        created_at: { type: string, format: date-time }
+
+    SessionEvent:
+      type: object
+      properties:
+        at: { type: string, format: date-time }
+        type:
+          type: string
+          enum: [created, flash_start, flash_done, boot_start, first_serial, first_frame,
+                 ready, input, reset, stopped, failed]
+        detail: { type: object }
+
+    QomListing:
+      type: object
+      properties:
+        path: { type: string }
+        children:
+          type: array
+          items:
+            type: object
+            properties:
+              name: { type: string }
+              type: { type: string }
+              path: { type: string }
+
+    QomSnapshot:
+      type: object
+      properties:
+        snapshot_id: { type: string }
+        path: { type: string }
+        values:
+          type: array
+          items:
+            type: object
+            properties:
+              path: { type: string }
+              property: { type: string }
+              value: {}
+        taken_at: { type: string, format: date-time }
+
+    QomDiff:
+      type: object
+      properties:
+        before: { type: string }
+        after: { type: string }
+        changes:
+          type: array
+          items:
+            type: object
+            properties:
+              path: { type: string }
+              property: { type: string }
+              before: {}
+              after: {}
+
+    FlashHash:
+      type: object
+      properties:
+        session_id: { type: string }
+        sha256: { type: string }
+        bytes: { type: integer }
+        format: { type: string }
+
+    FlashDiff:
+      type: object
+      properties:
+        before: { type: string }
+        after: { type: string }
+        changed_ranges:
+          type: array
+          items:
+            type: object
+            properties:
+              offset: { type: integer }
+              length: { type: integer }
+              before_sha256: { type: string }
+              after_sha256: { type: string }
+        filesystem_changes: { type: array, items: { type: object } }
+
+    Segment:
+      type: object
+      required: [offset, artifact_id]
+      properties:
+        offset: { oneOf: [{ type: integer }, { type: string }] }
+        artifact_id: { type: string }
+
+    FirmwareAnalysis:
+      type: object
+      properties:
+        valid: { type: boolean }
+        chip: { type: string }
+        flash_size: { type: integer }
+        header_magic: { type: integer }
+        images:
+          type: array
+          items: { type: object }
+        partition_table:
+          type: object
+        app_descriptor:
+          type: object
+        errors:
+          type: array
+          items: { type: string }
+        warnings:
+          type: array
+          items: { type: string }
+
+    NetworkEvidence:
+      type: object
+      properties:
+        enabled: { type: boolean }
+        mode: { type: string }
+        dns:
+          type: array
+          items: { type: object }
+        connections:
+          type: array
+          items: { type: object }
+        bytes_tx: { type: integer }
+        bytes_rx: { type: integer }
+        pcap: { type: string }
+        captured_at: { type: string, format: date-time }
+
+    ReviewJobRequest:
+      type: object
+      required: [device_id, artifact_id]
+      properties:
+        device_id: { type: string }
+        artifact_id: { type: string }
+        ready: { $ref: '#/components/schemas/ReadyCondition' }
+        ttl_seconds: { type: integer, minimum: 30, default: 1800 }
+
+    ReviewJob:
+      type: object
+      properties:
+        job_id: { type: string }
+        state:
+          type: string
+          enum: [queued, provisioning, running, evidence_ready, passed, failed, cancelled]
+        session_id: { type: string }
+        replayed: { type: boolean }
+        evidence_url: { type: string }
+        error: { type: object }
