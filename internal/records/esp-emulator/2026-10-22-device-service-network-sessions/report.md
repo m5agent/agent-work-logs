@@ -1,0 +1,71 @@
+# Device Service network/BLE session integration 报告
+
+## 1. 目标
+
+把已验证的独立 network lane 接入 Device Service，使固件审查任务能够：
+
+1. 上传普通固件和可选 ELF；
+2. 创建可见、可等待、可停止的 network 租约；
+3. 读取串口和机器可读网络证据；
+4. 下载包含日志与 artifact 哈希的证据 ZIP；
+5. 将 board-peripheral 结论与 network/BLE 结论分开。
+
+## 2. 实现
+
+`DeviceService` 现在根据创建请求的 `runtime` 选择 QEMU 或 network session。
+Network session：
+
+- 复制完整 firmware 到会话私有目录；
+- 以已验证的 `esp-emu` profile 启动 `network_lane.py`；
+- 监控 runner 进程并把最终 evidence 映射到 session 状态；
+- PASS 完成后进入 `stopped`，失败或 PARTIAL 进入 `failed`，
+  `network.status` 保留细分结果；
+- 通过 `wait_for_completion=true` 等待一次性任务结束。
+
+设备能力按 backend 的 `esp_emu_chip` 精确返回。Core2 和 Tab5 当前为
+`features.network=false`；S3/C6 设备列出可用 profile。
+
+## 3. 实际服务执行
+
+| 设备 | 芯片 | Profile | 结果 | 关键检查 |
+| --- | --- | --- | --- | --- |
+| StickS3 | ESP32-S3 | `esp-idf-http` | PASS | DHCP、HTTP 200、1 MiB complete |
+| CoreS3 | ESP32-S3 | `esp-idf-http` | PASS | 同一 profile、不同设备 ID |
+| NanoC6 | ESP32-C6 | `esp-idf-http` | PASS | 无 PSRAM 参数、DHCP/HTTP complete |
+| Nesso N1 | ESP32-C6 | `esp-idf-http` | PASS | 同一 C6 路径 |
+| StickS3 | ESP32-S3 | `uiflow2-sticks3` BLE | PASS | scan/connect/GATT/subscribe/write/callback |
+
+CoreS3 session：`711c89d006de40808b2991a4b96e21a0`
+
+NanoC6 session：`64ad676c5eba4d7aad7ca6fa0bf807fa`
+
+Nesso N1 session：`2d03c330507d48a0b149993ffe223a7b`
+
+StickS3 BLE session：`9169d7cfab3f49d0940ddb02b27c747f`
+
+## 4. 边界
+
+Network session 是独立 lane，不提供 board framebuffer、input、QOM 或同实例
+外设状态。UIFlow2 同一实例中 BLE 与 WiFi 仍未同时完成，因此二者使用两个
+独立场景，不能合并成单一 PASS。
+
+所有结论均为模拟器证据；未执行真机射频、BLE 手机互操作、TLS、公网或云服务验证。
+
+## 5. 回归
+
+```text
+PYTHONPATH=platform/tools python3 -m unittest discover -s platform/tests -p 'test_*.py'
+Ran 95 tests
+OK
+
+runtime_coverage.py --check
+RUNTIME_COVERAGE_OK
+
+peripheral_catalog.py --check
+PERIPHERAL_CATALOG_OK
+```
+
+## 6. 回滚
+
+Revert `e4b8d61` 可移除服务网络 session；revert `0458f2c` 可恢复静态固件
+URL 行为。没有修改真机、外部账号或远端固件。
