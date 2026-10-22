@@ -4,7 +4,7 @@
 - 结果：`PARTIAL`
 - 工作类型：`report`
 - 问题来源：确认模拟设备能否统一联网，以及 Tab5 暂缓全外设后是否仍可烧录和运行固件
-- 源码版本：`m5agent/m5stack-esp-emulator @ d8c19ec115ed24c23f0765f3faab08fdf91ccdd1`
+- 源码版本：`m5agent/m5stack-esp-emulator @ aa53d4647b07b06ee5025f1228a16ee216a5b819`
 - 环境：macOS Apple Silicon；`esp-emu 0.50.0`；UIFlow2 2.5.3；无真机
 
 ## 结论
@@ -23,6 +23,10 @@ Tab5 的限制是：
 `hostfwd` 能力，可以作为第一阶段网络测试通道；当前 QEMU 板级通道里的
 PHY 只是 bring-up stub，不能据此认为设备已联网。建议先做独立的网络测试通道，
 再决定是否把 WiFi 和板级外设合并到同一个 QEMU 实例。
+
+设备覆盖需要分开看：S3/C6/P4 可以先复用 `esp-emu` 网络通道；Core2 的
+ESP32 LX6 不在当前 `esp-emu` 原生目标列表中，仍需要独立的 WiFi/PHY 路径；
+CardputerZero 现有的是独立 Linux 以太网路径，不是 WiFi。
 
 ## 关键证据
 

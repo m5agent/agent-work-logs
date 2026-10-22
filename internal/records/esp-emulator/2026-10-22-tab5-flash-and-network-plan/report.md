@@ -66,7 +66,14 @@ ELF 匹配的 16 MiB 合并镜像和 8 MiB 以下分区布局，烧录任意生�
 - 更新 `devices/esp32-p4/tab5/README.md` 与 `AGENTS.md`，避免把 `partial`
   写成完全不可用。
 
-源码提交：`d8c19ec115ed24c23f0765f3faab08fdf91ccdd1`。
+源码提交：`aa53d4647b07b06ee5025f1228a16ee216a5b819`。
+
+网络设备覆盖边界：
+
+- S3/C6/P4：已有 `esp-emu` 网络后端，可优先接入；
+- Core2 ESP32 LX6：不在当前 `esp-emu` 原生目标列表中，需要单独的 WiFi/PHY
+  路径或其他运行时；
+- CardputerZero：已有独立 Linux 以太网路径，不属于 WiFi。
 
 ## 验证结果
 
