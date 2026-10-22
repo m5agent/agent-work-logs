@@ -79,7 +79,22 @@ SHA-256 `5bc809af778e654293e5de0c980884a26c147904594c0e0ea3aae1483fab2831`）
 `PARTIAL`，serial SHA-256
 `38844045dc58e5087446aa65c91a8887dc40b62444a7575d5eecc2514a024236`。
 
-## 7. 回滚
+## 7. DNS/UDP follow-up
+
+提交 `9d82ae2` 增加 `idf-dns-udp` profile 和可重建 fixture
+`tests/network/idf_dns_udp/`。S3 实测：
+
+- WiFi association + DHCP PASS；
+- `example.com` 经 host-forwarder 解析为 `198.18.0.86`；
+- UDP payload `M5_DNS_UDP_PROBE` 到达 disposable host peer；
+- guest 收到 `UDP_REPLY:M5_DNS_UDP_PROBE`；
+- `DNS_UDP_RESULT: PASSED`。
+
+DNS 仍是 host-forwarder 路径，不是隔离 resolver。受控端口 53 resolver
+继续列为后续工作。
+
+## 8. 回滚
 
 Revert `e4b8d61` 可移除服务网络 session；revert `0458f2c` 可恢复静态固件
-URL 行为；revert `4cd8c75` 可移除通用观察模式。没有修改真机、外部账号或远端固件。
+URL 行为；revert `4cd8c75` 可移除通用观察模式；revert `9d82ae2` 可移除
+DNS/UDP profile。没有修改真机、外部账号或远端固件。
