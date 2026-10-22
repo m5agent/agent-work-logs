@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-22",
+  "kind": "code_change",
+  "overall_status": "PASS",
+  "scope": "simulation-only-not-hardware-validation",
+  "title": "AtomS3R UIFlow2 same-instance WiFi and BLE",
+  "source": {
+    "repository": "m5agent/m5stack-esp-emulator",
+    "base_commit": "fba1fb1",
+    "result_commit": "0bf06a6",
+    "uiflow_source": "release/2.5.3 db526eccc003335a89c3237112fcf2d1eb2d0904"
+  },
+  "hardware": {
+    "targets": ["AtomS3R"],
+    "real_hardware": "NOT RUN"
+  },
+  "firmware": {
+    "uiflow2": "v2.5.3",
+    "base_sha256": "0fcd289602c89841e2b56d5c2eff86806525c3eac8d636052804307bf34f5388",
+    "test_image_sha256": "aa5dcfc35c2a14082d19f8b12363e80f827122019c10ad0bc68f236650c92930",
+    "elf_sha256": "8695b676792508ff4a2c310a70410f138238a53330b4ec9a5a08900c84f9e90e",
+    "emulator_sha256": "a4c3468a4abf3f2e55ca0912fa7cdfbe5e101ecb6ab74a9ec35182d70ba6a771"
+  },
+  "execution": {
+    "environment": "macOS Apple Silicon; esp-emu 0.50.0; ESP32-S3; 8 MiB flash; 8 MiB PSRAM; no physical DUT",
+    "task_id": "",
+    "session_id": "a77907210b9b44d5946f4e127bd9125d"
+  },
+  "checks": [
+    {
+      "name": "uart_repl_test_build",
+      "status": "PASS",
+      "evidence": "same-source UIFlow2 build completed"
+    },
+    {
+      "name": "atoms3r_wifi_scan_association_dhcp",
+      "status": "PASS",
+      "evidence": "UIFLOW_WIFI_RESULT: PASSED"
+    },
+    {
+      "name": "atoms3r_same_instance_wifi_ble",
+      "status": "PASS",
+      "evidence": "5/5 checks"
+    },
+    {
+      "name": "device_service_network_session",
+      "status": "PASS",
+      "evidence": "evidence/device-service-session.json"
+    },
+    {
+      "name": "platform_tests",
+      "status": "PASS",
+      "evidence": "113/113"
+    },
+    {
+      "name": "runtime_coverage",
+      "status": "PASS",
+      "evidence": "RUNTIME_COVERAGE_OK"
+    },
+    {
+      "name": "peripheral_catalog",
+      "status": "PASS",
+      "evidence": "PERIPHERAL_CATALOG_OK"
+    },
+    {
+      "name": "real_hardware",
+      "status": "NOT RUN",
+      "evidence": "no hardware operation"
+    }
+  ],
+  "evidence": [
+    "evidence/atoms3r-wifi-ble-summary.json",
+    "evidence/device-service-session.json",
+    "evidence/test-results.txt",
+    "patches/0001-atoms3r-uart-repl-test.patch"
+  ],
+  "notes": [
+    "The stock config does not force UART REPL; the test build enables it for observability.",
+    "The non-fatal i2c.master and WebSocket logs are not treated as network failures.",
+    "The full ELF is retained as part of the BLE/HCI evidence."
+  ]
+}
