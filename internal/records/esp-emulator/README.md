@@ -2,6 +2,7 @@
 
 | 日期 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- |
+| 2026-10-22 | StickS3 three.js 外壳复用与接入 | PARTIAL（浏览器/UI/显示与输入桥 PASS；同实例 QEMU 页面送帧、真机与全量矩阵 NOT RUN） | [查看](2026-10-22-sticks3-three-renderer/) |
 | 2026-10-22 | CoreS3 UIFlow2 调色板/透明 PNG 图像条纹 | PARTIAL（reference 与上传固件一致；panel/screendump 逐像素一致；RGBA PNG 最小复现；真机与修复未覆盖） | [查看](2026-10-22-cores3-image-rendering/) |
 | 2026-10-22 | 高难度设备拟真建模 Backlog | REVIEW（仅 StopWatch 接近参考；其余 13 台待专业 Agent） | [查看](2026-10-22-device-visual-fidelity-backlog/) |
 | 2026-10-22 | 虚拟设备租用服务 API | PARTIAL（13 台可创建；readiness/evidence/静态分析/QOM/flash/黑框清理已硬化） | [查看](2026-10-22-device-service-api/) |

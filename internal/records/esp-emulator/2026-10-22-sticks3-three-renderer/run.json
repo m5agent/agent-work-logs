@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-22",
+  "kind": "code_change",
+  "overall_status": "PARTIAL",
+  "title": "StickS3 three.js renderer reuse and integration",
+  "source": {
+    "issue": "https://github.com/MarsTechHAN/sticks3.js",
+    "pull_request": "",
+    "repository": "m5agent/m5stack-esp-emulator",
+    "base_commit": "2368007",
+    "worktree_change": true,
+    "patch": "patches/0001-sticks3-three-renderer.patch",
+    "patch_sha256": "986575d8e6c49a6de478b0ce0f7ad57f93413d9a7a7a26d5662f299e18d84094"
+  },
+  "hardware": {
+    "targets": [
+      "M5Stack StickS3 K150"
+    ],
+    "real_hardware": "NOT RUN"
+  },
+  "firmware": {
+    "live_runtime_frame": "NOT RUN",
+    "reason": "the page integration was validated with a synthetic RGB565 frame; the same-instance QEMU-to-page frame path was not started in this task"
+  },
+  "execution": {
+    "environment": "local static device service; Chrome headless; WebGL; three 0.186.1",
+    "task_id": "",
+    "session_id": ""
+  },
+  "checks": [
+    {
+      "name": "javascript_syntax",
+      "status": "PASS",
+      "evidence": "node --check on modified and vendored modules"
+    },
+    {
+      "name": "ui_smoke",
+      "status": "PASS",
+      "evidence": "evidence/ui-test.txt"
+    },
+    {
+      "name": "rgb565_display_bridge",
+      "status": "PASS",
+      "evidence": "evidence/bridge-check.json"
+    },
+    {
+      "name": "input_bridge",
+      "status": "PASS",
+      "evidence": "BtnA -> a with GPIO 11 down/up events"
+    },
+    {
+      "name": "platform_tests",
+      "status": "PASS",
+      "evidence": "evidence/platform-tests-summary.txt"
+    },
+    {
+      "name": "runtime_coverage",
+      "status": "PASS",
+      "evidence": "evidence/runtime-coverage.txt"
+    },
+    {
+      "name": "peripheral_catalog",
+      "status": "PASS",
+      "evidence": "evidence/peripheral-catalog.txt"
+    },
+    {
+      "name": "visual_responsive",
+      "status": "PASS",
+      "evidence": "evidence/visual-metrics.json and PNG screenshots"
+    },
+    {
+      "name": "patch_apply_check",
+      "status": "PASS",
+      "evidence": "git apply --check against base 2368007"
+    },
+    {
+      "name": "webgl_fallback",
+      "status": "PASS",
+      "evidence": "evidence/webgl-fallback.json"
+    },
+    {
+      "name": "same_instance_qemu_framebuffer",
+      "status": "NOT RUN",
+      "evidence": "no live QEMU process was connected to the browser page"
+    },
+    {
+      "name": "real_hardware_visual",
+      "status": "NOT RUN",
+      "evidence": "no device operation"
+    },
+    {
+      "name": "full_matrix",
+      "status": "NOT RUN",
+      "evidence": "no shared SoC, QEMU controller or peripheral model change"
+    }
+  ],
+  "evidence": [
+    "evidence/sticks3-desktop-front.png",
+    "evidence/sticks3-desktop-back-iso.png",
+    "evidence/sticks3-tablet-front.png",
+    "evidence/sticks3-mobile-front.png",
+    "evidence/visual-metrics.json",
+    "evidence/mobile-overflow-baseline.json",
+    "evidence/bridge-check.json",
+    "evidence/ui-test.txt",
+    "evidence/platform-tests-summary.txt",
+    "evidence/runtime-coverage.txt",
+    "evidence/peripheral-catalog.txt",
+    "evidence/patch-check.txt",
+    "evidence/webgl-fallback.json"
+  ],
+  "notes": [
+    "Only StickS3 selects the three.js renderer; all other devices keep M5DeviceShell.",
+    "The upstream source is pinned to 974ebaa7ff35ad0ed9079211ef21b020cf0b7bcb.",
+    "The upstream commit declares MIT in README and package.json but has no standalone LICENSE file.",
+    "Simulation-only visual integration is not real-hardware validation."
+  ]
+}
