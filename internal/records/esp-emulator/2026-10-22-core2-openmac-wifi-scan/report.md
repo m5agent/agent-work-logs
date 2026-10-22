@@ -114,6 +114,35 @@ QEMU: sending beacon for AP Zeus WPI
 QEMU 以 SIGSEGV 退出。serial 在崩溃前只打印到初始 `1001` 状态，因此不能
 声称 DHCP 或 IP 连接。
 
+### Follow-up：reentrancy guard 修复与 HTTP 闭环
+
+进一步跟踪发现崩溃不在 DHCP 包解析，而在 QEMU 9.2 NIC 回环：
+
+```text
+qemu_get_nic(nc)->reentrancy_guard->engaged_in_io
+```
+
+旧 OpenMAC 适配调用 `qemu_new_nic(..., NULL, ...)`，第一次 guest→slirp
+发送可以完成，但 slirp 回送数据到 guest 时解引用空 guard。修复为在
+`Esp32WifiState` 内持有 `MemReentrancyGuard` 并传入其地址。
+
+修复后 stock UIFlow2 serial：
+
+```text
+CORE2_WIFI_CONNECTED True
+CORE2_WIFI_IP 10.0.2.15
+CORE2_HTTP_RX b'HTTP/1.0 200 OK\r\nServer: BaseHTT'
+CORE2_HTTP_OK
+CORE2_WIFI_RESULT: PASSED
+```
+
+同一 follow-up 使用受控 host HTTP 服务，QEMU 侧请求记录为 `/`。
+
+完整 harness 共执行 5 次，`4 PASS / 1 FAIL`。唯一失败在
+`CORE2_WIFI_MAIN_START` 后、WiFi active 前触发已知 Core2 intermittent cache
+panic，属于现有启动稳定性问题；所有到达 WiFi active 的运行均完成 scan、
+association、DHCP、IP 和 HTTP。harness 默认重试 5 次。
+
 ## 验证结果
 
 | 层级 | 状态 | 依据 |
@@ -125,13 +154,24 @@ QEMU 以 SIGSEGV 退出。serial 在崩溃前只打印到初始 `1001` 状态，
 | visual_or_physical | `NOT RUN` | 原 board lane 显示未在本轮合并到新 WiFi build |
 | real hardware | `NOT RUN` | 没有真机操作 |
 
+Follow-up 结果：
+
+| 检查 | 状态 | 依据 |
+| --- | --- | --- |
+| NIC reentrancy guard | `PASS` | DHCP 回环不再 SIGSEGV |
+| association + DHCP + IP | `PASS` | `10.0.2.15/24`，网关 `10.0.2.2` |
+| controlled HTTP | `PASS` | host 收到 `/`，guest 收到 HTTP 200 |
+| repeatability | `PARTIAL` | 4/5 完整运行 PASS；一次在 WiFi active 前触发旧 cache panic |
+| DNS/public internet/BLE | `NOT RUN` | 未覆盖 |
+
 ## 验证边界
 
 - 该 patch 尚未应用到默认 `.work/M5StopWatch-QEMU`，只是可选 patch；
 - 默认 Device Service 不加载该补丁，Core2 仍是 `not-supported`；
 - 当前 AP 使用硬编码 `myssid`，不是完整的用户配置 SoftAP；
 - 当前 WiFi 模型不是完整 PHY 射频、安全握手或恶意固件沙箱；
-- 未验证 BLE、DHCP、IP、DNS、TCP、HTTP、重连、WPA/WPA3 或真实射频；
+- follow-up 已验证 DHCP/IP 和受控 TCP/HTTP；未验证 DNS、公网、重连、
+  WPA/WPA3、BLE 或真实射频；
 - 本轮证明的是 simulation-only stock guest 路径，不是真机 PASS。
 
 ## 风险与回滚
