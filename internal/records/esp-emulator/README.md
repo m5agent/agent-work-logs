@@ -2,6 +2,7 @@
 
 | 日期 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- |
+| 2026-10-22 | MotoNav StopWatch 模拟器启动与显示路径硬化 | PASS（模拟器 UI、reference 与 StopWatch 6/6 PASS；真机完整功能 NOT RUN） | [查看](2026-10-22-motonav-simulator-path-hardening/) |
 | 2026-10-22 | README 参考项目栏恢复 | PASS（从精简前历史完整恢复，文档链接检查通过） | [查看](2026-10-22-readme-reference-projects/) |
 | 2026-10-22 | Live Sessions 帧率、实体按键与拖拽稳定性 | PASS（8 FPS 预览、A/B/PWR 输入、滚动稳定；真机 NOT RUN） | [查看](2026-10-22-live-frame-interaction-fixes/) |
 | 2026-10-22 | 虚拟设备会话历史与功能测试路由修复 | PASS（历史/末帧/设备态跨重启恢复；真机 NOT RUN） | [查看](2026-10-22-session-history-routing/) |

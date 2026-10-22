@@ -1,0 +1,295 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-10-22T17:47:57.000587+08:00",
+  "out_dir": "temporary local output (redacted)",
+  "results": {
+    "stopwatch-peripherals": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "imu_identity",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        },
+        {
+          "name": "imu_values",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        },
+        {
+          "name": "power",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        },
+        {
+          "name": "rtc_write_read",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        },
+        {
+          "name": "touch",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        },
+        {
+          "name": "buttons_a_b_pwr",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "serial.log"
+      ],
+      "validation": "PASS serial markers: STOPWATCH_IMU_TYPE 6, STOPWATCH_POWER 87 4000 1, STOPWATCH_RTC 2026-10-22 07:08:09, STOPWATCH_TOUCH, STOPWATCH_BTN_A 1, STOPWATCH_BTN_B 1, STOPWATCH_BTN_PWR 1, STOPWATCH_ACCEL 0.25 -0.50 0.75\n",
+      "reason": "BMI270, M5PM1 power, RX8130 RTC, CST820 touch and A/B/PWR keys are verified through the StopWatch UIFlow2 firmware."
+    },
+    "stopwatch-vibration": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "vibration_pwm_on",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "vibration_pwm_off",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "vibration_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "frame-marker"
+      ],
+      "validation": "PASS vibration marker rgb=(0,127,0)\n",
+      "reason": "Power.setVibration drives M5IOE1 PWM1 on the StopWatch; the PWM duty and enable bit are read back from the expander registers."
+    },
+    "stopwatch-audio": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "es8311_configure",
+          "status": "PASS",
+          "evidence": [
+            "pcm",
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "speaker_tone",
+          "status": "PASS",
+          "evidence": [
+            "pcm",
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "i2s_gdma_capture",
+          "status": "PASS",
+          "evidence": [
+            "pcm",
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "speaker_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "pcm",
+            "frame-marker"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "pcm",
+        "frame-marker"
+      ],
+      "validation": "PCM bytes=67584 samples=33792 nonzero=33790 peak_to_peak=11522\nPASS StopWatch audio marker rgb=(0,127,0)\n",
+      "reason": "The official Speaker API drives ES8311/AW8737A through I2S TX and cyclic GDMA; host PCM capture contains the generated tone."
+    },
+    "stopwatch-mic": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "es8311_configure",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "mic_record",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "i2s_rx_pcm_injection",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "mic_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "frame-marker"
+      ],
+      "validation": "PASS StopWatch mic marker rgb=(0,127,0)\n",
+      "reason": "The official Mic API records through ES8311, I2S RX and cyclic GDMA; deterministic host PCM injection reaches the buffer."
+    },
+    "stopwatch-m5ioe1-full": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "m5ioe1_gpio_output_readback",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "m5ioe1_input_injection",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "m5ioe1_adc_conversion",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "m5ioe1_pwm_readback",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "m5ioe1_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "frame-marker"
+      ],
+      "validation": "PASS StopWatch M5IOE1 marker rgb=(0,127,0)\n",
+      "reason": "The official M5IOE1 driver exercises GPIO, ADC and PWM registers on the StopWatch system bus, including QOM input injection."
+    },
+    "stopwatch-m5pm1-full": {
+      "status": "PASS",
+      "exit_code": 0,
+      "checks": [
+        {
+          "name": "m5pm1_device_info_uid",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "m5pm1_power_and_hold",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "m5pm1_gpio_input_irq",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "m5pm1_adc_and_temperature",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "m5pm1_pwm",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "m5pm1_neopixel_ram",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "m5pm1_wake_watchdog_timer_rtc",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "m5pm1_button_irq",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "m5pm1_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        }
+      ],
+      "evidence_sources": [
+        "frame-marker"
+      ],
+      "validation": "PASS StopWatch M5PM1 marker rgb=(0,127,0)\n",
+      "reason": "The official M5PM1 driver exercises power, GPIO, ADC, PWM, NeoPixel RAM, IRQ, wake, watchdog, timer and RTC RAM registers."
+    }
+  }
+}

@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-22",
+  "kind": "code_change",
+  "overall_status": "PASS",
+  "title": "MotoNav StopWatch simulator boot and display path hardening",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "esp-emulator",
+    "base_commit": "9ca5c476beb8cab97b31bce1ee880540df8e0c7d",
+    "change_commit": "442d0e9faea6f5bbada669c4b31af783f1038210",
+    "qemu_base_commit": "da100c909249926b9f4458f18e4f2d216d08f51a"
+  },
+  "hardware": {
+    "real_hardware_used": 0,
+    "real_hardware_evidence_reused": 1,
+    "device": "StopWatch",
+    "real_hardware_ui": "PASS",
+    "real_hardware_full_function": "NOT RUN"
+  },
+  "firmware": {
+    "name": "MotoNav",
+    "version": "v7.12.3",
+    "artifact_sha256": "5bc809af778e654293e5de0c980884a26c147904594c0e0ea3aae1483fab2831",
+    "artifact_size": 1731008,
+    "flash_image_sha256": "ba559b32db14753a992c317713e903ed054352e9e26d68caf437eda4cf1a3f0f",
+    "reference_firmware_sha256": "99d6482befe094de47bf68ce43618d3868bd62fb1fc72f0b55c0d0c2ea4e7f8d"
+  },
+  "execution": {
+    "environment": "local Device Service + QEMU m5stopwatch",
+    "motonav_session_id": "105cbf873d3d4462b3bee952eb3a85eb",
+    "reference_session_id": "3f531273521242ed9b99b2f952a8d76c",
+    "motonav_final_state": "stopped",
+    "reference_final_state": "stopped"
+  },
+  "checks": [
+    {
+      "name": "qemu_build",
+      "status": "PASS",
+      "detail": "qemu-system-xtensa rebuilt"
+    },
+    {
+      "name": "bt_lpclk_readback",
+      "status": "PASS",
+      "detail": "0x600c0028 write 0x28 reads back 0x28"
+    },
+    {
+      "name": "rwip_startup_handshake",
+      "status": "PASS",
+      "detail": "control busy bit clears; RWIP ID and half-slot time are available"
+    },
+    {
+      "name": "motonav_simulator_ui",
+      "status": "PASS",
+      "detail": "466x466 MotoNav startup page; 18155 nonblack pixels, 36 colors"
+    },
+    {
+      "name": "motonav_runtime_stability",
+      "status": "PASS",
+      "detail": "later frame changed and serial contained no new assert, core dump or reboot"
+    },
+    {
+      "name": "co5300_dual_framing",
+      "status": "PASS",
+      "detail": "UIFlow2 [op,00,cmd,00] and MotoNav [op,cmd,00,00] both parsed"
+    },
+    {
+      "name": "reference_stopwatch",
+      "status": "PASS",
+      "detail": "reference UIFlow2 rendered 466x466 UI"
+    },
+    {
+      "name": "platform_tests",
+      "status": "PASS",
+      "detail": "80 tests OK"
+    },
+    {
+      "name": "runtime_coverage",
+      "status": "PASS",
+      "detail": "RUNTIME_COVERAGE_OK"
+    },
+    {
+      "name": "peripheral_catalog",
+      "status": "PASS",
+      "detail": "PERIPHERAL_CATALOG_OK"
+    },
+    {
+      "name": "stopwatch_device_matrix",
+      "status": "PASS",
+      "detail": "6/6 PASS"
+    },
+    {
+      "name": "real_hardware_full_function",
+      "status": "NOT RUN",
+      "detail": "UI reference only; full MotoNav business and BLE path not revalidated"
+    }
+  ],
+  "evidence": [
+    "evidence/motonav-sim-final.png",
+    "evidence/motonav-sim-later.png",
+    "evidence/reference-uiflow2.png",
+    "evidence/real-hardware-ui-reference.png",
+    "evidence/motonav-serial.log",
+    "evidence/bt-clock-readback.log",
+    "evidence/co5300-framing-comparison.log",
+    "evidence/stopwatch-matrix-summary.redacted.json",
+    "evidence/platform-tests.redacted.log",
+    "evidence/contract-checks.log",
+    "evidence/patch-check.log"
+  ],
+  "notes": [
+    "The shared firmware assumption is reasonable for StopWatch hardware but does not imply the simulator already modeled every SoC peripheral.",
+    "NVS_NOT_FOUND was nonfatal on both hardware and the simulator.",
+    "This record keeps simulation validation separate from the prior real-hardware UI evidence.",
+    "Patch is incremental after the current 0003-0014 QEMU patch series."
+  ]
+}
