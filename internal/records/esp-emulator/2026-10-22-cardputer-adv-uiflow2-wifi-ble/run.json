@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-22",
+  "kind": "code_change",
+  "overall_status": "PASS",
+  "scope": "simulation-only-not-hardware-validation",
+  "title": "Cardputer ADV UIFlow2 same-instance WiFi and BLE",
+  "source": {
+    "repository": "m5agent/m5stack-esp-emulator",
+    "base_commit": "f89bdf0",
+    "result_commit": "fba1fb1",
+    "uiflow_source": "release/2.5.3 db526eccc003335a89c3237112fcf2d1eb2d0904"
+  },
+  "hardware": {
+    "targets": ["Cardputer ADV"],
+    "real_hardware": "NOT RUN"
+  },
+  "firmware": {
+    "uiflow2": "v2.5.3",
+    "base_sha256": "e4f10bc9ce972c357df067eb80db968430b58224f01e0b9b1d2d8162a50bbede",
+    "test_image_sha256": "8d71d09ab628e22d2189cd259e119b8b58636e1a928ab8a9fadb171dbff96df4",
+    "elf_sha256": "584b2b4a27eef76f2b1082a7ba04eba1c6f51ac23b25276a3a0f84604a237f94",
+    "emulator_sha256": "a4c3468a4abf3f2e55ca0912fa7cdfbe5e101ecb6ab74a9ec35182d70ba6a771"
+  },
+  "execution": {
+    "environment": "macOS Apple Silicon; esp-emu 0.50.0; ESP32-S3; 8 MiB flash; 8 MiB PSRAM; no physical DUT",
+    "task_id": "",
+    "session_id": "2edb59638a054495bb01b243b64ddfde"
+  },
+  "checks": [
+    {
+      "name": "uart_repl_test_build",
+      "status": "PASS",
+      "evidence": "same-source UIFlow2 build completed"
+    },
+    {
+      "name": "cardputer_adv_wifi_scan_association_dhcp",
+      "status": "PASS",
+      "evidence": "UIFLOW_WIFI_RESULT: PASSED"
+    },
+    {
+      "name": "cardputer_adv_same_instance_wifi_ble",
+      "status": "PASS",
+      "evidence": "5/5 checks"
+    },
+    {
+      "name": "device_service_network_session",
+      "status": "PASS",
+      "evidence": "evidence/device-service-session.json"
+    },
+    {
+      "name": "platform_tests",
+      "status": "PASS",
+      "evidence": "113/113"
+    },
+    {
+      "name": "runtime_coverage",
+      "status": "PASS",
+      "evidence": "RUNTIME_COVERAGE_OK"
+    },
+    {
+      "name": "peripheral_catalog",
+      "status": "PASS",
+      "evidence": "PERIPHERAL_CATALOG_OK"
+    },
+    {
+      "name": "real_hardware",
+      "status": "NOT RUN",
+      "evidence": "no hardware operation"
+    }
+  ],
+  "evidence": [
+    "evidence/cardputer-adv-wifi-ble-summary.json",
+    "evidence/device-service-session.json",
+    "evidence/test-results.txt",
+    "patches/0001-cardputer-adv-uart-repl-test.patch"
+  ],
+  "notes": [
+    "UIFlow2 network validation is independent from the public CSI firmware board-detection blocker.",
+    "The stock image disables UART REPL; the test build enables it for observability.",
+    "The full ELF is retained as part of the BLE/HCI evidence."
+  ]
+}
