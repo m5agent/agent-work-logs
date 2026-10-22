@@ -181,6 +181,8 @@ M5_SERVICE_MAX_PER_DEVICE
 - `list_sessions` 在全局服务锁内只复制 session 引用，实际 snapshot 在锁外
   执行，避免慢会话阻塞 `/health` 和 `/capacity`；
 - 重启服务后容量和健康接口恢复正常。
+- 重启后批量清理 6 个 orphan session 目录，session 目录从 88 MiB
+  降至 0 B。
 
 ### 端口
 
