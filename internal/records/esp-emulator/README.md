@@ -2,6 +2,7 @@
 
 | 日期 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- |
+| 2026-10-23 | Cardputer ADV 公开 Bruce 固件运行验证 | PARTIAL（boot/app/display PASS；LittleFS PARTIAL；WiFi/BLE 与真机 NOT RUN） | [查看](2026-10-23-cardputer-bruce-runtime/) |
 | 2026-10-23 | ESP32-C6 公开固件 QIO 与 PHY 启动链修复 | PARTIAL（NanoC6/Nesso 越过 QIO/flash/PHY assert；现有 UIFlow 回归 PASS；应用网络/真机 NOT RUN） | [查看](2026-10-23-c6-public-firmware-qio-phy/) |
 | 2026-10-23 | 热门公开固件 Device Service 运行矩阵 | PARTIAL（Core2/CoreS3 UI PASS；StickS3 PARTIAL；NanoC6/Nesso C6 flash init FAIL；真机 NOT RUN） | [查看](2026-10-23-public-firmware-runtime-matrix/) |
 | 2026-10-23 | Core2 HCI GATT Device Service 与公开固件 intake | PASS（同实例 GATT/serial/frame/QOM/evidence；公开固件下载与静态分析 6/6；运行/真机 NOT RUN） | [查看](2026-10-23-core2-hci-service-public-firmware/) |

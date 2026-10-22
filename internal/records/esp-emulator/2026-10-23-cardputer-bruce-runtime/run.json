@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-23",
+  "kind": "hardware_test",
+  "overall_status": "PARTIAL",
+  "scope": "simulation-only",
+  "title": "Cardputer ADV public Bruce firmware runtime",
+  "source": {
+    "repository": "m5agent/m5stack-esp-emulator",
+    "base_commit": "5f78c8e65a24a7137c3e9adc721cf2ed48582ddf",
+    "result_commit": "5f78c8e65a24a7137c3e9adc721cf2ed48582ddf"
+  },
+  "hardware": {
+    "targets": ["cardputer-adv"],
+    "real_hardware": "NOT RUN"
+  },
+  "firmware": {
+    "device": "cardputer",
+    "name": "Bruce for Cardputer & ADV",
+    "version": "1.16",
+    "firmware_id": "1897200000000002864",
+    "sha256": "a0e1346db08fdfe7adf4a8f206530fc9ed1a4e2f551d91512000d0a2889bee77",
+    "service_firmware_id": "30f8ada7a0234978dbe515d6d83c0abd56fcd51e9b209beb00cbec6c8e462f4b"
+  },
+  "execution": {
+    "environment": "macOS Apple Silicon; Device Service /api/v1; QEMU S3; no physical DUT",
+    "task_id": "",
+    "session_id": "87241d581c1e4498b9ec40fdd9b6d8d4"
+  },
+  "checks": [
+    {"name": "bootloader_app", "status": "PASS", "evidence": "S3 ROM/bootloader/app reached"},
+    {"name": "display", "status": "PASS", "evidence": "non-black 240x135 error frame"},
+    {"name": "littlefs", "status": "PARTIAL", "evidence": "mount failed and app reports LittleFS is Full"},
+    {"name": "wifi_ble", "status": "NOT RUN", "evidence": "application did not reach network menu"},
+    {"name": "real_hardware", "status": "NOT RUN", "evidence": "no physical DUT operation"}
+  ],
+  "evidence": [
+    "evidence/results.json",
+    "evidence/cardputer-adv-bruce.png"
+  ],
+  "notes": [
+    "The public firmware supports both Cardputer and Cardputer ADV; this test used the current cardputer-adv profile.",
+    "A visible error frame proves the app/display path but not application readiness."
+  ]
+}
