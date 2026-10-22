@@ -2,6 +2,7 @@
 
 | 日期 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- |
+| 2026-10-22 | Device Service 设备级网络状态契约 | PASS（三台 validated、三台板级阻塞、Core2/Tab5 不支持；真机 NOT RUN） | [查看](2026-10-22-network-device-status/) |
 | 2026-10-22 | UIFlow2 StickS3 WiFi/BLE 探针与热门固件边界 | PASS（StickS3 WiFi+BLE 5/5；Cardputer ADV/AtomS3R 板级边界已记录；真机 NOT RUN） | [查看](2026-10-22-uiflow2-s3-network-probe/) |
 | 2026-10-22 | ESP32-C6 UIFlow2 WiFi/BLE 数据面 | PASS（NanoC6/Nesso N1 同实例 WiFi+BLE；Device Service 复现；真机 NOT RUN） | [查看](2026-10-22-c6-uiflow2-wifi-ble/) |
 | 2026-10-22 | 用户与社区固件烧录及按键回归 | PARTIAL（7/7 烧录启动 PASS；3 款按键画面变化；真机 NOT RUN） | [查看](2026-10-22-user-firmware-input-matrix/) |
