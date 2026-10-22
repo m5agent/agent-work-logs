@@ -4,7 +4,7 @@
 - 结果：`PARTIAL`
 - 工作类型：`code_change`
 - 问题来源：实现可供其他 Agent 随时创建、烧录和使用虚拟 M5Stack 设备的本地服务 API
-- 源码版本：`m5agent/m5stack-esp-emulator @ 7ee272621523de66d4079c3fa57ec528eba229a8`
+- 源码版本：`m5agent/m5stack-esp-emulator @ 29bddcc0249d6d235329734d0db3621cbd28623e`
 - 环境：macOS Apple Silicon；QEMU/esp-emu；无真机
 
 ## 结论
