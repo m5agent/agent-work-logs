@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-22",
+  "kind": "code_change",
+  "overall_status": "PASS",
+  "scope": "simulation-only-not-hardware-validation",
+  "title": "CoreS3 UIFlow2 same-instance WiFi and BLE",
+  "source": {
+    "repository": "m5agent/m5stack-esp-emulator",
+    "base_commit": "fcdbca7",
+    "result_commit": "165f111",
+    "uiflow_source": "release/2.5.3 db526eccc003335a89c3237112fcf2d1eb2d0904"
+  },
+  "hardware": {
+    "targets": ["CoreS3"],
+    "real_hardware": "NOT RUN"
+  },
+  "firmware": {
+    "uiflow2": "v2.5.3",
+    "base_sha256": "14ff83cf0d35923110397132b9dbc2e658287a1a69253100ee7274acd629f89a",
+    "test_image_sha256": "9443de1be81afdcb209abd6f7be80925e1d7c82d735ac231e8396649e838e5f6",
+    "elf_sha256": "7cd55913cadeb2d35e0f438d8a586b44a9154606a5fbebfe7c959a36f9ac438c",
+    "emulator_sha256": "a4c3468a4abf3f2e55ca0912fa7cdfbe5e101ecb6ab74a9ec35182d70ba6a771"
+  },
+  "execution": {
+    "environment": "macOS Apple Silicon; esp-emu 0.50.0; ESP32-S3; 16 MiB flash; 8 MiB PSRAM; no physical DUT",
+    "task_id": "",
+    "session_id": "24b9e032d5d846368bfb01c6a209c904"
+  },
+  "checks": [
+    {
+      "name": "uart_repl_test_build",
+      "status": "PASS",
+      "evidence": "same-source UIFlow2 build completed"
+    },
+    {
+      "name": "cores3_wifi_scan_association_dhcp",
+      "status": "PASS",
+      "evidence": "UIFLOW_WIFI_RESULT: PASSED"
+    },
+    {
+      "name": "cores3_ble_bumble_gatt",
+      "status": "PASS",
+      "evidence": "GATT write and guest delivery"
+    },
+    {
+      "name": "cores3_same_instance_wifi_ble",
+      "status": "PASS",
+      "evidence": "5/5 checks"
+    },
+    {
+      "name": "device_service_network_session",
+      "status": "PASS",
+      "evidence": "evidence/device-service-session.json"
+    },
+    {
+      "name": "platform_tests",
+      "status": "PASS",
+      "evidence": "113/113"
+    },
+    {
+      "name": "runtime_coverage",
+      "status": "PASS",
+      "evidence": "RUNTIME_COVERAGE_OK"
+    },
+    {
+      "name": "peripheral_catalog",
+      "status": "PASS",
+      "evidence": "PERIPHERAL_CATALOG_OK"
+    },
+    {
+      "name": "real_hardware",
+      "status": "NOT RUN",
+      "evidence": "no hardware operation"
+    }
+  ],
+  "evidence": [
+    "evidence/cores3-wifi-ble-summary.json",
+    "evidence/device-service-session.json",
+    "evidence/test-results.txt",
+    "patches/0001-cores3-uart-repl-test.patch"
+  ],
+  "notes": [
+    "The i2c.master UART log is non-fatal and no longer treated as the blocker.",
+    "The stock image disables UART REPL; the test build enables it for observability.",
+    "The full 80,206,696-byte ELF is required for BLE/HCI; stripped variants failed BLE checks.",
+    "Device Service artifact limit was raised from 64 MiB to 96 MiB."
+  ]
+}
