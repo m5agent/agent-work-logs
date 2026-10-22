@@ -50,6 +50,20 @@ Line: 118
 | WiFi CSI Radar ADV | QIO 断言循环重启 | 不再断言；板型识别 14，渲染 `No networks.` |
 | AdvanceOS | `vfs console` 断言 | 断言不再出现；后续发生整数除零 |
 
+### 同版本回归矩阵
+
+在同一版 QEMU 和 `/api/v1` 会话接口下复测 5 个固件：
+
+| 固件 | QIO 失败 | 通用断言 | 结果 |
+| --- | --- | --- | --- |
+| Bruce StickS3 | 否 | 否 | 继续运行，LittleFS 格式化失败 |
+| CoreS3 UserDemo | 否 | 否 | 有效 UI 首帧，平均亮度 185.61 |
+| StopWatch User Demo | 否 | 否 | Launcher/表盘有效首帧，平均亮度 17.61 |
+| AdvanceOS | 否 | 否 | 进入应用初始化后整数除零 |
+| WiFi CSI Radar ADV | 否 | 否 | 有效非黑应用画面 |
+
+该矩阵确认 QIO 修复不是单个固件的偶然结果，同时把下一层问题清晰分成了 Flash 文件系统和应用运行期两类。
+
 ## 验证
 
 - QEMU 构建：`ninja -C .work/M5StopWatch-QEMU/build/qemu/build qemu-system-xtensa` 成功。

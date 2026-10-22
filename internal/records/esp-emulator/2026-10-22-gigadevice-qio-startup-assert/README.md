@@ -16,6 +16,7 @@
 - 修复前：`qio_mode: Failed to set QIE bit` 后立即 `startup_funcs.c:118` 断言。
 - 修复后：Bruce 不再断言，继续进入 LittleFS/SD 初始化路径。
 - 修复后：WiFi CSI Radar 不再断言，完成板型探测并输出有效非黑界面。
+- 同版本回归矩阵：CoreS3 UserDemo、StopWatch User Demo、WiFi CSI Radar 均无 QIO/断言错误；Bruce 和 AdvanceOS 也越过原断言，分别暴露 LittleFS 和整数除零问题。
 - `qemu-system-xtensa` 重建成功；QEMU profile 测试 `13/13`、Device Service 测试 `28/28` 通过。
 - 补丁反向应用检查通过，说明当前 QEMU 工作树与记录 patch 一致。
 
@@ -27,6 +28,9 @@
 - `evidence/cardputer-adv-csi-serial.log`：WiFi CSI Radar 修复后串口
 - `evidence/cardputer-adv-advanceos-serial.log`：另一条独立异常样本
 - `evidence/cardputer-adv-wifi-csi-radar.png`：修复后应用画面
+- `evidence/qio-fix-regression-results.json`：5 个固件的同版本回归结果
+- `evidence/cores3-userdemo-after-qio-fix.png`
+- `evidence/stopwatch-userdemo-after-qio-fix.png`
 
 ## 未覆盖项
 
