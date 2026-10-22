@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-22",
+  "kind": "code_change",
+  "overall_status": "PASS",
+  "title": "ESP32-C6 UIFlow2 WiFi and BLE data plane",
+  "scope": "simulation-only-not-hardware-validation",
+  "source": {
+    "repository": "m5agent/m5stack-esp-emulator",
+    "base_commit": "85f1422",
+    "result_commit": "90b56ca",
+    "preflight_commit": "bb7a095"
+  },
+  "hardware": {
+    "targets": ["NanoC6", "Nesso N1"],
+    "real_hardware": "NOT RUN"
+  },
+  "firmware": {
+    "family": "UIFlow2",
+    "version": "v2.5.3",
+    "esp_idf": "v5.5.4",
+    "emulator": "esp-emu 0.50.0",
+    "nanoc6_base_sha256": "f6efc24d96f7b9a97684e63f764ef44b4357556d9b07dec4c1c67eb3d9153ecf",
+    "nanoc6_wifi_ble_image_sha256": "1c0282cc22aac98a8f0f6c1ef42a018b3e99bc75683ab84a8848de1566ac44b4",
+    "nanoc6_elf_sha256": "48dfae8ca2b817170cc2c3cf0f34ae8196632623bfdcdfb0ad098d63608129a0",
+    "nesso_n1_wifi_ble_image_sha256": "d41d18ae01a1cb8a8eb4bc458d6ae0b7f60aaf2a7d9e815d8105adca32497a98",
+    "nesso_n1_elf_sha256": "2aadfc9b6cf9ae299b957df5efa55bafbb078432b99d34895c99edefbf4610d5"
+  },
+  "execution": {
+    "environment": "macOS Apple Silicon; isolated virtual flash; ESP-IDF v5.5.4; no physical DUT",
+    "task_id": "",
+    "session_id": "48e27f5fb7b44c69852b99993787fa78"
+  },
+  "checks": [
+    {
+      "name": "nanoc6_wifi_scan_association_dhcp",
+      "status": "PASS",
+      "evidence": "evidence/nanoc6-wifi-ble-summary.json"
+    },
+    {
+      "name": "nanoc6_ble_bumble_gatt_and_guest_receive",
+      "status": "PASS",
+      "evidence": "5/5 combined checks"
+    },
+    {
+      "name": "nesso_n1_wifi_ble",
+      "status": "PASS",
+      "evidence": "evidence/nesso-wifi-ble-summary.json"
+    },
+    {
+      "name": "device_service_network_session",
+      "status": "PASS",
+      "evidence": "evidence/device-service-session-summary.json"
+    },
+    {
+      "name": "platform_tests",
+      "status": "PASS",
+      "evidence": "111/111 tests"
+    },
+    {
+      "name": "runtime_coverage",
+      "status": "PASS",
+      "evidence": "RUNTIME_COVERAGE_OK"
+    },
+    {
+      "name": "peripheral_catalog",
+      "status": "PASS",
+      "evidence": "PERIPHERAL_CATALOG_OK"
+    },
+    {
+      "name": "real_hardware",
+      "status": "NOT RUN",
+      "evidence": "no physical DUT"
+    },
+    {
+      "name": "same_instance_board_and_radio",
+      "status": "NOT RUN",
+      "evidence": "QEMU board lane and esp-emu radio lane remain separate"
+    },
+    {
+      "name": "stock_uiflow2_application_network",
+      "status": "NOT RUN",
+      "evidence": "boot.py and main.py were replaced by probes"
+    }
+  ],
+  "evidence": [
+    "evidence/nanoc6-wifi-ble-summary.json",
+    "evidence/nesso-wifi-ble-summary.json",
+    "evidence/device-service-session-summary.json",
+    "evidence/console-diagnosis.md",
+    "evidence/test-results.txt"
+  ],
+  "notes": [
+    "C6 UIFlow2 stdout uses USB-Serial/JTAG; UART0 silence was a console-selection issue.",
+    "BLE requires a matching ELF and external Bumble GATT interaction in this lane.",
+    "This is simulation-only evidence, not wireless hardware validation."
+  ]
+}
