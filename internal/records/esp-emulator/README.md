@@ -2,6 +2,7 @@
 
 | 日期 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- |
+| 2026-10-22 | 通用固件审查与模拟主机服务架构 | REVIEW（固件范围/实例池/预烧录方案；实现仍未落地） | [查看](2026-10-22-generic-firmware-service-architecture/) |
 | 2026-10-22 | Tab5 虚拟烧录能力与 WiFi 网络模拟方案 | PARTIAL（Tab5 烧录/启动 PASS；联网与动态外设 NOT RUN；真机未验证） | [查看](2026-10-22-tab5-flash-and-network-plan/) |
 | 2026-10-22 | 设备本机外设覆盖、运行中状态跃迁与 RTC 直连 | PARTIAL（历史全量 67/272 PASS；最新定向 7/38 PASS、平台 49/49 PASS；最新全量 NOT RUN，真机与 Tab5 P4 后端未覆盖） | [查看](2026-10-22-device-local-peripheral-coverage/) |
 | 2026-10-21 | Cardputer-ADV 共享 SPI、ST25R3916 NFC 与 CC1101 Cap | PARTIAL（外设 59 PASS / 设备 13 PASS；真机未覆盖） | [查看](2026-10-21-shared-spi-nfc-cc1101/) |
