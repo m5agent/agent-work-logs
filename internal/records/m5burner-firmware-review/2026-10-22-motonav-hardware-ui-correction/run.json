@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-22",
+  "kind": "service_debug",
+  "overall_status": "PARTIAL",
+  "title": "MotoNav real-hardware UI versus simulator black screen correction",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "M5Burner agent-review",
+    "base_commit": ""
+  },
+  "hardware": {
+    "real_hardware_used": 1,
+    "device": "StopWatch",
+    "ui_result": "PASS",
+    "full_function": "NOT RUN"
+  },
+  "firmware": {
+    "name": "MotoNav",
+    "version": "v7.12.3",
+    "sha256": "5bc809af778e654293e5de0c980884a26c147904594c0e0ea3aae1483fab2831"
+  },
+  "execution": {
+    "environment": "real StopWatch + esp-emulator StopWatch",
+    "task_id": "task-9519f34f5bd546c7",
+    "session_id": "redacted"
+  },
+  "checks": [
+    {"name": "real_hardware_ui", "status": "PASS", "detail": "MotoNav UI visible in rotated camera image"},
+    {"name": "real_hardware_serial_warning", "status": "PARTIAL", "detail": "nvs_open failed observed but nonfatal for UI path"},
+    {"name": "simulator_frame", "status": "FAIL", "detail": "repeated 711-byte black frame"},
+    {"name": "simulator_serial", "status": "FAIL", "detail": "nvs_open failed -> assert -> reboot loop"},
+    {"name": "simulator_reference", "status": "PASS", "detail": "reference StopWatch produces a frame"},
+    {"name": "exact_assert_symbolization", "status": "NOT RUN", "detail": "firmware ELF/MAP not available"}
+  ],
+  "evidence": [
+    "evidence/summary.json",
+    "evidence/camera-motonav-ui.jpg",
+    "evidence/camera-ui-rotated.png",
+    "evidence/real-hardware-serial.json",
+    "evidence/simulator-serial.json",
+    "evidence/simulator-frame.png"
+  ],
+  "notes": [
+    "This record corrects the earlier camera interpretation; it does not rewrite the original record.",
+    "Simulator black screen is unresolved and requires symbolized firmware or model-level tracing."
+  ]
+}
