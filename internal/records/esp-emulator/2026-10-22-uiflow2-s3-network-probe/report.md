@@ -82,6 +82,13 @@ auto detect board:146
 不能通过注入一个 fake board 值或阻塞日志来宣称通过；也不能把当前的
 `Unsupported board type` 当作 radio 失败。
 
+后续修正了 QEMU GP-SPI 面板的一个真实语义错误：此前任何 W0..W15 读取都会
+返回 ST7789 panel ID，即使目标 CS 没有拉低，导致 M5GFX 的错误引脚组也能
+“读到”屏。现在 panel ID 只在 panel CS 有效时返回。StickS3、AtomS3R、CoreS3
+和 Cardputer ADV 的定向 UI 矩阵仍为 4/4 PASS。该修正没有把公开 CSI 固件
+的 QEMU 板型结果从 14 改成 24，说明其后还有 keyboard/TCA8418 或旧版
+M5Unified 自检差异，仍不能宣称该固件板级 PASS。
+
 ### AtomS3R 附加边界
 
 官方 AtomS3R UIFlow2 库存镜像在 `esp-emu` 中未出现 probe marker，串口出现
@@ -109,3 +116,8 @@ StickS3 使用临时 UART REPL 构建，是测试链配置，不是量产固件�
 
 Cardputer ADV 的正确修复需要板级 display/GPIO/I2C/keyboard 模型，而不是继续
 把 `board type` 硬编码。当前实验性 GPIO force 尝试已撤销，QEMU 源码恢复干净。
+
+Device Service 对同一公开 BIN 的 `generic-observe` 会话
+`a474a9d7a9d341f0810acb1b050614db` 返回了结构化
+`diagnosis.category=board_detection`，并保持 FAIL，而不是把板级错误归因给
+WiFi/BLE。

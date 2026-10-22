@@ -40,6 +40,7 @@
 - `evidence/sticks3-wifi-ble-summary.json`：S3 checks
 - `evidence/public-firmware-boundaries.md`：公开固件和板型探测记录
 - `evidence/cardputeradv-csi-qemu.txt`：QEMU/UIFlow 板型探测摘要
+- `evidence/device-service-board-diagnosis.json`：服务端板级阻塞分类
 
 ## 未覆盖项
 
