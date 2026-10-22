@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-22",
+  "kind": "code_change",
+  "overall_status": "PASS",
+  "title": "QEMU GigaDevice QIO 启动断言修复",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "esp-emulator",
+    "base_commit": "297aac5"
+  },
+  "hardware": {
+    "kind": "virtual-device",
+    "devices": ["sticks3", "cardputer-adv"]
+  },
+  "firmware": [
+    {"device": "sticks3", "name": "Bruce 1.15-m5stack-sticks3", "version": "1.15"},
+    {"device": "cardputer-adv", "name": "WiFi CSI Radar ADV + m5 launcher", "version": "2.0"},
+    {"device": "cardputer-adv", "name": "AdvanceOS For Cardputer ADV", "version": "1.5.4"}
+  ],
+  "execution": {
+    "environment": "Device Service /api/v1, QEMU 9.2.2 baseline da100c909249926b9f4458f18e4f2d216d08f51a",
+    "task_id": "",
+    "session_id": "195364f0a0ce4182bf1cb0ff0922cf8a,8de6f8f26391496095adb9b9745519ae,fbc3b9806c0847228b9b092490810c48"
+  },
+  "checks": [
+    {"layer": "build", "status": "PASS", "detail": "qemu-system-xtensa rebuilt"},
+    {"layer": "boot", "status": "PASS", "detail": "QIO assertion removed from Bruce and CSI"},
+    {"layer": "visual_or_physical", "status": "PASS", "detail": "CSI produced a valid non-black application frame"},
+    {"layer": "regression", "status": "PASS", "detail": "13 QEMU profile tests and 28 Device Service tests passed"},
+    {"layer": "real_hardware", "status": "NOT RUN", "detail": "No physical hardware validation"}
+  ],
+  "evidence": [
+    "evidence/sticks3-bruce-serial.log",
+    "evidence/cardputer-adv-csi-serial.log",
+    "evidence/cardputer-adv-advanceos-serial.log",
+    "evidence/cardputer-adv-wifi-csi-radar.png"
+  ],
+  "notes": [
+    "QEMU GD25Qxx now models status register 2 QIE semantics.",
+    "Bruce and AdvanceOS expose independent follow-up failures after the assertion fix."
+  ]
+}
