@@ -90,6 +90,38 @@ running -> stopping -> stopped
 上传 StickS3 的真实 merged image，服务生成 flash-sized firmware，再创建 session；
 等待后得到 135×240 非黑 UIFlow2 UI。证明通用 artifact 路径可用。
 
+### Tab5 启用
+
+后续按用户要求把 Tab5 从禁用改为可创建，但不把外设不完整隐藏：
+
+- session 返回 `peripheral_status=partial` 和完整 blocker 列表；
+- P4 参考镜像通过真实 esptool 分块写入 16 MiB 虚拟 Flash；
+- C6 ESP-Hosted 协处理器启动；
+- P4 串口到达 `TAB5_UI_DRAWN 1280 720`；
+- GDB framebuffer 返回 1280×720 PNG；
+- 触摸逻辑坐标 640,520 转换为 raw 199,640，串口出现
+  `TAB5_TOUCH` 和 `TAB5_DRAW_AFTER_TOUCH`；
+- camera/audio/USB/SDIO/dynamic I2C 仍为 PARTIAL。
+
+### Web 观察页
+
+新增 `/platform/web/sessions.html`：
+
+- 展示服务容量和会话列表；
+- 每 2.5 秒刷新会话状态和串口；
+- 对运行中的有屏设备刷新 framebuffer；
+- 支持创建、续期、复位、等待和停止；
+- 支持 Authorization 凭据认证。
+
+浏览器实际验证：页面显示 13 个可创建设备、创建 StickS3、看到实时画面和串口、
+停止会话。页面自身无 JavaScript 错误。
+
+### 端口
+
+本机 `8080` 已被 Docker Desktop 容器 `device-test-agent-web-1` 监听。
+服务默认端口改为 `8787`，启动前检查为空闲；旧端口仍可显式传入，
+但会与现有 Docker Web 冲突。
+
 ## 验证结果
 
 | 检查 | 状态 | 依据 |
@@ -102,6 +134,8 @@ running -> stopping -> stopped
 | uploaded firmware session | PASS | artifact + firmware + frame |
 | NanoC6 service session | PARTIAL | flash/boot serial PASS；应用 marker 未验证 |
 | Core2 service session | PARTIAL | flash/UIFlow banner PASS；视觉未验证 |
+| Tab5 service session | PASS | 16 MiB flash + UIFlow UI + 1280×720 frame + touch；外设 PARTIAL |
+| sessions dashboard | PASS | 浏览器创建 StickS3、实时画面/串口、停止 |
 | warm pool | NOT RUN | 当前为按需冷启动 + flash cache |
 | full matrix | NOT RUN | 本轮不跑全量 |
 | real hardware | NOT RUN | 无真机 |

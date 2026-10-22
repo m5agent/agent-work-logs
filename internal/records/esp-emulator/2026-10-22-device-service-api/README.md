@@ -31,12 +31,27 @@
 服务状态 `running` 表示 QEMU/QMP 已运行，不表示应用首帧已出现；应用就绪需要
 `ready_marker`、串口标记或非黑截图确认。
 
+2026-10-22 后续增量：
+
+- Tab5 已从禁用改为可创建，`peripheral_status=partial`，会返回外设缺项提醒；
+- Tab5 实测 esptool 烧录 16 MiB、UIFlow2 启动、1280×720 截图、
+  C6 ESP-Hosted 和触摸注入均通过；
+- 新增 `/platform/web/sessions.html` 人工观察页，可查看会话状态、实时画面、
+  串口和容量；
+- 浏览器实际创建并停止 StickS3 会话，画面和串口正常显示；
+- 本机 8080 已被 `device-test-agent-web-1` Docker 容器占用，服务默认端口
+  改为 8787。
+
 ## 关键证据
 
 - `evidence/integration-summary.json`：三后端和上传固件摘要
 - `evidence/sticks3-frame.png`：StickS3 实际虚拟屏幕截图
 - `evidence/uploaded-firmware-frame.png`：上传固件启动后的非黑 UI
 - `evidence/core2-frame.png`：Core2 采样截图（黑屏，作为未就绪证据）
+- `evidence/tab5-frame.png`：Tab5 服务 API 返回的 1280×720 截图
+- `evidence/followup-summary.json`：Tab5、dashboard 和端口增量摘要
+- `evidence/port-conflict.txt`：8080 占用和 8787 选择依据
+- `evidence/dashboard-smoke.txt`：浏览器观察页实测结果
 - `evidence/platform-tests.txt`：平台测试 56/56 PASS
 - `evidence/openapi-check.txt`：OpenAPI 3.1 / 18 paths
 
@@ -45,6 +60,7 @@
 - 预先启动的 warm pool：`NOT RUN`
 - 服务重启后的 session 持久化：`NOT RUN`
 - 网络命名空间和 pcap：按本轮要求未实现
-- Tab5 / CardputerZero：按本轮要求未开放
+- CardputerZero：未开放
+- Tab5 外设完整闭环：仍为 `partial`
 - 最新全量设备矩阵：`NOT RUN`
 - 真机验证：`NOT RUN`
