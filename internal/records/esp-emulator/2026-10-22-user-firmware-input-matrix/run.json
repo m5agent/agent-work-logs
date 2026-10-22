@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-22",
+  "kind": "hardware_test",
+  "overall_status": "PARTIAL",
+  "title": "用户与社区固件烧录及按键回归",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "esp-emulator",
+    "base_commit": "5493295"
+  },
+  "hardware": {
+    "kind": "virtual-device",
+    "devices": ["sticks3", "cardputer-adv"]
+  },
+  "firmware": [
+    {"device": "sticks3", "name": "M5Launcher M5StickS3", "version": "2.8.0"},
+    {"device": "sticks3", "name": "PulseOS for M5Stick S3", "version": "1.4"},
+    {"device": "cardputer-adv", "name": "WiFi & BLE Radar ADV + channel scanner", "version": "3.1"},
+    {"device": "cardputer-adv", "name": "Cardputer-Adv User Demo", "version": "v0.3"},
+    {"device": "cardputer-adv", "name": "GAME Piano Tiles ADV", "version": "2.0"},
+    {"device": "cardputer-adv", "name": "WiFi Remote Display ADV", "version": "1.1"},
+    {"device": "cardputer-adv", "name": "M5Gemini", "version": "3.0"}
+  ],
+  "execution": {
+    "environment": "Device Service /api/v1 with QEMU virtual input",
+    "task_id": "",
+    "session_id": "multiple-see-evidence-results"
+  },
+  "checks": [
+    {"layer": "flash", "status": "PASS", "detail": "7/7 firmware images flashed"},
+    {"layer": "boot", "status": "PASS", "detail": "7/7 sessions booted without QIO assertion, assert failure, or Guru Meditation"},
+    {"layer": "keyboard", "status": "PARTIAL", "detail": "PulseOS, Piano Tiles and M5Gemini visibly responded; several other applications did not change frames"},
+    {"layer": "real_hardware", "status": "NOT RUN", "detail": "No physical hardware validation"}
+  ],
+  "evidence": [
+    "evidence/results.json",
+    "evidence/downloads.json",
+    "evidence/pulseos-after-a.png",
+    "evidence/piano-tiles-after-enter.png",
+    "evidence/m5gemini-after-enter.png",
+    "evidence/cardputer-userdemo-before-key.png"
+  ],
+  "notes": [
+    "QMP keys now encode physical Cardputer ADV TCA8418 matrix positions instead of a single generic event.",
+    "Session history was retained."
+  ]
+}
