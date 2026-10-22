@@ -2,6 +2,7 @@
 
 | 日期 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- |
+| 2026-10-22 | 网络里程碑全量外设/UI 回归 | PASS（67/67；11 台 S3/C6 validated；真机 NOT RUN） | [查看](2026-10-22-network-rollout-full-matrix/) |
 | 2026-10-22 | 剩余 S3 UIFlow2 同实例 WiFi/BLE 验证 | PASS（StackChan/PaperColor/PaperMono/StamPLC 各 5/5；11 台设备 validated；真机 NOT RUN） | [查看](2026-10-22-remaining-s3-uiflow2-wifi-ble/) |
 | 2026-10-22 | AtomS3R UIFlow2 同实例 WiFi/BLE 验证 | PASS（UART-REPL 测试构建 WiFi+BLE 5/5；Device Service 复现；真机 NOT RUN） | [查看](2026-10-22-atoms3r-uiflow2-wifi-ble/) |
 | 2026-10-22 | Cardputer ADV UIFlow2 同实例 WiFi/BLE 验证 | PASS（UART-REPL 测试构建 WiFi+BLE 5/5；Device Service 复现；真机 NOT RUN） | [查看](2026-10-22-cardputer-adv-uiflow2-wifi-ble/) |
