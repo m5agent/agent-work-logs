@@ -2,6 +2,7 @@
 
 | 日期 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- |
+| 2026-10-22 | M5Burner 热门固件虚拟烧录抽样 | PARTIAL（7/7 虚拟烧录 PASS；2 个有效首帧，其余启动/应用证据不足；真机 NOT RUN） | [查看](2026-10-22-popular-firmware-flash-validation/) |
 | 2026-10-22 | Core2 OpenETH 数据面与 stock WiFi/BLE 失败基线 | PARTIAL（OpenETH DHCP/1 MiB HTTP PASS；stock WiFi/BLE 在缺失 MMIO 处 FAIL；真机 NOT RUN） | [查看](2026-10-22-core2-network-baseline/) |
 | 2026-10-22 | 未知固件网络默认隔离与 Device Service 接入 | PASS（generic-observe 实际使用 restricted backend；101 项平台测试 PASS；真机 NOT RUN） | [查看](2026-10-22-generic-network-restriction/) |
 | 2026-10-22 | Device Service 网络/BLE 租约与热门设备验证 | PASS（S3/C6、同实例 WiFi+BLE、DNS/UDP、通用陌生固件观察通过；真机 NOT RUN） | [查看](2026-10-22-device-service-network-sessions/) |

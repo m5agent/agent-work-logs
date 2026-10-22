@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-22",
+  "kind": "report",
+  "overall_status": "PARTIAL",
+  "title": "ESP 虚拟设备热门固件烧录验证",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "esp-emulator",
+    "base_commit": "bb0c5b3"
+  },
+  "hardware": {
+    "kind": "virtual-device",
+    "devices": ["sticks3", "cores3", "stopwatch", "cardputer-adv", "nesso-n1", "nanoc6"]
+  },
+  "firmware": [
+    {"device": "sticks3", "name": "Bruce 1.15-m5stack-sticks3", "version": "1.15", "sha256": "410b79846d089b58756f0e6a4f2379ade6c5d1d6c95eb0f47ba6a23997219ffa"},
+    {"device": "cores3", "name": "CoreS3 UserDemo", "version": "v0.15", "sha256": "220b7df231042cd53e4730c1957231bedc633227b9675fb77268789ec5a3f6cd"},
+    {"device": "stopwatch", "name": "StopWatch User Demo", "version": "v0.5", "sha256": "6395799089341e0ae96072c2a3418d469d6797b2ab8ee0cab1c9ed24a42acbbe"},
+    {"device": "cardputer-adv", "name": "AdvanceOS For Cardputer ADV", "version": "1.5.4", "sha256": "d96ec47e59a624d23e455da617b8d4eb6903ab4eaca50ccbda070dd5b55b98b8"},
+    {"device": "cardputer-adv", "name": "WiFi CSI Radar ADV + m5 launcher", "version": "2.0", "sha256": "86a37d207c7a9f093db62e1218afccbf87cadc80a37085938919081fc63cf431"},
+    {"device": "nesso-n1", "name": "UIFlow2.0 Nesso N1", "version": "v2.5.3", "sha256": "49c4a9a669a2bde5b95416fa19ab8e01fc6bdec6a81bb80f2a0fc07480e1444b"},
+    {"device": "nanoc6", "name": "UIFlow2.0 NanoC6", "version": "v2.5.3", "sha256": "f6efc24d96f7b9a97684e63f764ef44b4357556d9b07dec4c1c67eb3d9153ecf"}
+  ],
+  "execution": {
+    "environment": "local Device Service v1, QEMU board runtime, esp-emu 0.50.0 flash helper",
+    "task_id": "",
+    "session_id": "multiple-see-evidence-results"
+  },
+  "checks": [
+    {"layer": "flash", "status": "PASS", "detail": "7/7 flash.verified=true"},
+    {"layer": "static_analysis", "status": "PARTIAL", "detail": "5/7 valid; 2 OTA images falsely rejected because the erased secondary slot was treated as corruption"},
+    {"layer": "boot", "status": "PARTIAL", "detail": "Two samples produced valid frames; three S3 samples asserted/rebooted; two C6 samples only reached bootloader-level output"},
+    {"layer": "qom_snapshot", "status": "PASS", "detail": "7/7 sessions produced QOM snapshots"},
+    {"layer": "device_state", "status": "PARTIAL", "detail": "StickS3 returned live M5PM1 and BMI270 state; other devices report device_state_not_modelled"}
+  ],
+  "evidence": [
+    "evidence/results.json",
+    "evidence/downloads.json",
+    "evidence/cores3-userdemo.png",
+    "evidence/stopwatch-userdemo.png"
+  ],
+  "notes": [
+    "All runs used Device Service /api/v1 and retained session history.",
+    "No physical hardware was flashed.",
+    "Published firmware source versions and hashes are recorded in evidence/downloads.json."
+  ]
+}
