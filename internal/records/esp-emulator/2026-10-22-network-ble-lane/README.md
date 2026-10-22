@@ -21,6 +21,11 @@ Burner 公开数据显示，StickS3 是当前模拟设备中非 Tab5 固件记�
 实例中 BLE GATT 连接后 WiFi 未继续推进；真机验证和 Device Service 接入
 均未运行。
 
+后续更正（`bb0c5b3`）：同实例问题定位为 UIFlow2 WebREPL 抢走批量 REPL
+输入，不是 WiFi/BLE 共存失败。采用分阶段唯一 marker 注入后，同一 UIFlow2
+实例已经同时完成 BLE GATT 与 WiFi DHCP，Device Service session
+`55f7c613430545a389c32c355787a9cd` 为 PASS。
+
 ## 关键证据
 
 - 平台单测：`89/89 PASS`
@@ -43,7 +48,7 @@ Burner 公开数据显示，StickS3 是当前模拟设备中非 Tab5 固件记�
 ## 未覆盖项
 
 - 实机 WiFi/BLE：`NOT RUN`
-- 同一实例高并发 WiFi+BLE：`PARTIAL`
+- 同一实例 WiFi+BLE：已由后续 `bb0c5b3` 修正为 PASS
 - 外部互联网、DNS 公网解析、TLS、云端服务：`NOT RUN`
 - Bluedroid/Classic Bluetooth：`NOT RUN`
 - Core2 ESP32 LX6 网络：`NOT RUN`，需要独立 PHY/网络路径

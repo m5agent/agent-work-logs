@@ -93,8 +93,27 @@ SHA-256 `5bc809af778e654293e5de0c980884a26c147904594c0e0ea3aae1483fab2831`）
 DNS 仍是 host-forwarder 路径，不是隔离 resolver。受控端口 53 resolver
 继续列为后续工作。
 
-## 8. 回滚
+## 8. 同实例 WiFi+BLE follow-up
+
+提交 `bb0c5b3` 修正了 UIFlow2 同实例测试的输入竞争。原现象不是 WiFi/BLE
+无线电共存失败，而是 WebREPL 在 WiFi 启动后占用 REPL 输入，导致批量注入
+的后续命令被截断。
+
+Runner 现在按唯一定时器/状态 marker 分五个阶段注入：
+
+1. 中断启动菜单；
+2. 暂停 boot.py 并硬复位；
+3. 启动 `BLEUARTServer`；
+4. 准备 WLAN 并安装一次性 timer callback；
+5. 在 WiFi 启动前注入最后一条 `connect()`。
+
+Device Service session `55f7c613430545a389c32c355787a9cd` 实际 PASS：
+WiFi association、DHCP、BLE scan/connect/GATT/write 与 guest callback
+同时成立。
+
+## 9. 回滚
 
 Revert `e4b8d61` 可移除服务网络 session；revert `0458f2c` 可恢复静态固件
 URL 行为；revert `4cd8c75` 可移除通用观察模式；revert `9d82ae2` 可移除
-DNS/UDP profile。没有修改真机、外部账号或远端固件。
+DNS/UDP profile；revert `bb0c5b3` 可恢复旧的独立 UIFlow2 场景。没有修改
+真机、外部账号或远端固件。
