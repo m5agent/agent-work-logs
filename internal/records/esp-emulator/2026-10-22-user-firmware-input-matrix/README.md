@@ -22,6 +22,9 @@
 - Piano Tiles：Enter 后出现游戏画面。
 - M5Gemini：Enter 后进入 Settings 菜单。
 - Cardputer-Adv User Demo：停留在 “Any Key to Start”，本轮按键未触发场景切换，待继续查输入路径。
+- 第二轮跨设备 5 个用户/社区固件全部完成烧录；StopWatch 的 BadgeOS、ChroneCore、M5 Dino 均对触摸或按键产生画面变化。
+- ChroneCore、M5 Dino、BadgeOS 已连续运行 180 秒并周期注入按键/触摸，三个会话结束时仍为 `running`。
+- Piano Tiles 的 240×135 末帧确实只有左侧部分内容，已确认是 Cardputer ADV 面板几何/旋转模型问题，继续修复。
 
 ## 文件
 
@@ -30,6 +33,9 @@
 - `evidence/results.json`：完整回归结果
 - `evidence/downloads.json`：固件来源、版本和 SHA256
 - `evidence/*.png`：关键画面
+- `evidence/cross-device-results.json`：CoreS3/StopWatch 第二批结果
+- `evidence/stopwatch-sustained-results.json`：3 分钟持续输入结果
+- `evidence/piano-tiles-native-upscaled.png`：确认末帧裁切的放大图
 
 ## 未覆盖项
 

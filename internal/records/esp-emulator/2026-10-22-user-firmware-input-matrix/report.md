@@ -48,6 +48,34 @@ PulseOS 复测表明 A 和 B 现在能触发不同状态，说明修复已进入
 | WiFi Remote Display | PASS | 应用画面 | Enter/Right/A 无变化 |
 | M5Gemini | PASS | 启动画面 | Enter 进入 Settings |
 
+### 第二批跨设备样本
+
+| 固件 | 烧录/启动 | 输入结果 |
+| --- | --- | --- |
+| CoreS3 M5Launcher | PASS | 启动后提前停止，输入未执行 |
+| CoreS3 SecuriSuite | PASS | 启动后提前停止，输入未执行 |
+| StopWatch BadgeOS | PASS | 触摸改变画面 |
+| StopWatch ChroneCore | PASS | A 键改变画面 |
+| StopWatch M5 Dino | PASS | A 键开始游戏 |
+
+CoreS3 的 M5Launcher 和 SecuriSuite 没有出现 panic，但会话在输入前结束，需要单独追 QEMU 退出原因。
+
+### 3 分钟持续输入
+
+| 固件 | 周期输入 | 结束状态 | 不同帧数 |
+| --- | --- | --- | --- |
+| BadgeOS | A 键与触摸交替 | running | 3 |
+| ChroneCore | A 键与触摸交替 | running | 9 |
+| M5 Dino | A 键与触摸交替 | running | 3 |
+
+这证明上述三个 StopWatch 固件不是只启动一帧，而是能在持续输入和渲染中保持运行。
+
+## Piano Tiles 画面问题
+
+Piano Tiles 的原生帧为 240x135，但内容只覆盖画面左侧约 135 像素宽，右侧为黑区。根据 M5GFX 的 Cardputer ADV 配置，面板自然方向为 135x240，偏移为 `(52, 40)`，启动旋转为 1。当前 QEMU 面板模型使用 320x240 内存和固定横屏裁切，无法同时正确处理该应用使用的竖屏窗口。
+
+该问题已判定为模拟器显示几何问题，不归因于固件；继续修正面板 GRAM、MADCTL 与旋转映射后再回归。
+
 ## 验证边界
 
 本次使用 QEMU 虚拟按键和帧哈希变化作为输入证据，不是触摸/键盘硬件电气验证。部分应用可能需要更明确的键位、组合键或初始化完成条件，不能仅凭一次无变化判断应用故障。
