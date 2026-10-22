@@ -5,6 +5,7 @@
 - 工作类型：`code_change`
 - 问题来源：用户要求验证热门非 Tab5 设备上的通用 WiFi/BLE 固件移植，并追问寄存器注入是否真正覆盖板级行为
 - 源码版本：`m5agent/m5stack-esp-emulator @ 52cb100ecce323c3e513305c05ec915c151311d3`
+- follow-up 源码版本：`m5agent/m5stack-esp-emulator @ 6602d240`
 - 环境：macOS Apple Silicon；Device Service 本地租约服务；`esp-emu 0.50.0`；QEMU 多板 S3 lane；无真机
 
 ## 结论
@@ -34,6 +35,9 @@ M5Unified 的 PowerHub 探针被 `esp-emu` 内置 EEPROM `0x50` 误触发。
 - `RUNTIME_COVERAGE_OK`、`PERIPHERAL_CATALOG_OK`；
 - QEMU 240x135 首帧包含 `No networks.`，但串口还出现 reset/core-dump
   信号，因此视觉层只记 `PARTIAL`；
+- follow-up session `41b96226af534a06812f5cd0f75abf40` 已复现同一 board
+  `146`，新的诊断补上 `blocking_layer=board`、
+  `network_data_plane=NOT RUN` 和 `board_ids=[146]`；
 - 所有证据均为仿真，不代表真实射频或真机行为。
 
 ## 文件
@@ -45,6 +49,8 @@ M5Unified 的 PowerHub 探针被 `esp-emu` 内置 EEPROM `0x50` 误触发。
 - `evidence/qemu-board-frame.png`：`No networks.` 扫描界面
 - `evidence/run-summary.json`：会话、哈希和结果摘要
 - `evidence/test-results.txt`：构建/契约检查结果
+- `evidence/follow-up-diagnosis-summary.json`：分类器修正后的复测证据
+- `evidence/test-results-follow-up.txt`：follow-up 回归结果
 
 ## 未覆盖项
 

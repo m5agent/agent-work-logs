@@ -95,6 +95,28 @@ auto detect board:14
 core-dump size 错误和一次 RTC software reset，因此只能记板级/视觉
 `PARTIAL`，不能记稳定应用 PASS。
 
+### Follow-up：阻塞层分类
+
+第一轮诊断只要看到 `auto detect board:` 就会优先归类为 board detection，
+因此可能把“已识别板型后发生 assert”误归因到板级。修正后只在明确出现
+`Unsupported board type`、其他 unsupported board signature 或
+`board_unknown` 时建立板级阻塞，并把普通 `auto detect board:<id>` 作为上下文。
+
+follow-up session `41b96226af534a06812f5cd0f75abf40` 再次复现：
+
+```json
+{
+  "category": "board_detection",
+  "blocking_layer": "board",
+  "network_data_plane": "NOT RUN",
+  "board_ids": [146]
+}
+```
+
+新增回归覆盖了反例：`auto detect board:14` 后出现 Guru Meditation 时，
+分类必须是 `crash_or_assert`，不能继续报 board detection。平台测试因此从
+115 项增加到 116 项并全部通过。
+
 ## 验证结果
 
 | 层级 | 状态 | 依据 |
@@ -105,6 +127,14 @@ core-dump size 错误和一次 RTC software reset，因此只能记板级/视觉
 | data_behavior | `PARTIAL` | QEMU 显示扫描 UI，但无 radio；`esp-emu` 有 radio 但未过 board init |
 | visual_or_physical | `PARTIAL` | 有 QEMU `No networks.` 首帧；串口存在 reset |
 | real hardware | `NOT RUN` | 本轮没有真机操作 |
+
+Follow-up 结果：
+
+| 检查 | 状态 | 依据 |
+| --- | --- | --- |
+| blocker classifier | `PASS` | 116/116 平台测试；明确 unsupported 才归 board |
+| live reclassification | `PASS` | 新 session 返回 board `146`、blocking layer `board`、网络 `NOT RUN` |
+| underlying board/radio split | `FAIL` | 仍无同实例 board + WiFi/BLE |
 
 ## 验证边界
 
