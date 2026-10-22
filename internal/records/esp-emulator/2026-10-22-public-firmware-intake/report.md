@@ -65,6 +65,23 @@ download: HTTP 404
 
 该结果证明 metadata 的 `PUBLISHED` 不能替代下载和镜像检查。
 
+### Follow-up：下载成功不等于镜像结构有效
+
+初版 CLI 在下载成功时直接输出 `PASS`，即使 `--analyze` 判定镜像无效。
+CoreS3 UserDemo 暴露了这个问题：
+
+```text
+firmware ID: 1897200000000003120
+bytes: 7154688
+sha256: 220b7df231042cd53e4730c1957231bedc633227b9675fb77268789ec5a3f6cd
+download: PASS
+partition table: missing/non-standard
+intake status: PARTIAL
+```
+
+修正后，`--analyze` 只有在 `analysis.valid=true` 时才输出 `PASS`；下载成功但
+静态结构未通过时输出 `PARTIAL` 并返回非零退出码。平台测试增加到 119 项。
+
 ## 验证结果
 
 | 层级 | 状态 | 依据 |
@@ -74,6 +91,14 @@ download: HTTP 404
 | device_response | `NOT RUN` | 本轮未启动下载样本 |
 | data_behavior | `NOT RUN` | 未验证 WiFi/BLE |
 | visual_or_physical | `NOT RUN` | 无真机 |
+
+Follow-up 结果：
+
+| 检查 | 状态 | 依据 |
+| --- | --- | --- |
+| download/static split | `PASS` | 新增纯函数回归；下載成功但分析失败输出 `PARTIAL` |
+| CoreS3 UserDemo download | `PASS` | 7,154,688 bytes，SHA256 与已有记录一致 |
+| CoreS3 UserDemo static layout | `PARTIAL` | 没有标准 partition table，不能当作普通 merged image |
 
 ## 验证边界
 

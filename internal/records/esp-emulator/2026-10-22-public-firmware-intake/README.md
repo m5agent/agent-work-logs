@@ -5,6 +5,7 @@
 - 工作类型：`code_change`
 - 问题来源：用户希望在后续碎片化固件审查中复用 M5Burner 公开下载能力
 - 源码版本：`m5agent/m5stack-esp-emulator @ 27480c9ed0ed8ebb5bcdac18adc4e017fd9c8f4c`
+- follow-up 源码版本：`m5agent/m5stack-esp-emulator @ 52eefb6`
 - 环境：macOS Apple Silicon；公开 M5Burner API/CDN；无真机
 
 ## 结论
@@ -34,6 +35,8 @@
 - CSI 分析：ESP32-S3、`app0`/`spiffs`/`coredump` 等分区有效、IDF `v5.5.4`、
   无 errors/warnings；
 - Open WiFi Scanner：metadata 有效，但 CDN HTTP `404`；
+- CoreS3 UserDemo 可下载，但静态分析发现没有标准 partition table，下载与
+  镜像结构状态必须分开，结果为 `PARTIAL`；
 - 所有二进制仅下载到 `/tmp`，未进入仓库。
 
 ## 文件
@@ -42,6 +45,8 @@
 - `run.json`：结构化记录
 - `evidence/intake-results.json`：两次实际下载尝试的摘要
 - `evidence/test-results.txt`：平台回归结果
+- `evidence/follow-up-results.json`：下载/静态有效性分层复测
+- `evidence/test-results-follow-up.txt`：119 项回归结果
 
 ## 未覆盖项
 
