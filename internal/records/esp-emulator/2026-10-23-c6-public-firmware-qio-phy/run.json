@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-23",
+  "kind": "code_change",
+  "overall_status": "PARTIAL",
+  "scope": "simulation-only",
+  "title": "ESP32-C6 public firmware QIO and PHY startup repair",
+  "source": {
+    "repository": "m5agent/m5stack-esp-emulator",
+    "base_commit": "2048f085af8dca2c851978755676d153acb57c38",
+    "result_commit": "5f78c8e65a24a7137c3e9adc721cf2ed48582ddf"
+  },
+  "hardware": {
+    "targets": ["nanoc6", "nesso-n1"],
+    "real_hardware": "NOT RUN"
+  },
+  "firmware": [
+    {
+      "device": "nanoc6",
+      "name": "Evil-NanoC6",
+      "version": "v1.0",
+      "sha256": "97dcb58378b67164eb397bd0904988932fa2210260a1ec67878e2e397f5b8618"
+    },
+    {
+      "device": "nesso-n1",
+      "name": "Nesso_base",
+      "version": "1.1.0",
+      "sha256": "5aa95f8bf4bc84ece2667c28cfdc4c2c2306628cf90846226946c0cc10a3da24"
+    }
+  ],
+  "execution": {
+    "environment": "macOS Apple Silicon; QEMU C6/Xtensa; Device Service /api/v1; no physical DUT",
+    "task_id": "",
+    "session_id": "8807582b1236494bb8be5c67fcd3de11,909738cbfe1247618b8c438e1e7bd3c5"
+  },
+  "checks": [
+    {"name": "qemu_c6_build", "status": "PASS", "evidence": "qemu-system-riscv32 rebuilt"},
+    {"name": "qemu_xtensa_build", "status": "PASS", "evidence": "qemu-system-xtensa rebuilt"},
+    {"name": "qemu_profile_tests", "status": "PASS", "evidence": "13/13"},
+    {"name": "nanoc6_qio_boot", "status": "PASS", "evidence": "no QIO reboot loop; reaches SPIFFS"},
+    {"name": "nesso_qio_flash_phy", "status": "PASS", "evidence": "no flash or PHY clock assert in 45-second observation"},
+    {"name": "nanoc6_peripherals", "status": "PASS", "evidence": "RGB and button probe"},
+    {"name": "nesso_device_matrix", "status": "PASS", "evidence": "5 PASS"},
+    {"name": "public_c6_app_network", "status": "NOT RUN", "evidence": "SPIFFS failure / black frame"},
+    {"name": "real_hardware", "status": "NOT RUN", "evidence": "no physical DUT operation"}
+  ],
+  "evidence": [
+    "evidence/results.json",
+    "evidence/serial-summary.log"
+  ],
+  "notes": [
+    "The fixes model flash status registers and modem clock visibility; they do not emulate RF data.",
+    "Public C6 firmware now gets past prior startup fences but has not reached verified network behavior."
+  ]
+}
