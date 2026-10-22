@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-22",
+  "kind": "code_change",
+  "overall_status": "PARTIAL",
+  "scope": "simulation-only-not-hardware-validation",
+  "title": "ESP32-S3 UIFlow2 network blocker sweep",
+  "source": {
+    "repository": "m5agent/m5stack-esp-emulator",
+    "base_commit": "adfb4e0",
+    "result_commit": "fcdbca7"
+  },
+  "hardware": {
+    "targets": [
+      "Cardputer ADV",
+      "StackChan",
+      "PaperColor",
+      "PaperMono",
+      "StamPLC"
+    ],
+    "real_hardware": "NOT RUN"
+  },
+  "firmware": {
+    "uiflow2": "v2.5.3",
+    "probe": "tests/uiflow2/network_probe/wifi",
+    "runtime": "esp-emu 0.50.0"
+  },
+  "execution": {
+    "environment": "macOS Apple Silicon; ESP32-S3; 15 second observation; no physical DUT",
+    "task_id": "",
+    "session_id": ""
+  },
+  "checks": [
+    {
+      "name": "cardputer_adv_wifi_probe",
+      "status": "NOT RUN",
+      "evidence": "board-init-blocked before Python"
+    },
+    {
+      "name": "stackchan_wifi_probe",
+      "status": "NOT RUN",
+      "evidence": "board-init-blocked before Python"
+    },
+    {
+      "name": "papercolor_wifi_probe",
+      "status": "NOT RUN",
+      "evidence": "board-init-blocked before Python"
+    },
+    {
+      "name": "papermono_wifi_probe",
+      "status": "NOT RUN",
+      "evidence": "board-init-blocked before Python"
+    },
+    {
+      "name": "stamplc_wifi_probe",
+      "status": "NOT RUN",
+      "evidence": "board-init-blocked before Python"
+    },
+    {
+      "name": "platform_tests",
+      "status": "PASS",
+      "evidence": "113/113"
+    },
+    {
+      "name": "runtime_coverage",
+      "status": "PASS",
+      "evidence": "RUNTIME_COVERAGE_OK"
+    },
+    {
+      "name": "peripheral_catalog",
+      "status": "PASS",
+      "evidence": "PERIPHERAL_CATALOG_OK"
+    },
+    {
+      "name": "real_hardware",
+      "status": "NOT RUN",
+      "evidence": "no hardware operation"
+    }
+  ],
+  "evidence": [
+    "evidence/results.json",
+    "evidence/serial-tails.txt"
+  ],
+  "notes": [
+    "All five devices reached I2C master initialization before the injected Python probe.",
+    "WebSocket reconnect errors after the I2C error do not prove the probe executed.",
+    "Static I2C register devices were not used to claim PASS."
+  ]
+}
