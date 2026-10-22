@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-22",
+  "kind": "report",
+  "overall_status": "PARTIAL",
+  "title": "Tab5 virtual flashing capability and network simulation plan",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "m5agent/m5stack-esp-emulator",
+    "base_commit": "bad96d912c409e0610867f1bc05bf6fae1e42473",
+    "change_commit": "d8c19ec115ed24c23f0765f3faab08fdf91ccdd1"
+  },
+  "hardware": {
+    "targets": [
+      "ESP32-P4 Tab5 virtual device",
+      "ESP32-C6 ESP-Hosted virtual coprocessor"
+    ],
+    "real_hardware": "NOT RUN"
+  },
+  "firmware": {
+    "uiflow2": "2.5.3",
+    "emulator": "esp-emu 0.50.0",
+    "c6_network_adapter": "2.12.6"
+  },
+  "execution": {
+    "environment": "macOS arm64, Python 3, esp-emu 0.50.0, no physical DUT",
+    "task_id": "",
+    "session_id": ""
+  },
+  "checks": [
+    {
+      "name": "tab5_virtual_flash",
+      "status": "PASS",
+      "evidence": "six non-empty chunks written with esptool; each segment reported Hash of data verified"
+    },
+    {
+      "name": "tab5_virtual_flash_integrity",
+      "status": "PASS",
+      "evidence": "input image and virtual flash SHA-256 both 04a809b78b1bf8718ed68f501e6c6e5caa7a250484c102d69cf4fbb76a76068f"
+    },
+    {
+      "name": "tab5_boot",
+      "status": "PASS",
+      "evidence": "P4 ROM entered UIFlow2 and reached TAB5_UI_DRAWN 1280 720"
+    },
+    {
+      "name": "c6_esp_hosted_start",
+      "status": "PASS",
+      "evidence": "network_adapter 2.12.6 started over SDIO"
+    },
+    {
+      "name": "platform_tests",
+      "status": "PASS",
+      "evidence": "49/49 Python tests"
+    },
+    {
+      "name": "tab5_wifi_end_to_end",
+      "status": "NOT RUN",
+      "evidence": "no UIFlow2 association, DHCP, DNS or TCP/UDP test was executed"
+    },
+    {
+      "name": "tab5_dynamic_peripherals",
+      "status": "NOT RUN",
+      "evidence": "dynamic I2C, audio, camera, USB Host, SDIO, ST7123 controller and IP2326 state machine remain deferred"
+    },
+    {
+      "name": "real_hardware_validation",
+      "status": "NOT RUN",
+      "evidence": "no physical Tab5 was connected or flashed"
+    }
+  ],
+  "evidence": [
+    "evidence/tab5-flash-probe-summary.json",
+    "evidence/esptool-verification.txt",
+    "evidence/p4-boot-tail.txt",
+    "evidence/c6-hosted-tail.txt",
+    "evidence/platform-tests.txt",
+    "evidence/verification-summary.txt"
+  ],
+  "notes": [
+    "Simulation-only record; no real-hardware claim.",
+    "Tab5 virtual flashing works for the validated emulation image and partition layout, not for arbitrary production images without compatibility checks.",
+    "esp-emu has WiFi support, but the current QEMU board lane uses only a PHY bring-up stub and no end-to-end WiFi test has been run.",
+    "Untrusted firmware must run in an isolated network environment."
+  ]
+}
