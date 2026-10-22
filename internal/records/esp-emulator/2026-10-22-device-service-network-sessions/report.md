@@ -111,9 +111,19 @@ Device Service session `55f7c613430545a389c32c355787a9cd` 实际 PASS：
 WiFi association、DHCP、BLE scan/connect/GATT/write 与 guest callback
 同时成立。
 
-## 9. 回滚
+## 9. C6 WiFi/BLE coexist follow-up
+
+提交 `202c836` 增加 `esp-idf-coex` profile。以 ESP-IDF
+`bleprph_wifi_coex` 为 fixture，Bumble 可扫描 `nimble-bleprph`、连接、
+发现 security-test GATT、写入 static characteristic 并读回；同时 WiFi
+保持 DHCP 租约并持续产生 ICMP reply。
+
+Device Service session `6e9d0f7bb7a34ba285d4636629893559` 的 WiFi/DHCP、
+BLE scan/connect、GATT write/readback 和 WiFi-still-active 全部 PASS。
+
+## 10. 回滚
 
 Revert `e4b8d61` 可移除服务网络 session；revert `0458f2c` 可恢复静态固件
 URL 行为；revert `4cd8c75` 可移除通用观察模式；revert `9d82ae2` 可移除
 DNS/UDP profile；revert `bb0c5b3` 可恢复旧的独立 UIFlow2 场景。没有修改
-真机、外部账号或远端固件。
+真机、外部账号或远端固件。Revert `202c836` 可移除 C6 coexist profile。

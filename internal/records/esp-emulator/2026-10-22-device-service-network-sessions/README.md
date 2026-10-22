@@ -4,7 +4,7 @@
 - 结果：`PASS`（独立 network lane；真机 `NOT RUN`）
 - 工作类型：`code_change`
 - 源码版本：`m5agent/m5stack-esp-emulator @ e4b8d61`
-- 后续提交：`0458f2c`、`4cd8c75`、`9d82ae2`、`bb0c5b3`
+- 后续提交：`0458f2c`、`4cd8c75`、`9d82ae2`、`bb0c5b3`、`202c836`
 - 环境：Device Service、`esp-emu 0.50.0`、ESP-IDF `v5.5.5`、Bumble `0.0.236`
 
 ## 结论
@@ -22,6 +22,8 @@ lane 执行固件并保留串口、BLE peer、`evidence.json` 和证据 ZIP。�
 - Nesso N1：同一 ESP32-C6 firmware 路径 PASS；
 - StickS3 UIFlow2：外部 Bumble 扫描、连接、GATT、订阅、写入和 guest callback PASS。
 - StickS3 UIFlow2 同实例：BLE GATT 与 WiFi 关联/DHCP 同时 PASS。
+- NanoC6 ESP-IDF coexist：WiFi 保持连接期间 Bumble scan/connect/GATT
+  write/readback PASS。
 
 同时修复 UIFlow2/BLE ELF 上传上限至 64 MiB，并新增 `/sessions/{id}/network`
 与网络证据打包。
@@ -34,7 +36,7 @@ SHA-256 `c45d4514e21d94a6c069185e08f05851c75b4747d354c1423decdefa625e1dd3`。
 
 ## 验证
 
-- 平台单测：99/99 PASS
+- 平台单测：100/100 PASS
 - OpenAPI YAML：PASS
 - runtime coverage：PASS
 - peripheral catalog：PASS
@@ -42,6 +44,7 @@ SHA-256 `c45d4514e21d94a6c069185e08f05851c75b4747d354c1423decdefa625e1dd3`。
 - Device Service NanoC6/Nesso N1 HTTP sessions：PASS
 - Device Service StickS3 BLE session：PASS
 - Device Service StickS3 同实例 WiFi+BLE session：PASS
+- Device Service NanoC6 WiFi/BLE coexist session：PASS
 
 ## 未覆盖
 
