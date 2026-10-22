@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-22",
+  "kind": "service_debug",
+  "overall_status": "PARTIAL",
+  "title": "MotoNav static analysis false-negative and StopWatch boot crash diagnosis",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "dev.bot/firmware-review-service",
+    "base_commit": "85e3d1e"
+  },
+  "hardware": {},
+  "firmware": {
+    "name": "MotoNav",
+    "version": "v7.12.3",
+    "sha256": "5bc809af778e654293e5de0c980884a26c147904594c0e0ea3aae1483fab2831",
+    "size": 1731008
+  },
+  "execution": {
+    "environment": "local review service + esp-emulator; virtual StopWatch",
+    "task_id": "redacted",
+    "session_id": "redacted"
+  },
+  "checks": [
+    {"name": "hash_match", "status": "PASS", "detail": "declared and actual sha256/size match"},
+    {"name": "static_analysis_service", "status": "FAIL", "detail": "empty app1 slot was treated as fatal"},
+    {"name": "static_analysis_fix", "status": "PASS", "detail": "effective_valid=true with app0 valid and app1 empty"},
+    {"name": "sim_boot", "status": "FAIL", "detail": "serial nvs_open failed + assert + reboot"},
+    {"name": "reference_stopwatch", "status": "PASS", "detail": "reference StopWatch firmware boots and produces frame"},
+    {"name": "service_error_classification", "status": "PASS", "detail": "E_SIM_APP_CRASH / manual_review after fix"},
+    {"name": "submit", "status": "NOT RUN", "detail": "dry-run only"}
+  ],
+  "evidence": [
+    "evidence/summary.json",
+    "evidence/firmware-analysis.json",
+    "evidence/effective-analysis.json",
+    "evidence/serial.log",
+    "evidence/frame.png",
+    "evidence/simulator-events.json"
+  ],
+  "notes": [
+    "No firmware binary or full evidence ZIP committed.",
+    "The NVS/assert failure may be firmware initialization, missing factory NVS data, or simulator profile difference; manual review required."
+  ]
+}
