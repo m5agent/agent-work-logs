@@ -9,7 +9,7 @@
     "pull_request": "",
     "repository": "m5agent/m5stack-esp-emulator",
     "base_commit": "835d0358bad098487cc5a77d4ee4165be14de40c",
-        "change_commit": "279603b3e5cdade16be5657bf7f6ffa3e37e91bb",
+        "change_commit": "a6dcfdde73293cf475952df07d63648eea812063",
     "initial_change_commit": "7ee272621523de66d4079c3fa57ec528eba229a8"
   },
   "hardware": {
@@ -34,7 +34,7 @@
     {
       "name": "platform_tests",
       "status": "PASS",
-            "evidence": "69/69 Python tests"
+            "evidence": "72/72 Python tests"
     },
     {
       "name": "openapi_contract",
@@ -131,6 +131,26 @@
             "status": "PASS",
             "evidence": "dashboard retains recent completed sessions with saved frames and shows the current running StickS3 UIFlow2 frame plus serial output"
         },
+        {
+            "name": "capacity_default_and_sizing",
+            "status": "PASS",
+            "evidence": "defaults are 8 global and 6 per model; six running StickS3 sessions used ~144.4% CPU and ~695 MiB RSS"
+        },
+        {
+            "name": "eight_session_capacity_smoke",
+            "status": "PASS",
+            "evidence": "six StickS3 plus two CoreS3 sessions were active; capacity median latency ~0.37 ms; six concurrent frames returned HTTP 200"
+        },
+        {
+            "name": "qmp_timeout_isolation",
+            "status": "PASS",
+            "evidence": "QMP timeout returns HTTP 504, closes the stale connection, and capacity no longer depends on a blocked session snapshot"
+        },
+        {
+            "name": "post_restart_service_health",
+            "status": "PASS",
+            "evidence": "health and capacity returned HTTP 200 after restart; live service reports 0/8 active and max_per_device=6"
+        },
     {
       "name": "legacy_api_auth",
       "status": "PASS",
@@ -165,7 +185,12 @@
         "evidence/uploaded-session-frame-after-stop.png",
         "evidence/dashboard-live-preview.png",
         "evidence/platform-tests-frame-persistence-followup.txt",
-        "evidence/openapi-frame-persistence-followup.txt"
+        "evidence/openapi-frame-persistence-followup.txt",
+        "evidence/capacity-followup-summary.json",
+        "evidence/capacity-service-health.txt",
+        "evidence/dashboard-capacity-8.jpg",
+        "evidence/platform-tests-capacity-followup.txt",
+        "evidence/openapi-capacity-followup.txt"
   ],
   "notes": [
     "running means QEMU/QMP process is alive; application readiness requires serial/frame verification.",
@@ -175,6 +200,8 @@
     "Tab5 is enabled with partial peripheral status and warnings.",
     "Session history is active-only by default; bulk cleanup removes stopped sessions and orphan directories.",
         "Application readiness, evidence ZIP, static analysis and QOM/flash snapshot APIs are implemented.",
-        "Stopped sessions retain the last captured frame; the dashboard keeps recent completed sessions visible."
+        "Stopped sessions retain the last captured frame; the dashboard keeps recent completed sessions visible.",
+        "Default service capacity is 8 global sessions and 6 sessions per model on the current M4 workstation.",
+        "QMP commands are bounded to 10 seconds; session snapshots no longer run while holding the global service lock."
   ]
 }

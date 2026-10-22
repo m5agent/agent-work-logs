@@ -146,6 +146,42 @@ running -> stopping -> stopped
 `/frame.png` 返回 HTTP 200。浏览器实际页面显示 StickS3 `running`、
 UIFlow2 V2.4.6 画面和串口输出。
 
+### 并发容量与 QMP 恢复
+
+用户询问为什么最大设备数是 4，以及批量自动审核时能否提高并发。检查后确认：
+
+- 4/2 是服务初始硬编码默认值和当时 screen 启动参数，不是 CPU 压测得到的上限；
+- 当前宿主为 Apple M4，10 个逻辑核、32 GiB 内存；
+- 6 个 StickS3 同时运行时，`ps` 生命周期平均 CPU 合计 144.4%，RSS
+  合计 695.2 MiB；
+- 8 个活动会话（6 StickS3 + 2 CoreS3）可以同时创建，`/capacity` 中位
+  延迟约 0.37 ms；
+- 6 个 StickS3 并发截图全部 HTTP 200，均为 135×240 PNG，整个批次约
+  46 ms 完成；
+- 扩容后重启服务，3 个 StickS3 并发运行时 CPU 合计 65.5%，RSS
+  347.9 MiB，3 路并发截图约 31.6 ms 完成，`/capacity` 中位延迟约
+  0.43 ms。
+
+默认值调整为 `max_sessions=8`、`max_per_device=6`，并支持：
+
+```text
+M5_SERVICE_MAX_SESSIONS
+M5_SERVICE_MAX_PER_DEVICE
+```
+
+及对应 CLI 参数覆盖。超过容量仍返回 `429` 和 `Retry-After`，持久化批量
+队列尚未实现。
+
+重启前旧服务出现 `/capacity` 3 秒超时；一个 session 的 QMP 握手超时，
+另一个 QMP socket 拒绝连接。说明控制面被卡住的会话拖住，而不是 CPU
+不足。修复方式：
+
+- QMP socket 命令限制为 10 秒，超时后关闭旧连接并返回 `qmp_timeout` /
+  HTTP 504；
+- `list_sessions` 在全局服务锁内只复制 session 引用，实际 snapshot 在锁外
+  执行，避免慢会话阻塞 `/health` 和 `/capacity`；
+- 重启服务后容量和健康接口恢复正常。
+
 ### 端口
 
 本机 `8080` 已被 Docker Desktop 容器 `device-test-agent-web-1` 监听。
@@ -194,7 +230,7 @@ UIFlow2 V2.4.6 画面和串口输出。
 
 | 检查 | 状态 | 依据 |
 | --- | --- | --- |
-| Python tests | PASS | 69/69 |
+| Python tests | PASS | 72/72 |
 | OpenAPI syntax | PASS | 3.1.0 v1.1.0，28 paths |
 | runtime coverage | PASS | 校验通过 |
 | peripheral catalog | PASS | 校验通过 |
@@ -212,6 +248,10 @@ UIFlow2 V2.4.6 画面和串口输出。
 | model interface mapping | PASS | button no longer inherits BMI270 QOM |
 | last frame persistence | PASS | stopped session returns the pre-stop 135×240 frame with HTTP 200 |
 | completed-session dashboard | PASS | recent stopped session remains visible with saved frame; current running StickS3 shows live UI and serial |
+| capacity default and sizing | PASS | 8 global / 6 per model; measured six StickS3 at ~144.4% CPU and ~695 MiB RSS |
+| eight-session capacity smoke | PASS | 8 active sessions; capacity median latency ~0.37 ms; six concurrent frames HTTP 200 |
+| QMP timeout isolation | PASS | QMP timeout maps to HTTP 504 and no longer holds capacity behind a stuck session |
+| post-restart service health | PASS | health and capacity HTTP 200 after restart; dashboard shows 0/8 active |
 | warm pool | NOT RUN | 当前为按需冷启动 + flash cache |
 | full matrix | NOT RUN | 本轮不跑全量 |
 | real hardware | NOT RUN | 无真机 |

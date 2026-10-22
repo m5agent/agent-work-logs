@@ -1,0 +1,15 @@
+Pre-restart observation:
+- GET /api/v1/capacity timed out after 3.005 seconds with HTTP 000.
+- One session QMP handshake timed out; another QMP socket refused the connection.
+- The service process and QEMU children were still present, but control-plane requests were not making progress.
+
+Post-restart observation:
+- GET /api/v1/health returned HTTP 200 in 0.000654 seconds.
+- GET /api/v1/capacity returned HTTP 200 in 0.000499 seconds.
+- Capacity reported max_sessions=8, max_per_device=6, active_sessions=0.
+- The dashboard refreshed to "API online - 0/8 active - network disabled".
+
+Conclusion:
+- The service settings and queued HTTP worker count were not constrained by CPU saturation.
+- A stuck QMP operation could hold a session lock while session listing held the global service lock.
+- The new implementation bounds QMP calls and snapshots sessions outside the global lock.

@@ -4,7 +4,7 @@
 - 结果：`PARTIAL`
 - 工作类型：`code_change`
 - 问题来源：实现可供其他 Agent 随时创建、烧录和使用虚拟 M5Stack 设备的本地服务 API
-- 源码版本：`m5agent/m5stack-esp-emulator @ 279603b3e5cdade16be5657bf7f6ffa3e37e91bb`
+- 源码版本：`m5agent/m5stack-esp-emulator @ a6dcfdde73293cf475952df07d63648eea812063`
 - 环境：macOS Apple Silicon；QEMU/esp-emu；无真机
 
 ## 结论
@@ -70,6 +70,22 @@
   `/frame.png` 返回 HTTP 200；当前观察页显示 StickS3 实时 UIFlow2
   V2.4.6 画面和串口。
 
+2026-10-22 并发容量与 QMP 恢复：
+
+- 原来的全局 4 台、单型号 2 台来自保守的硬编码启动参数，不是 CPU 实测上限；
+- 当前 Apple M4（10 核、32 GB）默认调整为全局 8 台、同型号 6 台，并支持
+  `M5_SERVICE_MAX_SESSIONS` / `M5_SERVICE_MAX_PER_DEVICE` 覆盖；
+- 6 个 StickS3 同时运行时，`ps` 生命周期平均 CPU 合计约 144.4%，
+  RSS 合计约 695 MiB；
+- 同时创建 8 个会话（6 StickS3 + 2 CoreS3）成功，`/capacity` 中位延迟
+  约 0.37 ms；6 路并发截图均返回 HTTP 200；
+- 旧运行实例出现 `/capacity` 3 秒超时，QMP 握手分别超时和拒绝连接；
+  重启前确认这是控制面阻塞，不是 CPU 饱和；
+- QMP 命令现限制为 10 秒并在超时后关闭连接，session snapshot 移到全局
+  服务锁之外，避免一个卡住的会话阻塞容量和健康接口；
+- 重启后 3 个 StickS3 并发运行，CPU 约 65.5%，RSS 约 347.9 MiB，
+  3 路截图并发成功，容量接口中位延迟约 0.43 ms。
+
 ## 关键证据
 
 - `evidence/integration-summary.json`：三后端和上传固件摘要
@@ -93,6 +109,11 @@
 - `evidence/dashboard-live-preview.png`：当前 StickS3 实时画面与串口观察页
 - `evidence/platform-tests-frame-persistence-followup.txt`：平台测试 69/69 PASS
 - `evidence/openapi-frame-persistence-followup.txt`：OpenAPI 3.1.0 v1.1.0 / 28 paths
+- `evidence/capacity-followup-summary.json`：容量测量、调整和 QMP 修复摘要
+- `evidence/capacity-service-health.txt`：重启前后控制面响应对比
+- `evidence/dashboard-capacity-8.jpg`：扩容后的 `0/8 active` 观察页
+- `evidence/platform-tests-capacity-followup.txt`：平台测试 72/72 PASS
+- `evidence/openapi-capacity-followup.txt`：OpenAPI 3.1.0 v1.1.0 / 28 paths
 
 ## 未覆盖项
 

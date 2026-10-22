@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-22",
+  "source_commit": "a6dcfdde73293cf475952df07d63648eea812063",
+  "host": {
+    "model": "Apple M4 Mac mini",
+    "logical_cores": 10,
+    "memory_bytes": 34359738368
+  },
+  "previous_limit": {
+    "max_sessions": 4,
+    "max_per_device": 2,
+    "basis": "Conservative hard-coded service default and the explicit startup arguments used by the running screen session; it was not derived from a measured CPU limit."
+  },
+  "new_default": {
+    "max_sessions": 8,
+    "max_per_device": 6,
+    "override_variables": [
+      "M5_SERVICE_MAX_SESSIONS",
+      "M5_SERVICE_MAX_PER_DEVICE"
+    ]
+  },
+  "measurements": {
+    "six_running_sticks3": {
+      "cpu_sum_percent_from_ps_lifetime_average": 144.4,
+      "rss_sum_mib": 695.2
+    },
+    "eight_active_capacity_smoke": {
+      "devices": {
+        "sticks3": 6,
+        "cores3": 2
+      },
+      "capacity_latency_median_ms": 0.37,
+      "six_concurrent_frame_captures": {
+        "http_200": 6,
+        "wall_ms_approx": 46,
+        "bytes_each": 17389
+      }
+    },
+    "three_running_after_live_restart": {
+      "cpu_sum_percent_at_sample": 65.5,
+      "rss_sum_mib": 347.9,
+      "three_concurrent_frame_captures": {
+        "http_200": 3,
+        "latency_ms_approx": 31.6,
+        "bytes_each": 17389
+      },
+      "capacity_latency_median_ms": 0.43
+    }
+  },
+  "reliability_fix": [
+    "Bound QMP socket reads to 10 seconds and close the connection after a timeout.",
+    "Snapshot sessions outside the global service lock so one slow session cannot block /capacity or /health.",
+    "Restarted the live service after its old capacity endpoint timed out and its QMP handshakes stopped responding."
+  ],
+  "verification": {
+    "platform_tests": "72/72 PASS",
+    "runtime_coverage": "PASS",
+    "peripheral_catalog": "PASS",
+    "openapi": "3.1.0 version 1.1.0, 28 paths",
+    "github_ci_runs": [
+      39719722121,
+      39719826744
+    ],
+    "live_service_capacity": "0/8 active, max_per_device=6",
+    "real_hardware": "NOT RUN"
+  }
+}
