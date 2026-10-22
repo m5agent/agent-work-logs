@@ -2,6 +2,7 @@
 
 | 日期 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- |
+| 2026-10-23 | Core2 HCI GATT Device Service 与公开固件 intake | PASS（同实例 GATT/serial/frame/QOM/evidence；公开固件下载与静态分析 6/6；运行/真机 NOT RUN） | [查看](2026-10-23-core2-hci-service-public-firmware/) |
 | 2026-10-23 | Core2 HCI-UART BLE GATT 双向数据面 | PASS（外部 scan/connect/NUS subscribe/write/notify 5/5；原生 BT 射频与真机 NOT RUN） | [查看](2026-10-23-core2-hci-uart-ble-gatt/) |
 | 2026-10-23 | Core2 classic ESP32 BLE controller and advertising bootstrap | PARTIAL（BLE active/config/advertise PASS 3/3；service PASS；外部 peer/GATT/真机 NOT RUN） | [查看](2026-10-23-core2-ble-controller-advertising/) |
 | 2026-10-22 | Core2 experimental WiFi through Device Service | PASS（同实例 scan/DHCP/HTTP/frame/QOM；124/124；BLE/真机 NOT RUN） | [查看](2026-10-22-core2-qemu-wifi-device-service/) |
