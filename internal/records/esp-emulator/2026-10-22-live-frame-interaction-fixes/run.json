@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-22",
+  "kind": "code_change",
+  "overall_status": "PASS",
+  "title": "Live session frame rate, physical controls and drag stability",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "m5stack-esp-emulator",
+    "base_commit": "228ae100d987a4fdc2dc5d39b27ca869c5ef01db"
+  },
+  "hardware": {
+    "real_hardware_used": 0,
+    "virtual_device": "sticks3",
+    "backend": "QEMU"
+  },
+  "firmware": {
+    "source": "uploaded-uiflow2-pelican",
+    "sha256": "c51adbaf2611b70a7a1b80398f170d51cc51bc8fa364ea64d6327adb7b7b2f55",
+    "flash_size": 8388608
+  },
+  "execution": {
+    "environment": "Apple M4 workstation Device Service and headless Chromium",
+    "task_id": "",
+    "session_id": "redacted",
+    "session_id_sha256": "6ae52da18408d44953814a0d1123686534a2187bc95799c03c564ce3b5d04638"
+  },
+  "commits": {
+    "m5stack-esp-emulator": "fd433d6384b2a2b304d70408846755c99278e9a7"
+  },
+  "checks": [
+    {
+      "name": "platform_tests",
+      "status": "PASS",
+      "detail": "80 tests passed"
+    },
+    {
+      "name": "live_frame_rate_before",
+      "status": "FAIL",
+      "detail": "3 frame requests in 12.5 seconds; 5.7-6.8 second intervals"
+    },
+    {
+      "name": "live_frame_rate_after",
+      "status": "PASS",
+      "detail": "49 frame requests in 6 seconds; median 126 ms"
+    },
+    {
+      "name": "frame_hash_changes",
+      "status": "PASS",
+      "detail": "59 distinct hashes observed during active animation preview"
+    },
+    {
+      "name": "qmp_hard_timeout",
+      "status": "PASS",
+      "detail": "blocked QMP read raises timeout and reconnects"
+    },
+    {
+      "name": "model_key_a",
+      "status": "PASS",
+      "detail": "real UI click emitted keydown:a and keyup:a; firmware logged BTN_OK A"
+    },
+    {
+      "name": "model_key_b_power",
+      "status": "PASS",
+      "detail": "firmware logged BTN_OK B and BTN_OK PWR"
+    },
+    {
+      "name": "drag_scroll_stability",
+      "status": "PASS",
+      "detail": "mobile viewport scrollY remained 756 before, after drag and after polling"
+    },
+    {
+      "name": "ui_smoke",
+      "status": "PASS",
+      "detail": "device catalog, 3D controls and sessions page passed"
+    },
+    {
+      "name": "sticks3_peripheral_matrix",
+      "status": "PASS",
+      "detail": "sticks3-peripherals targeted case passed"
+    },
+    {
+      "name": "real_hardware",
+      "status": "NOT RUN",
+      "detail": "simulation-only validation"
+    }
+  ],
+  "evidence": [
+    "evidence/frame-compare.png",
+    "evidence/live-card.png",
+    "evidence/frame-metrics.json",
+    "evidence/scroll-check.json",
+    "evidence/serial-markers.txt",
+    "evidence/input-events-redacted.json"
+  ],
+  "notes": [
+    "The old 5-second frame throttle and metadata polling were the primary animation bottleneck.",
+    "The QMP buffered file read could block beyond socket timeout and is now replaced by bounded socket reads.",
+    "Simulation evidence is not real-hardware validation."
+  ]
+}
