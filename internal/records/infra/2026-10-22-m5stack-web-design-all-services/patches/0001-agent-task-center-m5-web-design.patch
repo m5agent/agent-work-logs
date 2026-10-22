@@ -1,0 +1,523 @@
+From 60d8b070858055d3d2ca1b6ae30d8f89576702f9 Mon Sep 17 00:00:00 2001
+From: m5agent <m5agent@m5agentdeMac-mini.local>
+Date: Thu, 22 Oct 2026 15:06:11 +0800
+Subject: [PATCH] feat: apply M5 web design to agent task center
+
+---
+ frontend/index.html        |   3 +-
+ frontend/src/m5-theme.css  | 202 ++++++++++++++++++++++++++++
+ frontend/src/m5-tokens.css | 264 +++++++++++++++++++++++++++++++++++++
+ frontend/src/main.tsx      |   2 +
+ 4 files changed, 470 insertions(+), 1 deletion(-)
+ create mode 100644 frontend/src/m5-theme.css
+ create mode 100644 frontend/src/m5-tokens.css
+
+diff --git a/frontend/index.html b/frontend/index.html
+index 89573eb..316ab89 100644
+--- a/frontend/index.html
++++ b/frontend/index.html
+@@ -4,7 +4,8 @@
+     <meta charset="UTF-8" />
+     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+     <meta name="color-scheme" content="light" />
+-    <title>P4 Agent Control</title>
++    <meta name="theme-color" content="#ffffff" />
++    <title>M5 AI Task Center</title>
+   </head>
+   <body>
+     <div id="root"></div>
+diff --git a/frontend/src/m5-theme.css b/frontend/src/m5-theme.css
+new file mode 100644
+index 0000000..d46ac4b
+--- /dev/null
++++ b/frontend/src/m5-theme.css
+@@ -0,0 +1,202 @@
++:root {
++  color-scheme: light;
++  --ink: #111111;
++  --muted: #707070;
++  --line: #e5e5e5;
++  --panel: #ffffff;
++  --green: #00a870;
++  --green-dark: #00885a;
++  --green-soft: #eaf8f2;
++  --amber: #ff8a00;
++  --amber-soft: #fff5e6;
++  --red: #ff4d4f;
++  --red-soft: #fff0f0;
++  --blue: #0282cb;
++  --blue-soft: #eaf1fb;
++  --dim: #959595;
++  --mono: var(--m5-font-mono);
++}
++body { color: var(--ink); background: #fff; font-family: var(--m5-font); }
++button, input, textarea, select { font-family: var(--m5-font); }
++.loading { color: var(--muted); background: #fff; }
++.login-shell { min-height: 100vh; padding: 28px; background: var(--m5-surface-subtle); }
++.login-panel {
++  display: grid;
++  grid-template-columns: 1.05fr .95fr;
++  width: min(1060px, 100%);
++  min-height: 620px;
++  overflow: hidden;
++  padding: 0;
++  border: 1px solid var(--line);
++  border-top: 0;
++  border-radius: 24px;
++  background: #fff;
++  box-shadow: var(--m5-shadow-md);
++}
++.login-visual {
++  position: relative;
++  display: flex;
++  flex-direction: column;
++  justify-content: space-between;
++  min-width: 0;
++  padding: 34px;
++  border-right: 1px solid var(--line);
++  background: linear-gradient(145deg,#fff,#f5f7f6);
++}
++.login-brand { position: relative; z-index: 3; display: flex; align-items: center; gap: 14px; }
++.login-brand > span:last-child { display: grid; gap: 3px; min-width: 0; }
++.login-brand strong { font-size: 14px; letter-spacing: .08em; }
++.login-brand small { font-size: 8px; line-height: 1.3; letter-spacing: .05em; }
++.login-visual::before { display: none; }
++.login-brand strong, .sidebar .brand strong { color: var(--blue); }
++.login-brand small, .sidebar .brand small { color: var(--muted); }
++.m5-brand-chip { width: 50px; height: 50px; flex-basis: 50px; border: 1px solid var(--line); border-radius: 12px; background: #fff; box-shadow: var(--m5-shadow-sm); }
++.m5-brand-chip img { width: 38px; }
++.login-robot-stage { position: absolute; left: 50%; top: 47%; width: 310px; height: 340px; transform: translate(-50%,-50%); }
++.robot-halo { width: 250px; height: 80px; border-color: rgba(2,130,203,.18); box-shadow: 0 0 0 18px rgba(2,130,203,.035),0 0 0 42px rgba(2,130,203,.02); animation: none; }
++.login-visual-copy { position: relative; z-index: 3; display: grid; gap: 4px; padding: 15px 17px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.94); box-shadow: var(--m5-shadow-sm); }
++.login-visual-copy span { color: var(--dim); font: 8px/1.2 var(--mono); letter-spacing: .1em; }
++.login-visual-copy strong { color: var(--blue); font: 15px/1.2 var(--mono); }
++.login-visual-copy p { margin: 2px 0 0; color: var(--muted); font-size: 10px; }
++.login-form-panel { display: flex; flex-direction: column; justify-content: center; padding: 52px; }
++.eyebrow { color: var(--blue); font: 10px/1.2 var(--mono); letter-spacing: .12em; }
++.login-panel h1 { color: var(--ink); font-size: 36px; line-height: 1.08; }
++.login-subtitle { color: var(--muted); font-size: 13px; line-height: 1.7; }
++.login-panel form { display: grid; gap: 14px; }
++.login-panel form input { min-height: 46px; }
++.login-panel .wide { min-height: 46px; }
++.login-foot { color: var(--dim); font: 8px/1 var(--mono); }
++.login-foot span { background: var(--green); box-shadow: none; }
++label { color: var(--muted); }
++input, textarea, select { color: var(--ink); border: 1px solid transparent; border-radius: 8px; background: var(--m5-surface-subtle); padding: 10px 12px; outline: none; }
++input:focus, textarea:focus, select:focus { border-color: var(--blue); background: #fff; box-shadow: 0 0 0 3px rgba(2,130,203,.1); }
++.input-with-icon { border: 1px solid transparent; border-radius: 8px; background: var(--m5-surface-subtle); }
++.input-with-icon:focus-within { border-color: var(--blue); background: #fff; box-shadow: 0 0 0 3px rgba(2,130,203,.1); }
++.input-with-icon input { border: 0; box-shadow: none; background: transparent; }
++.primary, .secondary, .danger { min-height: 40px; border-radius: 999px; padding: 0 16px; font-size: 12px; font-weight: 700; }
++.primary { color: #fff; background: var(--blue); border: 1px solid var(--blue); }
++.primary:hover { background: var(--m5-blue-hover); }
++.secondary { color: var(--blue); background: #eaf1fb; border: 1px solid #dbe8f7; }
++.secondary:hover { border-color: var(--blue); }
++.danger { color: var(--red); background: var(--red-soft); border: 1px solid #ffd4d6; }
++.ghost { background: transparent; }
++.icon-button { border-radius: 999px; color: var(--muted); }
++.icon-button:hover { color: var(--blue); background: var(--m5-surface-subtle); }
++.app-shell { grid-template-columns: 248px minmax(0,1fr); background: var(--m5-surface-subtle); }
++.sidebar { padding: 18px 12px 14px; border-right: 1px solid var(--line); background: #fff; color: var(--ink); }
++.sidebar .brand { padding: 2px 8px 22px; }
++.sidebar .brand .m5-brand-chip { width: 42px; height: 42px; flex-basis: 42px; }
++.sidebar .brand strong { font-size: 12px; letter-spacing: .08em; }
++.sidebar .brand small { font-size: 8px; letter-spacing: .06em; }
++.sidebar nav { gap: 5px; }
++.sidebar nav button { min-height: 42px; border-radius: 8px; color: var(--muted); background: transparent; font-size: 13px; font-weight: 650; }
++.sidebar nav button:hover { color: var(--blue); background: var(--m5-surface-subtle); }
++.sidebar nav button.active { color: var(--blue); background: #eaf1fb; box-shadow: inset 3px 0 var(--blue); }
++.sidebar nav b { color: #fff; background: var(--amber); }
++.crew-bay { position: relative; min-height: 250px; margin: 22px 2px 16px; padding: 13px 12px 11px; border: 1px solid var(--line); border-radius: 14px; background: linear-gradient(145deg,#fff,#f5f7f6); }
++.crew-bay::before { opacity: .3; }
++.crew-bay-head { color: var(--dim); }
++.crew-bay-head i { background: var(--green); box-shadow: none; }
++.crew-bay .entity-robot { width: 148px; height: 160px; }
++.crew-readout strong { color: var(--blue); }
++.crew-readout small { color: var(--muted); }
++.crew-stats span { border: 1px solid var(--line); color: var(--muted); background: #fff; }
++.crew-stats b { color: var(--ink); }
++.sidebar-foot { border-top: 1px solid var(--line); }
++.sidebar-foot strong { color: var(--muted); }
++.sidebar-foot small { color: var(--dim); }
++.health-dot { background: var(--green); box-shadow: none; }
++.health-dot.mock { background: var(--amber); }
++.workspace { background: #fff; }
++.topbar { height: 64px; padding: 0 22px; border-bottom: 1px solid var(--line); background: rgba(255,255,255,.96); backdrop-filter: blur(14px); }
++.topbar-title span { color: var(--dim); }
++.topbar-title { min-width: 190px; }
++.topbar-title strong { color: var(--ink); white-space: nowrap; }
++.search { height: 40px; border: 1px solid var(--line); border-radius: 999px; background: var(--m5-surface-subtle); }
++.search input { color: var(--ink); background: transparent; }
++.shift-pill { border: 1px solid var(--line); border-radius: 999px; background: #fff; }
++.shift-pill b { color: var(--blue); }
++.shift-pill small { color: var(--dim); }
++.shift-pill>span { background: var(--green); box-shadow: none; animation: none; }
++.shift-pill.mode-attention>span { background: var(--amber); box-shadow: none; }
++.shift-pill.mode-multi>span { background: var(--blue); box-shadow: none; }
++.user { color: var(--muted); }
++.global-error, .error-banner { color: #a51d22; border: 1px solid #ffd4d6; background: #fff5f5; }
++.task-list { width: 370px; border-color: var(--line); background: #fff; }
++.task-list>header { min-height: 104px; padding: 20px 22px; border-color: var(--line); }
++.task-list h1 { color: var(--blue); font-size: 26px; }
++.queue-summary { min-height: 44px; padding: 0 22px; color: var(--muted); border-color: var(--line); background: var(--m5-surface-subtle); }
++.queue-summary svg { color: var(--blue); }
++.task-items { padding: 8px; }
++.task-item { min-height: 100px; margin: 3px 0; padding: 13px 12px 13px 16px; border-radius: 10px; color: var(--ink); }
++.task-item:hover { background: var(--m5-surface-subtle); }
++.task-item.selected { background: #eaf1fb; box-shadow: inset 0 0 0 1px rgba(2,130,203,.18); }
++.task-item strong { color: var(--ink); }
++.task-item p, .task-item small { color: var(--muted); }
++.task-detail { background: #fff; }
++.detail-header { min-height: 136px; padding: 22px 30px; border-color: var(--line); background: #fff; }
++.detail-header h1 { color: var(--blue); font-size: 24px; }
++.phase-strip { min-height: 62px; padding: 12px 30px; border-color: var(--line); background: var(--m5-surface-subtle); }
++.phase-strip strong { color: var(--ink); }
++.phase-strip span { color: var(--muted); }
++.detail-section { padding: 22px 30px; border-color: var(--line); }
++.detail-section>h2 { color: var(--blue); }
++.fact, .detail-card, .artifact-row, .approval-row { border-color: var(--line); background: var(--m5-surface-subtle); }
++.fact span, .fact small { color: var(--muted); }
++.fact strong { color: var(--ink); }
++.artifact-row:hover { color: var(--blue); }
++.conversation { gap: 18px; }
++.turn.user .turn-body { color: #fff; background: var(--blue); }
++.turn.codex .turn-body { color: var(--ink); border-color: var(--line); background: var(--m5-surface-subtle); }
++.turn.system .turn-body { color: #a51d22; background: var(--red-soft); }
++.turn-meta { color: var(--dim); }
++.composer { border-color: var(--line); background: #fff; box-shadow:0 -8px 24px rgba(0,0,0,.06); }
++.composer textarea { color: var(--ink); border-color: var(--line); background: var(--m5-surface-subtle); }
++.composer small { color: var(--muted); }
++.markdown a { color: var(--blue); }
++.markdown .md-inline-code { color: var(--blue); background: #eaf1fb; }
++.markdown .md-code { color: #d8e9f6; background: #071019; border: 1px solid #1d2833; }
++.markdown th, .markdown td { border-color: var(--line); }
++.markdown th { background: var(--m5-surface-subtle); }
++.markdown blockquote { color: var(--muted); border-left-color: var(--blue); background: #eaf1fb; }
++.outcome-card header, .outcome-title, .outcome-summary { color: var(--ink); }
++.raw-events summary { color: var(--muted); }
++.page { background: #fff; }
++.page-header { border-color: var(--line); background: #fff; }
++.page-header h1 { color: var(--blue); }
++.metric-band { border-color: var(--line); background: var(--m5-surface-subtle); }
++.metric-band div { border-color: var(--line); }
++.metric-band small { color: var(--muted); }
++.metric-band strong { color: var(--blue); }
++.data-table { border-color: var(--line); }
++.table-head { color: var(--muted); background: var(--m5-surface-subtle); }
++.table-row { border-color: var(--line); color: var(--muted); }
++.table-row strong { color: var(--ink); }
++.table-row small, .table-empty { color: var(--dim); }
++.admin-section>h2 { color: var(--blue); }
++.token-create, .scope-options { border-color: var(--line); }
++.scope-options { background: var(--m5-surface-subtle); }
++.scope-options input { accent-color: var(--blue); }
++.one-time-secret { color: #8a5a00; border-color:#ffe1b8; background:#fff8ed; }
++.modal { color: var(--ink); border: 1px solid var(--line); border-radius: 16px; background: #fff; box-shadow: 0 30px 80px rgba(0,0,0,.18); }
++.modal-header { border-color: var(--line); }
++.modal-header h2 { color: var(--blue); }
++.modal-backdrop { background: rgba(0,0,0,.38); backdrop-filter: blur(6px); }
++.advanced-settings { border-color: var(--line); }
++.advanced-settings summary { color: var(--muted); }
++.inferred-hints span, .inferred-hints code { color: var(--blue); background: #eaf1fb; }
++.empty-state, .empty-state h2 { color: var(--muted); }
++.status { border-radius: 4px; font-size: 10px; font-weight: 700; }
++.status-running, .status-waiting_approval { color: var(--amber); background: var(--amber-soft); }
++.status-succeeded { color: var(--green); background: var(--green-soft); }
++.status-failed, .status-cancelled { color: var(--red); background: var(--red-soft); }
++.status-queued { color: var(--blue); background: var(--blue-soft); }
++.good { color: var(--green); } .bad { color: var(--red); }
++.entity-robot .signal-light { animation:none; } .entity-robot .bot-scan { fill: var(--blue); }
++.crew-bay.mode-multi { background: linear-gradient(145deg,#fff,#eaf1fb); }
++.crew-bay.mode-attention { background: linear-gradient(145deg,#fff,#fff5e6); }
++.crew-bay.mode-thinking { background: linear-gradient(145deg,#fff,#fff8ed); }
++@media(max-width:1180px){.app-shell{grid-template-columns:82px minmax(0,1fr)}.sidebar{background:#fff}}
++@media(max-width:900px){.login-panel{grid-template-columns:1fr;max-width:540px;min-height:auto}.login-visual{min-height:380px;border-right:0;border-bottom:1px solid var(--line)}.login-form-panel{padding:38px}.task-list{width:330px}}
++@media(max-width:760px){.app-shell{display:block}.sidebar{left:-270px;width:258px}.topbar{padding:0 10px}.task-list{width:100%}.login-shell{padding:12px}.login-visual{min-height:330px;padding:23px}.login-form-panel{padding:30px 24px}.login-panel h1{font-size:30px}}
++@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+diff --git a/frontend/src/m5-tokens.css b/frontend/src/m5-tokens.css
+new file mode 100644
+index 0000000..2e7414c
+--- /dev/null
++++ b/frontend/src/m5-tokens.css
+@@ -0,0 +1,264 @@
++/*!
++ * M5Stack Web Design Tokens v1.0.0
++ * 来源：m5stack.com 源码快照（dev @ f63985c，2026-10-13），核对于 2026-10-22
++ * 用法：<link rel="stylesheet" href="tokens.css">，再按需引入 components.css
++ * 密度：默认 product（1440 固定像素）；营销页在 <body> 或任意容器加 data-m5-density="marketing"
++ */
++
++:root {
++  /* ---------- 品牌色 ---------- */
++  --m5-blue: #0282cb;
++  --m5-blue-hover: #0295e9;
++  --m5-blue-active: #016fad;
++  --m5-blue-deep: #0064c2;
++  --m5-black: #000000;
++
++  /* ---------- 文字 ---------- */
++  --m5-ink: #434343;
++  --m5-ink-2: #555555;
++  --m5-ink-muted: #707070;
++  --m5-ink-hint: #959595;
++  --m5-ink-on-dark: #a0a0a0;
++  --m5-ink-inverse: #ffffff;
++
++  /* ---------- 描边与表面 ---------- */
++  --m5-line: #e5e5e5;
++  --m5-line-soft: #eeeeee;
++  --m5-line-strong: #c0c0c0;
++  --m5-surface: #ffffff;
++  --m5-surface-subtle: #f5f7f6;
++  --m5-surface-inverse: #000000;
++
++  /* ---------- 状态 ---------- */
++  --m5-danger: #ff4d4f;
++  --m5-warning: #ff8a00; /* 建议值，官网未观测到，使用前与品牌确认 */
++  --m5-success: #00a870; /* 建议值，官网未观测到，使用前与品牌确认 */
++
++  /* ---------- 字体 ---------- */
++  --m5-font: Montserrat, "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
++  --m5-font-display: "HuXiaoBoSaoBaoTi", Montserrat, "Microsoft YaHei", sans-serif;
++  --m5-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Courier New", monospace;
++
++  /* ---------- 圆角 ---------- */
++  --m5-radius-xs: 4px;
++  --m5-radius-sm: 6px;
++  --m5-radius-md: 8px;
++  --m5-radius-lg: 10px;
++  --m5-radius-xl: 12px;
++  --m5-radius-2xl: 16px;
++  --m5-radius-pill: 999px;
++
++  /* ---------- 阴影 ---------- */
++  --m5-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.06);
++  --m5-shadow-md: 1px 1px 10px rgba(129, 129, 129, 0.4);
++  --m5-shadow-lg: 0 4px 8px rgba(0, 0, 0, 0.1);
++
++  /* ---------- 动效 ---------- */
++  --m5-dur-fast: 100ms;
++  --m5-dur-base: 250ms;
++  --m5-dur: 300ms;
++  --m5-dur-slow: 380ms;
++  --m5-dur-reveal: 750ms;
++  --m5-ease: ease;
++  --m5-ease-emphasized: cubic-bezier(0.8, 0, 0.2, 1);
++
++  /* ---------- 布局 ---------- */
++  --m5-container: 1320px;
++  --m5-container-header: 1330px;
++  --m5-gutter: 24px;
++  --m5-header-h: 56px;
++
++  /* ---------- 密度：默认 product ---------- */
++  --m5-font-display-size: 44px;
++  --m5-font-h1: 36px;
++  --m5-font-h2: 28px;
++  --m5-font-h3: 20px;
++  --m5-font-body-l: 18px;
++  --m5-font-body: 16px;
++  --m5-font-caption: 13px;
++  --m5-font-nav: 14px;
++  --m5-font-btn: 14px;
++
++  --m5-space-xs: 4px;
++  --m5-space-s: 8px;
++  --m5-space-m: 12px;
++  --m5-space-l: 16px;
++  --m5-space-xl: 24px;
++  --m5-space-2xl: 32px;
++  --m5-space-3xl: 48px;
++  --m5-space-4xl: 64px;
++}
++
++/* 营销页密度：1920 视口下 1:1，与官网源码 px 值一致 */
++[data-m5-density="marketing"] {
++  --m5-font-display-size: 82px;
++  --m5-font-h1: 60px;
++  --m5-font-h2: 46px;
++  --m5-font-h3: 30px;
++  --m5-font-body-l: 28px;
++  --m5-font-body: 22px;
++  --m5-font-caption: 18px;
++  --m5-font-nav: 19px;
++  --m5-font-btn: 20px;
++
++  --m5-space-xs: 10px;
++  --m5-space-s: 16px;
++  --m5-space-m: 20px;
++  --m5-space-l: 28px;
++  --m5-space-xl: 40px;
++  --m5-space-2xl: 60px;
++  --m5-space-3xl: 80px;
++  --m5-space-4xl: 146px;
++
++  --m5-gutter: 40px;
++  --m5-header-h: 60px;
++}
++
++/* 营销密度的窄屏降级：官网用 10vw 根字号 + 移动端专用 px 值实现，
++   这里用断点整体缩放，效果等价且不需要改页面结构。 */
++@media (max-width: 1024px) {
++  [data-m5-density="marketing"] {
++    --m5-font-display-size: 56px;
++    --m5-font-h1: 44px;
++    --m5-font-h2: 34px;
++    --m5-font-h3: 22px;
++    --m5-font-body-l: 20px;
++    --m5-font-body: 17px;
++    --m5-font-caption: 14px;
++    --m5-font-nav: 15px;
++    --m5-font-btn: 16px;
++    --m5-space-3xl: 56px;
++    --m5-space-4xl: 72px;
++  }
++}
++
++@media (max-width: 640px) {
++  [data-m5-density="marketing"] {
++    --m5-font-display-size: 40px;
++    --m5-font-h1: 32px;
++    --m5-font-h2: 26px;
++    --m5-font-h3: 19px;
++    --m5-font-body-l: 18px;
++    --m5-font-body: 16px;
++    --m5-font-caption: 13px;
++    --m5-font-nav: 14px;
++    --m5-font-btn: 14px;
++    --m5-space-3xl: 40px;
++    --m5-space-4xl: 48px;
++    --m5-gutter: 20px;
++  }
++}
++
++/* ---------- 基础重置 ---------- */
++*,
++*::before,
++*::after {
++  box-sizing: border-box;
++}
++
++html {
++  -webkit-text-size-adjust: 100%;
++}
++
++body {
++  margin: 0;
++  font-family: var(--m5-font);
++  font-size: var(--m5-font-body);
++  line-height: 1.6;
++  color: var(--m5-ink);
++  background: var(--m5-surface);
++  -webkit-font-smoothing: antialiased;
++  text-rendering: optimizeLegibility;
++}
++
++h1, h2, h3, h4 {
++  margin: 0;
++  font-weight: 700;
++  line-height: 1.28;
++  color: var(--m5-ink);
++}
++
++h1 { font-size: var(--m5-font-h1); }
++h2 { font-size: var(--m5-font-h2); }
++h3 { font-size: var(--m5-font-h3); }
++h4 { font-size: var(--m5-font-body-l); }
++
++p { margin: 0 0 var(--m5-space-m); }
++
++a {
++  color: var(--m5-blue);
++  text-decoration: none;
++}
++
++a:hover {
++  color: var(--m5-blue-hover);
++}
++
++img {
++  max-width: 100%;
++  height: auto;
++  display: block;
++}
++
++ul, ol {
++  margin: 0;
++  padding: 0;
++  list-style: none;
++}
++
++button {
++  font-family: inherit;
++}
++
++/* 焦点可见：官网用 outline:none，这里补齐键盘可达性 */
++:focus-visible {
++  outline: 2px solid var(--m5-blue);
++  outline-offset: 2px;
++}
++
++::selection {
++  background: rgba(2, 130, 203, 0.18);
++  color: var(--m5-ink);
++}
++
++/* ---------- 排版工具类 ---------- */
++.m5-display {
++  font-family: var(--m5-font-display);
++  font-size: var(--m5-font-display-size);
++  font-weight: 700;
++  line-height: 1.15;
++  color: var(--m5-blue);
++}
++
++.m5-h1 { font-size: var(--m5-font-h1); font-weight: 700; }
++.m5-h2 { font-size: var(--m5-font-h2); font-weight: 700; }
++.m5-h3 { font-size: var(--m5-font-h3); font-weight: 700; }
++.m5-lead { font-size: var(--m5-font-body-l); color: var(--m5-ink-2); }
++.m5-caption { font-size: var(--m5-font-caption); color: var(--m5-ink-hint); }
++.m5-mono { font-family: var(--m5-font-mono); }
++
++/* 官网的标志性标题：蓝色 + 粗体 */
++.m5-section-title {
++  font-size: var(--m5-font-h2);
++  font-weight: 700;
++  color: var(--m5-blue);
++}
++
++.m5-container {
++  width: 100%;
++  max-width: var(--m5-container);
++  margin: 0 auto;
++  padding: 0 var(--m5-gutter);
++}
++
++/* 减少动效偏好 */
++@media (prefers-reduced-motion: reduce) {
++  *,
++  *::before,
++  *::after {
++    animation-duration: 0.01ms !important;
++    animation-iteration-count: 1 !important;
++    transition-duration: 0.01ms !important;
++    scroll-behavior: auto !important;
++  }
++}
+diff --git a/frontend/src/main.tsx b/frontend/src/main.tsx
+index 693ac2e..ff683dc 100644
+--- a/frontend/src/main.tsx
++++ b/frontend/src/main.tsx
+@@ -1,7 +1,9 @@
+ import { StrictMode } from "react";
+ import { createRoot } from "react-dom/client";
+ import App from "./App";
++import "./m5-tokens.css";
+ import "./styles.css";
++import "./m5-theme.css";
+ 
+ createRoot(document.getElementById("root")!).render(
+   <StrictMode>
+-- 
+2.55.0
+
