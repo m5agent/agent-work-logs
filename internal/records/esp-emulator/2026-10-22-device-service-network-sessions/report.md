@@ -65,7 +65,21 @@ peripheral_catalog.py --check
 PERIPHERAL_CATALOG_OK
 ```
 
-## 6. 回滚
+## 6. 通用陌生固件 follow-up
+
+提交 `4cd8c75` 增加 `generic-observe` 模式：
+
+- 无预期 marker 时只记录串口和运行窗，状态固定为 `PARTIAL`；
+- 通过 `expected_markers`/`--expect` 才形成应用级 PASS/FAIL；
+- Device Service 对 `PARTIAL` 观察结果保留为 `stopped`，不误报失败或 PASS。
+
+使用公开 MotoNav v7.12.3（1,731,008 bytes，
+SHA-256 `5bc809af778e654293e5de0c980884a26c147904594c0e0ea3aae1483fab2831`）
+实测 6 秒观察窗，捕获启动、I2C、触摸 chip ID 和 NVS 日志，结果正确为
+`PARTIAL`，serial SHA-256
+`38844045dc58e5087446aa65c91a8887dc40b62444a7575d5eecc2514a024236`。
+
+## 7. 回滚
 
 Revert `e4b8d61` 可移除服务网络 session；revert `0458f2c` 可恢复静态固件
-URL 行为。没有修改真机、外部账号或远端固件。
+URL 行为；revert `4cd8c75` 可移除通用观察模式。没有修改真机、外部账号或远端固件。
