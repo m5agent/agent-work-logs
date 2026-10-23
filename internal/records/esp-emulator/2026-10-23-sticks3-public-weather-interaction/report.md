@@ -22,6 +22,21 @@
 
 重新构建后，统一探针和天气应用均能在同一 guest 中完成 WiFi 与 BLE 数据面。
 
+## 最终正常 App 迭代
+
+- 页面改为 135x240 hero metric：城市/LIVE、主温度、天气图标、湿度和风速、
+  今日范围、底部 A/B 操作。
+- 动画只更新 56x56 天气图标和 18x18 状态点；切城市时只重绘 135x56 顶部
+  转场条，避免持续整屏重绘。
+- A 键循环 Shenzhen -> Shanghai -> Beijing，并实际请求对应城市的 Open-Meteo；
+  B 键切换摄氏/华氏。
+- 用户要求的 2 分钟网页测试期间记录：240 次 frame 请求、39 个不同帧、
+  3 次自动 A 输入、0 次 API 错误、0 个 `APP FATAL`。
+- frame 延迟中位数 `6.93 ms`，p95 `14.44 ms`，最大 `59.22 ms`。
+- 串口里的 UIFlow `transport_ws` 重连来自内建云 WebSocket。宿主握手能收到
+  `101 Switching Protocols`，随后服务器以 `mac does not exist` 关闭未注册
+  虚拟 MAC 的连接；这与天气 HTTP 无关。
+
 ## 改动范围
 
 - 新增 StickS3 深圳天气应用，接入 Open-Meteo；

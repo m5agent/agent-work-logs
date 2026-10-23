@@ -1,0 +1,22 @@
+UIFlow2 cloud WebSocket diagnosis
+
+Source:
+- webrepl.c builds ws://uiflow2.m5stack.com/ws/realtime?role=device&mac=<device-mac>
+- reconnect delay is 3000 ms
+
+Host-side handshake with an unregistered synthetic device MAC:
+- HTTP/1.1 101 Switching Protocols
+- Upgrade accepted
+- Server then sent: {"type":"error","deviceId":null,"mac":null,"payload":"mac does not exist"}
+- Server closed the WebSocket
+
+Conclusion:
+- Public DNS, TCP and HTTP data planes are working.
+- The recurring transport_ws / transport_error=ESP_ERR_ESP_TLS_TCP_CLOSED_FIN
+  logs come from the UIFlow2 cloud real-time service rejecting the emulator's
+  unregistered virtual MAC, followed by its normal reconnect loop.
+- This does not affect the weather app's direct Open-Meteo HTTP requests.
+- Do not clone a real device MAC to silence this. Disable the UIFlow cloud
+  service for emulator builds or filter its logs instead.
+
+MAC address redacted.

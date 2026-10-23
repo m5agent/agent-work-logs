@@ -3,7 +3,7 @@
 | 日期 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- |
 | 2026-10-23 | Cardputer ADV 单 QEMU 板级/WiFi/BLE 统一运行时 | PASS（一个 lease 同时完成 UI/键盘/IMU/音频/WiFi/DHCP/HTTP/BLE GATT；真机、公网与安全/RF NOT RUN） | [查看](2026-10-23-cardputer-adv-unified-runtime/) |
-| 2026-10-23 | StickS3 深圳天气、公网与 A/B 按键联动 | PASS（WiFi/公网 Open-Meteo/BLE NUS/A/B 按键与 framebuffer；真机、原生射频和安全 NOT RUN） | [查看](2026-10-23-sticks3-public-weather-interaction/) |
+| 2026-10-23 | StickS3 多城市天气 App、公网与 2 分钟交互压测 | PASS（三城市实时天气/动画/A 城市切换/240 采样 0 失败；UIFlow 云 WS 因虚拟 MAC 未注册 FAIL；真机 NOT RUN） | [查看](2026-10-23-sticks3-public-weather-interaction/) |
 | 2026-10-23 | CoreS3 单 QEMU 板级/WiFi/BLE 统一运行时 | PASS（一个 lease 同时完成 UI/触摸/电源/IMU/音频/WiFi/DHCP/HTTP/BLE GATT；真机、公网与安全/RF NOT RUN） | [查看](2026-10-23-cores3-unified-runtime/) |
 | 2026-10-23 | StickS3 单 QEMU 板级/WiFi/BLE 统一运行时 | PASS（一个 lease 同时完成 UI/按键/IMU/音频/WiFi/DHCP/HTTP/BLE GATT；真机与安全/RF NOT RUN） | [查看](2026-10-23-sticks3-unified-runtime/) |
 | 2026-10-23 | Cardputer ADV 公开 Bruce 固件运行验证 | PARTIAL（boot/app/display PASS；LittleFS PARTIAL；WiFi/BLE 与真机 NOT RUN） | [查看](2026-10-23-cardputer-bruce-runtime/) |
