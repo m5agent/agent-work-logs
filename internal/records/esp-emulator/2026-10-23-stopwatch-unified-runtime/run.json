@@ -1,0 +1,186 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-23",
+  "kind": "code_change",
+  "overall_status": "PASS",
+  "scope": "simulation-only",
+  "title": "StopWatch unified QEMU runtime",
+  "source": {
+    "repository": "m5agent/m5stack-esp-emulator",
+    "base_commit": "30a200ce21ad16e8c31c2eb4842c10ebda0d13a7",
+    "result_commit": "3c573947e03c6be832161ed7a04f1c4affa9229d",
+    "qemu_base_commit": "da100c909249926b9f4458f18e4f2d216d08f51a",
+    "patch_prerequisites": [
+      "qemu-m5stack-peripherals/0003-m5stack-shared-spi-full.patch",
+      "qemu-core2-openmac-wifi/0001-esp32-openmac-wifi-model.patch",
+      "qemu-m5stack-peripherals/0019-esp32s3-wifi-mac.patch"
+    ],
+    "patch": "patches/0001-m5ioe1-pa-output-state.patch",
+    "patch_sha256": "e9847ffd414500a1848f880fb96ac39f1b832879250d036f479e82f840800607"
+  },
+  "hardware": {
+    "target": "M5Stack StopWatch",
+    "real_hardware": "NOT RUN"
+  },
+  "firmware": {
+    "family": "UIFlow2 v2.5.3",
+    "variant": "StopWatch HCI-UART unified probe",
+    "base_sha256": "c25fc9892996dd58df0a13a66cb51d63acdf364f1a76e77100ddb941e9a7b45b",
+    "app_sha256": "375596e3ec2640c5bc7b39e6722d67b774591c18f660f4692bce54c27c4e63ca",
+    "probe_sha256": "088560f0ee3829db5259b17f9be82e31e665b0c5a7f92345e9569e48ca6aca68",
+    "probe_bytes": 16777216
+  },
+  "execution": {
+    "environment": "macOS Apple Silicon; QEMU 9.2.2; Bumble; no physical DUT",
+    "session_id": "ce5c66211bc3480b9b500cac657e2541",
+    "guest_process_count": 1,
+    "wifi": "misc.esp32s3.wifi; controlled HTTP port 18083",
+    "ble": "UART1 H4 on GPIO32/33 to Bumble"
+  },
+  "checks": [
+    {
+      "name": "build",
+      "status": "PASS",
+      "evidence": "StopWatch HCI-UART app and complete 16 MiB image"
+    },
+    {
+      "name": "platform_tests",
+      "status": "PASS",
+      "evidence": "137/137 in the isolated result worktree"
+    },
+    {
+      "name": "runtime_coverage",
+      "status": "PASS",
+      "evidence": "RUNTIME_COVERAGE_OK"
+    },
+    {
+      "name": "peripheral_catalog",
+      "status": "PASS",
+      "evidence": "PERIPHERAL_CATALOG_OK"
+    },
+    {
+      "name": "qemu_profiles",
+      "status": "PASS",
+      "evidence": "QEMU_PROFILES_OK"
+    },
+    {
+      "name": "qemu_patch_application",
+      "status": "PASS",
+      "evidence": "forward check against the pre-patch source and reverse check against the patched QEMU worktree"
+    },
+    {
+      "name": "standalone_unified_runner",
+      "status": "PASS",
+      "evidence": "current image 3/3 consecutive PASS"
+    },
+    {
+      "name": "display",
+      "status": "PASS",
+      "evidence": "466x466; nonblack pixels 18397 before and 18375 after touch"
+    },
+    {
+      "name": "touch_redraw",
+      "status": "PASS",
+      "evidence": "frame SHA256 64bc53d8 -> f2d1cc0d"
+    },
+    {
+      "name": "power",
+      "status": "PASS",
+      "evidence": "M5PM1 vbat-mv=4000"
+    },
+    {
+      "name": "audio_pa",
+      "status": "PASS",
+      "evidence": "M5IOE1 G10 pa-enabled=true from real Speaker path"
+    },
+    {
+      "name": "imu",
+      "status": "PASS",
+      "evidence": "BMI270 accel-z=1"
+    },
+    {
+      "name": "audio",
+      "status": "PASS",
+      "evidence": "ES8311/AW8737A non-silent speaker PCM"
+    },
+    {
+      "name": "wifi_scan_association_dhcp",
+      "status": "PASS",
+      "evidence": "network.WLAN scan, association and DHCP 10.0.2.15"
+    },
+    {
+      "name": "http",
+      "status": "PASS",
+      "evidence": "controlled /unified request returned 200 and UNIFIED_STOPWATCH_OK"
+    },
+    {
+      "name": "ble_external_peer",
+      "status": "PASS",
+      "evidence": "scan, connect, NUS discovery, subscribe, write, guest RX, notify ACK"
+    },
+    {
+      "name": "device_service_lease",
+      "status": "PASS",
+      "evidence": "state=running; network PASS; frame/input/state/evidence endpoints"
+    },
+    {
+      "name": "session_retention",
+      "status": "PASS",
+      "evidence": "DELETE purge=0 retained stopped session, frame, device state and events"
+    },
+    {
+      "name": "public_internet",
+      "status": "NOT RUN",
+      "evidence": "no DNS/TLS/external endpoint validation"
+    },
+    {
+      "name": "wifi_security",
+      "status": "NOT RUN",
+      "evidence": "open virtual AP only"
+    },
+    {
+      "name": "native_s3_radio",
+      "status": "NOT RUN",
+      "evidence": "MAC/DMA plus HCI-offload, not native PHY/controller"
+    },
+    {
+      "name": "full_peripheral_matrix",
+      "status": "NOT RUN",
+      "evidence": "targeted unified validation only"
+    },
+    {
+      "name": "real_hardware",
+      "status": "NOT RUN",
+      "evidence": "no physical DUT operation"
+    }
+  ],
+  "evidence": [
+    "evidence/image-provenance.json",
+    "evidence/hci-sdkconfig.fragment",
+    "evidence/standalone-primary/evidence.json",
+    "evidence/standalone-primary/serial.log",
+    "evidence/standalone-primary/ble-probe.redacted.log",
+    "evidence/standalone-primary/before.png",
+    "evidence/standalone-primary/after.png",
+    "evidence/standalone-primary/speaker.pcm",
+    "evidence/standalone-repeat/evidence.json",
+    "evidence/standalone-clean/evidence.json",
+    "evidence/device-service/evidence.redacted.zip",
+    "evidence/device-service/network.json",
+    "evidence/device-service/device-state.json",
+    "evidence/device-service/device-state-final.json",
+    "evidence/device-service/session-live.json",
+    "evidence/device-service/session-events.json",
+    "evidence/device-service/session-final.json",
+    "evidence/device-service/before.png",
+    "evidence/device-service/after.png",
+    "evidence/test-results.txt"
+  ],
+  "notes": [
+    "The lease owns one QEMU guest; Bumble and HTTP are host-side test peers.",
+    "StopWatch routes PA enable through M5IOE1 G10, not M5PM1.",
+    "The earlier pa-enabled=false result was a probe error, not missing audio data.",
+    "The synthetic Bumble peer address is redacted in archived logs and evidence ZIP.",
+    "The result is simulation-only and does not satisfy the external real-hardware gate."
+  ]
+}
