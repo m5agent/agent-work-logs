@@ -1,0 +1,167 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-23",
+  "kind": "code_change",
+  "overall_status": "PASS",
+  "scope": "simulation-only",
+  "title": "Cardputer ADV unified QEMU runtime",
+  "source": {
+    "repository": "m5agent/m5stack-esp-emulator",
+    "base_commit": "4c21eba288d07e13e795ba42328315ea30a8b2dd",
+    "result_commit": "fd90fd7426185bf85a8214c5f00ca0339444d7a4",
+    "qemu_base_commit": "da100c909249926b9f4458f18e4f2d216d08f51a",
+    "patch_prerequisites": [
+      "qemu-m5stack-peripherals/0003-m5stack-shared-spi-full.patch",
+      "qemu-core2-openmac-wifi/0001-esp32-openmac-wifi-model.patch"
+    ],
+    "patch": "patches/0001-esp32s3-wifi-mac.patch",
+    "patch_sha256": "027e3a4a39bd68b9c86ed260b4a2155c8229421627307f578cdc22bac8cc16c2"
+  },
+  "hardware": {
+    "target": "M5Stack Cardputer ADV",
+    "real_hardware": "NOT RUN"
+  },
+  "firmware": {
+    "family": "UIFlow2 v2.5.3",
+    "variant": "Cardputer ADV HCI-UART unified probe",
+    "base_sha256": "a3961c8eda7358771c8e06c9160648e87ada973d23c6f71c9939b76fa973bed9",
+    "app_sha256": "1ba1a4131c84a2b84584fbc097a295aca2b2b9a59d2038e165a25b7665c41396",
+    "probe_sha256": "4225708360dc517a752aad6efe6fdbe3b99def8e7f30b31c6b6977055ba194ba",
+    "probe_bytes": 8388608
+  },
+  "execution": {
+    "environment": "macOS Apple Silicon; QEMU 9.2.2; Bumble; no physical DUT",
+    "session_id": "52525c7012bc4647ac88e8b2c5bf8e26",
+    "guest_process_count": 1,
+    "wifi": "misc.esp32s3.wifi; controlled HTTP port 18082",
+    "ble": "UART1 H4 on GPIO15/16 to Bumble"
+  },
+  "checks": [
+    {
+      "name": "build",
+      "status": "PASS",
+      "evidence": "Cardputer ADV HCI-UART app and complete 8 MiB image"
+    },
+    {
+      "name": "platform_tests",
+      "status": "PASS",
+      "evidence": "139/139"
+    },
+    {
+      "name": "runtime_coverage",
+      "status": "PASS",
+      "evidence": "RUNTIME_COVERAGE_OK"
+    },
+    {
+      "name": "peripheral_catalog",
+      "status": "PASS",
+      "evidence": "PERIPHERAL_CATALOG_OK"
+    },
+    {
+      "name": "qemu_profiles",
+      "status": "PASS",
+      "evidence": "QEMU_PROFILES_OK"
+    },
+    {
+      "name": "standalone_unified_runner",
+      "status": "PASS",
+      "evidence": "current image 2/2 consecutive PASS"
+    },
+    {
+      "name": "display",
+      "status": "PASS",
+      "evidence": "240x135; nonblack pixels 8372 before and 8350 after key"
+    },
+    {
+      "name": "keyboard_redraw",
+      "status": "PASS",
+      "evidence": "frame SHA256 d1b730ad -> 781575ac"
+    },
+    {
+      "name": "imu",
+      "status": "PASS",
+      "evidence": "BMI270 accel-z=1"
+    },
+    {
+      "name": "audio",
+      "status": "PASS",
+      "evidence": "ES8311/NS4150B non-silent speaker PCM"
+    },
+    {
+      "name": "wifi_scan_association_dhcp",
+      "status": "PASS",
+      "evidence": "network.WLAN scan, association and DHCP 10.0.2.15"
+    },
+    {
+      "name": "http",
+      "status": "PASS",
+      "evidence": "controlled /unified request returned 200 and UNIFIED_CARDPUTER_OK"
+    },
+    {
+      "name": "ble_external_peer",
+      "status": "PASS",
+      "evidence": "scan, connect, NUS discovery, subscribe, write, guest RX, notify ACK"
+    },
+    {
+      "name": "device_service_lease",
+      "status": "PASS",
+      "evidence": "state=running; network PASS; frame/input/state/evidence endpoints"
+    },
+    {
+      "name": "session_retention",
+      "status": "PASS",
+      "evidence": "DELETE purge=0 retained stopped session, frame, device state and events"
+    },
+    {
+      "name": "public_internet",
+      "status": "NOT RUN",
+      "evidence": "no DNS/TLS/external endpoint validation"
+    },
+    {
+      "name": "wifi_security",
+      "status": "NOT RUN",
+      "evidence": "open virtual AP only"
+    },
+    {
+      "name": "native_s3_radio",
+      "status": "NOT RUN",
+      "evidence": "MAC/DMA plus HCI-offload, not native PHY/controller"
+    },
+    {
+      "name": "full_peripheral_matrix",
+      "status": "NOT RUN",
+      "evidence": "targeted unified validation only"
+    },
+    {
+      "name": "real_hardware",
+      "status": "NOT RUN",
+      "evidence": "no physical DUT operation"
+    }
+  ],
+  "evidence": [
+    "evidence/image-provenance.json",
+    "evidence/hci-sdkconfig.fragment",
+    "evidence/standalone/evidence.json",
+    "evidence/standalone/evidence-repeat.json",
+    "evidence/standalone/serial.log",
+    "evidence/standalone/ble-probe.log",
+    "evidence/standalone/before.png",
+    "evidence/standalone/after.png",
+    "evidence/standalone/speaker.pcm",
+    "evidence/device-service/evidence.zip",
+    "evidence/device-service/wait.json",
+    "evidence/device-service/network.json",
+    "evidence/device-service/device-state.json",
+    "evidence/device-service/session-events.json",
+    "evidence/device-service/session-final.json",
+    "evidence/device-service/before.png",
+    "evidence/device-service/after.png",
+    "evidence/test-results.txt"
+  ],
+  "notes": [
+    "The lease owns one QEMU guest; Bumble and HTTP are host-side test peers.",
+    "Cardputer ADV display uses GPIO33-38, so HCI UART1 uses GPIO15/16.",
+    "The advertisement name and BLE payload remain within legacy limits.",
+    "The result is simulation-only and does not satisfy the external real-hardware gate."
+  ]
+}

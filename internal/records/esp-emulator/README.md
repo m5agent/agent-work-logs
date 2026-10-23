@@ -2,6 +2,7 @@
 
 | 日期 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- |
+| 2026-10-23 | Cardputer ADV 单 QEMU 板级/WiFi/BLE 统一运行时 | PASS（一个 lease 同时完成 UI/键盘/IMU/音频/WiFi/DHCP/HTTP/BLE GATT；真机、公网与安全/RF NOT RUN） | [查看](2026-10-23-cardputer-adv-unified-runtime/) |
 | 2026-10-23 | StickS3 深圳天气、公网与 A/B 按键联动 | PASS（WiFi/公网 Open-Meteo/BLE NUS/A/B 按键与 framebuffer；真机、原生射频和安全 NOT RUN） | [查看](2026-10-23-sticks3-public-weather-interaction/) |
 | 2026-10-23 | CoreS3 单 QEMU 板级/WiFi/BLE 统一运行时 | PASS（一个 lease 同时完成 UI/触摸/电源/IMU/音频/WiFi/DHCP/HTTP/BLE GATT；真机、公网与安全/RF NOT RUN） | [查看](2026-10-23-cores3-unified-runtime/) |
 | 2026-10-23 | StickS3 单 QEMU 板级/WiFi/BLE 统一运行时 | PASS（一个 lease 同时完成 UI/按键/IMU/音频/WiFi/DHCP/HTTP/BLE GATT；真机与安全/RF NOT RUN） | [查看](2026-10-23-sticks3-unified-runtime/) |
