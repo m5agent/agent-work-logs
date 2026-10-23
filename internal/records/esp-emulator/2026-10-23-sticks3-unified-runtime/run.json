@@ -1,0 +1,166 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-23",
+  "kind": "code_change",
+  "overall_status": "PASS",
+  "scope": "simulation-only",
+  "title": "StickS3 unified QEMU runtime",
+  "source": {
+    "repository": "m5agent/m5stack-esp-emulator",
+    "base_commit": "5f78c8e65a24a7137c3e9adc721cf2ed48582ddf",
+    "result_commit": "6ca9f83d941a88d2e777c9aa6d188abb9f1ce950",
+    "qemu_base_commit": "da100c909249926b9f4458f18e4f2d216d08f51a",
+    "patch_prerequisites": [
+      "qemu-m5stack-peripherals/0003-m5stack-shared-spi-full.patch",
+      "qemu-core2-openmac-wifi/0001-esp32-openmac-wifi-model.patch"
+    ],
+    "patch": "patches/0001-esp32s3-wifi-mac.patch",
+    "patch_sha256": "027e3a4a39bd68b9c86ed260b4a2155c8229421627307f578cdc22bac8cc16c2"
+  },
+  "hardware": {
+    "target": "M5Stack StickS3",
+    "real_hardware": "NOT RUN"
+  },
+  "firmware": {
+    "family": "UIFlow2 v2.5.3",
+    "variant": "StickS3 HCI-UART test build",
+    "base_sha256": "c08196024019273ccadee9b4b3da303567f7ab206fa14edd1af283f04f6e98d8",
+    "probe_sha256": "b5bb931910dfcbf0f1ecced5562e367a9f67f2085a0e7ddf7204fe776bef56c6",
+    "probe_bytes": 8388608
+  },
+  "execution": {
+    "environment": "macOS Apple Silicon; QEMU 9.2.2; Bumble; no physical DUT",
+    "session_id": "193ef78a014b408192c2f3e91bed2a53",
+    "guest_process_count": 1,
+    "wifi": "misc.esp32s3.wifi",
+    "ble": "UART1 H4 to Bumble"
+  },
+  "checks": [
+    {
+      "name": "build",
+      "status": "PASS",
+      "evidence": "UIFlow2 HCI-UART app, bootloader and complete 8 MiB image"
+    },
+    {
+      "name": "platform_tests",
+      "status": "PASS",
+      "evidence": "134/134"
+    },
+    {
+      "name": "runtime_coverage",
+      "status": "PASS",
+      "evidence": "RUNTIME_COVERAGE_OK"
+    },
+    {
+      "name": "peripheral_catalog",
+      "status": "PASS",
+      "evidence": "PERIPHERAL_CATALOG_OK"
+    },
+    {
+      "name": "qemu_profiles",
+      "status": "PASS",
+      "evidence": "QEMU_PROFILES_OK"
+    },
+    {
+      "name": "standalone_unified_runner",
+      "status": "PASS",
+      "evidence": "3/3 consecutive PASS"
+    },
+    {
+      "name": "sticks3_peripheral_matrix",
+      "status": "PASS",
+      "evidence": "5/5"
+    },
+    {
+      "name": "display",
+      "status": "PASS",
+      "evidence": "135x240; 8076 before / 8054 after non-black pixels; 31 colors"
+    },
+    {
+      "name": "button_redraw",
+      "status": "PASS",
+      "evidence": "A-key input changed the framebuffer hash"
+    },
+    {
+      "name": "power",
+      "status": "PASS",
+      "evidence": "M5PM1 vbat-mv=4000 and pa-enabled=true"
+    },
+    {
+      "name": "imu",
+      "status": "PASS",
+      "evidence": "BMI270 accel-z=1"
+    },
+    {
+      "name": "audio",
+      "status": "PASS",
+      "evidence": "67584-byte PCM, 65532 nonzero bytes, PA enabled"
+    },
+    {
+      "name": "wifi_scan_association_dhcp",
+      "status": "PASS",
+      "evidence": "scan=1; connected; DHCP 10.0.2.15"
+    },
+    {
+      "name": "http",
+      "status": "PASS",
+      "evidence": "controlled /unified request returned 200 and UNIFIED_STICKS3_OK"
+    },
+    {
+      "name": "ble_external_peer",
+      "status": "PASS",
+      "evidence": "scan, connect, NUS discovery, subscribe, write, guest RX, notify ACK"
+    },
+    {
+      "name": "device_service_lease",
+      "status": "PASS",
+      "evidence": "state=running; network PASS; frame/input/state/evidence endpoints"
+    },
+    {
+      "name": "qemu_patch_replay",
+      "status": "PASS",
+      "evidence": "forward and reverse git apply --check"
+    },
+    {
+      "name": "qemu_ui_device_matrix",
+      "status": "FAIL",
+      "evidence": "12 PASS, 1 Core2 pixel-assert failure, 1 excluded; not attributed to StickS3"
+    },
+    {
+      "name": "wifi_security",
+      "status": "NOT RUN",
+      "evidence": "open virtual AP only"
+    },
+    {
+      "name": "native_s3_radio",
+      "status": "NOT RUN",
+      "evidence": "functional MAC/DMA and HCI-offload models, not native PHY/controller"
+    },
+    {
+      "name": "other_device_unified_rollout",
+      "status": "NOT RUN",
+      "evidence": "StickS3 is the first reference slice"
+    },
+    {
+      "name": "real_hardware",
+      "status": "NOT RUN",
+      "evidence": "no physical DUT operation"
+    }
+  ],
+  "evidence": [
+    "evidence/device-service-evidence.zip",
+    "evidence/device-service-manifest.json",
+    "evidence/harness-evidence.json",
+    "evidence/session-events.json",
+    "evidence/ble-probe.log",
+    "evidence/http-fixture.json",
+    "evidence/speaker.pcm",
+    "evidence/test-results.txt"
+  ],
+  "notes": [
+    "The one lease owns one QEMU guest; Bumble and the HTTP fixture are host-side test peers.",
+    "The WiFi model is an open virtual AP on one fixed channel.",
+    "BLE is HCI-offload over UART1, not a native ESP32-S3 controller.",
+    "The result is simulation-only and does not satisfy the external real-hardware gate."
+  ]
+}
