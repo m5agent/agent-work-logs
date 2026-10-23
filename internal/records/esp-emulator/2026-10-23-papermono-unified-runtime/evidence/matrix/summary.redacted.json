@@ -1,0 +1,244 @@
+{
+  "generated_at": "2026-10-23T12:16:35.515608+08:00",
+  "results": {
+    "papermono-peripherals": {
+      "status": "PASS",
+      "checks": [
+        {
+          "name": "imu_identity",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        },
+        {
+          "name": "imu_values",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        },
+        {
+          "name": "power",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        },
+        {
+          "name": "rtc_write_read",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        },
+        {
+          "name": "touch",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        },
+        {
+          "name": "user_key",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        },
+        {
+          "name": "power_key",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        },
+        {
+          "name": "sd_block_read_write",
+          "status": "PASS",
+          "evidence": [
+            "serial.log"
+          ]
+        }
+      ],
+      "validation": "PASS serial markers: PAPERMONO_IMU_TYPE 6, PAPERMONO_POWER 87 4000 1, PAPERMONO_RTC 2026-10-22 07:08:09, PAPERMONO_SD rw ok, PAPERMONO_TOUCH, PAPERMONO_KEY 1, PAPERMONO_PWR 1, PAPERMONO_ACCEL 0.25 -0.50 0.75\n",
+      "reason": "BMI270, M5PM1 power, RX8130 RTC, touch, user and power keys, and SDMMC block read/write are verified on PaperMono."
+    },
+    "papermono-buzzer": {
+      "status": "PASS",
+      "checks": [
+        {
+          "name": "speaker_begin",
+          "status": "PASS",
+          "evidence": [
+            "serial.log",
+            "pcm",
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "gpio42_i2s_tx",
+          "status": "PASS",
+          "evidence": [
+            "serial.log",
+            "pcm",
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "buzzer_pcm_capture",
+          "status": "PASS",
+          "evidence": [
+            "serial.log",
+            "pcm",
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "papermono_buzzer_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "serial.log",
+            "pcm",
+            "frame-marker"
+          ]
+        }
+      ],
+      "validation": "PASS serial markers: PAPERMONO_BUZZER ok 3500Hz\nPCM bytes=66560 samples=33280 nonzero=17836 peak_to_peak=65535\nPASS PaperMono buzzer marker rgb=(0,0,0)\n",
+      "reason": "The official Speaker API drives PaperMono GPIO42 through ESP32-S3 I2S TX and cyclic GDMA; host PCM capture contains the buzzer tone."
+    },
+    "papermono-pdm-mic": {
+      "status": "PASS",
+      "checks": [
+        {
+          "name": "pdm_mic_begin",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "pdm_mic_record",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "pdm_i2s_rx_injection",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "pdm_mic_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        }
+      ],
+      "validation": "PASS PaperMono PDM mic marker rgb=(0,0,0)\n",
+      "reason": "The built-in PDM microphone records through I2S RX and cyclic GDMA; deterministic host PCM injection reaches the UIFlow2 buffer."
+    },
+    "papermono-rgb": {
+      "status": "PASS",
+      "checks": [
+        {
+          "name": "papermono_rgb_set",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "papermono_m5pm1_neopixel_ram",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "papermono_rgb_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        }
+      ],
+      "validation": "PASS PaperMono RGB marker rgb=(0,0,0)\n",
+      "reason": "M5.Led programs the PaperMono RGB LED and the RGB565 value is read back from the M5PM1 NeoPixel RAM over I2C."
+    },
+    "papermono-nfc": {
+      "status": "PASS",
+      "checks": [
+        {
+          "name": "nfc_detect",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "nfc_page_read",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "nfc_page_write_verify",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "nfc_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        }
+      ],
+      "validation": "PASS NFC marker rgb=(0,0,0)\n",
+      "reason": "The official hardware.NFC API drives ST25R3916 I2C registers and FIFO commands, detects a deterministic NTAG, reads page 4, writes page 8 with TEST, and reads the same value back."
+    },
+    "papermono-lora": {
+      "status": "PASS",
+      "checks": [
+        {
+          "name": "lora_configure",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "lora_tx",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "lora_rx_loopback",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        },
+        {
+          "name": "lora_ui_marker",
+          "status": "PASS",
+          "evidence": [
+            "frame-marker"
+          ]
+        }
+      ],
+      "validation": "PASS LoRa marker rgb=(0,0,0)\n",
+      "reason": "The native lora.SX1262 driver configures an 868 MHz LoRa modem through SPI command/register/FIFO transfers, sends M5LORA and receives the same packet through the SX1262 data plane."
+    }
+  }
+}

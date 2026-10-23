@@ -1,0 +1,192 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-23",
+  "kind": "code_change",
+  "overall_status": "PASS",
+  "scope": "simulation-only",
+  "title": "PaperMono unified QEMU runtime",
+  "source": {
+    "repository": "m5agent/m5stack-esp-emulator",
+    "base_commit": "d79487cf19191c42a06294be06cc2acdf146144f",
+    "result_commit": "af9b44e3e2b35d9daacd25f882e0120c79225b3b",
+    "qemu_base_commit": "32d86576e783988fef1a489cb362dfda92a7aeda"
+  },
+  "hardware": {
+    "target": "M5Stack PaperMono",
+    "real_hardware": "NOT RUN"
+  },
+  "firmware": {
+    "family": "UIFlow2 v2.5.3",
+    "variant": "PaperMono HCI-UART unified probe",
+    "base_sha256": "f3da049b65b5a3899d3484594e3bede92a0928e5217fa260925951a777447b05",
+    "app_sha256": "d0973fa503d98cc4b17856e6b00887d908075ca656eb1212d58e184fe569135f",
+    "probe_sha256": "d628edf99407785a4251f575a501d43b2c3bc7a1e1c690f938ca721f93278655",
+    "probe_bytes": 16777216
+  },
+  "execution": {
+    "environment": "macOS Apple Silicon; ESP-IDF 5.5.4; QEMU 9.2.2; Bumble; no physical DUT",
+    "session_id": "a2a55a5a0180444599db43584062594f",
+    "guest_process_count": 1,
+    "wifi": "misc.esp32s3.wifi; controlled HTTP port 18086",
+    "ble": "UART1 H4 on GPIO32/33 to Bumble",
+    "standalone_image_snapshots": true
+  },
+  "checks": [
+    {
+      "name": "build",
+      "status": "PASS",
+      "evidence": "HCI app, system FS and complete 16 MiB image"
+    },
+    {
+      "name": "platform_tests",
+      "status": "PASS",
+      "evidence": "142/142"
+    },
+    {
+      "name": "runtime_coverage",
+      "status": "PASS",
+      "evidence": "RUNTIME_COVERAGE_OK"
+    },
+    {
+      "name": "peripheral_catalog",
+      "status": "PASS",
+      "evidence": "PERIPHERAL_CATALOG_OK"
+    },
+    {
+      "name": "qemu_profiles",
+      "status": "PASS",
+      "evidence": "17/17"
+    },
+    {
+      "name": "standalone_unified_runner",
+      "status": "PASS",
+      "evidence": "3/3 consecutive PASS"
+    },
+    {
+      "name": "papermono_device_matrix",
+      "status": "PASS",
+      "evidence": "6/6"
+    },
+    {
+      "name": "display",
+      "status": "PASS",
+      "evidence": "480x800 base, after 225, and hold frames are nonblank"
+    },
+    {
+      "name": "touch_and_key",
+      "status": "PASS",
+      "evidence": "standalone first tap 3/3; Device Service passed after one retry"
+    },
+    {
+      "name": "power_and_charger",
+      "status": "PASS",
+      "evidence": "M5PM1 vbat-mv=4000 and IP2315 state"
+    },
+    {
+      "name": "bmi270",
+      "status": "PASS",
+      "evidence": "accel 0,0,1 and gyro 0,0,0"
+    },
+    {
+      "name": "rx8130",
+      "status": "PASS",
+      "evidence": "guest RTC read/write and persisted QOM unix-time"
+    },
+    {
+      "name": "rgb",
+      "status": "PASS",
+      "evidence": "M5.Led official API in unified; register readback in separate matrix case"
+    },
+    {
+      "name": "audio",
+      "status": "PASS",
+      "evidence": "non-silent GPIO42 speaker PCM"
+    },
+    {
+      "name": "wifi_scan_association_dhcp",
+      "status": "PASS",
+      "evidence": "network.WLAN scan, association and DHCP"
+    },
+    {
+      "name": "http",
+      "status": "PASS",
+      "evidence": "controlled /unified request returned 200 and UNIFIED_PAPERMONO_OK"
+    },
+    {
+      "name": "ble_external_peer",
+      "status": "PASS",
+      "evidence": "scan, connect, NUS discovery, subscribe, write, guest RX, notify ACK"
+    },
+    {
+      "name": "device_service_lease",
+      "status": "PASS",
+      "evidence": "network PASS; frame/input/state/evidence endpoints"
+    },
+    {
+      "name": "session_retention",
+      "status": "PASS",
+      "evidence": "stop purge=0 retained stopped session, frame and device state"
+    },
+    {
+      "name": "public_internet",
+      "status": "NOT RUN",
+      "evidence": "no DNS/TLS/external endpoint validation"
+    },
+    {
+      "name": "wifi_security",
+      "status": "NOT RUN",
+      "evidence": "open virtual AP only"
+    },
+    {
+      "name": "native_s3_radio",
+      "status": "NOT RUN",
+      "evidence": "MAC/DMA plus HCI-offload, not native PHY/controller"
+    },
+    {
+      "name": "unified_nfc_lora_mic_sd",
+      "status": "NOT RUN",
+      "evidence": "separate matrix cases pass; not parallel in one unified guest"
+    },
+    {
+      "name": "full_peripheral_matrix",
+      "status": "NOT RUN",
+      "evidence": "PaperMono device group only"
+    },
+    {
+      "name": "real_hardware",
+      "status": "NOT RUN",
+      "evidence": "no physical DUT operation"
+    }
+  ],
+  "evidence": [
+    "evidence/image-provenance.json",
+    "evidence/hci-sdkconfig.fragment",
+    "evidence/standalone-primary/evidence.redacted.json",
+    "evidence/standalone-primary/serial.redacted.log",
+    "evidence/standalone-primary/ble-probe.redacted.log",
+    "evidence/standalone-primary/before.png",
+    "evidence/standalone-primary/after.png",
+    "evidence/standalone-primary/speaker.pcm",
+    "evidence/standalone-repeat1/evidence.redacted.json",
+    "evidence/standalone-repeat2/evidence.redacted.json",
+    "evidence/matrix/summary.redacted.json",
+    "evidence/device-service/network.json",
+    "evidence/device-service/device-state.json",
+    "evidence/device-service/device-state-persisted.json",
+    "evidence/device-service/session-final.json",
+    "evidence/device-service/session-events.json",
+    "evidence/device-service/serial.redacted.log",
+    "evidence/device-service/before.png",
+    "evidence/device-service/after.png",
+    "evidence/manifest.redacted.txt",
+    "evidence/device-service/evidence.redacted.zip",
+    "evidence/test-results.txt"
+  ],
+  "notes": [
+    "The lease owns one QEMU guest; Bumble and the HTTP fixture are host-side test peers.",
+    "GPIO32/33 are reserved for HCI UART; GPIO43/44 are the audit UART.",
+    "The standalone runner uses QEMU snapshot mode so guest flash writes do not mutate the source image.",
+    "The Device Service first touch injection was accepted by the API but missed by the guest; a repeated tap produced the marker and redraw.",
+    "The result is simulation-only and does not satisfy the external real-hardware gate."
+  ]
+}

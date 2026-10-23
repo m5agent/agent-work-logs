@@ -2,6 +2,7 @@
 
 | 日期 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- |
+| 2026-10-23 | PaperMono 单 QEMU 板级/WiFi/BLE 统一运行时 | PASS（一个 lease 同时完成 SSD1677/触摸/按键/电源/RTC/IMU/RGB/音频/WiFi/DHCP/HTTP/BLE GATT；NFC/LoRa/mic/SD 同实例、真机、公网与安全/RF NOT RUN） | [查看](2026-10-23-papermono-unified-runtime/) |
 | 2026-10-23 | PaperColor 单 QEMU 板级/WiFi/BLE 统一运行时 | PASS（一个 lease 同时完成 Spectra 6/按键/电源/SHT40/音频/WiFi/DHCP/HTTP/BLE GATT；真机、公网与安全/RF NOT RUN） | [查看](2026-10-23-papercolor-unified-runtime/) |
 | 2026-10-23 | AtomS3R 单 QEMU 板级/WiFi/BLE 统一运行时 | PASS（一个 lease 同时完成 UI/按键/IMU/磁力计/RGB/WiFi/DHCP/HTTP/BLE GATT；真机、公网与安全/RF NOT RUN） | [查看](2026-10-23-atoms3r-unified-runtime/) |
 | 2026-10-23 | StopWatch 单 QEMU 板级/WiFi/BLE 统一运行时 | PASS（一个 lease 同时完成 UI/触摸/电源/IO 扩展器/IMU/音频/WiFi/DHCP/HTTP/BLE GATT；真机、公网与安全/RF NOT RUN） | [查看](2026-10-23-stopwatch-unified-runtime/) |
