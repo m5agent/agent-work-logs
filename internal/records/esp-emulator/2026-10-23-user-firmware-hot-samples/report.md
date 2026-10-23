@@ -103,9 +103,9 @@ CardputerZero ESP 固件数量为 0，因此不在 38 个 ESP 样本内。
 
 ```bash
 python3 platform/tools/user_firmware_matrix.py \
-  --service-url <device-service-url> \
+  --service-url "$M5_DEVICE_SERVICE_URL" \
   --devices <device-list> --per-device 3 \
-  --out-dir <summary-output>
+  --out-dir "$USER_FIRMWARE_OUT"
 
 PYTHONPATH=.work/py python3 tests/uiflow2/run_peripheral_matrix.py \
   --out-dir <matrix-output>
