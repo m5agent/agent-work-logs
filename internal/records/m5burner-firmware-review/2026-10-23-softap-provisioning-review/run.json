@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-23",
+  "kind": "virtual_device_test",
+  "overall_status": "PARTIAL",
+  "title": "oMLX Mate SoftAP provisioning review and emulator attribution",
+  "source": {
+    "issue": "User requested AP provisioning validation after Device Service 1.5.0 update",
+    "pull_request": "",
+    "repository": "dev.bot/firmware-review-service",
+    "base_commit": "c27a7aa"
+  },
+  "hardware": {
+    "validation_scope": "virtual-device validation",
+    "physical_hardware": "NOT RUN"
+  },
+  "firmware": {
+    "name": "oMLX Mate",
+    "version": "0.2.1",
+    "device": "StickS3",
+    "sha256": "c3c6ab9a0e8fd92ec19cc1bd3e6b0d0eaaba9f70d21d0df15166dfe6e4103f25",
+    "composed_sha256": "d4dc0f2b86489477b5b982611c18d25368672025b748c9dd3ada47747df61851",
+    "size": 1999344
+  },
+  "execution": {
+    "environment": "Device Service 1.5.0; runtime=network; generic-observe; loopback hostfwd",
+    "task_id": "synthetic AP provisioning smoke",
+    "session_id": "redacted"
+  },
+  "checks": [
+    {
+      "name": "ap_association",
+      "status": "PASS",
+      "detail": "firmware AP was reachable through the isolated hostfwd"
+    },
+    {
+      "name": "portal_get",
+      "status": "PASS",
+      "detail": "HTTP 200; 2092-byte provisioning page"
+    },
+    {
+      "name": "form_submit",
+      "status": "PASS",
+      "detail": "HTTP 200; fields recorded by name only"
+    },
+    {
+      "name": "post_reboot_page",
+      "status": "PASS",
+      "detail": "HTTP 200; switched to Mac installation page"
+    },
+    {
+      "name": "status_api",
+      "status": "PASS",
+      "detail": "HTTP 200; fw=0.2.1, ip=192.168.4.2, pages=4"
+    },
+    {
+      "name": "network_runner_evidence",
+      "status": "PARTIAL",
+      "detail": "runner reported console_or_boot_visibility / network_data_plane NOT RUN despite HTTP checks"
+    },
+    {
+      "name": "whole_device_same_guest",
+      "status": "NOT RUN",
+      "detail": "AP lane is a separate network guest from QEMU board evidence"
+    },
+    {
+      "name": "malware_detection",
+      "status": "NOT RUN",
+      "detail": "not an AV/YARA/dynamic malware test"
+    }
+  ],
+  "evidence": [
+    "evidence/softap-summary.json"
+  ],
+  "notes": [
+    "No real Wi-Fi credentials or pairing token were stored.",
+    "The expected RTCWDT reset was followed by a successful post-config page and status API.",
+    "Hostfwd startup retry and runner attribution mismatch are recorded as emulator findings."
+  ]
+}
