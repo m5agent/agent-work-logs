@@ -5,7 +5,7 @@
   `m5sticks3` 在共享 QEMU 并发重建后 `FAIL`，属于外部运行时阻塞）
 - 工作类型：`code_change`
 - 问题来源：会话历史长期保留完整虚拟 Flash，批量固件审查会线性占用磁盘
-- 源码分支：`m5agent/storage-retention`
+- 开发分支：`m5agent/storage-retention`（已快进合并 `main`）
 - 源码版本：`m5stack-esp-emulator @ 4ed1441cf19f3188bf7f65c85ef0df268a2e0e7f`
 - 基线：`f2be75f9f269eb7dc889b2d246d9666c27a61aeb`
 - 关联清理记录：
