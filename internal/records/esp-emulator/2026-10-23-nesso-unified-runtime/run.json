@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-23",
+  "kind": "code_change",
+  "overall_status": "PASS",
+  "scope": "virtual-device-validation",
+  "title": "Nesso N1 board peripherals and UART1 HCI BLE in one QEMU guest",
+  "source": {
+    "repository": "m5agent/m5stack-esp-emulator",
+    "base_commit": "dc5ae76d5003cf41a0d9277f2560d85b704f268b",
+    "result_commit": "04c1451cd2d77e1554af008202e8a447fdb7ff28",
+    "qemu_base_commit": "febae182e132e4055529be423a818225ebddaa3a"
+  },
+  "hardware": {
+    "target": "Arduino Nesso N1",
+    "real_hardware": "NOT RUN"
+  },
+  "firmware": {
+    "family": "UIFlow2 v2.5.3",
+    "variant": "Nesso_N1 hciuart unified probe",
+    "bootloader_sha256": "81046cb332f3a1176ff6977d15c344feb0395ca3709070cdd9db85a2c1559828",
+    "partition_table_sha256": "90da8a504f2573ac84d25bf057da2bc6921decf7491c35c301d1352a683a11aa",
+    "app_sha256": "d03993d2751b3f58295d5f9924e864cae38ae4a5c4cbf4bba8054dedf78c4ff5",
+    "complete_image_sha256": "9638cd4d678979da99a62f7122d312df98b48e80a6e9f7306360fe8f67c59c92",
+    "complete_image_bytes": 16777216
+  },
+  "execution": {
+    "environment": "macOS Apple Silicon; ESP-IDF 5.5.4; UIFlow2 2.5.3; QEMU C6; Bumble; no physical DUT",
+    "session_id": "39c1eaefe9b84d16b91cff6dc207f33b",
+    "guest_process_count": 1,
+    "console": "USB-Serial-JTAG",
+    "ble": "UART1 H4 on GPIO16/17 to Bumble",
+    "wifi": "NOT RUN"
+  },
+  "checks": [
+    {"name": "build", "status": "PASS", "evidence": "16 MiB HCI app and LittleFS image"},
+    {"name": "platform_tests", "status": "PASS", "evidence": "160/160"},
+    {"name": "runtime_coverage", "status": "PASS", "evidence": "RUNTIME_COVERAGE_OK"},
+    {"name": "peripheral_catalog", "status": "PASS", "evidence": "PERIPHERAL_CATALOG_OK"},
+    {"name": "standalone_unified_runner", "status": "PASS", "evidence": "3/3 after rebase"},
+    {"name": "nesso_device_matrix", "status": "PASS", "evidence": "5/5"},
+    {"name": "display_touch", "status": "PASS", "evidence": "135x240 nonblank frame and touch redraw"},
+    {"name": "io_expanders_button", "status": "PASS", "evidence": "dual PI4IOE and key input"},
+    {"name": "power_imu", "status": "PASS", "evidence": "BQ27220/AW32001 and BMI270 QOM"},
+    {"name": "lora", "status": "PASS", "evidence": "SX1262 M5LORA loopback"},
+    {"name": "ir", "status": "PASS", "evidence": "NEC 0x56/0xA3"},
+    {"name": "buzzer", "status": "PASS", "evidence": "230400-byte PCM, 61725 nonzero, peak-to-peak 65535"},
+    {"name": "ble_external_peer", "status": "PASS", "evidence": "scan, connect, NUS discovery, subscribe, write, guest RX, notify ACK"},
+    {"name": "device_service_lease", "status": "PASS", "evidence": "network/frame/evidence endpoints"},
+    {"name": "rgb", "status": "NOT RUN", "evidence": "stock hardware.RGB() returns None"},
+    {"name": "c6_qemu_wifi", "status": "NOT RUN", "evidence": "C6 QEMU has no WiFi MAC/PHY data plane"},
+    {"name": "native_c6_bt_radio", "status": "NOT RUN", "evidence": "HCI-offload external controller only"},
+    {"name": "full_peripheral_matrix", "status": "NOT RUN", "evidence": "Nesso device group only"},
+    {"name": "real_hardware", "status": "NOT RUN", "evidence": "no physical DUT operation"}
+  ],
+  "evidence": [
+    "evidence/test-results.txt",
+    "evidence/image-provenance.json",
+    "evidence/hci-sdkconfig.fragment",
+    "evidence/device-service.summary.json",
+    "evidence/standalone.summary.json"
+  ],
+  "notes": [
+    "WiFi remains NOT RUN because the QEMU C6 machine has no WiFi MAC/PHY data plane.",
+    "BLE remains UART1 HCI-offload to Bumble, not a native C6 radio model.",
+    "The BQ27220 QOM level 96 is exposed as 100 through the stock UIFlow2 API."
+  ]
+}
