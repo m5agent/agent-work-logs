@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-23",
+  "kind": "code_change",
+  "overall_status": "PASS",
+  "title": "Bound Device Service session history and reclaim stopped Flash storage",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "https://github.com/m5agent/m5stack-esp-emulator",
+    "branch": "m5agent/storage-retention",
+    "base_commit": "f2be75f9f269eb7dc889b2d246d9666c27a61aeb",
+    "change_commit": "4ed1441cf19f3188bf7f65c85ef0df268a2e0e7f"
+  },
+  "hardware": {
+    "kind": "virtual-device",
+    "requested_device": "m5sticks3",
+    "validated_device": "m5stopwatch",
+    "runtime": "published m5stopwatch-qemu-0.1.0 macOS arm64",
+    "validation_category": "virtual-device validation",
+    "substitution_reason": "The exact shared m5sticks3 QEMU binary was repeatedly rebuilt by a concurrent task and failed QMP startup."
+  },
+  "firmware": {
+    "family": "UIFlow2 reference",
+    "device": "stopwatch",
+    "source": "platform/.cache/firmware/stopwatch/uiflow2.bin"
+  },
+  "execution": {
+    "environment": "macOS 26.5.1 arm64; Python 3.13.15; isolated Device Service on a non-default port",
+    "task_id": "",
+    "session_id": ""
+  },
+  "checks": [
+    {
+      "name": "python_unittest",
+      "status": "PASS",
+      "detail": "171 tests passed."
+    },
+    {
+      "name": "runtime_coverage",
+      "status": "PASS",
+      "detail": "RUNTIME_COVERAGE_OK"
+    },
+    {
+      "name": "peripheral_catalog",
+      "status": "PASS",
+      "detail": "PERIPHERAL_CATALOG_OK"
+    },
+    {
+      "name": "default_stop_releases_flash",
+      "status": "PASS",
+      "detail": "StopWatch virtual-device session stopped with flash_retained=false; stopped directory was 32 KiB."
+    },
+    {
+      "name": "retain_flash_option",
+      "status": "PASS",
+      "detail": "Explicit retain_flash=1 preserved the 16 MiB image across service shutdown."
+    },
+    {
+      "name": "storage_api",
+      "status": "PASS",
+      "detail": "GET /storage and POST /storage/prune returned the configured inventory and policy."
+    },
+    {
+      "name": "history_and_cache_gc",
+      "status": "PASS",
+      "detail": "Unit tests covered age/count/byte retention, reference protection, and total cache cap."
+    },
+    {
+      "name": "exact_m5sticks3_post_rebuild",
+      "status": "FAIL",
+      "detail": "Concurrent QEMU rebuild caused SIGSEGV/QMP closed during final verification."
+    },
+    {
+      "name": "physical_hardware",
+      "status": "NOT RUN",
+      "detail": "No physical hardware was used."
+    }
+  ],
+  "evidence": [
+    "evidence/stopwatch-smoke.txt",
+    "evidence/stopwatch-retain-smoke.txt",
+    "evidence/stopwatch-post-shutdown-files.txt",
+    "evidence/m5sticks3-post-rebuild-failure.txt",
+    "evidence/runtime-substitution.txt",
+    "evidence/unittest.txt",
+    "evidence/runtime-coverage.txt",
+    "evidence/peripheral-catalog.txt",
+    "evidence/static-checks.txt",
+    "evidence/git-diff-check.txt",
+    "evidence/git-change-summary.txt"
+  ],
+  "notes": [
+    "Stopped sessions now release mutable Flash by default.",
+    "Stopped/failed history and firmware caches are bounded by configurable limits.",
+    "Exact m5sticks3 validation remains open because the shared patched-QEMU was being rebuilt concurrently."
+  ]
+}

@@ -2,6 +2,7 @@
 
 | 日期 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- |
+| 2026-10-23 | Device Service 会话历史、Flash 与缓存存储优化 | PASS（171 项单测；StopWatch 发布版 QEMU virtual-device PASS；精确 StickS3 因共享 QEMU 并发重建 FAIL） | [查看](2026-10-23-storage-retention-controls/) |
 | 2026-10-23 | 存储清理与 Device Service 会话历史占用分析 | PASS（删除 46.35 GiB 历史临时输出 + 13.7 GiB 旧 build，净释放 59 GiB；定位整份虚拟 Flash 留存与内容存储重复，retention/GC 未实施） | [查看](2026-10-23-storage-cleanup-session-history/) |
 | 2026-10-23 | Nesso N1 单 QEMU 板级外设与 UART1 HCI BLE | PASS（显示/触摸、PI4IOE、电源、BMI270、SX1262、IR、蜂鸣器 + Bumble NUS GATT 同实例；full matrix 65/67 + 两个既有间歇项重跑 PASS；C6 WiFi、RGB 与真机 NOT RUN） | [查看](2026-10-23-nesso-unified-runtime/) |
 | 2026-10-23 | NanoC6 单 QEMU 板级外设与 UART1 HCI BLE | PASS（RGB/按键/蓝灯/RMT IR + Bumble NUS GATT 同实例；full matrix 65/67 + 两个既有间歇项重跑 PASS；C6 WiFi、原生 RF 与真机 NOT RUN） | [查看](2026-10-23-nanoc6-board-hci-ble/) |
