@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-23",
+  "kind": "code_change",
+  "overall_status": "PASS",
+  "scope": "simulation-only",
+  "title": "StickS3 public Shenzhen weather interaction",
+  "source": {
+    "repository": "m5agent/m5stack-esp-emulator",
+    "base_commit": "6ca9f83d941a88d2e777c9aa6d188abb9f1ce950",
+    "result_commit": null,
+    "worktree_changes_uncommitted": true,
+    "weather_app": "code/sticks3_public_network/main.py",
+    "device_service_profile": "uiflow2-sticks3-wifi"
+  },
+  "hardware": {
+    "target": "M5Stack StickS3",
+    "real_hardware": "NOT RUN"
+  },
+  "firmware": {
+    "family": "UIFlow2 v2.5.3",
+    "public_release": "uiflow-21928ff1-esp32s3-spiram-8mb-sticks3-v2.5.3-20261021.bin",
+    "public_base_bytes": 8384512,
+    "public_base_sha256": "c45d4514e21d94a6c069185e08f05851c75b4747d354c1423decdefa625e1dd3",
+    "application_bytes": 4963232,
+    "application_sha256": "ed3a2cb8b40fed3151c8dab939546f4fa31e553f8a388d962dbc98e808fdc75d",
+    "merged_bytes": 8388608,
+    "merged_sha256": "48be33b4a5a399c83a896ebd9ce95edb8266a0651032d2c4afd4d998566bf1d2"
+  },
+  "execution": {
+    "environment": "macOS Apple Silicon; QEMU 9.2.2; UIFlow2 v2.5.3; Bumble; no physical DUT",
+    "session_id": "f01f8023f7234fa190c092172762fc76",
+    "runtime": "qemu-ble",
+    "profile": "uiflow2-sticks3-unified",
+    "guest_process_count": 1
+  },
+  "checks": [
+    {
+      "name": "build",
+      "status": "PASS",
+      "evidence": "UART0 REPL and UART1 HCI enabled; complete 8 MiB image analyzed"
+    },
+    {
+      "name": "platform_tests",
+      "status": "PASS",
+      "evidence": "137/137"
+    },
+    {
+      "name": "runtime_coverage",
+      "status": "PASS",
+      "evidence": "RUNTIME_COVERAGE_OK"
+    },
+    {
+      "name": "peripheral_catalog",
+      "status": "PASS",
+      "evidence": "PERIPHERAL_CATALOG_OK"
+    },
+    {
+      "name": "wifi_dhcp",
+      "status": "PASS",
+      "evidence": "association and DHCP completed in the same QEMU guest"
+    },
+    {
+      "name": "public_dns_tcp_http",
+      "status": "PASS",
+      "evidence": "Open-Meteo resolved and returned HTTP 200"
+    },
+    {
+      "name": "shenzhen_weather",
+      "status": "PASS",
+      "evidence": "27.3 C, 50 percent humidity, weather code 0"
+    },
+    {
+      "name": "button_a_refresh",
+      "status": "PASS",
+      "evidence": "WEATHER_BUTTON_A 1 and changed framebuffer"
+    },
+    {
+      "name": "button_b_unit",
+      "status": "PASS",
+      "evidence": "WEATHER_BUTTON_B 1 F and framebuffer changed to 81 F"
+    },
+    {
+      "name": "ble_nus",
+      "status": "PASS",
+      "evidence": "external Bumble discovery/connect/subscribe/write/guest RX/notify ACK"
+    },
+    {
+      "name": "native_s3_radio",
+      "status": "NOT RUN",
+      "evidence": "functional MAC and HCI-offload models only"
+    },
+    {
+      "name": "wifi_security",
+      "status": "NOT RUN",
+      "evidence": "fixed open virtual AP"
+    },
+    {
+      "name": "real_hardware",
+      "status": "NOT RUN",
+      "evidence": "no physical DUT operation"
+    }
+  ],
+  "evidence": [
+    "evidence/network-summary.json",
+    "evidence/device-state-summary.json",
+    "evidence/serial-summary.txt",
+    "evidence/ble-peer-summary.txt",
+    "evidence/weather-before.png",
+    "evidence/weather-after-a.png",
+    "evidence/weather-after-b.png",
+    "evidence/build-and-test-summary.txt"
+  ],
+  "notes": [
+    "The image rebuild requires both UART0 REPL and UART1 HCI.",
+    "BLE is host-controller HCI over UART1, not a native ESP32-S3 radio/controller model.",
+    "Public HTTP uses QEMU user networking and does not prove physical hardware networking.",
+    "The source worktree had unrelated concurrent changes, so only this record is committed."
+  ]
+}
