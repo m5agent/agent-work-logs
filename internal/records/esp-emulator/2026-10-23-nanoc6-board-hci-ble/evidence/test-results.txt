@@ -1,0 +1,35 @@
+Source commit: 5ab6251c18f06e7414701c494d406ed6071b2d33
+Base commit: 22836687aa30f5fc170669fbfaeb95cf26b6b5af
+QEMU base: febae182e132e4055529be423a818225ebddaa3a
+
+Platform tests:
+  command: PYTHONPATH=platform/tools:.work/py python3 -m unittest discover -s platform/tests -p 'test_*.py'
+  result: Ran 157 tests in 2.807s, OK
+
+Runtime coverage:
+  command: python3 platform/tools/runtime_coverage.py --check
+  result: RUNTIME_COVERAGE_OK
+
+Peripheral catalog:
+  command: python3 platform/tools/peripheral_catalog.py --check
+  result: PERIPHERAL_CATALOG_OK
+
+NanoC6 existing peripheral runner:
+  result: NANOC6_PERIPHERALS PASS rgb_grb=00ff00 button=True
+
+NanoC6 board + HCI BLE runner:
+  result: 3/3 PASS after rebase
+  serial SHA256: a4bc1f59ced30d4827d20c4628b119f7a25ab24f881acbb04414f97dc4628d38
+  RMT SHA256: 666821946b3596fe483a011b6517c5e96ebddabd87d73a164a1a43b8a742b118
+
+Device Service:
+  runtime: qemu-ble
+  profile: nanoc6-hci-ble
+  result: PASS
+  guest_process_count: 1
+  WiFi: NOT RUN
+  evidence ZIP SHA256: 3feb4e8f06772a334c3848e943866ca966f2239d3ffc3e32a3fb957983e8e457
+
+QEMU patch reverse check:
+  command: git apply --reverse --check patches/0001-c6-uart-timeout-registers.patch
+  result: PASS

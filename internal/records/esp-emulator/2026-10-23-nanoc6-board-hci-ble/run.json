@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-23",
+  "kind": "code_change",
+  "overall_status": "PASS",
+  "scope": "virtual-device-validation",
+  "title": "NanoC6 board peripherals and UART1 HCI BLE in one QEMU guest",
+  "source": {
+    "repository": "m5agent/m5stack-esp-emulator",
+    "base_commit": "22836687aa30f5fc170669fbfaeb95cf26b6b5af",
+    "result_commit": "5ab6251c18f06e7414701c494d406ed6071b2d33",
+    "qemu_base_commit": "febae182e132e4055529be423a818225ebddaa3a"
+  },
+  "hardware": {
+    "target": "M5Stack NanoC6",
+    "real_hardware": "NOT RUN"
+  },
+  "firmware": {
+    "family": "UIFlow2 v2.5.3",
+    "variant": "M5STACK_NanoC6 hciuart probe",
+    "bootloader_sha256": "5e751fd37df861d66537887ef33eea398e678540f7a428c9aecd7dc66f294932",
+    "partition_table_sha256": "463c74aba617ec7b1fad686e32c701474f2b77df1cd4a3d877b670c6b686ab96",
+    "app_sha256": "20b555092aa3127f309f9b23b0451d45c0c886c01bbbdadaac14a3ed49cdfe91",
+    "complete_image_sha256": "6335a6d18d9a6c43f0dcda67e9692beed5a72a9e6ca18e1830dc91d25e87efc9",
+    "complete_image_bytes": 4194304
+  },
+  "execution": {
+    "environment": "macOS Apple Silicon; ESP-IDF 5.5.4; UIFlow2 2.5.3; QEMU C6; Bumble; no physical DUT",
+    "session_id": "499ade4dcc8a49fab89944d74ab802db",
+    "guest_process_count": 1,
+    "console": "USB-Serial-JTAG",
+    "ble": "UART1 H4 on GPIO16/17 to Bumble",
+    "wifi": "NOT RUN"
+  },
+  "checks": [
+    {"name": "build", "status": "PASS", "evidence": "C6 HCI app and complete 4 MiB image"},
+    {"name": "platform_tests", "status": "PASS", "evidence": "157/157"},
+    {"name": "runtime_coverage", "status": "PASS", "evidence": "RUNTIME_COVERAGE_OK"},
+    {"name": "peripheral_catalog", "status": "PASS", "evidence": "PERIPHERAL_CATALOG_OK"},
+    {"name": "standalone_hci_runner", "status": "PASS", "evidence": "3/3 after rebase"},
+    {"name": "nanoc6_peripheral_runner", "status": "PASS", "evidence": "RGB 00ff00 and GPIO9 press/release"},
+    {"name": "c6_uart_rx_timeout", "status": "PASS", "evidence": "HCI Reset/Command Complete trace and RX IRQ"},
+    {"name": "ble_external_peer", "status": "PASS", "evidence": "scan, connect, NUS discovery, subscribe, write, guest RX, notify ACK"},
+    {"name": "ws2812", "status": "PASS", "evidence": "RMT capture decodes 00ff00"},
+    {"name": "ir_nec", "status": "PASS", "evidence": "RMT capture decodes 0x56/0xA3"},
+    {"name": "device_service_lease", "status": "PASS", "evidence": "network/evidence endpoints and stopped retention"},
+    {"name": "c6_qemu_wifi", "status": "NOT RUN", "evidence": "QEMU C6 machine has no WiFi MAC/PHY data plane"},
+    {"name": "native_c6_bt_radio", "status": "NOT RUN", "evidence": "HCI-offload external controller only"},
+    {"name": "full_peripheral_matrix", "status": "NOT RUN", "evidence": "targeted NanoC6 verification only"},
+    {"name": "real_hardware", "status": "NOT RUN", "evidence": "no physical DUT operation"}
+  ],
+  "evidence": [
+    "evidence/test-results.txt",
+    "evidence/standalone.summary.json",
+    "evidence/device-service.summary.json",
+    "evidence/image-provenance.json",
+    "evidence/hci-sdkconfig.fragment",
+    "patches/0001-c6-uart-timeout-registers.patch"
+  ],
+  "notes": [
+    "C6 UART timeout and FIFO-reset registers differ from C3.",
+    "The service maps UART1 to the HCI socket and USB-Serial-JTAG to serial2.",
+    "The result is virtual-device validation and does not claim RF or physical measurements."
+  ]
+}
