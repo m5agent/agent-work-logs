@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-23",
+  "kind": "service_debug",
+  "overall_status": "PASS",
+  "title": "Firmware review workflow aligned with Device Service 1.4.0",
+  "source": {
+    "issue": "User requested workflow optimization after virtual device center updates",
+    "pull_request": "",
+    "repository": "dev.bot/firmware-review-service",
+    "base_commit": "dbeb266"
+  },
+  "hardware": {
+    "validation_scope": "virtual-device validation",
+    "physical_hardware": "NOT RUN"
+  },
+  "firmware": {
+    "name": "oMLX Mate",
+    "version": "0.2.1",
+    "device": "StickS3",
+    "sha256": "c3c6ab9a0e8fd92ec19cc1bd3e6b0d0eaaba9f70d21d0df15166dfe6e4103f25",
+    "size": 1999344
+  },
+  "execution": {
+    "environment": "resident firmware review service; Device Service 1.4.0; isolated virtual StickS3",
+    "task_id": "review job retained by service",
+    "session_id": "sha256:4b48202c13f10fc7827345e4d8c78fd00cfe6990a7d0433c05e4e55fec8ace9d"
+  },
+  "checks": [
+    {
+      "name": "live_device_catalog",
+      "status": "PASS",
+      "detail": "OpenAPI 1.4.0; features/network_profiles read from live catalog"
+    },
+    {
+      "name": "same_guest_execution",
+      "status": "PASS",
+      "detail": "qemu-wifi / uiflow2-sticks3-wifi; frame, input, state, QOM/flash and network from one session"
+    },
+    {
+      "name": "source_integrity",
+      "status": "PASS",
+      "detail": "declared and downloaded SHA-256/size match; artifact and composed firmware verified"
+    },
+    {
+      "name": "content_review",
+      "status": "PASS",
+      "detail": "deterministic fields and Codex Chinese review PASS"
+    },
+    {
+      "name": "static_firmware",
+      "status": "PASS",
+      "detail": "app0 valid; app1 is an empty OTA slot"
+    },
+    {
+      "name": "boot_ui",
+      "status": "PASS",
+      "detail": "virtual-device 135x240 nonblank frame; 32400 nonblack pixels; 8 colors"
+    },
+    {
+      "name": "input_ab_navigation",
+      "status": "PARTIAL",
+      "detail": "A and B accepted but dual-key page-navigation evidence was not observed"
+    },
+    {
+      "name": "network_data_plane",
+      "status": "PARTIAL",
+      "detail": "same guest network evidence PARTIAL; network_data_plane NOT RUN"
+    },
+    {
+      "name": "device_state",
+      "status": "PASS",
+      "detail": "live normalized state available"
+    },
+    {
+      "name": "malware_detection",
+      "status": "NOT RUN",
+      "detail": "static strings are REVIEW only; no AV/YARA/dynamic malware sandbox"
+    },
+    {
+      "name": "burner_submission",
+      "status": "NOT RUN",
+      "detail": "submit_enabled=false; no approval/rejection or state mutation"
+    }
+  ],
+  "evidence": [
+    "evidence/smoke-summary.json"
+  ],
+  "notes": [
+    "The implementation work is PASS in virtual-device scope; the reviewed firmware remains SIM_PARTIAL.",
+    "No credentials, Wi-Fi password, internal endpoint or full evidence ZIP were committed.",
+    "qemu-unified still couples arbitrary firmware execution to bundled UIFlow2/BLE probe; qemu-wifi is used for generic StickS3 network-claiming firmware."
+  ]
+}
