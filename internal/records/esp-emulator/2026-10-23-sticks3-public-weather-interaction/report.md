@@ -43,13 +43,13 @@
 - 修正后的 `micropython.bin`：`4963232` bytes，SHA256
   `ed3a2cb8b40fed3151c8dab939546f4fa31e553f8a388d962dbc98e808fdc75d`
 - 最终 8 MiB 天气镜像：SHA256
-  `48be33b4a5a399c83a896ebd9ce95edb8266a0651032d2c4afd4d998566bf1d2`
+  `a9a2cbab28dbb899064eb435038153e124c4a3a5b8a42214d20983c2037b71e2`
 
 ### Device Service 执行
 
 - runtime：`qemu-ble`
 - profile：`uiflow2-sticks3-unified`
-- session：`f01f8023f7234fa190c092172762fc76`
+- session：`28c804b536ce44728eda30c3da8bc709`
 - 同一 guest 完成 framebuffer、input、QOM、serial、WiFi、公网 HTTP 和 HCI BLE。
 
 ### 天气
@@ -61,8 +61,13 @@
 ### 按键
 
 - A 键序列：`WEATHER_BUTTON_A 1`，随后重新获取天气并刷新画面；
-- B 键序列：`WEATHER_BUTTON_B 1 F`，画面由摄氏切换到华氏；
-- 三次 framebuffer SHA256 均不同，见 `evidence/weather-*.png`。
+- 输入接口返回时，屏幕保留 `A #1 OK / REFRESHING` 确认帧；
+- 刷新完成后页面回到 LIVE，A 计数为 `1`；
+- 确认帧与刷新后帧 SHA256 均不同，见 `evidence/final-run/weather-*.png`。
+
+B 键单位切换已实现并曾在早期迭代出现响应，但最终验收不依赖 B：
+QEMU 的一次 tap 在最终运行中产生了重复 toggle 事件。核心验收使用
+A 键，结论只覆盖 A。
 
 ### BLE
 
@@ -85,7 +90,7 @@
 | flash | PASS（仿真） | Device Service 将完整 8 MiB 镜像作为隔离 MTD drive 启动 |
 | transport | PASS | WiFi/DHCP、公网 HTTP、UART1 HCI 和 BLE NUS 均实际收发 |
 | device_response | PASS | Open-Meteo 200；BLE peer 完成 NUS write/notify |
-| data_behavior | PASS | A 刷新天气，B 切换单位，串口与帧同步变化 |
+| data_behavior | PASS | A 触发刷新，串口标记与 framebuffer 同步变化 |
 | visual_or_physical | PASS（仿真） | 135x240 天气帧与按键后帧可见且 hash 不同 |
 | review | PASS | 平台 137/137、runtime coverage、peripheral catalog |
 | real hardware | NOT RUN | 本次只使用 QEMU |

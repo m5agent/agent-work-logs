@@ -70,7 +70,7 @@ def draw_centered(text, y, size, color, background=BG):
 
 def draw_header(status="CONNECTING", status_color=WARN):
     display.fillScreen(BG)
-    draw_centered("SHENZHEN", 8, 2, TEXT)
+    draw_centered("SHENZHEN", 9, 1, TEXT)
     display.fillCircle(12, 44, 4, status_color)
     display.setTextSize(1)
     display.setTextColor(MUTED, BG)
@@ -108,14 +108,15 @@ def draw_weather(data, cache=False):
     if unit_f:
         temperature = temperature * 9.0 / 5.0 + 32.0
     unit = "F" if unit_f else "C"
-    draw_centered("%.0f%s" % (temperature, unit), 64, 4, TEXT)
-    draw_centered(weather_name(data["code"]), 104, 2, ACCENT)
+    draw_centered("%.0f%s" % (temperature, unit), 68, 3, TEXT)
+    condition = weather_name(data["code"])
+    draw_centered(condition, 108, 2 if len(condition) <= 7 else 1, ACCENT)
 
     display.fillRect(8, 126, 119, 48, CARD)
     display.setTextSize(1)
     display.setTextColor(MUTED, CARD)
     display.setCursor(14, 132)
-    display.print("HUMIDITY")
+    display.print("HUM")
     display.setCursor(73, 132)
     display.print("WIND")
     display.setTextSize(2)
@@ -135,7 +136,12 @@ def draw_weather(data, cache=False):
     display.setCursor(10, 194)
     display.print("HI %.0f  LO %.0f" % (data["high"], data["low"]))
     display.drawLine(8, 207, 126, 207, 0x2A3942)
-    draw_centered("A REFRESH  B UNIT", 214, 1, TEXT)
+    display.setTextSize(1)
+    display.setTextColor(TEXT, BG)
+    display.setCursor(10, 214)
+    display.print("A REFRESH")
+    display.setCursor(89, 214)
+    display.print("B UNIT")
     display.setCursor(9, 226)
     display.setTextColor(OK, BG)
     display.print("A:%d  B:%d" % (button_a_count, button_b_count))
@@ -147,7 +153,7 @@ def draw_message(title, detail, color=WARN):
     if display is None:
         return
     draw_header(title, color)
-    draw_centered(title, 92, 2, color)
+    draw_centered(title, 88, 2 if len(title) <= 7 else 1, color)
     draw_centered(detail[:17], 122, 1, MUTED)
     draw_centered("A REFRESH", 218, 1, TEXT)
 
@@ -290,7 +296,7 @@ def fetch_weather():
 
 def refresh_weather():
     global weather, last_refresh_ms
-    draw_message("UPDATING", "PUBLIC INTERNET", ACCENT)
+    draw_message("UPDATING", "OPEN-METEO", ACCENT)
     try:
         connect_wifi()
         weather = fetch_weather()
@@ -330,9 +336,9 @@ def button_a():
     button_a_count += 1
     emit("WEATHER_BUTTON_A", button_a_count)
     draw_header("BUTTON A", WARN)
-    draw_centered("A #%d OK" % button_a_count, 92, 3, WARN)
+    draw_centered("A #%d OK" % button_a_count, 92, 2, WARN)
     draw_centered("REFRESHING", 132, 1, TEXT)
-    time.sleep_ms(700)
+    time.sleep_ms(1400)
     refresh_requested = True
 
 
@@ -342,9 +348,9 @@ def button_b():
     unit_f = not unit_f
     emit("WEATHER_BUTTON_B", button_b_count, "F" if unit_f else "C")
     draw_header("BUTTON B", ACCENT)
-    draw_centered("B #%d OK" % button_b_count, 92, 3, ACCENT)
+    draw_centered("B #%d OK" % button_b_count, 92, 2, ACCENT)
     draw_centered("UNIT %s" % ("F" if unit_f else "C"), 132, 2, TEXT)
-    time.sleep_ms(500)
+    time.sleep_ms(1200)
     if weather is not None:
         draw_weather(weather)
 
