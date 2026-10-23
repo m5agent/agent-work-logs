@@ -4,7 +4,8 @@
 - 结果：`PARTIAL`
 - 工作类型：`code_change`
 - 问题来源：用户要求每个设备选取 3 个热门 M5Burner 用户固件，在模拟器烧录并测试，记录错误并修复
-- 源码版本：`m5agent/m5stack-esp-emulator @ 21c9c2790a0708ab0a1a91945a8ccd536e43fbda`
+- 源码版本：`m5agent/m5stack-esp-emulator @ 22836687aa30f5fc170669fbfaeb95cf26b6b5af`
+- 合并前远端基线：`48960468a297a47f66584a363f21df1b7a20d0cc`
 - QEMU 基线：ESP32-S3 `da100c909249926b9f4458f18e4f2d216d08f51a`；ESP32-C6 `febae182e132e4055529be423a818225ebddaa3a`
 - 环境：macOS Apple Silicon；Device Service `/api/v1`；QEMU 9.2.2；无真机
 
@@ -25,13 +26,13 @@ PaperMono、StackChan、StickS3、StopWatch 的 3/3 样本均 `PASS`；AtomS3R �
 banner，单跑 `core2-audio` 和 `core2-power-monitor` 均为 `PASS`，说明仍是
 已知 Core2 启动缓存/时序抖动，而不是音频或 INA3221 数据面回归。
 
-本记录是纯仿真证据。真实硬件验证为 `NOT RUN`，不得据此对外声明用户固件
-或修复已在真机通过。
+本记录属于虚拟设备验证，可用于复现外部结论，但不得描述为物理硬件测量；
+真实硬件验证仍为 `NOT RUN`。
 
 ## 关键证据
 
 - 用户固件矩阵：38 个样本，`PASS=24`、`PARTIAL=10`、`FAIL=4`。
-- 平台测试：152/152 `PASS`。
+- 平台测试：156/156 `PASS`。
 - `runtime_coverage.py --check`：`PASS`。
 - `peripheral_catalog.py --check`：`PASS`。
 - 全量 UIFlow2 外设矩阵：65/67 `PASS`；两个 Core2 失败单跑均 `PASS`。

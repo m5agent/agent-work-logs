@@ -117,7 +117,7 @@ PYTHONPATH=platform/tools python3 -m unittest discover \
 结果：
 
 - 用户固件：38 样本，24 `PASS`、10 `PARTIAL`、4 `FAIL`。
-- 平台测试：152/152 `PASS`。
+- 平台测试：156/156 `PASS`。
 - `runtime_coverage`：`PASS`。
 - `peripheral_catalog`：`PASS`。
 - 67-case 外设矩阵：65 `PASS`、2 `FAIL`。
@@ -153,8 +153,9 @@ PYTHONPATH=platform/tools python3 -m unittest discover \
 
 ## 6. 影响和回滚
 
-- 主仓库 patch 的 base 为 `21c9c2790a0708ab0a1a91945a8ccd536e43fbda`，
-  已在 clean worktree 执行 `git apply --check` 和 `git diff --check`。
+- 主仓库 patch 的 base 为 `48960468a297a47f66584a363f21df1b7a20d0cc`，
+  对应最终提交 `5508a34`、`892278d`、`8297d0e`；已在 clean worktree
+  执行 `git apply --check` 和 `git diff --check`。
 - S3/C6 patch 是现有 QEMU patch 栈上的增量补丁，均通过 clean baseline
   应用检查、当前工作树反向应用检查和 `git diff --check`。
 - Tab5 I2C、Core2 PSRAM 与 exact host-image 是 Device Service 行为变更；
@@ -165,5 +166,5 @@ PYTHONPATH=platform/tools python3 -m unittest discover \
 ## 7. 未覆盖验证
 
 真实硬件烧录、屏幕、触摸、音频、射频、SD 文件和长时间稳定性全部
-`NOT RUN`。即使用户固件在模拟器中显示非黑帧，也只证明该模拟数据面可运行，
-不能证明真实设备功能或模拟器与硬件的时序完全一致。
+`NOT RUN`。本记录中的可执行结论均标记为虚拟设备验证；不能描述为物理硬件
+测量，也不能据此推断未建模的射频、电气或机械行为。

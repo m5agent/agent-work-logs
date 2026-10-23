@@ -1,3 +1,16 @@
+diff --git a/.gitignore b/.gitignore
+index d4c04d0..87dcc32 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -4,6 +4,8 @@ __pycache__/
+ .work/
+ /upstream/
+ /platform/.cache/
++/config-temp/
++/build-M5STACK_*/
+ node_modules/
+ *.log
+ /dist/
 diff --git a/README.md b/README.md
 index ea6ba4f..fe2b01a 100644
 --- a/README.md
@@ -19,10 +32,10 @@ index ea6ba4f..fe2b01a 100644
  - [Tab5 暂缓项](docs/tab5-deferred-backlog.md)
  - [网络模拟方案](docs/network-simulation-plan.md)
 diff --git a/docs/device-service-api.md b/docs/device-service-api.md
-index 1d90e3e..75c8315 100644
+index 00c6930..cb2c23c 100644
 --- a/docs/device-service-api.md
 +++ b/docs/device-service-api.md
-@@ -583,8 +583,17 @@ curl -sS -H 'Content-Type: application/json' \
+@@ -671,8 +671,17 @@ curl -sS -H 'Content-Type: application/json' \
  ```
  
  The first run prepares and verifies a virtual flash through the backend's
@@ -937,28 +950,28 @@ index ee74010..003de98 100644
  ```
  
  补丁不包含 C6 根目录 `meson.build` 的本地构建绕过。
-diff --git a/patches/qemu-m5stack-peripherals/0021-sticks3-st7789-panel-id.patch b/patches/qemu-m5stack-peripherals/0021-sticks3-st7789-panel-id.patch
-index 256ab79..3024d1b 100644
---- a/patches/qemu-m5stack-peripherals/0021-sticks3-st7789-panel-id.patch
-+++ b/patches/qemu-m5stack-peripherals/0021-sticks3-st7789-panel-id.patch
-@@ -2,11 +2,10 @@ diff --git a/hw/m5stopwatch/m5sticks3.c b/hw/m5stopwatch/m5sticks3.c
- index d268466..c095a95 100644
- --- a/hw/m5stopwatch/m5sticks3.c
- +++ b/hw/m5stopwatch/m5sticks3.c
--@@ -68,6 +68,7 @@ void m5sticks3_board_init(MemoryRegion *sys_mem, DeviceState *intmatrix,
+diff --git a/patches/qemu-m5stack-peripherals/0022-sticks3-st7789-panel-id.patch b/patches/qemu-m5stack-peripherals/0022-sticks3-st7789-panel-id.patch
+new file mode 100644
+index 0000000..3024d1b
+--- /dev/null
++++ b/patches/qemu-m5stack-peripherals/0022-sticks3-st7789-panel-id.patch
+@@ -0,0 +1,11 @@
++diff --git a/hw/m5stopwatch/m5sticks3.c b/hw/m5stopwatch/m5sticks3.c
++index d268466..c095a95 100644
++--- a/hw/m5stopwatch/m5sticks3.c
+++++ b/hw/m5stopwatch/m5sticks3.c
 +@@ -68,5 +68,6 @@ void m5sticks3_board_init(MemoryRegion *sys_mem, DeviceState *intmatrix,
-      qdev_prop_set_uint32(panel, "vis-height", 240);
-      qdev_prop_set_uint32(panel, "offset-x", 52);
-      qdev_prop_set_uint32(panel, "offset-y", 40);
- +    qdev_prop_set_uint32(panel, "read-id", 0x00000081);
-      qdev_prop_set_uint32(panel, "key-a-pin", 11);
-      qdev_prop_set_uint32(panel, "key-b-pin", 12);
--     qdev_prop_set_bit(panel, "infer-command", true);
-diff --git a/patches/qemu-m5stack-peripherals/0022-user-firmware-hot-samples.patch b/patches/qemu-m5stack-peripherals/0022-user-firmware-hot-samples.patch
++     qdev_prop_set_uint32(panel, "vis-height", 240);
++     qdev_prop_set_uint32(panel, "offset-x", 52);
++     qdev_prop_set_uint32(panel, "offset-y", 40);
+++    qdev_prop_set_uint32(panel, "read-id", 0x00000081);
++     qdev_prop_set_uint32(panel, "key-a-pin", 11);
++     qdev_prop_set_uint32(panel, "key-b-pin", 12);
+diff --git a/patches/qemu-m5stack-peripherals/0023-user-firmware-hot-samples.patch b/patches/qemu-m5stack-peripherals/0023-user-firmware-hot-samples.patch
 new file mode 100644
 index 0000000..25bfdda
 --- /dev/null
-+++ b/patches/qemu-m5stack-peripherals/0022-user-firmware-hot-samples.patch
++++ b/patches/qemu-m5stack-peripherals/0023-user-firmware-hot-samples.patch
 @@ -0,0 +1,516 @@
 +diff --git a/hw/m5stopwatch/co5300.c b/hw/m5stopwatch/co5300.c
 +index 9d0948b..d263d67 100644
@@ -1477,22 +1490,38 @@ index 0000000..25bfdda
 +         HELPER(debug_exception)(env, env->pc, cause);
 +     }
 diff --git a/patches/qemu-m5stack-peripherals/README.md b/patches/qemu-m5stack-peripherals/README.md
-index 4f30156..ae72df9 100644
+index 0d05362..ec62377 100644
 --- a/patches/qemu-m5stack-peripherals/README.md
 +++ b/patches/qemu-m5stack-peripherals/README.md
-@@ -112,6 +112,7 @@ git apply /path/to/qemu-core2-openmac-wifi/0001-esp32-openmac-wifi-model.patch
+@@ -78,6 +78,8 @@ This patch is incremental to `qemu-multi-board-uiflow2` and
+   Space, Tab, Backspace and FN-arrow combinations.
+ - CS-gated direct SPI panel ID reads so M5GFX autodetection probes using
+   unselected pin groups do not all observe the same ST7789 identity.
++- StickS3 panel identification as ST7789 (`0x81`) instead of inheriting the
++  generic ST7735 (`0x7683`) ID, which made M5GFX select a 128x128 AtomS3R path.
+ - An ESP32-S3 WiFi MAC/DMA device at `0x60033000` sharing the OpenMAC WLAN
+   access-point/data-frame state machine with the classic ESP32 model. It uses
+   the S3 RX/TX descriptor layout, S3 RX metadata header, WLAN interrupt source
+@@ -110,6 +112,8 @@ git apply /path/to/qemu-core2-openmac-wifi/0001-esp32-openmac-wifi-model.patch
  git apply /path/to/0019-esp32s3-wifi-mac.patch
  git apply /path/to/0020-m5ioe1-pa-output-state.patch
- git apply /path/to/0021-sticks3-st7789-panel-id.patch
-+git apply /path/to/0022-user-firmware-hot-samples.patch
+ git apply /path/to/0021-esp32s3-uart2-chardev.patch
++git apply /path/to/0022-sticks3-st7789-panel-id.patch
++git apply /path/to/0023-user-firmware-hot-samples.patch
  ninja -C build qemu-system-xtensa
  ```
  
-@@ -148,6 +149,15 @@ old value, M5GFX's LGA56 autodetection accepted the AtomS3R probe and mapped
- the application through a 128x128 ST7735 panel; a normal 240x135 StickS3 layout
- therefore appeared as only a clipped corner.
+@@ -145,6 +149,21 @@ QEMU's third serial chardev. StackChan uses it for external HCI because UART1
+ is dedicated to the SCS servo bus. Without the mapping, guest HCI commands
+ were write-only and NimBLE timed out waiting for a controller acknowledgement.
  
-+`0022-user-firmware-hot-samples.patch` adds the regressions found by booting
++`0022-sticks3-st7789-panel-id.patch` changes StickS3's modelled panel identity
++from the generic ST7735 `0x7683` default to the ST7789 `0x81` family. With the
++old value, M5GFX's LGA56 autodetection accepted the AtomS3R probe and mapped
++the application through a 128x128 ST7735 panel; a normal 240x135 StickS3 layout
++therefore appeared as only a clipped corner.
++
++`0023-user-firmware-hot-samples.patch` adds the regressions found by booting
 +three popular M5Burner images per available ESP device. It enables the S3 LEDC
 +register layout used by Cardputer Meshtastic, preserves PSRAM cache control
 +bits, fixes APPCPU reset/mailbox startup and the `0xff` CPU-id sentinel alias,
@@ -1525,10 +1554,10 @@ index b5868a8..659316e 100644
          {"id": "buzzer", "model": "buzzer"},
          {"id": "can", "model": "can"},
 diff --git a/platform/tests/test_device_service.py b/platform/tests/test_device_service.py
-index 57bfc03..ad2cfb4 100644
+index 752325b..8c44033 100644
 --- a/platform/tests/test_device_service.py
 +++ b/platform/tests/test_device_service.py
-@@ -142,6 +142,48 @@ class DeviceServiceUnitTests(unittest.TestCase):
+@@ -159,6 +159,48 @@ class DeviceServiceUnitTests(unittest.TestCase):
              8 << 20,
          )
  
@@ -1577,7 +1606,7 @@ index 57bfc03..ad2cfb4 100644
      def test_segmented_firmware_rejects_overlap(self):
          artifact = self.service.upload_artifact(b"APP")
          with self.assertRaises(Exception) as context:
-@@ -1363,6 +1405,73 @@ class DeviceServiceUnitTests(unittest.TestCase):
+@@ -1705,6 +1747,73 @@ class DeviceServiceUnitTests(unittest.TestCase):
              "complete_flash_image_required",
          )
  
@@ -1874,7 +1903,7 @@ index 0000000..bb8721b
 +if __name__ == "__main__":
 +    unittest.main()
 diff --git a/platform/tools/device_service.py b/platform/tools/device_service.py
-index 78f3073..e8a1ae8 100644
+index cad24ca..966032f 100644
 --- a/platform/tools/device_service.py
 +++ b/platform/tools/device_service.py
 @@ -64,6 +64,15 @@ from network_lane import normalize_i2c_device  # noqa: E402
@@ -1893,7 +1922,7 @@ index 78f3073..e8a1ae8 100644
  QMP_COMMAND_TIMEOUT = 2
  QMP_START_TIMEOUT = 60
  EXCLUDED_DEVICES = {
-@@ -882,7 +891,7 @@ def load_device_specs() -> dict[str, DeviceSpec]:
+@@ -997,7 +1006,7 @@ def load_device_specs() -> dict[str, DeviceSpec]:
              qemu=qemu,
              rom_dir=rom_dir,
              efuse_driver=backend.get("efuse_driver"),
@@ -1902,7 +1931,7 @@ index 78f3073..e8a1ae8 100644
              env=row.get("env", {}),
              mode=row["mode"],
              expected_size=parse_size(row.get("expected_size")),
-@@ -2433,7 +2442,27 @@ class DeviceSession:
+@@ -2720,7 +2729,27 @@ class DeviceSession:
              )
          frame_size = self.spec.expected_size or (1, 1)
          with self._lock:
@@ -1931,7 +1960,7 @@ index 78f3073..e8a1ae8 100644
              self._record_event("input", spec=spec, action=action)
          return {
              "session_id": self.id,
-@@ -3254,6 +3283,8 @@ class Tab5DeviceSession(DeviceSession):
+@@ -3562,6 +3591,8 @@ class Tab5DeviceSession(DeviceSession):
              "--gdb", str(self._gdb_port),
              "--timeout", f"{int(self.ttl_seconds + 120)}s",
          ]
@@ -1940,7 +1969,7 @@ index 78f3073..e8a1ae8 100644
          try:
              self._proc = subprocess.Popen(
                  command,
-@@ -3823,14 +3854,20 @@ class DeviceService:
+@@ -4131,14 +4162,20 @@ class DeviceService:
                  }
              work_dir.mkdir(parents=True, exist_ok=True)
              try:
@@ -1963,7 +1992,7 @@ index 78f3073..e8a1ae8 100644
                          _padded(image.read_bytes(), spec.flash_size)
                      )
                  else:
-@@ -4265,11 +4302,28 @@ def validate_complete_flash_image(
+@@ -4581,11 +4618,28 @@ def validate_complete_flash_image(
              422,
          )
      app_images = []
@@ -1992,7 +2021,7 @@ index 78f3073..e8a1ae8 100644
              raise ServiceError(
                  "direct_flash_layout_invalid",
                  f"app partition {partition['label']!r} is invalid: "
-@@ -4309,6 +4363,7 @@ def validate_complete_flash_image(
+@@ -4625,6 +4679,7 @@ def validate_complete_flash_image(
          "bootloader_offset": bootloader_offset,
          "bootloader_chip": bootloader.get("chip"),
          "app_partitions": app_images,
@@ -3089,44 +3118,3 @@ index 0000000..3c969c5
 +
 +if __name__ == "__main__":
 +    main()
-diff --git a/tests/uiflow2/run_peripheral_matrix.py b/tests/uiflow2/run_peripheral_matrix.py
-index 6112f50..ea512e7 100644
---- a/tests/uiflow2/run_peripheral_matrix.py
-+++ b/tests/uiflow2/run_peripheral_matrix.py
-@@ -798,13 +798,13 @@ CASES = [
-             "STAMPLC_RTC 2026-10-22 07:08:09",
-         ],
-         "qom": [
--            ("/machine/ina226", "bus-voltage-mv", "12000"),
--            ("/machine/ina226", "current-ma", "500"),
--            ("/machine/ina226", "shunt-ohms", "0.08"),
-+            ("/machine/ina226-40", "bus-voltage-mv", "12000"),
-+            ("/machine/ina226-40", "current-ma", "500"),
-+            ("/machine/ina226-40", "shunt-ohms", "0.08"),
-         ],
-         "qom_steps": [
--            (1.0, "/machine/ina226", "bus-voltage-mv", "15000"),
--            (0, "/machine/ina226", "current-ma", "750"),
-+            (1.0, "/machine/ina226-40", "bus-voltage-mv", "15000"),
-+            (0, "/machine/ina226-40", "current-ma", "750"),
-         ],
-         "qom_sequence_settle": 1.5,
-     },
-@@ -2083,7 +2083,7 @@ CASES = [
-         "wait": "8",
-         "inputs": ["key:a"],
-         "qom_set_boot": [
--            ("/machine/lm75", "temperature-c", "37.5"),
-+            ("/machine/lm75-48", "temperature-c", "37.5"),
-         ],
-         "allow_static_frame": True,
-         "frame_color": {"x": 4, "y": 4, "label": "StamPLC LM75"},
-@@ -2148,7 +2148,7 @@ CASES = [
-         "wait": "5",
-         "inputs": ["key:a"],
-         "qom": [
--            ("/machine/aw9523", "input-bits", "61680"),
-+            ("/machine/aw9523-59", "input-bits", "61680"),
-         ],
-         "allow_static_frame": True,
-         "frame_color": {"x": 4, "y": 4, "label": "StamPLC onboard IO"},
