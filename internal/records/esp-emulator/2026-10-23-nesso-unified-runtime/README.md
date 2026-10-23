@@ -40,6 +40,8 @@ Nesso N1 现在可以在一个 QEMU C6 guest 中同时运行：
 - BLE scan/connect/NUS subscribe/write/guest RX/notify ACK 全通过；
 - Device Service evidence ZIP SHA256
   `c884baa1e88c485b274182bb407af12db2331452c64c8c61e4f3b466a6c099d0`；
+- full 67-case matrix 首轮 `65 PASS / 2 FAIL`；StamPLC 单独重跑 PASS，
+  Core2 第一次重跑 FAIL、第二次重跑 PASS，仍按 `PARTIAL` 记录；
 - 平台测试 `160/160 PASS`；
 - Nesso 原有设备组 `5/5 PASS`；
 - `RUNTIME_COVERAGE_OK`、`PERIPHERAL_CATALOG_OK`。
@@ -55,6 +57,8 @@ Nesso N1 现在可以在一个 QEMU C6 guest 中同时运行：
   HCI UART 构建配置
 - [`evidence/device-service.summary.json`](evidence/device-service.summary.json)：
   Device Service lease 摘要
+- [`evidence/full-matrix.summary.json`](evidence/full-matrix.summary.json)：
+  full matrix 首轮与重跑边界
 
 ## 未覆盖项
 
@@ -62,5 +66,6 @@ Nesso N1 现在可以在一个 QEMU C6 guest 中同时运行：
 - 原生 C6 Bluetooth controller/radio、RF、安全、距离和共存：`NOT RUN`；
 - stock Nesso UIFlow2 `hardware.RGB()`：返回 `None`，`NOT RUN`；
 - 物理 Nesso N1：`NOT RUN`；
-- 最新 full 67-case matrix：本记录未重跑；
+- full matrix 的两个失败均为既有非 C6 间歇项，不把重跑成功改写成
+  首轮 `67/67`；
 - 非 UIFlow2 固件是否使用相同 HCI UART 配置：`NOT RUN`。

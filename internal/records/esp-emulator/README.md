@@ -2,8 +2,8 @@
 
 | 日期 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- |
-| 2026-10-23 | Nesso N1 单 QEMU 板级外设与 UART1 HCI BLE | PASS（显示/触摸、PI4IOE、电源、BMI270、SX1262、IR、蜂鸣器 + Bumble NUS GATT 同实例；C6 WiFi、RGB 与真机 NOT RUN） | [查看](2026-10-23-nesso-unified-runtime/) |
-| 2026-10-23 | NanoC6 单 QEMU 板级外设与 UART1 HCI BLE | PASS（RGB/按键/蓝灯/RMT IR + Bumble NUS GATT 同实例；C6 WiFi、原生 RF 与真机 NOT RUN） | [查看](2026-10-23-nanoc6-board-hci-ble/) |
+| 2026-10-23 | Nesso N1 单 QEMU 板级外设与 UART1 HCI BLE | PASS（显示/触摸、PI4IOE、电源、BMI270、SX1262、IR、蜂鸣器 + Bumble NUS GATT 同实例；full matrix 65/67 + 两个既有间歇项重跑 PASS；C6 WiFi、RGB 与真机 NOT RUN） | [查看](2026-10-23-nesso-unified-runtime/) |
+| 2026-10-23 | NanoC6 单 QEMU 板级外设与 UART1 HCI BLE | PASS（RGB/按键/蓝灯/RMT IR + Bumble NUS GATT 同实例；full matrix 65/67 + 两个既有间歇项重跑 PASS；C6 WiFi、原生 RF 与真机 NOT RUN） | [查看](2026-10-23-nanoc6-board-hci-ble/) |
 | 2026-10-23 | 13 设备 38 个热门用户固件批量烧录、运行与模拟器修复 | PARTIAL（24 PASS / 10 PARTIAL / 4 FAIL；S3/C6/Tab5/Core2 路径修复；67-case 65 PASS，2 个失败单跑 PASS；真机 NOT RUN） | [查看](2026-10-23-user-firmware-hot-samples/) |
 | 2026-10-23 | Core2 单 QEMU 板级/WiFi/BLE 统一运行时 | PASS（一个 lease 同时完成显示/触摸/电源/INA3221/IMU/RTC/音频/麦克风/OpenMAC WiFi/HTTP/UART1 BLE；3/3 首轮；真机、公网、RF 与广泛 cache 边界 NOT RUN/PARTIAL） | [查看](2026-10-23-core2-unified-runtime/) |
 | 2026-10-23 | StamPLC 单 QEMU 板级/WiFi/BLE 统一运行时 | PASS（一个 lease 同时完成显示/按键/RGB/继电器/输入/INA226/LM75/RTC/CAN/RS485/蜂鸣器/WiFi/HTTP/UART1 BLE；真机、公网与安全/RF NOT RUN） | [查看](2026-10-23-stamplc-unified-runtime/) |

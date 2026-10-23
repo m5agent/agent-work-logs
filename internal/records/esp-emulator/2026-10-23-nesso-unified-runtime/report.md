@@ -88,6 +88,9 @@ stock Nesso UIFlow2 `hardware.RGB()` 返回 `None`，且现有 Nesso 外设目�
 - Device Service：`PASS`，一个 guest；
 - Nesso 原有设备组：`5/5 PASS`；
 - 平台测试：`160/160 PASS`。
+- full matrix 首轮：`65 PASS / 2 FAIL`；
+- StamPLC 重跑：第 1 次 `PASS`；
+- Core2 重跑：第 1 次 `FAIL`、第 2 次 `PASS`。
 
 ## 验证边界
 
@@ -96,7 +99,8 @@ stock Nesso UIFlow2 `hardware.RGB()` 返回 `None`，且现有 Nesso 外设目�
 - 不声明 RF 范围、安全、共存或吞吐；
 - stock `hardware.RGB()` 在当前固件返回 `None`，不纳入 PASS；
 - 没有物理 Nesso N1 证据；
-- 最新 full 67-case matrix 未在本记录中重跑。
+- full matrix 仍保留首轮 `65/67`，不能改写成 `67/67`；两个失败均为
+  既有非 C6 间歇项。
 
 ## 风险与回滚
 

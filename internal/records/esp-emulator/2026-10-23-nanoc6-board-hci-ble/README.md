@@ -41,6 +41,8 @@ Device Service 新增 `runtime=qemu-ble`,
   `status=PASS`、`guest_process_count=1`、`wifi=NOT RUN`；
 - Device Service evidence ZIP SHA256
   `3feb4e8f06772a334c3848e943866ca966f2239d3ffc3e32a3fb957983e8e457`；
+- full 67-case matrix 首轮 `65 PASS / 2 FAIL`；StamPLC 单独重跑 PASS，
+  Core2 第一次重跑 FAIL、第二次重跑 PASS，仍按 `PARTIAL` 记录；
 - `RUNTIME_COVERAGE_OK`、`PERIPHERAL_CATALOG_OK`。
 
 ## 文件
@@ -58,11 +60,14 @@ Device Service 新增 `runtime=qemu-ble`,
   固件分段与完整镜像哈希
 - [`evidence/hci-sdkconfig.fragment`](evidence/hci-sdkconfig.fragment)：
   HCI UART 构建配置
+- [`evidence/full-matrix.summary.json`](evidence/full-matrix.summary.json)：
+  full matrix 首轮与重跑边界
 
 ## 未覆盖项
 
 - QEMU ESP32-C6 WiFi：`NOT RUN`，当前 C6 machine 没有 WiFi MAC/PHY 数据面；
 - 原生 C6 Bluetooth controller/radio、RF 范围/安全/共存：`NOT RUN`；
 - 物理 NanoC6 与真实 RGB、IR、按键和 BLE：`NOT RUN`；
-- 最新 full 67-case matrix：本记录未重跑；
+- full matrix 的两个失败均为既有非 C6 间歇项，不把重跑成功改写成
+  首轮 `67/67`；
 - 非 UIFlow2 的通用 C6 固件是否具备相同 HCI UART 配置：`NOT RUN`。

@@ -149,6 +149,9 @@ Session body：
 - 平台测试：`157/157 PASS`；
 - NanoC6 原有 peripheral runner：`PASS`；
 - Device Service：一个 lease `PASS`；
+- full matrix 首轮：`65 PASS / 2 FAIL`；
+- StamPLC 重跑：第 1 次 `PASS`；
+- Core2 重跑：第 1 次 `FAIL`、第 2 次 `PASS`；
 - RMT capture：328 bytes，SHA256
   `666821946b3596fe483a011b6517c5e96ebddabd87d73a164a1a43b8a742b118`。
 
@@ -159,7 +162,8 @@ Session body：
 - WiFi 为 `NOT RUN`，因为 QEMU C6 machine 没有 WiFi MAC/PHY 数据面；
 - BLE controller 是 Bumble HCI-offload，不是 ESP32-C6 原生 controller/radio；
 - 没有验证 RF、安全、距离、吞吐、共存或真实天线行为；
-- 没有执行最新 full 67-case matrix；
+- full matrix 仍保留首轮 `65/67`，不能改写成 `67/67`；两个失败均为
+  既有非 C6 间歇项；
 - 没有物理 NanoC6 验证。
 
 ## 风险与回滚
