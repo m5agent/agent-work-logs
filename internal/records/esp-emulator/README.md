@@ -3,6 +3,7 @@
 | 日期 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- |
 | 2026-10-23 | 13 设备 38 个热门用户固件批量烧录、运行与模拟器修复 | PARTIAL（24 PASS / 10 PARTIAL / 4 FAIL；S3/C6/Tab5/Core2 路径修复；67-case 65 PASS，2 个失败单跑 PASS；真机 NOT RUN） | [查看](2026-10-23-user-firmware-hot-samples/) |
+| 2026-10-23 | Core2 单 QEMU 板级/WiFi/BLE 统一运行时 | PASS（一个 lease 同时完成显示/触摸/电源/INA3221/IMU/RTC/音频/麦克风/OpenMAC WiFi/HTTP/UART1 BLE；3/3 首轮；真机、公网、RF 与广泛 cache 边界 NOT RUN/PARTIAL） | [查看](2026-10-23-core2-unified-runtime/) |
 | 2026-10-23 | StamPLC 单 QEMU 板级/WiFi/BLE 统一运行时 | PASS（一个 lease 同时完成显示/按键/RGB/继电器/输入/INA226/LM75/RTC/CAN/RS485/蜂鸣器/WiFi/HTTP/UART1 BLE；真机、公网与安全/RF NOT RUN） | [查看](2026-10-23-stamplc-unified-runtime/) |
 | 2026-10-23 | StackChan 单 QEMU 板级/WiFi/BLE 统一运行时 | PASS（一个 lease 同时完成显示/触摸/相机/传感器/电源/RTC/双舵机/音频/NFC/IR/WiFi/DHCP/HTTP/UART2 BLE；真机、公网与安全/RF NOT RUN） | [查看](2026-10-23-stackchan-unified-runtime/) |
 | 2026-10-23 | PaperMono 单 QEMU 板级/WiFi/BLE 统一运行时 | PASS（一个 lease 同时完成 SSD1677/触摸/按键/电源/RTC/IMU/RGB/音频/WiFi/DHCP/HTTP/BLE GATT；NFC/LoRa/mic/SD 同实例、真机、公网与安全/RF NOT RUN） | [查看](2026-10-23-papermono-unified-runtime/) |
