@@ -1,0 +1,177 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-23",
+  "kind": "code_change",
+  "overall_status": "PASS",
+  "scope": "simulation-only-not-hardware-validation",
+  "title": "StackChan unified QEMU runtime",
+  "source": {
+    "repository": "m5agent/m5stack-esp-emulator",
+    "base_commit": "af9b44e3e2b35d9daacd25f882e0120c79225b3b",
+    "result_commit": "01e1281fcfeecab162c03674c373a014e6df3f81",
+    "qemu_base_commit": "da100c909249926b9f4458f18e4f2d216d08f51a"
+  },
+  "hardware": {
+    "target": "M5Stack StackChan",
+    "real_hardware": "NOT RUN"
+  },
+  "firmware": {
+    "family": "UIFlow2 v2.5.3",
+    "variant": "M5STACK_StackChan hciuart unified probe",
+    "base_sha256": "9e6e8066ee317691556c4758911a0345ed4e62398f461b364bb90a147c6db5f9",
+    "app_sha256": "1f833ca1d7ed1b8e1bd486a0edcb438514aa613d0fbf2bd95c26c8057ca8e13f",
+    "system_fs_sha256": "ea601bca335f113fd3b168bfe78bb38b81a253de17df031d31c7a987c591338d",
+    "probe_sha256": "6ae3db16bc25ab4f2dd64c13ec808100252b51d545a92d1642ae16004d25103e",
+    "probe_bytes": 16777216
+  },
+  "execution": {
+    "environment": "macOS Apple Silicon; ESP-IDF 5.5.4; QEMU 9.2.2; Bumble; no physical DUT",
+    "session_id": "c78f4f325933403c84a13556e411bee6",
+    "guest_process_count": 1,
+    "wifi": "misc.esp32s3.wifi; controlled HTTP port 18087",
+    "ble": "UART2 H4 on GPIO31/32 to Bumble",
+    "standalone_image_snapshots": true
+  },
+  "checks": [
+    {
+      "name": "build",
+      "status": "PASS",
+      "evidence": "HCI app, system FS and complete 16 MiB image"
+    },
+    {
+      "name": "platform_tests",
+      "status": "PASS",
+      "evidence": "143/143"
+    },
+    {
+      "name": "runtime_coverage",
+      "status": "PASS",
+      "evidence": "RUNTIME_COVERAGE_OK"
+    },
+    {
+      "name": "peripheral_catalog",
+      "status": "PASS",
+      "evidence": "PERIPHERAL_CATALOG_OK"
+    },
+    {
+      "name": "qemu_uart2_patch",
+      "status": "PASS",
+      "evidence": "reverse apply check against the patched QEMU worktree"
+    },
+    {
+      "name": "standalone_unified_runner",
+      "status": "PASS",
+      "evidence": "3/3 consecutive PASS"
+    },
+    {
+      "name": "stackchan_device_matrix",
+      "status": "PASS",
+      "evidence": "8/8"
+    },
+    {
+      "name": "display_and_touch",
+      "status": "PASS",
+      "evidence": "nonblank 320x240 frame; screen and Si12T input redraw"
+    },
+    {
+      "name": "camera",
+      "status": "PASS",
+      "evidence": "GC0308 320x240, 153600-byte deterministic frame"
+    },
+    {
+      "name": "imu_magnetometer",
+      "status": "PASS",
+      "evidence": "post-driver QOM injection and guest API readback"
+    },
+    {
+      "name": "power_and_io",
+      "status": "PASS",
+      "evidence": "AXP2101, AW9523, M5IOE1 and INA226"
+    },
+    {
+      "name": "rtc_light_body_touch",
+      "status": "PASS",
+      "evidence": "PCF8563, LTR553 and Si12T"
+    },
+    {
+      "name": "servo_audio_nfc_ir",
+      "status": "PASS",
+      "evidence": "dual servo protocol, ES7210/AW88298 PCM, NFC and NEC IR"
+    },
+    {
+      "name": "wifi_scan_association_dhcp",
+      "status": "PASS",
+      "evidence": "network.WLAN scan, association and DHCP"
+    },
+    {
+      "name": "http",
+      "status": "PASS",
+      "evidence": "controlled /unified request returned 200 and UNIFIED_STACKCHAN_OK"
+    },
+    {
+      "name": "ble_external_peer",
+      "status": "PASS",
+      "evidence": "scan, connect, NUS discovery, subscribe, write, guest RX, notify ACK"
+    },
+    {
+      "name": "device_service_lease",
+      "status": "PASS",
+      "evidence": "network PASS; frame/input/state/evidence endpoints"
+    },
+    {
+      "name": "session_retention",
+      "status": "PASS",
+      "evidence": "stop purge=0 retained stopped session, frame and device state"
+    },
+    {
+      "name": "public_internet",
+      "status": "NOT RUN",
+      "evidence": "no DNS/TLS/external endpoint validation"
+    },
+    {
+      "name": "wifi_security",
+      "status": "NOT RUN",
+      "evidence": "open virtual AP only"
+    },
+    {
+      "name": "native_s3_radio",
+      "status": "NOT RUN",
+      "evidence": "MAC/DMA plus HCI-offload, not native PHY/controller"
+    },
+    {
+      "name": "full_peripheral_matrix",
+      "status": "NOT RUN",
+      "evidence": "StackChan device group only"
+    },
+    {
+      "name": "real_hardware",
+      "status": "NOT RUN",
+      "evidence": "no physical DUT operation"
+    }
+  ],
+  "evidence": [
+    "evidence/image-provenance.json",
+    "evidence/hci-sdkconfig.fragment",
+    "evidence/standalone-primary/evidence.redacted.json",
+    "evidence/standalone-primary/before.png",
+    "evidence/standalone-primary/after.png",
+    "evidence/standalone-repeat1/summary.json",
+    "evidence/standalone-repeat2/summary.json",
+    "evidence/matrix/summary.redacted.json",
+    "evidence/device-service/network.redacted.json",
+    "evidence/device-service/device-state.json",
+    "evidence/device-service/artifacts.json",
+    "evidence/device-service/before.png",
+    "evidence/device-service/after.png",
+    "evidence/manifest.redacted.txt",
+    "evidence/test-results.txt"
+  ],
+  "notes": [
+    "The lease owns one QEMU guest; Bumble and the HTTP fixture are host-side test peers.",
+    "UART1 remains the SCS servo bus; UART2 GPIO31/32 carries HCI.",
+    "The missing UART2 serial chardev mapping was the root cause of NimBLE ack timeout 19.",
+    "BMI270/BMM150 driver initialization resets early QOM values, so injection is performed at a guest marker.",
+    "One standalone attempt was interrupted by an external SIGINT and excluded; the same image subsequently passed 3/3.",
+    "The result is simulation-only and does not satisfy the external real-hardware gate."
+  ]
+}
