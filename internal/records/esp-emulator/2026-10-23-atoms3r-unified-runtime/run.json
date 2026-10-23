@@ -1,0 +1,178 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-23",
+  "kind": "code_change",
+  "overall_status": "PASS",
+  "scope": "simulation-only",
+  "title": "AtomS3R unified QEMU runtime",
+  "source": {
+    "repository": "m5agent/m5stack-esp-emulator",
+    "base_commit": "3c573947e03c6be832161ed7a04f1c4affa9229d",
+    "result_commit": "40b98d1ef71a01e3909b206cbae610df1554619d",
+    "qemu_base_commit": "da100c909249926b9f4458f18e4f2d216d08f51a",
+    "patch_prerequisites": [
+      "qemu-m5stack-peripherals/0003-m5stack-shared-spi-full.patch",
+      "qemu-core2-openmac-wifi/0001-esp32-openmac-wifi-model.patch",
+      "qemu-m5stack-peripherals/0019-esp32s3-wifi-mac.patch"
+    ]
+  },
+  "hardware": {
+    "target": "M5Stack AtomS3R",
+    "real_hardware": "NOT RUN"
+  },
+  "firmware": {
+    "family": "UIFlow2 v2.5.3",
+    "variant": "AtomS3R HCI-UART unified probe",
+    "base_sha256": "0d087dd722649b35e8c7dfe887166d69681ca553e652e7afd08b38d119302ac2",
+    "app_sha256": "a3e5e13749596532a01931a8ae2cb9daacd3c697b3f63a188da6a14afc00eb7b",
+    "probe_sha256": "142f4e4baccf9602b8231ccf1922079d5c56c4f50650fbdf41ee14da88a1f129",
+    "probe_bytes": 8388608
+  },
+  "execution": {
+    "environment": "macOS Apple Silicon; QEMU 9.2.2; Bumble; no physical DUT",
+    "session_id": "e896cad588044b5e9636eb9846eb1b3c",
+    "guest_process_count": 1,
+    "wifi": "misc.esp32s3.wifi; controlled HTTP port 18084",
+    "ble": "UART1 H4 on GPIO32/33 to Bumble"
+  },
+  "checks": [
+    {
+      "name": "build",
+      "status": "PASS",
+      "evidence": "AtomS3R HCI-UART app and complete 8 MiB image"
+    },
+    {
+      "name": "platform_tests",
+      "status": "PASS",
+      "evidence": "139/139 in the isolated result worktree"
+    },
+    {
+      "name": "runtime_coverage",
+      "status": "PASS",
+      "evidence": "RUNTIME_COVERAGE_OK"
+    },
+    {
+      "name": "peripheral_catalog",
+      "status": "PASS",
+      "evidence": "PERIPHERAL_CATALOG_OK"
+    },
+    {
+      "name": "qemu_profiles",
+      "status": "PASS",
+      "evidence": "QEMU_PROFILES_OK"
+    },
+    {
+      "name": "standalone_unified_runner",
+      "status": "PASS",
+      "evidence": "current image 3/3 consecutive PASS"
+    },
+    {
+      "name": "display",
+      "status": "PASS",
+      "evidence": "128x128; nonblack pixels 4190 before and 4168 after key"
+    },
+    {
+      "name": "button_redraw",
+      "status": "PASS",
+      "evidence": "frame SHA256 7735ab36 -> 9868ea68"
+    },
+    {
+      "name": "imu",
+      "status": "PASS",
+      "evidence": "BMI270 accel-z=1 and gyro-z=0"
+    },
+    {
+      "name": "magnetometer",
+      "status": "PASS",
+      "evidence": "BMM150 mag-x/y/z read through firmware and QOM"
+    },
+    {
+      "name": "lp5562",
+      "status": "PASS",
+      "evidence": "firmware I2C PWM write/readback and QOM RGB 128/64/32"
+    },
+    {
+      "name": "wifi_scan_association_dhcp",
+      "status": "PASS",
+      "evidence": "network.WLAN scan, association and DHCP 10.0.2.15"
+    },
+    {
+      "name": "http",
+      "status": "PASS",
+      "evidence": "controlled /unified request returned 200 and UNIFIED_ATOMS3R_OK"
+    },
+    {
+      "name": "ble_external_peer",
+      "status": "PASS",
+      "evidence": "scan, connect, NUS discovery, subscribe, write, guest RX, notify ACK"
+    },
+    {
+      "name": "device_service_lease",
+      "status": "PASS",
+      "evidence": "state=running; network PASS; frame/input/state/evidence endpoints"
+    },
+    {
+      "name": "session_retention",
+      "status": "PASS",
+      "evidence": "DELETE purge=0 retained stopped session, frame, device state and events"
+    },
+    {
+      "name": "public_internet",
+      "status": "NOT RUN",
+      "evidence": "no DNS/TLS/external endpoint validation"
+    },
+    {
+      "name": "wifi_security",
+      "status": "NOT RUN",
+      "evidence": "open virtual AP only"
+    },
+    {
+      "name": "native_s3_radio",
+      "status": "NOT RUN",
+      "evidence": "MAC/DMA plus HCI-offload, not native PHY/controller"
+    },
+    {
+      "name": "ir_physical_characterization",
+      "status": "NOT RUN",
+      "evidence": "no physical IR range or direction measurements"
+    },
+    {
+      "name": "full_peripheral_matrix",
+      "status": "NOT RUN",
+      "evidence": "targeted unified validation only"
+    },
+    {
+      "name": "real_hardware",
+      "status": "NOT RUN",
+      "evidence": "no physical DUT operation"
+    }
+  ],
+  "evidence": [
+    "evidence/image-provenance.json",
+    "evidence/hci-sdkconfig.fragment",
+    "evidence/standalone-primary/evidence.json",
+    "evidence/standalone-primary/serial.log",
+    "evidence/standalone-primary/ble-probe.redacted.log",
+    "evidence/standalone-primary/before.png",
+    "evidence/standalone-primary/after.png",
+    "evidence/standalone-repeat/evidence.json",
+    "evidence/standalone-clean/evidence.json",
+    "evidence/device-service/evidence.redacted.zip",
+    "evidence/device-service/network.json",
+    "evidence/device-service/device-state.json",
+    "evidence/device-service/device-state-final.json",
+    "evidence/device-service/session-live.json",
+    "evidence/device-service/session-events.json",
+    "evidence/device-service/session-final.json",
+    "evidence/device-service/before.png",
+    "evidence/device-service/after.png",
+    "evidence/test-results.txt"
+  ],
+  "notes": [
+    "The lease owns one QEMU guest; Bumble and HTTP are host-side test peers.",
+    "AtomS3R uses GPIO32/33 for UART1 H4 without colliding with the display or GPIO41 button.",
+    "LP5562 and BMM150 are read through their real I2C/QOM paths.",
+    "The synthetic Bumble peer address and local socket port are redacted.",
+    "The result is simulation-only and does not satisfy the external real-hardware gate."
+  ]
+}
