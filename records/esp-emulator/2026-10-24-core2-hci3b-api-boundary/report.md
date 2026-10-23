@@ -62,6 +62,7 @@ CCCD subscription，Bumble 也发出了 NUS write。该轮没有 H4 malformed pa
 | NUS write | PARTIAL | peer 已写入；guest ACK/notify 未完成 |
 | H4 parser/drop in best API-hook run | PASS | malformed 0、dropped 0 |
 | platform suite | PASS | `264/264` |
+| GitHub Actions | PASS | run `40041254086`，head `e5fbf39` |
 | physical hardware/RF | NOT RUN | 无真机验证 |
 
 ## 验证边界

@@ -32,13 +32,15 @@ native Bluetooth backend。
   final write/notify false；H2C parser error/drop 为 0；
 - 增加 nested callback budget 只改变失败点，没有闭环；
 - 平台测试：`264/264 PASS`；
+- GitHub Actions：run `40041254086` 成功；
 - 物理硬件、RF 与 coexistence：`NOT RUN`。
 
 ## 文件
 
 - `report.md`：实验、寄存器语义、结果与边界；
 - `run.json`：机器可读记录；
-- `evidence/api-boundary.summary.json`：公开脱敏实验摘要。
+- `evidence/api-boundary.summary.json`：公开脱敏实验摘要；
+- `evidence/github-actions.summary.json`：对应源码 commit 的 CI 回读。
 
 ## 未覆盖项
 
