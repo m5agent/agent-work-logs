@@ -51,7 +51,7 @@ ESP:              首轮上传 12，复跑幂等；索引 2883 -> 2895
 | device_response | 不适用 | 非硬件任务 |
 | data_behavior | PASS | 清单 549、索引 2895、远端与本地逐字节一致 |
 | visual_or_physical | 不适用 | 非硬件任务 |
-| delivery | PASS | 文档仓库已推送 `61e825a2a`；两个源仓库按要求仅本地提交 |
+| delivery | PASS | 文档仓库已推送 `61e825a2a`；两个上游仓库已提 PR（`M5-Git-Doc#1`、`m5stack-schematics-text#1`） |
 
 ## 验证边界
 

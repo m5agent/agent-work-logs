@@ -4,7 +4,7 @@
 - 结果：`PASS`（12 个新品全部生成并发布；既有 facts 快照不一致为仓库既有状态）
 - 工作类型：`code_change`
 - 问题来源：用户指出 M5-Git-Doc 与 m5stack-schematics-text 两个本地仓库未真正更新
-- 源码版本：`nuxt-m5-docs @ 61e825a2a`；`M5-Git-Doc @ eb87e13`；`m5stack-schematics-text @ 74d71a5`（两者仅本地提交，未推送）
+- 源码版本：`nuxt-m5-docs @ 61e825a2a`；两个上游仓库已通过 fork 分支提 PR（见下）
 - 环境：macOS 工作站；两个源仓库各自 `.venv`；火山 + ESP 知识库
 
 ## 结论
@@ -22,6 +22,13 @@
 - `report.md`：完整报告
 - `run.json`：结构化记录
 - `evidence/`：脱敏后的计数与校验摘要
+
+## 上游 PR
+
+- `yuyun2000/M5-Git-Doc#1`：https://github.com/yuyun2000/M5-Git-Doc/pull/1
+  （分支 `m5agent/mcp2-compat`，1 个文件 / +20 −13，OPEN）
+- `yuyun2000/m5stack-schematics-text#1`：https://github.com/yuyun2000/m5stack-schematics-text/pull/1
+  （分支 `m5agent/new-schematic-descriptions-2026-10-23`，66 个文件 / +24858 −69，OPEN）
 
 ## 未覆盖项
 
