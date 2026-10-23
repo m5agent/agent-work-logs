@@ -1,0 +1,3129 @@
+diff --git a/README.md b/README.md
+index ea6ba4f..fe2b01a 100644
+--- a/README.md
++++ b/README.md
+@@ -23,13 +23,14 @@ MicroPython 和其他完整 Flash 固件。
+ | 高保真逐设备外观建模 | `TODO` | 仅 StopWatch 接近参考质量，其余 13 台仍是通用近似外壳 |
+ | Tab5 外设完整闭环 | `partial` | 烧录、启动、1280×720 画面和触摸可用；摄像头、音频、USB、SDIO、动态 I2C 等未完成 |
+ | 网络模拟统一接入 | `TODO` | `esp-emu` 已有 WiFi/Ethernet 后端，尚未接入所有设备和自动测试 |
+-| 通用固件正式入口 | `TODO` | 支持 merged/segmented 架构，仍需 M5Burner/WebBurner 导入、静态检查和标准化 manifest |
++| 通用固件正式入口 | `partial` | Device Service 已支持 merged/segmented 与热门 M5Burner 批量仿真测试；仍需 WebBurner 导入和标准化 manifest |
+ | 服务池与持久化 | `partial` | 已支持停止/失败会话、事件、末帧和设备态跨重启恢复；尚无 warm pool、活动进程续跑和多机调度 |
+ | 最新全量矩阵与真机验证 | `NOT RUN` | 当前结论均为仿真证据 |
+ 
+ 高难度外观建模已单独记录，供后续更强的视觉/3D Agent 接手：
+ 
+ - [设备高保真建模 Backlog](docs/device-visual-fidelity-backlog.md)
++- [热门用户固件仿真矩阵](docs/user-firmware-simulation-matrix.md)
+ - [完整项目 Backlog](docs/project-backlog.md)
+ - [Tab5 暂缓项](docs/tab5-deferred-backlog.md)
+ - [网络模拟方案](docs/network-simulation-plan.md)
+diff --git a/docs/device-service-api.md b/docs/device-service-api.md
+index 1d90e3e..75c8315 100644
+--- a/docs/device-service-api.md
++++ b/docs/device-service-api.md
+@@ -583,8 +583,17 @@ curl -sS -H 'Content-Type: application/json' \
+ ```
+ 
+ The first run prepares and verifies a virtual flash through the backend's
+-esptool path. Later sessions with the same device and firmware hash copy the
+-prepared flash cache into a new per-session flash file.
++flashing path. Core2 and Tab5 use an exact host-image copy: Core2 avoids the
++intermittent LX6 ROM download handshake, while the esp-emu 0.50.0 Tab5 esptool
++path does not support upper flash regions. Later sessions with the same device
++and firmware hash copy the prepared flash cache into a new per-session flash
++file.
++
++Core2 service sessions expose the machine's supported 4 MiB PSRAM model while
++retaining the existing raw regression-runner `-m 0` mode. Tab5 sessions attach
++the board's PI4IOE, INA226, RX8130 and BMI270 register devices to I2C1 before
++boot, so application firmware sees the documented addresses rather than an
++empty bus.
+ 
+ ### Wait for boot
+ 
+diff --git a/docs/user-firmware-simulation-matrix.md b/docs/user-firmware-simulation-matrix.md
+new file mode 100644
+index 0000000..b01d1ce
+--- /dev/null
++++ b/docs/user-firmware-simulation-matrix.md
+@@ -0,0 +1,61 @@
++# User firmware simulation matrix
++
++`platform/tools/user_firmware_matrix.py` selects the most-downloaded compatible
++M5Burner images for each simulated ESP device, excludes baseline UIFlow2 when
++possible, uploads each merged image through the Device Service `/api/v1`, boots
++it, injects the board's primary input, captures serial and frame evidence, and
++stops the session with `purge=0`.
++
++This is simulation-only evidence. It does not establish real-hardware
++validation and must not be used by itself to publish a fix, issue reply, review
++or release note.
++
++## Run
++
++Start the Device Service and run selected devices:
++
++Set `M5_DEVICE_SERVICE_URL` or pass `--service-url` to point the matrix at the
++service instance.
++
++```bash
++python3 platform/tools/serve.py 8787 \
++  --state-dir platform/.cache/service \
++  --max-sessions 8 --max-per-device 4 --session-ttl 1800
++
++python3 platform/tools/user_firmware_matrix.py \
++  --service-url <device-service-url> \
++  --devices atoms3r,cardputer-adv,core2,cores3,nanoc6,nesso-n1 \
++  --per-device 3 --jobs 3 --observe-seconds 45 \
++  --out-dir <output-dir>
++```
++
++Use `--resume` with the same output directory to retry missing or intentionally
++removed sample results without changing the stored hot-firmware selection.
++
++## Status
++
++- `PASS`: the board rendered a non-blank application frame, the session stayed
++  running, and no configured fatal serial signature was observed.
++- `PARTIAL`: boot or application output exists, but frame, input, device
++  lifecycle or full application readiness is incomplete.
++- `FAIL`: boot did not reach the application, the session failed, or a fatal
++  panic/watchdog/assert was observed.
++- Devices without a display can only reach `PARTIAL`; serial boot alone is not
++  application success.
++
++The tool records the selected firmware ID, download count, SHA-256, static
++partition/image analysis, Device Service session ID, frame metrics, input
++response, serial digest and a bounded set of fatal error lines.
++
++## Boundaries
++
++- CardputerZero is an ARM64 Linux device and has no CardputerZero entry in the
++  M5Burner ESP firmware catalog.
++- Some Burner device names have fewer than three compatible, non-baseline
++  samples. The plan records the exact partial coverage instead of substituting
++  an incompatible image.
++- Tab5 service sessions attach the documented PI4IOE, INA226, RX8130 and
++  BMI270 register devices to I2C1. Uploaded Tab5 images still lack a matching
++  ELF, so AP-frame and touch capture remain unavailable.
++- Core2 sessions expose the supported 4 MiB PSRAM model. The existing Core2
++  cache/WDT startup instability remains a known simulation-only blocker.
+diff --git a/patches/qemu-esp32c6-uiflow2-adapters/0004-user-firmware-hot-samples.patch b/patches/qemu-esp32c6-uiflow2-adapters/0004-user-firmware-hot-samples.patch
+new file mode 100644
+index 0000000..c15013c
+--- /dev/null
++++ b/patches/qemu-esp32c6-uiflow2-adapters/0004-user-firmware-hot-samples.patch
+@@ -0,0 +1,797 @@
++diff --git a/hw/dma/esp_gdma.c b/hw/dma/esp_gdma.c
++index 3f3053b..9246578 100644
++--- a/hw/dma/esp_gdma.c
+++++ b/hw/dma/esp_gdma.c
++@@ -487,6 +487,7 @@ uint32_t esp_gdma_complete_out_descriptor(ESPGdmaState *s, uint32_t chan,
++     uint32_t copy;
++     uint32_t next;
++ 
+++    state->status &= ~R_GDMA_INFIFO_STATUS_FIFO_EMPTY_MASK;
++     if (!addr || !esp_gdma_read_descr(s, addr, &desc)) {
++         esp_gdma_set_status(&state->int_state,
++                             R_GDMA_INTERRUPT_OUT_DSCR_ERR_MASK);
++@@ -499,6 +500,7 @@ uint32_t esp_gdma_complete_out_descriptor(ESPGdmaState *s, uint32_t chan,
++         return 0;
++     }
++     state->suc_eof_desc_addr = addr;
+++    state->status |= R_GDMA_INFIFO_STATUS_FIFO_EMPTY_MASK;
++     next = desc.next_addr;
++     if (next) {
++         esp_gdma_push_descriptor(s, chan, ESP_GDMA_OUT_IDX, next);
++@@ -973,6 +975,10 @@ static void esp_gdma_write_chan_conf(ESPGdmaState *state, uint32_t dir, uint32_t
++             /* Check if any of the previous two bits has just been enabled */
++             if ((value & start_mask) || (value & restart_mask))
++             {
+++                if (dir == ESP_GDMA_OUT_IDX) {
+++                    s->status &=
+++                        ~R_GDMA_INFIFO_STATUS_FIFO_EMPTY_MASK;
+++                }
++                 esp_gdma_check_and_start_mem_transfer(state, chan);
++             }
++             break;
++diff --git a/hw/i2c/esp32_i2c.c b/hw/i2c/esp32_i2c.c
++index abd89fd..ef2fe4b 100644
++--- a/hw/i2c/esp32_i2c.c
+++++ b/hw/i2c/esp32_i2c.c
++@@ -27,6 +27,11 @@ static void esp32_i2c_reset_hold(Object *obj, ResetType type)
++     s->rstart_setup_reg = 0;
++     s->stop_hold_reg = 0;
++     s->stop_setup_reg = 0;
+++    s->scl_st_timeout_reg = 16;
+++    s->scl_main_st_timeout_reg = 16;
+++    s->scl_sp_conf_reg = 0;
+++    s->scl_stretch_conf_reg = 0;
+++    s->date_reg = 35656050;
++     memset(s->cmd_reg, 0, sizeof(s->cmd_reg));
++ 
++     fifo8_reset(&s->tx_fifo);
++@@ -59,8 +64,8 @@ static uint64_t esp32_i2c_read(void * opaque, hwaddr addr, unsigned int size)
++         return esp32_i2c_get_status_reg(s);
++     case A_I2C_FIFO_DATA: {
++         if (fifo8_num_used(&s->rx_fifo) == 0) {
++-            error_report("esp32_i2c: read I2C FIFO while it is empty");
++-            return 0xee;
+++            /* Hardware returns an all-ones byte for an empty RX FIFO. */
+++            return 0xff;
++         }
++         uint8_t res = fifo8_pop(&s->rx_fifo);
++         return res;
++@@ -71,7 +76,7 @@ static uint64_t esp32_i2c_read(void * opaque, hwaddr addr, unsigned int size)
++         return s->int_ena_reg;
++     case A_I2C_INT_ST:
++         return s->int_raw_reg & s->int_ena_reg;
++-    case A_I2C_CMD ... (A_I2C_CMD + ESP32_I2C_CMD_COUNT * 4):
+++    case A_I2C_CMD ... (A_I2C_CMD + (ESP32_I2C_CMD_COUNT - 1) * 4):
++         return s->cmd_reg[(addr - A_I2C_CMD) / 4];
++     case A_I2C_TIMEOUT:
++         return s->timeout_reg;
++@@ -91,6 +96,16 @@ static uint64_t esp32_i2c_read(void * opaque, hwaddr addr, unsigned int size)
++         return s->stop_hold_reg;
++     case A_I2C_STOP_SETUP:
++         return s->stop_setup_reg;
+++    case A_I2C_SCL_ST_TIME_OUT:
+++        return s->scl_st_timeout_reg;
+++    case A_I2C_SCL_MAIN_ST_TIME_OUT:
+++        return s->scl_main_st_timeout_reg;
+++    case A_I2C_SCL_SP_CONF:
+++        return s->scl_sp_conf_reg;
+++    case A_I2C_SCL_STRETCH_CONF:
+++        return s->scl_stretch_conf_reg;
+++    case A_I2C_DATE:
+++        return s->date_reg;
++     default:
++         return 0;
++     }
++@@ -142,7 +157,7 @@ static void esp32_i2c_write(void * opaque, hwaddr addr, uint64_t value, unsigned
++         s->int_ena_reg = value;
++         esp32_i2c_update_irq(s);
++         break;
++-    case A_I2C_CMD ... (A_I2C_CMD + ESP32_I2C_CMD_COUNT * 4):
+++    case A_I2C_CMD ... (A_I2C_CMD + (ESP32_I2C_CMD_COUNT - 1) * 4):
++         s->cmd_reg[(addr - A_I2C_CMD) / 4] = value;
++         break;
++     case A_I2C_TIMEOUT:
++@@ -172,6 +187,27 @@ static void esp32_i2c_write(void * opaque, hwaddr addr, uint64_t value, unsigned
++     case A_I2C_STOP_SETUP:
++         s->stop_setup_reg = value;
++         break;
+++    case A_I2C_SCL_ST_TIME_OUT:
+++        s->scl_st_timeout_reg = value;
+++        break;
+++    case A_I2C_SCL_MAIN_ST_TIME_OUT:
+++        s->scl_main_st_timeout_reg = value;
+++        break;
+++    case A_I2C_SCL_SP_CONF:
+++        /*
+++         * SCL_RST_SLV_EN is a self-clearing pulse request.  Firmware polls
+++         * this bit until the controller acknowledges and clears it.
+++         */
+++        s->scl_sp_conf_reg =
+++            value & ~R_I2C_SCL_SP_CONF_SCL_RST_SLV_EN_MASK;
+++        break;
+++    case A_I2C_SCL_STRETCH_CONF:
+++        s->scl_stretch_conf_reg =
+++            value & ~R_I2C_SCL_STRETCH_CONF_SLAVE_SCL_STRETCH_CLR_MASK;
+++        break;
+++    case A_I2C_DATE:
+++        s->date_reg = value;
+++        break;
++     default:
++         break;
++     }
++@@ -240,7 +276,12 @@ static void esp32_i2c_do_transaction(Esp32I2CState * s)
++                 error_report("esp32_i2c: Invalid command %d opcode %d", i_cmd, opcode);
++                 break;
++         }
++-        s->cmd_reg[i_cmd] = FIELD_DP32(s->cmd_reg[i_cmd], I2C_CMD, DONE, 1);
+++        /*
+++         * The command fields are consumed by the controller.  Drivers poll
+++         * DONE and the cleared low command word before reusing a slot; leaving
+++         * OPCODE/BYTE_NUM set makes that poll loop forever.
+++         */
+++        s->cmd_reg[i_cmd] = R_I2C_CMD_DONE_MASK;
++     }
++     esp32_i2c_update_irq(s);
++ }
++diff --git a/hw/misc/esp32_ledc.c b/hw/misc/esp32_ledc.c
++index 9cebea9..83053e6 100644
++--- a/hw/misc/esp32_ledc.c
+++++ b/hw/misc/esp32_ledc.c
++@@ -2,6 +2,7 @@
++ #include "hw/sysbus.h"
++ #include "qemu/log.h"
++ #include "qapi/error.h"
+++#include "hw/qdev-properties.h"
++ #include "hw/misc/esp32_ledc.h"
++ 
++ #define ESP32_LEDC_REGS_SIZE (A_LEDC_CONF_REG + 4)
++@@ -10,6 +11,17 @@ static uint64_t esp32_ledc_read(void *opaque, hwaddr addr, unsigned int size)
++ {
++     Esp32LEDCState *s = ESP32_LEDC(opaque);
++     uint64_t r = 0;
+++    if (getenv("M5SW_LEDC_TRACE")) {
+++        fprintf(stderr, "[ledc] rd %03" HWADDR_PRIx " size=%u\n", addr, size);
+++    }
+++    if (s->compact_layout && addr >= 0xa0 && addr < 0xc0) {
+++        unsigned index = (addr - 0xa0) / 8;
+++        return (addr & 4) ? s->timer_value_reg[index]
+++                          : s->timer_conf_reg[index];
+++    }
+++    if (s->compact_layout && addr == 0xd0) {
+++        return s->conf_reg;
+++    }
++     switch (addr) {
++     case A_LEDC_HSTIMER0_CONF_REG ... A_LEDC_LSTIMER3_CONF_REG:
++         r = s->timer_conf_reg[(addr - A_LEDC_HSTIMER0_CONF_REG) / 0x8];
++@@ -55,6 +67,26 @@ static void esp32_ledc_write(void *opaque, hwaddr addr,
++                             uint64_t value, unsigned int size)
++ {
++     Esp32LEDCState *s = ESP32_LEDC(opaque);
+++    if (getenv("M5SW_LEDC_TRACE")) {
+++        fprintf(stderr, "[ledc] wr %03" HWADDR_PRIx "=%08" PRIx64
+++                " size=%u\n", addr, value, size);
+++    }
+++    if (s->compact_layout && addr >= 0xa0 && addr < 0xc0) {
+++        unsigned index = (addr - 0xa0) / 8;
+++        if (addr & 4) {
+++            s->timer_value_reg[index] = value;
+++        } else {
+++            s->timer_conf_reg[index] = value;
+++            if ((value & 0xf) != 0) {
+++                s->duty_res[index] = value & 0xf;
+++            }
+++        }
+++        return;
+++    }
+++    if (s->compact_layout && addr == 0xd0) {
+++        s->conf_reg = value;
+++        return;
+++    }
++     switch (addr) {
++     case A_LEDC_HSTIMER0_CONF_REG ... A_LEDC_LSTIMER3_CONF_REG:
++         /* get duty resolution from timer config */
++@@ -111,6 +143,12 @@ static const MemoryRegionOps esp32_ledc_ops = {
++         .endianness = DEVICE_LITTLE_ENDIAN,
++ };
++ 
+++static Property esp32_ledc_props[] = {
+++    DEFINE_PROP_BOOL("compact-layout", Esp32LEDCState,
+++                     compact_layout, false),
+++    DEFINE_PROP_END_OF_LIST(),
+++};
+++
++ static void esp32_ledc_realize(DeviceState *dev, Error **errp)
++ {
++     Esp32LEDCState *s = ESP32_LEDC(dev);
++@@ -136,6 +174,7 @@ static void esp32_ledc_class_init(ObjectClass *klass, void *data)
++ {
++     DeviceClass *dc = DEVICE_CLASS(klass);
++     dc->realize = esp32_ledc_realize;
+++    device_class_set_props(dc, esp32_ledc_props);
++ }
++ 
++ static const TypeInfo esp32_ledc_info = {
++diff --git a/hw/misc/esp32c6_pcr.c b/hw/misc/esp32c6_pcr.c
++index 68d452e..24e3a34 100644
++--- a/hw/misc/esp32c6_pcr.c
+++++ b/hw/misc/esp32c6_pcr.c
++@@ -25,6 +25,9 @@
++ REG32(PCR_MSPI_CLK_CONF, 0x01C)
++     FIELD(PCR_MSPI_CLK_CONF, FAST_LS_DIV_NUM, 0,  8)
++     FIELD(PCR_MSPI_CLK_CONF, FAST_HS_DIV_NUM, 8,  8)
+++REG32(PCR_LEDC_SCLK_CONF, 0x038)
+++    FIELD(PCR_LEDC_SCLK_CONF, LEDC_SCLK_SEL, 20, 2)
+++    FIELD(PCR_LEDC_SCLK_CONF, LEDC_SCLK_EN, 22, 1)
++ REG32(SYSCON_RND_DATA,   0x0B0)
++ REG32(PCR_SYSCLK_CONF,   0x110)
++     FIELD(PCR_SYSCLK_CONF, HS_DIV_NUM,    8,  8)
++@@ -49,6 +52,8 @@ REG32(SYSCON_ORIGIN,     0x3F8) /* QEMU magic identifier "QEMU" */
++ 
++ static uint64_t esp32c6_pcr_read(void *opaque, hwaddr addr, unsigned int size)
++ {
+++    ESP32C6PcrState *s = ESP32C6_PCR(opaque);
+++
++     switch (addr) {
++     case A_PCR_MSPI_CLK_CONF: {
++         uint32_t r = 0;
++@@ -82,13 +87,18 @@ static uint64_t esp32c6_pcr_read(void *opaque, hwaddr addr, unsigned int size)
++         return SYSCON_ORIGIN_QEMU_MAGIC;
++ 
++     default:
++-        return 0;
+++        return addr < sizeof(s->regs) ? s->regs[addr / 4] : 0;
++     }
++ }
++ 
++ static void esp32c6_pcr_write(void *opaque, hwaddr addr, uint64_t value,
++                               unsigned int size)
++ {
+++    ESP32C6PcrState *s = ESP32C6_PCR(opaque);
+++
+++    if (addr < sizeof(s->regs)) {
+++        s->regs[addr / 4] = (uint32_t)value;
+++    }
++ }
++ 
++ static const MemoryRegionOps esp32c6_pcr_ops = {
++@@ -97,6 +107,17 @@ static const MemoryRegionOps esp32c6_pcr_ops = {
++     .endianness = DEVICE_LITTLE_ENDIAN,
++ };
++ 
+++static void esp32c6_pcr_reset_hold(Object *obj, ResetType type)
+++{
+++    ESP32C6PcrState *s = ESP32C6_PCR(obj);
+++    uint32_t value = 0;
+++
+++    memset(s->regs, 0, sizeof(s->regs));
+++    value = FIELD_DP32(value, PCR_LEDC_SCLK_CONF, LEDC_SCLK_SEL, 1);
+++    value = FIELD_DP32(value, PCR_LEDC_SCLK_CONF, LEDC_SCLK_EN, 1);
+++    s->regs[A_PCR_LEDC_SCLK_CONF / 4] = value;
+++}
+++
++ static void esp32c6_pcr_init(Object *obj)
++ {
++     ESP32C6PcrState *s = ESP32C6_PCR(obj);
++@@ -110,6 +131,8 @@ static void esp32c6_pcr_init(Object *obj)
++ 
++ static void esp32c6_pcr_class_init(ObjectClass *klass, void *data)
++ {
+++    ResettableClass *rc = RESETTABLE_CLASS(klass);
+++    rc->phases.hold = esp32c6_pcr_reset_hold;
++ }
++ 
++ static const TypeInfo esp32c6_pcr_info = {
++diff --git a/hw/misc/meson.build b/hw/misc/meson.build
++index f99c722..1cba2a7 100644
++--- a/hw/misc/meson.build
+++++ b/hw/misc/meson.build
++@@ -159,6 +159,8 @@ system_ss.add(when: 'CONFIG_RISCV_ESP32C3', if_true: files(
++ ))
++ 
++ system_ss.add(when: 'CONFIG_RISCV_ESP32C6', if_true: files(
+++  'esp32_ledc.c',
+++  'led.c',
++   'esp32c6_cache.c',
++   'esp32c6_i2c_ana_mst.c',
++   'esp32c6_intpri.c',
++diff --git a/hw/riscv/esp32c6.c b/hw/riscv/esp32c6.c
++index cbc874d..e85fc8d 100644
++--- a/hw/riscv/esp32c6.c
+++++ b/hw/riscv/esp32c6.c
++@@ -53,6 +53,7 @@
++ #include "hw/misc/esp32c6_soft_i2c.h"
++ #include "hw/misc/esp32c6_sx1262.h"
++ #include "hw/misc/esp32c6_i2s.h"
+++#include "hw/misc/esp32_ledc.h"
++ #include "hw/timer/esp32c6_timg.h"
++ #include "hw/timer/esp32c6_systimer.h"
++ #include "hw/ssi/esp32c6_spi.h"
++@@ -90,6 +91,7 @@ struct Esp32C6MachineState {
++     ESP32C6SpiState spi1;
++     ESP32C6GdmaState gdma;
++     ESP32C6ShaState sha;
+++    Esp32LEDCState ledc;
++     ESP32C6UsbJtagState jtag;
++     ESP32C6PcrState pcr;
++     ESP32C6LpState lp;
++@@ -395,6 +397,8 @@ static void esp32c6_machine_init(MachineState *machine)
++     object_initialize_child(OBJECT(machine), "clock", &ms->clock, TYPE_ESP32C6_CLOCK);
++     object_initialize_child(OBJECT(machine), "gdma", &ms->gdma, TYPE_ESP32C6_GDMA);
++     object_initialize_child(OBJECT(machine), "sha", &ms->sha, TYPE_ESP32C6_SHA);
+++    object_initialize_child(OBJECT(machine), "ledc", &ms->ledc, TYPE_ESP32_LEDC);
+++    qdev_prop_set_bit(DEVICE(&ms->ledc), "compact-layout", true);
++     object_initialize_child(OBJECT(machine), "timg0", &ms->timg[0], TYPE_ESP32C6_TIMG);
++     object_initialize_child(OBJECT(machine), "timg1", &ms->timg[1], TYPE_ESP32C6_TIMG);
++     object_initialize_child(OBJECT(machine), "systimer", &ms->systimer, TYPE_ESP32C6_SYSTIMER);
++@@ -459,6 +463,10 @@ static void esp32c6_machine_init(MachineState *machine)
++         qdev_realize(panel, NULL, &error_fatal);
++         esp32c3_spi_set_m5_sink(ms->spi2, panel,
++                                 esp32c6_nesso_panel_write);
+++        esp32c3_spi_set_gdma(ms->spi2, ESP_GDMA(&ms->gdma));
+++        sysbus_connect_irq(
+++            SYS_BUS_DEVICE(ms->spi2), 0,
+++            qdev_get_gpio_in(intmatrix_dev, C6_ETS_SPI2_INTR_SOURCE));
++         esp32c6_sx1262_attach_soft_spi(23, 20, 21, 22, 19, 15);
++     }
++ 
++@@ -479,6 +487,14 @@ static void esp32c6_machine_init(MachineState *machine)
++         memory_region_add_subregion_overlap(sys_mem, DR_REG_GPIO_BASE, mr, 0);
++     }
++ 
+++    /* LEDC: six channels and four timers using the compact register layout. */
+++    {
+++        sysbus_realize(SYS_BUS_DEVICE(&ms->ledc), &error_fatal);
+++        MemoryRegion *mr =
+++            sysbus_mmio_get_region(SYS_BUS_DEVICE(&ms->ledc), 0);
+++        memory_region_add_subregion_overlap(sys_mem, DR_REG_LEDC_BASE, mr, 0);
+++    }
+++
++     /* RMT: TX channels 0/1, RX channels 2/3, plus hardware symbol RAM. */
++     {
++         DeviceState *rmt = qdev_new(TYPE_ESP32C6_RMT);
++diff --git a/hw/ssi/esp32c3_spi.c b/hw/ssi/esp32c3_spi.c
++index 08546c9..f57d82e 100644
++--- a/hw/ssi/esp32c3_spi.c
+++++ b/hw/ssi/esp32c3_spi.c
++@@ -25,6 +25,22 @@
++ #define SPI1_DEBUG      0
++ #define SPI1_WARNING    0
++ 
+++#define R_SPI_DMA_CONF  0x30
+++#define DMA_RX_ENA      (1u << 27)
+++#define DMA_TX_ENA      (1u << 28)
+++#define SPI_TRANS_DONE  (1u << 12)
+++
+++static void esp32c3_spi_update_irq(ESP32C3SpiState *s)
+++{
+++    int level = !!(s->dma_int_raw & s->dma_int_ena);
+++
+++    if (s->m5_spi2 && getenv("M5SW_C6_SPI2_TRACE")) {
+++        fprintf(stderr, "[c6-spi2-irq] level=%d raw=%08x ena=%08x\n",
+++                level, s->dma_int_raw, s->dma_int_ena);
+++    }
+++    qemu_set_irq(s->irq, level);
+++}
+++
++ 
++ enum {
++     CMD_RES = 0xab,
++@@ -65,6 +81,28 @@ static uint64_t esp32c3_spi_read(void *opaque, hwaddr addr, unsigned int size)
++     ESP32C3SpiState *s = ESP32C3_SPI(opaque);
++ 
++     uint64_t r = 0;
+++    if (s->m5_spi2) {
+++        switch (addr) {
+++        case 0x10:
+++            return s->mem_user;
+++        case 0x14:
+++            return s->mem_user1;
+++        case 0x18:
+++            return s->mem_user2;
+++        case 0x1c:
+++            return s->mem_mosi_len;
+++        case 0x20:
+++            return s->c6_misc;
+++        case 0x24:
+++            return s->c6_din_mode;
+++        case 0x28:
+++            return s->c6_din_num;
+++        case 0x2c:
+++            return s->c6_dout_mode;
+++        case R_SPI_DMA_CONF:
+++            return s->dma_conf;
+++        }
+++    }
++     switch (addr) {
++         case A_SPI_MEM_CMD:
++             r = 0;
++@@ -79,26 +117,22 @@ static uint64_t esp32c3_spi_read(void *opaque, hwaddr addr, unsigned int size)
++             r = s->mem_ctrl1;
++             break;
++         case A_SPI_MEM_CTRL2:
++-            if (s->m5_spi2) {
++-                r = s->mem_user;
++-                break;
++-            }
++             r = s->mem_ctrl2;
++             break;
++         case A_SPI_MEM_CLOCK:
++-            r = s->m5_spi2 ? s->mem_user1 : s->mem_clock;
+++            r = s->mem_clock;
++             break;
++         case A_SPI_MEM_USER:
++             r = s->mem_user;
++             break;
++         case A_SPI_MEM_USER1:
++-            r = s->m5_spi2 ? s->mem_mosi_len : s->mem_user1;
+++            r = s->mem_user1;
++             break;
++         case A_SPI_MEM_USER2:
++             r = s->mem_user2;
++             break;
++         case A_SPI_MEM_MISO_DLEN:
++-            r = s->m5_spi2 ? s->mem_mosi_len : s->mem_miso_len;
+++            r = s->mem_miso_len;
++             break;
++         case A_SPI_MEM_MOSI_DLEN:
++             r = s->mem_mosi_len;
++@@ -115,6 +149,9 @@ static uint64_t esp32c3_spi_read(void *opaque, hwaddr addr, unsigned int size)
++         case 0x3c:
++             r = s->dma_int_raw;
++             break;
+++        case 0x40:
+++            r = s->dma_int_raw & s->dma_int_ena;
+++            break;
++         case 0x44:
++             r = 0;
++             break;
++@@ -235,7 +272,8 @@ static void esp32c3_spi_perform_transaction(ESP32C3SpiState *s, ESP32C3SpiTransa
++         fprintf(stderr, "\n");
++     }
++     qemu_set_irq(s->cs_gpio[0], 1);
++-    s->dma_int_raw |= BIT(0);
+++    s->dma_int_raw |= SPI_TRANS_DONE;
+++    esp32c3_spi_update_irq(s);
++ }
++ 
++ 
++@@ -268,6 +306,12 @@ static inline void esp32c3_spi_get_dummy(ESP32C3SpiState *s, uint32_t* len)
++ 
++ static void esp32c3_spi_begin_transaction(ESP32C3SpiState *s)
++ {
+++    uint8_t dma_buffer[4096];
+++    uint32_t dma_channel = 0;
+++    bool dma_tx = s->m5_spi2 && s->gdma &&
+++        (s->dma_conf & DMA_TX_ENA);
+++    bool dma_rx = s->m5_spi2 && s->gdma &&
+++        (s->dma_conf & DMA_RX_ENA);
++     ESP32C3SpiTransaction t = {
++         .data = s->data_reg
++      };
++@@ -287,9 +331,12 @@ static void esp32c3_spi_begin_transaction(ESP32C3SpiState *s)
++     /* Get the command and its length, in bytes
++      * In theory we should test mem_user's command bit. In practice, if we do, `esptool`
++      * cannot write flash successfully and detects an error */
++-    t.cmd = FIELD_EX32(s->mem_user2, SPI_MEM_USER2, USR_COMMAND_VALUE);
++-    t.cmd_bytes = FIELD_EX32(s->mem_user2, SPI_MEM_USER2, USR_COMMAND_BITLEN);
++-    t.cmd_bytes = (t.cmd_bytes + 1) / 8;
+++    if (!s->m5_spi2 || (s->mem_user & R_SPI_MEM_USER_USR_COMMAND_MASK)) {
+++        t.cmd = FIELD_EX32(s->mem_user2, SPI_MEM_USER2, USR_COMMAND_VALUE);
+++        t.cmd_bytes =
+++            FIELD_EX32(s->mem_user2, SPI_MEM_USER2, USR_COMMAND_BITLEN);
+++        t.cmd_bytes = (t.cmd_bytes + 1) / 8;
+++    }
++ 
++     /* Get the address and its length, in bytes */
++     if (s->mem_user & R_SPI_MEM_USER_USR_ADDR_MASK) {
++@@ -314,6 +361,17 @@ static void esp32c3_spi_begin_transaction(ESP32C3SpiState *s)
++         t.has_mode_byte = true;
++     }
++ 
+++    if (dma_tx &&
+++        esp_gdma_get_channel_periph(s->gdma, GDMA_SPI2,
+++                                    ESP_GDMA_OUT_IDX, &dma_channel)) {
+++        uint32_t requested = t.tx_bytes ? t.tx_bytes : sizeof(dma_buffer);
+++        uint32_t got = esp_gdma_complete_out_descriptor(
+++            s->gdma, dma_channel, dma_buffer,
+++            MIN(requested, sizeof(dma_buffer)));
+++        t.data = dma_buffer;
+++        t.tx_bytes = got;
+++    }
+++
++     if (s->m5_spi2 && getenv("M5SW_C6_SPI2_TRACE")) {
++         fprintf(stderr,
++                 "[c6-spi2-xfer] cmd=0x%02x addr_bytes=%u tx=%u rx=%u "
++@@ -334,6 +392,13 @@ static void esp32c3_spi_begin_transaction(ESP32C3SpiState *s)
++     }
++ 
++     esp32c3_spi_perform_transaction(s, &t);
+++
+++    if (dma_rx && t.rx_bytes &&
+++        esp_gdma_get_channel_periph(s->gdma, GDMA_SPI2,
+++                                    ESP_GDMA_IN_IDX, &dma_channel)) {
+++        esp_gdma_complete_in_descriptor(
+++            s->gdma, dma_channel, t.data, t.rx_bytes);
+++    }
++ }
++ 
++ 
++@@ -459,6 +524,39 @@ static void esp32c3_spi_write(void *opaque, hwaddr addr,
++     info_report("[SPI1] Writing 0x%lx = %08lx", addr, value);
++ #endif
++ 
+++    if (s->m5_spi2) {
+++        switch (addr) {
+++        case 0x10:
+++            s->mem_user = wvalue;
+++            return;
+++        case 0x14:
+++            s->mem_user1 = wvalue;
+++            return;
+++        case 0x18:
+++            s->mem_user2 = wvalue;
+++            return;
+++        case 0x1c:
+++            s->mem_mosi_len = wvalue;
+++            s->mem_miso_len = wvalue;
+++            return;
+++        case 0x20:
+++            s->c6_misc = wvalue;
+++            return;
+++        case 0x24:
+++            s->c6_din_mode = wvalue;
+++            return;
+++        case 0x28:
+++            s->c6_din_num = wvalue;
+++            return;
+++        case 0x2c:
+++            s->c6_dout_mode = wvalue;
+++            return;
+++        case R_SPI_DMA_CONF:
+++            s->dma_conf = wvalue;
+++            return;
+++        }
+++    }
+++
++     switch (addr) {
++         case A_SPI_MEM_CMD:
++             if ((wvalue & R_SPI_MEM_CMD_USR_MASK) ||
++@@ -471,14 +569,17 @@ static void esp32c3_spi_write(void *opaque, hwaddr addr,
++             break;
++         case 0x34:
++             s->dma_int_ena = wvalue;
+++            esp32c3_spi_update_irq(s);
++             break;
++         case 0x38:
++             s->dma_int_raw &= ~wvalue;
+++            esp32c3_spi_update_irq(s);
++             break;
++         case 0x3c:
++             break;
++         case 0x44:
++             s->dma_int_raw |= wvalue;
+++            esp32c3_spi_update_irq(s);
++             break;
++         case A_SPI_MEM_ADDR:
++             s->mem_addr = wvalue;
++@@ -490,40 +591,22 @@ static void esp32c3_spi_write(void *opaque, hwaddr addr,
++             s->mem_ctrl1 = wvalue;
++             break;
++         case A_SPI_MEM_CTRL2:
++-            if (s->m5_spi2) {
++-                s->mem_user = wvalue;
++-            } else {
++-                s->mem_ctrl2 = wvalue;
++-            }
+++            s->mem_ctrl2 = wvalue;
++             break;
++         case A_SPI_MEM_CLOCK:
++-            if (s->m5_spi2) {
++-                s->mem_user1 = wvalue;
++-            } else {
++-                s->mem_clock = wvalue;
++-            }
+++            s->mem_clock = wvalue;
++             break;
++         case A_SPI_MEM_USER:
++             s->mem_user = wvalue;
++             break;
++         case A_SPI_MEM_USER1:
++-            if (s->m5_spi2) {
++-                s->mem_mosi_len = wvalue;
++-                s->mem_miso_len = wvalue;
++-            } else {
++-                s->mem_user1 = wvalue;
++-            }
+++            s->mem_user1 = wvalue;
++             break;
++         case A_SPI_MEM_USER2:
++             s->mem_user2 = wvalue;
++             break;
++         case A_SPI_MEM_MISO_DLEN:
++-            if (s->m5_spi2) {
++-                s->mem_mosi_len = wvalue;
++-                s->mem_miso_len = wvalue;
++-            } else {
++-                s->mem_miso_len = wvalue;
++-            }
+++            s->mem_miso_len = wvalue;
++             break;
++         case A_SPI_MEM_MOSI_DLEN:
++             s->mem_mosi_len = wvalue;
++@@ -574,6 +657,11 @@ static void esp32c3_spi_reset_hold(Object *obj, ResetType type)
++     s->mem_user2 = FIELD_DP32(s->mem_user2, SPI_MEM_USER2, USR_COMMAND_BITLEN, 7);
++     s->dma_int_ena = 0;
++     s->dma_int_raw = 0;
+++    s->dma_conf = 0;
+++    s->c6_misc = 0;
+++    s->c6_din_mode = 0;
+++    s->c6_din_num = 0;
+++    s->c6_dout_mode = 0;
++ 
++     /* In case more registers are supported in the future (MEM_MISC, MEM_TX_CRC, ...)
++      * update this function with their default values */
++@@ -598,7 +686,7 @@ static void esp32c3_spi_init(Object *obj)
++     memory_region_init_io(&s->iomem, obj, &esp32c3_spi_ops, s,
++                           TYPE_ESP32C3_SPI, ESP32C3_SPI_IO_SIZE);
++     sysbus_init_mmio(sbd, &s->iomem);
++-    // sysbus_init_irq(sbd, &s->irq);
+++    sysbus_init_irq(sbd, &s->irq);
++ 
++     esp32c3_spi_reset_hold(obj, RESET_TYPE_COLD);
++ 
++@@ -626,6 +714,11 @@ void esp32c3_spi_set_m5_slave(DeviceState *dev, int cs_pin, void *opaque,
++     s->m5_slave_transfer = transfer;
++ }
++ 
+++void esp32c3_spi_set_gdma(DeviceState *dev, ESPGdmaState *gdma)
+++{
+++    ESP32C3_SPI(dev)->gdma = gdma;
+++}
+++
++ static Property esp32c3_spi_properties[] = {
++     DEFINE_PROP_BOOL("m5-spi2", ESP32C3SpiState, m5_spi2, false),
++     DEFINE_PROP_END_OF_LIST(),
++diff --git a/include/hw/i2c/esp32_i2c.h b/include/hw/i2c/esp32_i2c.h
++index b12ba7e..7de9576 100644
++--- a/include/hw/i2c/esp32_i2c.h
+++++ b/include/hw/i2c/esp32_i2c.h
++@@ -12,7 +12,7 @@
++ 
++ #define ESP32_I2C_MEM_SIZE 0x100
++ #define ESP32_I2C_FIFO_LENGTH 32
++-#define ESP32_I2C_CMD_COUNT 16
+++#define ESP32_I2C_CMD_COUNT 8
++ 
++ 
++ typedef struct Esp32I2CState {
++@@ -37,6 +37,11 @@ typedef struct Esp32I2CState {
++     uint32_t rstart_setup_reg;
++     uint32_t stop_hold_reg;
++     uint32_t stop_setup_reg;
+++    uint32_t scl_st_timeout_reg;
+++    uint32_t scl_main_st_timeout_reg;
+++    uint32_t scl_sp_conf_reg;
+++    uint32_t scl_stretch_conf_reg;
+++    uint32_t date_reg;
++     uint32_t cmd_reg[ESP32_I2C_CMD_COUNT];
++ } Esp32I2CState;
++ 
++@@ -97,6 +102,14 @@ REG32(I2C_CMD, 0x58);
++     FIELD(I2C_CMD, DONE, 31, 1);
++ /* 15 more command registers omitted */
++ 
+++REG32(I2C_SCL_ST_TIME_OUT, 0x78);
+++REG32(I2C_SCL_MAIN_ST_TIME_OUT, 0x7c);
+++REG32(I2C_SCL_SP_CONF, 0x80);
+++    FIELD(I2C_SCL_SP_CONF, SCL_RST_SLV_EN, 0, 1);
+++REG32(I2C_SCL_STRETCH_CONF, 0x84);
+++    FIELD(I2C_SCL_STRETCH_CONF, SLAVE_SCL_STRETCH_CLR, 11, 1);
+++REG32(I2C_DATE, 0xf8);
+++
++ /* I2C_CMD.OPCODE values */
++ typedef enum {
++     /* ESP32-C6 uses the same 3-bit field with the C6 opcode values. */
++diff --git a/include/hw/misc/esp32_ledc.h b/include/hw/misc/esp32_ledc.h
++index 818b984..2c055f5 100644
++--- a/include/hw/misc/esp32_ledc.h
+++++ b/include/hw/misc/esp32_ledc.h
++@@ -15,7 +15,10 @@ typedef struct Esp32LEDCState {
++     MemoryRegion iomem;
++     uint32_t duty_res[ESP32_LEDC_TIMER_CNT];
++     uint32_t timer_conf_reg[ESP32_LEDC_TIMER_CNT];
+++    uint32_t timer_value_reg[ESP32_LEDC_TIMER_CNT];
++     uint32_t channel_conf0_reg[ESP32_LEDC_CHANNEL_CNT];
+++    uint32_t conf_reg;
+++    bool compact_layout;
++     LEDState led[ESP32_LEDC_CHANNEL_CNT];
++ } Esp32LEDCState;
++ 
++diff --git a/include/hw/misc/esp32c6_pcr.h b/include/hw/misc/esp32c6_pcr.h
++index 44c5e85..a269187 100644
++--- a/include/hw/misc/esp32c6_pcr.h
+++++ b/include/hw/misc/esp32c6_pcr.h
++@@ -19,4 +19,5 @@
++ typedef struct {
++     SysBusDevice parent;
++     MemoryRegion iomem;
+++    uint32_t regs[ESP32C6_PCR_IO_SIZE / sizeof(uint32_t)];
++ } ESP32C6PcrState;
++diff --git a/include/hw/misc/esp32c6_reg.h b/include/hw/misc/esp32c6_reg.h
++index d5aa1c1..9d43a93 100644
++--- a/include/hw/misc/esp32c6_reg.h
+++++ b/include/hw/misc/esp32c6_reg.h
++@@ -27,6 +27,7 @@
++ #define DR_REG_HMAC_BASE                        0x6008D000
++ #define DR_REG_DIGITAL_SIGNATURE_BASE           0x6008C000
++ #define DR_REG_GPIO_BASE                        0x60091000
+++#define DR_REG_LEDC_BASE                        0x60007000
++ #define DR_REG_SYSTEM_BASE                      0x60095000
++ #define DR_REG_SYSCON_BASE                      0x60096000
++ #define DR_REG_EFUSE_BASE                       0x600B0800
++diff --git a/include/hw/ssi/esp32c3_spi.h b/include/hw/ssi/esp32c3_spi.h
++index 2d02526..154933e 100644
++--- a/include/hw/ssi/esp32c3_spi.h
+++++ b/include/hw/ssi/esp32c3_spi.h
++@@ -2,6 +2,7 @@
++ 
++ #include "hw/hw.h"
++ #include "hw/registerfields.h"
+++#include "hw/dma/esp_gdma.h"
++ #include "hw/misc/esp32c3_xts_aes.h"
++ #include "hw/ssi/ssi.h"
++ 
++@@ -23,6 +24,7 @@ typedef struct ESP32C3SpiState {
++ 
++     MemoryRegion iomem;
++     SSIBus *spi;
+++    qemu_irq irq;
++     qemu_irq cs_gpio[ESP32C3_SPI_CS_COUNT];
++ 
++     uint32_t mem_cmd;
++@@ -47,6 +49,12 @@ typedef struct ESP32C3SpiState {
++     uint32_t data_reg[ESP32C3_SPI_BUF_WORDS];
++     uint32_t mem_sus_st;
++     ESP32C3XtsAesState *xts_aes;
+++    ESPGdmaState *gdma;
+++    uint32_t dma_conf;
+++    uint32_t c6_misc;
+++    uint32_t c6_din_mode;
+++    uint32_t c6_din_num;
+++    uint32_t c6_dout_mode;
++     bool m5_spi2;
++     void *m5_sink_opaque;
++     void (*m5_sink)(void *opaque, const uint8_t *buf, uint32_t len,
++@@ -61,6 +69,7 @@ void esp32c3_spi_set_m5_sink(DeviceState *dev, void *opaque,
++                                           bool));
++ void esp32c3_spi_set_m5_slave(DeviceState *dev, int cs_pin, void *opaque,
++                               uint8_t (*transfer)(void *, uint8_t));
+++void esp32c3_spi_set_gdma(DeviceState *dev, ESPGdmaState *gdma);
++ 
++ 
++ REG32(SPI_MEM_CMD, 0x000)
++diff --git a/target/riscv/cpu_helper.c b/target/riscv/cpu_helper.c
++index 45806f5..f60e992 100644
++--- a/target/riscv/cpu_helper.c
+++++ b/target/riscv/cpu_helper.c
++@@ -1899,6 +1899,20 @@ void riscv_cpu_do_interrupt(CPUState *cs)
++     trace_riscv_trap(env->mhartid, async, cause, env->pc, tval,
++                      riscv_cpu_get_trap_name(cause, async));
++ 
+++    if (getenv("M5SW_RISCV_TRAP_TRACE")) {
+++        static unsigned trace_count;
+++
+++        if (!async || trace_count++ < 512) {
+++            fprintf(stderr,
+++                    "[riscv-trap] hart=%" PRId64 " async=%d cause=%08x"
+++                    " pc=%08x tval=%08x"
+++                    " priv=%d desc=%s\n",
+++                    (int64_t)env->mhartid, async, (uint32_t)cause,
+++                    (uint32_t)env->pc, (uint32_t)tval, env->priv,
+++                    riscv_cpu_get_trap_name(cause, async));
+++        }
+++    }
+++
++     qemu_log_mask(CPU_LOG_INT,
++                   "%s: hart:"TARGET_FMT_ld", async:%d, cause:"TARGET_FMT_lx", "
++                   "epc:0x"TARGET_FMT_lx", tval:0x"TARGET_FMT_lx", desc=%s\n",
+diff --git a/patches/qemu-esp32c6-uiflow2-adapters/README.md b/patches/qemu-esp32c6-uiflow2-adapters/README.md
+index ee74010..003de98 100644
+--- a/patches/qemu-esp32c6-uiflow2-adapters/README.md
++++ b/patches/qemu-esp32c6-uiflow2-adapters/README.md
+@@ -21,6 +21,9 @@
+ - ESP32-C6 GPIO 寄存器写入 trace（`M5SW_GPIO_TRACE=1`）。
+ - `MODEM_SYSCON_CLK_CONF1` 的可写寄存器模型，保留 PHY 初始化要求的
+   `0x7E1FF` clock mask，使公开 C6 固件可以越过 `esp_phy_enable()` 断言。
++- 热门用户固件回归所需的 C6 修正：8 个命令寄存器、空 RX FIFO `0xff`、
++  SCL reset 寄存器布局、PCR LEDC clock、compact LEDC layout、SPI2/GDMA
++  TX/RX、`TRANS_DONE` 中断，以及共享 GDMA 的 OUT FIFO 完成握手。
+ 
+ ## 应用
+ 
+@@ -31,6 +34,7 @@ git apply /path/to/0002-nanoc6-board-isolation-gpio.patch
+ git apply /path/to/0016-gigadevice-status2-qio.patch
+ git apply /path/to/0017-issi-status2-qio.patch
+ git apply /path/to/0003-modem-syscon-clock-bits.patch
++git apply /path/to/0004-user-firmware-hot-samples.patch
+ ```
+ 
+ 补丁不包含 C6 根目录 `meson.build` 的本地构建绕过。
+diff --git a/patches/qemu-m5stack-peripherals/0021-sticks3-st7789-panel-id.patch b/patches/qemu-m5stack-peripherals/0021-sticks3-st7789-panel-id.patch
+index 256ab79..3024d1b 100644
+--- a/patches/qemu-m5stack-peripherals/0021-sticks3-st7789-panel-id.patch
++++ b/patches/qemu-m5stack-peripherals/0021-sticks3-st7789-panel-id.patch
+@@ -2,11 +2,10 @@ diff --git a/hw/m5stopwatch/m5sticks3.c b/hw/m5stopwatch/m5sticks3.c
+ index d268466..c095a95 100644
+ --- a/hw/m5stopwatch/m5sticks3.c
+ +++ b/hw/m5stopwatch/m5sticks3.c
+-@@ -68,6 +68,7 @@ void m5sticks3_board_init(MemoryRegion *sys_mem, DeviceState *intmatrix,
++@@ -68,5 +68,6 @@ void m5sticks3_board_init(MemoryRegion *sys_mem, DeviceState *intmatrix,
+      qdev_prop_set_uint32(panel, "vis-height", 240);
+      qdev_prop_set_uint32(panel, "offset-x", 52);
+      qdev_prop_set_uint32(panel, "offset-y", 40);
+ +    qdev_prop_set_uint32(panel, "read-id", 0x00000081);
+      qdev_prop_set_uint32(panel, "key-a-pin", 11);
+      qdev_prop_set_uint32(panel, "key-b-pin", 12);
+-     qdev_prop_set_bit(panel, "infer-command", true);
+diff --git a/patches/qemu-m5stack-peripherals/0022-user-firmware-hot-samples.patch b/patches/qemu-m5stack-peripherals/0022-user-firmware-hot-samples.patch
+new file mode 100644
+index 0000000..25bfdda
+--- /dev/null
++++ b/patches/qemu-m5stack-peripherals/0022-user-firmware-hot-samples.patch
+@@ -0,0 +1,516 @@
++diff --git a/hw/m5stopwatch/co5300.c b/hw/m5stopwatch/co5300.c
++index 9d0948b..d263d67 100644
++--- a/hw/m5stopwatch/co5300.c
+++++ b/hw/m5stopwatch/co5300.c
++@@ -145,6 +145,21 @@ void co5300_cs(Co5300State *s, int level)
++ 
++ void co5300_write(Co5300State *s, const uint8_t *buf, uint32_t len)
++ {
+++    /*
+++     * IDF's 32-bit command encoding uses [opcode, 0, command, 0] and the
+++     * QSPI device CS is controlled by the controller rather than the GPIO
+++     * model.  Treat a complete four-byte opcode header as a transaction
+++     * boundary so a preceding RAMWR burst cannot swallow the next command
+++     * as pixel data.
+++     */
+++    if (len == 4 && buf[1] == 0 && buf[3] == 0
+++        && (buf[0] == 0x02 || buf[0] == 0x12 || buf[0] == 0x32)) {
+++        s->nbytes = 0;
+++        s->pixel_mode = false;
+++        s->pix_half = false;
+++        s->cmd = 0;
+++        s->pidx = 0;
+++    }
++     for (uint32_t i = 0; i < len; i++) {
++         uint8_t b = buf[i];
++         if (s->nbytes < 4) {
++diff --git a/hw/m5stopwatch/esp32s3_i2c.c b/hw/m5stopwatch/esp32s3_i2c.c
++index 5f61ef6..896cd91 100644
++--- a/hw/m5stopwatch/esp32s3_i2c.c
+++++ b/hw/m5stopwatch/esp32s3_i2c.c
++@@ -177,6 +177,12 @@ static void s3i2c_run(Esp32s3I2CState *s)
++ static uint64_t s3i2c_read(void *opaque, hwaddr addr, unsigned size)
++ {
++     Esp32s3I2CState *s = opaque;
+++    if (getenv("M5SW_I2C_CTRL_TRACE")) {
+++        char *path = object_get_canonical_path(OBJECT(s));
+++        fprintf(stderr, "[i2c-ctrl] %s rd %03" HWADDR_PRIx " size=%u\n",
+++                path, addr, size);
+++        g_free(path);
+++    }
++     switch (addr) {
++     case R_SR:
++         return ((rx_cnt(s) & 0x3f) << 8) | ((tx_cnt(s) & 0x3f) << 18);
++@@ -229,6 +235,14 @@ static uint64_t s3i2c_read(void *opaque, hwaddr addr, unsigned size)
++ static void s3i2c_write(void *opaque, hwaddr addr, uint64_t val, unsigned size)
++ {
++     Esp32s3I2CState *s = opaque;
+++    if (getenv("M5SW_I2C_CTRL_TRACE")) {
+++        char *path = object_get_canonical_path(OBJECT(s));
+++        fprintf(stderr,
+++                "[i2c-ctrl] %s wr %03" HWADDR_PRIx
+++                "=%08" PRIx64 " size=%u\n",
+++                path, addr, val, size);
+++        g_free(path);
+++    }
++     switch (addr) {
++     case R_CTR:
++         if (val & CTR_FSM_RST) {
++diff --git a/hw/m5stopwatch/m5_spi_panel.c b/hw/m5stopwatch/m5_spi_panel.c
++index cbfc428..dd0bf03 100644
++--- a/hw/m5stopwatch/m5_spi_panel.c
+++++ b/hw/m5stopwatch/m5_spi_panel.c
++@@ -59,11 +59,83 @@ struct M5SpiPanelState {
++     bool immediate_update;
++     bool keyboard;
++     bool plc_keys;
+++    bool infer_command;
+++    uint32_t infer_params_left;
+++    uint32_t pending_pixel_bytes;
++     int mouse_x, mouse_y;
++     bool mouse_btn;
++     char *dump_path;
++ };
++ 
+++static bool m5_panel_is_dcs_command(uint8_t cmd)
+++{
+++    switch (cmd) {
+++    case 0x01:
+++    case 0x10:
+++    case 0x11:
+++    case 0x13:
+++    case 0x20:
+++    case 0x21:
+++    case 0x28:
+++    case 0x29:
+++    case 0x2A:
+++    case 0x2B:
+++    case 0x2C:
+++    case 0x36:
+++    case 0x3A:
+++    case 0xB1:
+++    case 0xB2:
+++    case 0xB3:
+++    case 0xB4:
+++    case 0xB6:
+++    case 0xC0:
+++    case 0xC1:
+++    case 0xC2:
+++    case 0xC3:
+++    case 0xC4:
+++    case 0xC5:
+++    case 0xE0:
+++    case 0xE1:
+++    case 0xFC:
+++        return true;
+++    default:
+++        return false;
+++    }
+++}
+++
+++static uint32_t m5_panel_dcs_param_count(uint8_t cmd)
+++{
+++    switch (cmd) {
+++    case 0x2A:
+++    case 0x2B:
+++        return 4;
+++    case 0xB1:
+++    case 0xB2:
+++    case 0xC0:
+++        return 3;
+++    case 0xB3:
+++        return 6;
+++    case 0xB4:
+++    case 0xC1:
+++    case 0xC5:
+++        return 1;
+++    case 0xB6:
+++    case 0xC2:
+++    case 0xC3:
+++    case 0xC4:
+++    case 0xFC:
+++        return 2;
+++    case 0xE0:
+++    case 0xE1:
+++        return 16;
+++    case 0x36:
+++    case 0x3A:
+++        return 1;
+++    default:
+++        return 0;
+++    }
+++}
+++
++ static void m5_panel_reset_window(M5SpiPanelState *s)
++ {
++     s->cx = s->xs;
++@@ -102,6 +174,11 @@ void m5_spi_panel_write(M5SpiPanelState *s, const uint8_t *buf, uint32_t len,
++     static unsigned stream_trace_count;
++     static unsigned stream_trace_group;
++     static unsigned dc_trace_count;
+++    if (!command_phase && s->infer_command && len == 1
+++        && s->infer_params_left == 0 && s->pending_pixel_bytes == 0
+++        && m5_panel_is_dcs_command(buf[0])) {
+++        command_phase = true;
+++    }
++     if (getenv("M5SW_PANEL_DC_TRACE") && len && dc_trace_count++ < 1000) {
++         fprintf(stderr, "[m5panel-dc] phase=%d len=%u first=%02x\n",
++                 command_phase, len, buf[0]);
++@@ -123,6 +200,8 @@ void m5_spi_panel_write(M5SpiPanelState *s, const uint8_t *buf, uint32_t len,
++     for (uint32_t i = 0; i < len; i++) {
++         uint8_t b = buf[i];
++         if (command_phase) {
+++            s->infer_params_left = m5_panel_dcs_param_count(b);
+++            s->pending_pixel_bytes = 0;
++             if (b == 0x2c) {
++                 stream_trace_count = 0;
++                 if (getenv("M5SW_PANEL_STREAM_TRACE")) {
++@@ -186,6 +265,9 @@ void m5_spi_panel_write(M5SpiPanelState *s, const uint8_t *buf, uint32_t len,
++                 m5_panel_reset_window(s);
++                 s->pixel_mode = true;
++                 s->pix_half = false;
+++                    s->pending_pixel_bytes =
+++                        (uint32_t)(s->xe - s->xs + 1) *
+++                        (uint32_t)(s->ye - s->ys + 1) * 2;
++             }
++             if (!s->pix_half) {
++                 s->pix_hi = b;
++@@ -206,6 +288,12 @@ void m5_spi_panel_write(M5SpiPanelState *s, const uint8_t *buf, uint32_t len,
++         default:
++             break;
++         }
+++        if (s->infer_params_left) {
+++            s->infer_params_left--;
+++        }
+++        if (s->pending_pixel_bytes) {
+++            s->pending_pixel_bytes--;
+++        }
++     }
++     if (s->immediate_update && s->dirty) {
++         qemu_bh_schedule(s->refresh_bh);
++@@ -593,6 +681,7 @@ static Property m5_panel_props[] = {
++     DEFINE_PROP_BOOL("immediate-update", M5SpiPanelState, immediate_update, false),
++     DEFINE_PROP_BOOL("keyboard", M5SpiPanelState, keyboard, false),
++     DEFINE_PROP_BOOL("plc-keys", M5SpiPanelState, plc_keys, false),
+++    DEFINE_PROP_BOOL("infer-command", M5SpiPanelState, infer_command, false),
++     DEFINE_PROP_BOOL("invert", M5SpiPanelState, physical_invert, true),
++     DEFINE_PROP_END_OF_LIST(),
++ };
++diff --git a/hw/m5stopwatch/m5atoms3r.c b/hw/m5stopwatch/m5atoms3r.c
++index e6c68cf..139845f 100644
++--- a/hw/m5stopwatch/m5atoms3r.c
+++++ b/hw/m5stopwatch/m5atoms3r.c
++@@ -38,6 +38,8 @@ void m5atoms3r_board_init(MemoryRegion *sys_mem, DeviceState *intmatrix,
++ 
++     static const struct { const char *model; uint8_t addr; } devs[] = {
++         { "lp5562", 0x30 },
+++        { "es8311", 0x18 },
+++        { "pi4ioe", 0x43 },
++         { "bmm150", 0x10 },
++         { "bmi270", 0x68 },
++     };
++@@ -73,6 +75,7 @@ void m5atoms3r_board_init(MemoryRegion *sys_mem, DeviceState *intmatrix,
++     qdev_prop_set_uint32(panel, "read-id", 0x00007683);
++     qdev_prop_set_uint32(panel, "glass-rotation", 0);
++     qdev_prop_set_bit(panel, "apply-madctl", false);
+++    qdev_prop_set_bit(panel, "infer-command", true);
++     qdev_prop_set_bit(panel, "invert", true);
++     qdev_realize_and_unref(panel, NULL, &error_fatal);
++     esp32s3_gpspi_attach(spi, gdma, NULL, M5_SPI_PANEL(panel), GDMA_SPI3);
++diff --git a/hw/m5stopwatch/m5stamplc.c b/hw/m5stopwatch/m5stamplc.c
++index 4acf0d3..dd04eed 100644
++--- a/hw/m5stopwatch/m5stamplc.c
+++++ b/hw/m5stopwatch/m5stamplc.c
++@@ -39,6 +39,7 @@ void m5stamplc_board_init(MemoryRegion *sys_mem, DeviceState *intmatrix,
++     static const struct { const char *model; uint8_t addr; } devs[] = {
++         { "ina226", 0x40 },
++         { "pi4ioe", 0x43 },
+++        { "pi4ioe", 0x44 },
++         { "lm75", 0x48 },
++         { "aw9523", 0x59 },
++         { "rx8130", 0x32 },
++@@ -47,7 +48,9 @@ void m5stamplc_board_init(MemoryRegion *sys_mem, DeviceState *intmatrix,
++         DeviceState *d = qdev_new(TYPE_M5SW_I2C_DEV);
++         qdev_prop_set_string(d, "model", devs[i].model);
++         qdev_prop_set_uint8(d, "address", devs[i].addr);
++-        object_property_add_child(qdev_get_machine(), devs[i].model, OBJECT(d));
+++        g_autofree char *child_name =
+++            g_strdup_printf("%s-%02x", devs[i].model, devs[i].addr);
+++        object_property_add_child(qdev_get_machine(), child_name, OBJECT(d));
++         qdev_realize_and_unref(d, (BusState *)bus, &error_fatal);
++     }
++ 
++diff --git a/hw/m5stopwatch/m5sticks3.c b/hw/m5stopwatch/m5sticks3.c
++index 6d4df16..d268466 100644
++--- a/hw/m5stopwatch/m5sticks3.c
+++++ b/hw/m5stopwatch/m5sticks3.c
++@@ -71,6 +71,7 @@ void m5sticks3_board_init(MemoryRegion *sys_mem, DeviceState *intmatrix,
++     qdev_prop_set_uint32(panel, "read-id", 0x00000081);
++     qdev_prop_set_uint32(panel, "key-a-pin", 11);
++     qdev_prop_set_uint32(panel, "key-b-pin", 12);
+++    qdev_prop_set_bit(panel, "infer-command", true);
++     qdev_prop_set_bit(panel, "invert", true);
++     qdev_realize_and_unref(panel, NULL, &error_fatal);
++     esp32s3_gpspi_attach(spi, gdma, NULL, M5_SPI_PANEL(panel), GDMA_SPI3);
++diff --git a/hw/misc/esp32_ledc.c b/hw/misc/esp32_ledc.c
++index 9cebea9..dd81c31 100644
++--- a/hw/misc/esp32_ledc.c
+++++ b/hw/misc/esp32_ledc.c
++@@ -2,6 +2,7 @@
++ #include "hw/sysbus.h"
++ #include "qemu/log.h"
++ #include "qapi/error.h"
+++#include "hw/qdev-properties.h"
++ #include "hw/misc/esp32_ledc.h"
++ 
++ #define ESP32_LEDC_REGS_SIZE (A_LEDC_CONF_REG + 4)
++@@ -10,6 +11,16 @@ static uint64_t esp32_ledc_read(void *opaque, hwaddr addr, unsigned int size)
++ {
++     Esp32LEDCState *s = ESP32_LEDC(opaque);
++     uint64_t r = 0;
+++    if (s->esp32s3_layout && addr >= 0xa0 && addr < 0xc0) {
+++        unsigned index = (addr - 0xa0) / 8;
+++        r = (addr & 4) ? s->timer_value_reg[index]
+++                       : s->timer_conf_reg[index];
+++        return r;
+++    }
+++    if (s->esp32s3_layout && addr == 0xd0) {
+++        r = s->conf_reg;
+++        return r;
+++    }
++     switch (addr) {
++     case A_LEDC_HSTIMER0_CONF_REG ... A_LEDC_LSTIMER3_CONF_REG:
++         r = s->timer_conf_reg[(addr - A_LEDC_HSTIMER0_CONF_REG) / 0x8];
++@@ -55,6 +66,22 @@ static void esp32_ledc_write(void *opaque, hwaddr addr,
++                             uint64_t value, unsigned int size)
++ {
++     Esp32LEDCState *s = ESP32_LEDC(opaque);
+++    if (s->esp32s3_layout && addr >= 0xa0 && addr < 0xc0) {
+++        unsigned index = (addr - 0xa0) / 8;
+++        if (addr & 4) {
+++            s->timer_value_reg[index] = value;
+++        } else {
+++            s->timer_conf_reg[index] = value;
+++            if ((value & 0xf) != 0) {
+++                s->duty_res[index] = value & 0xf;
+++            }
+++        }
+++        return;
+++    }
+++    if (s->esp32s3_layout && addr == 0xd0) {
+++        s->conf_reg = value;
+++        return;
+++    }
++     switch (addr) {
++     case A_LEDC_HSTIMER0_CONF_REG ... A_LEDC_LSTIMER3_CONF_REG:
++         /* get duty resolution from timer config */
++@@ -132,10 +159,17 @@ static void esp32_ledc_init(Object *obj)
++     }
++ }
++ 
+++static Property esp32_ledc_props[] = {
+++    DEFINE_PROP_BOOL("esp32s3-layout", Esp32LEDCState,
+++                     esp32s3_layout, false),
+++    DEFINE_PROP_END_OF_LIST(),
+++};
+++
++ static void esp32_ledc_class_init(ObjectClass *klass, void *data)
++ {
++     DeviceClass *dc = DEVICE_CLASS(klass);
++     dc->realize = esp32_ledc_realize;
+++    device_class_set_props(dc, esp32_ledc_props);
++ }
++ 
++ static const TypeInfo esp32_ledc_info = {
++diff --git a/hw/misc/esp32s3_cache.c b/hw/misc/esp32s3_cache.c
++index ef75966..3700dda 100644
++--- a/hw/misc/esp32s3_cache.c
+++++ b/hw/misc/esp32s3_cache.c
++@@ -134,13 +134,13 @@ static uint64_t esp32s3_cache_read(void *opaque, hwaddr addr, unsigned int size)
++             r = s->dcache_enable;
++             break;
++         case A_EXTMEM_DCACHE_CTRL1:
++-            r = s->dcache_enable;
+++            r = s->regs[index];
++             break;
++         case A_EXTMEM_ICACHE_CTRL:
++             r = s->icache_enable;
++             break;
++         case A_EXTMEM_ICACHE_CTRL1:
++-            r = s->icache_enable;
+++            r = s->regs[index];
++             break;
++         /* For the following registers, mark the bit as done only if the feature was enabled */
++         case A_EXTMEM_DCACHE_SYNC_CTRL:
++@@ -223,13 +223,13 @@ static void esp32s3_cache_write(void *opaque, hwaddr addr, uint64_t value,
++                 s->dcache_enable = value & 1;
++                 break;
++             case A_EXTMEM_DCACHE_CTRL1:
++-                s->dcache_enable = value & 1;
+++                s->regs[index] = value;
++                 break;
++             case A_EXTMEM_ICACHE_CTRL:
++                 s->icache_enable = value & 1;
++                 break;
++             case A_EXTMEM_ICACHE_CTRL1:
++-                s->icache_enable = value & 1;
+++                s->regs[index] = value;
++                 break;
++             case A_EXTMEM_ICACHE_FREEZE:
++                 if (value & R_EXTMEM_ICACHE_FREEZE_ICACHE_FREEZE_ENA_MASK) {
++diff --git a/hw/misc/esp32s3_rtc_cntl.c b/hw/misc/esp32s3_rtc_cntl.c
++index 76076c7..c27e85e 100644
++--- a/hw/misc/esp32s3_rtc_cntl.c
+++++ b/hw/misc/esp32s3_rtc_cntl.c
++@@ -30,7 +30,16 @@ static uint64_t esp32s3_rtc_cntl_read(void *opaque, hwaddr addr, unsigned int si
++     uint64_t r = 0;
++     switch (addr) {
++     case A_RTC_CNTL_OPTIONS0:
++-        r = s->options0_reg;
+++        /*
+++         * The software CPU reset bits are write-one-to-trigger strobes.
+++         * Reading them back as set makes ESP-IDF's read-modify-write
+++         * unstall sequence pulse PROCPU and restart the bootloader while
+++         * bringing up APPCPU.
+++         */
+++        r = s->options0_reg &
+++            ~(R_RTC_CNTL_OPTIONS0_SW_SYS_RESET_MASK |
+++              R_RTC_CNTL_OPTIONS0_SW_PROCPU_RESET_MASK |
+++              R_RTC_CNTL_OPTIONS0_SW_APPCPU_RESET_MASK);
++         break;
++     case A_RTC_CNTL_TIME_UPDATE:
++         r = R_RTC_CNTL_TIME_UPDATE_VALID_MASK;
++diff --git a/hw/xtensa/esp32s3.c b/hw/xtensa/esp32s3.c
++index 828e885..3ac3621 100644
++--- a/hw/xtensa/esp32s3.c
+++++ b/hw/xtensa/esp32s3.c
++@@ -66,6 +66,7 @@
++ #include "hw/misc/esp32s3_xts_aes.h"
++ #include "hw/misc/esp32s3_pms.h"
++ #include "hw/misc/esp32s3_wifi.h"
+++#include "hw/misc/esp32_ledc.h"
++ #include "hw/net/can/esp32s3_twai.h"
++ 
++ #include "cpu_esp32s3.h"
++@@ -125,6 +126,7 @@ typedef struct Esp32s3SocState {
++     XtensaCPU cpu[ESP32S3_CPU_COUNT];
++     Esp32s3IntMatrixState intmatrix;
++     ESP32S3UARTState uart[ESP32S3_UART_COUNT];
+++    Esp32LEDCState ledc;
++     ESP32S3GPIOState gpio;
++     Esp32s3RngState rng;
++     Esp32S3TWAIState twai;
++@@ -205,12 +207,17 @@ static void esp32s3_cpu_reset(void* opaque, int n, int level)
++ {
++     Esp32s3SocState *s = ESP32S3_SOC(opaque);
++     if (level) {
++-        s->requested_reset = (n == 0) ? ESP32S3_SOC_RESET_PROCPU : ESP32S3_SOC_RESET_APPCPU;
++-        /* Use different cause for APP CPU so that its reset doesn't cause QEMU to exit,
++-         * when -no-reboot option is given.
++-         */
++-        ShutdownCause cause = (n == 0) ? SHUTDOWN_CAUSE_GUEST_RESET : SHUTDOWN_CAUSE_SUBSYSTEM_RESET;
++-        qemu_system_reset_request(cause);
+++        if (n == 0) {
+++            s->requested_reset = ESP32S3_SOC_RESET_PROCPU;
+++            qemu_system_reset_request(SHUTDOWN_CAUSE_GUEST_RESET);
+++        } else {
+++            /*
+++             * APPCPU is already spinning in the ROM mailbox loop.  ESP-IDF
+++             * pulses this reset before publishing the CPU1 entry point, so
+++             * resetting the whole machine here restarts CPU0.  Keeping CPU1
+++             * in its ROM wait state also preserves the mailbox hand-off.
+++             */
+++        }
++     }
++ }
++ 
++@@ -467,6 +474,9 @@ static void esp32s3_soc_realize(DeviceState *dev, Error **errp)
++                            qdev_get_gpio_in(intmatrix_dev, ETS_UART0_INTR_SOURCE + i));
++     }
++ 
+++    qdev_realize(DEVICE(&s->ledc), &s->periph_bus, &error_fatal);
+++    esp32s3_soc_add_periph_device(sys_mem, &s->ledc, DR_REG_LEDC_BASE);
+++
++     qdev_realize(DEVICE(&s->sdmmc), &s->periph_bus, &error_fatal);
++     esp32s3_soc_add_periph_device(sys_mem, &s->sdmmc, DR_REG_SDMMC_BASE);
++     sysbus_connect_irq(SYS_BUS_DEVICE(&s->sdmmc), 0,
++@@ -586,6 +596,8 @@ static void esp32s3_soc_init(Object *obj)
++     // qdev_prop_set_chr(DEVICE(&s->uart[2]), "chardev", serial_hd(2));
++ 
++     object_initialize_child(obj, "intmatrix", &s->intmatrix, TYPE_ESP32S3_INTMATRIX);
+++    object_initialize_child(obj, "ledc", &s->ledc, TYPE_ESP32_LEDC);
+++    qdev_prop_set_bit(DEVICE(&s->ledc), "esp32s3-layout", true);
++ 
++     object_initialize_child(obj, "rtc_cntl", &s->rtc_cntl, TYPE_ESP32S3_RTC_CNTL);
++ 
++@@ -921,6 +933,24 @@ static void esp32s3_machine_init(MachineState *machine)
++ 
++     esp32s3_rmt_init(sys_mem, intmatrix_dev);
++     esp32s3_soc_add_unimp_device(sys_mem, "esp32s3.iomux", DR_REG_IO_MUX_BASE, 0x2000);
+++    esp32s3_soc_add_unimp_device(
+++        sys_mem,
+++        "esp32s3.assist-debug",
+++        DR_REG_ASSIST_DEBUG_BASE,
+++        0x1000
+++    );
+++    /*
+++     * ESP-IDF's CPU1 startup reaches a ROM cache helper before the shared
+++     * CPU-id variable has been initialized.  The 0xff sentinel indexes this
+++     * reserved peripheral window; treating it as a PIF data error resets the
+++     * boot before the CPU1 entry point can run.
+++     */
+++    esp32s3_soc_add_unimp_device(
+++        sys_mem,
+++        "esp32s3.cpu-id-sentinel-alias",
+++        0x60ffe000,
+++        0x1000
+++    );
++ 
++     
++     esp32s3_machine_init_sd(ss);
++diff --git a/include/hw/misc/esp32_ledc.h b/include/hw/misc/esp32_ledc.h
++index 818b984..28eec04 100644
++--- a/include/hw/misc/esp32_ledc.h
+++++ b/include/hw/misc/esp32_ledc.h
++@@ -15,7 +15,10 @@ typedef struct Esp32LEDCState {
++     MemoryRegion iomem;
++     uint32_t duty_res[ESP32_LEDC_TIMER_CNT];
++     uint32_t timer_conf_reg[ESP32_LEDC_TIMER_CNT];
+++    uint32_t timer_value_reg[ESP32_LEDC_TIMER_CNT];
++     uint32_t channel_conf0_reg[ESP32_LEDC_CHANNEL_CNT];
+++    uint32_t conf_reg;
+++    bool esp32s3_layout;
++     LEDState led[ESP32_LEDC_CHANNEL_CNT];
++ } Esp32LEDCState;
++ 
++diff --git a/target/xtensa/cpu.c b/target/xtensa/cpu.c
++index 6f9039a..6647c11 100644
++--- a/target/xtensa/cpu.c
+++++ b/target/xtensa/cpu.c
++@@ -110,6 +110,7 @@ static void xtensa_cpu_reset_hold(Object *obj, ResetType type)
++ #ifndef CONFIG_USER_ONLY
++     env->sregs[PS] = xtensa_option_enabled(env->config,
++             XTENSA_OPTION_INTERRUPT) ? 0x1f : 0x10;
+++    env->sregs[CPENABLE] = 0xff;
++     env->pending_irq_level = 0;
++ #else
++     env->sregs[PS] = PS_UM | (3 << PS_RING_SHIFT);
++diff --git a/target/xtensa/exc_helper.c b/target/xtensa/exc_helper.c
++index ca629f0..151dd78 100644
++--- a/target/xtensa/exc_helper.c
+++++ b/target/xtensa/exc_helper.c
++@@ -77,6 +77,14 @@ void HELPER(exception_cause_vaddr)(CPUXtensaState *env,
++ 
++ void debug_exception_env(CPUXtensaState *env, uint32_t cause)
++ {
+++    if (getenv("M5SW_XTENSA_DEBUG_TRACE")) {
+++        fprintf(stderr,
+++                "[xtensa-debug] pc=%08x cause=%08x ps=%08x "
+++                "intlevel=%u excm=%u\n",
+++                env->pc, cause, env->sregs[PS],
+++                xtensa_get_cintlevel(env),
+++                !!(env->sregs[PS] & PS_EXCM));
+++    }
++     if (xtensa_get_cintlevel(env) < env->config->debug_level) {
++         HELPER(debug_exception)(env, env->pc, cause);
++     }
+diff --git a/patches/qemu-m5stack-peripherals/README.md b/patches/qemu-m5stack-peripherals/README.md
+index 4f30156..ae72df9 100644
+--- a/patches/qemu-m5stack-peripherals/README.md
++++ b/patches/qemu-m5stack-peripherals/README.md
+@@ -112,6 +112,7 @@ git apply /path/to/qemu-core2-openmac-wifi/0001-esp32-openmac-wifi-model.patch
+ git apply /path/to/0019-esp32s3-wifi-mac.patch
+ git apply /path/to/0020-m5ioe1-pa-output-state.patch
+ git apply /path/to/0021-sticks3-st7789-panel-id.patch
++git apply /path/to/0022-user-firmware-hot-samples.patch
+ ninja -C build qemu-system-xtensa
+ ```
+ 
+@@ -148,6 +149,15 @@ old value, M5GFX's LGA56 autodetection accepted the AtomS3R probe and mapped
+ the application through a 128x128 ST7735 panel; a normal 240x135 StickS3 layout
+ therefore appeared as only a clipped corner.
+ 
++`0022-user-firmware-hot-samples.patch` adds the regressions found by booting
++three popular M5Burner images per available ESP device. It enables the S3 LEDC
++register layout used by Cardputer Meshtastic, preserves PSRAM cache control
++bits, fixes APPCPU reset/mailbox startup and the `0xff` CPU-id sentinel alias,
++restores coprocessor enable state, separates CO5300 QSPI command framing,
++infers unreliable SPI panel D/C phases from DCS commands and pixel lengths,
++adds the second StamPLC PI4IOE expander with unique QOM names, and attaches
++AtomS3R's ES8311/PI4IOE devices.
++
+ StickS3 IR TX/RX, PaperMono/StackChan I2C NFC, PaperMono SX1262 LoRa,
+ StackChan SCS servo, audio PCM capture/injection, Core2 v1.1 audio/INA3221 and
+ Cardputer/PaperColor SPI SD and Cardputer-ADV NFCCap ST25R3916 SPI plus Cap
+diff --git a/platform/peripherals/catalog.json b/platform/peripherals/catalog.json
+index b5868a8..659316e 100644
+--- a/platform/peripherals/catalog.json
++++ b/platform/peripherals/catalog.json
+@@ -766,11 +766,11 @@
+         "https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/static/pdf/static/en/core/StamPLC.pdf"
+       ],
+       "components": [
+-        {"id": "io-expander", "model": "pi4ioe5v6408", "qom_path": "/machine/pi4ioe"},
+-        {"id": "io-expander-aw9523", "model": "aw9523", "address": "0x59"},
++        {"id": "io-expander", "model": "pi4ioe5v6408", "qom_path": "/machine/pi4ioe-43"},
++        {"id": "io-expander-aw9523", "model": "aw9523", "address": "0x59", "qom_path": "/machine/aw9523-59"},
+         {"id": "rtc", "model": "rx8130", "address": "0x32"},
+-        {"id": "temperature", "model": "lm75", "address": "0x48", "qom_path": "/machine/lm75"},
+-        {"id": "power-monitor", "model": "ina226", "address": "0x40", "qom_path": "/machine/ina226"},
++        {"id": "temperature", "model": "lm75", "address": "0x48", "qom_path": "/machine/lm75-48"},
++        {"id": "power-monitor", "model": "ina226", "address": "0x40", "qom_path": "/machine/ina226-40"},
+         {"id": "buttons", "model": "gpio-button"},
+         {"id": "buzzer", "model": "buzzer"},
+         {"id": "can", "model": "can"},
+diff --git a/platform/tests/test_device_service.py b/platform/tests/test_device_service.py
+index 57bfc03..ad2cfb4 100644
+--- a/platform/tests/test_device_service.py
++++ b/platform/tests/test_device_service.py
+@@ -142,6 +142,48 @@ class DeviceServiceUnitTests(unittest.TestCase):
+             8 << 20,
+         )
+ 
++    def test_core2_and_tab5_use_exact_host_image(self):
++        for device_id in ("core2", "tab5"):
++            with self.subTest(device_id=device_id):
++                spec = self.service.specs[device_id]
++                image = b"\xff" * spec.flash_size
++                firmware = Path(self.tmp.name) / f"{device_id}.bin"
++                firmware.write_bytes(image)
++                firmware_sha = device_service_module.hashlib.sha256(
++                    image
++                ).hexdigest()
++
++                def unexpected_flash_preparer(*args, **kwargs):
++                    raise AssertionError(
++                        f"{device_id} must not invoke the esptool path"
++                    )
++
++                self.service.flash_preparer = unexpected_flash_preparer
++                prepared = self.service.prepare_flash(spec, firmware, firmware_sha)
++
++                self.assertEqual(prepared["info"]["transport"], "host-image")
++                self.assertTrue(prepared["info"]["verified"])
++                self.assertEqual(prepared["path"].stat().st_size, spec.flash_size)
++
++    def test_core2_service_exposes_board_psram(self):
++        self.assertEqual(self.service.specs["core2"].memory, "4")
++
++    def test_tab5_service_models_board_i2c_devices(self):
++        devices = device_service_module.TAB5_I2C_DEVICES
++        by_address = {
++            value.split("0x", 1)[1].split(",", 1)[0]: value
++            for value in devices
++        }
++
++        self.assertEqual(
++            set(by_address),
++            {"32", "41", "43", "44", "68"},
++        )
++        self.assertIn("reg=0x01=0xA2", by_address["43"])
++        self.assertIn("reg=0x01=0xA2", by_address["44"])
++        self.assertIn("reg=0x0F=0x00", by_address["44"])
++        self.assertIn("reg=0x00=0x24", by_address["68"])
++
+     def test_segmented_firmware_rejects_overlap(self):
+         artifact = self.service.upload_artifact(b"APP")
+         with self.assertRaises(Exception) as context:
+@@ -1363,6 +1405,73 @@ class DeviceServiceUnitTests(unittest.TestCase):
+             "complete_flash_image_required",
+         )
+ 
++    def test_qemu_wifi_allows_erased_inactive_ota_slot(self):
++        spec = self.service.specs["sticks3"]
++        image = bytearray(b"\xff" * spec.flash_size)
++
++        def write_test_esp_image(offset: int) -> None:
++            image[offset] = 0xE9
++            image[offset + 1] = 0
++            struct.pack_into("<I", image, offset + 4, 0x40000000)
++            struct.pack_into("<H", image, offset + 12, 9)
++
++        write_test_esp_image(0)
++        write_test_esp_image(0x10000)
++        for index, (subtype, offset, label) in enumerate(
++            (
++                (0x10, 0x10000, b"app0"),
++                (0x11, 0x200000, b"app1"),
++            )
++        ):
++            struct.pack_into(
++                "<HBBII16sI",
++                image,
++                0x8000 + index * 32,
++                0x50AA,
++                0,
++                subtype,
++                offset,
++                0x1000,
++                label,
++                0,
++            )
++
++        firmware = Path(self.tmp.name) / "sticks3-sparse-ota.bin"
++        firmware.write_bytes(image)
++        firmware_sha = device_service_module.hashlib.sha256(image).hexdigest()
++        prepared = self.service.prepare_flash(
++            spec,
++            firmware,
++            firmware_sha,
++            runtime="qemu-wifi",
++        )
++        self.assertEqual(
++            [row["label"] for row in prepared["info"]["app_partitions"]],
++            ["app0"],
++        )
++        self.assertEqual(
++            [
++                row["label"]
++                for row in prepared["info"]["erased_app_partitions"]
++            ],
++            ["app1"],
++        )
++
++        image[0x200000] = 0
++        corrupted = Path(self.tmp.name) / "sticks3-corrupt-ota.bin"
++        corrupted.write_bytes(image)
++        with self.assertRaises(ServiceError) as invalid:
++            self.service.prepare_flash(
++                spec,
++                corrupted,
++                device_service_module.hashlib.sha256(image).hexdigest(),
++                runtime="qemu-wifi",
++            )
++        self.assertEqual(
++            invalid.exception.code,
++            "direct_flash_layout_invalid",
++        )
++
+     def _stopped_session(self, firmware: bytes = b"\xff" * 1024):
+         spec = self.service.specs["sticks3"]
+         firmware_path = Path(self.tmp.name) / "firmware.bin"
+diff --git a/platform/tests/test_fetch_firmware.py b/platform/tests/test_fetch_firmware.py
+index 88f4f97..07ec6d2 100644
+--- a/platform/tests/test_fetch_firmware.py
++++ b/platform/tests/test_fetch_firmware.py
+@@ -2,8 +2,10 @@
+ from __future__ import annotations
+ 
+ import sys
++import tempfile
+ import unittest
+ from pathlib import Path
++from unittest.mock import patch
+ 
+ 
+ ROOT = Path(__file__).resolve().parents[2]
+@@ -13,7 +15,9 @@ from fetch_firmware import (  # noqa: E402
+     current_download_from_detail,
+     download_url_from_detail,
+     intake_status,
++    legacy_download_from_detail,
+     merge_current_version,
++    resolve_community_firmware,
+ )
+ 
+ 
+@@ -106,6 +110,80 @@ class FirmwareResolverTests(unittest.TestCase):
+         with self.assertRaisesRegex(RuntimeError, "does not support"):
+             current_download_from_detail("1", detail, device_slug="cores3")
+ 
++    def test_legacy_download_url_is_available_as_a_fallback(self):
++        detail = {
++            "code": 200,
++            "data": {
++                "currentVersion": {
++                    "versionId": "2112130111324377090",
++                },
++                "developer": {"userId": "1"},
++            },
++        }
++        self.assertEqual(
++            legacy_download_from_detail("1897200000000002129", detail),
++            "https://m5burner-cdn.m5stack.com/community/1/"
++            "1897200000000002129/2112130111324377090/bin/"
++            "2112130111324377091.bin",
++        )
++
++    def test_community_download_falls_back_after_direct_cdn_404(self):
++        firmware_id = "1897200000000002129"
++        detail = {
++            "code": 200,
++            "data": {
++                "firmwareName": "StackChan-UserDemo",
++                "currentVersion": {
++                    "versionId": "2112130111324377090",
++                    "versionName": "V1.6.0",
++                    "visibility": "PUBLIC",
++                    "status": "PUBLISHED",
++                    "binFileName": "missing-direct-name.bin",
++                },
++                "developer": {"userId": "1"},
++                "supportedDevices": [
++                    {"deviceId": "15", "deviceSlug": "stackchan"}
++                ],
++            },
++        }
++        calls = []
++
++        def fake_download(url, destination, force=False, extra_metadata=None):
++            calls.append((url, extra_metadata))
++            if len(calls) == 1:
++                raise RuntimeError(f"download failed with HTTP 404: {url}")
++            return {
++                "url": url,
++                "path": str(destination),
++                "bytes": 1,
++                "sha256": "0" * 64,
++                "source": "download",
++                **(extra_metadata or {}),
++            }
++
++        with tempfile.TemporaryDirectory() as tmp:
++            with (
++                patch("fetch_firmware.request_json", return_value=detail),
++                patch("fetch_firmware.download", side_effect=fake_download),
++            ):
++                result = resolve_community_firmware(
++                    firmware_id,
++                    Path(tmp) / "firmware.bin",
++                    api_base="https://burner.example",
++                    device_slug="stackchan",
++                    force=False,
++                    analyze=False,
++                    expected_chip_id_value=None,
++                )
++
++        self.assertEqual(len(calls), 2)
++        self.assertIn("/community/1/", calls[1][0])
++        self.assertEqual(
++            calls[1][1]["url_source"],
++            "legacy-fallback-after-404",
++        )
++        self.assertEqual(result["url"], calls[1][0])
++
+     def test_merges_current_public_version_lists(self):
+         detail = {
+             "code": 200,
+diff --git a/platform/tests/test_firmware_analysis.py b/platform/tests/test_firmware_analysis.py
+index 69d6741..945ab4f 100644
+--- a/platform/tests/test_firmware_analysis.py
++++ b/platform/tests/test_firmware_analysis.py
+@@ -114,6 +114,34 @@ class FirmwareAnalysisTests(unittest.TestCase):
+         self.assertEqual(result["declared_flash_size"], 16 << 20)
+         self.assertTrue(result["sparse_source"])
+ 
++    def test_esp32p4_bootloader_at_0x2000_is_supported(self):
++        image = bytearray(b"\xff" * 0x12000)
++        boot = build_image(chip_id=0x0012, descriptor=False)
++        image[0x2000 : 0x2000 + len(boot)] = boot
++        app = build_image(chip_id=0x0012)
++        image[0x10000 : 0x10000 + len(app)] = app
++        entry = bytearray(32)
++        struct.pack_into("<H", entry, 0, 0x50AA)
++        struct.pack_into("<II", entry, 4, 0x10000, 0x2000)
++        entry[12:19] = b"factory"
++        md5_entry = bytearray(32)
++        struct.pack_into("<H", md5_entry, 0, 0xEBEB)
++        md5_entry[16:32] = hashlib.md5(entry).digest()
++        image[0x8000:0x8020] = entry
++        image[0x8020:0x8040] = md5_entry
++
++        with tempfile.TemporaryDirectory() as tmp:
++            path = Path(tmp) / "esp32p4.bin"
++            path.write_bytes(image)
++            result = analyze_firmware(path, expected_chip_id_value=0x0012)
++
++        self.assertTrue(result["valid"], result["errors"])
++        self.assertEqual(result["bootloader"]["offset"], 0x2000)
++        self.assertIn(
++            "ESP32-P4 bootloader found at 0x2000",
++            result["warnings"],
++        )
++
+     def test_blank_ota_slot_does_not_invalidate_other_app(self):
+         image = bytearray(b"\xff" * 0x22000)
+         boot = build_image(chip_id=0x0009, descriptor=False)
+diff --git a/platform/tests/test_user_firmware_matrix.py b/platform/tests/test_user_firmware_matrix.py
+new file mode 100644
+index 0000000..bb8721b
+--- /dev/null
++++ b/platform/tests/test_user_firmware_matrix.py
+@@ -0,0 +1,71 @@
++#!/usr/bin/env python3
++from __future__ import annotations
++
++import sys
++import unittest
++from pathlib import Path
++
++
++ROOT = Path(__file__).resolve().parents[2]
++sys.path.insert(0, str(ROOT / "platform/tools"))
++
++from user_firmware_matrix import (  # noqa: E402
++    baseline_name,
++    error_lines,
++    input_for_device,
++)
++
++
++class UserFirmwareMatrixTests(unittest.TestCase):
++    def test_baseline_filter_keeps_user_firmware(self):
++        self.assertTrue(baseline_name("UIFlow Core2"))
++        self.assertTrue(baseline_name("UIFlow2.0 StamPLC"))
++        self.assertFalse(baseline_name("M5Launcher"))
++        self.assertFalse(baseline_name("Meshtastic For Cardputer-Adv"))
++
++    def test_error_lines_deduplicates_and_orders_crash_evidence(self):
++        lines = error_lines(
++            "\n".join(
++                (
++                    "I (100) boot: ready",
++                    "Guru Meditation Error: Core 1 panic'ed",
++                    "Rebooting...",
++                    "Guru Meditation Error: Core 1 panic'ed",
++                )
++            )
++        )
++
++        self.assertEqual(
++            lines,
++            [
++                "Guru Meditation Error: Core 1 panic'ed",
++                "Rebooting...",
++            ],
++        )
++
++    def test_error_lines_detects_new_user_firmware_failures(self):
++        lines = error_lines(
++            "\n".join(
++                (
++                    "assert failed: xTaskPriorityDisinherit tasks.c:5156",
++                    "Invalid chip id. Expected 13 read 12.",
++                    "E task_wdt: Task watchdog got triggered.",
++                )
++            )
++        )
++
++        self.assertEqual(len(lines), 3)
++
++    def test_input_routes_touch_and_key_devices(self):
++        touch = input_for_device(
++            {"display": {"width": 320, "height": 240, "touch": True}}
++        )
++        key = input_for_device({"display": {"width": 128, "height": 128}})
++
++        self.assertEqual(touch["kind"], "touch")
++        self.assertEqual((touch["x"], touch["y"]), (160, 120))
++        self.assertEqual(key, {"kind": "key", "key": "a", "settle_seconds": 0.8})
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/platform/tools/device_service.py b/platform/tools/device_service.py
+index 78f3073..e8a1ae8 100644
+--- a/platform/tools/device_service.py
++++ b/platform/tools/device_service.py
+@@ -64,6 +64,15 @@ from network_lane import normalize_i2c_device  # noqa: E402
+ DEFAULT_STATE_DIR = ROOT / "platform/.cache/service"
+ DEFAULT_MAX_SESSIONS = 12
+ DEFAULT_MAX_PER_DEVICE = 8
++SERVICE_MEMORY_OVERRIDES = {"core2": "4"}
++TAB5_I2C_DEVICES = (
++    "1:0x32,fill=0",
++    "1:0x41,fill=0,reg=0xFE=0x54,reg=0xFF=0x49,"
++    "reg=0x02=0x19,reg=0x03=0x00,reg=0x04=0xB0",
++    "1:0x43,fill=0,reg=0x01=0xA2",
++    "1:0x44,fill=0,reg=0x01=0xA2,reg=0x0F=0x00",
++    "1:0x68,fill=0,reg=0x00=0x24",
++)
+ QMP_COMMAND_TIMEOUT = 2
+ QMP_START_TIMEOUT = 60
+ EXCLUDED_DEVICES = {
+@@ -882,7 +891,7 @@ def load_device_specs() -> dict[str, DeviceSpec]:
+             qemu=qemu,
+             rom_dir=rom_dir,
+             efuse_driver=backend.get("efuse_driver"),
+-            memory=row.get("memory"),
++            memory=SERVICE_MEMORY_OVERRIDES.get(device_id, row.get("memory")),
+             env=row.get("env", {}),
+             mode=row["mode"],
+             expected_size=parse_size(row.get("expected_size")),
+@@ -2433,7 +2442,27 @@ class DeviceSession:
+             )
+         frame_size = self.spec.expected_size or (1, 1)
+         with self._lock:
+-            send_input(self._qmp, spec, frame_size, settle)
++            if self.spec.id == "nanoc6" and kind == "key":
++                path = "/machine"
++                property_name = "button-gpio9"
++                if action in {"tap", "down"}:
++                    self._qmp_call(
++                        "qom-set",
++                        path=path,
++                        property=property_name,
++                        value=True,
++                    )
++                if action == "tap":
++                    time.sleep(settle)
++                if action in {"tap", "up"}:
++                    self._qmp_call(
++                        "qom-set",
++                        path=path,
++                        property=property_name,
++                        value=False,
++                    )
++            else:
++                send_input(self._qmp, spec, frame_size, settle)
+             self._record_event("input", spec=spec, action=action)
+         return {
+             "session_id": self.id,
+@@ -3254,6 +3283,8 @@ class Tab5DeviceSession(DeviceSession):
+             "--gdb", str(self._gdb_port),
+             "--timeout", f"{int(self.ttl_seconds + 120)}s",
+         ]
++        for i2c_device in TAB5_I2C_DEVICES:
++            command.extend(["--i2c-dev", i2c_device])
+         try:
+             self._proc = subprocess.Popen(
+                 command,
+@@ -3823,14 +3854,20 @@ class DeviceService:
+                 }
+             work_dir.mkdir(parents=True, exist_ok=True)
+             try:
+-                if os.environ.get("M5_SERVICE_FLASH_MODE", "esptool") == "host-image":
++                if (
++                    spec.id in {"core2", "tab5"}
++                    or os.environ.get("M5_SERVICE_FLASH_MODE", "esptool")
++                    == "host-image"
++                ):
++                    virtual_flash = work_dir / "virtual-flash.bin"
+                     info = {
+                         "transport": "host-image",
+                         "verified": True,
+                         "flash_size": spec.flash_size,
+                         "firmware_sha256": firmware_sha,
++                        "virtual_flash": str(virtual_flash),
+                     }
+-                    work_dir.joinpath("virtual-flash.bin").write_bytes(
++                    virtual_flash.write_bytes(
+                         _padded(image.read_bytes(), spec.flash_size)
+                     )
+                 else:
+@@ -4265,11 +4302,28 @@ def validate_complete_flash_image(
+             422,
+         )
+     app_images = []
++    erased_app_partitions = []
+     for partition in partition_table["partitions"]:
+         if partition["type"] != 0:
+             continue
+         image = analyze_esp_image(data, partition["offset"])
+         if not image["valid"]:
++            slot = data[
++                partition["offset"] : partition["offset"] + partition["size"]
++            ]
++            if (
++                0x10 <= partition["subtype"] <= 0x1F
++                and slot
++                and all(value == 0xFF for value in slot)
++            ):
++                erased_app_partitions.append(
++                    {
++                        "label": partition["label"],
++                        "offset": partition["offset"],
++                        "size": partition["size"],
++                    }
++                )
++                continue
+             raise ServiceError(
+                 "direct_flash_layout_invalid",
+                 f"app partition {partition['label']!r} is invalid: "
+@@ -4309,6 +4363,7 @@ def validate_complete_flash_image(
+         "bootloader_offset": bootloader_offset,
+         "bootloader_chip": bootloader.get("chip"),
+         "app_partitions": app_images,
++        "erased_app_partitions": erased_app_partitions,
+     }
+ 
+ 
+diff --git a/platform/tools/fetch_firmware.py b/platform/tools/fetch_firmware.py
+index ddb2dd3..581238c 100755
+--- a/platform/tools/fetch_firmware.py
++++ b/platform/tools/fetch_firmware.py
+@@ -38,6 +38,30 @@ def request_json(url: str) -> dict:
+     return payload
+ 
+ 
++def legacy_download_from_detail(firmware_id: str, detail: dict) -> str:
++    data = detail.get("data")
++    if not isinstance(data, dict):
++        raise RuntimeError(f"firmware {firmware_id} has no public detail data")
++    version = data.get("currentVersion")
++    developer = data.get("developer")
++    if not isinstance(version, dict) or not isinstance(developer, dict):
++        raise RuntimeError(f"firmware {firmware_id} has incomplete version metadata")
++    version_id = version.get("versionId")
++    developer_id = developer.get("userId")
++    try:
++        next_id = str(int(version_id) + 1)
++    except (TypeError, ValueError) as error:
++        raise RuntimeError(
++            f"firmware {firmware_id} has invalid version id: {version_id!r}"
++        ) from error
++    if not isinstance(developer_id, str) or not developer_id:
++        raise RuntimeError(f"firmware {firmware_id} has no public developer id")
++    return (
++        "https://m5burner-cdn.m5stack.com"
++        f"/community/{developer_id}/{firmware_id}/{version_id}/bin/{next_id}.bin"
++    )
++
++
+ def current_download_from_detail(
+     firmware_id: str,
+     detail: dict,
+@@ -99,19 +123,7 @@ def current_download_from_detail(
+         )
+         url_source = "binFileName"
+     else:
+-        developer_id = developer.get("userId")
+-        try:
+-            next_id = str(int(version_id) + 1)
+-        except (TypeError, ValueError) as error:
+-            raise RuntimeError(
+-                f"firmware {firmware_id} has invalid version id: {version_id!r}"
+-            ) from error
+-        if not isinstance(developer_id, str) or not developer_id:
+-            raise RuntimeError(f"firmware {firmware_id} has no public developer id")
+-        url = (
+-            "https://m5burner-cdn.m5stack.com"
+-            f"/community/{developer_id}/{firmware_id}/{version_id}/bin/{next_id}.bin"
+-        )
++        url = legacy_download_from_detail(firmware_id, detail)
+         url_source = "legacy-version-id"
+ 
+     developer_id = developer.get("userId")
+@@ -293,16 +305,36 @@ def resolve_community_firmware(
+         detail,
+         device_slug=device_slug,
+     )
+-    result = download(
+-        url,
+-        destination,
+-        force,
+-        extra_metadata={
+-            **metadata,
+-            "metadata_url": metadata_url,
+-            "url_source": "public-metadata",
+-        },
+-    )
++    extra_metadata = {
++        **metadata,
++        "metadata_url": metadata_url,
++        "url_source": "public-metadata",
++    }
++    try:
++        result = download(
++            url,
++            destination,
++            force,
++            extra_metadata=extra_metadata,
++        )
++    except RuntimeError as error:
++        if (
++            metadata.get("url_source") != "binFileName"
++            or "HTTP 404" not in str(error)
++        ):
++            raise
++        fallback_url = legacy_download_from_detail(firmware_id, detail)
++        result = download(
++            fallback_url,
++            destination,
++            force,
++            extra_metadata={
++                **extra_metadata,
++                "primary_url": url,
++                "primary_url_error": "HTTP 404",
++                "url_source": "legacy-fallback-after-404",
++            },
++        )
+     if analyze:
+         analysis = analyze_firmware(
+             destination,
+diff --git a/platform/tools/firmware_analysis.py b/platform/tools/firmware_analysis.py
+index 76590c9..695d914 100644
+--- a/platform/tools/firmware_analysis.py
++++ b/platform/tools/firmware_analysis.py
+@@ -237,12 +237,15 @@ def analyze_firmware(
+         "app_descriptor": None,
+     }
+     if not result["bootloader"]["valid"]:
+-        classic_bootloader = analyze_esp_image(data, 0x1000)
+-        if classic_bootloader["valid"]:
+-            result["bootloader"] = classic_bootloader
+-            result["warnings"].append(
+-                "classic ESP32 bootloader found at 0x1000"
+-            )
++        for offset, warning in (
++            (0x1000, "classic ESP32 bootloader found at 0x1000"),
++            (0x2000, "ESP32-P4 bootloader found at 0x2000"),
++        ):
++            candidate = analyze_esp_image(data, offset)
++            if candidate["valid"]:
++                result["bootloader"] = candidate
++                result["warnings"].append(warning)
++                break
+ 
+     structural_table = parse_partition_table(
+         data,
+diff --git a/platform/tools/user_firmware_matrix.py b/platform/tools/user_firmware_matrix.py
+new file mode 100644
+index 0000000..3c969c5
+--- /dev/null
++++ b/platform/tools/user_firmware_matrix.py
+@@ -0,0 +1,954 @@
++#!/usr/bin/env python3
++"""Select hot public M5Burner firmware and test it through Device Service.
++
++The tool deliberately performs functional execution through /api/v1 instead of
++starting a QEMU or esp-emu process directly. Downloaded binaries and session
++evidence stay in ignored cache directories. This is simulation evidence, not
++real-hardware validation.
++"""
++from __future__ import annotations
++
++import argparse
++import hashlib
++import json
++import os
++import re
++import struct
++import sys
++import threading
++import time
++import urllib.error
++import urllib.parse
++import urllib.request
++import zlib
++from concurrent.futures import ThreadPoolExecutor, as_completed
++from datetime import datetime, timezone
++from pathlib import Path
++from typing import Any, Mapping
++
++ROOT = Path(__file__).resolve().parents[2]
++sys.path.insert(0, str(ROOT / "platform/tools"))
++
++from fetch_firmware import (  # noqa: E402
++    DEFAULT_API_BASE,
++    resolve_community_firmware,
++)
++from firmware_analysis import analyze_firmware, expected_chip_id  # noqa: E402
++
++
++DEFAULT_SERVICE = os.environ.get(
++    "M5_DEVICE_SERVICE_URL", "http://device-service:8787"
++)
++DEFAULT_CACHE = ROOT / "platform" / ".cache" / "user-firmware"
++DEFAULT_RESULTS = ROOT / "platform" / ".cache" / "user-firmware-matrix"
++
++# M5Burner models do not map one-to-one to simulator device IDs. StamPLC is
++# distributed under Stamp-S3 because the actual controller is the StampS3 core.
++BURNER_TARGETS = {
++    "atoms3r": ("AtomS3R", "atoms3r"),
++    "cardputer-adv": ("Cardputer ADV", "cardputer-adv"),
++    "core2": ("Core2", "core2"),
++    "cores3": ("CoreS3", "cores3"),
++    "nanoc6": ("NanoC6", "nanoc6"),
++    "nesso-n1": ("Arduino Nesso N1", "arduino-nesso-n1"),
++    "papercolor": ("PaperColor", "paper-color"),
++    "papermono": ("PaperMono", "paper-mono"),
++    "stackchan": ("StackChan", "stackchan"),
++    "stamplc": ("Stamp-S3", "stamp-s3"),
++    "sticks3": ("StickS3", "sticks3"),
++    "stopwatch": ("StopWatch", "stopwatch"),
++    "tab5": ("Tab5", "tab5"),
++}
++
++BASELINE_RE = re.compile(r"^\s*UIFlow(?:2(?:\.0)?)?(?:\s|$)", re.IGNORECASE)
++ERROR_PATTERNS = (
++    re.compile(r"assert failed:", re.IGNORECASE),
++    re.compile(r"Guru Meditation", re.IGNORECASE),
++    re.compile(r"uru Meditation", re.IGNORECASE),
++    re.compile(r"abort\(\) was called", re.IGNORECASE),
++    re.compile(r"integer divide by zero", re.IGNORECASE),
++    re.compile(r"LoadProhibited|StoreProhibited", re.IGNORECASE),
++    re.compile(r"panic'ed", re.IGNORECASE),
++    re.compile(r"Rebooting\.\.\.", re.IGNORECASE),
++    re.compile(r"invalid header: 0x", re.IGNORECASE),
++    re.compile(r"Invalid chip id", re.IGNORECASE),
++    re.compile(r"LittleFS is Full", re.IGNORECASE),
++    re.compile(r"Task watchdog got triggered", re.IGNORECASE),
++    re.compile(r"task_wdt: Task watchdog", re.IGNORECASE),
++    re.compile(r"Using PSRAM must when cache is enabled", re.IGNORECASE),
++    re.compile(r"xTaskPriorityDisinherit", re.IGNORECASE),
++)
++
++
++class MatrixError(RuntimeError):
++    pass
++
++
++class HttpError(MatrixError):
++    def __init__(self, message: str, *, status: int, payload: Any = None):
++        super().__init__(message)
++        self.status = status
++        self.payload = payload
++
++
++def utc_now() -> str:
++    return datetime.now(timezone.utc).isoformat()
++
++
++def atomic_write_json(path: Path, value: Any) -> None:
++    path.parent.mkdir(parents=True, exist_ok=True)
++    temporary = path.with_name(f".{path.name}.{os.getpid()}.{threading.get_ident()}.tmp")
++    temporary.write_text(
++        json.dumps(value, ensure_ascii=False, indent=2) + "\n",
++        encoding="utf-8",
++    )
++    temporary.replace(path)
++
++
++def normalize(value: Any) -> str:
++    return " ".join(
++        str(value or "").replace("_", " ").replace("-", " ").split()
++    ).casefold()
++
++
++def request_bytes(
++    url: str,
++    *,
++    method: str = "GET",
++    body: bytes | None = None,
++    headers: Mapping[str, str] | None = None,
++    timeout: float = 90,
++) -> tuple[bytes, Mapping[str, str]]:
++    request_headers = {
++        "Accept": "application/json",
++        "User-Agent": "m5stack-user-firmware-matrix/1",
++    }
++    request_headers.update(headers or {})
++    request = urllib.request.Request(
++        url,
++        data=body,
++        headers=request_headers,
++        method=method,
++    )
++    try:
++        with urllib.request.urlopen(request, timeout=timeout) as response:
++            return response.read(), response.headers
++    except urllib.error.HTTPError as error:
++        raw = error.read()
++        try:
++            payload = json.loads(raw.decode("utf-8"))
++        except (UnicodeDecodeError, json.JSONDecodeError):
++            payload = raw.decode("utf-8", errors="replace")[:2000]
++        message = f"HTTP {error.code} for {url}"
++        if isinstance(payload, Mapping):
++            detail = payload.get("error", payload)
++            if isinstance(detail, Mapping):
++                message = str(detail.get("message") or detail.get("msg") or message)
++        raise HttpError(message, status=error.code, payload=payload) from error
++    except (urllib.error.URLError, TimeoutError, OSError) as error:
++        raise MatrixError(f"request failed for {url}: {error}") from error
++
++
++def request_json(
++    url: str,
++    *,
++    method: str = "GET",
++    payload: Any = None,
++    body: bytes | None = None,
++    headers: Mapping[str, str] | None = None,
++    timeout: float = 90,
++) -> Any:
++    request_headers = dict(headers or {})
++    if payload is not None:
++        body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
++        request_headers["Content-Type"] = "application/json"
++    raw, _ = request_bytes(
++        url,
++        method=method,
++        body=body,
++        headers=request_headers,
++        timeout=timeout,
++    )
++    try:
++        return json.loads(raw.decode("utf-8"))
++    except (UnicodeDecodeError, json.JSONDecodeError) as error:
++        raise MatrixError(f"invalid JSON from {url}") from error
++
++
++def burner_devices(base_url: str) -> list[Mapping[str, Any]]:
++    payload = request_json(f"{base_url.rstrip('/')}/api/v1/devices")
++    if not isinstance(payload, Mapping) or payload.get("code") != 200:
++        raise MatrixError(f"M5Burner device query failed: {payload!r}")
++    rows = payload.get("data")
++    if not isinstance(rows, list):
++        raise MatrixError("M5Burner device response has no data list")
++    return [row for row in rows if isinstance(row, Mapping)]
++
++
++def burner_search(
++    base_url: str,
++    *,
++    device_id: str,
++    page_size: int,
++) -> list[Mapping[str, Any]]:
++    query = urllib.parse.urlencode(
++        {
++            "deviceId": device_id,
++            "sort": "MOST_DOWNLOADED",
++            "pageNum": 1,
++            "pageSize": page_size,
++        }
++    )
++    payload = request_json(
++        f"{base_url.rstrip('/')}/api/v1/firmwares?{query}"
++    )
++    if not isinstance(payload, Mapping) or payload.get("code") != 200:
++        raise MatrixError(f"M5Burner firmware query failed: {payload!r}")
++    rows = payload.get("rows")
++    if not isinstance(rows, list):
++        raise MatrixError("M5Burner firmware response has no rows list")
++    return [row for row in rows if isinstance(row, Mapping)]
++
++
++def baseline_name(name: str) -> bool:
++    return bool(BASELINE_RE.match(name))
++
++
++def png_metrics(data: bytes) -> dict[str, int]:
++    """Decode common non-interlaced RGB/RGBA PNGs using the stdlib."""
++
++    if not data.startswith(b"\x89PNG\r\n\x1a\n"):
++        raise MatrixError("frame is not a PNG")
++    offset = 8
++    width = height = bit_depth = color_type = None
++    compressed = bytearray()
++    while offset + 12 <= len(data):
++        length = struct.unpack_from(">I", data, offset)[0]
++        kind = data[offset + 4 : offset + 8]
++        payload = data[offset + 8 : offset + 8 + length]
++        offset += 12 + length
++        if kind == b"IHDR":
++            width, height, bit_depth, color_type, _, _, interlace = struct.unpack(
++                ">IIBBBBB", payload
++            )
++            if interlace:
++                raise MatrixError("interlaced PNG is unsupported")
++        elif kind == b"IDAT":
++            compressed.extend(payload)
++        elif kind == b"IEND":
++            break
++    if width is None or height is None or bit_depth != 8:
++        raise MatrixError("unsupported PNG header")
++    channels = {2: 3, 6: 4}.get(color_type)
++    if channels is None:
++        raise MatrixError("unsupported PNG color type")
++    stride = width * channels
++    raw = zlib.decompress(bytes(compressed))
++    if len(raw) != (stride + 1) * height:
++        raise MatrixError("unexpected PNG data length")
++    previous = bytearray(stride)
++    nonblack = 0
++    unique: set[bytes] = set()
++    cursor = 0
++    for _ in range(height):
++        filter_type = raw[cursor]
++        cursor += 1
++        row = bytearray(raw[cursor : cursor + stride])
++        cursor += stride
++        for index in range(stride):
++            left = row[index - channels] if index >= channels else 0
++            up = previous[index]
++            upper_left = previous[index - channels] if index >= channels else 0
++            if filter_type == 1:
++                row[index] = (row[index] + left) & 0xFF
++            elif filter_type == 2:
++                row[index] = (row[index] + up) & 0xFF
++            elif filter_type == 3:
++                row[index] = (row[index] + ((left + up) >> 1)) & 0xFF
++            elif filter_type == 4:
++                estimate = left + up - upper_left
++                pa = abs(estimate - left)
++                pb = abs(estimate - up)
++                pc = abs(estimate - upper_left)
++                predictor = left if pa <= pb and pa <= pc else up if pb <= pc else upper_left
++                row[index] = (row[index] + predictor) & 0xFF
++            elif filter_type != 0:
++                raise MatrixError(f"unsupported PNG filter {filter_type}")
++        for pixel in range(0, stride, channels):
++            rgb = bytes(row[pixel : pixel + 3])
++            if any(rgb):
++                nonblack += 1
++                if len(unique) < 512:
++                    unique.add(rgb)
++        previous = row
++    return {
++        "width": int(width),
++        "height": int(height),
++        "nonblack_pixels": nonblack,
++        "unique_colors": len(unique),
++    }
++
++
++def download_candidates(
++    *,
++    device_id: str,
++    target_name: str,
++    target_slug: str,
++    base_url: str,
++    cache_dir: Path,
++    candidate_limit: int,
++    sample_limit: int,
++    device_soc: str,
++) -> dict[str, Any]:
++    devices = burner_devices(base_url)
++    target = next(
++        (row for row in devices if normalize(row.get("deviceName")) == normalize(target_name)),
++        None,
++    )
++    if target is None:
++        raise MatrixError(f"M5Burner device not found: {target_name}")
++    target_id = str(target.get("deviceId") or "")
++    if not target_id:
++        raise MatrixError(f"M5Burner device has no ID: {target_name}")
++    rows = burner_search(base_url, device_id=target_id, page_size=candidate_limit)
++    selected: list[dict[str, Any]] = []
++    skipped: list[dict[str, Any]] = []
++    baseline_rows: list[Mapping[str, Any]] = []
++
++    def consider(row: Mapping[str, Any], *, fill: bool = False) -> None:
++        if len(selected) >= sample_limit:
++            return
++        firmware_id = str(row.get("firmwareId") or "")
++        name = str(row.get("firmwareName") or firmware_id)
++        version = row.get("currentVersion")
++        version_name = (
++            str(version.get("versionName") or "")
++            if isinstance(version, Mapping)
++            else ""
++        )
++        if not firmware_id:
++            skipped.append({"firmware_id": firmware_id, "name": name, "reason": "missing ID"})
++            return
++        if not fill and baseline_name(name):
++            baseline_rows.append(row)
++            skipped.append(
++                {
++                    "firmware_id": firmware_id,
++                    "name": name,
++                    "reason": "baseline UIFlow2 excluded while alternatives remain",
++                }
++            )
++            return
++        if device_id == "stamplc" and "stamplc" not in normalize(name):
++            skipped.append(
++                {
++                    "firmware_id": firmware_id,
++                    "name": name,
++                    "reason": "generic Stamp-S3 image is not StamPLC-specific",
++                }
++            )
++            return
++        destination = cache_dir / device_id / f"{firmware_id}.bin"
++        destination.parent.mkdir(parents=True, exist_ok=True)
++        try:
++            result = resolve_community_firmware(
++                firmware_id,
++                destination,
++                api_base=base_url,
++                device_slug=target_slug or None,
++                force=False,
++                analyze=False,
++                expected_chip_id_value=None,
++            )
++            analysis = analyze_firmware(
++                destination,
++                expected_chip_id_value=expected_chip_id(device_soc),
++            )
++        except Exception as error:
++            skipped.append(
++                {
++                    "firmware_id": firmware_id,
++                    "name": name,
++                    "reason": f"download/static analysis failed: {error}",
++                }
++            )
++            return
++        if not analysis.get("valid"):
++            skipped.append(
++                {
++                    "firmware_id": firmware_id,
++                    "name": name,
++                    "reason": "static image incompatible",
++                    "errors": analysis.get("errors", []),
++                    "warnings": analysis.get("warnings", []),
++                }
++            )
++            return
++        selected.append(
++            {
++                "device_id": device_id,
++                "device_soc": device_soc,
++                "burner_device_name": target_name,
++                "burner_device_slug": target_slug,
++                "firmware_id": firmware_id,
++                "name": name,
++                "version": version_name,
++                "source": row.get("sourceType"),
++                "developer": (
++                    row.get("developer", {}).get("nickname")
++                    if isinstance(row.get("developer"), Mapping)
++                    else None
++                ),
++                "downloads": (
++                    row.get("statistics", {}).get("downloadCount")
++                    if isinstance(row.get("statistics"), Mapping)
++                    else None
++                ),
++                "published": (
++                    version.get("publishTime")
++                    if isinstance(version, Mapping)
++                    else None
++                ),
++                "path": str(destination),
++                "bytes": result["bytes"],
++                "sha256": result["sha256"],
++                "url": result["url"],
++                "metadata": result,
++                "static_analysis": analysis,
++                "rank": len(selected) + 1,
++            }
++        )
++
++    for row in rows:
++        consider(row)
++        if len(selected) >= sample_limit:
++            break
++    if len(selected) < sample_limit:
++        for row in baseline_rows:
++            consider(row, fill=True)
++            if len(selected) >= sample_limit:
++                break
++    return {
++        "device_id": device_id,
++        "target_name": target_name,
++        "target_slug": target_slug,
++        "target_id": target_id,
++        "selected": selected,
++        "skipped": skipped,
++        "coverage": "complete" if len(selected) >= sample_limit else "shortfall",
++    }
++
++
++class ServiceClient:
++    def __init__(self, base_url: str, timeout: float = 90):
++        self.base_url = base_url.rstrip("/")
++        self.timeout = timeout
++
++    def url(self, path: str) -> str:
++        return f"{self.base_url}/api/v1/{path.lstrip('/')}"
++
++    def get(self, path: str) -> Any:
++        return request_json(self.url(path), timeout=self.timeout)
++
++    def post(self, path: str, payload: Any = None) -> Any:
++        return request_json(
++            self.url(path),
++            method="POST",
++            payload={} if payload is None else payload,
++            timeout=self.timeout,
++        )
++
++    def delete(self, path: str) -> Any:
++        return request_json(
++            self.url(path),
++            method="DELETE",
++            timeout=self.timeout,
++        )
++
++    def upload(self, path: Path, name: str) -> Any:
++        return request_json(
++            self.url("artifacts"),
++            method="POST",
++            body=path.read_bytes(),
++            headers={
++                "Content-Type": "application/octet-stream",
++                "X-Artifact-Name": name,
++            },
++            timeout=180,
++        )
++
++    def frame(self, session_id: str, destination: Path) -> tuple[bytes, Mapping[str, str]]:
++        data, headers = request_bytes(
++            self.url(f"sessions/{session_id}/frame.png"),
++            headers={"Accept": "image/png"},
++            timeout=max(self.timeout, 60),
++        )
++        destination.parent.mkdir(parents=True, exist_ok=True)
++        destination.write_bytes(data)
++        return data, headers
++
++
++def error_lines(text: str) -> list[str]:
++    found: list[str] = []
++    for line in text.splitlines():
++        if any(pattern.search(line) for pattern in ERROR_PATTERNS):
++            compact = " ".join(line.replace("\x00", "").split())
++            if compact and compact not in found:
++                found.append(compact[:500])
++            if len(found) >= 20:
++                break
++    return found
++
++
++def input_for_device(device: Mapping[str, Any]) -> dict[str, Any]:
++    display = device.get("display")
++    if isinstance(display, Mapping) and display.get("touch"):
++        width = int(display.get("width") or 320)
++        height = int(display.get("height") or 240)
++        return {
++            "kind": "touch",
++            "x": max(1, width // 2),
++            "y": max(1, height // 2),
++            "settle_seconds": 0.8,
++        }
++    return {"kind": "key", "key": "a", "settle_seconds": 0.8}
++
++
++def wait_until_running(
++    client: ServiceClient,
++    session_id: str,
++    timeout: float,
++) -> dict[str, Any]:
++    deadline = time.monotonic() + timeout
++    last: dict[str, Any] = {}
++    while time.monotonic() < deadline:
++        last = client.get(f"sessions/{session_id}")
++        if last.get("state") == "running":
++            return last
++        if last.get("state") in {"failed", "stopped"}:
++            return last
++        time.sleep(0.3)
++    return last
++
++
++def execute_sample(
++    sample: Mapping[str, Any],
++    *,
++    client: ServiceClient,
++    device: Mapping[str, Any],
++    out_dir: Path,
++    observe_seconds: float,
++    settle_seconds: float,
++) -> dict[str, Any]:
++    firmware_path = Path(str(sample["path"]))
++    has_screenshot = bool(device.get("features", {}).get("screenshot"))
++    result: dict[str, Any] = {
++        **{
++            key: value
++            for key, value in sample.items()
++            if key not in {"metadata", "static_analysis"}
++        },
++        "started_at": utc_now(),
++        "scope": "simulation-only-not-hardware-validation",
++        "session_id": None,
++    }
++    session_id: str | None = None
++    try:
++        artifact = client.upload(
++            firmware_path,
++            f"{sample['device_id']}-{sample['firmware_id']}.bin",
++        )
++        result["artifact"] = artifact
++        firmware = client.post(
++            "firmware",
++            {
++                "device_id": sample["device_id"],
++                "kind": "merged",
++                "artifact_id": artifact["artifact_id"],
++            },
++        )
++        result["firmware"] = firmware
++        analysis = client.post(
++            "firmware/analyze",
++            {"firmware_id": firmware["firmware_id"]},
++        )
++        result["service_static_analysis"] = analysis
++        session = client.post(
++            "sessions",
++            {
++                "device_id": sample["device_id"],
++                "firmware_id": firmware["firmware_id"],
++                "ttl_seconds": max(600, int(observe_seconds) + 300),
++                "ready_timeout_seconds": observe_seconds,
++            },
++        )
++        session_id = str(session["session_id"])
++        result["session_id"] = session_id
++        snapshot = wait_until_running(
++            client,
++            session_id,
++            timeout=(
++                420
++                if sample["device_id"] == "tab5"
++                else max(120, observe_seconds + 60)
++            ),
++        )
++        result["boot_snapshot"] = snapshot
++        if snapshot.get("state") == "running" and has_screenshot:
++            try:
++                ready = client.post(
++                    f"sessions/{session_id}/wait",
++                    {
++                        "timeout_seconds": observe_seconds,
++                        "ready": {
++                            "frame_nonblank": True,
++                            "frame_min_bytes": 1024,
++                            "frame_min_nonblack_pixels": 16,
++                            "require_all": True,
++                        },
++                    },
++                )
++                result["frame_ready"] = True
++                result["ready_snapshot"] = ready
++                result["frame_metrics"] = ready.get("frame")
++            except HttpError as error:
++                result["frame_ready"] = False
++                result["frame_wait_error"] = {
++                    "status": error.status,
++                    "message": str(error),
++                }
++        else:
++            time.sleep(min(observe_seconds, 12))
++
++        snapshot = client.get(f"sessions/{session_id}")
++        result["pre_input_snapshot"] = snapshot
++        before_path = out_dir / f"{sample['device_id']}-{sample['firmware_id']}-before.png"
++        before_sha = None
++        if has_screenshot:
++            try:
++                before, before_headers = client.frame(session_id, before_path)
++                before_sha = hashlib.sha256(before).hexdigest()
++                result["before_frame"] = {
++                    "path": str(before_path),
++                    "sha256": before_sha,
++                    "width": before_headers.get("X-Frame-Width"),
++                    "height": before_headers.get("X-Frame-Height"),
++                    **png_metrics(before),
++                }
++            except (HttpError, MatrixError) as error:
++                result["before_frame_error"] = str(error)
++
++        input_attempts: list[dict[str, Any]] = []
++        if snapshot.get("state") == "running":
++            attempts = [input_for_device(device)]
++            if not (
++                isinstance(device.get("display"), Mapping)
++                and device["display"].get("touch")
++            ):
++                attempts.append(
++                    {"kind": "key", "key": "ret", "settle_seconds": 0.8}
++                )
++            for payload in attempts:
++                try:
++                    response = client.post(
++                        f"sessions/{session_id}/input",
++                        payload,
++                    )
++                    input_attempts.append({"request": payload, "response": response})
++                except HttpError as error:
++                    input_attempts.append(
++                        {
++                            "request": payload,
++                            "error": {"status": error.status, "message": str(error)},
++                        }
++                    )
++                time.sleep(settle_seconds)
++        result["inputs"] = input_attempts
++
++        after_path = out_dir / f"{sample['device_id']}-{sample['firmware_id']}-after.png"
++        if has_screenshot:
++            try:
++                after, after_headers = client.frame(session_id, after_path)
++                after_metrics = png_metrics(after)
++                after_sha = hashlib.sha256(after).hexdigest()
++                result["after_frame"] = {
++                    "path": str(after_path),
++                    "sha256": after_sha,
++                    "width": after_headers.get("X-Frame-Width"),
++                    "height": after_headers.get("X-Frame-Height"),
++                    **after_metrics,
++                }
++                result["input_changed_frame"] = bool(
++                    before_sha and before_sha != after_sha
++                )
++            except (HttpError, MatrixError) as error:
++                result["after_frame_error"] = str(error)
++
++        logs = client.get(f"sessions/{session_id}/logs?offset=0&limit=262144")
++        serial = str(logs.get("data") or "")
++        stderr = str(logs.get("stderr") or logs.get("qemu_stderr") or "")
++        result["serial_bytes"] = len(serial.encode("utf-8", errors="replace"))
++        result["serial_sha256"] = hashlib.sha256(serial.encode("utf-8")).hexdigest()
++        result["errors"] = error_lines(serial + "\n" + stderr)
++        log_path = out_dir / f"{sample['device_id']}-{sample['firmware_id']}-serial.log"
++        log_path.write_text(serial, encoding="utf-8", errors="replace")
++        result["serial_log"] = str(log_path)
++
++        final_snapshot = client.get(f"sessions/{session_id}")
++        result["final_snapshot"] = final_snapshot
++        frame_info = result.get("after_frame") or result.get("before_frame")
++        nonblack = int((frame_info or {}).get("nonblack_pixels") or 0)
++        running = final_snapshot.get("state") == "running"
++        crash = bool(result["errors"])
++        if has_screenshot:
++            if nonblack >= 16 and running and not crash:
++                result["status"] = "PASS"
++            elif nonblack >= 16:
++                result["status"] = "PARTIAL"
++            elif crash or not running:
++                result["status"] = "FAIL"
++            else:
++                result["status"] = "PARTIAL"
++        else:
++            result["status"] = (
++                "PARTIAL"
++                if result["serial_bytes"] > 0 and running and not crash
++                else "FAIL"
++            )
++        result["application_ready"] = nonblack >= 16 or (
++            not has_screenshot and result["serial_bytes"] > 0 and running
++        )
++        result["error"] = None
++    except Exception as error:
++        result["status"] = "FAIL"
++        result["error"] = str(error)
++        result["finished_at"] = utc_now()
++    finally:
++        if session_id:
++            try:
++                result["stop"] = client.delete(
++                    f"sessions/{session_id}?purge=0",
++                )
++            except Exception as error:
++                result["stop_error"] = str(error)
++        result["finished_at"] = utc_now()
++    return result
++
++
++def build_parser() -> argparse.ArgumentParser:
++    parser = argparse.ArgumentParser()
++    parser.add_argument(
++        "--service-url",
++        default=os.environ.get("M5_DEVICE_SERVICE_URL", DEFAULT_SERVICE),
++    )
++    parser.add_argument(
++        "--burner-url",
++        default=os.environ.get("M5BURNER_API_BASE_URL", DEFAULT_API_BASE),
++    )
++    parser.add_argument("--cache-dir", type=Path, default=DEFAULT_CACHE)
++    parser.add_argument("--out-dir", type=Path, default=DEFAULT_RESULTS)
++    parser.add_argument("--devices", default="")
++    parser.add_argument("--per-device", type=int, default=3)
++    parser.add_argument("--candidate-limit", type=int, default=30)
++    parser.add_argument("--jobs", type=int, default=3)
++    parser.add_argument("--observe-seconds", type=float, default=35)
++    parser.add_argument("--settle-seconds", type=float, default=1.2)
++    parser.add_argument("--plan-only", action="store_true")
++    parser.add_argument("--resume", action="store_true")
++    return parser
++
++
++def main() -> None:
++    args = build_parser().parse_args()
++    selected_devices = [
++        item.strip()
++        for item in args.devices.split(",")
++        if item.strip()
++    ]
++    if selected_devices:
++        unknown = sorted(set(selected_devices) - set(BURNER_TARGETS))
++        if unknown:
++            raise SystemExit(f"unsupported devices: {', '.join(unknown)}")
++    else:
++        selected_devices = list(BURNER_TARGETS)
++
++    client = ServiceClient(args.service_url)
++    devices_payload = client.get("devices")
++    devices = {
++        str(row["device_id"]): row
++        for row in devices_payload.get("devices", [])
++        if isinstance(row, Mapping) and row.get("device_id")
++    }
++    missing = sorted(set(selected_devices) - set(devices))
++    if missing:
++        raise SystemExit(f"Device Service does not expose: {', '.join(missing)}")
++
++    args.out_dir.mkdir(parents=True, exist_ok=True)
++    plan_path = args.out_dir / "plan.json"
++    results_path = args.out_dir / "results.json"
++    previous_results: dict[str, Any] = {}
++    if args.resume and results_path.is_file():
++        payload = json.loads(results_path.read_text())
++        previous_results = {
++            str(row.get("sample_key")): row
++            for row in payload.get("samples", [])
++            if isinstance(row, Mapping) and row.get("sample_key")
++        }
++
++    selections: list[dict[str, Any]] = []
++    if args.resume and plan_path.is_file():
++        plan = json.loads(plan_path.read_text())
++        existing = {
++            str(row.get("device_id")): row
++            for row in plan.get("devices", [])
++            if isinstance(row, Mapping) and row.get("device_id")
++        }
++        for device_id in selected_devices:
++            if device_id not in existing:
++                raise SystemExit(
++                    f"resume plan is missing {device_id}; remove --resume or rerun"
++                )
++            selections.append(existing[device_id])
++    else:
++        for device_id in selected_devices:
++            target_name, target_slug = BURNER_TARGETS[device_id]
++            device = devices[device_id]
++            print(
++                f"PLAN {device_id}: {target_name} / {target_slug}",
++                file=sys.stderr,
++                flush=True,
++            )
++            selection = download_candidates(
++                device_id=device_id,
++                target_name=target_name,
++                target_slug=target_slug,
++                base_url=args.burner_url,
++                cache_dir=args.cache_dir,
++                candidate_limit=args.candidate_limit,
++                sample_limit=args.per_device,
++                device_soc=str(device.get("soc") or ""),
++            )
++            selections.append(selection)
++            print(
++                f"  selected {len(selection['selected'])}/{args.per_device}; "
++                f"coverage={selection['coverage']}",
++                file=sys.stderr,
++                flush=True,
++            )
++            for sample in selection["selected"]:
++                print(
++                    f"  {sample['rank']}. {sample['name']} "
++                    f"({sample['firmware_id']}, {sample['source']}, "
++                    f"{sample['downloads']} downloads)",
++                    file=sys.stderr,
++                    flush=True,
++                )
++        plan = {
++            "schema_version": 1,
++            "retrieved_at": utc_now(),
++            "burner_url": args.burner_url,
++            "device_service_url": args.service_url,
++            "selection_policy": (
++                "M5Burner MOST_DOWNLOADED; exclude baseline UIFlow2 while "
++                "sufficient chip/format-compatible alternatives remain"
++            ),
++            "devices": selections,
++        }
++        atomic_write_json(plan_path, plan)
++        print(f"PLAN {plan_path}", file=sys.stderr, flush=True)
++    if args.plan_only:
++        return
++
++    samples_by_rank: list[list[dict[str, Any]]] = []
++    for selection in selections:
++        for index, sample in enumerate(selection["selected"]):
++            while len(samples_by_rank) <= index:
++                samples_by_rank.append([])
++            sample = dict(sample)
++            sample["sample_key"] = f"{sample['device_id']}:{sample['firmware_id']}"
++            samples_by_rank[index].append(sample)
++
++    all_results = list(previous_results.values())
++    for wave in samples_by_rank:
++        pending = [
++            sample
++            for sample in wave
++            if sample["sample_key"] not in previous_results
++        ]
++        if not pending:
++            continue
++        print(
++            f"RUN wave rank={pending[0]['rank']} samples={len(pending)}",
++            file=sys.stderr,
++            flush=True,
++        )
++        with ThreadPoolExecutor(max_workers=max(1, args.jobs)) as executor:
++            futures = {
++                executor.submit(
++                    execute_sample,
++                    sample,
++                    client=client,
++                    device=devices[sample["device_id"]],
++                    out_dir=args.out_dir,
++                    observe_seconds=args.observe_seconds,
++                    settle_seconds=args.settle_seconds,
++                ): sample
++                for sample in pending
++            }
++            for future in as_completed(futures):
++                sample = futures[future]
++                try:
++                    result = future.result()
++                except Exception as error:
++                    result = {
++                        **sample,
++                        "status": "FAIL",
++                        "error": str(error),
++                        "finished_at": utc_now(),
++                    }
++                result["sample_key"] = sample["sample_key"]
++                all_results = [
++                    row
++                    for row in all_results
++                    if row.get("sample_key") != sample["sample_key"]
++                ]
++                all_results.append(result)
++                atomic_write_json(
++                    results_path,
++                    {
++                        "schema_version": 1,
++                        "scope": "simulation-only-not-hardware-validation",
++                        "updated_at": utc_now(),
++                        "plan": str(plan_path),
++                        "samples": sorted(
++                            all_results,
++                            key=lambda row: (
++                                str(row.get("device_id")),
++                                int(row.get("rank") or 0),
++                            ),
++                        ),
++                    },
++                )
++                print(
++                    f"RESULT {sample['device_id']} rank={sample['rank']} "
++                    f"status={result.get('status')} "
++                    f"session={result.get('session_id')} "
++                    f"error={result.get('error')}",
++                    file=sys.stderr,
++                    flush=True,
++                )
++
++    final = json.loads(results_path.read_text())
++    counts: dict[str, int] = {}
++    for row in final.get("samples", []):
++        status = str(row.get("status") or "UNKNOWN")
++        counts[status] = counts.get(status, 0) + 1
++    print(
++        "SUMMARY "
++        + " ".join(f"{key}={counts[key]}" for key in sorted(counts)),
++        file=sys.stderr,
++    )
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/tests/uiflow2/run_peripheral_matrix.py b/tests/uiflow2/run_peripheral_matrix.py
+index 6112f50..ea512e7 100644
+--- a/tests/uiflow2/run_peripheral_matrix.py
++++ b/tests/uiflow2/run_peripheral_matrix.py
+@@ -798,13 +798,13 @@ CASES = [
+             "STAMPLC_RTC 2026-10-22 07:08:09",
+         ],
+         "qom": [
+-            ("/machine/ina226", "bus-voltage-mv", "12000"),
+-            ("/machine/ina226", "current-ma", "500"),
+-            ("/machine/ina226", "shunt-ohms", "0.08"),
++            ("/machine/ina226-40", "bus-voltage-mv", "12000"),
++            ("/machine/ina226-40", "current-ma", "500"),
++            ("/machine/ina226-40", "shunt-ohms", "0.08"),
+         ],
+         "qom_steps": [
+-            (1.0, "/machine/ina226", "bus-voltage-mv", "15000"),
+-            (0, "/machine/ina226", "current-ma", "750"),
++            (1.0, "/machine/ina226-40", "bus-voltage-mv", "15000"),
++            (0, "/machine/ina226-40", "current-ma", "750"),
+         ],
+         "qom_sequence_settle": 1.5,
+     },
+@@ -2083,7 +2083,7 @@ CASES = [
+         "wait": "8",
+         "inputs": ["key:a"],
+         "qom_set_boot": [
+-            ("/machine/lm75", "temperature-c", "37.5"),
++            ("/machine/lm75-48", "temperature-c", "37.5"),
+         ],
+         "allow_static_frame": True,
+         "frame_color": {"x": 4, "y": 4, "label": "StamPLC LM75"},
+@@ -2148,7 +2148,7 @@ CASES = [
+         "wait": "5",
+         "inputs": ["key:a"],
+         "qom": [
+-            ("/machine/aw9523", "input-bits", "61680"),
++            ("/machine/aw9523-59", "input-bits", "61680"),
+         ],
+         "allow_static_frame": True,
+         "frame_color": {"x": 4, "y": 4, "label": "StamPLC onboard IO"},

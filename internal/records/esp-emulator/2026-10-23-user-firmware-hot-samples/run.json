@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-23",
+  "kind": "code_change",
+  "overall_status": "PARTIAL",
+  "scope": "simulation-only-not-hardware-validation",
+  "title": "Popular M5Burner user firmware matrix and emulator fixes",
+  "source": {
+    "issue": "user-request: test three popular user firmware images per device and fix simulator failures",
+    "pull_request": "",
+    "repository": "m5agent/m5stack-esp-emulator",
+    "base_commit": "21c9c2790a0708ab0a1a91945a8ccd536e43fbda",
+    "qemu_s3_base_commit": "da100c909249926b9f4458f18e4f2d216d08f51a",
+    "qemu_c6_base_commit": "febae182e132e4055529be423a818225ebddaa3a"
+  },
+  "hardware": {
+    "targets": [
+      "atoms3r",
+      "cardputer-adv",
+      "core2",
+      "cores3",
+      "nanoc6",
+      "nesso-n1",
+      "papercolor",
+      "papermono",
+      "stackchan",
+      "stamplc",
+      "sticks3",
+      "stopwatch",
+      "tab5"
+    ],
+    "cardputer_zero": "excluded: ARM64 Linux device with no CardputerZero ESP firmware entry in M5Burner",
+    "real_hardware": "NOT RUN"
+  },
+  "firmware": {
+    "selection": "M5Burner MOST_DOWNLOADED compatible merged images; exclude baseline UIFlow2 when possible",
+    "samples": 38,
+    "pass": 24,
+    "partial": 10,
+    "fail": 4,
+    "stamplc_samples": 2,
+    "stamplc_note": "only two compatible non-baseline popular samples were available",
+    "details": "evidence/user-firmware-matrix.summary.json"
+  },
+  "execution": {
+    "environment": "macOS Apple Silicon; Device Service /api/v1; QEMU 9.2.2; no physical DUT",
+    "task_id": "",
+    "session_id": "38 simulation sessions; see evidence/user-firmware-matrix.summary.json",
+    "matrix_sessions": "67 peripheral cases; see evidence/peripheral-matrix-67.summary.json"
+  },
+  "checks": [
+    {
+      "name": "user_firmware_matrix",
+      "status": "PARTIAL",
+      "evidence": "38 samples: 24 PASS, 10 PARTIAL, 4 FAIL"
+    },
+    {
+      "name": "platform_python_tests",
+      "status": "PASS",
+      "evidence": "152/152 tests"
+    },
+    {
+      "name": "runtime_coverage_check",
+      "status": "PASS",
+      "evidence": "RUNTIME_COVERAGE_OK"
+    },
+    {
+      "name": "peripheral_catalog_check",
+      "status": "PASS",
+      "evidence": "PERIPHERAL_CATALOG_OK"
+    },
+    {
+      "name": "peripheral_matrix_full",
+      "status": "PARTIAL",
+      "evidence": "65/67 PASS; core2-audio and core2-power-monitor failed under full-load run"
+    },
+    {
+      "name": "core2_audio_targeted",
+      "status": "PASS",
+      "evidence": "isolated rerun PASS"
+    },
+    {
+      "name": "core2_power_monitor_targeted",
+      "status": "PASS",
+      "evidence": "isolated rerun PASS"
+    },
+    {
+      "name": "tab5_board_i2c",
+      "status": "PASS",
+      "evidence": "0x32/0x41/0x43/0x44/0x68 ACK and PI4IOE init no longer aborts"
+    },
+    {
+      "name": "real_hardware",
+      "status": "NOT RUN",
+      "evidence": "no physical DUT validation"
+    }
+  ],
+  "patches": [
+    {
+      "file": "patches/0001-esp-emulator-user-firmware-matrix.patch",
+      "base_commit": "21c9c2790a0708ab0a1a91945a8ccd536e43fbda",
+      "sha256": "e0ee46825d7aa4d37e340ac555638175c1f6cbe41194b93802b3666a00648670",
+      "apply_check": "PASS"
+    },
+    {
+      "file": "patches/0002-qemu-esp32s3-user-firmware-hot-samples.patch",
+      "base_commit": "da100c909249926b9f4458f18e4f2d216d08f51a plus existing M5Stack patch stack",
+      "sha256": "1a2f0e1d42812f69f116763b4c3c4f9e765b1b360e1bce5c9b2139a7e7801f0b",
+      "apply_check": "PASS"
+    },
+    {
+      "file": "patches/0003-qemu-esp32c6-user-firmware-hot-samples.patch",
+      "base_commit": "febae182e132e4055529be423a818225ebddaa3a plus existing M5Stack C6 patch stack",
+      "sha256": "f61ef69c255391239298cd78eefb73cd6e2922cd78d595f79e552ec98c1abc49",
+      "apply_check": "PASS"
+    }
+  ],
+  "evidence": [
+    "evidence/user-firmware-matrix.summary.json",
+    "evidence/peripheral-matrix-67.summary.json",
+    "evidence/validation.summary.json",
+    "evidence/tab5-xiaozhi-i2c-before.summary.txt",
+    "evidence/tab5-xiaozhi-i2c-after.summary.txt",
+    "evidence/core2-aws-atecc.summary.txt",
+    "evidence/core2-uiflow-wdt.summary.txt",
+    "evidence/nanoc6-zigbee-wdt.summary.txt",
+    "evidence/nesso-failures.summary.txt",
+    "evidence/stamplc-userdemo.summary.txt"
+  ],
+  "notes": [
+    "Simulation PASS is not hardware PASS.",
+    "CardputerZero has no CardputerZero ESP firmware entry in M5Burner.",
+    "StamPLC has only two compatible non-baseline popular samples.",
+    "Two full-matrix Core2 failures passed when rerun in isolation; this is recorded as startup instability, not a data-plane regression."
+  ]
+}
