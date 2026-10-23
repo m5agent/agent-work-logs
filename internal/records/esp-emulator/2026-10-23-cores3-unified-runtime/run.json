@@ -1,0 +1,175 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-23",
+  "kind": "code_change",
+  "overall_status": "PASS",
+  "scope": "simulation-only",
+  "title": "CoreS3 unified QEMU runtime",
+  "source": {
+    "repository": "m5agent/m5stack-esp-emulator",
+    "base_commit": "6ca9f83d941a88d2e777c9aa6d188abb9f1ce950",
+    "result_commit": "4c21eba288d07e13e795ba42328315ea30a8b2dd",
+    "qemu_base_commit": "da100c909249926b9f4458f18e4f2d216d08f51a",
+    "patch_prerequisites": [
+      "qemu-m5stack-peripherals/0003-m5stack-shared-spi-full.patch",
+      "qemu-core2-openmac-wifi/0001-esp32-openmac-wifi-model.patch"
+    ],
+    "patch": "patches/0001-esp32s3-wifi-mac.patch",
+    "patch_sha256": "027e3a4a39bd68b9c86ed260b4a2155c8229421627307f578cdc22bac8cc16c2"
+  },
+  "hardware": {
+    "target": "M5Stack CoreS3",
+    "real_hardware": "NOT RUN"
+  },
+  "firmware": {
+    "family": "UIFlow2 v2.5.3",
+    "variant": "CoreS3 HCI-UART unified probe",
+    "input_complete_image_sha256": "03fe4416217a200d90eefa54beb9db29c7444021ffdd8dd9699dc70f5cc146c0",
+    "probe_sha256": "089fbc7859550ed5c2a263c7fa2f47e623a03bcac86233653bbb8cc1fb8715a3",
+    "probe_bytes": 16777216
+  },
+  "execution": {
+    "environment": "macOS Apple Silicon; QEMU 9.2.2; Bumble; no physical DUT",
+    "session_id": "40dfc974e9e0414faf432bb3ad132285",
+    "guest_process_count": 1,
+    "wifi": "misc.esp32s3.wifi; controlled HTTP port 18081",
+    "ble": "UART1 H4 to Bumble"
+  },
+  "checks": [
+    {
+      "name": "build",
+      "status": "PASS",
+      "evidence": "CoreS3 UIFlow2 HCI-UART app and complete 16 MiB image"
+    },
+    {
+      "name": "platform_tests",
+      "status": "PASS",
+      "evidence": "137/137"
+    },
+    {
+      "name": "runtime_coverage",
+      "status": "PASS",
+      "evidence": "RUNTIME_COVERAGE_OK"
+    },
+    {
+      "name": "peripheral_catalog",
+      "status": "PASS",
+      "evidence": "PERIPHERAL_CATALOG_OK"
+    },
+    {
+      "name": "qemu_profiles",
+      "status": "PASS",
+      "evidence": "QEMU_PROFILES_OK"
+    },
+    {
+      "name": "standalone_unified_runner",
+      "status": "PASS",
+      "evidence": "current image 2/2 consecutive PASS"
+    },
+    {
+      "name": "display",
+      "status": "PASS",
+      "evidence": "320x240; nonblack pixels 16794 before and 16782 after touch"
+    },
+    {
+      "name": "touch_redraw",
+      "status": "PASS",
+      "evidence": "frame SHA256 8f6e5fe8 -> d7c6a534"
+    },
+    {
+      "name": "power",
+      "status": "PASS",
+      "evidence": "AXP2101 vbat-mv=4000, vin-mv=5000, charging=true, speaker-enabled=true"
+    },
+    {
+      "name": "imu",
+      "status": "PASS",
+      "evidence": "BMI270 accel-z=1"
+    },
+    {
+      "name": "audio",
+      "status": "PASS",
+      "evidence": "non-silent AW88298 speaker PCM and enabled PA"
+    },
+    {
+      "name": "wifi_scan_association_dhcp",
+      "status": "PASS",
+      "evidence": "network.WLAN scan, association and DHCP 10.0.2.15"
+    },
+    {
+      "name": "http",
+      "status": "PASS",
+      "evidence": "controlled /unified request returned 200 and UNIFIED_CORES3_OK"
+    },
+    {
+      "name": "ble_external_peer",
+      "status": "PASS",
+      "evidence": "scan, connect, NUS discovery, subscribe, write, guest RX, notify ACK"
+    },
+    {
+      "name": "device_service_lease",
+      "status": "PASS",
+      "evidence": "state=running; network PASS; frame/input/state/evidence endpoints"
+    },
+    {
+      "name": "session_retention",
+      "status": "PASS",
+      "evidence": "DELETE purge=0 retained stopped session, frame, device state and events"
+    },
+    {
+      "name": "qemu_patch_replay",
+      "status": "PASS",
+      "evidence": "temporary baseline forward and reverse git apply checks"
+    },
+    {
+      "name": "public_internet",
+      "status": "NOT RUN",
+      "evidence": "no DNS/TLS/external endpoint validation"
+    },
+    {
+      "name": "wifi_security",
+      "status": "NOT RUN",
+      "evidence": "open virtual AP only"
+    },
+    {
+      "name": "native_s3_radio",
+      "status": "NOT RUN",
+      "evidence": "MAC/DMA plus HCI-offload, not native PHY/controller"
+    },
+    {
+      "name": "full_peripheral_matrix",
+      "status": "NOT RUN",
+      "evidence": "this milestone used targeted unified validation"
+    },
+    {
+      "name": "real_hardware",
+      "status": "NOT RUN",
+      "evidence": "no physical DUT operation"
+    }
+  ],
+  "evidence": [
+    "evidence/standalone/evidence.json",
+    "evidence/standalone/evidence-repeat.json",
+    "evidence/standalone/serial.log",
+    "evidence/standalone/ble-probe.log",
+    "evidence/standalone/before.png",
+    "evidence/standalone/after.png",
+    "evidence/standalone/speaker.pcm",
+    "evidence/device-service/evidence.zip",
+    "evidence/device-service/wait.json",
+    "evidence/device-service/network.json",
+    "evidence/device-service/device-state.json",
+    "evidence/device-service/session-events.json",
+    "evidence/device-service/session-final.json",
+    "evidence/device-service/before.png",
+    "evidence/device-service/after.png",
+    "evidence/test-results.txt"
+  ],
+  "notes": [
+    "The one lease owns one QEMU guest; Bumble and the HTTP fixture are host-side test peers.",
+    "The WiFi model is an open virtual AP on one fixed channel.",
+    "CoreS3 uses HTTP fixture port 18081 so it can run concurrently with StickS3 on 18080.",
+    "BLE is HCI-offload over UART1, not a native ESP32-S3 controller.",
+    "The result is simulation-only and does not satisfy the external real-hardware gate."
+  ]
+}
