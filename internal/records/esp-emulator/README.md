@@ -2,6 +2,7 @@
 
 | 日期 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- |
+| 2026-10-24 | FirmwareManifest 与 QEMU runtime PSRAM capability 预检 | PASS（333/333；session 创建前按 profile 检查有效 PSRAM，native-controller `-m 0` 返回结构化 `runtime_psram_mismatch`；真机 NOT RUN） | [查看](2026-10-24-runtime-psram-preflight/) |
 | 2026-10-24 | 代码/文档当前态重整、Core2 7200 秒行为诊断与长跑证据绑定 | PARTIAL（332/332 PASS；Core2 active-BLE 7200 秒行为诊断通过但 QEMU 运行中被重编，artifact-bound 两小时门禁仍 NOT RUN；真机 NOT RUN） | [查看](2026-10-24-project-work-reconciliation/) |
 | 2026-10-23 | Device Service 会话历史、Flash 与缓存存储优化 | PASS（171 项单测；StopWatch 发布版 QEMU virtual-device PASS；精确 StickS3 因共享 QEMU 并发重建 FAIL） | [查看](2026-10-23-storage-retention-controls/) |
 | 2026-10-23 | 存储清理与 Device Service 会话历史占用分析 | PASS（删除 46.35 GiB 历史临时输出 + 13.7 GiB 旧 build，净释放 59 GiB；定位整份虚拟 Flash 留存与内容存储重复，retention/GC 未实施） | [查看](2026-10-23-storage-cleanup-session-history/) |

@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-24",
+  "kind": "code_change",
+  "overall_status": "PASS",
+  "title": "Preflight FirmwareManifest PSRAM requirements against QEMU runtime memory",
+  "source": {
+    "repository": "https://github.com/m5agent/m5stack-esp-emulator",
+    "base_commit": "0aacd1579468e4a899b347ce9e278918cf9095a4",
+    "result_commit": "636db3aacb26410736e4ac41828b51a78ba3dd2d"
+  },
+  "hardware": {
+    "targets": [
+      "Core2 virtual device"
+    ],
+    "real_hardware": "NOT RUN"
+  },
+  "firmware": {
+    "binary_committed": false,
+    "requirement_case": "8 MiB PSRAM manifest on core2-native-hci"
+  },
+  "execution": {
+    "environment": "macOS Apple Silicon; Python 3; contract tests",
+    "runtime": "qemu-unified",
+    "profile": "core2-native-hci"
+  },
+  "checks": [
+    {
+      "name": "platform_tests",
+      "status": "PASS",
+      "detail": "333/333"
+    },
+    {
+      "name": "runtime_coverage",
+      "status": "PASS"
+    },
+    {
+      "name": "peripheral_catalog",
+      "status": "PASS"
+    },
+    {
+      "name": "qemu_profiles",
+      "status": "PASS"
+    },
+    {
+      "name": "project_snapshot",
+      "status": "PASS"
+    },
+    {
+      "name": "runtime_psram_mismatch_preflight",
+      "status": "PASS",
+      "detail": "8 MiB manifest requirement rejected against native-controller effective 0 MiB"
+    },
+    {
+      "name": "targeted_ruff",
+      "status": "PASS"
+    },
+    {
+      "name": "compileall",
+      "status": "PASS"
+    },
+    {
+      "name": "openapi_yaml_parse",
+      "status": "PASS"
+    },
+    {
+      "name": "github_actions",
+      "status": "PASS",
+      "detail": "run 40096838238"
+    },
+    {
+      "name": "physical_hardware",
+      "status": "NOT RUN"
+    }
+  ],
+  "evidence": [
+    "evidence/verification.summary.json",
+    "https://github.com/m5agent/m5stack-esp-emulator/actions/runs/40096838238",
+    "https://github.com/m5agent/m5stack-esp-emulator/commit/636db3aacb26410736e4ac41828b51a78ba3dd2d"
+  ],
+  "notes": [
+    "The check applies only when a manifest declares target.psram_size.",
+    "Effective QEMU memory is configuration evidence, not physical PSRAM or cache timing.",
+    "Physical hardware and RF remain unverified."
+  ]
+}
