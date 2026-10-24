@@ -30,6 +30,8 @@
   `0d8ca2b8c744874a1e2aa36130a2e59323b774c223f5f96b1ad797be54382e6d`
 - 平台测试 `333/333 PASS`
 - GitHub Actions run `40097165745`：两个 job PASS
+- follow-up commit `7d06959` 将同一 memory policy 暴露到普通 session snapshot
+- follow-up GitHub Actions run `40097463171`：两个 job PASS
 - 物理 8 MiB PSRAM 和 cache timing：`NOT RUN`
 
 ## 文件

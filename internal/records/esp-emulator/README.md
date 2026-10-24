@@ -2,7 +2,7 @@
 
 | 日期 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- |
-| 2026-10-24 | Core2 CLI/QOM PSRAM 口径纠正 | PASS（`-m 0` 实际解析为 4 MiB QOM memory + `has_psram=true`；runtime preflight 改按有效 4 MiB；333/333，真机 NOT RUN） | [查看](2026-10-24-qom-resolved-psram-correction/) |
+| 2026-10-24 | Core2 CLI/QOM PSRAM 口径纠正 | PASS（`-m 0` 实际解析为 4 MiB QOM memory + `has_psram=true`；runtime preflight 改按有效 4 MiB；session 快照已暴露 `runtime_memory`；333/333，真机 NOT RUN） | [查看](2026-10-24-qom-resolved-psram-correction/) |
 | 2026-10-24 | FirmwareManifest 与 QEMU runtime PSRAM capability 预检 | PASS（333/333；session 创建前按 profile 检查有效 PSRAM，native-controller `-m 0` 返回结构化 `runtime_psram_mismatch`；真机 NOT RUN） | [查看](2026-10-24-runtime-psram-preflight/) |
 | 2026-10-24 | 代码/文档当前态重整、Core2 7200 秒行为诊断与长跑证据绑定 | PARTIAL（332/332 PASS；Core2 active-BLE 7200 秒行为诊断通过但 QEMU 运行中被重编，artifact-bound 两小时门禁仍 NOT RUN；真机 NOT RUN） | [查看](2026-10-24-project-work-reconciliation/) |
 | 2026-10-23 | Device Service 会话历史、Flash 与缓存存储优化 | PASS（171 项单测；StopWatch 发布版 QEMU virtual-device PASS；精确 StickS3 因共享 QEMU 并发重建 FAIL） | [查看](2026-10-23-storage-retention-controls/) |

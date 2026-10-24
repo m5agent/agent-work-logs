@@ -28,3 +28,11 @@
 
 该结果证明当前 QEMU machine 配置，不证明物理 Core2 的 8 MiB PSRAM 容量、
 cache line、访问延迟、带宽或稳定性。物理等价仍需真机或权威时序模型。
+
+## Follow-up execution
+
+follow-up commit `7d069594bd93d7a7d6165420f111f184eee95d0e` 将
+`runtime_memory` 加入普通 session snapshot，而不只在 unified network
+evidence 中可见。`runtime=network` 保持 `null`。focused Device Service
+84 tests、OpenAPI YAML parse、Ruff 和 compile 均通过；follow-up GitHub
+Actions run `40097463171` 两个 job PASS。
