@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-25",
+  "kind": "code_change",
+  "overall_status": "PASS",
+  "title": "Core2 8 MiB PSRAM, DRAM1 MMU bank switching and current documentation reconciliation",
+  "source": {
+    "repository": "https://github.com/m5agent/m5stack-esp-emulator",
+    "base_commit": "8ac85a474e8ad52eb3b4f5836e4344b6e1883c5c",
+    "change_commit": "feb42b6e0ddcd35ab4dcd6dfc297111861cfcd14",
+    "ci_url": "https://github.com/m5agent/m5stack-esp-emulator/actions/runs/40158433463"
+  },
+  "hardware": {
+    "kind": "virtual-device",
+    "machine": "m5core2",
+    "runtime": "QEMU",
+    "validation_category": "virtual-device validation",
+    "physical_hardware": "NOT RUN"
+  },
+  "firmware": {
+    "uiflow2_reference_sha256": "b228c0e2d877e77a8a352e917ed84f4da8ea92d15b25e28f431a2999620fe3c4",
+    "himem_probe_sha256": "802358cf500e838a555a75b96d792a14fe98c517471df19a406b168b97259e13",
+    "binary_committed": false
+  },
+  "execution": {
+    "environment": "macOS Apple Silicon; Python 3; patched QEMU; Device Service /api/v1",
+    "profile": "core2-native-hci",
+    "qemu_sha256": "80d3c50d1cc1d24a9686492bcb064891d43b7058c4e829ba2dc5879fbfee8881",
+    "task_id": "",
+    "session_id": ""
+  },
+  "checks": [
+    {
+      "name": "qemu_patch_reverse_check",
+      "status": "PASS"
+    },
+    {
+      "name": "himem_upper_bank_MMU_probe",
+      "status": "PASS",
+      "detail": "3/3 independent leases; QOM 8388608 B, himem 4456448 B, reserve 262144 B."
+    },
+    {
+      "name": "unified_guest_psram_sustained",
+      "status": "PASS",
+      "detail": "3/3 independent 120-second leases; 35/35/35 sweeps and 105 MiB verified."
+    },
+    {
+      "name": "core2_device_group",
+      "status": "PASS",
+      "detail": "6/6 cases and 24/24 checks with no retry."
+    },
+    {
+      "name": "platform_unittest",
+      "status": "PASS",
+      "detail": "438/438 tests passed."
+    },
+    {
+      "name": "docs_consistency",
+      "status": "PASS",
+      "detail": "28/28 tests passed."
+    },
+    {
+      "name": "runtime_coverage",
+      "status": "PASS"
+    },
+    {
+      "name": "peripheral_catalog",
+      "status": "PASS"
+    },
+    {
+      "name": "qemu_profiles",
+      "status": "PASS"
+    },
+    {
+      "name": "project_snapshot",
+      "status": "PASS"
+    },
+    {
+      "name": "node_browser_upload_and_sha256",
+      "status": "PASS",
+      "detail": "2/2 tests passed."
+    },
+    {
+      "name": "targeted_ruff",
+      "status": "PASS"
+    },
+    {
+      "name": "compileall",
+      "status": "PASS"
+    },
+    {
+      "name": "openapi_yaml_parse",
+      "status": "PASS"
+    },
+    {
+      "name": "git_diff_check",
+      "status": "PASS"
+    },
+    {
+      "name": "github_actions",
+      "status": "PASS",
+      "detail": "CI 40158433463"
+    },
+    {
+      "name": "physical_hardware",
+      "status": "NOT RUN"
+    }
+  ],
+  "evidence": [
+    "evidence/verification-summary.txt",
+    "evidence/core2-himem-bank-switch-3x.json",
+    "evidence/core2-psram-sustained-8m-3x120.json",
+    "evidence/core2-psram-device-group.json",
+    "patches/0001-core2-eight-mib-psram.patch"
+  ],
+  "notes": [
+    "Normal ESP32 DRAM1 heap remains 4 MiB; upper 4 MiB is bank-switched on demand.",
+    "The result is virtual-device validation and does not measure physical PSRAM, cache timing, RF or electrical behavior.",
+    "Bit-exact Bluetooth controller/baseband, long-run concurrency/throughput and other teardown modes remain open."
+  ]
+}
