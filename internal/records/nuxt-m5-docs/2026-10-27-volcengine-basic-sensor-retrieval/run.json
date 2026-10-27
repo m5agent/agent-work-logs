@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-27",
+  "kind": "service_debug",
+  "overall_status": "PARTIAL",
+  "title": "火山知识库 Basic 传感器检索诊断",
+  "source": {
+    "issue": "User report: online chatbot could not answer a question about Basic sensors",
+    "pull_request": "",
+    "repository": "nuxt-m5-docs",
+    "base_commit": "61e825a2a8894020232ff613a4ebadfc10592cce"
+  },
+  "hardware": {},
+  "firmware": {},
+  "execution": {
+    "environment": "macOS workstation; public M5Stack chatbot SSE endpoint; M5Stack official MCP knowledge search",
+    "task_id": "",
+    "session_id": ""
+  },
+  "checks": [
+    {
+      "layer": "review",
+      "status": "PASS",
+      "detail": "Compared Basic product pages, SKU comparison JSON, SKU I2C mapping, Gray product page, and DeepWiki board-family summaries"
+    },
+    {
+      "layer": "transport",
+      "status": "PASS",
+      "detail": "Volcengine document list returned 4355 documents; three online chatbot queries and M5Stack MCP searches completed and returned retrievals"
+    },
+    {
+      "layer": "data_behavior",
+      "status": "FAIL",
+      "detail": "Equivalent Basic sensor questions returned no-onboard-sensor, external-sensor, and onboard MPU9250/MPU6886/SH200Q answers; one query rewrite injected MPU6886 before retrieval"
+    },
+    {
+      "layer": "visual_or_physical",
+      "status": "NOT RUN",
+      "detail": "No hardware scan or electrical measurement was required for this knowledge-path diagnosis"
+    },
+    {
+      "layer": "delivery",
+      "status": "PARTIAL",
+      "detail": "Knowledge feedback was accepted and queued for human evaluation; production knowledge and chatbot behavior were not changed"
+    }
+  ],
+  "evidence": [
+    "evidence/query-summary.md",
+    "evidence/query-followup-20261027.md",
+    "evidence/volcengine-document-list-summary.txt",
+    "evidence/source-hashes.txt",
+    "code/reproduce-basic-sensor.mjs"
+  ],
+  "followups": [
+    {
+      "timestamp": "2026-10-27T15:10:13+08:00",
+      "status": "PASS",
+      "detail": "Reran the same sensor-model question; this run returned the correct no-onboard-IMU conclusion, demonstrating nondeterministic answer drift"
+    }
+  ],
+  "notes": [
+    "SKU-level comparison data has no IMU field for K001, K001-V26, or K001-V27; Gray K002 has MPU6886+BMM150.",
+    "Volcengine document list succeeded with 4355 documents; 15 names contained Basic, including the three core Basic CSV files.",
+    "Basic I2C mapping lists only IP5306 at 0x75; Gray K002 lists MPU6886 at 0x68.",
+    "DeepWiki summaries group Basic/Gray/GO/Fire and attribute MPU6886/SH200Q at board-family level.",
+    "The online answerer expanded the user query to include MPU6886 before knowledge retrieval.",
+    "A later rerun of the same question returned the correct no-onboard-IMU answer.",
+    "No production source, CSV, registry, OSS object, or Volcengine knowledge-base document was modified."
+  ]
+}
