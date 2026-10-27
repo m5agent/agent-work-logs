@@ -13,13 +13,14 @@
 
 SKU 级产品选型与 I2C 映射均显示 `K001`、`K001-V26`、`K001-V27` 没有 IMU；`K002 Gray` 才有 `MPU6886+BMM150`。知识库中的 GitHub DeepWiki 摘要把 `Basic/Gray/GO/Fire` 合并成同一 board family 后笼统写成 `MPU6886/SH200Q`，回答器又会在检索前自行把 Basic 扩展为 `MPU6886`，因此产生跨型号串用。
 
-本次已向 M5Stack 知识反馈通道提交可复现问题，反馈被接收并进入人工评估；没有修改生产文档、CSV、注册表或火山知识库内容。
+本次已向 M5Stack 知识反馈通道提交可复现问题，反馈被接收并进入人工评估；并在 `shaoxiang/nuxt-m5-docs` 创建文档 issue [#1](http://gitlab.m5stack.com/shaoxiang/nuxt-m5-docs/-/issues/1) 交由文档组确认和修复。没有修改生产文档、CSV、注册表或火山知识库内容。
 
 ## 关键证据
 
 - `evidence/query-summary.md`：三组线上查询、检索改写和最终回答差异
 - `evidence/query-followup-20261027.md`：同一问题稍后重跑时恢复正确的复测
 - `evidence/volcengine-document-list-summary.txt`：火山知识库只读文档列表统计
+- `evidence/gitlab-issue-1.md`：提交给文档组的 issue 状态
 - `evidence/source-hashes.txt`：相关文档哈希与 SKU 级规格摘录
 - `code/reproduce-basic-sensor.mjs`：只依赖 Node.js 18+ 的复现脚本
 - `report.md`：完整根因、验证边界和建议

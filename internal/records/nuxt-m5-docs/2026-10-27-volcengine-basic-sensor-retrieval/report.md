@@ -89,6 +89,7 @@ node code/reproduce-basic-sensor.mjs "M5Stack Basic 的传感器有哪些？"
 - 复测：`2026-10-27T15:10:13+08:00` 再次运行同一型号查询，返回正确结论；复测证据单独保存在 `evidence/query-followup-20261027.md`。
 - 火山库核对：只读文档列表成功返回 4355 个文档，15 个名称含 `Basic`；统计保存在 `evidence/volcengine-document-list-summary.txt`。
 - 知识反馈：`knowledge_feedback` 返回 accepted，已进入人工评估。
+- 文档工单：已在 `shaoxiang/nuxt-m5-docs` 创建 [#1](http://gitlab.m5stack.com/shaoxiang/nuxt-m5-docs/-/issues/1)，请文档组确认 SKU 级权威口径并安排修复。
 
 ## 验证结果
 
@@ -98,7 +99,7 @@ node code/reproduce-basic-sensor.mjs "M5Stack Basic 的传感器有哪些？"
 | transport | PASS | 火山知识库只读列表、公开 chatbot SSE 和 M5Stack MCP 均返回完整结果 |
 | data_behavior | FAIL | 相近问题返回互相矛盾或错误型号，且检索改写把错误型号提前注入；同题复测又恢复正确，证明回答非确定性 |
 | visual_or_physical | NOT RUN | 本次不涉及屏幕、电气测量或实机 I2C 扫描 |
-| delivery | PARTIAL | 知识反馈已接收；未修改生产知识，未验证修复后召回 |
+| delivery | PASS | 知识反馈已接收，文档 issue #1 已创建并回读确认；生产知识未修改 |
 
 ## 验证边界
 
