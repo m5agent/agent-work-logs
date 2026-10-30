@@ -14,7 +14,8 @@
 仓库副本与 `.codex` 生效副本逐字节一致，生成质量计数全部为 0。
 
 已将文档变化提交到个人 fork 的 `m5agent/knowledge-base-sync-20261030` 分支，并准备通过
-fork → upstream MR 提交。`uiflow2-ui-designer` 的旧安装副本也已从仓库新版同步并完成校验。
+fork → upstream MR 提交；MR `!585` 由 fork project 创建，状态为 `opened` / `mergeable`，未自行合并。
+`uiflow2-ui-designer` 的旧安装副本也已从仓库新版同步并完成校验。
 
 两套知识库均已完成增量更新：
 

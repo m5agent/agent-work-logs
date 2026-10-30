@@ -20,7 +20,8 @@
 仓库副本与 `.codex/skills/uiflow2-coder` 逐字节一致。
 
 变更提交为 `82ed042e docs: Sync UIFlow2 GPS API documentation.`，已推送到个人 fork 分支
-`m5agent/knowledge-base-sync-20261030`。
+`m5agent/knowledge-base-sync-20261030`。MR `!585` 的 source project 为个人 fork，target 为
+upstream `develop_m5things`，状态为 `opened` / `mergeable`。
 
 ## 改动范围
 
