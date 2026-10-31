@@ -2,6 +2,7 @@
 
 | 日期 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- |
+| 2026-10-31 | StackChan 舞蹈 demo 卡顿定位 | PARTIAL（主因是稀疏 SCS 状态采样 + 3D 瞬时跳转；Metal/SwiftShader 与关闭整帧抓取对照；真机 NOT RUN） | [查看](2026-10-31-stackchan-dance-lag-diagnosis/) |
 | 2026-10-25 | Core2 8 MiB PSRAM、DRAM1 MMU bank switch 与当前文档收敛 | PASS（virtual-device：QOM 8 MiB、upper-bank `esp_himem` 3/3、普通 4 MiB heap 持续压力 105 MiB、Core2 设备组 6/6、438 tests、28 docs tests + CI；物理 PSRAM/cache、bit-exact controller 与真机 NOT RUN） | [查看](2026-10-25-core2-eight-mib-psram/) |
 | 2026-10-24 | Core2 CLI/QOM PSRAM 口径纠正 | PASS（`-m 0` 实际解析为 4 MiB QOM memory + `has_psram=true`；runtime preflight 改按有效 4 MiB；session 快照已暴露 `runtime_memory`；333/333，真机 NOT RUN） | [查看](2026-10-24-qom-resolved-psram-correction/) |
 | 2026-10-24 | FirmwareManifest 与 QEMU runtime PSRAM capability 预检 | PASS（333/333；session 创建前按 profile 检查有效 PSRAM，native-controller `-m 0` 返回结构化 `runtime_psram_mismatch`；真机 NOT RUN） | [查看](2026-10-24-runtime-psram-preflight/) |

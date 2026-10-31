@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-31",
+  "kind": "service_debug",
+  "overall_status": "PARTIAL",
+  "title": "StackChan dance demo lag diagnosis",
+  "source": {
+    "issue": "user report",
+    "pull_request": "",
+    "repository": "m5agent/m5stack-esp-emulator",
+    "base_commit": "0f7f6fc6"
+  },
+  "hardware": {},
+  "firmware": {
+    "sha256": "c854d3ac6b958439ad30c5277266575d8765f228febf75de243da5d011904542",
+    "browser_wasm_sha256": "5d6c36bdafc1129c2652b5ba9422f3deb5ab170475748cea96fdc4cf9520a993",
+    "site_manifest_sha256": "c27de9d6cc7230829d368b82fbf23a9f0cc39146dc716cab1e1eefd05f17b985"
+  },
+  "execution": {
+    "environment": "macOS, Chrome 156, local Device Service, Metal and SwiftShader browser-QEMU",
+    "task_id": "",
+    "session_id": "3a2951bea05c437990d72261d479d3ac"
+  },
+  "checks": [
+    {
+      "name": "native virtual flash and boot",
+      "status": "PASS",
+      "detail": "Exact firmware reached SERVO ready and StackChan auto-dance started"
+    },
+    {
+      "name": "native nonblank frame",
+      "status": "PASS",
+      "detail": "320x240 frame PNG sha256 39282bd8c7e93e1af69275d77333daf6cf13882e018092acfe58d3ebf8c4e22f"
+    },
+    {
+      "name": "browser servo motion",
+      "status": "PASS",
+      "detail": "23 observed states and 30 accepted SCS packets in the bounded runs"
+    },
+    {
+      "name": "frame polling causality",
+      "status": "FAIL",
+      "detail": "Skipping frame polling left 30 packets and roughly one-second state intervals unchanged"
+    },
+    {
+      "name": "GPU backend comparison",
+      "status": "PARTIAL",
+      "detail": "Metal improved median intervals versus SwiftShader but did not remove sparse state updates"
+    },
+    {
+      "name": "visual smoothness",
+      "status": "NOT RUN",
+      "detail": "No interpolation fix has been implemented"
+    },
+    {
+      "name": "engine cleanup with frame polling",
+      "status": "FAIL",
+      "detail": "Recent frame-polling runs retained one engine Worker target before context close"
+    }
+  ],
+  "evidence": [
+    "evidence/sampling-metrics.md",
+    "evidence/native-service.md"
+  ],
+  "notes": [
+    "The 3D joint applies each observed SCS state with durationMs=0.",
+    "The laptop is a secondary factor; the dominant visible effect is sparse state sampling followed by instantaneous rendering.",
+    "Raw QOM state, DOM labels and evidence must remain separate from any future presentation-only interpolation."
+  ]
+}
