@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-02",
+  "kind": "service_debug",
+  "overall_status": "PARTIAL",
+  "title": "Dragon Detector content semantics and emulator attribution",
+  "source": {
+    "issue": "User asked why Adult Mode was routed directly to manual review and whether simulation should run first",
+    "pull_request": "",
+    "repository": "dev.bot/firmware-review-service",
+    "base_commit": "223e11d"
+  },
+  "hardware": {
+    "validation_scope": "virtual-device validation attempted",
+    "physical_hardware": "NOT RUN"
+  },
+  "firmware": {
+    "name": "Dragon Detector — M5Stack Dial",
+    "version": "0.14.0",
+    "device": "Dial",
+    "device_code": "DIAL",
+    "sha256": "e873973edd028700ce64881c89c233c02c463d217f6ee3d2d5d9f33a4fe17321",
+    "size": 8388608,
+    "chip": "ESP32-S3FN8"
+  },
+  "execution": {
+    "environment": "firmware review service; Device Service QEMU dial profile",
+    "task_id": "job-a6deb8149494",
+    "session_id": "redacted"
+  },
+  "checks": [
+    {
+      "name": "content_semantics",
+      "status": "PASS",
+      "detail": "Public release notes confirm default-off passive BLE candidate matching with no sexual media or control"
+    },
+    {
+      "name": "source_integrity",
+      "status": "PASS",
+      "detail": "SHA-256 and size match Burner metadata"
+    },
+    {
+      "name": "static_firmware",
+      "status": "PASS",
+      "detail": "ESP32-S3FN8; app0 valid; app1 empty OTA slot"
+    },
+    {
+      "name": "virtual_machine",
+      "status": "FAIL",
+      "detail": "qemu-system-xtensa: unsupported machine type m5dial"
+    },
+    {
+      "name": "firmware_runtime",
+      "status": "NOT RUN",
+      "detail": "Firmware not evaluated because emulator machine is missing"
+    },
+    {
+      "name": "burner_submission",
+      "status": "NOT RUN",
+      "detail": "submit_enabled=false; no state mutation"
+    }
+  ],
+  "evidence": [
+    "evidence/review-summary.json"
+  ],
+  "notes": [
+    "Content MANUAL no longer aborts safe virtual execution.",
+    "The final job is manual_review / SIM_PARTIAL / E_EMULATOR_MACHINE_UNAVAILABLE.",
+    "The metadata description is ambiguous and should explicitly describe Adult Mode as a default-off passive BLE detector."
+  ]
+}
