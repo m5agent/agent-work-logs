@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-02",
+  "kind": "report",
+  "overall_status": "PASS",
+  "title": "m5agent 常驻服务恢复与服务状态判定修正",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "m5agent-dashboard",
+    "base_commit": "dc55f5c",
+    "fix_commit": "47f27cc"
+  },
+  "hardware": {},
+  "firmware": {},
+  "execution": {
+    "environment": "macOS local user session; Docker 29.8.0",
+    "task_id": "",
+    "session_id": ""
+  },
+  "checks": [
+    {
+      "name": "dashboard_regression",
+      "status": "PASS",
+      "evidence": "18 passed; one existing Starlette httpx2 deprecation warning"
+    },
+    {
+      "name": "service_http_health",
+      "status": "PASS",
+      "evidence": "all seven business health endpoints returned HTTP 200"
+    },
+    {
+      "name": "aggregate_dashboard",
+      "status": "PASS",
+      "evidence": "services_up=8, services_total=8, services_down=0, warnings=0"
+    },
+    {
+      "name": "agent_center_compose",
+      "status": "PASS",
+      "evidence": "API, Postgres and Redis healthy; Worker, Model Gateway and Web running"
+    },
+    {
+      "name": "host_broker",
+      "status": "PASS",
+      "evidence": "health reports docker=true and host_codex=true"
+    },
+    {
+      "name": "virtual_device_center",
+      "status": "PASS",
+      "evidence": "health ok; capacity 12; available 12; worker ready"
+    },
+    {
+      "name": "agent_log_collector",
+      "status": "PASS",
+      "evidence": "periodic LaunchAgent completed with exit 0 and remains scheduled"
+    },
+    {
+      "name": "real_task_execution",
+      "status": "NOT RUN",
+      "evidence": "no Agent task or device mutation was submitted"
+    },
+    {
+      "name": "hardware_validation",
+      "status": "NOT RUN",
+      "evidence": "no physical device operation was performed"
+    }
+  ],
+  "evidence": [
+    "evidence/health-summary.json"
+  ],
+  "notes": [
+    "Docker Desktop daemon was the common dependency missing for Agent Center and Host Broker.",
+    "The stale bridge-idle-restart helper was disabled and its plist retained in a local disabled backup.",
+    "Hardware Center reports four online nodes and one offline node."
+  ]
+}

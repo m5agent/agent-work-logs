@@ -2,6 +2,7 @@
 
 | 日期 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- |
+| 2026-11-02 | m5agent 常驻服务恢复与服务状态判定修正 | PASS（8/8 在线；看板 18 tests；未提交真实任务/物理设备操作） | [查看](2026-11-02-resident-service-recovery/) |
 | 2026-10-22 | M5Stack Web Design Skill：五个自有 Web 服务统一改版 | PARTIAL（五服务上线与对比完成；Agent 仓库远端 403） | [查看](2026-10-22-m5stack-web-design-all-services/) |
 | 2026-10-22 | m5agent 统一只读看板：虚拟设备中心与常驻固件审查接入 | PASS（双服务真实聚合 + 页面/响应式验证；未创建虚拟 session） | [查看](2026-10-22-virtual-device-and-firmware-review-dashboard/) |
 | 2026-10-20 | Cardputer-ADV / StamPLC QEMU UIFlow2 显示与输入适配 | PASS（仿真首帧 + 键盘/按键；真机 NOT RUN） | [查看](2026-10-20-qemu-cardputer-stamplc/) |
