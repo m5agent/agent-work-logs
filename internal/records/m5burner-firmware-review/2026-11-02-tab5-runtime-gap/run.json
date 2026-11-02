@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-02",
+  "kind": "service_debug",
+  "overall_status": "PARTIAL",
+  "title": "Tab5 runtime asset gap and partial P4 model crash attribution",
+  "source": {
+    "issue": "user-reported Tab5 firmware review failure",
+    "pull_request": "",
+    "repository": "dev.bot/firmware-review-service",
+    "base_commit": "0877867b3da78df63a9856fbc3d45c35066aef69",
+    "change_commit": "56bbe9f"
+  },
+  "hardware": {},
+  "firmware": {
+    "name": "Tab5 PC",
+    "version": "1.3.0",
+    "sha256": "54db530a53600ca2a878d1b5bb5611dfdb8c7a7e0eae09d69fafebce098f3f02",
+    "bytes": 3219456,
+    "composed_sha256": "7a0b8b09a55f23a780b04835e9cc2cd10d1138849bbfeb40fd67cbacea79ddde"
+  },
+  "execution": {
+    "environment": "Tab5 esp-emu 0.50.0: ESP32-P4 + hosted ESP32-C6 network adapter",
+    "task_id": "job-99cb0807b1c5",
+    "session_id": "8f9bdd2592e74d14b1a2aa4f994466fc",
+    "validation_class": "virtual-device",
+    "physical_hardware": "NOT RUN"
+  },
+  "checks": [
+    {
+      "name": "initial device admission",
+      "status": "FAIL",
+      "detail": "backend_ready=false; missing platform/.cache/firmware/tab5-c6/network_adapter-v2.12.6.bin"
+    },
+    {
+      "name": "runtime asset restore",
+      "status": "PASS",
+      "detail": "1274368 bytes; sha256 38669a215f8b290ec53bbbaeda154a77c8ab276c5deeb6beb85248e95986d554"
+    },
+    {
+      "name": "device admission after restore",
+      "status": "PASS",
+      "detail": "backend_ready=true; creatable=true; missing_runtime_files=[]"
+    },
+    {
+      "name": "C6 network adapter",
+      "status": "PASS",
+      "detail": "ESP-Hosted-MCU slave 2.12.6 over SDIO; host reset handler started"
+    },
+    {
+      "name": "P4 application startup",
+      "status": "FAIL",
+      "detail": "Load access fault, MEPC 0x401ecc8e, MTVAL 0x38, before first application log/frame"
+    },
+    {
+      "name": "root-cause separation",
+      "status": "PARTIAL",
+      "detail": "partial backend lacks I2S/PCM, USB Host, SDIO, CSI and controller-level ST7123; matching app ELF unavailable"
+    },
+    {
+      "name": "review classification",
+      "status": "PASS",
+      "detail": "manual_review / SIM_PARTIAL / E_SIM_MODEL_GAP in 13.2s"
+    }
+  ],
+  "evidence": [
+    "evidence/summary.json",
+    "evidence/serial-crash-summary.txt"
+  ],
+  "notes": [
+    "The initial not-creatable result was an operator deployment gap, not a firmware capability failure.",
+    "The missing runtime file was copied only into the ignored Device Service cache; no source capability flag was relaxed.",
+    "The P4 crash remains unresolved and cannot be attributed to firmware without completing the partial model or obtaining a matching ELF.",
+    "No Burner submission was performed."
+  ]
+}
