@@ -15,4 +15,4 @@ SHA256 和字节数，使用语义别名关联 guest、固件、运行时、帧�
 - [restart-followup-summary.json](restart-followup-summary.json)：run-4 版本重启恢复、purged 内容不可读及零 guest 复活；寿命 3.905601 秒。
 - [host-validation-summary.json](host-validation-summary.json)：前两次全套失败、修复、第三次 2,035 项通过及 Node 合同；覆盖自动巡展前版本。
 
-自动巡展最终验收已通过；最终源码与生成器检查已完成，推送确认、最终文档复跑与发布尚待补齐。截图只保留尺寸观察，未复制带身份信息的图片。
+自动巡展最终验收已通过；最终源码与生成器检查已完成，源码已推送，最终文档全 50 项复跑通过；归档由仓库脚本发布。截图只保留尺寸观察，未复制带身份信息的图片。
