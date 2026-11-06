@@ -1,11 +1,12 @@
-# 证据回填清单
+# 证据说明
 
-本目录在实际复审结束后添加公开安全的派生证据。当前仅为清单，不代表结果已验证。
+JSON summary/redacted 文件是原始执行结果的脱敏派生件，保留状态、时序、计数和哈希，省略后台任务/会话/版本标识及本机路径。raw-manifest.summary.json 记录原始文件摘要；原始 BIN/ZIP 不公开。
 
-- `baseline-summary.json`：原审核根因、原始日志摘要与文件 SHA-256/字节数。
-- `regression-summary.json`：定向回归命令、用例数和结果。
-- `review-summary.json`：复审源快照、固件哈希、AI、执行和逐项门槛。
-- `input-summary.json`：触摸、A、B 分别接受与画面/语义断言结果。
-- framebuffer PNG：仅选择证明相关断言的图像，并记录 SHA-256。
-
-不保存固件二进制、凭据、内网地址、服务器路径和唯一任务/会话标识。脱敏文件不得标记 raw。
+- interaction-drag_left.png：A 之前的同 guest 画面。
+- interaction-key_a.png：单击 A 后，轮廓变化及 HUD。
+- interaction-key_b.png：单击 B 后，前景切色及 HUD。
+- interaction-summary.json：每个输入与显式断言。
+- review-summary.redacted.json：最终完整检查分层。
+- codex-summary.redacted.json：真实 AI 结果及 token 使用量。
+- test-summary.json：已观察到的 31 项回归摘要。
+- patch-check.summary.json：基线 patch 可应用性。
