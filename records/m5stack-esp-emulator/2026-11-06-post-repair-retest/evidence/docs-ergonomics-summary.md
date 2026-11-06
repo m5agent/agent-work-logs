@@ -20,7 +20,7 @@
 | 设备/固件 | CoreS3，UIFlow2.0 CoreS3 **v2.5.5**，base sha256 `5847a2bcae33d6bb8942de1c3ae92295a8441b6a3424c78e444fc748c9508ded` |
 | native runtime | `27df1b40de946c694b8c193ad850668118eea8656f0308e6e77b322f0b2c695e`（runbook 指定修复后 runtime） |
 | guest 会话 | run1 `65cbf514c95b4ca6b7663661354c75d0`（composed fw `980cb24b…`）；run2 `7076e3e385754d12806817e1fa99a8db`（`69a4f532…`）；run3 `6f0d2c2a6f204f78a867a0ce3a89228d`（`05a5cc09…`），均 `purge=0`、normal-QMP stopped、cleanup complete |
-| 服务 | Device Service `http://127.0.0.1:8909`，token `.work/retest-20261106/svc-8909.token`（可见 session） |
+| 服务 | Device Service `<agent-service>`，token `.work/retest-20261106/svc-8909.token`（可见 session） |
 | 并发 | guest 串行 1 个（runbook 允许 ≤2；本轮未观察 load 异常） |
 
 ## 3. 首次调用成功率实验结果（仅凭文档书写）

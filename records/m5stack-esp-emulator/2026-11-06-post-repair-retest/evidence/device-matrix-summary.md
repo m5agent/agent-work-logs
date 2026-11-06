@@ -7,8 +7,8 @@
 - Interpreter: system `python3` 3.13 with `PYTHONPATH=.work/py:platform/tools:tests/uiflow2` per Lead correction;
   the `.work/issue-review-venv/bin/python3.12` attempt is preserved under `../device-matrix-venv312-invalid/` and is **not**
   counted as device evidence (`.work/py/littlefs` is py3.13-built → circular-import error under 3.12).
-- Machine-readable: [`results.json`](results.json) (33 device cases + retry/diagnostic runs + repair-verification matrix).
-- Candidate: [`candidates/classic-flash-stub-instability.md`](candidates/classic-flash-stub-instability.md).
+- Machine-readable: `results.json` (33 device cases + retry/diagnostic runs + repair-verification matrix).
+- Candidate: `candidates/classic-flash-stub-instability.md`.
 
 ## Execution identities
 
@@ -131,8 +131,8 @@ the peripheral/Unit/runtime scopes and are NOT COVERED here (recorded, not claim
 | --- | --- | --- | --- |
 | core2 | QEMU esptool 5.6.0 write failed (2, loader=stock-stub): ERROR: A fatal error occurred: Serial data stream stopped: Possible serial noise or corruption | infra | primary FAIL; retry PASS; direct — |
 | basic-v27 | QEMU esptool 5.6.0 write failed (2, loader=stock-stub): ERROR: A fatal error occurred: Serial data stream stopped: Possible serial noise or corruption | infra | primary FAIL; retry FAIL; direct PASS |
-| m5stick | missing firmware image /Users/m5agent/Documents/ChatGPT/esp-emulator/platform/.cache/firmware/m5stick/factory-test-4m.bin; run the pinned extraction t | known-blocker | primary FAIL; retry FAIL; direct — |
-| stickt2 | missing probe ELF /Users/m5agent/Documents/ChatGPT/esp-emulator/platform/.cache/firmware/stickt2/probe/stickt2-probe.elf; build it with tests/uiflow2/ | known-blocker | primary FAIL; retry FAIL; direct — |
+| m5stick | missing firmware image <repo>/platform/.cache/firmware/m5stick/factory-test-4m.bin; run the pinned extraction t | known-blocker | primary FAIL; retry FAIL; direct — |
+| stickt2 | missing probe ELF <repo>/platform/.cache/firmware/stickt2/probe/stickt2-probe.elf; build it with tests/uiflow2/ | known-blocker | primary FAIL; retry FAIL; direct — |
 | stickc | QEMU esptool 5.6.0 write failed (2, loader=stock-stub): ERROR: A fatal error occurred: Failed to write to target RAM (result was 0107: Checksum error) | infra | primary FAIL; retry PASS; direct — |
 | stickc-plus | QEMU esptool 5.6.0 write failed (2, loader=stock-stub): ERROR: A fatal error occurred: Failed to write to target RAM (result was 0107: Checksum error) | infra | primary FAIL; retry PASS; direct — |
 | stickc-plus-se | QEMU esptool 5.6.0 write failed (2, loader=stock-stub): ERROR: A fatal error occurred: Failed to write to target RAM (result was 0107: Checksum error) | infra | primary FAIL; retry FAIL; direct PASS |
@@ -168,7 +168,7 @@ runner reporting missing pinned artifacts (=> NOT RUN, not product failures).
 ## Reproduction
 
 ```sh
-cd /Users/m5agent/Documents/ChatGPT/esp-emulator
+cd <repo>/
 M5_QEMU_XTENSA=$PWD/.work/issue-repair-20261105/runtime-clean/source/build/qemu-system-xtensa \
 M5_QEMU_XTENSA_ROM_DIR=$PWD/.work/M5StopWatch-QEMU/build/qemu/pc-bios \
 M5_QEMU_RISCV32=$PWD/.work/M5StopWatch-QEMU/build/qemu-c6/build/qemu-system-riscv32 \

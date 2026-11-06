@@ -1,7 +1,7 @@
 # DOC1 - UIFlow2 docs API stability test (internal GitLab project 163 @ 509a67aa)
 
 - **Docs commit**: `509a67aadb66b16f6c0e684f87fed178982c4686` (`upstream/develop_m5things`, version.txt v2.5.4, 2026-10-30); read read-only via `git show`; 401 `docs/source/**.rst` files parsed.
-- **Firmware**: cores3 v2.5.5 `5847a2bcae33d6bb8942de1c3ae92295a8441b6a3424c78e444fc748c9508ded` (latest cache); **runtime**: repaired canonical QEMU `27df1b40de946c694b8c193ad850668118eea8656f0308e6e77b322f0b2c695e` on Device Service `http://127.0.0.1:8903 (token-less)`.
+- **Firmware**: cores3 v2.5.5 `5847a2bcae33d6bb8942de1c3ae92295a8441b6a3424c78e444fc748c9508ded` (latest cache); **runtime**: repaired canonical QEMU `27df1b40de946c694b8c193ad850668118eea8656f0308e6e77b322f0b2c695e` on Device Service `<agent-service> (token-less)`.
 - **Interpreter lane**: system python3.13 + PYTHONPATH=.work/py:platform/tools:tests/uiflow2 (RUNBOOK3 corrected §Python); API-only stability sessions via venv python3.12. Load-induced failures: none (`INFRA-LOAD` not used).
 - **Validation lane**: virtual-device validation; physical hardware `NOT RUN`. No tracked edits, no gh/glab writes.
 - **Coverage**: 101 documented Unit pages (1303 documented methods), 185 documented hardware/display/system members, 1105 doc code blocks extracted / 1101 compiled / 60 executed; 3 Unit-model live sessions (rgb range/setter, joystick2 invert/swap, ENV III documented units) each 2 waves; `results.json` cases = 110.
@@ -137,11 +137,11 @@ Prior candidates filed as internal GitLab project 163 issues #15-#26 (mapping in
 
 ## Candidate issue drafts (Lead to file; Target gitlab 163)
 
-- [`doc_code_blocks_invalid.md`](candidates/doc_code_blocks_invalid.md) - 4 official UIFlow2 doc code blocks are not valid Python (docs CI gap) (docs-quality)
-- [`hardware_member_gaps.md`](candidates/hardware_member_gaps.md) - Hardware/system docs: 3 documented enum members missing; minor range/return accuracy gaps (EPD duplicate) (docs-quality)
-- [`unit_class_names.md`](candidates/unit_class_names.md) - Unit docs document class names that the firmware `unit` package does not export (9 pages + RGB duplicate) (docs-quality)
-- [`unit_factory_private_directive.md`](candidates/unit_factory_private_directive.md) - Unit docs: factory-class contracts, private helpers exposed as public, and misused method directives (docs-quality)
-- [`unit_method_names.md`](candidates/unit_method_names.md) - Unit docs method names: typos, camelCase/snake_case mismatches and non-existent methods (firmware + pinned source cross-check) (bug)
+- `doc_code_blocks_invalid.md` - 4 official UIFlow2 doc code blocks are not valid Python (docs CI gap) (docs-quality)
+- `hardware_member_gaps.md` - Hardware/system docs: 3 documented enum members missing; minor range/return accuracy gaps (EPD duplicate) (docs-quality)
+- `unit_class_names.md` - Unit docs document class names that the firmware `unit` package does not export (9 pages + RGB duplicate) (docs-quality)
+- `unit_factory_private_directive.md` - Unit docs: factory-class contracts, private helpers exposed as public, and misused method directives (docs-quality)
+- `unit_method_names.md` - Unit docs method names: typos, camelCase/snake_case mismatches and non-existent methods (firmware + pinned source cross-check) (bug)
 
 ## Evidence
 ```
@@ -161,4 +161,3 @@ Prior candidates filed as internal GitLab project 163 issues #15-#26 (mapping in
   candidates/*.md          # target gitlab 163 issue drafts (Lead to file)
   summary.md               # this file
 ```
-

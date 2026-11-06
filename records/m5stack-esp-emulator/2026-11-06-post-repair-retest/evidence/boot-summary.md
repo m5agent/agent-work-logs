@@ -1,7 +1,7 @@
 # R3-D1 — 30-device cold-boot sweep on the repaired native runtime (2026-11-06)
 
 - Generated: 2026-11-06T15:18:44+08:00
-- Lane: virtual-device validation, visible Device Service sessions on `http://127.0.0.1:8899` (token `.work/retest-20261106/svc-8899.token`); **not physical hardware**.
+- Lane: virtual-device validation, visible Device Service sessions on `<agent-service>` (token `.work/retest-20261106/svc-8899.token`); **not physical hardware**.
 - Repaired runtime: xtensa `27df1b40de94…`, riscv32 `25497c521ebd…` (RUNBOOK3 2026-11-06).
 - Firmware: refreshed latest cache (30 devices; only tab5 sha changed vs the 2026-11-05 manifest).
 - Coverage: **29/30 devices, 2 cold rounds each** (classic-flash failures were additionally rerun serially, up to round 5); per-device evidence dirs `boot/<device>/r1`, `r2`, and `r<N>` for extra rounds.

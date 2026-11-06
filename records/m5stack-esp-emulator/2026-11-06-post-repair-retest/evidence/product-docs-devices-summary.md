@@ -1,6 +1,6 @@
 # DOC4 — 产品文档设备/HAT/Module 页面审计（nuxt-m5-docs @ c06d36fcf，2026-11-06）
 
-- 仓库：internal GitLab 121 `shaoxiang/nuxt-m5-docs`，只读本地检出 `/Users/m5agent/Documents/nuxt-m5-docs` @ `c06d36fcf45e30c99d89c19dca991a41b975e216`（master，2026-11-06 14:14 +0800）。
+- 仓库：internal GitLab 121 `shaoxiang/nuxt-m5-docs`，只读本地检出 `<local>/<path>` @ `c06d36fcf45e30c99d89c19dca991a41b975e216`（master，2026-11-06 14:14 +0800）。
 - 范围：36 个产品页（24 个 device 页 `static/{en,zh_CN}/core/*.md` + 12 个 HAT/Module 页 `static/en/{hat,module}/*.md`，EN 与 ZH 对照）。
 - 核对源：`devices/<group>/<id>/device.json`（模拟器验证过的 hardware 规格）、`devices/catalog.json`、`platform/units/catalog.json`（HAT/Module 芯片/接口/地址）、UIFlow2 文档（gitlab 163 @ 509a67aa，只读 git show）、nuxt-m5-docs 同站 Unit 页面。
 - 结论：**34/36 页 PASS（规格与记录一致）**，**2 页 FINDING → 2 candidates**（HAT ENV-III QMP6988 地址 0x56→0x70，三语同错）。无 FAIL；可执行示例 NOT RUN（见下）。

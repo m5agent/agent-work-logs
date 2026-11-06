@@ -11,7 +11,7 @@ Scope: `.work/retest-20261106/peripheral-matrix/`. Tracked runner `tests/uiflow2
 | command | `python3 tests/uiflow2/run_peripheral_matrix.py --out-dir .work/retest-20261106/peripheral-matrix` |
 | M5_QEMU_XTENSA | `27df1b40de946c694b8c193ad850668118eea8656f0308e6e77b322f0b2c695e` (`.work/issue-repair-20261105/runtime-clean/...`, repaired) |
 | M5_QEMU_RISCV32 | `25497c521ebd5838a56b066551dd5c33d6dd00df853ed4a256fcca79944de7db` (documented repaired C6 runtime) |
-| ROM dirs | `/Users/m5agent/Documents/ChatGPT/esp-emulator/.work/M5StopWatch-QEMU/build/qemu/pc-bios`, `/Users/m5agent/Documents/ChatGPT/esp-emulator/.work/M5StopWatch-QEMU/build/qemu-c6/pc-bios` |
+| ROM dirs | `<repo>/.work/M5StopWatch-QEMU/build/qemu/pc-bios`, `<repo>/.work/M5StopWatch-QEMU/build/qemu-c6/pc-bios` |
 | firmware manifest | `.work/uiflow-latest-20261105/firmware/manifest.json` (refreshed latest official images) |
 | concurrency / host load | 1 QEMU at a time (max 2 allowed); recorded load samples: 9.06 5.79 4.07 → 8.79 9.72 7.57 (other round-3 scopes active; cannot reduce below 1) |
 
@@ -135,4 +135,3 @@ Recorded host load samples during the run (1-minute average): 14:55 9.06 5.79 4.
 - Repair validation is bound to the exact per-case firmware sha (`base_firmware_sha256` from the real partition table) and the repaired runtime sha; #177 SHA-bound replacements are selected only when the base sha matches.
 - All FAIL observations and their re-runs are retained; a later PASS does not erase the first FAIL.
 - Direct-QEMU results are virtual-device only; RF/optical/electrical/mechanical claims are out of scope. No Device Service session is used in this scope (session_id = N/A).
-
