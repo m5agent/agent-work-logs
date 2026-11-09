@@ -4,6 +4,7 @@
 
 | 日期 | 对象 | 主题 | 状态 |
 | --- | --- | --- | --- |
+| 2026-11-09 | Firmware Review Service | [Core2 独立应用镜像审核](records/firmware-review-service/2026-11-09-core2-app-only-intake/) | PARTIAL（虚拟烧录回读、启动及纵向拖动后的方块变化，真机未运行，未提交 Burner） |
 | 2026-11-09 | Firmware Review Service | [独立 Device Service 切换与核验](records/firmware-review-service/2026-11-09-cardputer-adv-review-backend-rollout/) | PASS（原版 dry-run、服务回读与历史保留，未提交 Burner） |
 | 2026-11-09 | ESP Emulator | [正式本地展示服务恢复](records/esp-emulator/2026-11-09-primary-observatory-recovery/) | PASS（原状态恢复、只读回读，固件和开机自启 NOT RUN） |
 | 2026-11-06 | ESP Emulator | [正式实时展示服务交付纠正](records/esp-emulator/2026-11-06-primary-observatory-handoff/) | PASS：原状态恢复、用户页面只读回核与自有预览清场；无新guest/固件验证 |
