@@ -15,3 +15,5 @@
 [报告](report.md) · [结构化运行记录](run.json) · [脱敏证据](evidence/execution-summary.redacted.json)
 
 实物硬件及浏览器路径为 `NOT RUN`。
+
+- [后续四向滑动复核](followups/2026-11-09-four-direction-swipe/)
