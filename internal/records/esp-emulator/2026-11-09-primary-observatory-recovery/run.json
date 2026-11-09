@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-09",
+  "kind": "service_debug",
+  "overall_status": "PASS",
+  "title": "Primary local observatory service recovery",
+  "source": {
+    "repository": "https://github.com/m5agent/m5stack-esp-emulator",
+    "base_commit": "dd2eb35d2e6a909992268089ddc37e27970d4a92",
+    "commit": "dd2eb35d2e6a909992268089ddc37e27970d4a92",
+    "issue": "Reported local display service unavailable",
+    "pull_request": null
+  },
+  "hardware": {
+    "physical_validation": "NOT RUN"
+  },
+  "firmware": {
+    "new_functional_validation": "NOT RUN"
+  },
+  "execution": {
+    "environment": "Existing local Device Service state, standard detached startup and read-only verification",
+    "task_id": null,
+    "session_id": null,
+    "new_guest_count": 0,
+    "primary_service_state": "RUNNING",
+    "outage_cause": "UNKNOWN",
+    "boot_persistence": "NOT RUN"
+  },
+  "checks": [
+    {
+      "name": "pre-recovery-unavailable",
+      "status": "FAIL",
+      "curl_exit": 7,
+      "http_status": "000"
+    },
+    {
+      "name": "first-start-attempt",
+      "status": "FAIL",
+      "mechanism": "launchctl submit",
+      "error": "Operation not permitted",
+      "own_job_removed": true
+    },
+    {
+      "name": "loopback-service-recovery",
+      "status": "PASS",
+      "scope": "Standard startup with existing state in a detached session. Worker ready and no journal gap."
+    },
+    {
+      "name": "service-read-only-probes",
+      "status": "PASS",
+      "http_status": 200,
+      "scope": "Health, capacity, observation snapshot, sessions, catalog and both web entry pages. Live observation events and sessions still returned 200 after tool exit."
+    },
+    {
+      "name": "new-guest-firmware-validation",
+      "status": "NOT RUN"
+    },
+    {
+      "name": "startup-persistence",
+      "status": "NOT RUN"
+    }
+  ],
+  "evidence": [
+    "evidence/recovery-summary.json"
+  ],
+  "notes": [
+    "Host uptime and prior log timestamp do not establish the original exit cause.",
+    "Catalog counts reflect service admission information.",
+    "The detached startup remained live after the recovery tool call ended."
+  ],
+  "publication_layer": "internal only"
+}
