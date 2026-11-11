@@ -4,6 +4,7 @@
 
 | 日期 | 对象 | 主题 | 状态 |
 | --- | --- | --- | --- |
+| 2026-11-11 | ESP Emulator | [四款主机新版贴纸同步](records/esp-emulator/2026-11-11-priority-controller-stickers/) | PASS（15 张贴图、8 个视角和本机回读） |
 | 2026-11-11 | ESP Emulator | [本地模拟器运行时同步](records/esp-emulator/2026-11-11-local-simulator-runtime-sync/) | PASS（浏览器四款、原生三款、原有服务入口回读） |
 | 2026-11-11 | ESP Emulator | [本地四款模型入口恢复](records/esp-emulator/2026-11-11-local-model-visibility-serving-root/) | PASS（页面与资产可见性，固件执行 NOT RUN） |
 | 2026-11-09 | Firmware Review Service | [Core2 四向滑动复核](records/firmware-review-service/2026-11-09-core2-app-only-intake/followups/2026-11-09-four-direction-swipe/) | PARTIAL（同一原版 BIN 两轮四方向全通过，真机未运行，未提交 Burner） |
