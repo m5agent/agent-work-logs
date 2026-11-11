@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-11",
+  "kind": "service_debug",
+  "overall_status": "PASS",
+  "title": "本地模拟器运行时同步",
+  "source": {
+    "repository": "m5agent/m5stack-esp-emulator",
+    "base_commit": "04935b2f9ec5d4402742ea64ea8a98a47385a2ac",
+    "deployment_commit": "1506de25bedd4c0ac77ad195ed159cea409e0287",
+    "request": "用户请求同步现有本地模拟器的四款新增机型并实测固件画面。"
+  },
+  "hardware": {
+    "physical_validation": "NOT RUN",
+    "virtual_devices": [
+      "Cardputer K132",
+      "PaperS3",
+      "PaperDIY",
+      "CoreMatrix (browser WASM)"
+    ]
+  },
+  "firmware": {
+    "m5cardputer": {
+      "name": "Factory V0.9",
+      "normalized_sha256": "edcc5a24609bc298e2b20732f44bf1a39e278cb104952cbd5692a4b20c8a56ef"
+    },
+    "m5papers3": {
+      "name": "Factory V0.5",
+      "normalized_sha256": "ea1fdd4b3ee20db6b27fcd74f9e3a4bc538195075b3dfdd30f5e266764265788"
+    },
+    "m5paperdiy": {
+      "name": "V1.0 built from M5PaperDIY-UserDemo source 71748ca",
+      "normalized_sha256": "66afa47fc117ee47d4be3e9364370bac73f1ba15422acb5eda32c4f8bf04e730"
+    }
+  },
+  "execution": {
+    "native_device_service": {
+      "status": "PASS",
+      "environment": "macOS, Python 3.12, dedicated Device Service, native Xtensa QEMU",
+      "validation": "virtual-device validation",
+      "runtime_sha256": "d8f6b447ecd93eab02237d00296704f747da2d8908eb39b6e1c9e76159c755a5",
+      "rom_sha256": "b5c7090cc22efce51c1323cef31ca96fcd673a5b1d1b1017e219d393f2659913",
+      "completed_cases": 3,
+      "harness_failures": 1
+    },
+    "browser_wasm": {
+      "status": "PASS",
+      "completed_cases": 4,
+      "virtual_device_validation": true,
+      "site_manifest_sha256": "a95cce382b57d20150571e1e71b82cb90c95aba68b64c61e82da800066d9d6a7"
+    },
+    "live_rollout": {
+      "status": "PASS",
+      "readback_only": true,
+      "history_preserved": 6,
+      "new_native_boards": 3
+    },
+    "native_cold_flash": {
+      "status": "PARTIAL",
+      "transport": "esp-emu-esptool",
+      "flash_and_boot_passed": 3,
+      "input_behavior_passed": 2,
+      "validation": "virtual-device validation"
+    }
+  },
+  "checks": [
+    {
+      "level": "build",
+      "scope": "native QEMU rebuild",
+      "status": "NOT RUN"
+    },
+    {
+      "level": "flash",
+      "scope": "native Device Service on three exact firmware fixtures",
+      "status": "PASS"
+    },
+    {
+      "level": "transport",
+      "scope": "same-session input, serial and QOM",
+      "status": "PASS"
+    },
+    {
+      "level": "device_response",
+      "scope": "guest serial and display",
+      "status": "PASS"
+    },
+    {
+      "level": "data_behavior",
+      "scope": "guest framebuffer responds to input",
+      "status": "PASS"
+    },
+    {
+      "level": "visual_or_physical",
+      "scope": "native virtual-device framebuffer",
+      "status": "PASS"
+    },
+    {
+      "level": "visual_or_physical",
+      "scope": "physical hardware",
+      "status": "NOT RUN"
+    },
+    {
+      "level": "delivery",
+      "scope": "live local service rollout and browser-WASM verification",
+      "status": "PASS"
+    },
+    {
+      "level": "data_behavior",
+      "scope": "four browser WASM firmware runs with input and Worker cleanup",
+      "status": "PASS"
+    },
+    {
+      "level": "flash",
+      "scope": "cold cache, production-default native flash preparation on three exact firmware fixtures",
+      "status": "PASS"
+    },
+    {
+      "level": "data_behavior",
+      "scope": "default native cold flash PaperS3 stable post-touch icon",
+      "status": "PARTIAL"
+    }
+  ],
+  "evidence": [
+    "evidence/native-device-service-summary.json",
+    "evidence/browser-wasm-summary.json",
+    "evidence/live-rollout-summary.json",
+    "evidence/native-cold-flash-summary.json"
+  ],
+  "notes": [
+    "CoreMatrix 使用 C61 浏览器运行时。默认原生服务中的 CoreMatrix 未纳入本次部署。",
+    "现有服务只做回读，四款浏览器和三款原生虚拟客体分别在隔离服务验证。"
+  ]
+}
