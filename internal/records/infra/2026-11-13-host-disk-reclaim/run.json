@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-13",
+  "kind": "infra_baseline",
+  "overall_status": "PARTIAL",
+  "publish": "internal",
+  "title": "本机磁盘回收：98% 满载到 30%（297.4 GiB 净释放）",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "host-workstation",
+    "base_commit": "",
+    "working_tree": "esp-emulator @ 55e5763e，工作区 clean，未改动源码"
+  },
+  "hardware": {},
+  "firmware": {},
+  "execution": {
+    "environment": "macOS 工作站；APFS 单容器 460 GiB；docker 承载 device-test-agent 六件套；常驻模拟器服务与内部记忆服务运行中",
+    "task_id": "",
+    "session_id": "",
+    "started_at": "2026-11-13T15:12:29+08:00",
+    "finished_at": "2026-11-13T15:34:00+08:00"
+  },
+  "checks": [
+    {
+      "name": "只读盘点",
+      "status": "PASS",
+      "detail": "df 基线 11.94 GiB 可用；du 逐层下钻定位 /private/tmp 61 GB、.work 143 GB、docker 82 GB、~/.codex/worktrees 42 GB 四个数量级大头"
+    },
+    {
+      "name": "活动占用核验",
+      "status": "PASS",
+      "detail": "ps 逐个核对，确认常驻模拟器进程、其 --state-dir 与 .work/goals 被运行中进程持有，整项跳过；QEMU 实例在盘点期间自然退出"
+    },
+    {
+      "name": "A 档缓存与日志",
+      "status": "PASS",
+      "detail": "截断烧录中心 stderr/stdout 3,794 MB；删除 uv/pip/brew 缓存 3,567 MB；df 净释放 4.9 GiB"
+    },
+    {
+      "name": "B 档 Docker 回收",
+      "status": "PASS",
+      "detail": "镜像 53.06 GB + 构建缓存 19.84 GB + 停止容器 3.15 GB = 76.05 GB；六件套容器重建后仍 6 个 Up"
+    },
+    {
+      "name": "工作树删除与提交保全",
+      "status": "PASS",
+      "detail": "137 条工作树中删除 135 条；删除前对每条执行 git update-ref 生成 134 条 refs/archive/cleanup-20261113/*，88 个本地分支未变；16 个脏工作树导出 status+diff+未跟踪清单"
+    },
+    {
+      "name": "C 档批量目录删除",
+      "status": "PASS",
+      "detail": ".work 结案目录 485 个 82,792 MB、~/.codex/worktrees 24 个 849 MB、/private/tmp 96 个 23,533 MB；全部来自落盘清单并以限定根+非符号链接断言逐条校验"
+    },
+    {
+      "name": "服务可用性复核",
+      "status": "PASS",
+      "detail": "常驻模拟器 HTTP 200、内部记忆服务 HTTP 302、docker 六件套 Up 11 天未重启、主仓库 worktree 列表剩 2 条"
+    },
+    {
+      "name": "净释放量复核",
+      "status": "PASS",
+      "detail": "df -k 可用空间 12,519,200 KB → 324,338,492 KB，净释放 311,819,292 KB = 297.4 GiB；占用率 98% → 30%"
+    },
+    {
+      "name": "D 档历史研究数据",
+      "status": "NOT RUN",
+      "detail": "~/Documents/Codex 9.5 GB、服务缓存 5.4 GB、构建目录 3.5 GB、旧会话 2.1 GB，本轮未授权"
+    },
+    {
+      "name": "自动化回收策略",
+      "status": "NOT RUN",
+      "detail": "日志轮转与临时工作树 TTL 未实施，只做一次性清理；烧录中心 stderr.log 实测仍以约 120 MB/天增长"
+    }
+  ]
+}
