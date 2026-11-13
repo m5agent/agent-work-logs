@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-13",
+  "kind": "code_change",
+  "overall_status": "PARTIAL",
+  "title": "Burner 自动提交策略与当前阻塞",
+  "source": {
+    "repository": "internal firmware-review-service",
+    "base_commit": "ad43a54",
+    "commit": "9d32f55",
+    "request": "Remove the local dry-run rule; submit this task and all future reviews to Burner"
+  },
+  "hardware": {},
+  "firmware": {
+    "name": "SkyCompass & TideCurve for cardputerADV v0.9",
+    "sha256": "19db7a4faee6d4210171c6b72aae191e1de7f831e3fe8a59b2510147b8a48f6f",
+    "size": 626976
+  },
+  "execution": {
+    "environment": "macOS workstation; internal firmware-review service; Burner production endpoint",
+    "job_id": "job-e4fb596094a3",
+    "version_id": "2121061362412748802",
+    "submit_requested": true,
+    "submitted": false,
+    "auto_submit_enabled": true
+  },
+  "checks": [
+    {
+      "level": "build",
+      "name": "compile_and_tests",
+      "status": "PASS",
+      "detail": "py_compile passed; 76 tests passed, including submission policy and failure classification"
+    },
+    {
+      "level": "delivery",
+      "name": "service_deployment",
+      "status": "PASS",
+      "detail": "commit 9d32f55 pushed and deployed; health check OK"
+    },
+    {
+      "level": "transport",
+      "name": "burner_submit",
+      "status": "FAIL",
+      "detail": "HTTP 400 REVIEW_REASON_REQUIRED (Agent审核结果不能为空)"
+    },
+    {
+      "level": "remote_state",
+      "name": "burner_pending_unchanged",
+      "status": "PASS",
+      "detail": "3 pending before and after; target PENDING; agentReviewResult null"
+    },
+    {
+      "level": "submission",
+      "name": "burner_review_result",
+      "status": "FAIL",
+      "detail": "service intent REJECTED; no publication"
+    },
+    {
+      "level": "claim_lease",
+      "name": "obtain_claim_token",
+      "status": "NOT RUN",
+      "detail": "documented claim path 404; alternate claim endpoint field/permission unresolved"
+    },
+    {
+      "level": "publication",
+      "name": "firmware_publish",
+      "status": "NOT RUN"
+    }
+  ],
+  "evidence": [
+    "evidence/submission-rejection.redacted.json",
+    "evidence/claim-and-permission-probes.redacted.json",
+    "evidence/policy-and-tests.txt"
+  ],
+  "notes": [
+    "The web console now defaults to submit; the API honors the submit flag instead of writing submit_requested=0.",
+    "Auto-submit is limited to done/failed; manual_review and service_error stay local.",
+    "4xx submission failures are REJECTED (not applied, retryable after correction); 5xx/timeouts remain SUBMIT_UNKNOWN and are never retried automatically.",
+    "The current Burner agent token sees allowedActions=[VIEW] only, and the documented claim path returns 404; a new contract or token is required."
+  ]
+}

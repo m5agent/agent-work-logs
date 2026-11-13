@@ -1,0 +1,25 @@
+# 提交策略与测试
+# 采集时间（UTC）：2026-11-13T07:49:04Z
+# 源码：firmware-review-service @ 9d32f55
+
+$ python3 -m py_compile service/app.py
+exit=0
+
+$ python3 -m unittest discover -s tests
+----------------------------------------------------------------------
+Ran 76 tests in 0.607s
+
+OK
+
+$ git show --stat --oneline 9d32f55
+9d32f55 feat(review): auto-submit completed verdicts to Burner
+ README.md                 |   9 ++--
+ service/README.md         |  28 +++++++---
+ service/app.py            | 122 ++++++++++++++++++++++++++++++++++++++++---
+ service/web/index.html    |   6 +--
+ tests/test_auto_submit.py | 130 ++++++++++++++++++++++++++++++++++++++++++++++
+ tests/test_dsh_runner.py  |   1 +
+ 6 files changed, 276 insertions(+), 20 deletions(-)
+
+# 部署配置（不含 token）
+{"submit_enabled": true, "submit_by_default": true, "auto_submit": true, "auto_submit_statuses": ["done", "failed"]}

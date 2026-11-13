@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "collected_at": "2026-11-13T07:49:10.550316+00:00",
+  "pending_permissions": {
+    "items": 3,
+    "allowedActions": [
+      "VIEW"
+    ],
+    "previously_observed": [
+      "VIEW",
+      "APPROVE",
+      "REJECT"
+    ],
+    "note": "Every current pending item exposes only VIEW to the agent token."
+  },
+  "claim_endpoint": {
+    "documented_path": "POST /api/v1/integrations/firmwares/agent-review/firmware-reviews/{versionId}/claim",
+    "documented_result": "404 RESOURCE_NOT_FOUND for both invalid and real versionId",
+    "alternate_path": "POST /api/v1/integrations/firmwares/agent-review/firmware-reviews/claim",
+    "alternate_result": "400 FIRMWARE_PARAMETER_INVALID '审核对象编号不能为空' for every probed ID field and wrapper",
+    "probed_fields": [
+      "versionId",
+      "firmwareId",
+      "firmwareVersionId",
+      "id",
+      "reviewId",
+      "firmwareReviewId",
+      "reviewObjectId",
+      "revisionId",
+      "firmwareReviewVersionId",
+      "versionIds",
+      "reviewIds"
+    ]
+  },
+  "submit_with_dummy_lease": {
+    "payload": {
+      "versionId": "0",
+      "passed": true,
+      "conclusion": "probe",
+      "leaseToken": "invalid"
+    },
+    "response": {
+      "http_status": 400,
+      "errorCode": "VERSION_NOT_FOUND",
+      "msg": "版本编号不正确"
+    },
+    "inference": "Adding leaseToken changes validation from REVIEW_REASON_REQUIRED to a version lookup, so a lease/claim token is now required before the review result is accepted."
+  },
+  "notes": [
+    "No valid lease token could be obtained through the documented claim path.",
+    "The GET pending endpoint still accepts the current agent token; only the submit/claim path is blocked.",
+    "No Burner state was changed by any probe; all requests used an invalid versionId except the single real submission attempt."
+  ]
+}
