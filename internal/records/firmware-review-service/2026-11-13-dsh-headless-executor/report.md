@@ -90,6 +90,10 @@ python3 -m unittest discover -s tests
 
 三次运行均为部署后的启动器与 overlay，输入字段与判定见证据 JSON。
 
+- DSH 会话侧核对：一次真实审查会话的请求配置为 `deepseek-official / deepseek-flash /
+  reasoningEffort=max`，系统提示 2949 字符，且不含全局 `AGENTS.md` 与 Skill 目录，
+  也没有 session title 模型调用（见 [会话摘要](evidence/dsh-session-isolation.redacted.json)）。
+
 - 端到端虚拟设备复审（已保存快照，dry-run）：
 
 ```text

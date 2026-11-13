@@ -31,6 +31,7 @@ PASS/FAIL/MANUAL 契约、只读边界、3 次上限重试、证据保存，以�
 - [结构化记录](run.json)
 - [单元与静态检查](evidence/unit-and-static-checks.txt)
 - [真实模型判定](evidence/dsh-content-review-runs.redacted.json)
+- [DSH 会话路由与隔离](evidence/dsh-session-isolation.redacted.json)
 - [端到端审查摘要](evidence/end-to-end-review.redacted.json)
 - [部署与迁移摘要](evidence/deployment-and-migration.redacted.json)
 
