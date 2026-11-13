@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-13",
+  "kind": "code_change",
+  "overall_status": "PASS",
+  "title": "Burner 审核提交成功（claim + lease + 审查图片）",
+  "source": {
+    "repository": "internal firmware-review-service",
+    "base_commit": "9d32f55",
+    "commit": "25ae228",
+    "request": "Check the updated Burner agent-review contract, add the review image, and submit the pending SkyCompass review"
+  },
+  "hardware": {},
+  "firmware": {
+    "name": "SkyCompass & TideCurve for cardputerADV v0.9",
+    "sha256": "19db7a4faee6d4210171c6b72aae191e1de7f831e3fe8a59b2510147b8a48f6f",
+    "size": 626976
+  },
+  "execution": {
+    "environment": "macOS workstation; internal firmware-review service; Burner production endpoint",
+    "job_id": "job-e4fb596094a3",
+    "version_id": "2121061362412748802",
+    "before_status": "PENDING",
+    "after_status": "PUBLISHED",
+    "current_version_updated": true,
+    "replayed": false,
+    "submitted": true,
+    "submit_requested": true
+  },
+  "image": {
+    "field": "agentReviewImageBase64",
+    "filename": "interaction-key_b.png",
+    "mime": "image/png",
+    "bytes": 3621,
+    "sha256": "fb5191ccd1d92dc176ebf1eb169b6df787a30548b8c22b7724369690579a8bde",
+    "readback": "NOT RUN"
+  },
+  "checks": [
+    {
+      "level": "build",
+      "name": "compile_and_tests",
+      "status": "PASS",
+      "detail": "py_compile; 81 tests passed"
+    },
+    {
+      "level": "delivery",
+      "name": "service_deployment",
+      "status": "PASS",
+      "detail": "commit 25ae228 pushed and deployed; health OK"
+    },
+    {
+      "level": "claim",
+      "name": "burner_claim",
+      "status": "PASS",
+      "detail": "lease token obtained; plaintext token kept in memory only"
+    },
+    {
+      "level": "submit",
+      "name": "burner_submit",
+      "status": "PASS",
+      "detail": "HTTP 200; afterStatus=PUBLISHED"
+    },
+    {
+      "level": "remote_state",
+      "name": "pending_reconciliation",
+      "status": "PASS",
+      "detail": "pending 3->2; target removed"
+    },
+    {
+      "level": "publication",
+      "name": "firmware_publish",
+      "status": "PASS",
+      "detail": "currentVersionUpdated=true"
+    },
+    {
+      "level": "image_acceptance",
+      "name": "review_image_in_submit_body",
+      "status": "PASS",
+      "detail": "valid PNG base64 included in the accepted submit"
+    },
+    {
+      "level": "image_readback",
+      "name": "oss_image_readback",
+      "status": "NOT RUN",
+      "detail": "no agent readback endpoint"
+    },
+    {
+      "level": "hardware_validation",
+      "name": "physical_device",
+      "status": "NOT RUN",
+      "detail": "virtual device only"
+    },
+    {
+      "level": "other_pending_items",
+      "name": "remaining_pending_reviews",
+      "status": "NOT RUN",
+      "detail": "only SkyCompass submitted"
+    }
+  ],
+  "evidence": [
+    "evidence/submission-success.redacted.json",
+    "evidence/image-selection.redacted.json",
+    "evidence/tests-and-deploy.txt"
+  ],
+  "notes": [
+    "The plaintext lease token is not stored in the record, intent file, logs or database.",
+    "The submit body included a stable idempotencyKey derived from job/version/SHA-256.",
+    "The image is the post-interaction runtime frame; 15 other frames remain local because the API accepts one image per submission.",
+    "The previous blocker record is 2026-11-13-burner-auto-submit; this record is its successful follow-up."
+  ]
+}

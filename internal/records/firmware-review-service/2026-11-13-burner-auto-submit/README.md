@@ -1,5 +1,7 @@
 # Burner 自动提交策略与当前阻塞
 
+> 后续（2026-11-13）：Burner 补充了 claim + leaseToken + agentReviewImageBase64 契约；已按新契约提交成功，见 [提交成功记录](../2026-11-13-burner-submit-image/)。
+
 - 日期：`2026-11-13`
 - 结果：`PARTIAL`
 - 工作类型：`code_change`

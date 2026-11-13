@@ -4,6 +4,7 @@
 
 | 日期 | 对象 | 主题 | 状态 |
 | --- | --- | --- | --- |
+| 2026-11-13 | Firmware Review Service | [Burner 提交成功与审查图片](records/firmware-review-service/2026-11-13-burner-submit-image/) | PASS（claim+lease+image 提交，PUBLISHED；图片 OSS 回读 NOT RUN，真机 NOT RUN） |
 | 2026-11-13 | Firmware Review Service | [Burner 自动提交策略与阻塞](records/firmware-review-service/2026-11-13-burner-auto-submit/) | PARTIAL（策略/测试/部署通过；提交被 400 拒绝，远端未变，lease/claim 未取得） |
 | 2026-11-13 | Firmware Review Service | [DSH 无头执行器切换](records/firmware-review-service/2026-11-13-dsh-headless-executor/) | PASS（真实 PASS/FAIL/MANUAL 与 CORE2 虚拟复审；真机与实时队列 NOT RUN，未提交 Burner） |
 | 2026-11-13 | nuxt-m5-docs | [知识源与双知识库刷新](records/nuxt-m5-docs/2026-11-13-knowledge-base-refresh/) | PARTIAL（CSV/ESP回读通过；历史原理图有缺项；硬件/虚拟未运行） |
