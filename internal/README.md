@@ -4,6 +4,7 @@
 
 | 日期 | 对象 | 主题 | 状态 |
 | --- | --- | --- | --- |
+| 2026-11-13 | Firmware Review Service | [DSH 无头执行器切换](records/firmware-review-service/2026-11-13-dsh-headless-executor/) | PASS（真实 PASS/FAIL/MANUAL 与 CORE2 虚拟复审；真机与实时队列 NOT RUN，未提交 Burner） |
 | 2026-11-13 | nuxt-m5-docs | [知识源与双知识库刷新](records/nuxt-m5-docs/2026-11-13-knowledge-base-refresh/) | PARTIAL（CSV/ESP回读通过；历史原理图有缺项；硬件/虚拟未运行） |
 | 2026-11-11 | ESP Emulator | [四款主机新版贴纸同步](records/esp-emulator/2026-11-11-priority-controller-stickers/) | PASS（15 张贴图、8 个视角和本机回读） |
 | 2026-11-11 | ESP Emulator | [本地模拟器运行时同步](records/esp-emulator/2026-11-11-local-simulator-runtime-sync/) | PASS（浏览器四款、原生三款、原有服务入口回读） |

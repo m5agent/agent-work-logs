@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-13",
+  "kind": "code_change",
+  "overall_status": "PASS",
+  "title": "固件审查服务切换到 DSH 无头执行器",
+  "source": {
+    "repository": "internal firmware-review-service",
+    "base_commit": "6104191",
+    "commit": "ad43a54",
+    "request": "Use DSH directly as the content-review executor with the DSH-configured model, keeping the existing execution requirements"
+  },
+  "hardware": {},
+  "firmware": {
+    "end_to_end": "saved CORE2 application image (2048 Game snapshot)",
+    "sha256": "41db3680f167565dc3ba06e30493e5bb9d6985ee2c5c9e7706940d003a1fdcaa",
+    "size": 505760
+  },
+  "execution": {
+    "environment": "macOS workstation; DeepSeek Harness 0.2.2-rc.2 headless profile",
+    "model": "deepseek-official/deepseek-flash",
+    "reasoning_effort": "max",
+    "permission_mode": "read-only",
+    "approval_policy": "never",
+    "job_id": "job-1b4dc8858754",
+    "session_id": "session-479b15d4-d31a-4719-95a6-710fc98bde2a",
+    "submit_requested": false,
+    "submitted": false
+  },
+  "checks": [
+    {
+      "level": "build",
+      "name": "py_compile_and_unit_tests",
+      "status": "PASS",
+      "detail": "py_compile passed; 66 tests passed, including 13 DSH-executor tests"
+    },
+    {
+      "level": "delivery",
+      "name": "service_deployment_and_health",
+      "status": "PASS",
+      "detail": "runtime files replaced, service restarted, health endpoint OK"
+    },
+    {
+      "level": "delivery",
+      "name": "sqlite_history_migration",
+      "status": "PASS",
+      "detail": "25 historical jobs renamed in place to agent_* fields; token totals preserved"
+    },
+    {
+      "level": "transport",
+      "name": "control_plane_and_dsh_ndjson_handshake",
+      "status": "PASS",
+      "detail": "local service API and DSH subprocess stdin/stdout NDJSON both exercised"
+    },
+    {
+      "level": "data_behavior",
+      "name": "real_model_verdicts",
+      "status": "PASS",
+      "detail": "unmocked PASS, FAIL and MANUAL outputs; JSON contract, session id and usage captured"
+    },
+    {
+      "level": "device_response",
+      "name": "virtual_device_end_to_end_review",
+      "status": "PASS",
+      "detail": "CORE2 saved snapshot: SIM_VERIFIED, 60.07s observation, touch PASS"
+    },
+    {
+      "level": "visual_or_physical",
+      "name": "physical_device_display_or_buttons",
+      "status": "NOT RUN",
+      "detail": "no physical device; buttons and interaction semantics also NOT RUN"
+    },
+    {
+      "level": "review",
+      "name": "live_pending_queue_with_dsh",
+      "status": "NOT RUN",
+      "detail": "end-to-end used a retained saved snapshot, not the live pending queue"
+    },
+    {
+      "level": "delivery",
+      "name": "burner_submission",
+      "status": "NOT RUN",
+      "detail": "submit_enabled=false; dry-run only"
+    }
+  ],
+  "evidence": [
+    "evidence/unit-and-static-checks.txt",
+    "evidence/dsh-content-review-runs.redacted.json",
+    "evidence/end-to-end-review.redacted.json",
+    "evidence/deployment-and-migration.redacted.json"
+  ],
+  "notes": [
+    "The review prompt, PASS/FAIL/MANUAL contract, read-only boundary and bounded retries are unchanged from the Codex executor.",
+    "Model route, provider, reasoning effort and credentials are owned by the DSH patch overlay and credential store; the service passes no model name or credential.",
+    "Global AGENTS.md, skills and session-title model calls are disabled for the review subprocess.",
+    "Legacy useCodex request fields remain accepted.",
+    "The schema migration is a pure column rename and can be reversed; a post-migration database copy is retained with the service backups."
+  ]
+}

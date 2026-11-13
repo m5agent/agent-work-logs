@@ -1,0 +1,33 @@
+# 单元测试与静态检查
+# 采集时间（UTC）：2026-11-13T07:20:18Z
+# 源码：firmware-review-service @ ad43a54 (base 6104191)
+
+$ python3 -m py_compile service/app.py service/frame_assertions.py service/firmware_intake.py skill/firmware-review-agent/scripts/review_probe.py
+exit=0
+
+$ python3 -m unittest discover -s tests
+----------------------------------------------------------------------
+Ran 66 tests in 0.618s
+
+OK
+
+$ python3 -m unittest tests.test_dsh_runner
+----------------------------------------------------------------------
+Ran 14 tests in 0.536s
+
+OK
+
+$ git show --stat --oneline ad43a54
+ad43a54 feat(review): execute content review through DSH headless
+ README.md                            |   8 +-
+ docs/REVIEW_SERVICE_ARCHITECTURE.md  |  10 +-
+ service/README.md                    |  63 ++++---
+ service/app.py                       | 329 ++++++++++++++++++++++++-----------
+ service/dsh/dsh.sh                   |  25 +++
+ service/dsh/review-overlay.yml       |  43 +++++
+ service/web/index.html               |  10 +-
+ skill/firmware-review-agent/SKILL.md |   2 +-
+ tests/test_codex_runner.py           | 133 --------------
+ tests/test_dsh_runner.py             | 264 ++++++++++++++++++++++++++++
+ tests/test_review_replay.py          |   5 +-
+ 11 files changed, 625 insertions(+), 267 deletions(-)
