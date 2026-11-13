@@ -4,6 +4,7 @@
 
 | 日期 | 对象 | 主题 | 状态 |
 | --- | --- | --- | --- |
+| 2026-11-14 | ESP Emulator | [UIFlow 主工作台固定版本交付](records/esp-emulator/2026-11-14-uiflow-cloud-workbench-rollout/) | PARTIAL（部署与网页复验通过，云端 PONG 缺失仍 FAIL） |
 | 2026-11-13 | ESP Emulator | [原生常驻服务固定版本更新与验收](records/esp-emulator/2026-11-13-native-resident-main/) | PASS（部署、状态保留、配对/编程、原版 dry-run 与清场；未提交 Burner） |
 | 2026-11-13 | Firmware Review Service | [Burner 提交成功与审查图片](records/firmware-review-service/2026-11-13-burner-submit-image/) | PASS（claim+lease+image 提交，PUBLISHED；图片 OSS 回读 NOT RUN，真机 NOT RUN） |
 | 2026-11-13 | Firmware Review Service | [Burner 自动提交策略与阻塞](records/firmware-review-service/2026-11-13-burner-auto-submit/) | PARTIAL（策略/测试/部署通过；提交被 400 拒绝，远端未变，lease/claim 未取得） |
