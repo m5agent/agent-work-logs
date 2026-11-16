@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-16",
+  "kind": "service_debug",
+  "overall_status": "PASS",
+  "title": "ESP Emulator 常驻审核切换",
+  "source": {
+    "repository": "https://github.com/m5agent/m5stack-esp-emulator",
+    "base_commit": "2243f94c69ea3647594ec504b25b9033461494fa",
+    "target_commit": "98bd8ea359b1003f71919d7ba17e8a3c8a8b72be",
+    "review_target_commit": "46529f185b3ba7e4e86c3f5632ca2b40860b3fe9"
+  },
+  "hardware": {},
+  "firmware": {
+    "saved_snapshots": {
+      "esp32-misplaced": "16cd916ac688555171a6d00ebf877d71053fcd40148c493564ab70ca90992c82",
+      "m5apps": "04a87f9352ad402ede9a7f683ccd657dc6b2ff7339aa9b0895fe69f01c47348f",
+      "tiny-journal": "b02460c9af14e499fe12c3018ff72740bbbeaaf362e7c51697d09e480824d707",
+      "carplay": "4f3bb118a5570a6ba885a234fce55b66e28ef26091cfe4f3f2e4c33711471ea3"
+    }
+  },
+  "execution": {
+    "environment": "macOS 本机常驻部署与隔离测试",
+    "finished_at": "2026-11-16T11:18:31+08:00",
+    "production_observed_at": "2026-11-16T11:13:13+08:00"
+  },
+  "checks": [
+    {
+      "layer": "transport",
+      "scope": "正式服务",
+      "status": "PASS",
+      "evidence": "两套 Device Service OpenAPI 与固定源码逐字节一致；正式工作台主页、同源配置及九项静态资源回读；审核 Device Service 无凭据访问历史返回 HTTP 401。"
+    },
+    {
+      "layer": "device_response",
+      "scope": "正式服务",
+      "status": "PASS",
+      "evidence": "两个原生 worker 已就绪、各 36 款目录且 33 款可创建；审核控制面健康。"
+    },
+    {
+      "layer": "data_behavior",
+      "scope": "历史状态",
+      "status": "PASS",
+      "evidence": "保留 41、92 条原生会话和 75 条审核任务。任务、事件、批次全表一致；四份 SQLite 备份完整性检查通过。 抽查四份历史会话的串口、PNG 和 ZIP。"
+    },
+    {
+      "layer": "delivery",
+      "scope": "部署",
+      "status": "PASS",
+      "evidence": "生产进程使用固定源码及运行时，原配置哈希匹配。"
+    },
+    {
+      "layer": "visual_or_physical",
+      "scope": "浏览器 WASM guest 与物理设备",
+      "status": "NOT RUN",
+      "evidence": "本次只验证工作台静态资源与原生审核。"
+    },
+    {
+      "layer": "data_behavior",
+      "scope": "隔离原版审核回归",
+      "status": "PASS",
+      "evidence": "四个原版快照均返回预期分类。可见帧及按键与 Tab5 缺失证据分别记录。"
+    }
+  ],
+  "evidence": [
+    "evidence/deployment-summary.json"
+  ],
+  "notes": [
+    "部署及审核分类的验收通过；M5Apps、Tiny Journal、CarPlay 功能报告保留部分验证。",
+    "未运行物理设备与浏览器 WASM guest。未执行 Burner 提交。"
+  ]
+}

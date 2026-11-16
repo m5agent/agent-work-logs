@@ -4,6 +4,7 @@
 
 | 日期 | 对象 | 主题 | 状态 |
 | --- | --- | --- | --- |
+| 2026-11-16 | ESP Emulator | [常驻审核三项服务切换](records/esp-emulator/2026-11-16-resident-review-version-audit/followups/2026-11-16-candidate-cutover/) | PASS（服务回读、历史保留与隔离原版复验；未提交 Burner） |
 | 2026-11-16 | ESP Emulator | [常驻审核版本核对](records/esp-emulator/2026-11-16-resident-review-version-audit/) | PARTIAL（服务健康，运行版本有差距） |
 | 2026-11-14 | ESP Emulator | [主工作台最终 C6 与身份能力跟进](records/esp-emulator/2026-11-14-uiflow-cloud-workbench-rollout/followups/2026-11-14-final-c6-identity/) | PARTIAL（指定实例更新与两条复验通过，云端PONG仍FAIL） |
 | 2026-11-14 | ESP Emulator | [UIFlow 主工作台固定版本交付](records/esp-emulator/2026-11-14-uiflow-cloud-workbench-rollout/) | PARTIAL（部署与网页复验通过，云端 PONG 缺失仍 FAIL） |
