@@ -14,3 +14,5 @@
 - [Flash 与串口回执](evidence/flash-and-uart-summary.json)
 
 同一固件的固定时钟对照仍需完成。未执行真机或 Burner，未归档固件、ROM 或全量串口。
+
+[同镜像固定时钟对照](followups/2026-11-17-fixed-clock-control/README.md)
