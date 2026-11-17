@@ -4,6 +4,7 @@
 
 | 日期 | 对象 | 主题 | 状态 |
 | --- | --- | --- | --- |
+| 2026-11-18 | Firmware Reviewer | [Reviewer 0.17 常驻更新](records/esp-emulator/2026-11-18-native-rejoin-storage-resident-cutover/followups/2026-11-18-reviewer-017-dial/) | PASS（安装回读、配套接口和任务历史） |
 | 2026-11-18 | ESP Emulator | [Device Service 1.84 与 Reviewer 0.16 常驻切换](records/esp-emulator/2026-11-18-native-rejoin-storage-resident-cutover/followups/2026-11-18-resident-184-016/) | PASS（全部三套切换、历史与接口回读通过） |
 | 2026-11-18 | ESP Emulator | [Device Service 1.82 与 Reviewer 0.14 常驻切换](records/esp-emulator/2026-11-18-native-rejoin-storage-resident-cutover/followups/2026-11-18-resident-182-014/) | PASS（第二次切换完成，保留历史，隔离复审双通过） |
 | 2026-11-18 | ESP Emulator | [原生模拟器与固件审核常驻切换](records/esp-emulator/2026-11-18-native-rejoin-storage-resident-cutover/) | PASS（全部三套服务、历史和三份原版 dry-run） |
