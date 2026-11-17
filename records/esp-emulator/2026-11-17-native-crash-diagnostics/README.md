@@ -28,3 +28,7 @@ Core2 受控 abort 与 CPU1 中断看门狗都产生同会话诊断，已匹配�
 ## 未覆盖项
 
 三份原版缺少匹配 ELF。All day watch 的历史看门狗原因仍未定位，M5TabOS 的非法指令与复位归因仍未确定，98TAB5 的画面与触摸待补测。物理硬件、浏览器和生产切换均为 `NOT RUN`，未提交 Burner。
+
+## 后续验证
+
+- [Tab5 CarPlay v1.0.0 原版 DSI 就绪](followups/2026-11-17-tab5-carplay-native-dsi/)
