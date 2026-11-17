@@ -16,3 +16,5 @@
 同一固件的固定时钟对照仍需完成。未执行真机或 Burner，未归档固件、ROM 或全量串口。
 
 [同镜像固定时钟对照](followups/2026-11-17-fixed-clock-control/README.md)
+
+[留存日志的早期 panic 回读](followups/2026-11-17-earlier-crash-readback/README.md)
