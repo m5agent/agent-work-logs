@@ -4,6 +4,7 @@
 
 | 日期 | 对象 | 主题 | 状态 |
 | --- | --- | --- | --- |
+| 2026-11-17 | ESP Emulator | [原生运行时与审核三项常驻切换](records/esp-emulator/2026-11-17-coredump-dsi-sd-resident-cutover/) | PARTIAL（部署通过，MP3 和 2048 原版通过，EMBER 保留人工复核） |
 | 2026-11-17 | ESP Emulator | [NC1020 默认时钟冷导入故障](records/esp-emulator/2026-11-17-nc1020-default-clock-boot-failure/) | FAIL（同会话启动扇区擦除，待归因） |
 | 2026-11-17 | Firmware Review Service | [运行失败归因](records/firmware-review-service/2026-11-17-runtime-failure-attribution/) | PASS（五条隔离审核，源代码已合并，常驻部署 NOT RUN） |
 | 2026-11-17 | ESP Emulator | [原生固件审核证据版本常驻切换](records/esp-emulator/2026-11-17-native-review-evidence-cutover/) | PASS（全部三套服务、历史与接口回读，未提交 Burner） |

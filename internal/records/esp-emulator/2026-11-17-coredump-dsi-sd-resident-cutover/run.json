@@ -1,0 +1,213 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-17",
+  "kind": "infra_baseline",
+  "overall_status": "PARTIAL",
+  "title": "模拟器与固件审核常驻服务切换",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "esp-emulator",
+    "base_commit": "cccc83b95d4c89f043d6d6d77d21161bc5ece106",
+    "reviewer_repository": "auto-firmware-review",
+    "reviewer_commit": "ad2bd6bd8f323e85bcbb3b30faa37623c57e5cec",
+    "emulator_candidate_commit": "2db3851c0b7a4980210034d05130224a2ecf6455"
+  },
+  "hardware": {},
+  "firmware": {
+    "cardputer_adv_mp3": {
+      "sha256": "c5918ff914a51b0dc4398f331c8306c25e26a4b157592d3e7d9c0dff2d0c5e45",
+      "bytes": 885600
+    },
+    "core2_2048": {
+      "sha256": "41db3680f167565dc3ba06e30493e5bb9d6985ee2c5c9e7706940d003a1fdcaa",
+      "bytes": 505760
+    },
+    "ember": {
+      "sha256": "f4261dbbabdaac5825838455ac553cc21ef9c5c6d308cb2c82941bd8ccc1cb5e",
+      "bytes": 1187056
+    }
+  },
+  "execution": {
+    "environment": "本机常驻模拟器工作台、审核设备 worker 和固件审核服务",
+    "task_id": "",
+    "session_id": "",
+    "scope": "常驻服务切换及回读",
+    "openapi_version": "1.70.0",
+    "openapi_sha256": "dd5e1fdf282b8940b7696733fe50e995bcfb02413ce41a0506c0f9b75318a409",
+    "browser_manifest_sha256": "14c311ad20bc2b095c75b9145749192f0817b722403f8032097ff3c30011fad9",
+    "browser_runtime_payload_files_byte_identical": 28,
+    "services": {
+      "workbench": {
+        "ready": true,
+        "worker_accepting": true,
+        "active_leases": 0,
+        "historical_sessions_kept": 52,
+        "creatable_models": 33,
+        "docs_and_api_match_release": true
+      },
+      "review_device_worker": {
+        "ready": true,
+        "worker_accepting": true,
+        "active_leases": 0,
+        "historical_sessions_kept": 100,
+        "creatable_models": 33,
+        "docs_and_api_match_release": true
+      },
+      "firmware_reviewer": {
+        "ready": true,
+        "queue_active": false,
+        "historical_jobs_kept": 97,
+        "database_history_hashes_equal": true,
+        "served_assets_match_source": true,
+        "existing_submission_settings_preserved": true
+      }
+    },
+    "persistence": {
+      "workbench": {
+        "sessions": 52,
+        "restored_session_records": 9,
+        "events_expired_by_existing_24h_retention": 0,
+        "events": 98,
+        "idempotency": 14,
+        "previews": 7,
+        "revision_pins": 7,
+        "runs": 7
+      },
+      "review_device_worker": {
+        "sessions": 116,
+        "restored_session_records": 1,
+        "events_expired_by_existing_24h_retention": 6,
+        "events": 264
+      },
+      "browser_asset_changes_readback": []
+    },
+    "burner_submissions_from_rollout": 0,
+    "browser_export_matching_assets": 2178
+  },
+  "checks": [
+    {
+      "check": "平台自动化用例",
+      "status": "PASS",
+      "cases": 2355,
+      "skipped": 10
+    },
+    {
+      "check": "审核服务自动化用例",
+      "status": "PASS",
+      "cases": 173
+    },
+    {
+      "check": "三项服务就绪、队列和租约回读",
+      "status": "PASS"
+    },
+    {
+      "check": "两套 Device Service 的 API、文档和浏览器载荷一致性",
+      "status": "PASS"
+    },
+    {
+      "check": "历史会话与审核历史保留",
+      "status": "PASS"
+    },
+    {
+      "check": "物理硬件",
+      "status": "NOT RUN"
+    },
+    {
+      "check": "浏览器来宾交互",
+      "status": "NOT RUN"
+    },
+    {
+      "check": "原版 MP3 同一会话 SD 夹具与 PCM",
+      "status": "PASS"
+    },
+    {
+      "check": "原版 2048 四方向两轮合法移动",
+      "status": "PASS"
+    },
+    {
+      "check": "原版 EMBER 2.1 两轮运行",
+      "status": "PARTIAL",
+      "reason": "两轮均进入应用，分别记录 CPU0 调试异常和 CPU1 看门狗，根因未定。"
+    },
+    {
+      "check": "审核网页显示三份静态检查与 EMBER 运行归因",
+      "status": "PASS"
+    },
+    {
+      "check": "EMBER 旧版与新版隔离对照",
+      "status": "PASS",
+      "notes": "两个版本均为 SIM_VERIFIED，常驻异常未在隔离对照中复现。"
+    }
+  ],
+  "evidence": [
+    {
+      "name": "2048-resident-dry-run-summary",
+      "file": "evidence/2048-resident-dry-run-summary.json",
+      "kind": "sanitized-local-summary",
+      "sha256": "ce03d490bd066d8597fc79467c780f06b654a252ae11b933f18d020267ee9692",
+      "bytes": 1960
+    },
+    {
+      "name": "ember-current-release-isolated-summary",
+      "file": "evidence/ember-current-release-isolated-summary.json",
+      "kind": "sanitized-local-summary",
+      "sha256": "c609c2a78f06d8662c525eb1b5a84715db6bcd60e18d4f5c3f8c446dc714adcc",
+      "bytes": 2215
+    },
+    {
+      "name": "ember-first-resident-dry-run-summary",
+      "file": "evidence/ember-first-resident-dry-run-summary.json",
+      "kind": "sanitized-local-summary",
+      "sha256": "756079d957a0c24b4fe92895a3792005622afca75a2b5f07c0198464c64bad24",
+      "bytes": 730
+    },
+    {
+      "name": "ember-prior-release-isolated-summary",
+      "file": "evidence/ember-prior-release-isolated-summary.json",
+      "kind": "sanitized-local-summary",
+      "sha256": "2ede40e223b61b6eca4c5034a6ea9d434db8e54b2049d847d64c307f7ed0ab7b",
+      "bytes": 2107
+    },
+    {
+      "name": "ember-second-resident-dry-run-summary",
+      "file": "evidence/ember-second-resident-dry-run-summary.json",
+      "kind": "sanitized-local-summary",
+      "sha256": "06b563fb3a59679aae2010012b46dd2fb68d59f3f9251b0df6f64d3dc445bac9",
+      "bytes": 981
+    },
+    {
+      "name": "live-readback-summary",
+      "file": "evidence/live-readback-summary.json",
+      "kind": "sanitized-local-summary",
+      "sha256": "80362eadac6c156942b8002da5870ca7b45cd181b31ca1bf0ca254c9321139e4",
+      "bytes": 1332
+    },
+    {
+      "name": "mp3-resident-dry-run-summary",
+      "file": "evidence/mp3-resident-dry-run-summary.json",
+      "kind": "sanitized-local-summary",
+      "sha256": "1fb22fda63d6d4aae80ee5037af2edd6af921816870c3a66337d93fbf12a7d30",
+      "bytes": 2014
+    },
+    {
+      "name": "persistence-readback-summary",
+      "file": "evidence/persistence-readback-summary.json",
+      "kind": "sanitized-local-summary",
+      "sha256": "21a7b5423d73a9ea641106d9572573b411364d18631d08ffb3dffa2bcc070423",
+      "bytes": 427
+    },
+    {
+      "name": "review-ui-readback-summary",
+      "file": "evidence/review-ui-readback-summary.json",
+      "kind": "sanitized-local-summary",
+      "sha256": "9fc3d4fa509df71cfd61da73dde21d188ece452ef68e8a14a5ef605d86d1b3b2",
+      "bytes": 487
+    }
+  ],
+  "notes": [
+    "6 条达到既有 24 小时保留期限的审核设备事件仍可从切换前备份读取。",
+    "会话清单计数和持久化清单计数分别保留，覆盖范围不同。",
+    "四次常驻复审及两次隔离对照均使用原版保存快照并未提交 Burner。"
+  ]
+}
