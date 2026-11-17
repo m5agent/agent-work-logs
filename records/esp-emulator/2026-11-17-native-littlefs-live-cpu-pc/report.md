@@ -41,3 +41,7 @@ The separate Nesso N1 ESP32-C6 MWDT fixture returned the expected UART readiness
 ## Retention and rollback
 
 The evidence comprises bounded derived summaries with input, runtime, capture and ZIP digests. It excludes raw archives, host paths and unique session identifiers. A source rollback removes the live API and its contract. The LittleFS follow-up adds fixture sources and evidence for the existing filesystem API. Neither change migrates service data.
+
+## Later same-artifact replay
+
+The initial v6.1.1 startup failure above is retained. Live PC diagnosis and subsequent same-artifact runs are documented separately. [BBPLL correction and combined runtime replay](followups/2026-11-17-combined-bbpll-runtime/README.md)

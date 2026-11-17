@@ -14,3 +14,5 @@ Core2 returned both current CPU PCs in the same running watchdog probe session. 
 - [Structured execution](run.json)
 - [ESP-IDF LittleFS evidence](evidence/littlefs-summary.json)
 - [Core2 CPU PC and RISC-V controls](evidence/live-cpu-pc-summary.json)
+
+[Follow-up: BBPLL correction and combined LittleFS/Core2 replay](followups/2026-11-17-combined-bbpll-runtime/README.md).

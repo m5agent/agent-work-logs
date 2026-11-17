@@ -7,3 +7,5 @@ Date 2026-11-17. Result PARTIAL overall. The fixed open-AP data plane passed on 
 - [Bounded integrated source summary](evidence/native-open-softap-summary.json)
 
 Original firmware portals, encrypted APs, RF, browser-WASM and Linux workers were outside the tested fixture. No Burner submission occurred.
+
+A combined native runtime separately repeated the Cardputer ADV reset case and confirmed both DHCP and TCP exchanges. [Combined ADV reset evidence](evidence/combined-adv-reset-summary.json)
