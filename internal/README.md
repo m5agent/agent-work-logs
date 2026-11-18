@@ -4,6 +4,7 @@
 
 | 日期 | 对象 | 主题 | 状态 |
 | --- | --- | --- | --- |
+| 2026-11-18 | ESP Emulator | [Tab5 动作绑定音频的常驻回读](records/esp-emulator/2026-11-18-native-rejoin-storage-resident-cutover/followups/2026-11-18-resident-193-review023-tab5-speaker/) | PASS（两套设备服务、审核历史与接口文档回读） |
 | 2026-11-18 | ESP Emulator | [Device Service 1.92.0 的 Tab5 UserDemo 常驻回读](records/esp-emulator/2026-11-18-native-rejoin-storage-resident-cutover/followups/2026-11-18-resident-192-userdemo-codec/) | PASS（两套设备服务、审核历史及接口文档回读） |
 | 2026-11-18 | ESP Emulator | [M5TabOS 的 Tab5 ST7123 常驻切换](records/esp-emulator/2026-11-18-native-rejoin-storage-resident-cutover/followups/2026-11-18-resident-191-tabos-st7123/) | PASS（精确板型和历史回读） |
 | 2026-11-18 | ESP Emulator | [Device Service 1.91 与 Reviewer 0.22 常驻切换](records/esp-emulator/2026-11-18-native-rejoin-storage-resident-cutover/followups/2026-11-18-resident-191-tab5-sd-action/) | PASS（API、文档、Tab5 写入能力及历史回读） |
