@@ -4,6 +4,7 @@
 
 | 日期 | 对象 | 主题 | 状态 |
 | --- | --- | --- | --- |
+| 2026-11-18 | ESP Emulator | [Device Service 1.98 外层网关恢复常驻回读](records/esp-emulator/2026-11-18-reviewer-gateway-outer-loss-rollout/) | PASS（两套设备服务和审核历史一致） |
 | 2026-11-18 | ESP Emulator | [Device Service 1.97 具名网关恢复常驻回读](records/esp-emulator/2026-11-18-reviewer-named-gateway-rollout/) | PASS（两套设备服务及审核历史保持一致） |
 | 2026-11-18 | ESP Emulator | [Device Service 1.96 与 Reviewer 0.26 常驻回读](records/esp-emulator/2026-11-18-reviewer-device-double-rollout/) | PASS（两套设备服务、审核历史及接口回读） |
 | 2026-11-18 | ESP Emulator | [Reviewer 0.25 会话创建恢复常驻回读](records/esp-emulator/2026-11-18-reviewer-active-create-rollout/) | PASS（设备服务双角色、审核任务历史与接口回读） |
