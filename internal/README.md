@@ -4,6 +4,7 @@
 
 | 日期 | 对象 | 主题 | 状态 |
 | --- | --- | --- | --- |
+| 2026-11-18 | ESP Emulator | [Device Service 1.87 GPIO 浅睡常驻切换](records/esp-emulator/2026-11-18-native-rejoin-storage-resident-cutover/followups/2026-11-18-resident-187-020/) | PASS（两套 Device Service、审核服务历史与接口回读，未提交 Burner） |
 | 2026-11-18 | ESP Emulator | [Device Service 1.86 与 Reviewer 0.20 常驻更新](records/esp-emulator/2026-11-18-native-rejoin-storage-resident-cutover/followups/2026-11-18-resident-186-020/) | PASS（全部三套、实际切换历史及接口回读） |
 | 2026-11-18 | ESP Emulator | [Device Service 1.85 与 Reviewer 0.19 常驻更新](records/esp-emulator/2026-11-18-native-rejoin-storage-resident-cutover/followups/2026-11-18-resident-185-019/) | PASS（全部三套及实际切换历史回读） |
 | 2026-11-18 | Firmware Reviewer | [Reviewer 0.18 常驻更新](records/esp-emulator/2026-11-18-native-rejoin-storage-resident-cutover/followups/2026-11-18-reviewer-018-frame-region/) | PASS（配套接口、运行文件与任务历史回读） |
