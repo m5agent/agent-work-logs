@@ -4,6 +4,7 @@
 
 | 日期 | 对象 | 主题 | 状态 |
 | --- | --- | --- | --- |
+| 2026-11-18 | ESP Emulator | [Device Service 1.94 的 RTC 常驻回读](records/esp-emulator/2026-11-18-device-194-rtc-resident/) | PASS（两套角色及审核历史） |
 | 2026-11-18 | ESP Emulator | [Reviewer 0.24 Core2 审核常驻回读](records/esp-emulator/2026-11-18-reviewer-024-core2-2048-rollout/) | PASS（审核历史及接口回读） |
 | 2026-11-18 | ESP Emulator | [Tab5 动作绑定音频的常驻回读](records/esp-emulator/2026-11-18-native-rejoin-storage-resident-cutover/followups/2026-11-18-resident-193-review023-tab5-speaker/) | PASS（两套设备服务、审核历史与接口文档回读） |
 | 2026-11-18 | ESP Emulator | [Device Service 1.92.0 的 Tab5 UserDemo 常驻回读](records/esp-emulator/2026-11-18-native-rejoin-storage-resident-cutover/followups/2026-11-18-resident-192-userdemo-codec/) | PASS（两套设备服务、审核历史及接口文档回读） |
