@@ -4,6 +4,7 @@
 
 | 日期 | 对象 | 主题 | 状态 |
 | --- | --- | --- | --- |
+| 2026-11-18 | ESP Emulator | [Device Service 1.96 与 Reviewer 0.26 常驻回读](records/esp-emulator/2026-11-18-reviewer-device-double-rollout/) | PASS（两套设备服务、审核历史及接口回读） |
 | 2026-11-18 | ESP Emulator | [Reviewer 0.25 会话创建恢复常驻回读](records/esp-emulator/2026-11-18-reviewer-active-create-rollout/) | PASS（设备服务双角色、审核任务历史与接口回读） |
 | 2026-11-18 | ESP Emulator | [Device Service 1.94 的 RTC 常驻回读](records/esp-emulator/2026-11-18-device-194-rtc-resident/) | PASS（两套角色及审核历史） |
 | 2026-11-18 | ESP Emulator | [Reviewer 0.24 Core2 审核常驻回读](records/esp-emulator/2026-11-18-reviewer-024-core2-2048-rollout/) | PASS（审核历史及接口回读） |
