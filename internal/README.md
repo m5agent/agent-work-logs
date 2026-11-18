@@ -5,6 +5,7 @@
 | 日期 | 对象 | 主题 | 状态 |
 | --- | --- | --- | --- |
 | 2026-11-18 | ESP Emulator | [Tab5 和 NC1020 验证文档常驻更新](records/esp-emulator/2026-11-18-native-rejoin-storage-resident-cutover/followups/2026-11-18-resident-189-tab5-nc-docs/) | PASS（API、文档和历史回读） |
+| 2026-11-18 | ESP Emulator | [Tab5 BMI270 常驻切换与回读](records/esp-emulator/2026-11-18-native-rejoin-storage-resident-cutover/followups/2026-11-18-resident-189-tab5-bmi270/) | PASS（两套服务、两个 Part、接口与历史回读） |
 | 2026-11-18 | ESP Emulator | [四组原版证据的常驻文档更新](records/esp-emulator/2026-11-18-native-rejoin-storage-resident-cutover/followups/2026-11-18-resident-189-four-stock-docs/) | PASS（API、文档和历史回读） |
 | 2026-11-18 | ESP Emulator | [Reviewer 0.21 与 Emulator 文档常驻回读](records/esp-emulator/2026-11-18-native-rejoin-storage-resident-cutover/followups/2026-11-18-resident-189-021/) | PASS（两套服务和 Reviewer 历史一致） |
 | 2026-11-18 | ESP Emulator | [Device Service 1.89 常驻切换与历史回读](records/esp-emulator/2026-11-18-native-rejoin-storage-resident-cutover/followups/2026-11-18-resident-189-020/) | PASS（两套服务历史、接口文档和 Reviewer 回读） |
