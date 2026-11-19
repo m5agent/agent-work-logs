@@ -4,6 +4,7 @@
 
 | 日期 | 对象 | 主题 | 状态 |
 | --- | --- | --- | --- |
+| 2026-11-19 | Firmware Reviewer | [ADV 配置尝试、回滚与 Core2 恢复](records/esp-emulator/2026-11-19-reviewer-031-adv-profile-preflight/) | Core2 恢复 PASS，ADV 应用 NOT RUN |
 | 2026-11-19 | Firmware Reviewer | [Core2 单项常驻路由和首次快照验证](records/esp-emulator/2026-11-19-reviewer-031-independent-snapshot-rollout/followups/2026-11-19-resident-core2-snapshot-canary/) | LIVE_VERIFIED（严格八次验收 PARTIAL） |
 | 2026-11-19 | Firmware Reviewer | [Reviewer 0.31 代码更新与历史保留](records/esp-emulator/2026-11-19-reviewer-031-independent-snapshot-rollout/) | LIVE_VERIFIED（历史保留，可选 Linux 未配置） |
 | 2026-11-18 | ESP Emulator | [Device Service 1.99 启动交接常驻回读](records/esp-emulator/2026-11-18-reviewer-gateway-startup-handoff-rollout/) | PASS（两套设备服务和审核历史一致） |
