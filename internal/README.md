@@ -4,6 +4,7 @@
 
 | 日期 | 对象 | 主题 | 状态 |
 | --- | --- | --- | --- |
+| 2026-11-19 | ESP Emulator | [常驻文档与空间收尾](records/esp-emulator/2026-11-19-project-storage-closeout/) | PASS（双角色回读，APFS 实测净增） |
 | 2026-11-19 | ESP Emulator | [Device Service 1.99.5 原版双麦常驻回读](records/esp-emulator/2026-11-19-tab5-microphone-1995-rollout/) | PASS（两角色和审核历史核对） |
 | 2026-11-19 | ESP Emulator | [Device Service 1.99.4 常驻更新与首次回滚](records/esp-emulator/2026-11-14-uiflow-cloud-workbench-rollout/followups/2026-11-19-webrepl-1994-cutover/) | PASS（两角色回读，保留首轮回滚） |
 | 2026-11-19 | Firmware Reviewer | [Reviewer 0.31.1 存储归因常驻回读](records/firmware-review-service/2026-11-19-reviewer-0311-storage-cutover/) | PASS（API、既有审核和证据一致） |
