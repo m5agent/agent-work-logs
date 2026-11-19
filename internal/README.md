@@ -4,6 +4,7 @@
 
 | 日期 | 对象 | 主题 | 状态 |
 | --- | --- | --- | --- |
+| 2026-11-19 | ESP Emulator | [冷归档和远端分支清理](records/esp-emulator/2026-11-19-evidence-cold-storage-and-branch-cleanup/) | PASS（恢复验证及服务回读） |
 | 2026-11-19 | ESP Emulator | [暂停研发后的存储收尾](records/esp-emulator/2026-11-19-paused-development-storage-closeout/) | PASS（APFS 实测和服务回读） |
 | 2026-11-19 | ESP Emulator | [常驻文档与空间收尾](records/esp-emulator/2026-11-19-project-storage-closeout/) | PASS（双角色回读，APFS 实测净增） |
 | 2026-11-19 | ESP Emulator | [Device Service 1.99.5 原版双麦常驻回读](records/esp-emulator/2026-11-19-tab5-microphone-1995-rollout/) | PASS（两角色和审核历史核对） |
