@@ -14,3 +14,5 @@
 - [已脱敏证据](evidence/lan-skill-summary.json)
 
 同事实体电脑、跨网段、并发容量、浏览器 WASM 和真机验证均为 NOT RUN。无需源码补丁，网关为本机部署配置。
+
+- [同日 Skill Hub 首次发布与下载复验](followups/2026-11-20-skill-hub-publication/README.md)
