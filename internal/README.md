@@ -4,6 +4,7 @@
 
 | 日期 | 对象 | 主题 | 状态 |
 | --- | --- | --- | --- |
+| 2026-11-20 | nuxt-m5-docs | [火山与 ESP 知识库例行刷新](records/nuxt-m5-docs/2026-11-20-knowledge-base-refresh/) | PASS（远端回读与增量复跑通过） |
 | 2026-11-20 | ESP Emulator | [局域网共用与 skill 验收](records/esp-emulator/2026-11-20-lan-workbench-skill/) | PASS（通用 skill，AIFlow 仅设备发现） |
 | 2026-11-19 | ESP Emulator | [冷归档和远端分支清理](records/esp-emulator/2026-11-19-evidence-cold-storage-and-branch-cleanup/) | PASS（恢复验证及服务回读） |
 | 2026-11-19 | ESP Emulator | [暂停研发后的存储收尾](records/esp-emulator/2026-11-19-paused-development-storage-closeout/) | PASS（APFS 实测和服务回读） |
