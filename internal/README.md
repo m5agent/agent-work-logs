@@ -4,6 +4,7 @@
 
 | 日期 | 对象 | 主题 | 状态 |
 | --- | --- | --- | --- |
+| 2026-11-27 | ESP Emulator | [S3-D 电子纸后续验证](records/esp-emulator/2026-11-27-esp32sim-s3d-follow-up/) | PARTIAL（PaperMono 刷新模式、PaperColor 定时唤醒） |
 | 2026-11-27 | ESP Emulator | [esp32sim resident Device Service rollout](records/esp-emulator/2026-11-27-esp32sim-resident-cutover/) | PASS（3 台虚拟设备、网关回读，保留首轮回滚） |
 | 2026-11-20 | nuxt-m5-docs | [火山与 ESP 知识库例行刷新](records/nuxt-m5-docs/2026-11-20-knowledge-base-refresh/) | PASS（远端回读与增量复跑通过） |
 | 2026-11-20 | ESP Emulator | [局域网共用与 skill 验收](records/esp-emulator/2026-11-20-lan-workbench-skill/) | PASS（通用 skill，AIFlow 仅设备发现） |

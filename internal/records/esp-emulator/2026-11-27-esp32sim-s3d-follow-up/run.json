@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-27",
+  "kind": "code_change",
+  "overall_status": "PARTIAL",
+  "title": "S3-D e-paper local follow-up",
+  "source": {
+    "repository": "m5agent/esp32sim",
+    "base_commit": "4e3ad5278436c00750b4846af3888096099936c7",
+    "head_commit": "f812ba972df56ccf48df0a3ba39474efc7f19a39",
+    "runtime_commit": "21d23004bd75938cca9138e6df8d36040cde529b"
+  },
+  "hardware": {
+    "validation": "virtual-device validation",
+    "boards": [
+      "papermono",
+      "papercolor"
+    ]
+  },
+  "firmware": {},
+  "execution": {
+    "environment": "macOS arm64, native S3 ROM boot",
+    "runtime_sha256": "d7e40e201afc8689d5b014781a18162ce2df6fe320e8c0a158b55b4427f7e7bd",
+    "runtime_source": "21d23004bd75938cca9138e6df8d36040cde529b",
+    "native_clippy": "PASS",
+    "wasm_clippy": "PASS",
+    "st25r3916_local_test": "PASS",
+    "full_workspace_gate": "NOT RUN on the follow-up candidate"
+  },
+  "checks": [
+    {
+      "board": "papermono",
+      "case": "display-2",
+      "verdict": "PASS",
+      "reason": "Three touches selected text, fast and fastest modes. The last screen showed refresh count 3, versus 0 in the control",
+      "source": "21d23004bd75938cca9138e6df8d36040cde529b",
+      "firmware_sha256": "186bfe5ede09593832bc8587b423b698f0ee3b577ba3711a9f8a380e85b7b7b7",
+      "binary_sha256": "d7e40e201afc8689d5b014781a18162ce2df6fe320e8c0a158b55b4427f7e7bd",
+      "log_sha256": "537f8cfeb9e402b60f69570534160fa3e14db826ece8fa4bfe00b125b8af000b"
+    },
+    {
+      "board": "papermono",
+      "case": "m5pm1_m5ioe1-1",
+      "verdict": "PASS",
+      "reason": "Timed cold boot at 17.189 s. After BtnB both cores stopped retiring instructions before the 37 s and 39 s horizons. The no-input control stayed running",
+      "source": "21d23004bd75938cca9138e6df8d36040cde529b",
+      "firmware_sha256": "63a479f48ef15fcc1d64b8f8237b2ab439d558de18ccd46319694fce31237862",
+      "binary_sha256": "d7e40e201afc8689d5b014781a18162ce2df6fe320e8c0a158b55b4427f7e7bd",
+      "log_sha256": "fefbbf5a8eca9c88da04776c370fad1ff678f29c769a4efca939d6b9e33c9295"
+    },
+    {
+      "board": "papermono",
+      "case": "nfc-1",
+      "verdict": "FAIL",
+      "reason": "Follow-up selected both synthetic UIDs in the controller. The guest frame still showed Waiting for NFC-A tag for both inputs and the no-tag control",
+      "source": "21d23004bd75938cca9138e6df8d36040cde529b",
+      "firmware_sha256": "b3cb7d0f5e48684271272b327fa5db849b754be89ecd47e450a51137944bd4b5",
+      "binary_sha256": "d7e40e201afc8689d5b014781a18162ce2df6fe320e8c0a158b55b4427f7e7bd",
+      "log_sha256": "46a8e06bbfe514831398a0a9f833a859d2ff4f97d1701e40459bb916d9f15d18"
+    },
+    {
+      "board": "papercolor",
+      "case": "wakeup-2",
+      "verdict": "PASS",
+      "reason": "BtnA at 35.000 s caused cold boot at 45.021 s. No-input control stayed up for all 65 s",
+      "source": "21d23004bd75938cca9138e6df8d36040cde529b",
+      "firmware_sha256": "4b3b949d2b2e0d1d990c57f0ee0d991fe67d4c6b6dc6e393499f96caafc3cb50",
+      "binary_sha256": "d7e40e201afc8689d5b014781a18162ce2df6fe320e8c0a158b55b4427f7e7bd",
+      "log_sha256": "f8b4cc9f1069e089b1481b28131566c4fad2b5e024139f3f0a5a7c15933641ee"
+    }
+  ],
+  "evidence": [
+    {
+      "kind": "NFC controller observations",
+      "selections": [
+        1,
+        1,
+        0
+      ],
+      "log_sha256": [
+        "3e3b25e4541738323d7a9e332296bfe68c31ae67f0ee7ad667932c331eeeb2b2",
+        "46a8e06bbfe514831398a0a9f833a859d2ff4f97d1701e40459bb916d9f15d18",
+        "ee5dfbf7d88a8776d2749e29c50ac5b5c54b1596a9894ebaed0e4eb605e62fc0"
+      ]
+    },
+    {
+      "kind": "PaperColor wake negative control",
+      "log_sha256": "acbcb2387ab4a0b641b69998791101477c3de62cb8076cd8243d9b329d7c172c"
+    }
+  ]
+}
