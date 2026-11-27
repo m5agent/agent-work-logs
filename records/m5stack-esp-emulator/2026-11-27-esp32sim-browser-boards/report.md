@@ -111,3 +111,11 @@ NanoC6 is `m5stack:esp32:m5stack_nano_c6` (button source SHA-256
 The local merged images and their normalized Flash hashes are in the summary.
 [Dial Touch](https://docs.m5stack.com/en/arduino/m5dial/touch) ·
 [NanoC6 Button](https://docs.m5stack.com/en/arduino/m5nanoc6/button)
+
+## Local QEMU-WASM gate
+
+The serial full gate stopped at the StopWatch editor after nine passes. Its
+Core 1 raised LoadStorePIFAddrError before application readiness. There were
+62 remaining cases. The isolated retry passed 65 checks on the same export,
+including reset, guest framebuffer and normal Worker cleanup. The original
+failure and the isolated retry have separate identities in run.json.
