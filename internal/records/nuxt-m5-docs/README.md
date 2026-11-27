@@ -5,6 +5,7 @@ M5Stack 文档源码仓库（`nuxt-m5-docs`）相关的内部运维记录：知�
 
 | 日期 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- |
+| 2026-11-27 | 火山与 ESP 知识库例行刷新 | PASS（远端回读和收敛，两个新增教程检索通过） | [查看](2026-11-27-knowledge-base-refresh/) |
 | 2026-11-20 | 火山与 ESP 知识库例行刷新 | PASS（两套远端回读，增量复跑收敛） | [查看](2026-11-20-knowledge-base-refresh/) |
 | 2026-10-27 | 火山知识库 Basic 传感器检索诊断 | PARTIAL（问题已复现并反馈；生产知识未修改） | [查看](2026-10-27-volcengine-basic-sensor-retrieval/) |
 | 2026-10-15 | 知识库更新（火山结构化/非结构化 + ESP） | PARTIAL（结构化与 ESP 收敛；1 个 PDF 上游 URL 超时） | [查看](2026-10-15-knowledge-base-update/) |
