@@ -31,6 +31,12 @@
 - `patches/0001-pr458.diff`：PR 完整 diff（对 base `c280c64` `git apply --check` 通过）
 - `code/`：四个可重建 sketch（PaperColor、Mini 回退、旧顺序对照、StackChan 恢复对照）
 
+## 交付
+
+- GitHub 评论（英文，唯一一条）：https://github.com/m5stack/M5Unified/pull/458#issuecomment-7240771927
+- PR 保持 `OPEN`，未关闭、未 push 代码、未改动作者仓库。
+- 公开记录：https://github.com/m5agent/agent-work-logs/commit/1bc9b3cb948f9c3dd53e1df6cf51d6f00a8bc9df
+
 ## 未覆盖项
 
 - 实机功放/声学与 100 kΩ 下拉：NOT RUN。
