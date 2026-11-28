@@ -18,6 +18,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
+| 2026-11-28 | M5Unified | #458 探测后释放 PaperColor 的 GPIO46、恢复 StampS3Mini 的 GPIO46 | `PARTIAL`（virtual-device validation：PaperColor 释放并读回低、Speaker 使能时序保持；StampS3Mini 回退路径恢复到预置状态；真实 LGA56 探测、功放电气、回调瞬态 NOT RUN） | [查看](m5unified/2026-11-28-pr-458-papercolor-stamps3mini-gpio46/) |
 | 2026-11-28 | M5Unified | #457 探测后释放 GPIO46（Cardputer / Cardputer ADV / PaperMono） | `PARTIAL`（virtual-device validation：三块板引脚配置符合预期，PaperMono 读回释放；esp32sim 不建模开漏；实机、常量 PCM、音频回环 NOT RUN） | [查看](m5unified/2026-11-28-pr-457-cardputer-gpio46/) |
 | 2026-11-28 | M5GFX | #452 恢复 C6 上 Arduino SPI 时钟源（M5GFX 与 Arduino 共用 SPI2） | `PARTIAL`（virtual-device validation：sel 1→0，8/2 MHz 纠正；面板 40 MHz 写入与画面不变；SCLK 波形、真机、C5/C61/H2 运行时 NOT RUN） | [查看](m5gfx/2026-11-28-pr452-c6-spi-clock/) |
 | 2026-11-28 | StackChan | #140 AI.AGENT 语音播放可选试验（WebSocket + 80 ms I2S） | `PARTIAL`（两种配置构建与虚拟设备 codec 初始化通过；语音质量、WebSocket/MQTT 运行时与实机 NOT RUN） | [查看](m5stack-stackchan/2026-11-28-pr140-ai-audio-trial/) |

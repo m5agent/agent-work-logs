@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-28",
+  "kind": "pr_review",
+  "overall_status": "PARTIAL",
+  "title": "M5Unified #458: release GPIO46 on PaperColor, restore it on StampS3Mini",
+  "source": {
+    "pull_request": "https://github.com/m5stack/M5Unified/pull/458",
+    "repository": "m5stack/M5Unified",
+    "base_commit": "c280c6471e46259617371e767a8d36ae4cb98780",
+    "head_commit": "014beb27675dd632303e316a64ede1cf8d93d413",
+    "head_repository": "ainyan03/M5Unified",
+    "head_branch": "gpio46_papercolor_stamps3mini",
+    "related": "https://github.com/m5stack/M5Unified/pull/457"
+  },
+  "hardware": {},
+  "firmware": {
+    "m5unified_base": "c280c6471e46259617371e767a8d36ae4cb98780",
+    "m5unified_pr": "014beb27675dd632303e316a64ede1cf8d93d413",
+    "m5gfx": "0.3.0 @ 28d47949bdc84f30881623476f555398e2194313",
+    "arduino_esp32": "3.3.13",
+    "arduino_cli": "1.6.0",
+    "fqbn": "esp32:esp32:m5stack_stamp_s3:FlashSize=16M,PartitionScheme=app3M_fat9M_16MB,PSRAM=opi",
+    "fqbn_stackchan_control": "esp32:esp32:m5stack_stamp_s3:FlashSize=16M,PartitionScheme=app3M_fat9M_16MB,PSRAM=disabled",
+    "force_fail_detection_flag": "-DM5GFX_AUTODETECT_TEST_FAIL_SETUP_BOARDS=board_M5PaperColor",
+    "merged_bin_sha256": {
+      "papercolor_base": "455c436c5671b353ce6ce145107222216544691ca7eee9d2936873583461c691",
+      "papercolor_pr": "09cfbe525a7f24b9ddfac060d5545aa4b5f5a89ae0026bec628db49408f040b7",
+      "mini_base": "041c1485ac8cfeb2718faf4c6774db04d660223508de52e2c84aa982d95510bb",
+      "mini_pr": "33d7e35674b76ff9d5bd1faf1d6fbc137bdfd5a9ba3e75be499b0d3e152b1111",
+      "order_control_pr": "4aedf4f7065bbb0d022d529fc812e862483b54bd6b81d269eb59f870284d1ee8",
+      "stackchan_restore_pr": "afb007b7f31bead1e3c9c2e72f9d726512ece60627e00fb09bd9da1e755e65d6"
+    },
+    "sketch_sha256": {
+      "code/m5u458/m5u458.ino": "97159ffe9a18dfdadbaac805a3886d7f72ef9f62f1a2346bea47c51e7be856d2",
+      "code/m5u458mini/m5u458mini.ino": "7d3ba967f9b84860513269c648fedca1ce3c17957aa299bc4b8d9b841b569ab3",
+      "code/m5u458order/m5u458order.ino": "572f123b2d6b4fd2a18238c1b80be52948031d72921406ab58aa196d778185c9",
+      "code/m5u458restore/m5u458restore.ino": "cbc8f0dcb943e23cb27110dc455aa2da67ac31ebd6855895bbedfcdbee41ad92"
+    }
+  },
+  "execution": {
+    "environment": "local Device Service; qemu runtime for papercolor and stackchan",
+    "sessions": [
+      {"role": "papercolor base", "session_id": "c9be9016fd9a4db287653e40b62bbbec"},
+      {"role": "papercolor pr", "session_id": "de0ead084f874c5bbfdd77ce8f7d3d10"},
+      {"role": "mini fallback base", "session_id": "84f276adf51f4dc0b2bd61452527f860"},
+      {"role": "mini fallback pr", "session_id": "bc400009de5449189c44c63022dade54"},
+      {"role": "order control pr", "session_id": "55b4babf84a44b5988a04d8a71d23901"},
+      {"role": "stackchan restore control pr", "session_id": "2fc3b5a20e8a476897e84d3ca7cb6ec6"}
+    ],
+    "board_ids": {
+      "papercolor": 28,
+      "stackchan": 27,
+      "stamps3mini_forced_fallback": 155
+    }
+  },
+  "checks": [
+    {
+      "name": "build-papercolor-base-pr",
+      "level": "build",
+      "status": "PASS",
+      "evidence": "arduino-cli 1.6.0 / Arduino-ESP32 3.3.13, 0 warnings; merged BIN 455c436c / 09cfbe52"
+    },
+    {
+      "name": "build-mini-fallback-base-pr",
+      "level": "build",
+      "status": "PASS",
+      "evidence": "forced detection failure, 0 warnings; merged BIN 041c1485 / 33d7e356"
+    },
+    {
+      "name": "ci-pr-checks",
+      "level": "ci",
+      "status": "PASS",
+      "evidence": "37/37 SUCCESS (ESP-IDF 5.2.6/5.3/6.1, Arduino-ESP32 3.0.7-4.0.0)"
+    },
+    {
+      "name": "papercolor-release-after-begin",
+      "level": "device_response",
+      "status": "PASS",
+      "evidence": "board 28; base EN=1 OUT=1 IN=1 OD=0 PD=0; PR EN=1 OUT=1 IN=0 OD=1 PD=1"
+    },
+    {
+      "name": "papercolor-speaker-enable-states",
+      "level": "device_response",
+      "status": "PASS",
+      "evidence": "end-before-playback low in both; begin and tone high in both"
+    },
+    {
+      "name": "papercolor-old-order-replay",
+      "level": "device_response",
+      "status": "PASS",
+      "evidence": "after begin IN46=0; pinMode(output) makes IN46=1 (OD=0); gpio_lo returns IN46=0"
+    },
+    {
+      "name": "stamps3mini-fallback-restore",
+      "level": "device_response",
+      "status": "PASS",
+      "evidence": "forced fallback board 155; pre-begin pull-up EN=1 OUT=1 OD=1 PU=1; base after OD=0 PD=0 PU=0; PR after OD=1 PU=1"
+    },
+    {
+      "name": "restore-branch-control-stackchan",
+      "level": "device_response",
+      "status": "PASS",
+      "evidence": "board 27; pin state identical before and after M5.begin() with pre-set input-pull-up"
+    },
+    {
+      "name": "hardware-validation",
+      "level": "hardware",
+      "status": "NOT RUN",
+      "evidence": "no PaperColor / StampS3Mini unit on the local test center"
+    },
+    {
+      "name": "real-stamps3mini-lga56-detection",
+      "level": "device_response",
+      "status": "NOT RUN",
+      "evidence": "no StampS3Mini profile; board identity was forced through the M5GFX test hook"
+    },
+    {
+      "name": "callback-transient-inside-speaker-end",
+      "level": "device_response",
+      "status": "NOT RUN",
+      "evidence": "only the old-order register replay was performed"
+    },
+    {
+      "name": "warm-reset-saved-high-output",
+      "level": "device_response",
+      "status": "NOT RUN",
+      "evidence": "restore() semantics unchanged; esp_restart not exercised"
+    }
+  ],
+  "result": {
+    "verdict": "no blocking issue",
+    "evidence_level": "virtual-device validation plus code-level verification",
+    "public_comment": null
+  }
+}
