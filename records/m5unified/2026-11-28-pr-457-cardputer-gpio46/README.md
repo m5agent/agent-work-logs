@@ -41,6 +41,12 @@ qemu 后端可见）+ `code-level verification`。
 - `code/m5u457/`：冷启动寄存器检查 sketch
 - `code/m5u457pre/`：预置推挽高输出后的对照 sketch
 
+## 交付
+
+- GitHub 评论（英文，唯一一条）：https://github.com/m5stack/M5Unified/pull/457#issuecomment-7239682073
+- PR 保持 `OPEN`，未关闭、未 push 代码、未改动作者仓库。
+- 公开记录：https://github.com/m5agent/agent-work-logs/commit/78de3222537a7b3a1317ff52d4d944561600b777
+
 ## 未覆盖项
 
 - `hardware validation`：`NOT RUN`。本机测试中心没有 Cardputer / Cardputer ADV / PaperMono 实机。
