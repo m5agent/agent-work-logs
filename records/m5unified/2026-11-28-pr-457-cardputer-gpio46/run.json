@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-28",
+  "kind": "pr_review",
+  "overall_status": "PARTIAL",
+  "title": "M5Unified #457: release GPIO46 after board detection on Cardputer / Cardputer ADV / PaperMono",
+  "source": {
+    "issue": "https://github.com/m5stack/M5Unified/issues/456",
+    "pull_request": "https://github.com/m5stack/M5Unified/pull/457",
+    "repository": "m5stack/M5Unified",
+    "base_commit": "24a35357b16809fff83b14a2d0a83a3bdd702ac4",
+    "head_commit": "3ee22c7065a3ec66929eb0fc30de27313aeb431e",
+    "head_repository": "ainyan03/M5Unified",
+    "head_branch": "cardputer_mic_gpio46"
+  },
+  "hardware": {},
+  "firmware": {
+    "m5unified_base": "24a35357b16809fff83b14a2d0a83a3bdd702ac4",
+    "m5unified_pr": "3ee22c7065a3ec66929eb0fc30de27313aeb431e",
+    "m5gfx": "0.3.0 @ 28d47949bdc84f30881623476f555398e2194313",
+    "arduino_esp32": "3.3.13",
+    "arduino_cli": "1.6.0",
+    "fqbn": "esp32:esp32:m5stack_cardputer",
+    "merged_bin_base_sha256": "ecdf98e6ca01087216baf408361a1b9f680ae39b8dc11a39f35d1aa544a0fb1e",
+    "merged_bin_pr_sha256": "91e297e6b852dcdd5137530a9fb133f7ef2b91cf10aebd2b5740b519b5174183",
+    "merged_bin_pr_pre_sha256": "74a91acc785bd9a0fb083a2de4b4891ce686373d1f9ab6c756060ccc452fcce4",
+    "merged_bin_restore_only_pre_sha256": "ba63d505fc52724fdb3c3311a9a0a58e2ffbc382897ad0d099c0440aeef3b497",
+    "sketch_sha256": {
+      "code/m5u457/m5u457.ino": "9704ba71e636ec4abfbe2e9b9a572b19c68e9d28cff2ba05d444b77a307b30a0",
+      "code/m5u457pre/m5u457pre.ino": "4191a0ea9d9b81f01eda11a05196bf53cd618f90dcfb0dac38aefec9f529edc4"
+    }
+  },
+  "execution": {
+    "environment": "local Device Service; esp32sim runtime for cardputer / cardputer-adv, qemu runtime for papermono",
+    "sessions": [
+      {"role": "cardputer-adv base", "session_id": "d2e055f6638e44a89e863b6a942393b7"},
+      {"role": "cardputer-adv pr", "session_id": "61d25c27dafa46efa9db2e1967b801ee"},
+      {"role": "cardputer-adv pr pre-high-output", "session_id": "f66458ce4cb649c1a7f14753507d717c"},
+      {"role": "cardputer-adv restore-only pre-high-output", "session_id": "09004e24a28c474f96547c05cdd18c44"},
+      {"role": "cardputer base", "session_id": "a22ac505e89e4db2942895fad0035b0e"},
+      {"role": "cardputer pr", "session_id": "0ecaea6bc0d0473c8830c5622e25b6ef"},
+      {"role": "papermono base", "session_id": "e6dda0a5fcb742328c580558a5364125"},
+      {"role": "papermono pr", "session_id": "6facd1cbbbc64c2ba3ff077e1f6c2f0c"},
+      {"role": "papermono pr pre-high-output", "session_id": "90152da9579a45a28517cb270b9d288a"},
+      {"role": "papermono restore-only pre-high-output", "session_id": "178f94351fd6444eafeda64e5f9a8b55"}
+    ]
+  },
+  "checks": [
+    {"name": "build-pr-arduino-esp32-3.3.13", "level": "build", "status": "PASS", "evidence": "0 warnings; merged BIN 91e297e6b852dcdd5137530a9fb133f7ef2b91cf10aebd2b5740b519b5174183"},
+    {"name": "ci-pr-checks", "level": "ci", "status": "PASS", "evidence": "IDF 5.2.6/5.3/6.1 and Arduino 3.0.7-4.0.0 multi-target jobs all pass"},
+    {"name": "adv-cold-after-begin-pin-config", "level": "device_response", "status": "PASS", "evidence": "board=24; base OD=0 PD=0; PR OD=1 PD=1 IE=1 PU=0"},
+    {"name": "cardputer-cold-after-begin-pin-config", "level": "device_response", "status": "PASS", "evidence": "board=14; base OD=0 PD=0; PR OD=1 PD=1 IE=1 PU=0"},
+    {"name": "papermono-cold-after-begin-release", "level": "device_response", "status": "PASS", "evidence": "board=29; base IN46=1 OD=0 PD=0; PR IN46=0 OD=1 PD=1"},
+    {"name": "adv-cold-release-observable", "level": "device_response", "status": "PARTIAL", "evidence": "esp32sim ignores PAD_DRIVER; IN46 stays 1 after release; only pin config differs"},
+    {"name": "papermono-saved-high-pr-release", "level": "device_response", "status": "PASS", "evidence": "pre-driven push-pull high; after begin OD=1 PD=1 IN46=0"},
+    {"name": "papermono-saved-high-restore-only-still-driven", "level": "device_response", "status": "PASS", "evidence": "restore-only variant after begin OD=0 PD=0 IN46=1; confirms PR rationale over restore()"},
+    {"name": "constant-pcm-symptom", "level": "data_behavior", "status": "NOT RUN", "evidence": "no electrical contention model in esp32sim or qemu; no audio fixture"},
+    {"name": "mic-audio-loopback", "level": "data_behavior", "status": "NOT RUN", "evidence": "audio.inject returns not_supported_on_runtime on esp32sim; Mic.record samples all zero"},
+    {"name": "hardware-cardputer-family", "level": "visual_or_physical", "status": "NOT RUN", "evidence": "no Cardputer / Cardputer ADV / PaperMono unit in the local hardware test center"},
+    {"name": "other-gpio46-boards-regression", "level": "device_response", "status": "NOT RUN", "evidence": "code paths for CoreS3/StampS3/StopWatch/power-hold boards unchanged"},
+    {"name": "esp-idf-local-build", "level": "build", "status": "NOT RUN", "evidence": "covered by PR CI IDF 5.2.6 / 5.3 / 6.1 jobs"}
+  ],
+  "evidence": [
+    "evidence/adv-base.log",
+    "evidence/adv-fix.log",
+    "evidence/cp-base.log",
+    "evidence/cp-fix.log",
+    "evidence/pm-base.log",
+    "evidence/pm-fix.log",
+    "evidence/adv-pre-fix.log",
+    "evidence/adv-pre-naive.log",
+    "evidence/pm-pre-fix.log",
+    "evidence/pm-pre-naive.log",
+    "evidence/summary.md",
+    "evidence/audio-inject-cardputer-esp32sim.json",
+    "evidence/sha256sums.txt",
+    "patches/0001-pr457-release-gpio46.diff",
+    "patches/0002-comparison-restore-only.diff",
+    "code/m5u457/m5u457.ino",
+    "code/m5u457pre/m5u457pre.ino"
+  ],
+  "notes": [
+    "M5GFX 0.3.0 pinMode(input_pulldown) enables open drain, drives the output high and sets GPIO_ENABLE; the pad is released as open-drain high-Z, so GPIO_ENABLE1 bit14 stays 1.",
+    "esp32sim resolves GPIO input as (out & enable) | (pulls & !enable) and does not model PAD_DRIVER, so the release is not observable on Cardputer / Cardputer ADV; the qemu-backed PaperMono profile reads IN46=0.",
+    "The esp_restart register-retention premise from the PR was not exercised; the comparison emulates the resulting saved state by driving GPIO46 high before M5.begin().",
+    "The restore-only variant is a review comparison, not a proposed fix.",
+    "No upstream code was pushed and the PR was not closed; one English review comment was posted."
+  ]
+}
