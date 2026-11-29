@@ -1,0 +1,167 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-29",
+  "kind": "issue",
+  "overall_status": "PASS",
+  "title": "M5GFX #451: re-check the C6 Arduino SPI clock on release 0.3.1",
+  "source": {
+    "issue": "https://github.com/m5stack/M5GFX/issues/451",
+    "trigger_comment": "https://github.com/m5stack/M5GFX/issues/451#issuecomment-7250426141",
+    "repository": "m5stack/M5GFX",
+    "release_tag": "0.3.1",
+    "release_commit": "504242a08f9f0518455596316cd83e92c66aeb10",
+    "pr_452_head": "e1666e9c175725b426a7aef9e4b17622f1d9813a",
+    "related": [
+      "https://github.com/m5stack/M5GFX/pull/452",
+      "https://github.com/lovyan03/LovyanGFX/releases/tag/1.3.1"
+    ]
+  },
+  "hardware": {},
+  "firmware": {
+    "library": "m5stack/M5GFX 0.3.1 (504242a)",
+    "toolchain": "arduino-cli 1.6.0; esp32:esp32 3.3.13 (ESP-IDF 5.5.5)",
+    "fqbn": "esp32:esp32:arduino_nesso_n1",
+    "sketches": {
+      "nesso_spi_repro": {
+        "merged_size": 16777216,
+        "merged_sha256": "6ba5f33a12a8a67bd0942e46f4cdfafe879c937042858b088a1c3ac8bb9b28b4"
+      },
+      "nesso_display_repro": {
+        "merged_size": 16777216,
+        "merged_sha256": "1d00ec09239c53a6ce56b7889a88d903d126dfd3d8014447ae4272bf52c581e2"
+      }
+    }
+  },
+  "execution": {
+    "environment": "macOS arm64; local Device Service profile nesso-n1 (ESP32-C6, ST7789 135x240), runtime esp32sim",
+    "runtime_identity": {
+      "board": "arduino-nesso-n1",
+      "commit": "9c0447e8e38d0bafc2f124e6e8b8cc5994d30eee",
+      "binary_sha256": "f87e8de04a6a631e8ea551b3512ae719ccc8fffcf9f76b18ba020220c149bf91",
+      "rom_sha256": "788e1d38724aeb8fd974fa10c4a7b089c02627d35342ce84b9e0b12b239f3551"
+    },
+    "sessions": {
+      "spi": "caaaabd8f46048e9adee2142e3a074d4",
+      "display": "8876d131c9104e6a90c55b7f6c762784"
+    },
+    "flash_verified": true,
+    "commands": [
+      "git clone --depth 1 --branch 0.3.1 https://github.com/m5stack/M5GFX.git",
+      "arduino-cli compile --fqbn esp32:esp32:arduino_nesso_n1 --library <M5GFX-0.3.1> --output-dir <out> <sketch>",
+      "POST /api/v1/artifacts; POST /api/v1/firmware; POST /api/v1/sessions; GET /api/v1/sessions/<id>/serial; GET /api/v1/sessions/<id>/frame.png",
+      "gh api repos/m5stack/M5GFX/compare/e1666e9...0.3.1",
+      "curl raw.githubusercontent.com lovyan03/LovyanGFX 1.3.1 src/lgfx/v1/platforms/esp32/common.inl; cmp; sha256"
+    ]
+  },
+  "measurements": {
+    "spi_register_path": [
+      {"stage": "boot", "pcr_clkm": "0x00000000", "sel": 0, "div": 1, "sclk_hz": 40000000},
+      {"stage": "arduino_only_8MHz", "pcr_clkm": "0x00000000", "sel": 0, "div": 5, "sclk_hz": 8000000},
+      {"stage": "after_m5gfx_bus_init", "pcr_clkm": "0x00400000", "sel": 0, "div": 5, "sclk_hz": 8000000},
+      {"stage": "arduino_after_m5gfx_8MHz", "pcr_clkm": "0x00400000", "sel": 0, "div": 5, "sclk_hz": 8000000},
+      {"stage": "arduino_after_m5gfx_2MHz", "pcr_clkm": "0x00400000", "sel": 0, "div": 20, "sclk_hz": 2000000}
+    ],
+    "display_path": {
+      "display_init": 1,
+      "width": 135,
+      "height": 240,
+      "after_display_init": {"pcr_clkm": "0x00400000", "sel": 0, "clk_equ_sysclk": 1, "sclk_hz": 40000000},
+      "arduino_after_display_8MHz": {"sel": 0, "div": 5, "sclk_hz": 8000000},
+      "arduino_after_display_2MHz": {"sel": 0, "div": 20, "sclk_hz": 2000000},
+      "frame_sha256": "b9db9630a017ab699f880893ff9946441345460389532682b9013c8ad40ff258",
+      "frame_matches_pr452_head": true,
+      "readback": "ffff ffff ffff ffff",
+      "readback_match": false
+    },
+    "baseline_before_fix": {
+      "commit": "603092aab60e32fadd1d73abd472068a35e189e8",
+      "after_m5gfx_bus_init": {"pcr_clkm": "0x00500000", "sel": 1, "div": 5, "sclk_hz": 16000000},
+      "arduino_8MHz_effective_hz": 16000000,
+      "arduino_2MHz_effective_hz": 4000000,
+      "source": "records/m5gfx/2026-11-28-pr452-c6-spi-clock"
+    }
+  },
+  "checks": [
+    {
+      "id": "tag-exists",
+      "status": "PASS",
+      "detail": "refs/tags/0.3.1 = 504242a; same commit as master; lightweight tag"
+    },
+    {
+      "id": "version-fields",
+      "status": "PASS",
+      "detail": "library.properties version=0.3.1; gitTagVersion.h LGFX 1.3.1"
+    },
+    {
+      "id": "pr452-ancestry",
+      "status": "PASS",
+      "detail": "compare e1666e9...0.3.1 -> ahead_by=4, behind_by=0"
+    },
+    {
+      "id": "fix-present-in-tag",
+      "status": "PASS",
+      "detail": "common.inl 0.3.1 saves/clobbers PCR_SPI2_CLKM_CONF around spi_bus_initialize/spi_bus_add_device and writes it back (:1086-1112)"
+    },
+    {
+      "id": "lovyangfx-1-3-1",
+      "status": "PASS",
+      "detail": "LovyanGFX 1.3.1 common.inl byte-identical to M5GFX 0.3.1 (sha256 f366ff4c...c2860a)"
+    },
+    {
+      "id": "release-note-entry",
+      "status": "PASS",
+      "detail": "0.3.1 release notes list #452 under 'ESP32 SPI'"
+    },
+    {
+      "id": "spi-clock-after-m5gfx",
+      "status": "PASS",
+      "detail": "virtual Nesso N1: after M5GFX Bus_SPI init PCR sel=0 (XTAL 40 MHz); Arduino 8 MHz -> div 5 (8 MHz), 2 MHz -> div 20 (2 MHz)"
+    },
+    {
+      "id": "display-regression",
+      "status": "PASS",
+      "detail": "display init 135x240 at 40 MHz write (clk_equ_sysclk=1); frame sha256 equals the PR #452 head review frame"
+    },
+    {
+      "id": "sclk-waveform",
+      "status": "NOT RUN",
+      "detail": "virtual device does not model the SPI clock frequency; values derived from PCR mux and divider"
+    },
+    {
+      "id": "hardware-runtime",
+      "status": "NOT RUN",
+      "detail": "no physical ESP32-C6 (Unit C6L / Nesso N1); author's 7.7 MHz / 13.3 MHz measurements not re-run"
+    },
+    {
+      "id": "readback",
+      "status": "NOT RUN",
+      "detail": "virtual ST7789 implements RDDID only, not RAMRD; readRect returns ffff"
+    },
+    {
+      "id": "c2",
+      "status": "NOT RUN",
+      "detail": "out of scope per maintainer; C2 remains unsupported"
+    },
+    {
+      "id": "other-targets",
+      "status": "NOT RUN",
+      "detail": "C5 / C61 / H2 / P4 runtime not run; unchanged from the PR #452 review"
+    },
+    {
+      "id": "lovyangfx-runtime",
+      "status": "NOT RUN",
+      "detail": "only file identity checked; no LovyanGFX build or run"
+    },
+    {
+      "id": "registry-ingestion",
+      "status": "NOT RUN",
+      "detail": "Arduino Library Manager / PlatformIO / ESP component registry ingestion after the tag not verified"
+    }
+  ],
+  "result": {
+    "issue_state": "OPEN",
+    "comment_posted": null,
+    "closed": false,
+    "pushed_to_upstream": false
+  }
+}
