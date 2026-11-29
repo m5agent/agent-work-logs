@@ -32,7 +32,8 @@ PR head 的 CI 无失败项。
   M5Unified pin tables 56 across 4 targets；执行后 `git status --porcelain` 为空。
 - 验证：`npm run verify` → `check passed: 64 board(s), 91 resolved combination(s)`；
   Node 238 tests / 233 pass / 0 fail / 5 skipped；C++ host tests 34 programs passed。
-- CI（head `c0d9d71`）：39 pass、0 fail、1 pending（评审时）；`Catalog and generated sources`、
+- CI（head `c0d9d71`）：评审时 39 pass、0 fail、1 pending；发布评论前最后一项
+  `esp32:esp32:esp32c5 (4.0.0)` 也已通过，共 40/40 pass。`Catalog and generated sources`、
   `host`、`translation unit consistency` 均通过。
 - 发布说明覆盖：`0.3.0..develop` 共 42 个 merge commit，正文提及 33 个；未提及
   #396 / #400 / #422 / #433 / #434 / #435 / #437 / #445 / #446。
