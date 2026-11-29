@@ -106,3 +106,5 @@ arduino_after_display_2MHz pcr_clkm=0x00400000 sel=0 clk_equ_sysclk=0 div=20 src
 - 日本語で 1 条のみ。結論（0.3.1 で再確認、残る問題なし）→ 証拠レベル →
   必要手順（なし、close は maintainer 判断）→ 未カバー（実機・波形・C2・LovyanGFX 実行）。
 - このレコードの permalink を引用する。
+- 投稿済み：<https://github.com/m5stack/M5GFX/issues/451#issuecomment-7250483090>
+  （1 条、日本語。Issue は `OPEN` のまま）
