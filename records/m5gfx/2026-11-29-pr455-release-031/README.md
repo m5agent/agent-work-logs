@@ -72,3 +72,9 @@ M5GFX >= 0.3.1；M5Unified 最新发布还是 0.3.0。M5GFX 0.3.1 应先打 tag/
   Core2 的 ILI9342 sink 没有 RDDPM 读路径和寄存器 reload 窗口，无法观察 #440 的 122 ms 等待。
 - 新板型（Unit PoE-P4X、StamP4XHub）与 PaperDIY / StopWatch / Nesso N1 未跑。
 - 未验证打 tag、Arduino Library Manager / PlatformIO / ESP 组件 registry 摄入。
+
+## 已发布回复
+
+- <https://github.com/m5stack/M5GFX/pull/455#issuecomment-7250136820>
+  （1 条，英文；PR 仍 OPEN，未 close、未 push、未改他人仓库）
+- 公开记录 permalink（评论引用）：`a94bce3`
