@@ -81,7 +81,8 @@ M5GFX 0.3.1，ESP-IDF v6.1。QEMU 模型只实现时间寄存器，没有倒计�
 
 ## 已发布回复
 
-- 待补（发布后以固定 commit permalink 回填）
+- <https://github.com/m5stack/M5Unified/issues/446#issuecomment-7250517525>
+  （1 条，日语；Issue 仍 `OPEN`，未关闭、未 push、未改他人仓库）
 
 ## 未覆盖项
 
