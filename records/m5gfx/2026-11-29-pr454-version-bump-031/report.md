@@ -87,8 +87,8 @@ C++ host tests: passed
 head `c0d9d71` 的 check 结果为 39 pass、0 fail、1 pending（评审时）。通过项包括
 `Catalog and generated sources`、`host`、`translation unit consistency`，以及
 IDF 5.1.6 / 5.4.3 / 6.0.2 与 Arduino 2.0.17 / 3.1.3 / 3.3.13 / 4.0.0 的构建矩阵；
-唯一 pending 的是 `esp32:esp32:esp32c5 (4.0.0)`。未等待该 job；本 PR 不含运行时代码，
-构建矩阵不因版本号改变而改变。
+唯一 pending 的是 `esp32:esp32:esp32c5 (4.0.0)`；发布评论前该 job 已通过，最终 40/40 pass。
+本 PR 不含运行时代码，构建矩阵不因版本号改变而改变。
 
 ## 发布说明覆盖对照
 
