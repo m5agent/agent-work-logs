@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-29",
+  "kind": "pr-review",
+  "overall_status": "PASS",
+  "title": "M5GFX #454: bump version to 0.3.1 (develop)",
+  "source": {
+    "repository": "m5stack/M5GFX",
+    "pull_request": "https://github.com/m5stack/M5GFX/pull/454",
+    "base_commit": "91d3974b249fa4db277e1d0bd0592d2051df6b0a",
+    "head_commit": "c0d9d71c9ee9b0a886f15be4c6497fbcd8377f71",
+    "supersedes": "https://github.com/m5stack/M5GFX/pull/453"
+  },
+  "hardware": {
+    "status": "NOT RUN",
+    "reason": "The diff changes only version fields; there is no runtime behavior to observe on hardware."
+  },
+  "firmware": {},
+  "execution": {
+    "environment": "macOS arm64; fresh clone under a temporary directory; no upstream writes",
+    "node": "v26.13.1",
+    "npm": "11.20.0",
+    "commands": [
+      "git diff --stat origin/develop..pr-454",
+      "npm run generate (extras/board_spec)",
+      "git status --porcelain",
+      "npm run verify (extras/board_spec)"
+    ]
+  },
+  "checks": [
+    {
+      "name": "Diff scope against develop",
+      "status": "PASS",
+      "observed": "1 commit ahead and 0 behind develop; 4 files, +4/-4: library.properties, library.json, idf_component.yml, src/lgfx/v1/gitTagVersion.h."
+    },
+    {
+      "name": "Version field consistency",
+      "status": "PASS",
+      "observed": "M5GFX 0.3.1 in all three manifests; LGFX_VERSION_MAJOR/MINOR/PATCH = 1/3/1. No other 0.3.0 reference outside historical docs wording."
+    },
+    {
+      "name": "Generated output drift after npm run generate",
+      "status": "PASS",
+      "observed": "git status --porcelain empty; generated docs for 64 boards, wiring for 58, pin tables for 56 across 4 targets."
+    },
+    {
+      "name": "npm run verify",
+      "status": "PASS",
+      "observed": "Catalog check passed (64 boards / 91 combinations); Node 238 tests, 233 pass, 0 fail, 5 skipped (M5Unified checkout absent); C++ host tests 34 programs passed."
+    },
+    {
+      "name": "CI at head c0d9d71",
+      "status": "PASS",
+      "observed": "39 pass, 0 fail, 1 pending (esp32:esp32:esp32c5 (4.0.0)) when checked; Catalog and generated sources, host and translation unit consistency passed."
+    },
+    {
+      "name": "Release-note coverage of PRs merged since 0.3.0",
+      "status": "REVIEW",
+      "observed": "42 merge commits, 33 PR numbers mentioned. Unmentioned: #396, #400, #422, #433, #434, #435, #437, #445, #446. Only #435 (ESP-IDF 6 esp_driver_* REQUIRES) is a user-visible build fix missing from the Build section."
+    },
+    {
+      "name": "Hardware validation",
+      "status": "NOT RUN",
+      "observed": "No runtime path in the diff."
+    },
+    {
+      "name": "Virtual-device validation",
+      "status": "NOT RUN",
+      "observed": "Not applicable: a device boot cannot observe version macros changed only in manifests; no missing profile is involved."
+    },
+    {
+      "name": "Tag creation and registry ingestion",
+      "status": "NOT RUN",
+      "observed": "No tag was created; Arduino Library Manager and ESP component registry ingestion happen after merge."
+    }
+  ],
+  "evidence": [
+    "evidence/pr454.diff",
+    "evidence/pr-metadata.json",
+    "evidence/diff-summary.txt",
+    "evidence/version-fields.txt",
+    "evidence/generate.log",
+    "evidence/verify.log",
+    "evidence/ci-checks.json",
+    "evidence/merged-prs-since-0.3.0.txt",
+    "evidence/release-notes-coverage.md"
+  ],
+  "notes": [
+    "The PR head is the same release commit that was closed as #453, now based on develop instead of master.",
+    "No blocking issue found; the #435 release-note gap is advisory, not a code defect.",
+    "No close, push, or change to the upstream repository; one review comment was published."
+  ]
+}
