@@ -1,0 +1,17 @@
+# Device Service profiles (checked 2026-11-29T04:10:29Z)
+total profiles: 36
+ESP32-C5 profiles: 0
+
+nanoc6 | ESP32-C6FH4 | qemu
+nesso-n1 | ESP32-C6 | qemu
+tab5 | ESP32-P4NRW32 | qemu
+
+# Why virtual-device validation was not run
+- No ESP32-C5 profile exists, so the chip in the report cannot be instantiated.
+- C6 (nesso-n1, nanoc6) and P4 (tab5) profiles exist, but the board I2C models are
+  register-level slaves for board detection/UI (PI4IOE, FT5x06, BMI270, BQ27220,
+  AW32001). They do not enforce the LP I2C controller FIFO depth or expose a
+  >16-byte write that silently corrupts data, so the reported symptom cannot be
+  observed there.
+- The fix only changes behaviour when the image is built with ESP-IDF 6.x; a 5.x
+  build compiles the same code before and after the fix.
