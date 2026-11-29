@@ -48,6 +48,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 链接 |
 | --- | --- | --- | --- | --- |
+| 2026-11-29 | `M5Unified` | #446 后续：0.3.1 发布版的 PCF8563 定时器保留复测 | `PARTIAL`（virtual-device：四点行为与默认 `true` 停止均复现；实际计时/INT、CoreInk 实机与断电起床 `NOT RUN`） | [查看](records/m5unified/2026-11-29-issue-446-release-031/) |
 | 2026-11-29 | M5GFX | #451 复验 0.3.1：C6 上 M5GFX 初始化后的 Arduino SPI 时钟 | `PASS`（virtual-device validation：sel=0 XTAL，8/2 MHz 保持；面板 40 MHz 写入与画面不变；SCLK 波形、实机、C2、LovyanGFX 运行 NOT RUN） | [查看](records/m5gfx/2026-11-29-issue451-031-reverify/) |
 | 2026-11-29 | M5GFX | #436 0.3.1 に #439 の LP I2C 修正が入っていることの確認 | `REVIEW`（code-level verification：0.3.1 タグに #439 の実装、LovyanGFX 1.3.1 と同ファイル一致；C5 実機/profile なしで実行時と C6/P4 回帰 NOT RUN） | [查看](records/m5gfx/2026-11-29-issue436-031-release-check/) |
 | 2026-11-29 | M5GFX | #455 0.3.1 发布合并（develop → master） | `PARTIAL`（virtual-device validation：Core2 / StickS3 启动+显示冒烟；host 34/34、CI 77/77；新板型、真机、tag/registry NOT RUN） | [查看](records/m5gfx/2026-11-29-pr455-release-031/) |

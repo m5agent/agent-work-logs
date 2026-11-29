@@ -1,0 +1,58 @@
+# M5Unified 0.3.1 tag, ancestry and PCF8563 source identity
+
+captured_at_utc: 2026-11-29T04:11Z
+
+## Tag and release
+
+M5Unified tag 0.3.1
+  object: fb20bf98cf73416bf15e004cd4b2237972900f7d (type=commit, lightweight tag)
+  commit date: 2026-11-29 12:53:53 +0900
+  subject: Merge pull request #460 from m5stack/develop
+  release published_at: 2026-11-29T03:54:35Z
+  release target_commitish: master
+
+## Ancestry against the already-tested merge commit
+
+GitHub compare dae3b5d04e6ad5f91ac72a89da09d427a0e20543...fb20bf98cf73416bf15e004cd4b2237972900f7d
+  status: ahead
+  ahead_by: 23
+  behind_by: 0
+  changed files: 19, none under src/utility/rtc/
+
+=> dae3b5d (#447 merge) is an ancestor of the 0.3.1 tag.
+
+## PCF8563 source identity
+
+src/utility/rtc/PCF8563_Class.inl sha256: 1de5e08c7a21adac98e4cef273717ba52878ec8ac413e93c916993552f14a70b
+src/utility/rtc/PCF8563_Class.hpp  (unchanged in the range)
+src/M5Unified.inl sha256: 1682cd6896ee6fabc6df6f7a9c619ffd4d93ff3630db2bf1f156b6512857a05a
+
+git diff dae3b5d fb20bf98 -- src/utility/rtc/PCF8563_Class.inl src/utility/rtc/PCF8563_Class.hpp
+  (no output; exit 0)
+
+## begin() at 0.3.1 (src/utility/rtc/PCF8563_Class.inl:13-30)
+
+    /// TimerCameraの内蔵RTCが初期化に失敗することがあったため、最初に空打ちする;
+    writeRegister8(0x00, 0x00);
+    // Keep a running timer (TE = 1) across a reboot. M5.begin() stops it with disableIRQ()
+    // unless cfg.disable_rtc_irq is false. A stopped timer gets TD = 1/60 Hz.
+    std::uint8_t timer_control = 0;
+    _init = writeRegister8(0x00, 0x00)
+         && readRegister(0x0E, &timer_control, 1)
+         && ((timer_control & 0x80) || writeRegister8(0x0E, 0x03));
+
+## disableIRQ() at 0.3.1 (src/utility/rtc/PCF8563_Class.inl:278-291)
+
+    // disable alerm (bit7:1=disabled)
+    static constexpr const std::uint8_t buf[4] = { 0x80, 0x80, 0x80, 0x80 };
+    bool ok = writeRegister(0x09, buf, 4);
+    // disable timer (bit7:0=disabled), TD = 1/60 Hz while unused for power saving
+    ok = writeRegister8(0x0E, 0x03) && ok;
+    // clear flag and INT enable bits
+    ok = writeRegister8(0x01, 0x00) && ok;
+
+## M5GFX pairing
+
+M5GFX tag 0.3.1: 504242a08f9f0518455596316cd83e92c66aeb10
+M5GFX library.properties: version=0.3.1
+M5Unified 0.3.1 idf_component.yml: m5stack/m5gfx version ">=0.3.1"

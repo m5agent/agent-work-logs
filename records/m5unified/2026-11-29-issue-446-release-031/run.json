@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-29",
+  "kind": "issue",
+  "overall_status": "PARTIAL",
+  "title": "M5Unified #446 follow-up: PCF8563 timer preservation on release 0.3.1",
+  "source": {
+    "issue": "https://github.com/m5stack/M5Unified/issues/446",
+    "trigger_comment": "https://github.com/m5stack/M5Unified/issues/446#issuecomment-7250426523",
+    "pull_request": "https://github.com/m5stack/M5Unified/pull/447",
+    "repository": "m5stack/M5Unified",
+    "release_tag": "0.3.1",
+    "release_commit": "fb20bf98cf73416bf15e004cd4b2237972900f7d",
+    "release_published_at": "2026-11-29T03:54:35Z",
+    "merged_commit": "dae3b5d04e6ad5f91ac72a89da09d427a0e20543",
+    "reviewed_head_commit": "4a0ebfd74ec5f2fd0087fd025e7d4c36b6261e6a",
+    "state": "OPEN"
+  },
+  "hardware": {
+    "status": "NOT RUN",
+    "reason": "No CoreInk or other PCF8563 board is available locally or through the local Device Service; only the dial (M5Dial) virtual profile provides a PCF8563 register model."
+  },
+  "firmware": {
+    "m5unified": "0.3.1 (fb20bf98cf73416bf15e004cd4b2237972900f7d)",
+    "m5gfx": "0.3.1 (504242a08f9f0518455596316cd83e92c66aeb10)",
+    "builder": "ESP-IDF v6.1 (fff9895c82d744c7237be8847347bdd1b07c6643)",
+    "toolchain": "xtensa-esp32s3-elf GNU 15.2.0 (esp-15.2.0_20251204)",
+    "target": "esp32s3",
+    "flash_size": "8MB",
+    "psram": "none",
+    "images": {
+      "main_probe": {
+        "app_size": 446208,
+        "app_sha256": "7e89e17e16770eb2a11613322b171e5a0fd65db0936921003e270b4ead584b91",
+        "merged_size": 511744,
+        "merged_sha256": "6af24fe3248fec4207873399bf3e5557477a915c6305c1b60702b655c111cf0c",
+        "service_firmware_sha256": "54ff2204095ee94fc1912300e07569defb2b20b0cc14d8949a6391dba9f7f788"
+      },
+      "default_true_probe": {
+        "app_size": 445776,
+        "app_sha256": "a34f371b261bd77b920a36d28c753f1b5243db4dad5ea570b26c80b12e13ffe2",
+        "merged_size": 511312,
+        "merged_sha256": "322025acc7118f3ad9b70a66a4c33b49c3b306c3d3edb49c7ebc8141bef9d0bc",
+        "service_firmware_sha256": "c16bba2774b08b7fe3a16e96794dbdf3c0f67a18808fb5a7584b8b3949b2b034"
+      }
+    }
+  },
+  "execution": {
+    "environment": "macOS arm64; local Device Service dial profile (M5Dial, ESP32-S3), runtime qemu, QEMU PCF8563 register model",
+    "sessions": {
+      "main_probe": "5810cffc97c345d89386d9e4336d4ec9",
+      "default_true_probe": "7391bf3e63e948c09bba3b7123cfdcf9"
+    },
+    "device_detected": "board_M5Dial",
+    "commands": [
+      "git clone --depth 1 --branch 0.3.1 https://github.com/m5stack/M5Unified.git",
+      "git clone --depth 1 --branch 0.3.1 https://github.com/m5stack/M5GFX.git",
+      "idf.py set-target esp32s3; idf.py build; idf.py merge-bin",
+      "idf.py -B build-default -DPROBE_DEFAULT_ONLY=1 set-target esp32s3; build; merge-bin",
+      "POST /api/v1/artifacts; POST /api/v1/firmware; POST /api/v1/sessions; GET /api/v1/sessions/<id>/serial",
+      "gh api repos/m5stack/M5Unified/compare/dae3b5d...0.3.1"
+    ],
+    "verified_at_utc": "2026-11-29T04:10Z"
+  },
+  "checks": [
+    {
+      "layer": "build",
+      "status": "PASS",
+      "detail": "M5Unified 0.3.1 + M5GFX 0.3.1 built with ESP-IDF v6.1; two merged images produced and hashed."
+    },
+    {
+      "layer": "device_response",
+      "status": "PASS",
+      "detail": "dial/QEMU booted both images, autodetected board_M5Dial and returned PCF8563 readbacks over I2C."
+    },
+    {
+      "layer": "data_behavior",
+      "status": "PASS",
+      "detail": "disable_rtc_irq=false kept 0x82 across M5.begin(), clearIRQ() and a later Rtc.begin(); setTimerIRQ(0)/disableIRQ() left 0x03."
+    },
+    {
+      "layer": "data_behavior",
+      "status": "PASS",
+      "detail": "A fresh boot with the default disable_rtc_irq=true and a single M5.begin() turned the pre-armed 0x82 into 0x03."
+    },
+    {
+      "layer": "delivery",
+      "status": "PASS",
+      "detail": "Release tag 0.3.1 is a descendant of the tested merge commit dae3b5d and PCF8563_Class.inl is byte-identical."
+    },
+    {
+      "layer": "data_behavior",
+      "status": "NOT RUN",
+      "detail": "Timer countdown, TF latching and INT firing are not observable: the QEMU PCF8563 model has no countdown logic (0x0F does not decrement)."
+    },
+    {
+      "layer": "hardware",
+      "status": "NOT RUN",
+      "detail": "No PCF8563 physical board or CoreInk virtual profile available."
+    },
+    {
+      "layer": "hardware",
+      "status": "NOT RUN",
+      "detail": "Power-off to RTC wake repetition, including M5.Power.timerSleep(seconds), was not executed."
+    }
+  ],
+  "evidence": [
+    "evidence/tag-facts.txt",
+    "evidence/build-info.txt",
+    "evidence/device-profile.txt",
+    "evidence/register-readback.txt",
+    "evidence/serial-main.log",
+    "evidence/serial-default.log",
+    "evidence/session-summary.json"
+  ],
+  "notes": [
+    "Issue #446 is Japanese; any reply is Japanese, one comment only.",
+    "Issue remains OPEN; no close, approval, push or upstream change.",
+    "M5Unified::begin() returns early once _board is known (src/M5Unified.hpp:344-346), so the default-true path was verified in a separate boot with a single M5.begin().",
+    "QEMU model limit: only time registers; CNT (0x0F) is stored but does not count down.",
+    "No source code was modified; this record covers verification only."
+  ]
+}

@@ -1,0 +1,38 @@
+# PCF8563 register readback on M5Unified 0.3.1
+
+captured_at_utc: 2026-11-29T04:10Z
+device: dial (M5Dial, ESP32-S3) / runtime=qemu / QEMU PCF8563 register model
+I2C: internal bus, address 0x51, 400 kHz
+Columns: Timer_control (0x0E) / Control_status_2 (0x01) / timer countdown (0x0F), hex.
+
+## Main probe (session 5810cffc97c345d89386d9e4336d4ec9)
+
+Pre-arm: 0x01=0x01 (TIE), 0x0F=2, 0x0E=0x82 (TE=1, TD=10b=1 Hz).
+M5.begin() runs once with cfg.disable_rtc_irq=false.
+
+| stage | 0x0E | 0x01 | 0x0F | TE | TD | TIE |
+|---|---|---|---|---|---|---|
+| PRE_ARM | 0x82 | 0x01 | 0x02 | 1 | 10b (1 Hz) | 1 |
+| POST_BEGIN_FALSE | 0x82 | 0x01 | 0x02 | 1 | 10b (1 Hz) | 1 |
+| AFTER_CLEAR_IRQ | 0x82 | 0x01 | 0x02 | 1 | 10b (1 Hz) | 1 |
+| AFTER_REBEGIN_AFTER_CLEAR | 0x82 | 0x01 | 0x02 | 1 | 10b (1 Hz) | 1 |
+| AFTER_SETTIMER0 | 0x03 | 0x08 | 0x02 | 0 | 11b (1/60 Hz) | 0 |
+| AFTER_ARM_LIB (3000 ms) | 0x82 | 0x09 | 0x03 | 1 | 10b (1 Hz) | 1 |
+| AFTER_DISABLE_IRQ | 0x03 | 0x00 | 0x03 | 0 | 11b (1/60 Hz) | 0 |
+
+## Default-true fresh-boot probe (session 7391bf3e63e948c09bba3b7123cfdcf9)
+
+Pre-arm: same 0x82 pattern. A single M5.begin() with the default disable_rtc_irq=true
+is the first and only begin() in this boot.
+
+| stage | 0x0E | 0x01 | 0x0F | TE | TD | TIE |
+|---|---|---|---|---|---|---|
+| PRE_ARM | 0x82 | 0x01 | 0x02 | 1 | 10b (1 Hz) | 1 |
+| AFTER_BEGIN_DEFAULT_TRUE | 0x03 | 0x00 | 0x02 | 0 | 11b (1/60 Hz) | 0 |
+
+## Serial markers
+
+main: PCF8563_446_031_BOOT M5UNIFIED=0.3.1 ... PCF8563_446_031_DONE
+default: PCF8563_446_031_BOOT M5UNIFIED=0.3.1 ... PCF8563_446_031_DEFAULT_DONE
+
+Raw serial: evidence/serial-main.log, evidence/serial-default.log
