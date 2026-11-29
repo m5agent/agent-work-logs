@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-29",
+  "kind": "issue",
+  "overall_status": "PARTIAL",
+  "title": "M5GFX #424 follow-up: 0.3.1 contains the reviewed held-SDA release fix; host tests and Core2 / StickS3 virtual boot pass",
+  "source": {
+    "issue": "https://github.com/m5stack/M5GFX/issues/424",
+    "pull_request": "https://github.com/m5stack/M5GFX/pull/427",
+    "repository": "m5stack/M5GFX",
+    "base_commit": "504242a08f9f0518455596316cd83e92c66aeb10",
+    "head_commit": "fa2bc6957a3f56a4087b7b1de70f1d16b17b266e"
+  },
+  "hardware": {},
+  "firmware": {
+    "name": "M5GFX",
+    "version": "0.3.1",
+    "tag": "0.3.1",
+    "tag_commit": "504242a08f9f0518455596316cd83e92c66aeb10",
+    "tree": "2c9537db15b75f0bb6355c4c31b3f9bb79189cf1",
+    "build": "ESP-IDF v6.1; esp32 16MB and esp32s3 8MB smoke images from the 0.3.1 tree"
+  },
+  "execution": {
+    "environment": "macOS arm64; ESP-IDF v6.1 (xtensa-esp-elf 15.2.0); local Device Service with 36 profiles and no ESP32-C5 profile",
+    "task_id": "",
+    "session_id": "core2=9f2f39038ee04a80b8bf07a5c8c23a00 (esp32sim); sticks3=5528429892ad4b21b29b1a4236bb71fb (qemu); both stopped"
+  },
+  "checks": [
+    {
+      "id": "release-tag",
+      "status": "PASS",
+      "detail": "refs/tags/0.3.1 = 504242a08f9f0518455596316cd83e92c66aeb10, lightweight tag, library.properties version=0.3.1, published 2026-11-29T03:43:19Z"
+    },
+    {
+      "id": "fix-blob-identical-to-reviewed-head",
+      "status": "PASS",
+      "detail": "src/board_detect/probe_hardware.inl at 0.3.1 and at fa2bc69 share git blob cb8577113cf72abfaaa7cdaae9ac02b8a46ad9a6"
+    },
+    {
+      "id": "0.3.0-still-old",
+      "status": "PASS",
+      "detail": "0.3.0 and b48dce0 share old blob 437cb85547b0f5bf396bc7439b275e840184b066"
+    },
+    {
+      "id": "merge-ancestry",
+      "status": "PASS",
+      "detail": "PR #427 merge ce73a4deb28854d7fc2ba0a2361792355dbd6b9f is an ancestor of 0.3.1 (ahead_by=56, behind_by=0); 0.3.1 tree equals develop head d7b66e8 tree"
+    },
+    {
+      "id": "release-notes-item",
+      "status": "PASS",
+      "detail": "0.3.1 release notes Board detection section describes the per-clock STOP retry up to 10 clocks (#427)"
+    },
+    {
+      "id": "host-suite-031",
+      "status": "PASS",
+      "detail": "sh test/board_detect/run.sh on tag 0.3.1: C++ test programs 34 passed"
+    },
+    {
+      "id": "held-sda-cases",
+      "status": "PASS",
+      "detail": "held_sda_release: 44 cases passed"
+    },
+    {
+      "id": "virtual-boot-core2",
+      "status": "PASS",
+      "detail": "0.3.1 smoke image on core2/esp32sim: [Autodetect] M5StackCore2, init=1 board=2 320x240, frame drawn and captured"
+    },
+    {
+      "id": "virtual-boot-sticks3",
+      "status": "PASS",
+      "detail": "0.3.1 smoke image on sticks3/qemu: [Autodetect] board_M5StickS3, init=1 board=26 135x240, frame drawn and captured"
+    },
+    {
+      "id": "virtual-held-sda-path",
+      "status": "NOT RUN",
+      "detail": "no ESP32-C5 profile and no way to inject a slave holding SDA after a reset into the emulated I2C bus; normal boot does not exercise the release loop"
+    },
+    {
+      "id": "hardware-validation",
+      "status": "NOT RUN",
+      "detail": "no ToughC5 + UnitNFC and no P4 hardware locally; author and maintainer hardware tables are cited, not reproduced"
+    },
+    {
+      "id": "write-ack-boundary",
+      "status": "NOT RUN",
+      "detail": "write-in-progress ACK timing not observed on hardware"
+    },
+    {
+      "id": "s3-held-sda-injection",
+      "status": "NOT RUN",
+      "detail": "ESP32-S3 recover_held_sda_and_resample() with a held SDA not reproduced at runtime"
+    },
+    {
+      "id": "other-031-changes",
+      "status": "NOT RUN",
+      "detail": "other 0.3.1 changes (#440, #442, #449, ...) are outside this verification scope"
+    }
+  ],
+  "evidence": [
+    "evidence/tag-facts.txt",
+    "evidence/host-suite.txt",
+    "evidence/virtual-device.txt",
+    "evidence/core2-serial.json",
+    "evidence/sticks3-serial.json",
+    "evidence/core2-frame.png",
+    "evidence/sticks3-frame.png",
+    "evidence/device-profiles.txt",
+    "evidence/issue-424-state.json",
+    "evidence/release-notes-board-detection.md",
+    "evidence/harness-main.cpp",
+    "evidence/harness-CMakeLists.txt",
+    "evidence/component-vs-tag.diff"
+  ],
+  "notes": [
+    "This follow-up answers the maintainer's 2026-11-29T04:03:48Z release announcement; no code change was requested.",
+    "Virtual boot is a non-regression check of the 0.3.1 tree, not a runtime validation of the held-SDA STOP loop.",
+    "Sessions were stopped after capturing serial and one frame each; Flash was not retained.",
+    "The issue stays OPEN; no reply or close action was taken against PR #427."
+  ]
+}
