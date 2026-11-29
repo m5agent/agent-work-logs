@@ -1,0 +1,62 @@
+Build and run record — M5GFX PR #455 (0.3.1 release merge)
+
+Sources
+- Library : m5stack/M5GFX develop d7b66e807510f9acf6674fac99f72447a8472684
+            (= PR #455 head; base master 28d47949bdc84f30881623476f555398e2194313 = 0.3.0)
+- Tree    : a fresh clone kept read-only for the library; `git status --porcelain` empty.
+            Only the throw-away example harness was replaced, library sources untouched.
+
+Harness (identical for both targets, sha256 057fe0269ed8774ad8533bdea4d1348827d5715c5c25bb6d81bc32c89e18357d)
+  main.cpp calls M5GFX::init(), prints init/board/width/height, sets brightness 200,
+  fills the screen dark blue, draws a red left half and a white border, prints the
+  same values as text, then idles. No library file changed.
+
+Build (ESP-IDF v6.1, local toolchain)
+  . ~/Documents/esp-idf-6.1/export.sh
+  idf.py set-target <esp32|esp32s3>
+  idf.py reconfigure && idf.py build
+  sdkconfig.defaults: CONFIG_ESPTOOLPY_FLASHSIZE_16MB (core2) / _8MB (sticks3)
+
+Merge to a bootable image
+  core2   : python -m esptool --chip esp32   merge-bin -o core2-smoke.bin   --flash-mode dio --flash-freq 80m --flash-size 16MB 0x1000 bootloader.bin 0x8000 partition-table.bin 0x10000 app.bin
+  sticks3 : python -m esptool --chip esp32s3 merge-bin -o sticks3-smoke.bin --flash-mode dio --flash-freq 80m --flash-size 8MB  0x0    bootloader.bin 0x8000 partition-table.bin 0x10000 app.bin
+
+Artifacts
+- core2   app b38e824911f95e444d32ef275a0de58248624c287ab56fd4844c2b64d773a15b (313936 B)
+          merged 831d56a2a39956d11e14d427174fcea39b6c6cd006370b242a829c466577af07 (379472 B)
+- sticks3 app 06137e93356d21b26e3253bfa195a6d1d7d61999c771a3449b60c4835a94e2b4 (368320 B)
+          merged 4a9200b0f2fcd912bd1a7ed6842b04334f7840a961a5f943d7c3674e1340840a (433856 B)
+
+Run (local Device Service; endpoints omitted)
+  POST /api/v1/artifacts -> POST /api/v1/firmware {kind:merged} -> POST /api/v1/sessions
+  core2   : device core2,   runtime esp32sim (profile default), session ef15f4f8793a473aae6133f02a436f82
+  sticks3 : device sticks3, runtime qemu (profile default),     session 78de13a9b7dc4c54b6ef6e59b4e00a2d
+  Waited ~12 s after state=running, then read the serial log and one frame per session.
+
+Observed markers
+  core2   : "I (124) board_detect_m5: ILI9342 read-back DDh:7f CBh:7f ID4:1342 -> ILI9342C"
+            "I (124) M5GFX: [Autodetect] M5StackCore2"
+            "init=1 board=2 width=320 height=240"
+  sticks3 : "I (427) M5GFX: [Autodetect] board_M5StickS3"
+            "init=1 board=26 width=135 height=240"
+
+Frames
+  core2   320x240 PNG sha256 e78ea310ed6f26f5621d30960845d037252997c5f7c02afc1d3f9e7ac66ac0be
+  sticks3 135x240 PNG sha256 16298fe31bc96cca230008312f71b13e441707190d04a865f8135b4cc6b6f510
+  Both show the red left half, dark blue right half, white border and the
+  "M5GFX 0.3.1 / init=1 / board=N / WxH" label.
+
+Host-level checks (PR head)
+  extras/board_spec: npm run generate (no drift), npm run verify
+  -> catalog check passed, Node tests passed, 34/34 C++ test programs passed (evidence/host-verify.txt)
+
+Upstream CI at head
+  77/77 checks pass (evidence/ci-status.txt), all build / host / catalog jobs.
+
+Boundaries
+- Smoke test only: it proves board detection + display init + drawing still work on
+  these two profiles. It does not exercise the individual 0.3.1 fixes.
+- The Core2 emulator panel has no RDDPM read path and no register-reload window
+  (known model gap recorded in the #440 review), so the ILI9342E 122 ms wait added
+  in 0.3.1 cannot be observed here.
+- No new-board profile (Unit PoE-P4X, StamP4XHub) or PaperDIY/StopWatch/Nesso run.

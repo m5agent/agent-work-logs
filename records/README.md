@@ -18,6 +18,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
+| 2026-11-29 | M5GFX | #455 0.3.1 发布合并（develop → master） | `PARTIAL`（virtual-device validation：Core2 / StickS3 启动+显示冒烟；host 34/34、CI 77/77；新板型、真机、tag/registry NOT RUN） | [查看](m5gfx/2026-11-29-pr455-release-031/) |
 | 2026-11-28 | M5Unified | #458 探测后释放 PaperColor 的 GPIO46、恢复 StampS3Mini 的 GPIO46 | `PARTIAL`（virtual-device validation：PaperColor 释放并读回低、Speaker 使能时序保持；StampS3Mini 回退路径恢复到预置状态；真实 LGA56 探测、功放电气、回调瞬态 NOT RUN） | [查看](m5unified/2026-11-28-pr-458-papercolor-stamps3mini-gpio46/) |
 | 2026-11-28 | M5Unified | #457 探测后释放 GPIO46（Cardputer / Cardputer ADV / PaperMono） | `PARTIAL`（virtual-device validation：三块板引脚配置符合预期，PaperMono 读回释放；esp32sim 不建模开漏；实机、常量 PCM、音频回环 NOT RUN） | [查看](m5unified/2026-11-28-pr-457-cardputer-gpio46/) |
 | 2026-11-28 | M5GFX | #452 恢复 C6 上 Arduino SPI 时钟源（M5GFX 与 Arduino 共用 SPI2） | `PARTIAL`（virtual-device validation：sel 1→0，8/2 MHz 纠正；面板 40 MHz 写入与画面不变；SCLK 波形、真机、C5/C61/H2 运行时 NOT RUN） | [查看](m5gfx/2026-11-28-pr452-c6-spi-clock/) |
