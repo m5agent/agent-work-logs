@@ -17,7 +17,7 @@ A second build variant (`-DPROBE_DEFAULT_ONLY=1`) covers the default
 once, to prove the default path stops it.
 
 `M5Unified::begin()` returns immediately once the board is known
-(`src/M5Unified.hpp:344-346`), so a second `M5.begin()` in the same boot does not
+(`src/M5Unified.hpp:344-347`), so a second `M5.begin()` in the same boot does not
 re-run RTC initialization. The default-true path is therefore built as a separate
 image instead of being appended to the first probe.
 
