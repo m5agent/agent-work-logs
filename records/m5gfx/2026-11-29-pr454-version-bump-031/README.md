@@ -51,6 +51,11 @@ PR head 的 CI 无失败项。
 - `evidence/merged-prs-since-0.3.0.txt`：`0.3.0..develop` merge commit 列表
 - `evidence/release-notes-coverage.md`：未在正文出现的 PR 清单与分类
 
+## 已发布回复
+
+- <https://github.com/m5stack/M5GFX/pull/454#issuecomment-7249997561>
+  （1 条，英文；PR 仍 OPEN，未 close、未 push、未改他人仓库）
+
 ## 未覆盖项
 
 - `hardware validation` / `virtual-device validation`：`NOT RUN`（不适用）。本 PR 只改四处
