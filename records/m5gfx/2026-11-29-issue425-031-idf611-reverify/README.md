@@ -67,4 +67,4 @@
 
 ## Comment published
 
-- (to be filled after posting)
+- <https://github.com/m5stack/M5GFX/issues/425#issuecomment-7250669790>
