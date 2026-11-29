@@ -54,4 +54,6 @@
 
 ## 已发布回复
 
-（コメント投稿後に追記）
+- <https://github.com/m5stack/M5GFX/issues/424#issuecomment-7250526101>（日本語 1 条。issue は OPEN のまま、
+  close / push / 他人のリポジトリ変更はしていない）
+- 公開記録 permalink（コメント引用）：`9bcc146`
