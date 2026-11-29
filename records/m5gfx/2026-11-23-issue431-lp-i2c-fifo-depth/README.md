@@ -32,6 +32,13 @@
   （2026-11-06）源码里 `I2C_LL_LP_FIFO_LEN` 命中 0 次。因此 0.3.0 + ESP-IDF 6.x 的用户
   仍会遇到该问题，需等下一个发布。
 
+## 2026-11-29 后续
+
+M5GFX 0.3.1（tag `504242a`，2026-11-29 发布）已包含 #432 的修正与 #433 的 `#error` 守卫。
+tag 内容、FIFO 映射复算与分发状态见
+[followups/2026-11-29-031-release](followups/2026-11-29-031-release/)。此前“修正不在任何
+tag 中”的结论已由该发布取代。
+
 ## 关键证据
 
 主机把两个版本的 `isLpPort()` / `getFifoLen()` 原文抽出，按 ESP-IDF v6.1 各芯片真实宏值编译执行：
@@ -64,6 +71,7 @@
 - `evidence/device-profiles.txt`：Device Service 36 个 profile 与 C5 缺失
 - `evidence/emulator.txt`：esp-emulator 无 LP I2C 模型、经典 I2C FIFO 为 32
 - `code/`：可重跑的主机验证（抽函数 + 编译执行）
+- `followups/2026-11-29-031-release/`：0.3.1 发布核实（tag、函数差分、FIFO 复算、分发状态）
 
 ## 未覆盖项
 
