@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-29",
+  "kind": "issue",
+  "overall_status": "PASS",
+  "title": "M5GFX #425: 0.3.1 builds for esp32 on ESP-IDF 6.1.1",
+  "source": {
+    "issue": "https://github.com/m5stack/M5GFX/issues/425",
+    "trigger_comment": "https://github.com/m5stack/M5GFX/issues/425#issuecomment-7250425759",
+    "repository": "m5stack/M5GFX",
+    "release_tag": "0.3.1",
+    "release_commit": "504242a08f9f0518455596316cd83e92c66aeb10",
+    "fix_pr": "https://github.com/m5stack/M5GFX/pull/429",
+    "fix_pr_head": "2328ff8605f6cd25a32615122ee139927b64b28a",
+    "fix_pr_merge_commit": "179a5c9814c593f8b3a25b604ae4e18526f3fa91"
+  },
+  "hardware": {},
+  "firmware": {
+    "library": "m5stack/M5GFX 0.3.1 (504242a)",
+    "baseline_library": "m5stack/M5GFX 0.3.0 (28d4794)",
+    "idf": "ESP-IDF v6.1.1 (051e4c4e)",
+    "target": "esp32",
+    "compiler": "xtensa-esp-elf-g++ 15.2.0 (crosstool-NG esp-15.2.0_20251204), -std=gnu++26",
+    "artifact": {
+      "name": "m5gfx425.bin",
+      "size": 312368,
+      "sha256": "b77ba2a275e1e8e9ff6d9523ce9cb35c719ebeda75b1fa486e9e0e29a688073e"
+    }
+  },
+  "execution": {
+    "environment": "macOS arm64; native ESP-IDF v6.1.1 install (Docker containerd metadata read-only on this host); minimal ESP-IDF app, M5GFX as components/M5GFX",
+    "commands": [
+      "git clone --depth 1 --branch 0.3.1 https://github.com/m5stack/M5GFX.git /tmp/m5gfx-031",
+      "git clone --depth 1 --branch 0.3.0 https://github.com/m5stack/M5GFX.git /tmp/m5gfx-030",
+      ". /tmp/esp-idf-611/export.sh",
+      "cd /tmp/m5gfx425-031 && idf.py set-target esp32 && idf.py build",
+      "cd /tmp/m5gfx425-030 && idf.py set-target esp32 && idf.py build"
+    ],
+    "ci_run": "https://github.com/m5stack/M5GFX/actions/runs/46221638580"
+  },
+  "checks": [
+    {
+      "id": "release-identity",
+      "status": "PASS",
+      "detail": "refs/tags/0.3.1 = 504242a08f9f0518455596316cd83e92c66aeb10 (same commit as master); library.properties version=0.3.1; idf_component.yml version: 0.3.1; release notes contain the #429 build entry"
+    },
+    {
+      "id": "shipped-code-equals-reviewed-code",
+      "status": "PASS",
+      "detail": "src/lgfx/v1/platforms/esp32/Panel_CVBS.inl in 0.3.1 and at PR #429 head 2328ff8 both sha256 5665d379f790875dcbd69b8a2bfbc1bdb715e0dd5af4c4bb596b451d758a7ff5; cmp identical"
+    },
+    {
+      "id": "baseline-fails-idf611-esp32",
+      "status": "FAIL",
+      "detail": "0.3.0 (28d4794) fails at Panel_CVBS.inl:1976,1978,2037,2039,2040 with dac_ll_digi_enable_dma / dac_ll_power_down / dac_ll_power_on / dac_ll_rtc_sync_by_adc not declared (negative control, expected)"
+    },
+    {
+      "id": "release-builds-idf611-esp32",
+      "status": "PASS",
+      "detail": "0.3.1 builds with ESP-IDF v6.1.1 for esp32: lgfx_v1_platforms.cpp.obj compiled, 1057/1057 steps, Project build complete, m5gfx425.bin 312368 bytes sha256 b77ba2a2...8073e"
+    },
+    {
+      "id": "gate-resolves-in-idf611",
+      "status": "PASS",
+      "detail": "__has_include(<hal/dac_types_private.h>) is true: header present at components/esp_hal_ana_conv/include/hal/dac_types_private.h (public include dir); dac_ll.h declares pad_power_on/pad_power_down/pad_set_data_source/sync_by_adc/dma_clk_inv and none of the old names"
+    },
+    {
+      "id": "older-sdk-branch",
+      "status": "PASS",
+      "detail": "CI on tag 0.3.1: esp32 jobs at IDF 5.1.6, 5.4.3, 6.0.2 all success, so the #else (old-call) branch still compiles there"
+    },
+    {
+      "id": "ci-6-1-coverage",
+      "status": "REVIEW",
+      "detail": "IDFBuild.yml on 0.3.1 still has no esp32 + 6.1.x job (comment mentions 5.1 to 6.1 coverage, but no 6.1 entry); the 6.1.1 path is covered only by this local build"
+    },
+    {
+      "id": "cvbs-runtime",
+      "status": "NOT RUN",
+      "detail": "no CVBS capture and no hardware; compile/link only"
+    },
+    {
+      "id": "virtual-device",
+      "status": "NOT RUN",
+      "detail": "local Device Service 36 profiles, none with DAC/CVBS/composite model; esp-emulator sources have no DAC/CVBS model; regression is compile-time"
+    },
+    {
+      "id": "arduino-core-path",
+      "status": "NOT RUN",
+      "detail": "Arduino-ESP32 cores not rebuilt locally; tag CI Arduino jobs green"
+    }
+  ],
+  "files": [
+    "README.md",
+    "report.md",
+    "run.json",
+    "evidence/build-031-idf611-esp32.log",
+    "evidence/build-030-idf611-esp32-fail.log",
+    "evidence/build-artifact.txt",
+    "evidence/cvbs-identical.txt",
+    "evidence/idf611-dac-ll.txt",
+    "evidence/ci-matrix.txt",
+    "evidence/device-profiles.txt"
+  ]
+}
