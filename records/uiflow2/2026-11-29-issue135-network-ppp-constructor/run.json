@@ -1,0 +1,157 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-29",
+  "kind": "issue",
+  "overall_status": "PARTIAL",
+  "title": "UIFlow2 #135 network.PPP(uart) TypeError: constructor slot lost in the 2.4.3 MicroPython 1.27 update",
+  "source": {
+    "issue": "https://github.com/m5stack/uiflow-micropython/issues/135",
+    "repository": "https://github.com/m5stack/uiflow-micropython",
+    "base_commit": "d30cac849afb76cfa144febdc73fbc55c8c796c0",
+    "base_tag": "2.4.3",
+    "compare_commit": "5afa2b5dc038f94b229b4d869bc55b8ce475c29e",
+    "compare_tag": "2.4.2",
+    "head_commit": "122954de2a66cc10b0217607475e47859e73454f",
+    "micropython_submodule_242": "f498a16c7db6d4b2de200b3e0856528dfe0613c3",
+    "micropython_submodule_243": "78ff170de9e32c79db6e64d3e33d2bd60002bdcd"
+  },
+  "hardware": {
+    "validation_type": "virtual-device",
+    "target_model": "M5Stack AtomS3R (ESP32-S3)",
+    "physical_hardware": "NOT RUN",
+    "virtual_device": "AtomS3R profile on the local Device Service; QEMU backend, UART REPL",
+    "electrical_or_rf_claims": "none"
+  },
+  "firmware": {
+    "primary": {
+      "product": "UIFlow2.0 AtomS3R",
+      "version": "V2.5.5",
+      "app_descriptor_date": "2026-11-18",
+      "idf": "v5.5.5-dirty",
+      "micropython": "v1.27.0-dirty",
+      "bin_bytes": 8384512,
+      "bin_sha256": "7f21a506a5bc37989d2e2d74b9f6e64947bc229e9271aac714307dfde0fb6aa7",
+      "normalized_flash_bytes": 8388608,
+      "normalized_flash_sha256": "4e5a7e541420f3c4a693d1947df10db8bb585b8546ed78f8c2b5e2a93cac5609",
+      "composed_firmware_sha256": "05f86188ebe9ebfccdd142a2ed734e32b18b9cd04e91ecda41f0d0111c894b32",
+      "caller_source_sha256": "0b8ba8088add64d62d846fe44455028a3904bb3c37a5fd54ada67cc36315b42a"
+    },
+    "supplementary": {
+      "product": "UIFlow2.0 AtomS3R cached reference",
+      "version": "V2.5.4",
+      "app_descriptor_date": "2026-10-30",
+      "idf": "v5.5.5-dirty",
+      "micropython": "v1.27.0-dirty",
+      "bin_bytes": 8384512,
+      "bin_sha256": "c289f7df74919b0b544e524d0117661e81429e0c3a4bb42623ccdf42200b952e",
+      "composed_firmware_sha256": "e1aa276b07d0f1799d4edafdc638a94d6f501ba96e850073ccf5e9cc52dc9a6c",
+      "caller_source_sha256": "cc33460849e985217816e5bbf0b7b862fe64e9e40b8d921ffe1f7892268b8720"
+    },
+    "boot_script": "UART0 dupterm handoff used by the service UIFlow2 live mode; prints M5EMU_UART_REPL_READY; _uiflow_run_main = False",
+    "program": "code/main.py (259 bytes)",
+    "program_transport": "uart-repl"
+  },
+  "execution": {
+    "environment": "macOS arm64; local UIFlow2 source checkout; virtual AtomS3R with QEMU backend and guest UART REPL",
+    "session_id_primary": "a48d5e6835db496db0a867c6f16bd739",
+    "session_id_supplementary": "1df20efbec804e598746e2be4ad6318a",
+    "execution_ids": [
+      "7fa9d8685f334fe8a6f9fa5df24cfe20",
+      "2cae5206ba7c47e9b4cc7758f5daccf2"
+    ],
+    "captured_at": "2026-11-29T11:26Z/2026-11-29T11:29Z",
+    "commands": [
+      "submit code/main.py to the guest REPL of the V2.5.5 session",
+      "submit the same source in the service UIFlow2 live mode on the V2.5.4 reference",
+      "git show 2.4.2:micropython/ports/esp32/modnetwork_globals.h (submodule f498a16c)",
+      "git show 2.4.3:micropython/ports/esp32/modnetwork_globals.h (submodule 78ff170)",
+      "git apply --check patches/0001-restore-ppp-constructor.patch at tag 2.4.3"
+    ]
+  },
+  "checks": [
+    {
+      "id": "v255-runtime-repro",
+      "status": "PASS",
+      "detail": "Official V2.5.5 image on virtual AtomS3R prints 'PROBE network.PPP: <class 'PPP'>', UART initializes, then 'TypeError: can't create 'PPP' instances' at the network.PPP(uart) line"
+    },
+    {
+      "id": "v254-runtime-repro",
+      "status": "PASS",
+      "detail": "Cached V2.5.4 reference produces the identical output and traceback with the same probe"
+    },
+    {
+      "id": "failure-before-modem-activity",
+      "status": "PASS",
+      "detail": "machine.UART(1, baudrate=57600, tx=38, rx=39) succeeds and no PPP dial/modem command is issued before the TypeError"
+    },
+    {
+      "id": "242-binding-is-factory-function",
+      "status": "PASS",
+      "detail": "2.4.2 submodule f498a16c micropython/ports/esp32/modnetwork_globals.h:11 binds esp_network_ppp_make_new_obj; m5stack/network_ppp.c:213 defines it as a function object wrapping ppp_make_new(mp_obj_t stream)"
+    },
+    {
+      "id": "243-binding-is-type",
+      "status": "PASS",
+      "detail": "2.4.3 submodule 78ff170 micropython/ports/esp32/modnetwork_globals.h:11 binds esp_network_ppp_lwip_type"
+    },
+    {
+      "id": "upstream-type-has-make-new",
+      "status": "PASS",
+      "detail": "micropython/ports/esp32/network_ppp.c:112 defines the 4-argument network_ppp_make_new and :503 registers it in MP_DEFINE_CONST_OBJ_TYPE"
+    },
+    {
+      "id": "local-type-missing-make-new",
+      "status": "PASS",
+      "detail": "m5stack/network_ppp.c:403-408 at 2.4.3 defines esp_network_ppp_lwip_type with only locals_dict; no make_new slot"
+    },
+    {
+      "id": "current-head-still-affected",
+      "status": "PASS",
+      "detail": "m5stack/network_ppp.c:403-408 at HEAD 122954de (2026-11-29) is unchanged from 2.4.3 and still lacks make_new"
+    },
+    {
+      "id": "existing-factory-signature-not-a-type-slot",
+      "status": "PASS",
+      "detail": "micropython/py/obj.h:599 defines mp_make_new_fun_t with (const mp_obj_type_t *, size_t, size_t, const mp_obj_t *); the existing ppp_make_new(mp_obj_t stream) requires a wrapper"
+    },
+    {
+      "id": "patch-applies",
+      "status": "PASS",
+      "detail": "patches/0001-restore-ppp-constructor.patch passes git apply --check against tag 2.4.3 (exit 0)"
+    },
+    {
+      "id": "patched-firmware-built-and-run",
+      "status": "NOT RUN",
+      "detail": "The patch was not compiled, flashed or exercised; only the apply check was run"
+    },
+    {
+      "id": "hardware",
+      "status": "NOT RUN",
+      "detail": "No physical AtomS3R and no modem/USB flashing hardware were used"
+    },
+    {
+      "id": "exact-242-243-binaries",
+      "status": "NOT RUN",
+      "detail": "Runtime reproduction used V2.5.5 and V2.5.4; the 2.4.2/2.4.3 onset is established from source tags/submodules plus the reporter's observations"
+    },
+    {
+      "id": "ppp-dial-and-data-plane",
+      "status": "NOT RUN",
+      "detail": "The constructor fails before any PPP or modem traffic, so dial, authentication and data transfer were not exercised"
+    }
+  ],
+  "evidence": [
+    "evidence/serial-v255-probe.txt",
+    "evidence/serial-v254-supplementary.txt",
+    "evidence/firmware-identity.txt",
+    "evidence/source-references.txt",
+    "evidence/patch-check.txt",
+    "code/main.py",
+    "patches/0001-restore-ppp-constructor.patch"
+  ],
+  "notes": [
+    "Result class is virtual-device validation; no physical hardware, electrical or RF claim is made.",
+    "The proposed fix restores the type make_new slot with an upstream-aligned 4-argument wrapper; it is not built or flashed.",
+    "No device identifiers, credentials or internal endpoints are included in this record."
+  ]
+}

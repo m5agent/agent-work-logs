@@ -1,0 +1,30 @@
+Firmware identity used for the runtime reproduction
+==================================================
+
+Primary image: official UIFlow2.0 AtomS3R release
+- product/version (app descriptor): UIFlow2.0 AtomS3R, V2.5.5
+- app descriptor compile date: Nov 18 2026; ESP-IDF v5.5.5-dirty
+- merged BIN size: 8,384,512 bytes
+- merged BIN SHA-256: 7f21a506a5bc37989d2e2d74b9f6e64947bc229e9271aac714307dfde0fb6aa7
+- normalized flash size: 8,388,608 bytes
+- normalized flash SHA-256: 4e5a7e541420f3c4a693d1947df10db8bb585b8546ed78f8c2b5e2a93cac5609
+- guest banner: MicroPython v1.27.0-dirty on 2026-11-18; M5STACK AtomS3R with ESP32-S3-PICO-1
+
+Composed runtime image (official V2.5.5 base + boot.py + code/main.py)
+- composed firmware SHA-256: 05f86188ebe9ebfccdd142a2ed734e32b18b9cd04e91ecda41f0d0111c894b32
+- caller source SHA-256: 0b8ba8088add64d62d846fe44455028a3904bb3c37a5fd54ada67cc36315b42a
+- boot.py: UART-REPL handoff used by the service's UIFlow2 live mode
+  (machine.UART(0), os.dupterm, "_uiflow_run_main = False", marker M5EMU_UART_REPL_READY)
+- main.py: code/main.py (259 bytes)
+
+Supplementary image: default cached UIFlow2 AtomS3R reference
+- app descriptor version: V2.5.4; compile date Oct 30 2026; ESP-IDF v5.5.5-dirty
+- image size: 8,384,512 bytes
+- SHA-256: c289f7df74919b0b544e524d0117661e81429e0c3a4bb42623ccdf42200b952e
+- guest banner: MicroPython v1.27.0-dirty on 2026-10-30
+- it reproduces the same TypeError (evidence/serial-v254-supplementary.txt)
+
+Notes
+- The official merged BIN is 8,384,512 bytes; the Device Service pads it to the
+  8 MiB device flash for the normalized image, hence the second hash and size.
+- Both hashes are of public firmware artifacts and contain no device identifiers.
