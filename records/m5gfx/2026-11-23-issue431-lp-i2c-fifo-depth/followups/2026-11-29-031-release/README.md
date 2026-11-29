@@ -47,4 +47,5 @@
 
 ## 已发布回复
 
-- 待补：GitHub Issue 评论链接。
+- <https://github.com/m5stack/M5GFX/issues/431#issuecomment-7250506342>
+  （1 条，日文；issue 保持 OPEN，未 close、未 push 源码仓库）
