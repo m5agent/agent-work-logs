@@ -74,7 +74,7 @@
 
 ## 方法注意事项
 
-`M5Unified::begin()` 在 `_board` 已知后立即返回（`src/M5Unified.hpp:344-346`），因此同一
+`M5Unified::begin()` 在 `_board` 已知后立即返回（`src/M5Unified.hpp:344-347`），因此同一
 boot 内第二次 `M5.begin()` 不会重新执行 RTC 初始化。验证默认 `true` 路径时必须使用全新
 boot，并只调用一次 `M5.begin()`；本轮用独立镜像 `-DPROBE_DEFAULT_ONLY=1` 实现，避免把
 “第二次 begin 未执行”误读为“默认路径未停止定时器”。
