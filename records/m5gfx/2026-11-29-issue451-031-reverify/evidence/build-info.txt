@@ -1,0 +1,25 @@
+# Build and run facts
+
+toolchain: macOS arm64; arduino-cli 1.6.0; esp32:esp32 3.3.13 (Arduino-ESP32 3.3.13 / ESP-IDF 5.5.5)
+library:   m5stack/M5GFX tag 0.3.1 = 504242a08f9f0518455596316cd83e92c66aeb10
+
+command:
+  arduino-cli compile --fqbn esp32:esp32:arduino_nesso_n1 \
+    --library <M5GFX-0.3.1> --output-dir <out> <sketch>
+
+| sketch | merged size | merged sha256 | flash verified |
+| --- | --- | --- | --- |
+| nesso_spi_repro | 16,777,216 | 6ba5f33a12a8a67bd0942e46f4cdfafe879c937042858b088a1c3ac8bb9b28b4 | true |
+| nesso_display_repro | 16,777,216 | 1d00ec09239c53a6ce56b7889a88d903d126dfd3d8014447ae4272bf52c581e2 | true |
+
+device: Arduino Nesso N1 (ESP32-C6, ST7789 135x240, 16 MB flash)
+runtime: esp32sim, board arduino-nesso-n1, commit 9c0447e8e38d0bafc2f124e6e8b8cc5994d30eee
+         binary sha256 f87e8de04a6a631e8ea551b3512ae719ccc8fffcf9f76b18ba020220c149bf91
+         ROM sha256 788e1d38724aeb8fd974fa10c4a7b089c02627d35342ce84b9e0b12b239f3551
+sessions: SPI caaaabd8f46048e9adee2142e3a074d4; display 8876d131c9104e6a90c55b7f6c762784
+flash transport: direct-complete-flash-image; bootloader_chip esp32c6; app0 @ 0x10000
+
+frame-display.png sha256:
+  b9db9630a017ab699f880893ff9946441345460389532682b9013c8ad40ff258
+  (identical to the PR #452 head review frame, evidence/head-display/frame.png in
+   records/m5gfx/2026-11-28-pr452-c6-spi-clock)
