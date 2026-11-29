@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-29",
+  "kind": "issue",
+  "overall_status": "REVIEW",
+  "title": "M5GFX #436: confirm 0.3.1 contains the #439 LP I2C ACK-read fix",
+  "source": {
+    "issue": "https://github.com/m5stack/M5GFX/issues/436",
+    "trigger_comment": "https://github.com/m5stack/M5GFX/issues/436#issuecomment-7250425562",
+    "repository": "m5stack/M5GFX",
+    "release_tag": "0.3.1",
+    "release_commit": "504242a08f9f0518455596316cd83e92c66aeb10",
+    "pr_439_head": "4b012d6e691b9d6281c244e7bb212169dd97e7f6",
+    "related": [
+      "https://github.com/m5stack/M5GFX/pull/439",
+      "https://github.com/lovyan03/LovyanGFX/releases/tag/1.3.1"
+    ]
+  },
+  "hardware": {},
+  "firmware": {
+    "file": "src/lgfx/v1/platforms/esp32/common.inl",
+    "sha256_m5gfx_0_3_1": "f366ff4c563a345ed16e11b1e4665cbf4d1fdaf563b0a1e487f97dca48c2860a",
+    "sha256_lovyangfx_1_3_1": "f366ff4c563a345ed16e11b1e4665cbf4d1fdaf563b0a1e487f97dca48c2860a",
+    "identical_to_lovyangfx_1_3_1": true
+  },
+  "execution": {
+    "environment": "macOS arm64; no physical ESP32-C5; local Device Service exposes 36 profiles and none is ESP32-C5; esp-emulator has no LP I2C controller model",
+    "commands": [
+      "git ls-remote https://github.com/m5stack/M5GFX.git refs/tags/0.3.1* refs/heads/master refs/heads/develop",
+      "gh api repos/m5stack/M5GFX/git/ref/tags/0.3.1",
+      "gh api repos/m5stack/M5GFX/compare/4b012d6e691b9d6281c244e7bb212169dd97e7f6...0.3.1",
+      "curl raw.githubusercontent.com m5stack/M5GFX 0.3.1 src/lgfx/v1/platforms/esp32/common.inl",
+      "curl raw.githubusercontent.com lovyan03/LovyanGFX 1.3.1 src/lgfx/v1/platforms/esp32/common.inl",
+      "sha256sum; cmp; diff",
+      "GET /api/v1/devices on the local Device Service"
+    ]
+  },
+  "checks": [
+    {
+      "id": "tag-exists",
+      "status": "PASS",
+      "detail": "refs/tags/0.3.1 = 504242a; same commit as refs/heads/master; lightweight tag (object.type=commit)"
+    },
+    {
+      "id": "version-fields",
+      "status": "PASS",
+      "detail": "library.properties version=0.3.1; gitTagVersion.h LGFX 1.3.1"
+    },
+    {
+      "id": "pr439-ancestry",
+      "status": "PASS",
+      "detail": "compare 4b012d6...0.3.1 -> ahead_by=33, behind_by=0, merge_base=4b012d6"
+    },
+    {
+      "id": "fix-present-in-tag",
+      "status": "PASS",
+      "detail": "common.inl at 0.3.1 has last_read_acked, nack_before_stop condition (LP && state_read && last_read_acked) and READ 1 byte + NACK before STOP; clear points at restart/read-start/after STOP"
+    },
+    {
+      "id": "pr-head-vs-tag-diff",
+      "status": "PASS",
+      "detail": "only 20 diff lines in that file, all from the unrelated ESP32-C6/C61 Arduino SPI clock-source guard (#452); the #439 hunk is unchanged"
+    },
+    {
+      "id": "lovyangfx-1-3-1",
+      "status": "PASS",
+      "detail": "same file at lovyan03/LovyanGFX 1.3.1 is byte-identical (cmp) and has the same SHA-256"
+    },
+    {
+      "id": "release-note-entry",
+      "status": "PASS",
+      "detail": "0.3.1 release notes list #439 under 'ESP32-C5 / C6 / P4 LP I2C'"
+    },
+    {
+      "id": "c5-profile",
+      "status": "NOT RUN",
+      "detail": "36 Device Service profiles, 0 matching ESP32-C5 / ToughC5; C6 and P4 profiles exist but are not substitutes for LP I2C on C5"
+    },
+    {
+      "id": "hardware-runtime",
+      "status": "NOT RUN",
+      "detail": "no physical ESP32-C5; release-time endTransaction() duration not measured here"
+    },
+    {
+      "id": "virtual-device",
+      "status": "NOT RUN",
+      "detail": "no LP I2C controller model in esp-emulator; host tests do not exercise the SDA-hold behaviour"
+    },
+    {
+      "id": "c6-p4-regression",
+      "status": "NOT RUN",
+      "detail": "maintainer planned P4 / C6 LP I2C regression"
+    },
+    {
+      "id": "registry-ingestion",
+      "status": "NOT RUN",
+      "detail": "Arduino Library Manager / PlatformIO / ESP component registry ingestion after the tag not verified"
+    }
+  ]
+}
