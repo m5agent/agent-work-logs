@@ -1,0 +1,77 @@
+Source references for the 2.4.2 -> 2.4.3 networking change
+=========================================================
+
+Repository: https://github.com/m5stack/uiflow-micropython
+(remote also reachable as the internal GitLab mirror; only public commit ids
+are recorded here)
+
+Tag 2.4.2
+- tag commit: 5afa2b5dc038f94b229b4d869bc55b8ce475c29e
+- micropython submodule: f498a16c7db6d4b2de200b3e0856528dfe0613c3
+- micropython/ports/esp32/modnetwork_globals.h:10-11
+    #if defined(CONFIG_ESP_NETIF_TCPIP_LWIP) && defined(CONFIG_LWIP_PPP_SUPPORT)
+    { MP_ROM_QSTR(MP_QSTR_PPP), MP_ROM_PTR(&esp_network_ppp_make_new_obj) },
+  -> network.PPP is the factory function object, so print(network.PPP) is
+     "<function>" and calling it runs ppp_make_new(stream).
+- m5stack/network_ppp.c:193
+    static mp_obj_t ppp_make_new(mp_obj_t stream) {
+- m5stack/network_ppp.c:213
+    MP_DEFINE_CONST_FUN_OBJ_1(esp_network_ppp_make_new_obj, ppp_make_new);
+- m5stack/network_ppp.c:403-408
+    MP_DEFINE_CONST_OBJ_TYPE(
+        ppp_if_type,
+        MP_QSTR_PPP,
+        MP_TYPE_FLAG_NONE,
+        locals_dict, &ppp_if_locals_dict
+        );
+  -> the type exists but has no make_new slot; it is not the object bound to
+     network.PPP in 2.4.2, so this omission is invisible there.
+
+Tag 2.4.3 (first failing release)
+- tag commit: d30cac849afb76cfa144febdc73fbc55c8c796c0
+- micropython submodule: 78ff170de9e32c79db6e64d3e33d2bd60002bdcd
+  ("all: Bump version to 1.27.0.")
+- micropython/ports/esp32/modnetwork_globals.h:10-11
+    #if defined(CONFIG_ESP_NETIF_TCPIP_LWIP) && defined(CONFIG_LWIP_PPP_SUPPORT)
+    { MP_ROM_QSTR(MP_QSTR_PPP), MP_ROM_PTR(&esp_network_ppp_lwip_type) },
+  -> the same name now resolves to a type object, not a callable factory.
+- Upstream's own ESP32 PPP type at micropython/ports/esp32/network_ppp.c:112
+    static mp_obj_t network_ppp_make_new(const mp_obj_type_t *type, size_t n_args,
+                                         size_t n_kw, const mp_obj_t *all_args) {
+  and at :499-504
+    MP_DEFINE_CONST_OBJ_TYPE(
+        esp_network_ppp_lwip_type,
+        MP_QSTR_PPP,
+        MP_TYPE_FLAG_NONE,
+        make_new, network_ppp_make_new,
+        locals_dict, &network_ppp_locals_dict
+        );
+- M5Stack's local replacement at m5stack/network_ppp.c:403-408
+    MP_DEFINE_CONST_OBJ_TYPE(
+        esp_network_ppp_lwip_type,
+        MP_QSTR_PPP,
+        MP_TYPE_FLAG_NONE,
+        locals_dict, &ppp_if_locals_dict
+        );
+  -> the type was renamed from ppp_if_type to esp_network_ppp_lwip_type to
+     satisfy the new globals reference, but make_new was not added.
+- The old factory helper is still present and is now dead code:
+    m5stack/network_ppp.c:193  static mp_obj_t ppp_make_new(mp_obj_t stream)
+    m5stack/network_ppp.c:213  MP_DEFINE_CONST_FUN_OBJ_1(esp_network_ppp_make_new_obj, ppp_make_new)
+
+Current branch HEAD 122954de2a66cc10b0217607475e47859e73454f (2026-11-29)
+- m5stack/network_ppp.c:403-408 is unchanged from 2.4.3: no make_new slot.
+- m5stack/network_ppp.c:196 still allocates ppp_if_obj_t with
+  &esp_network_ppp_lwip_type, so the type link is intended, only the
+  constructor slot is missing.
+
+Signature constraint
+- micropython/py/obj.h:599
+    typedef mp_obj_t (*mp_make_new_fun_t)(const mp_obj_type_t *type, size_t n_args,
+                                          size_t n_kw, const mp_obj_t *args);
+- micropython/py/obj.h:766
+    #define _MP_OBJ_TYPE_SLOT_TYPE_make_new (mp_make_new_fun_t)
+  The existing ppp_make_new(mp_obj_t stream) has the function-object signature,
+  not the 4-argument type make_new signature. Adding
+  "make_new, ppp_make_new" directly would not compile; a small wrapper with the
+  type signature is required (see patches/0001-restore-ppp-constructor.patch).

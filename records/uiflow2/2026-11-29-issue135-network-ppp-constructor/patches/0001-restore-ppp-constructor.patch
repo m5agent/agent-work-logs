@@ -1,0 +1,24 @@
+diff --git a/m5stack/network_ppp.c b/m5stack/network_ppp.c
+index 2e4d6c5c..15410554 100644
+--- a/m5stack/network_ppp.c
++++ b/m5stack/network_ppp.c
+@@ -212,6 +212,11 @@ static mp_obj_t ppp_make_new(mp_obj_t stream) {
+ }
+ MP_DEFINE_CONST_FUN_OBJ_1(esp_network_ppp_make_new_obj, ppp_make_new);
+ 
++static mp_obj_t ppp_if_make_new(const mp_obj_type_t *type, size_t n_args, size_t n_kw, const mp_obj_t *args) {
++    mp_arg_check_num(n_args, n_kw, 1, 1, false);
++    return ppp_make_new(args[0]);
++}
++
+ static void pppos_client_task(void *self_in) {
+     ppp_if_obj_t *self = (ppp_if_obj_t *)self_in;
+     uint8_t buf[256];
+@@ -404,6 +409,7 @@ MP_DEFINE_CONST_OBJ_TYPE(
+     esp_network_ppp_lwip_type,
+     MP_QSTR_PPP,
+     MP_TYPE_FLAG_NONE,
++    make_new, ppp_if_make_new,
+     locals_dict, &ppp_if_locals_dict
+     );
+ 
