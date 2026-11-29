@@ -1,0 +1,10 @@
+# M5GFX release 0.3.1 metadata and the #439 entry (excerpt)
+# collected: 2026-11-29T04:07:06Z (UTC)
+
+{"author":"lovyan03","name":"0.3.1","published_at":"2026-11-29T03:43:19Z","tag":"0.3.1"}
+
+## entry under '## ESP32-C5 / C6 / P4 LP I2C' that mentions #439
+57:  - After a read that ended with an ACK on the LP I2C port, `endTransaction()` waited 25 ms and returned `connection_lost` when the device's next bit was 0: the device kept driving SDA for the next byte, so the controller's STOP could not complete. On ToughC5 this stalled `M5.update()` for about 37 ms on every call (touch read). After such a read the LP port now reads one more byte and NACKs it before the STOP, then discards it. What the device does with that byte (read pointer, FIFO) is up to the device, as with any way of ending an ACK-terminated read. HP ports and reads that end with a NACK are unchanged (by @GOB52, #439)
+
+## full #439 bullet
+57:  - After a read that ended with an ACK on the LP I2C port, `endTransaction()` waited 25 ms and returned `connection_lost` when the device's next bit was 0: the device kept driving SDA for the next byte, so the controller's STOP could not complete. On ToughC5 this stalled `M5.update()` for about 37 ms on every call (touch read). After such a read the LP port now reads one more byte and NACKs it before the STOP, then discards it. What the device does with that byte (read pointer, FIFO) is up to the device, as with any way of ending an ACK-terminated read. HP ports and reads that end with a NACK are unchanged (by @GOB52, #439)

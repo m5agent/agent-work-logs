@@ -1,0 +1,78 @@
+# M5GFX 0.3.1 tag / #439 presence check
+# collected: 2026-11-29T04:07:00Z (UTC)
+
+## tag refs (git ls-remote https://github.com/m5stack/M5GFX.git)
+d7b66e807510f9acf6674fac99f72447a8472684	refs/heads/develop
+504242a08f9f0518455596316cd83e92c66aeb10	refs/heads/master
+504242a08f9f0518455596316cd83e92c66aeb10	refs/tags/0.3.1
+
+## tag type (GitHub API git/ref/tags/0.3.1)
+{"object_type":"commit","ref":"refs/tags/0.3.1","sha":"504242a08f9f0518455596316cd83e92c66aeb10"}
+
+## library.properties at 0.3.1
+name=M5GFX
+version=0.3.1
+author=M5Stack
+
+## gitTagVersion.h at 0.3.1 (LGFX version)
+#define LGFX_VERSION_MAJOR 1
+#define LGFX_VERSION_MINOR 3
+#define LGFX_VERSION_PATCH 1
+#define LOVYANGFX_VERSION F( LGFX_VERSION_MAJOR "." LGFX_VERSION_MINOR "." LGFX_VERSION_PATCH )
+
+## ancestry: PR #439 head (4b012d6) -> tag 0.3.1
+{"ahead_by":33,"behind_by":0,"merge_base":"4b012d6e691b9d6281c244e7bb212169dd97e7f6","status":"ahead"}
+
+## fix markers in src/lgfx/v1/platforms/esp32/common.inl at 0.3.1
+1731:      bool last_read_acked = false; // the last read ended with an ACK, so the slave still drives SDA for the next byte
+2116:          const bool nack_before_stop = isLpPort(i2c_port)
+2118:                                     && i2c_context[i2c_port].last_read_acked;
+2120:          if (nack_before_stop) { i2c_set_cmd(dev, cmd_idx++, i2c_cmd_read, 1, true); }
+2144:          if (nack_before_stop)
+2150:          i2c_context[i2c_port].last_read_acked = false;
+2644:      i2c_context[i2c_port].last_read_acked = false;
+2840:      i2c_context[i2c_port].last_read_acked = false;
+2918:      if (res.has_value()) { i2c_context[i2c_port].last_read_acked = !last_nack; }
+
+## file identity (M5GFX 0.3.1 vs LovyanGFX 1.3.1, same path)
+f366ff4c563a345ed16e11b1e4665cbf4d1fdaf563b0a1e487f97dca48c2860a  /tmp/m5gfx-031-common.inl
+f366ff4c563a345ed16e11b1e4665cbf4d1fdaf563b0a1e487f97dca48c2860a  /tmp/lgfx-131-common.inl
+cmp: identical
+
+## diff: PR #439 head (4b012d6) vs tag 0.3.1, same file
+# only the ESP32-C6/C61 SPI clock-source guard (#452) differs; #439 hunk is unchanged
+--- /tmp/m5gfx-pr439-common.inl	2026-11-29 12:06:16.547632408 +0800
++++ /tmp/m5gfx-031-common.inl	2026-11-29 12:06:11.398518729 +0800
+@@ -1079,6 +1079,18 @@
+         buscfg.isr_cpu_id = INTR_CPU_ID_AUTO;
+   #endif
+ #endif
++#if defined (ARDUINO) && defined ( PCR_SPI2_CLKM_CONF_REG )
++        // Arduino SPI computes its dividers for the clock source it selected, but the ESP-IDF master
++        // driver selects another source when the first device is added (PLL on the ESP32-C6 / C61 in
++        // ESP-IDF 5.x), so the actual SCLK would differ from what Arduino computed.
++        // Put back the source Arduino selected; transactions here read the current source anyway.
++        constexpr uint32_t clkm_mask = PCR_SPI2_CLKM_SEL_M
++ #if defined ( PCR_SPI2_CLKM_DIV_NUM_M )
++                                     | PCR_SPI2_CLKM_DIV_NUM_M
++ #endif
++                                     ;
++        const uint32_t saved_clkm = REG_READ(PCR_SPI2_CLKM_CONF_REG) & clkm_mask;
++#endif
+         if (ESP_OK != spi_bus_initialize(static_cast<spi_host_device_t>(spi_host), &buscfg, dma_channel))
+         {
+           ESP_LOGW("LGFX", "Failed to spi_bus_initialize. ");
+@@ -1093,6 +1105,12 @@
+         if (ESP_OK != spi_bus_add_device(static_cast<spi_host_device_t>(spi_host), &devcfg, &_spi_dev_handle[spi_host])) {
+           ESP_LOGW("LGFX", "Failed to spi_bus_add_device. ");
+         }
++#if defined (ARDUINO) && defined ( PCR_SPI2_CLKM_CONF_REG )
++        if (spi_host == SPI2_HOST && _spi_handle[spi_host] != nullptr)
++        {
++          REG_WRITE(PCR_SPI2_CLKM_CONF_REG, (REG_READ(PCR_SPI2_CLKM_CONF_REG) & ~clkm_mask) | saved_clkm);
++        }
++#endif
+       }
+
+       clear_open_drain({ spi_sclk, spi_mosi, spi_miso });
+diff line count:       20
