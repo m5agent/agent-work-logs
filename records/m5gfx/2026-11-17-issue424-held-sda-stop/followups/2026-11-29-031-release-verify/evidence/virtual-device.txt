@@ -1,0 +1,51 @@
+virtual-device smoke of M5GFX 0.3.1 (collected 2026-11-29 UTC)
+
+[source]
+tag 0.3.1 = 504242a08f9f0518455596316cd83e92c66aeb10 (lightweight tag), tree 2c9537d...
+component copy /tmp/m5gfx-031-smoke/components/M5GFX is byte-identical to the tag clone:
+  diff -r --exclude=.git /tmp/m5gfx-031-verify /tmp/m5gfx-031-smoke/components/M5GFX -> 0 lines
+probe_hardware.inl sha256: ba6f7f0523b3792b1f9e371d66f5d6a05d9a9ce6aadc739d7ccac39d09ce23f6
+
+[harness]
+main.cpp sha256 01730200dea6b32bf16a9f1a4ec47656eff5b6ec628b6757492cd0f3a89bc2a8
+M5GFX::init(); print init/board/width/height; fill navy, red left half, white border, overlay text; SMOKE-READY.
+
+[build]
+ESP-IDF v6.1 (xtensa-esp-elf 15.2.0), local toolchain
+esp32  (Core2):  CONFIG_ESPTOOLPY_FLASHSIZE_16MB, app build/m5gfx_031_smoke.bin
+esp32s3 (StickS3): CONFIG_ESPTOOLPY_FLASHSIZE_8MB, app build/m5gfx_031_smoke.bin
+merged with esptool merge-bin:
+  esp32   offsets 0x1000/0x8000/0x10000, dio/80m/16MB -> /tmp/m5gfx031-core2-smoke.bin
+  esp32s3 offsets 0x0/0x8000/0x10000,    dio/80m/8MB  -> /tmp/m5gfx031-sticks3-smoke.bin
+
+[artifacts on local Device Service]
+core2   size 379504  sha256 5fba0daf5f33883f2d7b6495d2cb3b657a987363483904b7757540e4b0da37e3
+        firmware_id 22e9557df231bc3c14261d3945157dd048a0c5fc74276fc24ed879b56c216962
+sticks3 size 433888  sha256 a3697635f85127977c1433d02eae87ca279bf1a4cd41371357e398a63014d72f
+        firmware_id 78b9d3abc455aadf94c66f767e74e3a8a46018f90d3ec9ec287b4b1b228efb3e
+
+[sessions]
+core2   session 9f2f39038ee04a80b8bf07a5c8c23a00  runtime esp32sim  2026-11-29T04:09:40Z  stopped
+sticks3 session 5528429892ad4b21b29b1a4236bb71fb  runtime qemu      2026-11-29T04:10:38Z  stopped
+
+[serial markers - core2 / esp32sim]
+I (53) app_init: Project name:     m5gfx_031_smoke
+SMOKE-BEGIN
+I (124) board_detect_m5: ILI9342 read-back DDh:7f CBh:7f ID4:1342 -> ILI9342C
+I (124) M5GFX: [Autodetect] M5StackCore2
+init=1 board=2 width=320 height=240
+SMOKE-READY
+serial_bytes= 3051
+
+[serial markers - sticks3 / qemu]
+I (70) app_init: Project name:     m5gfx_031_smoke
+SMOKE-BEGIN
+I (386) M5GFX: [Autodetect] board_M5StickS3
+init=1 board=26 width=135 height=240
+SMOKE-READY
+serial_bytes= 2955
+
+[frames]
+core2-frame.png   320x240 sha256 5e73b87bb66d95bdcea7a53673d892f8a464bca9f015a0fd3bc8375f11d3d21a
+sticks3-frame.png 135x240 sha256 9a7203a0f11cd9bfb87ed9c5b4d2513adba3281940ace084b0797593cd0d7c16
+both show red left half, navy right half, white border and 'M5GFX 0.3.1 / init=1 / board=N' text

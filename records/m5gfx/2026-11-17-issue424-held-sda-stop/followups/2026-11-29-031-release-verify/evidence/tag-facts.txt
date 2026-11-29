@@ -1,0 +1,48 @@
+M5GFX 0.3.1 tag fact sheet (collected 2026-11-29 UTC)
+
+[release]
+{"name":"0.3.1","publishedAt":"2026-11-29T03:43:19Z","tagName":"0.3.1","targetCommitish":"master","url":"https://github.com/m5stack/M5GFX/releases/tag/0.3.1"}
+
+[tag ref]
+refs/tags/0.3.1
+commit
+504242a08f9f0518455596316cd83e92c66aeb10
+
+[tag commit]
+504242a08f9f0518455596316cd83e92c66aeb10
+Merge pull request #455 from m5stack/develop
+
+0.3.1
+2026-11-29T03:42:30Z
+2c9537db15b75f0bb6355c4c31b3f9bb79189cf1
+28d47949bdc84f30881623476f555398e2194313 d7b66e807510f9acf6674fac99f72447a8472684
+
+[library.properties]
+name=M5GFX
+version=0.3.1
+author=M5Stack
+maintainer=M5Stack
+
+[PR #427 merge]
+{"baseRefName":"develop","headRefOid":"fa2bc6957a3f56a4087b7b1de70f1d16b17b266e","mergeCommit":{"oid":"ce73a4deb28854d7fc2ba0a2361792355dbd6b9f"},"mergedAt":"2026-11-17T09:51:36Z","state":"MERGED"}
+
+[0.3.1 contains PR #427 merge commit ce73a4de]
+status=ahead ahead_by=56 behind_by=0 merge_base=ce73a4deb28854d7fc2ba0a2361792355dbd6b9f
+
+[0.3.1 tree vs develop head d7b66e8]
+0.3.1 tree   = 2c9537db15b75f0bb6355c4c31b3f9bb79189cf1
+d7b66e8 tree = 2c9537db15b75f0bb6355c4c31b3f9bb79189cf1
+=> identical tree
+
+[src/board_detect/probe_hardware.inl git blob sha1]
+0.3.1 tag      cb8577113cf72abfaaa7cdaae9ac02b8a46ad9a6
+0.3.0 tag      437cb85547b0f5bf396bc7439b275e840184b066
+b48dce0        437cb85547b0f5bf396bc7439b275e840184b066
+fa2bc69 (PR head, reviewed) cb8577113cf72abfaaa7cdaae9ac02b8a46ad9a6
+
+[release notes: #427 item]
+10:  - After a reset in the middle of an I2C read, board detection could fail to free the internal bus and detect the wrong board or none (`getBoard()` returned `0x00` on ToughC5 and Arduino Nesso N1, and on ESP32-P4 a board was detected as one without a display). The device was still sending the rest of its byte: the clocking stopped as soon as SDA went high on a 1 bit, and the device pulled SDA low again for its next 0 bit, so the STOP did not take hold. The bus release now tries a STOP after every clock, for up to 10 clocks. Boots where SDA is not held are unchanged (by @GOB52, #427)
+11-
+12-  - Core2 / Tough: after a reset (EN / RST button) while the screen was on, the screen could stay blank while the firmware ran, every second reset on some ILI9342E panels. The LCD reset during detection makes the panel reload its registers for up to 120 ms, and the init sequence sent meanwhile was lost. After an LCD reset of a panel that was displaying, the init sequence now waits until 122 ms after the reset release. Power-on and starts from Sleep In do not wait; a warm reset of a displaying panel takes about 90 ms longer (#440)
+13-
+14-  - StopWatch V1.1 (CST9217 touch): the built-in Type-C USB data lines were disconnected after startup, because the power-on sequence drove M5IOE1 G1 high, which routes USB to the rear connector on V1.1. G1 is now set after the touch controller is identified: low (built-in Type-C) on V1.1, high (rear USB) as before on boards with CST820 (by @hlym123, #442)
