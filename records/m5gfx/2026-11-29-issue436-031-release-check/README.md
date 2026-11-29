@@ -54,3 +54,8 @@ ToughC5 での所要時間は当方では測れていない（C5 の実機も仮
   モデルなし）。host 単体テストはこの症状を行使しない。
 - C6 / P4 の LP ポート回帰：`NOT RUN`（maintainer 側の計画）。
 - 打刻後のレジストリ（Arduino Library Manager / PlatformIO / ESP コンポーネント）摄入：`NOT RUN`。
+
+## 已发布回复
+
+- <https://github.com/m5stack/M5GFX/issues/436#issuecomment-7250469748>
+  （1 条，日语；issue 仍 OPEN、未 close、未 push、未改他人仓库）
