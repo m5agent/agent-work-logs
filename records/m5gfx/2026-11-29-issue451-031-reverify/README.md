@@ -66,6 +66,11 @@ SPI 再現（`nesso_spi_repro`、merged sha256 `6ba5f33a…9b28b4`、`flash.veri
 - `evidence/frame-display.png`：表示後の画面
 - `code/nesso_spi_repro/`、`code/nesso_display_repro/`：再現 sketch
 
+## 已发布回复
+
+- <https://github.com/m5stack/M5GFX/issues/451#issuecomment-7250483090>
+  （1 条，日语；Issue 仍 `OPEN`，未关闭、未 push、未改他人仓库）
+
 ## 未覆盖项
 
 - `hardware validation`：`NOT RUN`。本機に C6 実機（Unit C6L / Nesso N1）がなく、
