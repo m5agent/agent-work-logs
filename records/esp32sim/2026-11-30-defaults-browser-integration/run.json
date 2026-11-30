@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-30",
+  "kind": "code_change",
+  "overall_status": "PARTIAL",
+  "title": "esp32sim default qualification and browser board parity integration",
+  "source": {
+    "repository": "https://github.com/m5agent/esp32sim",
+    "base_commit": "9c0447e8e38d0bafc2f124e6e8b8cc5994d30eee",
+    "candidate_commit": "4cbb3e94091442386cea09aa2f1287725c1b995e",
+    "qualification_commit": "e534bff0f3b1395718bc28d5124b6e5f0c6e99a4",
+    "browser_parity_commit": "c2329ebeb1f0a258eedecbab0dac7390aa31987f",
+    "remote_main_commit": "9c0447e8e38d0bafc2f124e6e8b8cc5994d30eee"
+  },
+  "hardware": {},
+  "firmware": {
+    "case_hashes": [
+      "evidence/firmware-summary-part2.json",
+      "evidence/firmware-summary.json"
+    ],
+    "tab5_standalone_receipt_sha256": "6ae7f404f9f92f7508eabe4fbd5821be81932a8f29465f2aadd7b68f281a6ba8",
+    "papermono_imu_original_sha256": "e739badce88a8a18fe791f51d34597494e5673a5985cb94a765fe8b4afc9ffed"
+  },
+  "execution": {
+    "environment": "macOS AArch64, Rust 1.100.0, native virtual-device validation and Node.js WASM checks",
+    "candidate_native_sha256": "fedfd0c996b1b1a47bd7e4a596f6910c6bba123a7a6252545220edc1d2abf347",
+    "candidate_wasm_sha256": "961c54da71b2fccae560236e2c384a5f5450c2e179937bb9474783df5bed7c46",
+    "release_workspace_log_sha256": "972a6ae53ec66f7cc4f380298df25f3ca19f8a2c0412b0b6802a3c3fcf8b7154",
+    "release_workspace_profile": "release with LTO off, 8 codegen units, and debug symbols off"
+  },
+  "checks": [
+    {
+      "item": "Release workspace, native and WASM Clippy, WASM compile",
+      "status": "PASS",
+      "workspace_tests": 2047
+    },
+    {
+      "item": "Four instruction and serial sentinels",
+      "status": "PASS"
+    },
+    {
+      "item": "CoreS3, Cardputer-ADV, S3-C, StackChan external NEC, and radio pairs",
+      "status": "PASS",
+      "cores3": "15/15",
+      "adv": "11/11"
+    },
+    {
+      "item": "Tab5 mixed gate",
+      "status": "PASS",
+      "counts": {
+        "PASS": 25,
+        "DOCS-DEFECT": 1,
+        "NOT RUN": 2
+      }
+    },
+    {
+      "item": "Cumulative board gate",
+      "status": "FAIL",
+      "reason": "Rebuilt PaperMono IMU firmware fails the historical framebuffer check on both base and final candidate."
+    },
+    {
+      "item": "PaperMono IMU on original image",
+      "status": "NOT RUN",
+      "reason": "Original binary missing from retained fixtures."
+    },
+    {
+      "item": "Physical hardware and browser UI",
+      "status": "NOT RUN"
+    },
+    {
+      "item": "Milestone publication",
+      "status": "NOT RUN",
+      "reason": "Cumulative board gate did not match the historical expectation."
+    }
+  ],
+  "evidence": [
+    "evidence/firmware-summary-part2.json",
+    "evidence/firmware-summary.json",
+    "evidence/gate-summary.json",
+    "evidence/lm75-summary.json",
+    "evidence/paper-stock-summary.json",
+    "evidence/papermono-imu-summary.json",
+    "evidence/radio-summary.json",
+    "evidence/reproduction-summary.json",
+    "evidence/stackchan-nec-summary.json",
+    "evidence/tab5-probes-summary.json",
+    "evidence/tab5-result-summary.json",
+    "evidence/tab5-standalone-receipt.json"
+  ]
+}
