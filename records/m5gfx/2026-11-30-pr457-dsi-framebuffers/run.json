@@ -1,0 +1,153 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-30",
+  "kind": "pr-review",
+  "overall_status": "PARTIAL",
+  "title": "M5GFX #457: Panel_DSI requestable DPI frame buffers (1..3)",
+  "source": {
+    "pull_request": "https://github.com/m5stack/M5GFX/pull/457",
+    "issue": "https://github.com/m5stack/M5GFX/issues/456",
+    "repository": "m5stack/M5GFX",
+    "base_commit": "d7b66e807510f9acf6674fac99f72447a8472684",
+    "head_commit": "444814dc9a5cce6a65666d67bebfd82ab3d2e969",
+    "diff_scope": "11 files, +178/-26",
+    "related": [
+      "https://github.com/lovyan03/LovyanGFX/pull/1026"
+    ]
+  },
+  "hardware": {},
+  "firmware": {
+    "toolchain": "arduino-cli 1.6.0; Arduino-ESP32 3.3.13; ESP-IDF 5.5.6; FQBN esp32:esp32:m5stack_tab5",
+    "library": "PR head 444814d copied to ./libs/M5GFX; dependency file resolves M5GFX.cpp and Panel_DSI.inl from that copy",
+    "base_031_probe_merged_sha256": "ed818481bd71ae4d6042486d5a8f0cd6a75bc3609d219d2dda242d6070a692d0",
+    "default_merged_sha256": "4b70010ddedb8471c336a49595842bc1a44ea45ee10381624488b5de674bb4e4",
+    "two_buffer_merged_sha256": "39ce51f567b4bbaaf8c2174e76710949c078699b99fb98c7794e3a9ad73f1ae1",
+    "three_buffer_merged_sha256": "9ad0059e0fd3d26957f13e28300c63004828d48ae25d83ec028d8bd6b26aa992",
+    "merged_size_bytes": 16777216
+  },
+  "execution": {
+    "environment": "macOS arm64; local Device Service tab5 profile, esp32sim runtime, board m5stack-tab5, 720x1280 DSI frame capture, 16 MiB flash / 32 MiB PSRAM; no physical hardware",
+    "runtime_identity": {
+      "commit": "4cbb3e94091442386cea09aa2f1287725c1b995e",
+      "binary_sha256": "5010d7a39ba25306fbea7443ced7a0dfa73f968584bc84d93d30fadf0cfefc1f",
+      "rom_sha256": "948f2c7d108d04a9c3a982f9c1c498fb17f2c4a68abc51f87782592034d7ce44"
+    },
+    "sessions": {
+      "base_031": "013bb63832644a57ae74b839bbb88916",
+      "default": "06930253c33d44f09157a6134835f47c",
+      "two_buffer": "9e56b14563a5475ba83799bd39b8bc0d",
+      "three_buffer": "24964ac8400d422fbacc2cc3c03f66f3"
+    },
+    "frames": {
+      "buffer1_red_sha256": "515463f8923de28303aebb8b26d9e385d5fcaec7003b29c83e0d1877b9e8d680",
+      "buffer0_green_sha256": "6c21664be07a8cb2c54e11aab3478dd9ee12753b26e474424c22040eb100eabd",
+      "size_px": [
+        720,
+        1280
+      ],
+      "unique_colors_per_frame": 1
+    }
+  },
+  "checks": [
+    {
+      "id": "pr-state",
+      "status": "PASS",
+      "detail": "OPEN, MERGEABLE, mergeStateStatus CLEAN, 0 comments / 0 reviews before this review, English"
+    },
+    {
+      "id": "upstream-ci",
+      "status": "PASS",
+      "detail": "40/40 checks pass at head 444814d (Arduino matrix, IDF builds, host, catalog, translation-unit)"
+    },
+    {
+      "id": "host-tests",
+      "status": "PASS",
+      "detail": "CXX=clang++ sh test/board_detect/run.sh -> 34/34 C++ test programs, exit 0"
+    },
+    {
+      "id": "non-p4-compile",
+      "status": "PASS",
+      "detail": "same PR-head library compiles for esp32:esp32:m5stack_cores3 (448283 B program / 23916 B globals); not run"
+    },
+    {
+      "id": "base-031-reproduction",
+      "status": "PASS",
+      "detail": "base 0.3.1 standalone DPI probe: get1=0, get2=258 ESP_ERR_INVALID_ARG, b2=null; one buffer as in #456"
+    },
+    {
+      "id": "default-path",
+      "status": "PASS",
+      "detail": "no setBufferCount: count=1, b1=b2=null, PSRAM delta 1,843,964 B"
+    },
+    {
+      "id": "two-buffer-allocation",
+      "status": "PASS",
+      "detail": "setBufferCount(2): count=2, b1-b0=1,843,264 B, PSRAM delta 3,687,180 B"
+    },
+    {
+      "id": "page-flip-two-buffer",
+      "status": "PASS",
+      "detail": "buffer 1 red and buffer 0 green full frames (921600 px each, one colour) after esp_lcd_panel_draw_bitmap(); getBuffer()==buffer0 and M5GFX fillScreen lands in buffer 0"
+    },
+    {
+      "id": "three-buffer-and-clamp",
+      "status": "PASS",
+      "detail": "setBufferCount(0)->1 and (9)->3; three distinct pointers; PSRAM delta 5,530,396 B"
+    },
+    {
+      "id": "idf-va-arg-workaround",
+      "status": "PASS",
+      "detail": "IDF 5.5.6 consumes one extra va_arg and the trailing nullptr is safe; exercised by the 2/3-buffer runs; IDF 6.1 guarded last read checked in source"
+    },
+    {
+      "id": "api-naming",
+      "status": "REVIEW",
+      "detail": "M5GFX::getBufferCount() returns requested count, not allocated; on a non-DSI board it can report 2 while the panel exposes 0; consider getRequestedBufferCount() or returning the panel count"
+    },
+    {
+      "id": "descriptor-override",
+      "status": "REVIEW",
+      "detail": "_init_adopted_panel always writes fb_num=_buffer_count (default 1), overriding any future board descriptor default; currently no detected DSI descriptor uses >1, so no behavior change today"
+    },
+    {
+      "id": "set-draw-buffer-scope",
+      "status": "REVIEW",
+      "detail": "#456 also discussed setDrawBuffer(index) to rebind _lines_buffer; this PR intentionally leaves M5GFX drawing in buffer 0 and exposes buffer 1 for the application; canvas -> back buffer flow is covered"
+    },
+    {
+      "id": "hardware",
+      "status": "NOT RUN",
+      "detail": "no physical Tab5 / CoreP4X / StamP4XHub on this host"
+    },
+    {
+      "id": "lt8912b",
+      "status": "NOT RUN",
+      "detail": "LT8912B getter refactor and extra nullptr argument not exercised; no LT8912B board/profile used"
+    },
+    {
+      "id": "idf6-runtime",
+      "status": "NOT RUN",
+      "detail": "executed runtime was IDF 5.5.6; IDF 6.1 checked from source only"
+    },
+    {
+      "id": "other-dsi-boards",
+      "status": "NOT RUN",
+      "detail": "CoreP4X (ST7102) and StamP4XHub (ST7121/ST7123) not booted"
+    },
+    {
+      "id": "allocation-failure",
+      "status": "NOT RUN",
+      "detail": "PSRAM exhaustion / partial frame-buffer allocation path not exercised"
+    },
+    {
+      "id": "third-buffer-scanout",
+      "status": "NOT RUN",
+      "detail": "third pointer valid and distinct, but only buffer 1 -> buffer 0 switching captured"
+    },
+    {
+      "id": "flip-cadence",
+      "status": "NOT RUN",
+      "detail": "frame cadence and tearing not measured"
+    }
+  ]
+}
