@@ -10,7 +10,7 @@
 | Switch | 背景触摸没有切换；checked、unchecked 串口与 0→1176→0 绿色像素对应 |
 | Line | 原画面之外经触摸拖动新增 670 个蓝色像素 |
 | Canvas | 五个画面坐标复核了各透明度色层的 RGB565 合成结果 |
-| Arc | 官网原文件与 Switch 原文件字节一致，来宾产生实际开关事件。 [Arc 源文件](https://github.com/m5stack/uiflow-micropython/blob/a61a29409f09f1f4bebae05e15c4bd6dcc4956b6/examples/m5ui/arc/cores3_arc_event_example.py#L53) |
+| Arc | 官网原文件与 Switch 原文件字节一致，来宾产生实际开关事件。 [Arc 源文件](https://github.com/m5stack/uiflow-micropython/blob/a61a29409f09f1f4bebae05e15c4bd6dcc4956b6/examples/m5ui/arc/cores3_arc_event_example.py#L47) |
 
 首轮 Switch 已切到 checked，第二次动作未触发 unchecked。独立复跑调整触摸停留，验证完整切换并回收 Worker。保留了首轮记录。最终 6 条提升为语义验证，Arc 转为文档缺陷。
 
