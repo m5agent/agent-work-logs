@@ -1,0 +1,9 @@
+# Browser Units and CAP local production preflight
+
+Browser-WASM virtual-device validation on the source export of main merge `0655cb3e84e9e7d45a768c2c7aea13494efceec8`. The local manifest SHA-256 was `d47c11d00dd7b49b98dd1c5134bcb1ccb7c6c2c8e1146f3aa97dbdbccec47659`. The source-built fork `d426316db1d8fee9ddbc859d2b39c3877e567235` produced WASM SHA-256 `282058131afb75cb9b99518fedd489ab6a616f0e8c6fe5e9c96b9989725327bf`. [PR #310](https://github.com/m5agent/m5stack-esp-emulator/pull/310)
+
+The exact CoreS3 Ultrasonic-I²C image displayed 1000, 321 and 1777 mm after browser distance-control changes. The exact Relay image displayed Open, Closed and Open after two real touches at (144,122). Its GPIO observation agreed with each screen.
+
+Three separate ADV pairs ran the exact official Workbench examples. CC1101 acknowledged transport and drew the received sequence. LoRa1262 and LoRa868 each completed the held physical keyboard sequence, accepted a CAP frame, and rendered the payload `ray` on the receiver. Every test reached zero Workers after Stop. The [machine-readable receipt](evidence.summary.json) carries each firmware, source program, runtime and frame digest.
+
+Early local harness runs attempted to read the canvas before its first frame, supplied an invalid pair code, and missed LoRa sender input. The final harness waited for a real guest framebuffer, used the Workbench pair code format and held each key on the guest clock before its release. The earlier test attempts remain retained. These results cover modeled controllers, with hosted verification pending and physical measurements NOT RUN. [Prior full integration reference](https://github.com/m5agent/agent-work-logs/blob/e59f3354c963b87154b254d911723636fbbe5917/records/m5stack-esp-emulator/2026-11-30-esp32sim-browser-workbench/followups/2026-11-30-browser-units-radio-integration/report.md)
