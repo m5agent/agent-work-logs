@@ -69,3 +69,13 @@ Run the aggregate with these source-bound receipts in
 `M5_ESP32SIM_BOARD_EVIDENCE` and `M5_ESP32SIM_PAPER_EVIDENCE`. The release
 workflow uses all devices and preserves results from the frozen QEMU-WASM
 diagnostic cases.
+
+## Merge and recheck
+
+[PR #315](https://github.com/m5agent/m5stack-esp-emulator/pull/315) merged to main as
+`9330ffe77ab1ce4fc9e5faf4d99aaba7d8875352` after all four checks passed.
+The first CI pass exposed the project status page length limit. The follow-up
+condensed the documentation and left the browser code and receipt unchanged.
+The complete 2,601-test platform suite on the supported Node version passed,
+with 11 skips. The staged Paper-only aggregate recorded all thirteen cases,
+seven required and six QEMU-WASM diagnostics, as PASS.
