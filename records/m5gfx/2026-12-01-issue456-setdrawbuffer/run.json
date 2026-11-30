@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-01",
+  "kind": "issue",
+  "overall_status": "PARTIAL",
+  "title": "M5GFX #456: local setDrawBuffer prototype on the Tab5 virtual device",
+  "source": {
+    "issue": "https://github.com/m5stack/M5GFX/issues/456",
+    "pull_request": "https://github.com/m5stack/M5GFX/pull/457",
+    "repository": "m5stack/M5GFX",
+    "develop_commit": "95053731739d1bd5181a4bf98dda447b36293318",
+    "note": "develop head at the time of the run still has no setDrawBuffer/setFrameBuffer; the prototype is a local scratch change, not an upstream patch"
+  },
+  "hardware": {},
+  "firmware": {
+    "toolchain": "arduino-cli 1.6.0; Arduino-ESP32 3.3.13; ESP-IDF 5.5.6; FQBN esp32:esp32:m5stack_tab5",
+    "libraries": "M5GFX develop 9505373 (patched locally) in ./libs/M5GFX; M5Unified 0.3.1 (fb20bf9) in ./libs/M5Unified",
+    "sketch": "code/probe_setdraw.ino",
+    "merged_bin_sha256": "02d529b2d5d8966e5926d56d323a1d0662a684f160b691d3be1572c5fde62fae",
+    "merged_size_bytes": 16777216
+  },
+  "execution": {
+    "environment": "macOS arm64; local Device Service tab5 profile, esp32sim runtime, board m5stack-tab5, 720x1280 DSI frame capture, 16 MiB flash / 32 MiB PSRAM; no physical hardware",
+    "runtime_identity": {
+      "commit": "4f6d17deff0c635f9b07bdc2c718221bcde8a0d9",
+      "binary_sha256": "fc51ab6a214f7e77004dcf1f24828f601689a3351ff44d39a3a5a5a61e48ab94",
+      "rom_sha256": "948f2c7d108d04a9c3a982f9c1c498fb17f2c4a68abc51f87782592034d7ce44"
+    },
+    "session": "3335a4c48d5840188f08f0ac825305f1",
+    "frames": {
+      "buffer1_green_sha256": "6c21664be07a8cb2c54e11aab3478dd9ee12753b26e474424c22040eb100eabd",
+      "buffer0_red_sha256": "515463f8923de28303aebb8b26d9e385d5fcaec7003b29c83e0d1877b9e8d680",
+      "size_px": [720, 1280]
+    }
+  },
+  "checks": [
+    {
+      "id": "prototype-patch-applies",
+      "status": "PASS",
+      "detail": "patches/0001-panel-dsi-setdrawbuffer-prototype.patch applies to develop 9505373 (git apply --check)"
+    },
+    {
+      "id": "two-buffers-allocated",
+      "status": "PASS",
+      "detail": "setBufferCount(2) before M5.begin(): allocated=2, b0=0x48000a40, b1=0x481c2a80, handle non-null"
+    },
+    {
+      "id": "default-draw-target-buffer0",
+      "status": "PASS",
+      "detail": "before the switch getBuffer()==buffer0; fillScreen(0x001F) writes 0x001f into b0 and leaves b1 all zero"
+    },
+    {
+      "id": "switch-draw-target-to-buffer1",
+      "status": "PASS",
+      "detail": "setDrawBuffer(1)=true; getBuffer()==b1; fillScreen(0x07E0) leaves b1 first pixel 0x07e0 and b0 checksum unchanged (97686000 both); captured frame 100% (0,255,0)"
+    },
+    {
+      "id": "switch-back-to-buffer0",
+      "status": "PASS",
+      "detail": "setDrawBuffer(0)=true; fillScreen(0xF800) leaves b0 first pixel 0xf800 and b1 checksum unchanged (1b8c0000 both); captured frame 100% (255,0,0)"
+    },
+    {
+      "id": "reject-invalid-index",
+      "status": "PASS",
+      "detail": "setDrawBuffer(2) and setDrawBuffer(9) return false; draw target stays buffer 0"
+    },
+    {
+      "id": "upstream-api-present",
+      "status": "FAIL",
+      "detail": "develop 9505373 has no public setDrawBuffer/setFrameBuffer; the verified API is a local prototype only"
+    },
+    {
+      "id": "physical-tab5-flip-cadence",
+      "status": "NOT RUN",
+      "detail": "no Tab5 hardware on this host; the author's 317 flips / 18.3 ms are their measurement, not reproduced here"
+    }
+  ],
+  "published_reply": {
+    "issue_comment": "https://github.com/m5stack/M5GFX/issues/456",
+    "language": "en",
+    "policy": "one comment; no close, no push, no change to the upstream repository"
+  },
+  "limits": [
+    "virtual-device validation only; no physical Tab5",
+    "prototype API, not an accepted or merged upstream design",
+    "no flip cadence, tearing or bandwidth measurement",
+    "three-buffer path, rotation, and switching inside a write transaction not exercised",
+    "Panel_LT8912B, IDF 6.x runtime, CoreP4X and StamP4XHub not exercised"
+  ]
+}
