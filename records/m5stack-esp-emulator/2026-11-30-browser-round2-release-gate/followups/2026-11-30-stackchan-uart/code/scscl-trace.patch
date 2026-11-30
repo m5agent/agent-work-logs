@@ -1,0 +1,53 @@
+diff --git a/esp-soc/src/devices/scscl.rs b/esp-soc/src/devices/scscl.rs
+index 83eb71c..c263ea7 100644
+--- a/esp-soc/src/devices/scscl.rs
++++ b/esp-soc/src/devices/scscl.rs
+@@ -1,5 +1,12 @@
+ //! Feetech SCSCL half-duplex packet and register subset used by StackChan.
+ //! Addresses and word order follow M5StackChan 1.1.1's FTServo_Arduino SCSCL driver.
++#[cfg(target_arch = "wasm32")]
++fn trace(message: String) {
++    #[link(wasm_import_module = "env")]
++    extern "C" { fn host_log(ptr: *const u8, len: usize); }
++    unsafe { host_log(message.as_ptr(), message.len()); }
++}
++
+ struct Servo {
+     regs: [u8; 71],
+     pending: Option<(u8, Vec<u8>)>,
+@@ -108,13 +115,24 @@ impl ScsclPair {
+     pub fn deadline(&self) -> Option<u64> { self.response.as_ref().map(|reply| reply.0) }
+     pub fn receive(&mut self, cycle: u64) -> Option<Vec<u8>> {
+         self.deadline().filter(|due| *due <= cycle)?;
+-        self.response.take().map(|reply| reply.1)
++        self.response.take().map(|reply| {
++            #[cfg(target_arch = "wasm32")]
++            trace(format!("[scs-trace] rx cycle={cycle} deadline={} bytes={:02x?}", reply.0, reply.1));
++            reply.1
++        })
+     }
+     pub fn advance(&mut self, cycle: u64) {
+         for servo in &mut self.devices { servo.advance(cycle, self.hz); }
+     }
+     pub fn transmit(&mut self, cycle: u64, byte: u8) {
+-        if cycle.saturating_sub(self.last_byte) > self.hz / 1000 { self.frame.clear(); }
++        let gap = cycle.saturating_sub(self.last_byte);
++        if gap > self.hz / 1000 {
++            #[cfg(target_arch = "wasm32")]
++            if !self.frame.is_empty() {
++                trace(format!("[scs-trace] discard cycle={cycle} gap={gap} hz={} partial={:02x?} next={byte:02x}", self.hz, self.frame));
++            }
++            self.frame.clear();
++        }
+         self.last_byte = cycle;
+         if self.frame.len() < 2 && byte != 0xff {
+             self.frame.clear();
+@@ -128,6 +146,8 @@ impl ScsclPair {
+         } else if self.frame.len() == usize::from(length) + 4 {
+             let mut frame = std::mem::take(&mut self.frame);
+             if frame[2..].iter().fold(0u8, |sum, b| sum.wrapping_add(*b)) == 0xff {
++                #[cfg(target_arch = "wasm32")]
++                trace(format!("[scs-trace] tx cycle={cycle} bytes={frame:02x?}"));
+                 self.advance(cycle);
+                 self.dispatch(cycle, frame[2], frame[4], &frame[5..frame.len() - 1]);
+             }
