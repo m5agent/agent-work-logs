@@ -24,7 +24,12 @@ verdicts were SIM_PARTIAL. QEMU CAM produced a LoadProhibited serial
 fault on one measured trial, and its evidence ZIP request returned
 HTTP 500. That row retains the serial SHA-256 and the crash verdict.
 The other trial retained a valid ZIP. The staged reviewer passed 375
-unit tests and the four Device Service validators passed.
+unit tests. The four Device Service validators passed. The full platform
+suite passed on the clean candidate checkout with Python 3.12 and Node 22
+(2,601 tests, 11 skipped). The earlier run from the runtime worktree
+exposed stale generated documentation, Node flag errors and a Tab5 test
+that depended on installed runtime assets. The clean run included the
+regenerated project snapshot.
 
 ## AtomS3 Lite firmware control
 
