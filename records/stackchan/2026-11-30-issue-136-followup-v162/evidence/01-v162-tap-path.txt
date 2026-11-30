@@ -1,0 +1,105 @@
+# v1.6.2 tap -> close audio channel path
+# Sources:
+#   m5stack/StackChan @ 28b9f0c (v1.6.2)
+#   78/xiaozhi-esp32 @ v2.5.2
+#   78/esp-ml307 @ 39638f2a4e514e12ef5d8afc7241db5b9b394086 (firmware/dependencies.lock)
+# Captured 2026-11-30
+
+## firmware/main/hal/board/stackchan_display.cc:256-266
+256:     avatar->getPanel()->onClick().connect([]() {
+257:         static uint32_t last_toggle_tick = 0;
+258:         const uint32_t now               = GetHAL().millis();
+259:         if (last_toggle_tick != 0 && now - last_toggle_tick < 2000) {
+260:             return;
+261:         }
+262:
+263:         if (hal_bridge::is_xiaozhi_ready()) {
+264:             last_toggle_tick = now;
+265:             hal_bridge::toggle_xiaozhi_chat_state();
+266:         }
+267:     });
+
+## firmware/main/hal/board/stackchan.cc:845-853
+845: void hal_bridge::toggle_xiaozhi_chat_state()
+846: {
+847:     auto& app = Application::GetInstance();
+848:     if (app.GetDeviceState() == kDeviceStateStarting) {
+849:         // EnterWifiConfigMode();
+850:         return;
+851:     }
+852:     app.ToggleChatState();
+853: }
+
+## xiaozhi-esp32 v2.5.2 main/application.cc:805-819
+805:
+806:     if (state == kDeviceStateIdle) {
+807:         ListeningMode mode = GetDefaultListeningMode();
+808:         if (!protocol_->IsAudioChannelOpened()) {
+809:             SetDeviceState(kDeviceStateConnecting);
+810:             // Schedule to let the state change be processed first (UI update)
+811:             Schedule([this, mode]() { ContinueOpenAudioChannel(mode); });
+812:             return;
+813:         }
+814:         SetListeningMode(mode);
+815:     } else if (state == kDeviceStateSpeaking) {
+816:         AbortSpeaking(kAbortReasonNone);
+817:     } else if (state == kDeviceStateListening) {
+818:         protocol_->CloseAudioChannel();
+819:     }
+
+## xiaozhi-esp32 v2.5.2 main/protocols/websocket_protocol.cc:74-77
+74: void WebsocketProtocol::CloseAudioChannel(bool send_goodbye) {
+75:     (void)send_goodbye;  // Websocket doesn't need to send goodbye message
+76:     websocket_.reset();
+77: }
+
+## xiaozhi-esp32 v2.5.2 main/protocols/websocket_protocol.cc:161-166
+161:     websocket_->OnDisconnected([this]() {
+162:         ESP_LOGI(TAG, "Websocket disconnected");
+163:         if (on_audio_channel_closed_ != nullptr) {
+164:             on_audio_channel_closed_();
+165:         }
+166:     });
+
+## xiaozhi-esp32 v2.5.2 main/application.cc:570-577
+570:     protocol_->OnAudioChannelClosed([this, &board]() {
+571:         board.SetPowerSaveLevel(PowerSaveLevel::LOW_POWER);
+572:         Schedule([this]() {
+573:             auto display = Board::GetInstance().GetDisplay();
+574:             display->SetChatMessage("system", "");
+575:             SetDeviceState(kDeviceStateIdle);
+576:         });
+577:     });
+
+## esp-ml307 @ 39638f2 src/web_socket.cc:50-59
+50: WebSocket::~WebSocket() {
+51:     // Destroying the transport disconnects it and joins its receive task, whose
+52:     // callbacks use the event group and members declared after tcp_ (destroyed
+53:     // before it). The TCP link may be up even when connected_ is false, e.g.
+54:     // after a failed handshake.
+55:     tcp_.reset();
+56:     if (handshake_event_group_) {
+57:         vEventGroupDelete(handshake_event_group_);
+58:     }
+59: }
+
+## esp-ml307 @ 39638f2 src/web_socket.cc:179-183
+179:     tcp_->OnDisconnected([this]() {
+180:         if (connected_.exchange(false) && on_disconnected_) {
+181:             on_disconnected_();
+182:         }
+183:     });
+
+## esp-ml307 @ 39638f2 src/esp/esp_tcp.cc:128-153
+128: void EspTcp::Disconnect() {
+129:     bool was_connected = connected_.exchange(false);
+...
+150:     if (was_connected && disconnect_callback_) {
+151:         disconnect_callback_();
+152:     }
+153: }
+
+## Result
+Tap in Listening -> CloseAudioChannel() -> WebSocket reset -> EspTcp::Disconnect() ->
+"Websocket disconnected" -> on_audio_channel_closed_ -> scheduled state Idle.
+A tap in Speaking only aborts the reply (application.cc:815-816) and re-enters Listening.

@@ -1,0 +1,47 @@
+# v1.6.2 post-reply re-listen and listening wake configuration
+# Sources: m5stack/StackChan @ 28b9f0c; 78/xiaozhi-esp32 @ v2.5.2
+# Captured 2026-11-30
+
+## xiaozhi-esp32 v2.5.2 main/application.cc:629-638
+629:             } else if (strcmp(state->valuestring, "stop") == 0) {
+630:                 Schedule([this]() {
+631:                     if (GetDeviceState() == kDeviceStateSpeaking) {
+632:                         if (listening_mode_ == kListeningModeManualStop) {
+633:                             SetDeviceState(kDeviceStateIdle);
+634:                         } else {
+635:                             SetDeviceState(kDeviceStateListening);
+636:                         }
+637:                     }
+638:                 });
+
+## xiaozhi-esp32 v2.5.2 main/Kconfig.projbuild:977-984
+977: config WAKE_WORD_DETECTION_IN_LISTENING
+978:     bool "Enable Wake Word Detection in Listening Mode"
+979:     default n
+980:     depends on USE_AFE_WAKE_WORD || USE_CUSTOM_WAKE_WORD
+981:     help
+982:         Enable wake word detection while in listening mode.
+983:         When enabled, the device can detect wake word during listening,
+984:         which allows interrupting the current conversation.
+
+## xiaozhi-esp32 v2.5.2 main/application.cc:1091-1099
+1091: void Application::ConfigureWakeWordForListening() {
+1092: #ifdef CONFIG_WAKE_WORD_DETECTION_IN_LISTENING
+1093:     // Enable wake word detection in listening mode (configured via Kconfig)
+1094:     audio_service_.EnableWakeWordDetection(audio_service_.IsAfeWakeWord());
+1095: #else
+1096:     // Disable wake word detection in listening mode
+1097:     audio_service_.EnableWakeWordDetection(false);
+1098: #endif
+1099: }
+
+## StackChan v1.6.2 firmware/sdkconfig.defaults:14-15
+14: CONFIG_SEND_WAKE_WORD_DATA=n
+15: CONFIG_SR_WN_WN9L_HISTACKCHAN_TTS3=y
+
+## Notes
+- v1.6.2 sdkconfig does not enable WAKE_WORD_DETECTION_IN_LISTENING; the Kconfig default is n.
+- v1.6.0 used CONFIG_SR_WN_WN9_HISTACKCHAN_TTS3; v1.6.2 replaces the model with WN9L.
+- The StackChan patch (firmware/patches/xiaozhi-esp32.patch) does not modify the tts-stop,
+  HandleToggleChatEvent or WakeWordDetected paths; it changes activation/binding flow and
+  power-save handling.
