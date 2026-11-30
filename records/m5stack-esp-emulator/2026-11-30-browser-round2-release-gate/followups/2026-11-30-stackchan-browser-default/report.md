@@ -5,12 +5,12 @@ The mixed Pages candidate was rebuilt from fork `7993285e7b82884b1d3f1bc75da2ff2
 | StackChan guest path | esp32sim | Frozen QEMU-WASM |
 | --- | --- | --- |
 | 320 × 240 fixed display and guest touch | PASS | PASS |
-| Eight servo commands and matching dual-axis UART readbacks | PASS | PASS in the fixed example |
+| Eight servo commands and matching dual-axis UART readbacks | PASS | PASS in the extended fixed-fixture replay |
 | UIFlow editor and same-firmware guest execution | PASS including Unicode, errors, imported Python, red framebuffer, Run, Interrupt and rerun | PASS |
 | Original PMIC driver using keyboard and pointer | PASS with release heartbeats | PASS |
 | Original Si12T driver's three body-touch zones | PASS for all six keyboard/pointer press and release pairs | PASS |
 
-Both lanes ran the pinned `407f6260400da1b0d10d2374917c7eabd43e6b3bed614afcb97a8d09a7f4af18` fixed fixture and the `8ed58bd2c21ccb811fcef5ffbce902ebe3a8eea7cb005d641a4c3ecf54df0394` composed editor fixture. The targeted aggregate recorded five required esp32sim PASS and four QEMU-WASM diagnostic PASS. Each path tore down its observed Workers. The first esp32sim editor harness expected the programming image to be automatically selected, but the default engine offers the fixed probe on board selection. Explicitly selecting the programming firmware through the existing public UI corrected the harness and all three workbench cases passed. [Exact test, guest and runtime receipts](summary.json)
+Both lanes ran the pinned `407f6260400da1b0d10d2374917c7eabd43e6b3bed614afcb97a8d09a7f4af18` fixed fixture and the `8ed58bd2c21ccb811fcef5ffbce902ebe3a8eea7cb005d641a4c3ecf54df0394` composed editor fixture. The targeted aggregate recorded five required esp32sim PASS and four QEMU-WASM diagnostic PASS. Each path tore down its observed Workers. The normal QEMU fixed gate captured two pose commands before stopping. The separate extended comparison held the same QEMU guest until all eight command and readback pairs matched, then verified normal Worker teardown. The first esp32sim editor harness expected the programming image to be automatically selected, but the default engine offers the fixed probe on board selection. Explicitly selecting the programming firmware through the existing public UI corrected the harness and all three workbench cases passed. [Exact test, guest and runtime receipts](summary.json)
 
 The same preflight passed both stock Tab5 rev 0 GT911 images using the C6 archive and verified Worker loads, and the two CoreS3 Unit and three ADV CAP radio guest paths. Stock rev 3 launcher and touch remain NOT RUN because both stock images select rev 0. Results here are Chrome virtual-device validation. Physical hardware is NOT RUN. The full hosted publication gate is separate from this nine-case comparison.
 
