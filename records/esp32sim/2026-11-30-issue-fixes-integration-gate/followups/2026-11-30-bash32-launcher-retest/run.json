@@ -1,0 +1,352 @@
+{
+  "schema_version": 1,
+  "kind": "code_change",
+  "overall_status": "PASS",
+  "source": {
+    "repository": "https://github.com/m5agent/esp32sim",
+    "base_commit": "2497e59ad2550044c198ede336542d8fb8c2b08e",
+    "tab5_runner_commit": "0f6be33364b9f5f91c9940932da2d86119a06748",
+    "commit": "95c38ee42a52d3523b1e11aae1b9506383a16d39"
+  },
+  "hardware": {},
+  "firmware": {
+    "s3b_display_sha256": "bace5348fc88939903b37b2327a7b0bf539d4788e720646a000503dad910e8a5",
+    "s3b_display_elf_sha256": "c028117a7e33f10bb5f43ddc2b5120a7a3f079274ef9915098afa51200d89914",
+    "tab5_sdk_msc_sha256": "727d82875ac4eec996f7d5beafc6276d41f526bf3748f4d85d940ff797d922e3"
+  },
+  "execution": {
+    "date": "2026-11-30T14:47:28.124206+08:00",
+    "validation": "virtual-device validation",
+    "shell": "macOS Bash 3.2.57",
+    "runtime_sha256": {
+      "native": "e2d22c16746a4bcbda2755a37425d2b0bcdec59dc94d3f7255aa9be3c3930ecc",
+      "p4": "f619fc7b2d28f7c6dea1384491fad5695a9aa26589b4b5b8900b959bfb058544",
+      "wasm": "97cfa716c3ec45191011fc64e6766361a8a30819afd4058f29dff41e7c11f5ea",
+      "service_native": "a7bb0af9a2f8d10a906db262500c539d1f1ef57add55182bf037236ee809755b",
+      "service_p4": "dc248d337914d6d863d7bca980b76a1d94700daa5755cbff13d92361a427ef22"
+    },
+    "tab5_command": "/bin/bash tools/tab5/run_all_tab5.sh",
+    "s3b_command": "/bin/bash tools/run-s3b-docs.sh cardputer <runtime> <output>",
+    "original_gate": "https://github.com/m5agent/agent-work-logs/blob/3e6f2458457abde107b8995b9e7826d11b73d2cc/records/esp32sim/2026-11-30-issue-fixes-integration-gate/report.md",
+    "tab5_cases_with_frames": 35,
+    "tab5_run_log_sha256": "6d5b0b3efe75dc59bfb1d55c5654a7e035447fc9b4f5a31a5295b321066b4b62",
+    "k132_run_log_sha256": "c400ab40718600dfadcb3957a70e988ca2f3d21b2e71023e1a05ae87c95767a6",
+    "k132_before_fix": "flags[*]: unbound variable",
+    "fork_readback": {
+      "refs/heads/m5/issue-fixes-candidate-20261130": "95c38ee42a52d3523b1e11aae1b9506383a16d39",
+      "refs/heads/m5/main": "95c38ee42a52d3523b1e11aae1b9506383a16d39",
+      "refs/tags/m5-milestone-issue-fixes-20261130": "8590c23c65efdace9329707f7ac4a93aa0e52719",
+      "refs/tags/m5-milestone-issue-fixes-20261130^{}": "95c38ee42a52d3523b1e11aae1b9506383a16d39"
+    }
+  },
+  "checks": {
+    "tab5": {
+      "status": "PASS",
+      "counts": {
+        "PASS": 25,
+        "DOCS-DEFECT": 1,
+        "NOT RUN": 2
+      },
+      "cases": [
+        {
+          "case": "touch button",
+          "status": "PASS",
+          "evidence": "GT911 press and release redraw the button"
+        },
+        {
+          "case": "touch multi ST7123",
+          "status": "PASS",
+          "evidence": "final-st-multi: Point 1 X:0160 Y:0400, Point 2 X:0540 Y:0880"
+        },
+        {
+          "case": "touch multi GT911",
+          "status": "PASS",
+          "evidence": "tab5-multi: Point 1 X:0160 Y:0400, Point 2 X:0540 Y:0880"
+        },
+        {
+          "case": "BMI270",
+          "status": "PASS",
+          "evidence": "tab5-imu: Acc X = 0.50, Acc Y = -0.25, Gyr X = 125.00"
+        },
+        {
+          "case": "microphone and replay",
+          "status": "PASS",
+          "evidence": "recording reacts to the input and reproduces 733 Hz on touch playback"
+        },
+        {
+          "case": "speaker original build",
+          "status": "DOCS-DEFECT",
+          "evidence": "static/en/arduino/m5tab5/speaker.md:15 starts with ##include"
+        },
+        {
+          "case": "speaker corrected",
+          "status": "PASS",
+          "evidence": "five ordered speaker tones from 10 kHz to 2 kHz through codec-gated 48 kHz PCM"
+        },
+        {
+          "case": "battery and charging",
+          "status": "PASS",
+          "evidence": "tab5-power: Bat Charging: Yes, Bat Voltage: 7980mv, Bat Level: 86"
+        },
+        {
+          "case": "RTC local",
+          "status": "PASS",
+          "evidence": "RTC found and time advanced from the written date"
+        },
+        {
+          "case": "RTC SNTP",
+          "status": "PASS",
+          "evidence": "virtual NTP synchronized the RX8130, and P4 read back advancing seconds"
+        },
+        {
+          "case": "wakeup five seconds",
+          "status": "PASS",
+          "evidence": "reset 0x5 at 8.767 s and the original prompt redrew"
+        },
+        {
+          "case": "wakeup next minute",
+          "status": "PASS",
+          "evidence": "reset 0x1 at 60.976 s and the original prompt redrew"
+        },
+        {
+          "case": "microSD",
+          "status": "PASS",
+          "evidence": "SPI SD mount, exact WriteTest.txt bytes, and two full-frame PNGs"
+        },
+        {
+          "case": "microSD native SDMMC",
+          "status": "PASS",
+          "evidence": "same SPI-written card, read through SDMMC with 2768 controller bytes"
+        },
+        {
+          "case": "Wi-Fi station",
+          "status": "PASS",
+          "evidence": "P4 shows the DHCP lease after C6 WPA2 association over SDIO"
+        },
+        {
+          "case": "Wi-Fi scan",
+          "status": "PASS",
+          "evidence": "C6 scan results reached the Tab5 application screen"
+        },
+        {
+          "case": "Wi-Fi SoftAP",
+          "status": "PASS",
+          "evidence": "AP-only copy started on C6 and served a virtual station via the P4 DHCP server"
+        },
+        {
+          "case": "RS485 docs sketch",
+          "status": "NOT RUN",
+          "evidence": "no RS485 sketch in the pinned Tab5 Arduino docs"
+        },
+        {
+          "case": "UIFlow2 Tab5 docs sketch",
+          "status": "NOT RUN",
+          "evidence": "Tab5/program.md covers IDE operation and links shared API examples"
+        },
+        {
+          "case": "expander PA and USB rails",
+          "status": "PASS",
+          "evidence": "guest M5Unified power API observes both, USB only, and neither"
+        },
+        {
+          "case": "antenna select",
+          "status": "PASS",
+          "evidence": "firmware selects internal antenna through expander P0"
+        },
+        {
+          "case": "UIFlow2 2.5.3 stock",
+          "status": "PASS",
+          "evidence": "stock home and ADC control after touch"
+        },
+        {
+          "case": "UIFlow2 2.5.3 REPL",
+          "status": "PASS",
+          "evidence": "exact full framebuffer and down/up; ILI9881C ID 98 81 0c"
+        },
+        {
+          "case": "UIFlow2 2.5.4 stock",
+          "status": "PASS",
+          "evidence": "stock home and ADC control after touch"
+        },
+        {
+          "case": "UIFlow2 2.5.4 REPL",
+          "status": "PASS",
+          "evidence": "exact full framebuffer and down/up"
+        },
+        {
+          "case": "Maker Fighter HID",
+          "status": "PASS",
+          "evidence": "HID enumeration, interrupt transfers and application menu change"
+        },
+        {
+          "case": "MSC register probe",
+          "status": "PASS",
+          "evidence": "MSC descriptor enumeration, READ(10), sector and command status"
+        },
+        {
+          "case": "MSC SDK probe",
+          "status": "PASS",
+          "evidence": "SDK host stack enumerated and read sector 4 through full-speed MSC"
+        }
+      ]
+    },
+    "k132": {
+      "status": "PASS",
+      "cases": {
+        "battery": "PASS",
+        "button": "PASS",
+        "display": "PASS",
+        "ir_nec": "PASS",
+        "keyboard": "PASS",
+        "mic": "PASS",
+        "quickstart-display": "PASS",
+        "sdcard": "PASS",
+        "speaker": "PASS",
+        "speaker-sd-wav": "PASS",
+        "UIFlow2": "PASS"
+      }
+    },
+    "full_gate": [
+      {
+        "check": "Native release build",
+        "status": "PASS",
+        "observation": "Previous combined gate on 2497e59a"
+      },
+      {
+        "check": "Workspace release tests",
+        "status": "PASS",
+        "observation": "2055 passed and 0 failed"
+      },
+      {
+        "check": "Native Clippy",
+        "status": "PASS",
+        "observation": "Previous combined gate on 2497e59a"
+      },
+      {
+        "check": "WASM Clippy",
+        "status": "PASS",
+        "observation": "Previous combined gate on 2497e59a"
+      },
+      {
+        "check": "WASM build and sections",
+        "status": "PASS",
+        "observation": "Previous combined gate on 2497e59a"
+      },
+      {
+        "check": "WASM BLE and VHCI API",
+        "status": "PASS",
+        "observation": "Previous combined gate on 2497e59a"
+      },
+      {
+        "check": "WASM BLE connection",
+        "status": "PASS",
+        "observation": "Previous combined gate on 2497e59a"
+      },
+      {
+        "check": "Workspace inventory audit",
+        "status": "PASS",
+        "observation": "2055 passed, 0 ignored, 34 external cases filtered, 0 baseline cases missing"
+      },
+      {
+        "check": "StickS3 USB CDC",
+        "status": "PASS",
+        "observation": "USB configuration 1 and CDC REPL output 7303"
+      },
+      {
+        "check": "StickADV .2",
+        "status": "PASS",
+        "observation": "Title panel and flight prompt"
+      },
+      {
+        "check": "Star Touchpad 0.9.10",
+        "status": "PASS",
+        "observation": "Sensitivity changed from 1.0× to 1.5× after the plus button touch"
+      },
+      {
+        "check": "Maker Fighter 1.4",
+        "status": "PASS",
+        "observation": "Joystick connected. Six gamepad reports took the guest from title to player selection."
+      },
+      {
+        "check": "M5TabOS 0.9.1 GT911",
+        "status": "PASS",
+        "observation": "Guest boot completion marker and welcome screen"
+      },
+      {
+        "check": "M5TabOS 0.9.1 ST7123",
+        "status": "PASS",
+        "observation": "Guest boot completion marker and welcome screen"
+      },
+      {
+        "check": "WASM smokes",
+        "status": "PASS",
+        "observation": "16/16 named guests"
+      },
+      {
+        "check": "StopWatch UI",
+        "status": "PASS",
+        "observation": "3 Node checks covering board selection, 466×466 geometry and A/B controls"
+      },
+      {
+        "check": "CoreS3",
+        "status": "PASS",
+        "observation": "15 PASS"
+      },
+      {
+        "check": "Cardputer ADV",
+        "status": "PASS",
+        "observation": "11 PASS"
+      },
+      {
+        "check": "Cardputer K132",
+        "status": "PASS",
+        "observation": "10/10 documentation cases plus stock UIFlow2 on the final commit, with the optional display ELF present"
+      },
+      {
+        "check": "StackChan",
+        "status": "PASS",
+        "observation": "26 PASS, 1 DOCS-DEFECT"
+      },
+      {
+        "check": "Nesso N1",
+        "status": "PASS",
+        "observation": "12 PASS, 1 DOCS-DEFECT"
+      },
+      {
+        "check": "Tab5 checked-in harness",
+        "status": "PASS",
+        "observation": "25 PASS, 1 DOCS-DEFECT, 2 NOT RUN across 35 captures on macOS Bash 3.2.57"
+      },
+      {
+        "check": "Tab5 SDK MSC probe",
+        "status": "PASS",
+        "observation": "Full-speed SDK enumeration, sector 4 read and BOT checks in the checked-in suite"
+      },
+      {
+        "check": "Instruction and serial sentinels",
+        "status": "PASS",
+        "observation": "4/4 matching instruction and serial signatures, three trials per binary"
+      },
+      {
+        "check": "ADV IR NEC",
+        "status": "PASS",
+        "observation": "GPIO44 envelope independently decoded 0x1111/0x34 and 0x1111/0x35"
+      },
+      {
+        "check": "Board radio pairs",
+        "status": "PASS",
+        "observation": "ADV SX1262 1/1 on both variants, CC1101 7/7, PaperMono 4/4. Isolated receivers read zero."
+      },
+      {
+        "check": "Dual Kmeter workbench",
+        "status": "PASS",
+        "observation": "LCD 23.5, −12.34, 87.65. Empty bus raised OSError 259. Worker cleanup verified."
+      },
+      {
+        "check": "Shell portability",
+        "status": "PASS",
+        "observation": "Both checked-in runners exercised with empty optional arguments under Bash 3.2.57"
+      }
+    ]
+  }
+}
