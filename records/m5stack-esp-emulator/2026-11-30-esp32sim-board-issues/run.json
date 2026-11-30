@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "kind": "issue",
+  "source": {
+    "fork_repository": "https://github.com/m5agent/esp32sim",
+    "fork_base": "c725503807a458cb817bfe980c787e9f6b15fa3d",
+    "fork_branch": "m5/fix-issue-boards",
+    "fork_candidate_commit": "d9f3d0392318aa10b6c18c039ade372fdc328286",
+    "fork_source_tree": "76639098e2cd74e672311eb7a36ebfdf72f3aa84",
+    "service_repository": "https://github.com/m5agent/m5stack-esp-emulator",
+    "service_tested_commit": "cbfe7e085b0b590087a0bb54ac01c2bcd05ca2b0",
+    "service_branch_commit": "6535d7480686cc8a8bab0961e32fe055bdc8cbb7",
+    "service_patch_sha256": "071816bba830173ade47fcf4d2517bd4c18f9eb49580db824c432cd6a61a6e3e",
+    "service_runtime_lock_override": "The combined issue replay used the candidate fork tree. The separate API control used the committed service runtime lock.",
+    "runtime_source_equivalence": "The recorded candidate commit and proposed branch tip have an identical tree. Runtime compilation used the same production source plus service patch, with the separate release workspace exercising the new cfg(test) I2C test."
+  },
+  "hardware": {},
+  "firmware": {
+    "artifact_catalog": "M5Burner and M5Stack firmware archive; see per-case evidence and the linked triage report"
+  },
+  "execution": {
+    "date": "2026-11-30",
+    "timezone": "Asia/Shanghai",
+    "lane": "native-service virtual-device validation",
+    "runtime": "esp32sim",
+    "platform": "aarch64-apple-darwin",
+    "release_lto": false,
+    "release_codegen_units": 16,
+    "rom_sha256": {
+      "esp32s3_rev0_rom.elf": "c0ce0f338d1de1bdc6efbef1591779a2a42c1ab7d759d3c6ae8ae63a7dd34cfd",
+      "esp32p4_rev0_rom.elf": "948f2c7d108d04a9c3a982f9c1c498fb17f2c4a68abc51f87782592034d7ce44",
+      "esp32p4_rev300_rom.elf": "90e723f71fe4701adee7e40bfab6971d8ecf5e356f4d5a81e77743248abc3a97",
+      "esp32c6_rev0_rom.elf": "788e1d38724aeb8fd974fa10c4a7b089c02627d35342ce84b9e0b12b239f3551",
+      "esp32_rev300_rom.elf": "920b70635440517866aab2230964a570d2cf2b676658d93c52fbac108c1cca31"
+    },
+    "baselines": {
+      "baseline": {
+        "commit": "c725503807a458cb817bfe980c787e9f6b15fa3d",
+        "binary_sha256": "8a6f4207e630a7b44521f4e48ba9707d692b64a0116ade2dc71c28a6f9454d18",
+        "service_patch_sha256": "6d6505940cc803761629b0e595062fa087ff02b9d01e5bcdf94c1561672bd0a8"
+      },
+      "candidate": {
+        "commit": "a4dcd8710bf968b232da25826ed351fca73250c8",
+        "binary_sha256": "61d506f211a88c1dfa7970055cee456a6f4108122fa1ed55451dc6caa1ae96e5",
+        "service_patch_sha256": "071816bba830173ade47fcf4d2517bd4c18f9eb49580db824c432cd6a61a6e3e"
+      },
+      "final": {
+        "commit": "e0b4f1798bf694fd4f1966a970414567052edf83",
+        "binary_sha256": "1aef654fa6bd9ffc6f45ad4a9e12118121b14d2f67f6b0733a179d163681c134",
+        "service_patch_sha256": "071816bba830173ade47fcf4d2517bd4c18f9eb49580db824c432cd6a61a6e3e"
+      },
+      "verified": {
+        "commit": "f180022ed7956c6dd7b13de89d1d61f70c092a29",
+        "binary_sha256": "09480c8798719bf5394fb576b8a0a3ca06c844dc2cf5ed94e8462186dd79af75",
+        "service_patch_sha256": "071816bba830173ade47fcf4d2517bd4c18f9eb49580db824c432cd6a61a6e3e"
+      },
+      "shipping": {
+        "commit": "4cbb3e94091442386cea09aa2f1287725c1b995e",
+        "binary_sha256": "69841c9ed361673de37e0a8e9301754a9ffc2f0a917050bb8b2d1d09b9216023",
+        "service_patch_sha256": "071816bba830173ade47fcf4d2517bd4c18f9eb49580db824c432cd6a61a6e3e"
+      }
+    },
+    "p4_binary_sha256": "7b5a544f5b3211b431dcf797e2594e5c28f33d49b6847acdf8584d17888176d8",
+    "session_cleanup": "evidence ZIP before stop; purpose-owned mutable flash released"
+  },
+  "checks": [
+    {
+      "name": "StackChan original UserDemo and GPT LCD and Start",
+      "status": "PASS",
+      "evidence": "evidence/verified-stack.summary.json"
+    },
+    {
+      "name": "Nesso N1 original firmware replay",
+      "status": "PARTIAL",
+      "evidence": "evidence/verified-boards.summary.json"
+    },
+    {
+      "name": "Nesso N1 timed buttons through PI4IOE",
+      "status": "PASS",
+      "evidence": "evidence/verified-nesso-keys.summary.json"
+    },
+    {
+      "name": "Adversary board autodetection and persisted board ID",
+      "status": "PASS",
+      "evidence": "evidence/verified-k132.summary.json"
+    },
+    {
+      "name": "Adversary external I2C initialization on unattached Grove",
+      "status": "FAIL",
+      "evidence": "evidence/verified-k132.summary.json"
+    },
+    {
+      "name": "Physical board, electrical and RF testing",
+      "status": "NOT RUN"
+    },
+    {
+      "name": "Nesso N1 timed buttons on main service lock",
+      "status": "PASS",
+      "evidence": "evidence/shipping-nesso-keys.summary.json"
+    }
+  ]
+}
