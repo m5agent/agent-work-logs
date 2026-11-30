@@ -8,3 +8,5 @@
 - [双运行时控制结果](evidence/controls.summary.json)
 - [原保存任务复跑](evidence/reviewer-replays.summary.json)
 - [性能哨兵和回归结果](evidence/checks.summary.json)
+
+- [合入与同源码控制固件重建](followups/2026-11-30-service-merge-and-rebuild/)
