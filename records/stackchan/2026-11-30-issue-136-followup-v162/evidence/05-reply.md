@@ -1,6 +1,7 @@
 # Posted comment (2026-11-30)
 
-Posted as one comment on https://github.com/m5stack/StackChan/issues/136.
+Posted as one comment on https://github.com/m5stack/StackChan/issues/136:
+https://github.com/m5stack/StackChan/issues/136#issuecomment-7271837526
 The posted version appends the work-log permalink; this file keeps the text.
 
 ---
