@@ -1,0 +1,38 @@
+# Serial log markers for "woke again" vs "same conversation"
+# Source: 78/xiaozhi-esp32 @ v2.5.2 (the version used by StackChan v1.6.2)
+# Captured 2026-11-30
+
+## main/application.cc:902-904
+902:     auto state = GetDeviceState();
+903:     auto wake_word = audio_service_.GetLastWakeWord();
+904:     ESP_LOGI(TAG, "Wake word detected: %s (state: %d)", wake_word.c_str(), (int)state);
+
+## main/application.cc:978
+978:     ESP_LOGI(TAG, "Wake word detected: %s", wake_word.c_str());
+
+## main/application.cc:647 (assistant text)
+647:                     ESP_LOGI(TAG, "<< %s", text->valuestring);
+
+## main/application.cc:663 (server STT of microphone audio)
+663:                 ESP_LOGI(TAG, ">> %s", text->valuestring);
+
+## main/protocols/websocket_protocol.cc:161-166
+161:     websocket_->OnDisconnected([this]() {
+162:         ESP_LOGI(TAG, "Websocket disconnected");
+163:         if (on_audio_channel_closed_ != nullptr) {
+164:             on_audio_channel_closed_();
+165:         }
+166:     });
+
+## Interpretation
+- `Wake word detected: <word> (state: N)` = a wake event happened; N is the state at detection.
+  From Idle it is followed by a second `Wake word detected: <word>` when the channel opens
+  (ContinueWakeWordInvoke). From Speaking it enters the AbortSpeaking branch and there is no
+  second line.
+- Listening disables wake word detection (03 config evidence), so a conversation that merely
+  continues from TV speech shows only `>>`/`<<` lines and no wake line.
+- A successful tap in Listening prints `Websocket disconnected`; no `>>` lines should follow.
+
+## Sanitizing
+Keep line types and ordering. Replace the text after `>>` and `<<` (room speech/transcript),
+and strip MAC, Client-Id, SSID, activation code/token and any URL credentials.

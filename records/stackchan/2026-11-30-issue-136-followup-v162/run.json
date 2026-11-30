@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-30",
+  "kind": "issue",
+  "overall_status": "REVIEW",
+  "title": "StackChan #136 follow-up: v1.6.2 tap-to-end, re-listen path and serial log markers",
+  "source": {
+    "issue": "https://github.com/m5stack/StackChan/issues/136",
+    "pull_request": "",
+    "repository": "m5stack/StackChan",
+    "base_commit": "28b9f0c8bd6acd81cb3c70f1a93c3e373b39d400"
+  },
+  "hardware": {},
+  "firmware": {
+    "version": "v1.6.2",
+    "app_dependencies": {
+      "xiaozhi-esp32": "v2.5.2",
+      "esp-ml307": "39638f2a4e514e12ef5d8afc7241db5b9b394086",
+      "wake_model": "CONFIG_SR_WN_WN9L_HISTACKCHAN_TTS3"
+    }
+  },
+  "execution": {
+    "environment": "macOS; read-only source inspection; no v1.6.2 unit; local Device Service StackChan profile present but AI session unavailable",
+    "task_id": "",
+    "session_id": ""
+  },
+  "checks": [
+    {
+      "name": "v1.6.2 tap while listening closes audio channel",
+      "status": "REVIEW",
+      "evidence": "stackchan_display.cc:256-266; application.cc:817-818; websocket_protocol.cc:161-166; application.cc:570-577; esp_tcp.cc:128-152"
+    },
+    {
+      "name": "v1.6.2 tts stop re-enters listening",
+      "status": "REVIEW",
+      "evidence": "application.cc:629-638; Kconfig.projbuild:977-984; application.cc:1091-1099"
+    },
+    {
+      "name": "serial log markers for re-wake vs same conversation",
+      "status": "REVIEW",
+      "evidence": "application.cc:904, :978, :647, :663; websocket_protocol.cc:162"
+    },
+    {
+      "name": "OTA vs full flash flash scope",
+      "status": "REVIEW",
+      "evidence": "ota.cc:355-398; partitions.csv; ota.cc:261-267; sdkconfig.defaults:14-15"
+    },
+    {
+      "name": "hardware validation",
+      "status": "NOT RUN",
+      "evidence": "no v1.6.2 device or bound AI session"
+    },
+    {
+      "name": "virtual-device validation",
+      "status": "NOT RUN",
+      "evidence": "StackChan qemu-esp32s3 profile exposes touch/display/network but not a bound device with live AI session"
+    }
+  ],
+  "evidence": [
+    "evidence/01-v162-tap-path.txt",
+    "evidence/02-v162-relisten.txt",
+    "evidence/03-log-markers.txt",
+    "evidence/04-ota-vs-fullflash.txt",
+    "evidence/05-reply.md"
+  ],
+  "notes": [
+    "Only the v1.6.2-specific questions were answered; the 2026-11-18 analysis was referenced, not repeated.",
+    "No issue close, no push to m5stack/StackChan, no code changes."
+  ]
+}
