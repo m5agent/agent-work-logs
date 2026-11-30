@@ -4,6 +4,7 @@
 
 | 日期 | 对象 | 主题 | 状态 |
 | --- | --- | --- | --- |
+| 2026-11-30 | ESP Emulator | [Resident esp32sim issue-fix rollout](records/m5stack-esp-emulator/2026-11-30-resident-esp32sim-issue-fixes/) | PASS |
 | 2026-11-30 | ESP Emulator | [esp32sim 开放 Issue 诊断](records/m5stack-esp-emulator/2026-11-30-esp32sim-open-issue-triage/) | PARTIAL |
 | 2026-11-27 | nuxt-m5-docs | [火山与 ESP 知识库例行刷新](records/nuxt-m5-docs/2026-11-27-knowledge-base-refresh/) | PASS（两套远端回读、增量复跑与新增教程检索） |
 | 2026-11-27 | ESP Emulator | esp32sim catalog resident cutover | PASS | [查看](records/m5stack-esp-emulator/2026-11-27-esp32sim-catalog-cutover/) |
