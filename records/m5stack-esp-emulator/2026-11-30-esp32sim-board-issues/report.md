@@ -31,3 +31,15 @@ M5GFX 先下拉读取 GPIO5/6 和 GPIO8/9。GPIO5/6 双高才执行 VAMeter 探�
 - 以锁内 fork 单独重建的 Device Service 也得到相同 A/B 输入位与四个 guest 标记。主平台 Python 3.12 / Node 22 运行 2,598 项，11 项跳过，零失败；快照和相关校验通过。
 - 回归执行、版本和待完成项见 [run.json](run.json) 以及 [证据摘要](evidence/)。
 - 回滚通过撤回本次板级提交或服务补丁，并以先前的锁定运行时重建。常驻服务未切换。
+
+
+## 回归补验与交付
+
+- 最终 K132 文档 10/10，另外 stock UIFlow2 的界面、输入和 REPL 成功。StackChan 25 个可执行案例通过，nfc-2 保留 DOCS-DEFECT。CoreS3 与 ADV 分别维持 15/15 和 11/11。
+- Tab5 检查器记录 25 PASS、1 DOCS-DEFECT 和 2 NOT RUN。音频原例中的 `##include` 是保留的文档缺陷。固定文档没有独立 RS485 或 UIFlow2 板例程，两个 stock UIFlow2 固件的启动和 REPL 已执行。
+- Tab5 复用了初次完成的用例。Maker Fighter 首轮在宿主 150 秒上限时只运行了 3.349 个来宾秒。后续给宿主 720 秒，保持原定来宾时长和输入，三个 HID 用例均通过。Arduino ESP32 3.3.13 重建的 USB SDK 例在基线和候选均未完成枚举。以 M5Stack Arduino 3.2.5 和相应 P4 SDK 从已归档源码重建后，两条路径均在原 4 个来宾秒内完成枚举、READ(10) 与扇区 4 校验。编译使用已安装的 RISC-V 工具 2610 与 esptool 5.3.1。
+- [Nesso A/B 服务 PR #302](https://github.com/m5agent/m5stack-esp-emulator/pull/302) 以 `f523825a38206945a5e024ac5c87216592670a34` 通过 platform-contracts 和 network-namespace-policy CI 后并入。新 head 以锁内运行时再次得到四个来宾串口标记及 PI4IOE 两组输入位。前一阶段的应用复验使用 `cbfe7e085b0b590087a0bb54ac01c2bcd05ca2b0` 的服务，运行时覆盖为候选 fork 源码。
+- [回归状态及版本](evidence/regression.summary.json)、[Tab5 用例与摘要](evidence/tab5.summary.json)、[最新服务按键证据](evidence/shipping-verified-nesso-keys.summary.json)。
+
+- release Rust workspace 2,049 通过、零失败，另 34 个 opt-in 外部用例经 `--skip external_` 过滤。缺少 P4 固件的首轮失败已保留，补取并校验固定固件后重跑。原生和 WASM Clippy 均通过。最终主仓 Python 3.12 运行 2,600 项，11 跳过、零失败，四项生成物校验及 diff/PR 范围检查通过。
+- fork [m5/fix-issue-boards](https://github.com/m5agent/esp32sim/tree/m5/fix-issue-boards) 已推送到 `d9f3d0392318aa10b6c18c039ade372fdc328286`，候选执行提交的源码树与此分支头相同。分支待协调合入，所有执行使用独立运行环境。
