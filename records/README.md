@@ -18,6 +18,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
+| 2026-11-30 | ESP Emulator | Device Service default qualification follow-up | PARTIAL (virtual-device validation) | [查看](m5stack-esp-emulator/2026-11-30-device-service-defaults-followup/) |
 | 2026-11-30 | M5Stack 固件归档 | Git 历史清理和全量 LFS 回读 | `PASS`（主线树一致，1,079 个 LFS 对象和 358 个固件清单通过） | [查看](m5stack-firmware-archive/2026-11-30-history-maintenance/) |
 | 2026-11-29 | M5GFX | #424 追加：0.3.1 收录了 #427 的保持 SDA 释放修正 | `PARTIAL`（code-level + host 34/34・44 例 + virtual-device 启动；Core2 / StickS3 板型判定与绘图 PASS；保持 SDA 路径、C5 実機、0.3.1 其他改动 NOT RUN） | [查看](m5gfx/2026-11-17-issue424-held-sda-stop/followups/2026-11-29-031-release-verify/) |
 | 2026-11-29 | M5GFX | #451 复验 0.3.1：C6 上 M5GFX 初始化后的 Arduino SPI 时钟 | `PASS`（virtual-device validation：sel=0 XTAL，8/2 MHz 保持；面板 40 MHz 写入与画面不变；SCLK 波形、实机、C2、LovyanGFX 运行 NOT RUN） | [查看](m5gfx/2026-11-29-issue451-031-reverify/) |
