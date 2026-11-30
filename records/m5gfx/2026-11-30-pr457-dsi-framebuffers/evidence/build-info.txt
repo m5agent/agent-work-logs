@@ -1,0 +1,51 @@
+M5GFX #457 build and runtime facts
+==================================
+
+Source
+------
+- Repository: m5stack/M5GFX
+- Base: d7b66e807510f9acf6674fac99f72447a8472684 (develop, merge of #454 / 0.3.1)
+- Head: 444814dc9a5cce6a65666d67bebfd82ab3d2e969 (PR #457)
+- Diff: 11 files, +178 / -26
+- PR state at review: OPEN, MERGEABLE, mergeStateStatus CLEAN, 0 comments / 0 reviews
+- CI at head: 40/40 checks pass (evidence/ci-checks.txt)
+
+Toolchain
+---------
+- arduino-cli 1.6.0 (Homebrew)
+- FQBN: esp32:esp32:m5stack_tab5
+- Arduino-ESP32 core: 3.3.13
+- ESP-IDF under that core: 5.5.6 (esp_idf_version.h in the esp32p4-libs 3.3.13 package)
+- M5GFX input: PR head 444814d copied to ./libs/M5GFX (rsync, .git excluded)
+- The compiled dependency file resolves M5GFX sources from ./libs/M5GFX, not the core bundle.
+
+Build commands (run from the review workspace)
+----------------------------------------------
+arduino-cli compile --fqbn esp32:esp32:m5stack_tab5 --libraries ./libs --build-path probe457/build probe457
+arduino-cli compile --fqbn esp32:esp32:m5stack_tab5 --libraries ./libs --build-path probe_default/build probe_default
+arduino-cli compile --fqbn esp32:esp32:m5stack_tab5 --libraries ./libs --build-path probe3/build probe3
+arduino-cli compile --fqbn esp32:esp32:m5stack_cores3 --libraries ./libs --build-path probe_s3/build probe_s3
+
+Images (16 MiB merged flash, sha256)
+------------------------------------
+two-buffer probe     39ce51f567b4bbaaf8c2174e76710949c078699b99fb98c7794e3a9ad73f1ae1
+default probe        4b70010ddedb8471c336a49595842bc1a44ea45ee10381624488b5de674bb4e4
+three-buffer probe   9ad0059e0fd3d26957f13e28300c63004828d48ae25d83ec028d8bd6b26aa992
+base 0.3.1 probe     ed818481bd71ae4d6042486d5a8f0cd6a75bc3609d219d2dda242d6070a692d0
+
+The base probe was built earlier from the 0.3.1 library in issue456/libs/M5GFX.
+`diff -rq` against a clean d7b66e8 worktree reports no differences, so it is the
+0.3.1 source at the PR base.
+
+Host tests
+----------
+cd <pr457 worktree>
+CXX=clang++ sh test/board_detect/run.sh
+Result: C++ test programs: 34 passed (exit 0); full output in evidence/host-tests.txt.
+
+Non-P4 compile check
+--------------------
+The same PR-head library compiles for esp32:esp32:m5stack_cores3
+(ESP32-S3, 448283 bytes program / 23916 bytes globals). This checks that the
+P4-guarded declarations and the unconditional M5GFX header changes do not break
+a non-P4 target; it was not run.

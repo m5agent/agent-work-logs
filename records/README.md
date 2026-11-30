@@ -24,6 +24,7 @@
 | 2026-11-30 | ESP Emulator | esp32sim 浏览器编辑器、ADV 键盘与 CoreS3 音频 | PARTIAL（browser-WASM virtual-device validation） | [查看](m5stack-esp-emulator/2026-11-30-esp32sim-browser-workbench/) |
 | 2026-11-30 | ESP Emulator | esp32sim review-sta 夹具和保存任务对照 | PARTIAL | [查看](m5stack-esp-emulator/2026-11-30-esp32sim-review-sta/) |
 | 2026-11-30 | ESP Emulator | StackChan、Nesso N1 与 Cardputer 板级复验 | PARTIAL | [查看](m5stack-esp-emulator/2026-11-30-esp32sim-board-issues/) |
+| 2026-11-30 | M5GFX | #457 Panel_DSI 可申请 1–3 块 DPI 帧缓冲 | `PARTIAL`（virtual-device validation：Tab5 720×1280 默认 1 块、2/3 块分配与 1↔0 换页帧；host 34/34、CI 40/40；真机、LT8912B、IDF 6.x 运行时、分配失败路径 NOT RUN） | [查看](m5gfx/2026-11-30-pr457-dsi-framebuffers/) |
 | 2026-11-30 | ESP Emulator | esp32sim 开放 Issue 复验 | PARTIAL | [查看](m5stack-esp-emulator/2026-11-30-esp32sim-open-issue-triage/) |
 | 2026-11-30 | ESP Emulator | Pages round 2 browser gate | PARTIAL (browser-WASM virtual-device validation) | [查看](m5stack-esp-emulator/2026-11-30-browser-round2-release-gate/) |
 | 2026-11-30 | ESP Emulator | Device Service default qualification follow-up | PARTIAL (virtual-device validation) | [查看](m5stack-esp-emulator/2026-11-30-device-service-defaults-followup/) |

@@ -1,0 +1,24 @@
+Frame color check (720 x 1280 RGB565, captured from the Tab5 DSI scanout)
+=========================================================================
+PNG files in this directory were converted to BMP and every pixel was counted.
+
+frame-buffer1-red.png
+  sha256 515463f8923de28303aebb8b26d9e385d5fcaec7003b29c83e0d1877b9e8d680
+  unique colors: 1
+  (255, 0, 0): 921600 pixels  (all pixels)
+
+  This frame was captured 1 s after the serial marker "SHOW_B1", which follows
+  esp_lcd_panel_draw_bitmap(handle, 0, 0, 720, 1280, buffer1) after buffer 1 was
+  filled with RGB565 0xF800.
+
+frame-buffer0-green.png
+  sha256 6c21664be07a8cb2c54e11aab3478dd9ee12753b26e474424c22040eb100eabd
+  unique colors: 1
+  (0, 255, 0): 921600 pixels  (all pixels)
+
+  This frame was captured 1 s after "SHOW_B0": M5GFX fillScreen(0x07E0) writes
+  into buffer 0, then esp_lcd_panel_draw_bitmap(..., buffer0) switches the
+  scanout back. The green full frame proves the scanout followed buffer 0.
+
+The two frames are byte-different and single-colour, so the buffer switch is
+observable in the captured panel output, not inferred from serial alone.

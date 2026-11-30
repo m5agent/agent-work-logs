@@ -1,0 +1,58 @@
+IDF esp_lcd_dpi_panel_get_frame_buffer: why the trailing nullptr is correct
+==========================================================================
+
+ESP-IDF v5.5.6 (the runtime used by the Tab5 probe; Arduino-ESP32 3.3.13)
+--------------------------------------------------------------------------
+Source: https://github.com/espressif/esp-idf/blob/v5.5.6/components/esp_lcd/dsi/esp_lcd_panel_dpi.c#L412-L429
+
+412  esp_err_t esp_lcd_dpi_panel_get_frame_buffer(esp_lcd_panel_handle_t panel, uint32_t fb_num, void **fb0, ...)
+413  {
+414      ESP_RETURN_ON_FALSE(panel, ESP_ERR_INVALID_ARG, TAG, "invalid argument");
+415      esp_lcd_dpi_panel_t *dpi_panel = __containerof(panel, esp_lcd_dpi_panel_t, base);
+416      ESP_RETURN_ON_FALSE(fb_num && fb_num <= dpi_panel->num_fbs, ESP_ERR_INVALID_ARG, TAG, "invalid frame buffer number");
+417      void **fb_itor = fb0;
+418      va_list args;
+419      va_start(args, fb0);
+420      for (uint32_t i = 0; i < fb_num; i++) {
+421          if (fb_itor) {
+422              *fb_itor = dpi_panel->fbs[i];
+423              fb_itor = va_arg(args, void **);
+424          }
+425      }
+426      va_end(args);
+427      return ESP_OK;
+428  }
+
+The loop consumes one va_arg after the last output pointer. With no extra
+argument that read is past the caller-supplied list; passing a trailing
+`static_cast<void**>(nullptr)` makes the extra read defined, and the loop ends
+without writing through it. This is the form added by PR #457. The 2-buffer and
+3-buffer probes ran on IDF 5.5.6 and returned distinct non-null buffers, so this
+path is exercised, not only read.
+
+ESP-IDF v6.1 (local source tree; same API, guarded last read)
+-------------------------------------------------------------
+components/esp_lcd/dsi/esp_lcd_panel_dpi.c, around lines 399-421:
+
+static void esp_lcd_dpi_panel_get_frame_buffer_v(esp_lcd_dpi_panel_t *dpi_panel, uint32_t fb_num, void **fb0, va_list args)
+{
+    void **fb_itor = fb0;
+    for (uint32_t i = 0; i < fb_num; i++) {
+        if (fb_itor) {
+            *fb_itor = dpi_panel->fbs[i];
+            if (i < fb_num - 1) {  /* Only get next arg if we're not at the last iteration */
+                fb_itor = va_arg(args, void **);
+            }
+        }
+    }
+}
+
+In 6.x the extra argument is ignored, so the same call is safe there too. IDF 6.x
+runtime was NOT exercised in this review (the available Tab5 runtime is IDF 5.5.6).
+
+Buffer count contract
+---------------------
+The same source rejects `fb_num > dpi_panel->num_fbs` with ESP_ERR_INVALID_ARG
+(v5.5.6 line 416). `Panel_DSI::init_dpi()` passes `_config_detail.fb_num` to
+`esp_lcd_new_panel_dpi()`, so requesting a count larger than the allocated one
+cannot succeed; the PR's 1..3 clamp matches the IDF limit of 3.
