@@ -1,0 +1,13 @@
+# StopWatch portable review-sta qualification
+
+[#238](https://github.com/m5agent/m5stack-esp-emulator/issues/238) tracks same-guest network review. The earlier versioned matrix used size- and chip-matched Wi-Fi controls on 24 esp32sim devices, plus PaperColor. [Board matrix](https://github.com/m5agent/agent-work-logs/blob/e689405fa594ef4999bb81f34c230839b531e910/records/m5stack-esp-emulator/2026-11-30-esp32sim-review-sta/report.md)
+
+Both isolated StopWatch sessions used esp32sim `b3593809c5079014eef8cbc3abd4bce94eb9901f`, original Demo Plus V0.6-OPT `606aac7831cb4ca2bd45fdac40f0755fc918d1c7772caeaafa7965ef72c64bac` and the saved NVS `6e1f5296e41a7f2a3ed94e2898d030e10d259cb6d9e2f0fbef90d6f6c87974fd`. The six saved button, touch and drag inputs retained their original coordinates and durations. A separate native RGB crop set verifies the same UI transitions. The exact Wi-Fi menu label uses the existing 12-pixel scroll tolerance, centered on the observed native location.
+
+After the last input, the guest logged `Got IP:` and stayed in observation for 60 seconds. Each stopped capture contained one complete DHCP DORA transaction and passed fixture-only isolation. The captures contain ARP and DHCP, zero non-DHCP DNS requests and zero bidirectional TCP or UDP application flows.
+
+The saved release notes claim Wi-Fi in Settings. The saved source URL is empty. The upstream donor's Settings worker updates the Wi-Fi toggle and status. Its network handler starts the station with saved credentials and updates the connected address. Those code paths provide no post-DHCP application trigger. The exact release capture supports the same observation for the six-step saved path. [Settings worker](https://github.com/m5stack/M5StopWatch-UserDemo/blob/81099c784991dc77f522de1a5bf62ec5de9ae0b5/main/apps/app_setup/workers/device.cpp#L464-L490) [Station handler](https://github.com/m5stack/M5StopWatch-UserDemo/blob/81099c784991dc77f522de1a5bf62ec5de9ae0b5/main/hal/hal_network.cpp#L221-L254)
+
+The ESP-IDF v5.5.4 StopWatch 16 MiB control was built from the repository's `tests/network/review_sta_controls` source. It passed WPA2, DHCP, DNS, HTTP GET/POST, TCP, UDP and MQTT in the same portable bridge and the finalized capture passed isolation. The original job's generic post-DHCP application-traffic criterion remains application-scope-limited for these inputs. The saved station setup and its transport control have separate results.
+
+The prior replays still had application-specific navigation cases and the separate `native_sta_operation` contract without portable parity. The original managed worker uses its legacy QEMU scope. Managed worker qualification is tracked independently. These results use virtual devices. Physical measurements were not run.
