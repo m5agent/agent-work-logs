@@ -48,6 +48,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 链接 |
 | --- | --- | --- | --- | --- |
+| 2026-12-01 | ESP Emulator | PaperColor and StackChan native Device Service qualification | PASS (virtual-device validation) | [Report](records/m5stack-esp-emulator/2026-12-01-native-papercolor-stackchan-defaults/) |
 | 2026-12-01 | ESP Emulator | Paper PM1 and SPI SD integration | PASS (virtual-device validation) | [Report](records/m5stack-esp-emulator/2026-12-01-esp32sim-paper-power-sd-integration/) |
 | 2026-11-30 | ESP Emulator | Atom S3 headless reviewer qualification | PASS (five-board verdict parity); PARTIAL (camera HTTP) | [查看](records/m5stack-esp-emulator/2026-11-30-atom-s3-review-readiness/) |
 | 2026-11-30 | ESP Emulator | esp32sim reviewer job parity | PARTIAL (virtual-device validation) | [Report](records/m5stack-esp-emulator/2026-11-30-esp32sim-reviewer-job-parity/) |
