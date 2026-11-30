@@ -1,0 +1,10 @@
+# 两个 CoreS3 UIFlow2 v2.5.3 驱动问题
+
+虚拟设备验证。CoreS3 stock 固件 `b9fe8334023c1b1f95e7c51b3a63724e621a6789812083848ed3ea7eaa332d49`，例程版本 `a61a29409f09f1f4bebae05e15c4bd6dcc4956b6`，固件对应源码 `db526eccc003335a89c3237112fcf2d1eb2d0904`。工作台导入与核对原 Python 的 SHA-256，再用浏览器 UART 运行。各自的原例程都复现了驱动错误。
+
+- USB Module 键盘。原例程 `ee30e7097ab557d64ef34348d5e0cf4091b83f535d6747252658aa148e285d64`。esp32sim `0589dec1a1d0e984f8ddce6c4c2656fc0952b0c5`，WASM `85c69f609c6f6e85b1c25ef89232e04c998ec51312e68a31f0f4ffb79e55e55a`。插入协议值 1 的标准 Boot HID 键盘，来宾经接到 GPIO1/GPIO10 的真实 SPI 完成 17 笔 USB 传输，串口打印 `HID: 1`。配置解析在 IN 端点打开前，于 `usb_hid.py:309` 抛出 `IndexError`。318–326 行按位与优先于比较，`34 & 1` 得到 0，跳过键盘分支；偏移增加 25 后越过长度 34 的配置描述符。相同 MAX3421E 控制器用鼠标原例程成功配置并收取两条移动报告。未挂接会话拒绝 USB 输入。 [原例程](https://github.com/m5stack/uiflow-micropython/blob/a61a29409f09f1f4bebae05e15c4bd6dcc4956b6/examples/module/usb/cores3_module_usb_kb_example.py) [固件解析](https://github.com/m5stack/uiflow-micropython/blob/db526eccc003335a89c3237112fcf2d1eb2d0904/m5stack/libs/module/usb_hid.py#L307-L329)
+- Buzzer。原例程 `25c23f37bec96da19e50a2091d249e7b85ec4a0bf7ebe233284c610e58fc7a87`。esp32sim `d4647296f8ba483480d8fbc19300d87e1d5523a9`，WASM `dafc7639672976ab86ecbaa3bcf49b0570e4be24614e7732bbd6a4238ed57829`。点击虚拟屏后，GPIO9 上出现来宾配置的 4 kHz、125 µs 高电平，但线程在 `SoftTimer.update:60` 抛出 `TypeError: function takes 1 positional arguments but 2 were given`，PWM 未结束。计时器向回调传入 `tim`，`Haptic._cb(self)` 缺少参数。独立对照在同一固件和工作台接过参数，触屏后观察到 60.3 ms 虚拟时间内截止，并打印 `SOFT_TIMER_CALLBACK_ACCEPTED`。 [原例程](https://github.com/m5stack/uiflow-micropython/blob/a61a29409f09f1f4bebae05e15c4bd6dcc4956b6/examples/unit/buzzer/cores3_buzzer_example.py) [Haptic 回调](https://github.com/m5stack/uiflow-micropython/blob/db526eccc003335a89c3237112fcf2d1eb2d0904/m5stack/libs/driver/haptic.py#L25-L33) [SoftTimer 调用](https://github.com/m5stack/uiflow-micropython/blob/db526eccc003335a89c3237112fcf2d1eb2d0904/m5stack/libs/driver/soft_timer.py#L54-L60)
+
+这两条计为原固件 API 问题。工作台预设继续只接纳已通过的原例程。
+
+[串口、控制器计数、输入和帧摘要](evidence.summary.json)
