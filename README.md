@@ -48,6 +48,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 链接 |
 | --- | --- | --- | --- | --- |
+| 2026-11-30 | ESP Emulator | ESP32sim final Device Service default candidate | PARTIAL (virtual-device validation) | [查看](records/m5stack-esp-emulator/2026-11-30-esp32sim-final-device-defaults/) |
 | 2026-11-30 | ESP Emulator | StackChan SCSCL UART framing | PASS (virtual-device validation) | [查看](records/m5stack-esp-emulator/2026-11-30-stackchan-servo-framing/) |
 | 2026-11-30 | M5Stack Web Design | 品牌标志、favicon 与页面编排 | `PASS`（示例与发布回读） | [查看](records/m5stack-web-design/2026-11-30-brand-identity-and-art-direction/) |
 | 2026-11-30 | CoreS3-UserDemo | #5 退出相机后触摸失效修复 | `PARTIAL`（code-level verification + virtual-device no-regression；M5CoreS3/M5CoreS3SE 构建 PASS；真机与失败路径 NOT RUN） | [查看](records/m5stack-github/2026-11-30-cores3-userdemo-pr-5-camera-touch/) |
