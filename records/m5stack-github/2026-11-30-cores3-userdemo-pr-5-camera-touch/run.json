@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-30",
+  "kind": "pr_review",
+  "overall_status": "PARTIAL",
+  "title": "CoreS3-UserDemo PR #5 camera-touch fix review",
+  "source": {
+    "issue": "https://github.com/m5stack/CoreS3-UserDemo/issues/4",
+    "pull_request": "https://github.com/m5stack/CoreS3-UserDemo/pull/5",
+    "repository": "m5stack/CoreS3-UserDemo",
+    "base_commit": "1fe846a",
+    "head_commit": "b4f60d4"
+  },
+  "hardware": {},
+  "firmware": {
+    "board": "M5CoreS3",
+    "target": "esp32s3",
+    "framework": "Arduino 2.0.7 (PlatformIO espressif32 6.1.0)",
+    "libraries": {
+      "M5GFX": "0.1.17",
+      "M5Unified": "0.1.17",
+      "esp32-camera": "2.0.x",
+      "lvgl": "8.3.4"
+    },
+    "pr_app_sha256": "2c3cb3a55327dfe48217a986d29bce86bd0659739bb0bea12f07fc854d309f0d",
+    "base_app_sha256": "4f663fc83227fef822b6ef59ada218ba866e8bf773367373fd5616e3dea2203a",
+    "se_app_sha256": "3bf4bcf6e156bbe237f32bb35c265bca15e090b4ea375eafa0ae345b2bb94d7d",
+    "bootloader_sha256": "0a146b9d9521a9662896084670699806ba53952def041e637aa2eba3639c3494",
+    "partitions_sha256": "56dab4cbb7cc56f659445b762a33400197dbfb9f088c32b7a365289f4b3c0133",
+    "composed_pr_sha256": "39586eea8ee1b86643533272afa19de636e2bc37e93c90a7231657e46dfca91b",
+    "composed_base_sha256": "2b5dc94e82d27ef0c9d24f3b877b480900d7e7cfa792abad420ac19eb96cd0a8",
+    "shipped_v05_sha256": "89bc0eac0affbad8fd468268ed6b5aa7c299a1a4d170fd9561287963b288bd6a"
+  },
+  "execution": {
+    "environment": "macOS build host; local Device Service cores3 profile with esp32sim runtime; no physical hardware",
+    "task_id": "",
+    "session_id": "redacted"
+  },
+  "checks": [
+    {
+      "name": "build M5CoreS3 at PR head b4f60d4",
+      "status": "PASS",
+      "detail": "SUCCESS; 6,795,661 / 7,340,032 bytes Flash (92.6%)",
+      "evidence": "evidence/build-pr5-m5cores3.txt"
+    },
+    {
+      "name": "build M5CoreS3SE at PR head b4f60d4",
+      "status": "PASS",
+      "detail": "SUCCESS; 6,008,153 / 7,340,032 bytes Flash (81.9%)",
+      "evidence": "evidence/build-pr5-m5cores3se.txt"
+    },
+    {
+      "name": "build M5CoreS3 at base 1fe846a",
+      "status": "PASS",
+      "detail": "SUCCESS; 6,795,645 / 7,340,032 bytes Flash (92.6%)",
+      "evidence": "evidence/build-base-m5cores3.txt"
+    },
+    {
+      "name": "virtual CoreS3 run of PR head image",
+      "status": "PASS",
+      "detail": "StartUp -> HomeMenu -> Camera -> HomeMenu -> TOUCH; console and frames confirm both page transitions",
+      "evidence": "evidence/serial-pr5.txt, evidence/frame-pr5-camera.png, evidence/frame-pr5-touch-app.png"
+    },
+    {
+      "name": "virtual CoreS3 run of base image",
+      "status": "PASS",
+      "detail": "Same sequence also passes; the pre-fix defect is not reproduced, so this is not proof of the fix",
+      "evidence": "evidence/serial-base.txt, evidence/frame-base-camera.png, evidence/frame-base-touch-app.png"
+    },
+    {
+      "name": "virtual CoreS3 run of shipped V0.5 image",
+      "status": "PASS",
+      "detail": "Same sequence also passes; additional confirmation that the model does not show the hardware symptom",
+      "evidence": "evidence/runtime-comparison.md"
+    },
+    {
+      "name": "code-level bus and clock lifecycle review",
+      "status": "PASS",
+      "detail": "M5GFX release ends Wire1; camera SCCB uses I2C1; i2c_driver_delete disables the I2C1 clock; M5GFX direct-register touch does not re-enable it; begin reinstalls the driver",
+      "evidence": "evidence/source-refs.md"
+    },
+    {
+      "name": "physical CoreS3 runtime",
+      "status": "NOT RUN",
+      "detail": "No local CoreS3; author A/B is the only hardware evidence",
+      "evidence": ""
+    },
+    {
+      "name": "esp_camera_init failure path runtime",
+      "status": "NOT RUN",
+      "detail": "Build only; source note: early err path leaves SCCB driver installed, so begin() cannot install M5 driver; CameraDeinit does the actual restore",
+      "evidence": "report.md"
+    },
+    {
+      "name": "CoreS3 SE runtime",
+      "status": "NOT RUN",
+      "detail": "Camera page is compiled out under M5CORES3SE",
+      "evidence": ""
+    }
+  ],
+  "evidence": [
+    "evidence/build-pr5-m5cores3.txt",
+    "evidence/build-pr5-m5cores3se.txt",
+    "evidence/build-base-m5cores3.txt",
+    "evidence/serial-pr5.txt",
+    "evidence/serial-base.txt",
+    "evidence/frame-pr5-camera.png",
+    "evidence/frame-pr5-touch-app.png",
+    "evidence/frame-base-camera.png",
+    "evidence/frame-base-touch-app.png",
+    "evidence/pr5.diff",
+    "evidence/source-refs.md",
+    "evidence/runtime-comparison.md"
+  ],
+  "notes": [
+    "The virtual device cannot discriminate pre-fix from post-fix; both builds keep touch working.",
+    "The failure-path comment overstates what the added begin() does in the early err branch; not a regression.",
+    "No local patch: this record reviews an external PR."
+  ]
+}
