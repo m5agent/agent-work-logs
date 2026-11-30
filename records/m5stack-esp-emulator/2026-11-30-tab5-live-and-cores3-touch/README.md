@@ -6,3 +6,5 @@
 - CoreS3 官方 v2.5.3 应用运行原 M5Switch Python，点击原生面板的实际可见开关中心时顺序触发两次事件。浏览器路径仍待复验。[证据](evidence/273-cores3.summary.json)
 
 [复现](report.md) · [机器记录](run.json)
+
+[后续浏览器与外设候选复验](./followups/esp32sim-candidate/)
