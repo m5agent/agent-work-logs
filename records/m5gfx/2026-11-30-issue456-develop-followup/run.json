@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-30",
+  "kind": "issue",
+  "overall_status": "PARTIAL",
+  "title": "M5GFX #456 follow-up: does develop's setBufferCount path let the app drop its local patch?",
+  "source": {
+    "issue": "https://github.com/m5stack/M5GFX/issues/456",
+    "pull_request": "https://github.com/m5stack/M5GFX/pull/457",
+    "repository": "m5stack/M5GFX",
+    "develop_commit": "95053731739d1bd5181a4bf98dda447b36293318",
+    "pr_head_commit": "444814dc9a5cce6a65666d67bebfd82ab3d2e969",
+    "note": "diff between PR head 444814d and the develop merge 9505373 is empty for src/M5GFX.{h,cpp}, src/lgfx/v1/panel and src/lgfx/v1/platforms/esp32p4"
+  },
+  "hardware": {},
+  "firmware": {
+    "toolchain": "arduino-cli 1.6.0; Arduino-ESP32 3.3.13; ESP-IDF 5.5.6; FQBN esp32:esp32:m5stack_tab5",
+    "libraries": "M5GFX develop 9505373 in ./libs/M5GFX; M5Unified 0.3.1 (fb20bf9) in ./libs/M5Unified",
+    "sketch": "code/probe_dev.ino (public API only: setBufferCount, M5.begin, getBuffer, getPanelHandle)",
+    "merged_bin_sha256": "0d75f096e3c55462201e680b9eaf7c18b03ed594b48154bc919e96168430872e",
+    "merged_size_bytes": 16777216
+  },
+  "execution": {
+    "environment": "macOS arm64; local Device Service tab5 profile, esp32sim runtime, board m5stack-tab5, 720x1280 DSI frame capture, 16 MiB flash / 32 MiB PSRAM; no physical hardware",
+    "runtime_identity": {
+      "commit": "95c38ee42a52d3523b1e11aae1b9506383a16d39",
+      "binary_sha256": "06c3d9c9743dc64a92bc81cfa4af4c2baff017d09124250a1051a1854ca280b8",
+      "rom_sha256": "948f2c7d108d04a9c3a982f9c1c498fb17f2c4a68abc51f87782592034d7ce44"
+    },
+    "session": "3e3e2ba6c4374045910f2828e66013e2",
+    "frames": {
+      "buffer1_quadrants_sha256": "0525ce42709a7adca067f619c1ae2746d6ee5adafb7a0ac8afdaafa72322846c",
+      "buffer0_magenta_sha256": "1ac6b8dce9c692d0982caae4c6a65e73250a3759259d05948f4bba0d18e99bc0",
+      "size_px": [720, 1280]
+    }
+  },
+  "checks": [
+    {
+      "id": "develop-api-present",
+      "status": "PASS",
+      "detail": "develop 9505373: Panel_FrameBufferBase::getBuffer/getBufferCount, Panel_DSI::fb_num/getPanelHandle, M5GFX::setBufferCount; no setDrawBuffer/setFrameBuffer anywhere in src"
+    },
+    {
+      "id": "m5-begin-path-allocates-2",
+      "status": "PASS",
+      "detail": "M5.Display.setBufferCount(2) before M5.begin(): board=22, allocated=2, b0/b1 distinct (b1-b0=1843264), handle non-null, PSRAM delta 3687180 B"
+    },
+    {
+      "id": "draw-target-stays-buffer0",
+      "status": "PASS",
+      "detail": "getBuffer()==getBuffer(0) after init; fillScreen(0x001F) writes 0x001f into b0 and leaves b1 all zero (b1 checksum unchanged)"
+    },
+    {
+      "id": "flip-to-buffer1",
+      "status": "PASS",
+      "detail": "buffer 1 filled with 4 quadrants and passed to esp_lcd_panel_draw_bitmap: captured frame is exactly the 4 quadrant colours"
+    },
+    {
+      "id": "flip-to-buffer0",
+      "status": "PASS",
+      "detail": "fillScreen(0xF81F) + draw_bitmap(..., b0): captured frame is 100% magenta; buffer 1 checksum unchanged"
+    },
+    {
+      "id": "draw-buffer-switch-api",
+      "status": "NOT RUN",
+      "detail": "no public API exists on develop; _lines_buffer stays protected"
+    },
+    {
+      "id": "physical-tab5",
+      "status": "NOT RUN",
+      "detail": "no Tab5 hardware on this host"
+    }
+  ],
+  "published_reply": {
+    "issue_comment": "https://github.com/m5stack/M5GFX/issues/456",
+    "language": "en",
+    "policy": "one comment; no close, no push, no change to the upstream repository"
+  },
+  "limits": [
+    "virtual-device validation only; no physical Tab5",
+    "single-frame switch, no flip cadence or tearing measurement",
+    "Panel_LT8912B, IDF 6.x runtime, CoreP4X and StamP4XHub not exercised"
+  ]
+}
