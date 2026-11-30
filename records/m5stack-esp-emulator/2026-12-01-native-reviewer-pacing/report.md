@@ -1,0 +1,9 @@
+# Native reviewer control under host load
+
+The [PR #332 rollout](https://github.com/m5agent/agent-work-logs/blob/06532c4c51de3d1c867d991d8094811dc5c72a75/records/m5stack-esp-emulator/2026-12-01-native-device-default-rollout/report.md) restored the previous review worker and profile after Tab5, PaperColor and StackChan observation failures. The three failed leases used the verified native runtime and the enabled scoped map. The service accepted the configured bearer scope. Its retained observation database passed the SQLite integrity check.
+
+The ordinary isolated clone returned all three reviewer verdicts as `SIM_VERIFIED`, both with and without concurrent runtime-omitted watcher leases. The clone used the same worker launch arguments and reviewer settings, with separate state, endpoint and token. The native socket reader previously closed the channel after five seconds with no message. A seven-second pause of the owned StackChan guest reproduced `E_SIM_OBSERVATION_INCOMPLETE` and frame HTTP 503 on that baseline. The trace confirms the mechanism for the controlled run. Exact scheduling delays in the original resident failure were unmeasured.
+
+The candidate keeps the native control stream open across a bounded 15-second idle interval. The staged reviewer uses an 18-second native observation request limit and a 30-second initial native nonblank-frame window. The same readiness predicate, 60-second observation window and playback assertions apply. The patched controlled pause returned `SIM_VERIFIED`; one successful native input request took 8.175 seconds. The three patched reviews also returned `SIM_VERIFIED` under sustained watcher replay. All shadow reviews explicitly disabled submission and stopped their leases.
+
+This archive records the isolated validation. A live worker and profile cutover requires its own drain checks and canaries.
