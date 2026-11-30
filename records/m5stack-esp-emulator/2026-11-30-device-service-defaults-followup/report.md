@@ -40,7 +40,7 @@ PaperMono's standalone harness recovered the original FAT image `30e8fcb56ada928
 
 | Job | esp32sim | Legacy or remaining gate |
 | --- | --- | --- |
-| Core2 2048 | SIM_VERIFIED, exact app and boot context recovered | QEMU SIM_VERIFIED on same snapshot |
+| Core2 2048 | SIM_VERIFIED twice; staged run SIM_PARTIAL on board transition | Matching QEMU verdicts on all runs |
 | Tab5 UserDemo frame | SIM_PARTIAL on the saved Music Test touch | Legacy verifies. Aligned direct crops differ by one vertical pixel |
 | Tab5 UserDemo speaker | SIM_PARTIAL in saved replay | Legacy comparison also partial on its captured action |
 | Filesystem output | Guest SPIFFS proof passes, whole job SIM_PARTIAL / E_NO_FRAME | Exact /PROOF.TXT digest recovered |
@@ -49,6 +49,11 @@ PaperMono's standalone harness recovered the original FAT image `30e8fcb56ada928
 | Network/STA | Offline job admitted | Managed STA NOT RUN |
 | StickS3 provisioning | Paired speaker path passes separately | Managed provisioning prerequisite unavailable |
 | CardputerDict | SIM_PARTIAL / E_CARDPUTER_PRONUNCIATION_ENVIRONMENT | Trusted pronunciation environment unavailable |
+| Cardputer SD read | SIM_VERIFIED on prior saved replay | QEMU SIM_VERIFIED |
+| Dial encoder | SIM_PARTIAL on the historical paired job | QEMU SIM_PARTIAL |
+| CoreS3 joystick Unit | SIM_VERIFIED on prior saved replay | QEMU SIM_VERIFIED |
+| Crash | SIM_PARTIAL / E_NO_FRAME on the historical native run | QEMU SIM_PARTIAL / E_SIM_APP_CRASH |
+| SD write | SIM_PARTIAL on PaperDIY | QEMU SIM_PARTIAL |
 | Saved display jobs | See device table | Same-image receipts retained per device |
 
 For Core2 2048 the original app SHA is `41db3680f167565dc3ba06e30493e5bb9d6985ee2c5c9e7706940d003a1fdcaa` and the vendor boot context SHA is `bfaa9203100a802de6a762217debc3cce269844e2caca7730155cd9bc02bf2d7`. The reviewer composes `cd13c9bc7594ea3ad1994b1192d7bdd620ab1e6fa2adb2abf23152ebd80020d8`, reads the board from two stable captures, then evaluates the four directions using its original board-transition checker. Native selection requires the exact firmware pair and drag capability. [Core2 reviewer receipts](evidence/reviewer-core2-2048-summary.json)
@@ -57,4 +62,12 @@ The direct Tab5 UserDemo Music Test crops match pixel-for-pixel after a one-pixe
 
 ## Release
 
-Candidate qualification checkpoint. The fork pin is `4cbb3e94091442386cea09aa2f1287725c1b995e` at `m5-milestone-defaults-browser-20261130`. The recovered standalone Tab5 harness yielded 25 PASS, one DOCS-DEFECT and two NOT RUN on `f8801a9fbbd645063f1532203de1210a1e98222a`. Its receipt SHA-256 is `6ae7f404f9f92f7508eabe4fbd5821be81932a8f29465f2aadd7b68f281a6ba8`. Cutover and rollback receipts were pending. [Fork report](https://github.com/m5agent/agent-work-logs/blob/a2a90e6d34508add493c68f42b0240ed31cd9061/records/esp32sim/2026-11-30-defaults-browser-integration/report.md)
+PR [#295](https://github.com/m5agent/m5stack-esp-emulator/pull/295) merged as `07171370aeaf49c2e96bf12b666a7a626830cf13`. Python 3.12 ran 2,596 tests with nine skipped. The five contract and generation validators, PR history scope and whitespace checks passed. GitHub reported both checks successful and no unresolved review threads.
+
+The integrated fork is `4cbb3e94091442386cea09aa2f1287725c1b995e`, tag `m5-milestone-defaults-browser-20261130`. The native service and P4 binary digests are `673596025195acd3be5ce92fa6d432817298a9f4ead3c290c20b776a5fe817cb` and `5010d7a39ba25306fbea7443ced7a0dfa73f968584bc84d93d30fadf0cfefc1f`. The standalone Tab5 harness yielded 25 PASS, one DOCS-DEFECT and two NOT RUN on `f8801a9fbbd645063f1532203de1210a1e98222a`. Its receipt SHA-256 is `6ae7f404f9f92f7508eabe4fbd5821be81932a8f29465f2aadd7b68f281a6ba8`. The integrated review rerun returned SIM_PARTIAL for both Tab5 jobs on each backend. [Fork report](https://github.com/m5agent/agent-work-logs/blob/a2a90e6d34508add493c68f42b0240ed31cd9061/records/esp32sim/2026-11-30-defaults-browser-integration/report.md) · [Integrated Tab5 jobs](evidence/reviewer-tab5-integrated-summary.json)
+
+The exact merged rollout passed 22 isolated ordinary leases, two on each of the eleven boards. The staged flag-off StickC Plus2 saved reviewer job was SIM_VERIFIED and retained the QEMU route. Two earlier Core2 2048 comparisons each verified all four directions on both runtimes. The final staged comparison returned SIM_PARTIAL on both because the legal board transition assertion did not match. [Staged watcher receipts](evidence/watcher-staged-rollout-summary.json) · [Staged Core2 reviewer receipts](evidence/reviewer-core2-2048-staged-summary.json)
+
+The primary and gateway completed cutover at `2026-11-30T02:42:26.824371+00:00`. The first attempt restored both previous launchers after a gateway bootstrap error. The retry waited for launchd to unload the old job and release its listener before installing the gateway configuration. Both staged and resident runs verified the same browser manifest. The gateway watcher then passed for StickC Plus2 and NanoC6 and stopped both leases. The reviewer Device Service cut over at `2026-11-30T02:43:05.047679+00:00` after its jobs and leases drained. The actual resident saved-snapshot replay returned SIM_VERIFIED on QEMU with submission disabled. Its runtime-map flag read back as OFF.
+
+The staged rollback restores the previous reviewer worker first, then the primary and gateway. The prior rollout is `6f138dc9c49e61ac6e6e6af72f4fd3047a2d1005-esp32sim-service-defaults-20261127`. The installed rollback commands are retained with the release and the script digests are in the deployment receipt. [Deployment receipt](evidence/deployment-summary.json)
