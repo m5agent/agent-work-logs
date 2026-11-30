@@ -18,6 +18,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
+| 2026-12-01 | ESP Emulator | Remaining ESP32 browser defaults and K132 keyboard | PASS (virtual-device validation) | [Report](m5stack-esp-emulator/2026-12-01-browser-esp32sim-final-defaults/) |
 | 2026-11-30 | ESP Emulator | Atom S3 headless reviewer qualification | PASS (five-board verdict parity); PARTIAL (camera HTTP) | [查看](m5stack-esp-emulator/2026-11-30-atom-s3-review-readiness/) |
 | 2026-11-30 | ESP Emulator | esp32sim reviewer job parity | PARTIAL (virtual-device validation) | [Report](m5stack-esp-emulator/2026-11-30-esp32sim-reviewer-job-parity/) |
 | 2026-11-30 | ESP Emulator | ESP32sim candidate board gaps and StopWatch STA | PARTIAL (virtual-device validation) | [Report](m5stack-esp-emulator/2026-11-30-esp32sim-board-gaps-final/) |
