@@ -1,0 +1,9 @@
+# Tab5 rev 3 C6 reset diagnosis and live replay
+
+The corrected Tab5 rev 3 diagnostic completed the same SDIO and ESP-Hosted exchange as stock rev 0. Live Chrome on Pages observed C6 2.0.13 receive the host initialization and return RPC `0x216` for `0x116`. Stop released the guest Worker. This covers the modeled transport path. [Live Pages release](https://github.com/m5agent/m5stack-esp-emulator/releases/tag/pages-20261130-ed2db6c9)
+
+The old rev 3 image already used slot 1 and the Tab5 pins CLK 12, CMD 13, D0–D3 11/10/9/8 and EN 15. The host reported `sdmmc_init_ocr: send_op_cond (1) returned 0x107`, then the SDIO read task aborted and P4 reset. A separate native virtual-device trace on fork `95c38ee42a52d3523b1e11aae1b9506383a16d39` observed that the host reached modeled slot 1 with GPIO12 routed correctly. The C6 received zero SDIO commands in six guest seconds. It was held in reset, with 15 EN transitions and three P4 resets.
+
+The diagnostic used the active-low reset configuration in ESP-Hosted 2.0.13. Its host reset function asserted EN, released it and asserted it again. The firmware correction removes the final assertion, so the C6 stays enabled. The native replay returned OCR `0xa0ff8000` to CMD5 and completed the RPC with two EN transitions and zero P4 resets. [ESP-Hosted source](https://github.com/espressif/esp-hosted-mcu/blob/6dc2de260513d42b0992827e424788ae5100cd55/host/drivers/transport/transport_drv.c)
+
+Rebuild the diagnostic with ESP-IDF v5.5.4 and the pinned ESP-Hosted 2.0.13 component. Use the Tab5 SDIO pin settings above, the active-low reset option and the [one-line diagnostic patch](keep-c6-enabled.patch). The [bounded evidence](evidence.summary.json) identifies both firmware inputs, the unchanged C6 sidecar, native trace scope, live Pages manifest, ROM and browser Worker cleanup. The original [failed browser replay](../2026-11-30-production-pages/report.md) remains recorded.
