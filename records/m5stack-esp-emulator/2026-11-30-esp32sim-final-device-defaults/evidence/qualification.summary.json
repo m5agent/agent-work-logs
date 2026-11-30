@@ -1,0 +1,1879 @@
+{
+  "schema_version": 1,
+  "scope": "native service and native CLI virtual-device validation",
+  "recorded_date": "2026-11-30",
+  "source": {
+    "fork_base": "7993285e",
+    "fork_head": "447a0dcb659ac2d591ce11b29d32111ded30d3f2",
+    "service_base": "d7ef480b1b7de9914f50fc085b446566f025fba4",
+    "service_head": "88501ebbb38f240aec482dd28219db2ce1df0be1",
+    "guest_execution_service_commit": "e2bf2381548a775e03b82883c35ab3ba30c66976",
+    "native_runtime_source_commit": "71762d48bfd61c434f902db980e6d42261ca30b4"
+  },
+  "release_checks": {
+    "cargo_workspace_release": {
+      "status": "PASS",
+      "passed": 2060
+    },
+    "native_clippy": "PASS",
+    "wasm_clippy": "PASS",
+    "wasm_build": "PASS",
+    "sentinels": {
+      "hello": {
+        "baseline": {
+          "exit": 0,
+          "instructions": [
+            "2949740",
+            "1344986"
+          ],
+          "stdout_sha256": "5dd40f28e8183f24cdb7a037d947665537caaa511c2324fbd8f070e4443ff707"
+        },
+        "candidate": {
+          "exit": 0,
+          "instructions": [
+            "2949740",
+            "1344986"
+          ],
+          "stdout_sha256": "5dd40f28e8183f24cdb7a037d947665537caaa511c2324fbd8f070e4443ff707"
+        }
+      },
+      "c3-hello": {
+        "baseline": {
+          "exit": 0,
+          "instructions": [
+            "480000000",
+            null
+          ],
+          "stdout_sha256": "73c4895bf908b22fda0e847005eafd3d160625fddff6bc28e2be860292bf2c3b"
+        },
+        "candidate": {
+          "exit": 0,
+          "instructions": [
+            "480000000",
+            null
+          ],
+          "stdout_sha256": "73c4895bf908b22fda0e847005eafd3d160625fddff6bc28e2be860292bf2c3b"
+        }
+      },
+      "c6-hello": {
+        "baseline": {
+          "exit": 0,
+          "instructions": [
+            "480000000",
+            null
+          ],
+          "stdout_sha256": "2ccd55c8f93b0cd99d96b0f27def581ff85c93d70ff69a0f2ac9ab3caa03246b"
+        },
+        "candidate": {
+          "exit": 0,
+          "instructions": [
+            "480000000",
+            null
+          ],
+          "stdout_sha256": "2ccd55c8f93b0cd99d96b0f27def581ff85c93d70ff69a0f2ac9ab3caa03246b"
+        }
+      },
+      "p4-hello": {
+        "baseline": {
+          "exit": 0,
+          "instructions": [
+            "1080000000",
+            "0"
+          ],
+          "stdout_sha256": "fb72a7ab1915ae217d20d233fab9fd0ba044af4159b29a52da741b9989282265"
+        },
+        "candidate": {
+          "exit": 0,
+          "instructions": [
+            "1080000000",
+            "0"
+          ],
+          "stdout_sha256": "fb72a7ab1915ae217d20d233fab9fd0ba044af4159b29a52da741b9989282265"
+        }
+      },
+      "pocket-tank": {
+        "baseline": {
+          "exit": 0,
+          "instructions": [
+            "684909493",
+            "873140214"
+          ],
+          "stdout_sha256": "f1d8765011fafb62aaff5255571fce7cce28274adb03f93c09049199d18df186"
+        },
+        "candidate": {
+          "exit": 0,
+          "instructions": [
+            "684909493",
+            "873140214"
+          ],
+          "stdout_sha256": "f1d8765011fafb62aaff5255571fce7cce28274adb03f93c09049199d18df186"
+        }
+      }
+    },
+    "cores3": {
+      "status": "PASS",
+      "passed": 15
+    },
+    "cardputer_adv": {
+      "status": "PASS",
+      "passed": 11
+    },
+    "k132": {
+      "status": "PASS",
+      "passed": 11
+    },
+    "tab5": [
+      {
+        "case": "touch button",
+        "status": "PASS",
+        "evidence": "GT911 press and release redraw the button"
+      },
+      {
+        "case": "touch multi ST7123",
+        "status": "PASS",
+        "evidence": "final-st-multi: Point 1 X:0160 Y:0400, Point 2 X:0540 Y:0880"
+      },
+      {
+        "case": "touch multi GT911",
+        "status": "PASS",
+        "evidence": "tab5-multi: Point 1 X:0160 Y:0400, Point 2 X:0540 Y:0880"
+      },
+      {
+        "case": "BMI270",
+        "status": "PASS",
+        "evidence": "tab5-imu: Acc X = 0.50, Acc Y = -0.25, Gyr X = 125.00"
+      },
+      {
+        "case": "microphone and replay",
+        "status": "PASS",
+        "evidence": "recording reacts to the input and reproduces 733 Hz on touch playback"
+      },
+      {
+        "case": "speaker original build",
+        "status": "DOCS-DEFECT",
+        "evidence": "static/en/arduino/m5tab5/speaker.md:15 starts with ##include"
+      },
+      {
+        "case": "speaker corrected",
+        "status": "PASS",
+        "evidence": "five ordered speaker tones from 10 kHz to 2 kHz through codec-gated 48 kHz PCM"
+      },
+      {
+        "case": "battery and charging",
+        "status": "PASS",
+        "evidence": "tab5-power: Bat Charging: Yes, Bat Voltage: 7980mv, Bat Level: 86"
+      },
+      {
+        "case": "RTC local",
+        "status": "PASS",
+        "evidence": "RTC found and time advanced from the written date"
+      },
+      {
+        "case": "RTC SNTP",
+        "status": "PASS",
+        "evidence": "virtual NTP synchronized the RX8130, and P4 read back advancing seconds"
+      },
+      {
+        "case": "wakeup five seconds",
+        "status": "PASS",
+        "evidence": "reset 0x5 at 8.767 s and the original prompt redrew"
+      },
+      {
+        "case": "wakeup next minute",
+        "status": "PASS",
+        "evidence": "reset 0x1 at 60.976 s and the original prompt redrew"
+      },
+      {
+        "case": "microSD",
+        "status": "PASS",
+        "evidence": "SPI SD mount, exact WriteTest.txt bytes, and two full-frame PNGs"
+      },
+      {
+        "case": "microSD native SDMMC",
+        "status": "PASS",
+        "evidence": "same SPI-written card, read through SDMMC with 3792 controller bytes"
+      },
+      {
+        "case": "Wi-Fi station",
+        "status": "PASS",
+        "evidence": "P4 shows the DHCP lease after C6 WPA2 association over SDIO"
+      },
+      {
+        "case": "Wi-Fi scan",
+        "status": "PASS",
+        "evidence": "C6 scan results reached the Tab5 application screen"
+      },
+      {
+        "case": "Wi-Fi SoftAP",
+        "status": "PASS",
+        "evidence": "AP-only copy started on C6 and served a virtual station via the P4 DHCP server"
+      },
+      {
+        "case": "RS485 docs sketch",
+        "status": "NOT RUN",
+        "evidence": "no RS485 sketch in the pinned Tab5 Arduino docs"
+      },
+      {
+        "case": "UIFlow2 Tab5 docs sketch",
+        "status": "NOT RUN",
+        "evidence": "Tab5/program.md covers IDE operation and links shared API examples"
+      },
+      {
+        "case": "expander PA and USB rails",
+        "status": "PASS",
+        "evidence": "guest M5Unified power API observes both, USB only, and neither"
+      },
+      {
+        "case": "antenna select",
+        "status": "PASS",
+        "evidence": "firmware selects internal antenna through expander P0"
+      },
+      {
+        "case": "UIFlow2 2.5.3 stock",
+        "status": "PASS",
+        "evidence": "stock home and ADC control after touch"
+      },
+      {
+        "case": "UIFlow2 2.5.3 REPL",
+        "status": "PASS",
+        "evidence": "exact full framebuffer and down/up; ILI9881C ID 98 81 0c"
+      },
+      {
+        "case": "UIFlow2 2.5.4 stock",
+        "status": "PASS",
+        "evidence": "stock home and ADC control after touch"
+      },
+      {
+        "case": "UIFlow2 2.5.4 REPL",
+        "status": "PASS",
+        "evidence": "exact full framebuffer and down/up"
+      },
+      {
+        "case": "Maker Fighter HID",
+        "status": "PASS",
+        "evidence": "HID enumeration, interrupt transfers and application menu change"
+      },
+      {
+        "case": "MSC register probe",
+        "status": "PASS",
+        "evidence": "MSC descriptor enumeration, READ(10), sector and command status"
+      },
+      {
+        "case": "MSC SDK probe",
+        "status": "PASS",
+        "evidence": "SDK host stack enumerated and read sector 4 through full-speed MSC"
+      }
+    ],
+    "paired_radio": [
+      {
+        "lane": "nesso",
+        "status": "PASS",
+        "count": 14,
+        "tx": 14,
+        "payload_sha256": "4e3c3963d3e82235d901ea7194ec17c8c122f579b6bcd7b37df95d32661e46ff"
+      },
+      {
+        "lane": "paper",
+        "status": "PASS",
+        "count": 4,
+        "tx": 4,
+        "isolated": 0,
+        "payload_sha256": "8a8b7fd024718d08b70be7ba862207ec6d6d49bb0838dd1ae11a2419a02cec68"
+      },
+      {
+        "lane": "nesso-isolated",
+        "status": "PASS",
+        "count": 0,
+        "tx": 14,
+        "payload_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "lane": "lora1262",
+        "status": "PASS",
+        "count": 1,
+        "tx": 1,
+        "payload_sha256": "867fd5bb6b39d818ab2bd831b9c256f8e0d9dd5f0bf7742e0b9b6521059ab334"
+      },
+      {
+        "lane": "lora1262-isolated",
+        "status": "PASS",
+        "count": 0,
+        "tx": 1,
+        "payload_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "lane": "lora868",
+        "status": "PASS",
+        "count": 1,
+        "tx": 1,
+        "payload_sha256": "867fd5bb6b39d818ab2bd831b9c256f8e0d9dd5f0bf7742e0b9b6521059ab334"
+      },
+      {
+        "lane": "lora868-isolated",
+        "status": "PASS",
+        "count": 0,
+        "tx": 1,
+        "payload_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      {
+        "lane": "cc1101",
+        "status": "PASS",
+        "count": 7,
+        "tx": 7,
+        "payload_sha256": "773da74344a5610dce5fadf12a9c03f8e0f4ed70667fb7ba997c39ce5ac4872c"
+      },
+      {
+        "lane": "cc1101-isolated",
+        "status": "PASS",
+        "count": 0,
+        "tx": 7,
+        "payload_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      }
+    ],
+    "reviewer_unit": {
+      "status": "PASS",
+      "total": 370
+    },
+    "platform_python312": {
+      "status": "PASS",
+      "total": 2601,
+      "skipped": 11
+    },
+    "service_validators": {
+      "status": "PASS",
+      "checks": [
+        "runtime_coverage",
+        "peripheral_catalog",
+        "qemu_profiles",
+        "project_snapshot",
+        "check_pr_scope",
+        "git diff --check"
+      ]
+    },
+    "live_cutover_watcher_and_reviewer": "NOT RUN",
+    "full_device_default_gate": "PARTIAL"
+  },
+  "review_sta": {
+    "focused_controls": [
+      {
+        "device": "cardputer-adv",
+        "mode": "good",
+        "firmware_sha256": "e39fd7cc919393b0994f61c55af7994139c1d63d49b2e99b9a0d8213ce55165e",
+        "result": "PASS",
+        "status": "PASS",
+        "expected_status": "PASS",
+        "failure_codes": [],
+        "requested_runtime": "esp32sim",
+        "evidence_zip": {
+          "bytes": 18317,
+          "sha256": "2f2b786807754387ed337bbfbc2911533bcb828d7a31cc02c5ca90a2612283c2"
+        },
+        "runtime_identity": {
+          "runtime": "esp32sim",
+          "commit": "71762d48bfd61c434f902db980e6d42261ca30b4",
+          "binary_sha256": "ab6145c52890ebe56a8e22a47ac94050db1c80bce088321dcaf0dc84d5c196c6",
+          "rom_sha256": "c0ce0f338d1de1bdc6efbef1591779a2a42c1ab7d759d3c6ae8ae63a7dd34cfd",
+          "board": "m5stack-cardputer-adv"
+        },
+        "final": {
+          "status": "PASS",
+          "data_plane": "PASS",
+          "failure_codes": [],
+          "pcap_sha256": "f8537b6d28ff91380b6d2da0ee17bcca1e41a8c391cbd333ba42278bc63c7287",
+          "isolation_cleanup": true,
+          "pcap_isolation": {
+            "status": "PASS",
+            "flows": 16
+          }
+        },
+        "checks": {
+          "verdict": true,
+          "pcap_isolation": true,
+          "cleanup": true,
+          "guest_result": true
+        },
+        "stop_state": "stopped"
+      },
+      {
+        "device": "stopwatch",
+        "mode": "setup",
+        "firmware_sha256": "b0bd91871008355dde07a31f94ebb05f6b89c6d806f09bb3c584c9c4280e88d2",
+        "result": "PASS",
+        "status": "PASS",
+        "expected_status": "PASS",
+        "failure_codes": [],
+        "requested_runtime": "esp32sim",
+        "evidence_zip": {
+          "bytes": 17241,
+          "sha256": "d46665833a653d484926130fe4f1140def5f9b8dfcdfcd6d84b573fbb6fe4ea4"
+        },
+        "runtime_identity": {
+          "runtime": "esp32sim",
+          "commit": "71762d48bfd61c434f902db980e6d42261ca30b4",
+          "binary_sha256": "ab6145c52890ebe56a8e22a47ac94050db1c80bce088321dcaf0dc84d5c196c6",
+          "rom_sha256": "c0ce0f338d1de1bdc6efbef1591779a2a42c1ab7d759d3c6ae8ae63a7dd34cfd",
+          "board": "stopwatch"
+        },
+        "final": {
+          "status": "PASS",
+          "data_plane": "PASS",
+          "failure_codes": [],
+          "pcap_sha256": "0b7ced5b022c4e252d132d2b02e37b92838541893eeb541e51598c1a17d108bc",
+          "isolation_cleanup": true,
+          "pcap_isolation": {
+            "status": "PASS",
+            "flows": 8
+          }
+        },
+        "checks": {
+          "verdict": true,
+          "pcap_isolation": true,
+          "cleanup": true,
+          "guest_result": true,
+          "same_guest_input": true
+        },
+        "stop_state": "stopped"
+      },
+      {
+        "device": "papercolor",
+        "mode": "good",
+        "firmware_sha256": "0d9d8cdafdc42437b4d68c9fa69c78fbf23a0283943f4bb507a4526923365f43",
+        "result": "PASS",
+        "status": "PASS",
+        "expected_status": "PASS",
+        "failure_codes": [],
+        "requested_runtime": "esp32sim",
+        "evidence_zip": {
+          "bytes": 18170,
+          "sha256": "bc47ca0b6ead4818e286b521fcbbe5d5e95e5ad0ab9664315e812bf6e938ee47"
+        },
+        "runtime_identity": {
+          "runtime": "esp32sim",
+          "commit": "71762d48bfd61c434f902db980e6d42261ca30b4",
+          "binary_sha256": "ab6145c52890ebe56a8e22a47ac94050db1c80bce088321dcaf0dc84d5c196c6",
+          "rom_sha256": "c0ce0f338d1de1bdc6efbef1591779a2a42c1ab7d759d3c6ae8ae63a7dd34cfd",
+          "board": "m5stack-papercolor"
+        },
+        "final": {
+          "status": "PASS",
+          "data_plane": "PASS",
+          "failure_codes": [],
+          "pcap_sha256": "eeebe77583bdb3e88910a5bc511309d3ede4874104aed9ed52f9f44e2ee7e917",
+          "isolation_cleanup": true,
+          "pcap_isolation": {
+            "status": "PASS",
+            "flows": 16
+          }
+        },
+        "checks": {
+          "verdict": true,
+          "pcap_isolation": true,
+          "cleanup": true,
+          "guest_result": true
+        },
+        "stop_state": "stopped"
+      },
+      {
+        "device": "sticks3",
+        "mode": "good",
+        "result": "ERROR",
+        "checks": null
+      },
+      {
+        "device": "cardputer-adv",
+        "mode": "bad",
+        "firmware_sha256": "03d522347c1b3a871b9a4a192726a8e7584e5a2b0f3fabd79cb17f86cfa93d19",
+        "result": "PASS",
+        "status": "FAIL",
+        "expected_status": "FAIL",
+        "failure_codes": [
+          "wifi_auth_failed"
+        ],
+        "requested_runtime": "esp32sim",
+        "evidence_zip": {
+          "bytes": 13383,
+          "sha256": "44989c89269e351db1476911b34753b74840f202a1e28ca254ef6a6b7bc79c9a"
+        },
+        "runtime_identity": {
+          "runtime": "esp32sim",
+          "commit": "71762d48bfd61c434f902db980e6d42261ca30b4",
+          "binary_sha256": "ab6145c52890ebe56a8e22a47ac94050db1c80bce088321dcaf0dc84d5c196c6",
+          "rom_sha256": "c0ce0f338d1de1bdc6efbef1591779a2a42c1ab7d759d3c6ae8ae63a7dd34cfd",
+          "board": "m5stack-cardputer-adv"
+        },
+        "final": {
+          "status": "FAIL",
+          "data_plane": "FAIL",
+          "failure_codes": [
+            "wifi_auth_failed"
+          ],
+          "pcap_sha256": "acc530668c8bc60b2d229281130b1899bfc81d70fdada5c34b3236c628f739c8",
+          "isolation_cleanup": true,
+          "pcap_isolation": {
+            "status": "PASS",
+            "flows": 0
+          }
+        },
+        "checks": {
+          "verdict": true,
+          "pcap_isolation": true,
+          "cleanup": true,
+          "auth_rejected": true
+        },
+        "stop_state": "stopped"
+      },
+      {
+        "device": "cardputer-adv",
+        "mode": "offline",
+        "firmware_sha256": "5a655e9f615af52aa727ae7533ded436e1e72dafee93b94759078a747507b003",
+        "result": "PASS",
+        "status": "NOT_USED",
+        "expected_status": "NOT_USED",
+        "failure_codes": [],
+        "requested_runtime": "esp32sim",
+        "evidence_zip": {
+          "bytes": 11610,
+          "sha256": "50f023a2bb4b239fab4b2e2d1ecd975f6541541a9b7f74560d3a2397bfc7cb82"
+        },
+        "runtime_identity": {
+          "runtime": "esp32sim",
+          "commit": "71762d48bfd61c434f902db980e6d42261ca30b4",
+          "binary_sha256": "ab6145c52890ebe56a8e22a47ac94050db1c80bce088321dcaf0dc84d5c196c6",
+          "rom_sha256": "c0ce0f338d1de1bdc6efbef1591779a2a42c1ab7d759d3c6ae8ae63a7dd34cfd",
+          "board": "m5stack-cardputer-adv"
+        },
+        "final": {
+          "status": "NOT_USED",
+          "data_plane": "NOT_USED",
+          "failure_codes": [],
+          "pcap_sha256": "acc530668c8bc60b2d229281130b1899bfc81d70fdada5c34b3236c628f739c8",
+          "isolation_cleanup": true,
+          "pcap_isolation": {
+            "status": "PASS",
+            "flows": 0
+          }
+        },
+        "checks": {
+          "verdict": true,
+          "pcap_isolation": true,
+          "cleanup": true
+        },
+        "stop_state": "stopped"
+      },
+      {
+        "device": "stopwatch",
+        "mode": "setup-skip",
+        "firmware_sha256": "f7e3aec52524257dce72fae78e92be8441b994b3c41989584cb66f597a8e7e2f",
+        "result": "PASS",
+        "status": "NOT_USED",
+        "expected_status": "NOT_USED",
+        "failure_codes": [],
+        "requested_runtime": "esp32sim",
+        "evidence_zip": {
+          "bytes": 11615,
+          "sha256": "9c20ea79bac75afb57b707f0f8a705c259d99bb4f4c3594f1c56aa90b5514bba"
+        },
+        "runtime_identity": {
+          "runtime": "esp32sim",
+          "commit": "71762d48bfd61c434f902db980e6d42261ca30b4",
+          "binary_sha256": "ab6145c52890ebe56a8e22a47ac94050db1c80bce088321dcaf0dc84d5c196c6",
+          "rom_sha256": "c0ce0f338d1de1bdc6efbef1591779a2a42c1ab7d759d3c6ae8ae63a7dd34cfd",
+          "board": "stopwatch"
+        },
+        "final": {
+          "status": "NOT_USED",
+          "data_plane": "NOT_USED",
+          "failure_codes": [],
+          "pcap_sha256": "acc530668c8bc60b2d229281130b1899bfc81d70fdada5c34b3236c628f739c8",
+          "isolation_cleanup": true,
+          "pcap_isolation": {
+            "status": "PASS",
+            "flows": 0
+          }
+        },
+        "checks": {
+          "verdict": true,
+          "pcap_isolation": true,
+          "cleanup": true
+        },
+        "stop_state": "stopped"
+      }
+    ],
+    "stopwatch_demo_plus": {
+      "source_sha256": "606aac7831cb4ca2bd45fdac40f0755fc918d1c7772caeaafa7965ef72c64bac",
+      "nvs_sha256": "6e1f5296e41a7f2a3ed94e2898d030e10d259cb6d9e2f0fbef90d6f6c87974fd",
+      "seeded_input_sha256": "b4a7aca979647244e280f122e9814a520f8f6072b9c0b6320c998e890bac31d8",
+      "bundle_sha256": "637337d8a32cfaa15787c148275a5cd12afc2393ad6043bf41be63c68895e7c5",
+      "stop": "stopped",
+      "cpu_panic": "StoreProhibited",
+      "pc": "0x420caa18",
+      "target_address": "0x3ff1c050",
+      "setup_status": "PARTIAL",
+      "qemu_paired_diagnostic": {
+        "seeded_input_sha256": "b4a7aca979647244e280f122e9814a520f8f6072b9c0b6320c998e890bac31d8",
+        "bundle_sha256": "9feb2bc520677506e8b1094d9568bbb5012ac10f44483d1fe30ca314442d0cf9",
+        "stop": "stopped",
+        "network": {
+          "profile": "review-sta",
+          "status": "NOT_USED",
+          "reason": "wifi_not_initialized",
+          "data_plane": "NOT_USED",
+          "pcap_sha256": "704e5e5b3234433c01fcfd1b20a306e77e985038120492dc53965c3edd38a4ea"
+        }
+      },
+      "network": {
+        "profile": "review-sta",
+        "status": "NOT_USED",
+        "reason": "no_station_activity",
+        "data_plane": "NOT_USED",
+        "pcap_sha256": "acc530668c8bc60b2d229281130b1899bfc81d70fdada5c34b3236c628f739c8"
+      }
+    }
+  },
+  "sticks3_provisioning": {
+    "firmware_sha256": "9627c7bc4a313841b5e30477030af7c68d0b76c1172b7a46072938322ba3ec70",
+    "evidence_sha256": "6a7059b748346f36fcaaf5a6513c701f19ea85bb55702d1143162828919b20ad",
+    "cleanup": "stopped",
+    "status": "PASS",
+    "checks": {
+      "peer_dhcp": true,
+      "peer_arp": true,
+      "peer_http_body": true,
+      "captured_dora": true,
+      "captured_http": true,
+      "guest_station_lease": true,
+      "captured_station_dora": true,
+      "peer_save_form": true,
+      "both_dhcp_flows": true,
+      "both_portal_requests": true
+    },
+    "pcap_sha256": "b6bf45916018bdab125a9af3edfe6563f5f275da961fcc0302c87668cffd7753",
+    "packets": 106
+  },
+  "papercolor_stock_unified_admission": {
+    "firmware_sha256": "166dbd7cfccda4ade1b2284774176955776d24a6fb08434b7ef1d8fca5897816",
+    "evidence_sha256": "cecfc0a9bf5598ec13a6b1e60e6bd29ac827186a60a18950726b7408bffdd2f8",
+    "stop": "stopped",
+    "state": "running"
+  },
+  "atom_lite_paired_edge": {
+    "qemu": {
+      "firmware_sha256": "166fe27d20317ca1240188c71479275734b1789eb5d1ea9658ea529032802769",
+      "evidence_sha256": "adb4672808da96cf7a67b632b0b18981dc5256b35208c07ce95c07c7aae439e1",
+      "ready": true,
+      "down": true,
+      "up": true,
+      "stop": "stopped"
+    },
+    "esp32sim": {
+      "firmware_sha256": "166fe27d20317ca1240188c71479275734b1789eb5d1ea9658ea529032802769",
+      "evidence_sha256": "db830458e04e40702604851e38cfc4ab64a80eb1c1ce595e1766814e3c576f40",
+      "ready": true,
+      "down": true,
+      "up": true,
+      "stop": "stopped"
+    }
+  },
+  "stackchan_peripheral": {
+    "firmware_sha256": "5da9c97c97494dd55f4eb5eac3ecb16946b769d6035aecd1d2e9769b35a74df9",
+    "evidence_sha256": "d132a1e6059c155f235119d13c2e67f425cea34d102d369bf242c2b817930c59",
+    "stop": "stopped",
+    "markers": [
+      "STACKCHAN_MAG 216.0 145.5 -282.2",
+      "STACKCHAN_PMIC_POWER 87 4000 1",
+      "STACKCHAN_POWER 4.00 0.25 1.00",
+      "STACKCHAN_PERIPHERAL_DONE FAIL"
+    ]
+  },
+  "tab5_four_channel_admission": [
+    {
+      "trial": 1,
+      "state": "flashing",
+      "source_sha256": "2d30fa8918bac1e8d09b59eb2fc72ea40500d097efa4812e241ac875ee86e781",
+      "normalized_sha256": "62a86dd0ec80b98f443e1e43aea28e3517ef6877b5c339d111f897a8cc55e9c9",
+      "wav_sha256": "eb4232602c34c301998d654ec2ce0e007b720d572f7176efafb74c0e6ee32b6a",
+      "evidence_sha256": "2cae009f8479f6aee51931367582504a7d77bdd6a76ea71500253e34005a350d",
+      "stop": "stopped",
+      "runtime": "qemu"
+    },
+    {
+      "trial": 2,
+      "state": "running",
+      "source_sha256": "2d30fa8918bac1e8d09b59eb2fc72ea40500d097efa4812e241ac875ee86e781",
+      "normalized_sha256": "62a86dd0ec80b98f443e1e43aea28e3517ef6877b5c339d111f897a8cc55e9c9",
+      "wav_sha256": "eb4232602c34c301998d654ec2ce0e007b720d572f7176efafb74c0e6ee32b6a",
+      "evidence_sha256": "f88313bd2104dd20ff0ea9f0ebcf78e8785979a4a7ccabea21fefbfde147ef2c",
+      "stop": "stopped",
+      "runtime": "qemu",
+      "microphone": {
+        "source": "esp_emu_i2s1_rx",
+        "pcm_sha256": "ffb190fbbd4aa141f0e933b1763c54f170a56efe1f6f659c091e0f4ce4e91b4d",
+        "sample_format": "s16le",
+        "sample_rate_hz": 48000,
+        "channels": 4,
+        "frames": 48000
+      }
+    },
+    {
+      "trial": 1,
+      "state": "running",
+      "source_sha256": "2d30fa8918bac1e8d09b59eb2fc72ea40500d097efa4812e241ac875ee86e781",
+      "normalized_sha256": "62a86dd0ec80b98f443e1e43aea28e3517ef6877b5c339d111f897a8cc55e9c9",
+      "wav_sha256": "eb4232602c34c301998d654ec2ce0e007b720d572f7176efafb74c0e6ee32b6a",
+      "evidence_sha256": "0f384c0016a7712e915fb81e76260c361aed87a3e19f9597ca2e66eb79627b96",
+      "stop": "stopped",
+      "runtime": "esp32sim",
+      "microphone": {
+        "source": "esp32sim-es7210-tdm",
+        "pcm_sha256": "ffb190fbbd4aa141f0e933b1763c54f170a56efe1f6f659c091e0f4ce4e91b4d",
+        "sample_format": "s16le",
+        "sample_rate_hz": 48000,
+        "channels": 4,
+        "frames": 48000
+      }
+    },
+    {
+      "trial": 2,
+      "state": "running",
+      "source_sha256": "2d30fa8918bac1e8d09b59eb2fc72ea40500d097efa4812e241ac875ee86e781",
+      "normalized_sha256": "62a86dd0ec80b98f443e1e43aea28e3517ef6877b5c339d111f897a8cc55e9c9",
+      "wav_sha256": "eb4232602c34c301998d654ec2ce0e007b720d572f7176efafb74c0e6ee32b6a",
+      "evidence_sha256": "b6cfc2cf58b9150b953b95aab7ee059a644a9fc86873ff7858fe229a58bb128e",
+      "stop": "stopped",
+      "runtime": "esp32sim",
+      "microphone": {
+        "source": "esp32sim-es7210-tdm",
+        "pcm_sha256": "ffb190fbbd4aa141f0e933b1763c54f170a56efe1f6f659c091e0f4ce4e91b4d",
+        "sample_format": "s16le",
+        "sample_rate_hz": 48000,
+        "channels": 4,
+        "frames": 48000
+      }
+    }
+  ],
+  "reviewer": {
+    "submissions_enabled": false,
+    "resident_runtime_map_flag": false,
+    "device_probes": [
+      {
+        "case": "atom-echos3r-admission",
+        "source_sha256": "c0c666a30bf166401b149826820b590af94b44513c8dd750fa58bb2d6cf6411f",
+        "configured_runtime": "esp32sim",
+        "selected_runtime": "esp32sim",
+        "status": "manual_review",
+        "lane": "SIM_PARTIAL",
+        "error_code": "E_SIM_APP_READY_PARTIAL",
+        "submit_requested": 0
+      },
+      {
+        "case": "atoms3-lite-admission",
+        "source_sha256": "4b6540368559e84eeedf52391a1ee15fcca0299e473b68abe5b91dd4d71b1a68",
+        "configured_runtime": "esp32sim",
+        "selected_runtime": "esp32sim",
+        "status": "manual_review",
+        "lane": "SIM_PARTIAL",
+        "error_code": "E_SIM_APP_READY_PARTIAL",
+        "submit_requested": 0
+      },
+      {
+        "case": "atoms3r-cam-admission",
+        "source_sha256": "42c14915bec18ff9e59d8da9f2465b21a03b8309d035b9e76b41bb82304c3863",
+        "configured_runtime": "esp32sim",
+        "selected_runtime": "esp32sim",
+        "status": "manual_review",
+        "lane": "SIM_PARTIAL",
+        "error_code": "E_SIM_APP_READY_PARTIAL",
+        "submit_requested": 0
+      },
+      {
+        "case": "atoms3r-m12-admission",
+        "source_sha256": "407b11d3f414cc1f1193d5534a5b8a705cd3a09ef974b58f9e846a89c0548157",
+        "configured_runtime": "esp32sim",
+        "selected_runtime": "esp32sim",
+        "status": "manual_review",
+        "lane": "SIM_PARTIAL",
+        "error_code": "E_SIM_APP_READY_PARTIAL",
+        "submit_requested": 0
+      },
+      {
+        "case": "atoms3u-admission",
+        "source_sha256": "2d384fad339b84aaa81301e8cea8eb7eefcfb41989acb6b69f8a2077e1813561",
+        "configured_runtime": "esp32sim",
+        "selected_runtime": "esp32sim",
+        "status": "manual_review",
+        "lane": "SIM_PARTIAL",
+        "error_code": "E_SIM_APP_READY_PARTIAL",
+        "submit_requested": 0
+      },
+      {
+        "case": "basic-v27-display",
+        "source_sha256": "6bd906a0804663ac96ad0d9a6afa3b60107abe4f27030c3e67c4a6ea6026a56e",
+        "configured_runtime": "esp32sim",
+        "selected_runtime": "esp32sim",
+        "status": "done",
+        "lane": "SIM_VERIFIED",
+        "error_code": null,
+        "submit_requested": 0
+      },
+      {
+        "case": "sticks3-provisioning",
+        "source_sha256": "5c7c0b74a49cef246d11d907c87f97029c238c5f5441ab29585432120e260cd6",
+        "configured_runtime": "esp32sim",
+        "selected_runtime": "esp32sim",
+        "status": "manual_review",
+        "lane": "SIM_PARTIAL",
+        "error_code": "E_NETWORK_PARTIAL",
+        "submit_requested": 0
+      }
+    ],
+    "job_types": [
+      {
+        "case": "core2-transitions",
+        "source_sha256": "41db3680f167565dc3ba06e30493e5bb9d6985ee2c5c9e7706940d003a1fdcaa",
+        "configured_runtime": "esp32sim",
+        "selected_runtime": "esp32sim",
+        "status": "done",
+        "lane": "SIM_VERIFIED",
+        "error_code": null,
+        "submit_requested": 0,
+        "final_runtime": "esp32sim",
+        "final_profile": null
+      },
+      {
+        "case": "crash",
+        "source_sha256": "2c5d18ad072cd5afa94cd7655513afd867568160c162ef3d3defcc6adcd58841",
+        "configured_runtime": "qemu",
+        "selected_runtime": "qemu",
+        "status": "manual_review",
+        "lane": "SIM_PARTIAL",
+        "error_code": "E_SIM_APP_CRASH",
+        "submit_requested": 0,
+        "final_runtime": "qemu",
+        "final_profile": null
+      },
+      {
+        "case": "device-input-assertion",
+        "source_sha256": "0b207ba2d2ba11907bb4a3bc58fb6cd2ecc0a8f0db8e847ac50969fded0d720a",
+        "configured_runtime": "qemu",
+        "selected_runtime": "qemu",
+        "status": "manual_review",
+        "lane": "SIM_PARTIAL",
+        "error_code": "E_INTERACTION_CLAIM_PARTIAL",
+        "submit_requested": 0,
+        "final_runtime": "qemu",
+        "final_profile": null
+      },
+      {
+        "case": "dial-encoder",
+        "source_sha256": "4e1f476627626d26a5940fb7bb264ec81da8a86893b6d9fa7508586258229270",
+        "configured_runtime": "esp32sim",
+        "selected_runtime": "esp32sim",
+        "status": "manual_review",
+        "lane": "SIM_PARTIAL",
+        "error_code": "E_INTERACTION_CLAIM_PARTIAL",
+        "submit_requested": 0,
+        "final_runtime": "esp32sim",
+        "final_profile": null
+      },
+      {
+        "case": "dictionary",
+        "source_sha256": "346240b38be5bfbeaf8180f7b885a5d844c700a665dcab90d9cc62ce4b386b7e",
+        "seed_sha256": "ede94c15553c6e69df1be387b90b4ef10c7eda015b27c066b7d91899cd31f791",
+        "configured_runtime": "esp32sim",
+        "selected_runtime": "esp32sim",
+        "status": "done",
+        "lane": "SIM_VERIFIED",
+        "error_code": null,
+        "submit_requested": 0,
+        "final_runtime": "esp32sim",
+        "final_profile": null
+      },
+      {
+        "case": "dictionary-pronunciation",
+        "source_sha256": "346240b38be5bfbeaf8180f7b885a5d844c700a665dcab90d9cc62ce4b386b7e",
+        "seed_sha256": "ede94c15553c6e69df1be387b90b4ef10c7eda015b27c066b7d91899cd31f791",
+        "status": "service_error",
+        "lane": "SIM_PARTIAL",
+        "error_code": "E_INTERNAL",
+        "submit_requested": 0
+      },
+      {
+        "case": "display",
+        "source_sha256": "d688d29cc3d6e97963bf40a906a8557a7e8366f61d65c82374db2c327df2506f",
+        "configured_runtime": "qemu",
+        "selected_runtime": "qemu",
+        "status": "done",
+        "lane": "SIM_VERIFIED",
+        "error_code": null,
+        "submit_requested": 0,
+        "final_runtime": "qemu",
+        "final_profile": null
+      },
+      {
+        "case": "filesystem-output",
+        "source_sha256": "217c0cca2453f142c7c4fdffc764855e5addbf7d4b6a0b18c7459d218db5f979",
+        "seed_sha256": "d53424b5735514fdab7a407eb30a22e6744b91a5a6db04610a756c1feff1a162",
+        "configured_runtime": "esp32sim",
+        "selected_runtime": "esp32sim",
+        "status": "manual_review",
+        "lane": "SIM_PARTIAL",
+        "error_code": "E_NO_FRAME",
+        "submit_requested": 0,
+        "final_runtime": "esp32sim",
+        "final_profile": null
+      },
+      {
+        "case": "fixed-softap",
+        "source_sha256": "bfe1a52fcee70f4853253f158e628246087f9646cfc7c8801a4b2b9fb4a638e5",
+        "configured_runtime": "qemu-wifi",
+        "selected_runtime": "qemu-wifi",
+        "status": "manual_review",
+        "lane": "SIM_PARTIAL",
+        "error_code": "E_NO_FRAME",
+        "submit_requested": 0,
+        "final_runtime": "qemu-wifi",
+        "final_profile": "cardputer-open-softap-fixture",
+        "network": {
+          "profile": "cardputer-open-softap-fixture",
+          "status": "PASS",
+          "reason": null,
+          "data_plane": null,
+          "pcap_sha256": null
+        }
+      },
+      {
+        "case": "gesture-plan",
+        "source_sha256": "41db3680f167565dc3ba06e30493e5bb9d6985ee2c5c9e7706940d003a1fdcaa",
+        "configured_runtime": "esp32sim",
+        "selected_runtime": "esp32sim",
+        "status": "done",
+        "lane": "SIM_VERIFIED",
+        "error_code": null,
+        "submit_requested": 0,
+        "final_runtime": "esp32sim",
+        "final_profile": null
+      },
+      {
+        "case": "joystick-unit",
+        "source_sha256": "f0cc7e7f04d2893d4f5e9f64a9989dcc229e18e540dda355c39d044ac4fb50ee",
+        "configured_runtime": "qemu",
+        "selected_runtime": "qemu",
+        "status": "done",
+        "lane": "SIM_VERIFIED",
+        "error_code": null,
+        "submit_requested": 0,
+        "final_runtime": "qemu",
+        "final_profile": null
+      },
+      {
+        "case": "mp3",
+        "source_sha256": "c5918ff914a51b0dc4398f331c8306c25e26a4b157592d3e7d9c0dff2d0c5e45",
+        "seed_sha256": "f2969d53ca10498c7319a0a9f319c4010d05866f9f1237eff4fef2b43b6e2a01",
+        "configured_runtime": "qemu",
+        "selected_runtime": "qemu",
+        "status": "done",
+        "lane": "SIM_VERIFIED",
+        "error_code": null,
+        "submit_requested": 0,
+        "final_runtime": "qemu",
+        "final_profile": null
+      },
+      {
+        "case": "papercolor-display",
+        "source_sha256": "e4a5b443d96bf5e347300a622c9cfc03a9610c63a4e629d31edbb83ca591650c",
+        "configured_runtime": "qemu",
+        "selected_runtime": "qemu",
+        "status": "done",
+        "lane": "SIM_VERIFIED",
+        "error_code": null,
+        "submit_requested": 0,
+        "final_runtime": "qemu",
+        "final_profile": null
+      },
+      {
+        "case": "sd-read",
+        "source_sha256": "3cc2ad3fb85130e82f0f759f688b2c7aadd2a64e1c189eef556006d32c41b63e",
+        "seed_sha256": "1919da05ef7d8a5a2fe1c72bd53a4adddcbfd4725c3190f3b9737658e4007ee6",
+        "configured_runtime": "esp32sim",
+        "selected_runtime": "esp32sim",
+        "status": "done",
+        "lane": "SIM_VERIFIED",
+        "error_code": null,
+        "submit_requested": 0,
+        "final_runtime": "esp32sim",
+        "final_profile": null
+      },
+      {
+        "case": "sd-write",
+        "source_sha256": "eb5c7bdf75b79e6423b81f843e8f6cff7a61358d15d590a6a3ac6230cc000b37",
+        "seed_sha256": "4b617f084b71a6dfb5821555d7eb8d5c7c16569fbd64453574617b2807796fa4",
+        "configured_runtime": "qemu",
+        "selected_runtime": "qemu",
+        "status": "manual_review",
+        "lane": "SIM_PARTIAL",
+        "error_code": "E_NO_FRAME",
+        "submit_requested": 0,
+        "final_runtime": "qemu",
+        "final_profile": null
+      },
+      {
+        "case": "stackchan-display",
+        "source_sha256": "5e4b5ea08b398396f7d1accec14df2e4f5c711ee3f73476e247a51b870603215",
+        "configured_runtime": "qemu",
+        "selected_runtime": "qemu",
+        "status": "done",
+        "lane": "SIM_VERIFIED",
+        "error_code": null,
+        "submit_requested": 0,
+        "final_runtime": "qemu",
+        "final_profile": null
+      },
+      {
+        "case": "sticks3-display",
+        "source_sha256": "a01ac25a1df0cdda4f15c546e625fba53ac5f54beeefcd1738b19a0cca062c78",
+        "configured_runtime": "qemu",
+        "selected_runtime": "qemu",
+        "status": "done",
+        "lane": "SIM_VERIFIED",
+        "error_code": null,
+        "submit_requested": 0,
+        "final_runtime": "qemu",
+        "final_profile": null
+      },
+      {
+        "case": "stopwatch-display",
+        "source_sha256": "beb467f6f65749b4656fabe39a570ab5d8e208b4b2dc6a1d8439202d7a5e39f0",
+        "configured_runtime": "qemu",
+        "selected_runtime": "qemu",
+        "status": "done",
+        "lane": "SIM_VERIFIED",
+        "error_code": null,
+        "submit_requested": 0,
+        "final_runtime": "qemu",
+        "final_profile": null
+      },
+      {
+        "case": "tab5-frame",
+        "source_sha256": "2d30fa8918bac1e8d09b59eb2fc72ea40500d097efa4812e241ac875ee86e781",
+        "configured_runtime": "esp32sim",
+        "selected_runtime": "esp32sim",
+        "status": "done",
+        "lane": "SIM_VERIFIED",
+        "error_code": null,
+        "submit_requested": 0,
+        "final_runtime": "esp32sim",
+        "final_profile": null
+      },
+      {
+        "case": "tab5-speaker",
+        "source_sha256": "2d30fa8918bac1e8d09b59eb2fc72ea40500d097efa4812e241ac875ee86e781",
+        "configured_runtime": "esp32sim",
+        "selected_runtime": "esp32sim",
+        "status": "done",
+        "lane": "SIM_VERIFIED",
+        "error_code": null,
+        "submit_requested": 0,
+        "final_runtime": "esp32sim",
+        "final_profile": null
+      }
+    ],
+    "pronunciation_retry": [
+      {
+        "case": "dictionary-pronunciation",
+        "source_sha256": "346240b38be5bfbeaf8180f7b885a5d844c700a665dcab90d9cc62ce4b386b7e",
+        "status": "manual_review",
+        "lane": "SIM_PARTIAL",
+        "error_code": "E_CARDPUTER_PRONUNCIATION_ENVIRONMENT",
+        "submit_requested": 0
+      }
+    ],
+    "issue238_saved_replays": [
+      {
+        "case": "issue238-replay-01",
+        "source_sha256": "52e452cbf313540f8356ee2be56e56806de726c20169c512d830e59ab1fafa5e",
+        "configured_runtime": "esp32sim",
+        "selected_runtime": "esp32sim",
+        "status": "done",
+        "lane": "SIM_VERIFIED",
+        "error_code": null,
+        "submit_requested": 0,
+        "final_runtime": "esp32sim",
+        "final_profile": "review-sta",
+        "network": {
+          "profile": "review-sta",
+          "status": "PASS",
+          "reason": null,
+          "data_plane": "PASS",
+          "pcap_sha256": "cc024da24ed6cf1b94e1d07c710a582417d8121966eb47b9270bafcb65fc2189"
+        }
+      },
+      {
+        "case": "issue238-replay-02",
+        "source_sha256": "f7e96dc4c9dbb1d4d629fcaf7acedfdf3a015d427b576905fee304344a5ee031",
+        "configured_runtime": "esp32sim",
+        "selected_runtime": "esp32sim",
+        "status": "manual_review",
+        "lane": "SIM_PARTIAL",
+        "error_code": "E_INTERACTION_CLAIM_PARTIAL",
+        "submit_requested": 0,
+        "final_runtime": "esp32sim",
+        "final_profile": "review-sta",
+        "network": {
+          "profile": "review-sta",
+          "status": "NOT_USED",
+          "reason": "no_station_activity",
+          "data_plane": "NOT_USED",
+          "pcap_sha256": "acc530668c8bc60b2d229281130b1899bfc81d70fdada5c34b3236c628f739c8"
+        }
+      },
+      {
+        "case": "issue238-replay-03",
+        "source_sha256": "7bd8c7a5bf0ff1147914d3452d270e231b3558c13d9155dbba2a28b378b349e6",
+        "configured_runtime": "esp32sim",
+        "selected_runtime": "esp32sim",
+        "status": "done",
+        "lane": "SIM_VERIFIED",
+        "error_code": null,
+        "submit_requested": 0,
+        "final_runtime": "esp32sim",
+        "final_profile": "review-sta",
+        "network": {
+          "profile": "review-sta",
+          "status": "NOT_USED",
+          "reason": "no_station_activity",
+          "data_plane": "NOT_USED",
+          "pcap_sha256": "acc530668c8bc60b2d229281130b1899bfc81d70fdada5c34b3236c628f739c8"
+        }
+      },
+      {
+        "case": "issue238-replay-04",
+        "source_sha256": "75bec4df75b186074c6e5c14a91d6efcbb94635e1952d8ef221247335190fe7d",
+        "configured_runtime": "esp32sim",
+        "selected_runtime": "esp32sim",
+        "status": "done",
+        "lane": "SIM_VERIFIED",
+        "error_code": null,
+        "submit_requested": 0,
+        "final_runtime": "esp32sim",
+        "final_profile": "review-sta",
+        "network": {
+          "profile": "review-sta",
+          "status": "NOT_USED",
+          "reason": "no_station_activity",
+          "data_plane": "NOT_USED",
+          "pcap_sha256": "acc530668c8bc60b2d229281130b1899bfc81d70fdada5c34b3236c628f739c8"
+        }
+      },
+      {
+        "case": "issue238-replay-05",
+        "source_sha256": "6eea3be2518fcaea17900695961ce90d4d549cb914f5321cdafd9986255037b1",
+        "configured_runtime": "esp32sim",
+        "selected_runtime": "esp32sim",
+        "status": "done",
+        "lane": "SIM_VERIFIED",
+        "error_code": null,
+        "submit_requested": 0,
+        "final_runtime": "esp32sim",
+        "final_profile": "review-sta",
+        "network": {
+          "profile": "review-sta",
+          "status": "PASS",
+          "reason": null,
+          "data_plane": "PASS",
+          "pcap_sha256": "9588a65e67e33a9a412e9daa40a8cbd2343f1a5c0adb44e82c95a8f08790d5ae"
+        }
+      },
+      {
+        "case": "issue238-replay-06",
+        "source_sha256": "4a254e103280fdaddaaa3f1899bf670f7e0e03d06a31f8cfb04624c0efe9452f",
+        "configured_runtime": "esp32sim",
+        "selected_runtime": "esp32sim",
+        "status": "done",
+        "lane": "SIM_VERIFIED",
+        "error_code": null,
+        "submit_requested": 0,
+        "final_runtime": "esp32sim",
+        "final_profile": "review-sta",
+        "network": {
+          "profile": "review-sta",
+          "status": "PASS",
+          "reason": null,
+          "data_plane": "PASS",
+          "pcap_sha256": "14642f3f5c8fe0bfdd7705df8d20a580fb82dbdacd5cadda18aec4942c7efce3"
+        }
+      },
+      {
+        "case": "issue238-replay-07",
+        "source_sha256": "4a254e103280fdaddaaa3f1899bf670f7e0e03d06a31f8cfb04624c0efe9452f",
+        "configured_runtime": "esp32sim",
+        "selected_runtime": "esp32sim",
+        "status": "service_error",
+        "lane": "SIM_PARTIAL",
+        "error_code": "E_INTERNAL",
+        "submit_requested": 0,
+        "final_runtime": "esp32sim",
+        "final_profile": "review-sta"
+      },
+      {
+        "case": "issue238-replay-08",
+        "source_sha256": "606aac7831cb4ca2bd45fdac40f0755fc918d1c7772caeaafa7965ef72c64bac",
+        "status": "manual_review",
+        "lane": "SIM_PARTIAL",
+        "error_code": "E_LINUX_SNAPSHOT_INCOMPATIBLE",
+        "submit_requested": 0
+      },
+      {
+        "case": "issue238-replay-09",
+        "source_sha256": "a4c465609d09150b5b77f1be52b1e91679bd73842672c8f2cf037b4a6eaa2c4d",
+        "configured_runtime": "esp32sim",
+        "selected_runtime": "esp32sim",
+        "status": "manual_review",
+        "lane": "SIM_PARTIAL",
+        "error_code": "E_NETWORK_NO_ACTIVITY",
+        "submit_requested": 0,
+        "final_runtime": "esp32sim",
+        "final_profile": "review-sta",
+        "network": {
+          "profile": "review-sta",
+          "status": "PARTIAL",
+          "reason": null,
+          "data_plane": "PARTIAL",
+          "pcap_sha256": "acc530668c8bc60b2d229281130b1899bfc81d70fdada5c34b3236c628f739c8"
+        }
+      },
+      {
+        "case": "issue238-replay-10",
+        "source_sha256": "16fef3c3d7463d02c8db7d5f1b74f6be95b227a18952c1c071b646645a56e7d0",
+        "configured_runtime": "esp32sim",
+        "selected_runtime": "esp32sim",
+        "status": "done",
+        "lane": "SIM_VERIFIED",
+        "error_code": null,
+        "submit_requested": 0,
+        "final_runtime": "esp32sim",
+        "final_profile": "review-sta",
+        "network": {
+          "profile": "review-sta",
+          "status": "NOT_USED",
+          "reason": "no_station_activity",
+          "data_plane": "NOT_USED",
+          "pcap_sha256": "acc530668c8bc60b2d229281130b1899bfc81d70fdada5c34b3236c628f739c8"
+        }
+      },
+      {
+        "case": "issue238-replay-11",
+        "source_sha256": "e4337b87fad17b605364b0b6d57c962d5e99ef23f72b800ad6190ca97bb752fa",
+        "configured_runtime": "esp32sim",
+        "selected_runtime": "esp32sim",
+        "status": "manual_review",
+        "lane": "SIM_PARTIAL",
+        "error_code": "E_INTERACTION_CLAIM_PARTIAL",
+        "submit_requested": 0,
+        "final_runtime": "esp32sim",
+        "final_profile": "review-sta",
+        "network": {
+          "profile": "review-sta",
+          "status": "NOT_USED",
+          "reason": "no_station_activity",
+          "data_plane": "NOT_USED",
+          "pcap_sha256": "acc530668c8bc60b2d229281130b1899bfc81d70fdada5c34b3236c628f739c8"
+        }
+      }
+    ],
+    "issue238_retry": [
+      {
+        "case": "issue238-replay-07",
+        "source_sha256": "4a254e103280fdaddaaa3f1899bf670f7e0e03d06a31f8cfb04624c0efe9452f",
+        "configured_runtime": "esp32sim",
+        "selected_runtime": "esp32sim",
+        "status": "done",
+        "lane": "SIM_VERIFIED",
+        "error_code": null,
+        "submit_requested": 0,
+        "final_runtime": "esp32sim",
+        "final_profile": "review-sta",
+        "network": {
+          "profile": "review-sta",
+          "status": "PASS",
+          "reason": null,
+          "data_plane": "PASS",
+          "pcap_sha256": "24f55924c64190be997c8ee876149a851cedbae1931779d6e30843ead733cd2f"
+        }
+      }
+    ],
+    "retry_note": "Replay 07 initially met a one-session device capacity limit and passed by itself."
+  },
+  "board_batches": {
+    "atom-echos3r": {
+      "button": "PASS",
+      "ir": "PASS",
+      "mic": "PASS",
+      "program": "PASS",
+      "speaker": "PASS",
+      "stock": "PASS"
+    },
+    "atoms3u": {
+      "button": "PASS",
+      "ir_nec": "PASS",
+      "mic": "PASS",
+      "program": "PASS",
+      "rgb_led": "PASS",
+      "stock": "PASS"
+    },
+    "atoms3-lite": {
+      "button": "FAIL",
+      "ir_nec": "PASS",
+      "lite_led": "PASS",
+      "stock": "PASS"
+    },
+    "atoms3r-cam": {
+      "quickstart-camera": "PASS",
+      "stock": "PASS"
+    },
+    "atoms3r-m12": {
+      "quickstart-camera": "PASS",
+      "stock": "PASS"
+    },
+    "basic-v27": {
+      "display": "PASS",
+      "button": "PASS",
+      "battery": "PASS",
+      "imu": "DOCS-DEFECT",
+      "microsd": "FAIL",
+      "quickstart-longtextscroll": "PASS",
+      "wav": "FAIL",
+      "speaker": "PASS",
+      "wakeup": "PASS",
+      "stock": "PASS"
+    },
+    "papercolor": {
+      "battery": "PASS",
+      "button": "PASS",
+      "display": "PASS",
+      "ir_nec": "DOCS-DEFECT",
+      "m5pm1-1": "FAIL",
+      "m5pm1-2": "PASS",
+      "mic": "FAIL",
+      "microsd": "FAIL",
+      "program": "PASS",
+      "rgb_led": "PASS",
+      "rtc-1": "PASS",
+      "rtc-2": "PASS",
+      "sht40": "DOCS-DEFECT",
+      "speaker": "PASS",
+      "wakeup-1": "PASS",
+      "wakeup-2": "FAIL",
+      "stock": "PASS"
+    },
+    "stackchan_initial": {
+      "battery": "PASS",
+      "button": "PASS",
+      "camera": "PASS",
+      "display": "PASS",
+      "imu": "PASS",
+      "ir_nec": "PASS",
+      "ltr553": "PASS",
+      "mic": "PASS",
+      "nfc-1": "PASS",
+      "nfc-2": "DOCS-DEFECT",
+      "nfc-3": "PASS",
+      "nfc-4": "PASS",
+      "nfc-5": "PASS",
+      "nfc-6": "PASS",
+      "pic": "PASS",
+      "rgb": "PASS",
+      "rtc": "FAIL",
+      "sdcard": "PASS",
+      "servo-1": "PASS",
+      "servo-2": "PASS",
+      "speaker": "PASS",
+      "touch": "PASS",
+      "touchsensor": "PASS",
+      "wakeup": "PASS",
+      "wav": "PASS",
+      "quickstart-rgb": "PASS",
+      "stock": "PASS"
+    },
+    "stackchan_rtc_revision": {
+      "rtc": "PASS"
+    },
+    "sticks3": {
+      "battery": "PASS",
+      "button": "PASS",
+      "display": "PASS",
+      "imu": "PASS",
+      "ir_nec-1": "PASS",
+      "ir_nec-2": "PASS",
+      "ir_nec-3": "PASS",
+      "m5pm1-1": "FAIL",
+      "m5pm1-2": "FAIL",
+      "m5pm1-3": "FAIL",
+      "mic": "PASS",
+      "quickstart-scrollgraph": "PASS",
+      "speaker": "PASS",
+      "wakeup-1": "FAIL",
+      "wakeup-2": "FAIL",
+      "UIFlow2": "PASS"
+    },
+    "stopwatch": {
+      "battery": "PASS",
+      "button": "PASS",
+      "display": "PASS",
+      "imu": "PASS",
+      "m5pm1_m5ioe1-1": "PASS",
+      "m5pm1_m5ioe1-2": "PASS",
+      "m5pm1_m5ioe1-3": "PASS",
+      "m5pm1_m5ioe1-4": "PASS",
+      "m5pm1_m5ioe1-5": "PASS",
+      "m5pm1_m5ioe1-6": "FAIL",
+      "mic": "PASS",
+      "quickstart-bargraph": "PASS",
+      "rtc-1": "PASS",
+      "rtc-2": "PASS",
+      "speaker": "PASS",
+      "touch-1": "PASS",
+      "touch-2": "PASS",
+      "vibration": "PASS",
+      "UIFlow2": "PASS"
+    },
+    "basic_v27_same_baseline_probes": {
+      "microsd": "FAIL",
+      "wav": "FAIL"
+    }
+  },
+  "other_guest_replays": {
+    "216-meshtastic": {
+      "flash_sha256": "ef8249ac7930fa51ac5bf03cea52d8de9a59dcbaf2130663ca0d5087a8053744",
+      "input_sha256": "ef8249ac7930fa51ac5bf03cea52d8de9a59dcbaf2130663ca0d5087a8053744",
+      "zip_sha256": "879751866afd3ce3b9f0f4db25a7715fdbe959fe964f0302c1cdadbbd0d9bb72",
+      "final_frame": {
+        "sha256": "6137776e702c5b264abb6b213b709fd7ba3f40310d38d3e33d7f06be08cfc5c0",
+        "rgb_sha256": "e6da5040cd854e914ae0ea9d85f741213ab077415c7498f2d41e0cf39ddb4b4d",
+        "nonblack": 0
+      },
+      "stop_state": "stopped"
+    },
+    "223-gpt": {
+      "flash_sha256": "66dd7409fd844aa85f7f5100acf232bccdf9cbc59c5e8b59c42beaa444280195",
+      "input_sha256": "e680215dd1858dfcff5daff312ef13d1467ee72b77d9cb4a0caba2fd23e7cdc0",
+      "zip_sha256": "b1c88ea29e6be190d56d4cb70f646d56def2886f38b167d206882b6ffe7b7250",
+      "final_frame": {
+        "sha256": "ee4d1cfacb5a486c96dfeef6dbabddcecd7d9fbf9f5f792dab114ab1d8eae65e",
+        "rgb_sha256": "a46049a6309967e3b3789969efcb65f16fff077e72e4c64550fa61da4f938fe5",
+        "nonblack": 76800
+      },
+      "stop_state": "stopped"
+    },
+    "223-userdemo": {
+      "flash_sha256": "aaab4d3878188c2977cab4a2fb68cd7493c675e43e44206142cdd1724fb3daa8",
+      "input_sha256": "245bc9af0a5dff0388017073d7f571fdd03268a0df71bc62c8de7567f8e32866",
+      "zip_sha256": "dbf3a477d63b525f80a9c3581305a36e131f5e49122639902521e4f87fd29347",
+      "final_frame": {
+        "sha256": "ee4d1cfacb5a486c96dfeef6dbabddcecd7d9fbf9f5f792dab114ab1d8eae65e",
+        "rgb_sha256": "a46049a6309967e3b3789969efcb65f16fff077e72e4c64550fa61da4f938fe5",
+        "nonblack": 76800
+      },
+      "stop_state": "stopped"
+    },
+    "236-adversary-010": {
+      "flash_sha256": "52b820c4b7361c8abdbdbb2a60ab11e84af18522fbec197e078dfe780ef17f85",
+      "input_sha256": "c845724abd06549af25003f87eb9c7e92242d9f70574ceeebb1478549478442b",
+      "zip_sha256": "b65c81754eaa19dc1d374b6978ca119c5f6b667bf9baf523b19d4b8d868efb98",
+      "final_frame": {
+        "sha256": "537621105478efc8426ca6c7bc3138a1c5f4ac1d0795ea78bcddf042267d8746",
+        "rgb_sha256": "9733faa6c5a2f8165da41ca409190409be8fbcd77267be631b19212011251d2f",
+        "nonblack": 2820
+      },
+      "stop_state": "stopped"
+    },
+    "236-adversary-011": {
+      "flash_sha256": "8badd7407deee1713c4367f09271208c9866c0378d4eb932f85a10e4ccb58767",
+      "input_sha256": "8d5da31269ef937ac1f83afd1101a5bc382efa7f45be1477bbd8e57a3349323b",
+      "zip_sha256": "ca6b85d0b4d98b98d8f0ebe13600bd70b960fa4a4c66ecd74d8dfaf4bc850f28",
+      "final_frame": {
+        "sha256": "89599784e7560bcfa562debfeb1333138c78ab2613628ea03a38efb0683134d5",
+        "rgb_sha256": "9f3c3b75d1e69e25837df62dcb3e384bc134218d12f557944be5f6735c516913",
+        "nonblack": 2785
+      },
+      "stop_state": "stopped"
+    },
+    "stackchan-servo": {
+      "final_frame": {},
+      "stop_state": null
+    }
+  },
+  "issue_replay_acceptance": [
+    {
+      "case": "223-userdemo",
+      "firmware_sha256": "aaab4d3878188c2977cab4a2fb68cd7493c675e43e44206142cdd1724fb3daa8",
+      "runtime_binary_sha256": "ab6145c52890ebe56a8e22a47ac94050db1c80bce088321dcaf0dc84d5c196c6",
+      "board": "m5stack-stackchan",
+      "evidence_sha256": "dbf3a477d63b525f80a9c3581305a36e131f5e49122639902521e4f87fd29347",
+      "status": "PASS",
+      "stop": "stopped",
+      "observation": {
+        "input": "Start touch",
+        "frames_changed": true
+      }
+    },
+    {
+      "case": "223-gpt",
+      "firmware_sha256": "66dd7409fd844aa85f7f5100acf232bccdf9cbc59c5e8b59c42beaa444280195",
+      "runtime_binary_sha256": "ab6145c52890ebe56a8e22a47ac94050db1c80bce088321dcaf0dc84d5c196c6",
+      "board": "m5stack-stackchan",
+      "evidence_sha256": "b1c88ea29e6be190d56d4cb70f646d56def2886f38b167d206882b6ffe7b7250",
+      "status": "PASS",
+      "stop": "stopped",
+      "observation": {
+        "input": "Start touch",
+        "frames_changed": true
+      }
+    },
+    {
+      "case": "236-adversary-010",
+      "firmware_sha256": "52b820c4b7361c8abdbdbb2a60ab11e84af18522fbec197e078dfe780ef17f85",
+      "runtime_binary_sha256": "ab6145c52890ebe56a8e22a47ac94050db1c80bce088321dcaf0dc84d5c196c6",
+      "board": "m5stack-cardputer",
+      "evidence_sha256": "b65c81754eaa19dc1d374b6978ca119c5f6b667bf9baf523b19d4b8d868efb98",
+      "status": "PASS",
+      "stop": "stopped",
+      "observation": {
+        "marker": "board_M5Cardputer or board:14",
+        "seconds": 220.03
+      }
+    },
+    {
+      "case": "236-adversary-011",
+      "firmware_sha256": "8badd7407deee1713c4367f09271208c9866c0378d4eb932f85a10e4ccb58767",
+      "runtime_binary_sha256": "ab6145c52890ebe56a8e22a47ac94050db1c80bce088321dcaf0dc84d5c196c6",
+      "board": "m5stack-cardputer",
+      "evidence_sha256": "ca6b85d0b4d98b98d8f0ebe13600bd70b960fa4a4c66ecd74d8dfaf4bc850f28",
+      "status": "PASS",
+      "stop": "stopped",
+      "observation": {
+        "marker": "board_M5Cardputer or board:14",
+        "seconds": 220.04
+      }
+    },
+    {
+      "case": "216-meshtastic",
+      "status": "PARTIAL",
+      "reason": "AssertionError"
+    },
+    {
+      "case": "maker-staged",
+      "firmware_sha256": "4da826b590d879ccb7728b20257c1847a8093868eb2752600994f1242438bdeb",
+      "runtime_binary_sha256": "d5052c4721371471231a4a81d00b5aa7ad8f894b1b594d529a67451e51eff88c",
+      "board": "m5stack-tab5",
+      "evidence_sha256": "528c225237f01730415e98c850d428c38e45a4ac31d824d3608939d2f90df73d",
+      "status": "PASS",
+      "stop": "stopped",
+      "observation": [
+        {
+          "observation": "player select",
+          "frame_sha256": "d6014eabaf4a7c91e09ba50191d9bbcc31ba26e9c80a5ac3cc1b1ad436caf996"
+        },
+        {
+          "observation": "player select",
+          "frame_sha256": "c101777bb032ab6d1412b1607af69fb857a11bad80a373981f1a9db9754d15a3"
+        },
+        {
+          "observation": "player select",
+          "frame_sha256": "f62b50cfcd28efaa6ac19413ec440a70dcce25790e9239a89f5c628a0dfad08b"
+        },
+        {
+          "observation": "player select",
+          "frame_sha256": "9ae3b1e2fabcd6863578ec155486fd98e287f3b4951e4899214d1e14d9300fa8"
+        },
+        {
+          "observation": "player select",
+          "frame_sha256": "3ecb9c7acd4bac46dfb99ee3e5eca1ccc361118e4e2cc7c82744c89e13000d53"
+        },
+        {
+          "observation": "player select",
+          "frame_sha256": "9ac52b8d07a9a672870be5cd993ed9166a09afd9698cbc8927f7f11458346e51"
+        },
+        {
+          "observation": "player select",
+          "frame_sha256": "e40a501d41bc89fdba2e43a389eb8ffe23d35c70c1ae7be840f2482c61aba246"
+        },
+        {
+          "observation": "player select",
+          "frame_sha256": "9970e997fdb31df4d5e95b2f1d216d0688d58608e64af36ea0565159228b237d"
+        },
+        {
+          "observation": "player select",
+          "frame_sha256": "28d6dc5c0baf985ccee8f278620ac496df3d6cc01909fb845ea61a871bdd7e9f"
+        },
+        {
+          "observation": "player select",
+          "frame_sha256": "098fc9cb56524f6093b6e571689cffdf0c95e21c548e9b3f20b228ec48024454"
+        },
+        {
+          "observation": "player select",
+          "frame_sha256": "605fb7b6d16a40c113ad07ef2006d45de7fabed9fa74f074022c92480a84d490"
+        }
+      ]
+    },
+    {
+      "case": "tabos-default",
+      "firmware_sha256": "8def8f22155f9b7459c75de9aea02f6401ccc5f65341fcf52a5e6992b9c875ec",
+      "runtime_binary_sha256": "d5052c4721371471231a4a81d00b5aa7ad8f894b1b594d529a67451e51eff88c",
+      "board": "m5stack-tab5-st7123",
+      "evidence_sha256": "5ea0cd13b8d079584ea716a16d6c44058c86645ec231c8d4eedc2dc63c26ccf4",
+      "status": "PASS",
+      "stop": "stopped",
+      "observation": [
+        {
+          "observation": "bem-vindo ao m5tabos",
+          "frame_sha256": "8ed18f02341014f4fec97ae520e3a0b2cd69f71f10bae879ce57c9f50d95ffba"
+        },
+        {
+          "observation": "boas-vindas",
+          "frame_sha256": "8ed18f02341014f4fec97ae520e3a0b2cd69f71f10bae879ce57c9f50d95ffba"
+        },
+        {
+          "observation": "bem-vindo ao m5tabos",
+          "frame_sha256": "8ed18f02341014f4fec97ae520e3a0b2cd69f71f10bae879ce57c9f50d95ffba"
+        },
+        {
+          "observation": "boas-vindas",
+          "frame_sha256": "8ed18f02341014f4fec97ae520e3a0b2cd69f71f10bae879ce57c9f50d95ffba"
+        },
+        {
+          "observation": "bem-vindo ao m5tabos",
+          "frame_sha256": "8ed18f02341014f4fec97ae520e3a0b2cd69f71f10bae879ce57c9f50d95ffba"
+        },
+        {
+          "observation": "boas-vindas",
+          "frame_sha256": "8ed18f02341014f4fec97ae520e3a0b2cd69f71f10bae879ce57c9f50d95ffba"
+        },
+        {
+          "observation": "bem-vindo ao m5tabos",
+          "frame_sha256": "8ed18f02341014f4fec97ae520e3a0b2cd69f71f10bae879ce57c9f50d95ffba"
+        },
+        {
+          "observation": "boas-vindas",
+          "frame_sha256": "8ed18f02341014f4fec97ae520e3a0b2cd69f71f10bae879ce57c9f50d95ffba"
+        }
+      ]
+    },
+    {
+      "case": "tabos-st7123",
+      "firmware_sha256": "8def8f22155f9b7459c75de9aea02f6401ccc5f65341fcf52a5e6992b9c875ec",
+      "runtime_binary_sha256": "d5052c4721371471231a4a81d00b5aa7ad8f894b1b594d529a67451e51eff88c",
+      "board": "m5stack-tab5-st7123",
+      "evidence_sha256": "842a5195a6c444688b47773edeb6b509e1dedd8e62132fa8252323ca0e74f9fe",
+      "status": "PASS",
+      "stop": "stopped",
+      "observation": [
+        {
+          "observation": "bem-vindo ao m5tabos",
+          "frame_sha256": "8ed18f02341014f4fec97ae520e3a0b2cd69f71f10bae879ce57c9f50d95ffba"
+        },
+        {
+          "observation": "boas-vindas",
+          "frame_sha256": "8ed18f02341014f4fec97ae520e3a0b2cd69f71f10bae879ce57c9f50d95ffba"
+        },
+        {
+          "observation": "bem-vindo ao m5tabos",
+          "frame_sha256": "8ed18f02341014f4fec97ae520e3a0b2cd69f71f10bae879ce57c9f50d95ffba"
+        },
+        {
+          "observation": "boas-vindas",
+          "frame_sha256": "8ed18f02341014f4fec97ae520e3a0b2cd69f71f10bae879ce57c9f50d95ffba"
+        },
+        {
+          "observation": "bem-vindo ao m5tabos",
+          "frame_sha256": "8ed18f02341014f4fec97ae520e3a0b2cd69f71f10bae879ce57c9f50d95ffba"
+        },
+        {
+          "observation": "boas-vindas",
+          "frame_sha256": "8ed18f02341014f4fec97ae520e3a0b2cd69f71f10bae879ce57c9f50d95ffba"
+        },
+        {
+          "observation": "bem-vindo ao m5tabos",
+          "frame_sha256": "8ed18f02341014f4fec97ae520e3a0b2cd69f71f10bae879ce57c9f50d95ffba"
+        },
+        {
+          "observation": "boas-vindas",
+          "frame_sha256": "8ed18f02341014f4fec97ae520e3a0b2cd69f71f10bae879ce57c9f50d95ffba"
+        }
+      ]
+    },
+    {
+      "case": "stickadv-app",
+      "firmware_sha256": "b4dafc169a6a9b2cd656791a67aa69b0d40e1ad3563fa40b35700f3896fe574d",
+      "runtime_binary_sha256": "ab6145c52890ebe56a8e22a47ac94050db1c80bce088321dcaf0dc84d5c196c6",
+      "board": "m5stack-cardputer-adv",
+      "evidence_sha256": "ee191b944ae23b0c1fd2f67b9dad3e1e4859c2b31469bc2a3ce074df44019ddd",
+      "status": "PASS",
+      "stop": "stopped",
+      "observation": [
+        {
+          "observation": "to fly",
+          "frame_sha256": "ab2729d4ff77825027c0adf0b7bc131f49edee37e3a721741b59c77ae7dae6e2"
+        }
+      ]
+    },
+    {
+      "case": "stickadv-merged",
+      "firmware_sha256": "1ed2344e7bd749ebe0af1a1a22c62396054fff151a4f9970fcf253146c1e09c3",
+      "runtime_binary_sha256": "ab6145c52890ebe56a8e22a47ac94050db1c80bce088321dcaf0dc84d5c196c6",
+      "board": "m5stack-cardputer-adv",
+      "evidence_sha256": "4503908dbb833b8cb2ec162555cd572c42fd56d90ecdfa03a474cb7c36f86766",
+      "status": "PASS",
+      "stop": "stopped",
+      "observation": [
+        {
+          "observation": "to fly",
+          "frame_sha256": "c15b3fc1d5c2f67113e8312253f9127dd25c4262e378827007e4e7b7084fe1d2"
+        }
+      ]
+    },
+    {
+      "case": "star-ui",
+      "status": "PARTIAL",
+      "reason": "AssertionError"
+    },
+    {
+      "case": "188",
+      "firmware_sha256": "b918b8abff7462e874af76847b3ee206480b7496c175af7babbaed34f27ba470",
+      "runtime_binary_sha256": "d5052c4721371471231a4a81d00b5aa7ad8f894b1b594d529a67451e51eff88c",
+      "board": "m5stack-tab5",
+      "evidence_sha256": "11391a959d953b3367dcdbecc0d9f63a67dcb12064979c0f83636c3cfbeef74e",
+      "status": "PASS",
+      "stop": "stopped",
+      "observation": [
+        "TAB5_UI_DRAWN 1280 720",
+        "TAB5_TOUCH 640 520 1",
+        "TAB5_DRAW_AFTER_TOUCH 1"
+      ]
+    },
+    {
+      "case": "258-ledc",
+      "firmware_sha256": "783873cf160c7aac32860decf6e0908ed7586b7d277340c9e926c79086a401ac",
+      "runtime_binary_sha256": "ab6145c52890ebe56a8e22a47ac94050db1c80bce088321dcaf0dc84d5c196c6",
+      "board": "m5stack-cardputer-adv",
+      "evidence_sha256": "d4a39eed6864ba7fd23e5585b96582b2079fbc81ba1ab281a29ddda35c62df5f",
+      "status": "PASS",
+      "stop": "stopped",
+      "observation": [
+        {
+          "first_edge": 0,
+          "address": 4369,
+          "command": 52
+        },
+        {
+          "first_edge": 68,
+          "address": 4369,
+          "command": 53
+        }
+      ]
+    },
+    {
+      "case": "258-rmt",
+      "firmware_sha256": "b0932b2448f589883a518e26d76c8dfd5255db72fd89052fffc2044bd16b9712",
+      "runtime_binary_sha256": "ab6145c52890ebe56a8e22a47ac94050db1c80bce088321dcaf0dc84d5c196c6",
+      "board": "m5stack-cardputer-adv",
+      "evidence_sha256": "e9d33181de55b7dbef102413ef8f880628fe08a7d66fd0885135176a3da30358",
+      "status": "PASS",
+      "stop": "stopped",
+      "observation": [
+        {
+          "address": 4369,
+          "command": 52,
+          "carrier_hz": 38004.750593824225,
+          "carrier_ticks": {
+            "high": 631,
+            "low": 1474
+          },
+          "duty": 0.2997624703087886,
+          "leader_ns": [
+            9000000,
+            4500000
+          ],
+          "data_mark_ns": [
+            560000
+          ],
+          "data_space_ns": [
+            560000,
+            1690000
+          ],
+          "start_ns": 1013270400,
+          "end_ns": 1076730400
+        },
+        {
+          "address": 4369,
+          "command": 53,
+          "carrier_hz": 38004.750593824225,
+          "carrier_ticks": {
+            "high": 631,
+            "low": 1474
+          },
+          "duty": 0.2997624703087886,
+          "leader_ns": [
+            9000000,
+            4500000
+          ],
+          "data_mark_ns": [
+            560000
+          ],
+          "data_space_ns": [
+            560000,
+            1690000
+          ],
+          "start_ns": 1576270400,
+          "end_ns": 1639730400
+        }
+      ]
+    },
+    {
+      "case": "274-exact-replay",
+      "firmware_sha256": "e21cf3fc119cd116a813148ae07684eec62f239fbf13b90dbe33c2e1d32294c4",
+      "runtime_binary_sha256": "ab6145c52890ebe56a8e22a47ac94050db1c80bce088321dcaf0dc84d5c196c6",
+      "board": "m5stack-cores3",
+      "evidence_sha256": "08e93122ecacccc60d5bc26611b956b358df1310ee72c1ee006c37e4537330f8",
+      "status": "PASS",
+      "stop": "stopped",
+      "observation": [
+        {
+          "observation": "hello cores3",
+          "frame_sha256": "7e546ebaca14e9701b9fadb8487570c973c756df3a662c10931aab926e771307"
+        },
+        {
+          "observation": "uart peer replied",
+          "frame_sha256": "7e546ebaca14e9701b9fadb8487570c973c756df3a662c10931aab926e771307"
+        }
+      ]
+    }
+  ],
+  "additional_same_guest_controls": {
+    "stackchan_servo": {
+      "firmware_sha256": "407f6260400da1b0d10d2374917c7eabd43e6b3bed614afcb97a8d09a7f4af18",
+      "pass_motion": true,
+      "stopped": "stopped",
+      "target_poses_reached": 8
+    },
+    "stopwatch_stock": {
+      "v253": {
+        "firmwareSha256": "ef5e81b6da17ba04a0356b3bde782e9f0f8f93b217701a4414a52a8d8d8532c0",
+        "status": "PASS",
+        "brightness": [
+          50,
+          75
+        ],
+        "stopState": "stopped"
+      },
+      "v255": {
+        "firmwareSha256": "2d97255a3f1429234606a5e7e68cbe16f5856068c310043979e9eb6c10507513",
+        "status": "PASS",
+        "brightness": [
+          100,
+          25
+        ],
+        "stopState": "stopped"
+      }
+    }
+  }
+}
