@@ -48,6 +48,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 链接 |
 | --- | --- | --- | --- | --- |
+| 2026-12-01 | ESP Emulator | Tab5 native reviewer playback | PASS (virtual-device validation) | [Report](records/m5stack-esp-emulator/2026-12-01-native-tab5-review-playback/) |
 | 2026-12-01 | ESP Emulator | StopWatch PM1 and managed STA replay | PARTIAL (virtual-device validation) | [Report](records/m5stack-esp-emulator/2026-12-01-stopwatch-pm1-and-managed-review/) |
 | 2026-12-01 | ESP Emulator | PaperColor and StackChan native Device Service qualification | PASS (virtual-device validation) | [Report](records/m5stack-esp-emulator/2026-12-01-native-papercolor-stackchan-defaults/) |
 | 2026-12-01 | ESP Emulator | Remaining ESP32 browser defaults and K132 keyboard | PASS (virtual-device validation) | [Report](records/m5stack-esp-emulator/2026-12-01-browser-esp32sim-final-defaults/) |
