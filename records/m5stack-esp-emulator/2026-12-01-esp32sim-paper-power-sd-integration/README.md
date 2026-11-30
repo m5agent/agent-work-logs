@@ -12,3 +12,5 @@ The scope is virtual-device validation. Hardware measurements and resident
 cutover are outside this record.
 
 - [Backend milestone and PaperColor fixture recheck](followups/2026-12-01-native-backend-milestone/README.md)
+
+- [Six ordinary defaults and the scoped Atom reviewer routes](followups/2026-12-01-native-defaults-release/README.md)
