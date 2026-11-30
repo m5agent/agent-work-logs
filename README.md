@@ -48,6 +48,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 链接 |
 | --- | --- | --- | --- | --- |
+| 2026-11-30 | M5Stack 固件归档 | Git 历史清理和全量 LFS 回读 | `PASS`（主线树一致，1,079 个 LFS 对象和 358 个固件清单通过） | [查看](records/m5stack-firmware-archive/2026-11-30-history-maintenance/) |
 | 2026-11-29 | UIFlow2 | #135 `network.PPP(uart)` 在 2.4.3 起抛 TypeError：1.27 升级丢失构造槽 | `PARTIAL`（virtual-device validation：官方 V2.5.5 原版镜像在虚拟 AtomS3R 复现；根因定位到 2.4.2→2.4.3 子模块绑定变化；补丁构建/烧录、真机与 PPP 拨号 NOT RUN） | [查看](records/uiflow2/2026-11-29-issue135-network-ppp-constructor/) |
 | 2026-11-29 | `M5Unified` | #446 后续：0.3.1 发布版的 PCF8563 定时器保留复测 | `PARTIAL`（virtual-device：四点行为与默认 `true` 停止均复现；实际计时/INT、CoreInk 实机与断电起床 `NOT RUN`） | [查看](records/m5unified/2026-11-29-issue-446-release-031/) |
 | 2026-11-29 | M5GFX | #451 复验 0.3.1：C6 上 M5GFX 初始化后的 Arduino SPI 时钟 | `PASS`（virtual-device validation：sel=0 XTAL，8/2 MHz 保持；面板 40 MHz 写入与画面不变；SCLK 波形、实机、C2、LovyanGFX 运行 NOT RUN） | [查看](records/m5gfx/2026-11-29-issue451-031-reverify/) |
