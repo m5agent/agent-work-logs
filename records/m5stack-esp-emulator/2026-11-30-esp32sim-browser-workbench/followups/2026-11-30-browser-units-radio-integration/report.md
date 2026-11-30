@@ -9,3 +9,6 @@
 Python 3.12 平台套件执行 2,601 项，11 项跳过。Node 浏览器合约、四个生成验证器、PR 范围和差异检查均通过。设备真机、物理 RF 与正式托管路径未执行。该集成只覆盖 #255 的配对和附件子项。
 
 [合入候选的帧与控制器摘要](evidence.summary.json) · [fork 复跑与原生门禁](https://github.com/m5agent/agent-work-logs/blob/6ac9880213a8dcfca1f3de9037c768c3de7e8d98/records/m5stack-esp-emulator/2026-11-30-esp32sim-browser-workbench/followups/2026-11-30-adv-cap-radio/report.md)
+
+PR #310 的四个 GitHub 检查全部通过。合并提交 `0655cb3e84e9e7d45a768c2c7aea13494efceec8` 的文件树与本地验证的候选逐字节一致。该提交等待下一次正式 Pages 发布。
+[合入记录](https://github.com/m5agent/m5stack-esp-emulator/pull/310)
