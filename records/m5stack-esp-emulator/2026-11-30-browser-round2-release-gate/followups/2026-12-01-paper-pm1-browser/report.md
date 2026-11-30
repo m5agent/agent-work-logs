@@ -86,3 +86,13 @@ WASM and test scripts. The same-fork staging also passed Tab5 stock v2.5.3
 and v2.5.4, both CoreS3 Units, three ADV radio pairs, and the StackChan fixed
 and eight-pose servo probes. Tab5 stock rev 3 launcher and touch remain NOT RUN
 because both stock images select P4 rev 0. Hardware validation is NOT RUN.
+
+## Merge and latest-main recheck
+
+[PR #318](https://github.com/m5agent/m5stack-esp-emulator/pull/318) passed all four required checks on
+`8b0468432c919d28e65fa2ee39976932ff18468b` and merged as
+`b1783dedb48293ad91c926c1889e41f2c802c9ab`. The branch rebased onto the
+catalog update from #317 and regenerated the project snapshot. Its export
+manifest `fe7866df874155bd9c61b2dd42a2a1c85a6ed6389ea8483f70057d3fdfef83ff`
+passed the same 15 required Paper guest cases and 36 selectors. The local
+2,605-test platform suite passed with 11 skips. The pinned WASM digest is unchanged.
