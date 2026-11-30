@@ -29,3 +29,12 @@ the local browser teardown. These checks cover the modeled digital signal.
 
 [Production run 46476741325](https://github.com/m5agent/m5stack-esp-emulator/actions/runs/46476741325)
 continues its separate hosted gate. Hardware validation is NOT RUN.
+
+## Expanded board and memory recheck
+
+Fourteen additional admitted probes passed on the local export, including the
+headless boards and camera fixtures. Tab5 and PaperColor passed in the main
+staging lanes. Core2 independently read back data across HIMEM pages 127, 128
+and 255 with 8 MiB physical PSRAM. StickC Plus2’s fixed probe passed with the
+2 MiB Worker configuration. Its separate exact allocation-test image was
+unavailable, so that guest test is NOT RUN on this fork.
