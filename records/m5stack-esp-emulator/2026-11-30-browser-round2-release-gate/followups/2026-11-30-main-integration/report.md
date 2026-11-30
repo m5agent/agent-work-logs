@@ -1,0 +1,9 @@
+# Mixed workbench integration checkpoint
+
+PR #296 integrated main at `0401e627fb264b9b004d5071ab66829b33680e1a`, which includes the esp32sim editor path from PR #298. The precise local export at head `c05ef56e5dcfb9faf3c78e41f0159a8c13e48f14` uses manifest `4b63776baf80314d539b7b521242ffbf4830a2b2c7790a727c84556344fd9a79` and the shared fork WASM `d0e7b461c929e0b8cbbef9e16d882672371aa3695aa6ff7c6d533ea6a4883b42`. [PR #296](https://github.com/m5agent/m5stack-esp-emulator/pull/296)
+
+CoreS3 and Cardputer-ADV each ran their hash-pinned MicroPython workbenches in Chrome across origins without shared memory. Each showed the guest ready marker, ran UTF-8 code, emitted KeyboardInterrupt, ran code again and left zero live Workers after Stop. Each standalone link opened the same composed image. See the [integration summary](integration-summary.json).
+
+In the preceding export, the first StamPLC attempt stopped at the firmware selector before a Worker started. Waiting for the device mount alone produced two successful runs and one further selector timeout. The probe runner now opens the workbench's pinned firmware share link, waits for the app to select the exact probe, and then drives the actual start, input, display, serial and Stop controls. StamPLC ran through that route on the preceding export. A separate ADV run observed the first key press and release in the guest, with a timeout waiting for its pressed-state pixel. That failure remains recorded beside the earlier PASS.
+
+The earlier full local gate passed 44 required cases, with 43 diagnostic PASS, one diagnostic FAIL and zero NOT RUN. Its hosted preview was canceled after the newer source changed the export. The full local and hosted gates for the current artifact are in progress. HTTPS publication and live readback are pending. [Current hosted preview](https://github.com/m5agent/m5stack-esp-emulator/actions/runs/46354274196)
