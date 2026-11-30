@@ -1,0 +1,640 @@
+{
+  "originals_retained": false,
+  "original_sha256": {
+    "cardputer-adv": "f325f02e94da43ba9d70b10b8abcd3b05dbc73292d97f625125509d74f096cc4",
+    "stopwatch": "102d7f2f8d193a0e237b91c2d56d2fbb6e390bbfa543b0abee1425c5b6f27781"
+  },
+  "source": "tests/network/review_sta_controls",
+  "esp_idf": "v5.5.4",
+  "esp_idf_commit": "735507283d5b2f9fb363a1901172dbd9e847945d",
+  "source_date_epoch": 1795651200,
+  "timezone": "UTC",
+  "targets": [
+    "s3-8mb-good",
+    "stopwatch-setup-b"
+  ],
+  "mapped_cases": [
+    {
+      "device": "cardputer-adv",
+      "runtime": "qemu-wifi",
+      "firmware_sha256": "e39fd7cc919393b0994f61c55af7994139c1d63d49b2e99b9a0d8213ce55165e",
+      "status": "PASS",
+      "fixture_assertions": [
+        {
+          "type": "wifi_auth",
+          "status": "PASS"
+        },
+        {
+          "type": "dhcp_lease",
+          "status": "PASS"
+        },
+        {
+          "type": "dns_query",
+          "status": "PASS",
+          "name": "review.test"
+        },
+        {
+          "type": "http_request",
+          "status": "PASS",
+          "path": "/review/status"
+        },
+        {
+          "type": "http_request",
+          "status": "PASS",
+          "path": "/review/config"
+        },
+        {
+          "type": "tcp_connect",
+          "status": "PASS",
+          "port": 19193
+        },
+        {
+          "type": "udp_exchange",
+          "status": "PASS",
+          "port": 19090
+        },
+        {
+          "type": "mqtt_connect",
+          "status": "PASS"
+        },
+        {
+          "type": "mqtt_publish",
+          "status": "PASS",
+          "topic": "review/ctrl"
+        }
+      ],
+      "event_types": [
+        "dhcp_discover",
+        "dhcp_lease",
+        "dns_query",
+        "http_request",
+        "mqtt_connect",
+        "mqtt_disconnect",
+        "mqtt_publish",
+        "tcp_connect",
+        "tcp_exchange",
+        "udp_exchange",
+        "wifi_assoc",
+        "wifi_auth",
+        "wifi_scan"
+      ],
+      "serial_markers": [
+        "REVIEW_CTRL BOOT mode=good",
+        "REVIEW_CTRL associated channel=1 auth=3",
+        "REVIEW_CTRL DNS_A ok=1 name=review.test address=10.0.2.2",
+        "REVIEW_CTRL DNS_NXDOMAIN ok=1 name=absent.test",
+        "REVIEW_CTRL HTTP_GET ok=1 status=200 path=/review/status",
+        "REVIEW_CTRL HTTP_POST ok=1 status=200 path=/review/config",
+        "REVIEW_CTRL TCP ok=1 port=19193",
+        "REVIEW_CTRL UDP ok=1 port=19090",
+        "REVIEW_CTRL MQTT ok=1 connack=1 topic=review/ctrl",
+        "REVIEW_CTRL RESULT PASS"
+      ],
+      "capture_sha256": "b07a14102bcd76d56a48a4ad61c526afd091cd45ad19e59d1cf344c10a199c04",
+      "capture_isolation": "PASS",
+      "cleanup": {
+        "state": "stopped",
+        "stop_reason": null
+      },
+      "checks": {
+        "verdict": true,
+        "pcap_isolation": true,
+        "cleanup": true,
+        "guest_result": true
+      },
+      "runtime_binary_sha256": "04abc3ba8cb115919e7faebd55425c802f4f6e40b10bc3cc422c51700add728e",
+      "setup_statuses": [],
+      "capture_zip_sha256": "0a0b01cdbcc390164151153be34f142de101dc690ab012baa31bdcefc5d4b45f"
+    },
+    {
+      "device": "stopwatch",
+      "runtime": "qemu-wifi",
+      "firmware_sha256": "b0bd91871008355dde07a31f94ebb05f6b89c6d806f09bb3c584c9c4280e88d2",
+      "status": "PASS",
+      "fixture_assertions": [
+        {
+          "type": "wifi_auth",
+          "status": "PASS"
+        },
+        {
+          "type": "dhcp_lease",
+          "status": "PASS"
+        },
+        {
+          "type": "http_request",
+          "status": "PASS",
+          "path": "/review/status"
+        }
+      ],
+      "event_types": [
+        "dhcp_discover",
+        "dhcp_lease",
+        "dns_query",
+        "http_request",
+        "setup_input",
+        "tcp_connect",
+        "wifi_assoc",
+        "wifi_auth",
+        "wifi_scan"
+      ],
+      "serial_markers": [
+        "REVIEW_CTRL BOOT mode=setup",
+        "REVIEW_CTRL SETUP_WAIT gpio=1 hold_ms=1500",
+        "REVIEW_CTRL SETUP_HOLD ok=1 gpio=1",
+        "REVIEW_CTRL associated channel=1 auth=3",
+        "REVIEW_CTRL DNS_A ok=1 name=review.test address=10.0.2.2",
+        "REVIEW_CTRL DNS_NXDOMAIN ok=1 name=absent.test",
+        "REVIEW_CTRL HTTP_GET ok=1 status=200 path=/review/status",
+        "REVIEW_CTRL RESULT PASS"
+      ],
+      "capture_sha256": "2d2c150acb3d764c7e1d1e07b0c72d3a73c80de6a57abcb7e8eb06e2952d8108",
+      "capture_isolation": "PASS",
+      "cleanup": {
+        "state": "stopped",
+        "stop_reason": null
+      },
+      "checks": {
+        "verdict": true,
+        "pcap_isolation": true,
+        "cleanup": true,
+        "guest_result": true,
+        "same_guest_input": true
+      },
+      "runtime_binary_sha256": "04abc3ba8cb115919e7faebd55425c802f4f6e40b10bc3cc422c51700add728e",
+      "setup_statuses": [
+        "PASS",
+        "PASS"
+      ],
+      "capture_zip_sha256": "df0302906cafbe9b9d84a4d281a2f61badd8872af0c7f66d207192928ab112bb"
+    },
+    {
+      "device": "cardputer-adv",
+      "runtime": "esp32sim",
+      "firmware_sha256": "e39fd7cc919393b0994f61c55af7994139c1d63d49b2e99b9a0d8213ce55165e",
+      "status": "PASS",
+      "fixture_assertions": [
+        {
+          "type": "wifi_auth",
+          "status": "PASS"
+        },
+        {
+          "type": "dhcp_lease",
+          "status": "PASS"
+        },
+        {
+          "type": "dns_query",
+          "status": "PASS",
+          "name": "review.test"
+        },
+        {
+          "type": "http_request",
+          "status": "PASS",
+          "path": "/review/status"
+        },
+        {
+          "type": "http_request",
+          "status": "PASS",
+          "path": "/review/config"
+        },
+        {
+          "type": "tcp_connect",
+          "status": "PASS",
+          "port": 19193
+        },
+        {
+          "type": "udp_exchange",
+          "status": "PASS",
+          "port": 19090
+        },
+        {
+          "type": "mqtt_connect",
+          "status": "PASS"
+        },
+        {
+          "type": "mqtt_publish",
+          "status": "PASS",
+          "topic": "review/ctrl"
+        }
+      ],
+      "event_types": [
+        "dhcp_discover",
+        "dhcp_lease",
+        "dns_query",
+        "http_request",
+        "mqtt_connect",
+        "mqtt_disconnect",
+        "mqtt_publish",
+        "station_start",
+        "tcp_connect",
+        "tcp_exchange",
+        "udp_exchange",
+        "wifi_assoc",
+        "wifi_auth",
+        "wifi_initialized",
+        "wifi_scan"
+      ],
+      "serial_markers": [
+        "REVIEW_CTRL BOOT mode=good",
+        "REVIEW_CTRL associated channel=6 auth=3",
+        "REVIEW_CTRL DNS_A ok=1 name=review.test address=10.0.2.2",
+        "REVIEW_CTRL DNS_NXDOMAIN ok=1 name=absent.test",
+        "REVIEW_CTRL HTTP_GET ok=1 status=200 path=/review/status",
+        "REVIEW_CTRL HTTP_POST ok=1 status=200 path=REVIEW_CTRL HTTP_POST ok=1 status=200 path=/review/config",
+        "REVIEW_CTRL TCP ok=1 port=19193",
+        "REVIEW_CTRL UDP ok=1 port=19090",
+        "REVIEW_CTRL MQTT ok=1 connack=1 topic=review/ctrl",
+        "REVIEW_CTRL RESULT PASS"
+      ],
+      "capture_sha256": "e0166a24d9c15ba48e4c714bbecce49e606487c89656483457fe459d8512012c",
+      "capture_isolation": "PASS",
+      "cleanup": {
+        "state": "stopped",
+        "stop_reason": null
+      },
+      "checks": {
+        "verdict": true,
+        "pcap_isolation": true,
+        "cleanup": true,
+        "guest_result": true
+      },
+      "runtime_binary_sha256": "554785342c0b38c6eaf0eecb0830e6bc391bc9c8147490aaf1097c20431004c4",
+      "setup_statuses": [],
+      "capture_zip_sha256": "5a19522e43893e499a9b707adc78b3cdaf90994622512824ea357687873a567b"
+    },
+    {
+      "device": "stopwatch",
+      "runtime": "esp32sim",
+      "firmware_sha256": "b0bd91871008355dde07a31f94ebb05f6b89c6d806f09bb3c584c9c4280e88d2",
+      "status": "PASS",
+      "fixture_assertions": [
+        {
+          "type": "wifi_auth",
+          "status": "PASS"
+        },
+        {
+          "type": "dhcp_lease",
+          "status": "PASS"
+        },
+        {
+          "type": "http_request",
+          "status": "PASS",
+          "path": "/review/status"
+        }
+      ],
+      "event_types": [
+        "dhcp_discover",
+        "dhcp_lease",
+        "dns_query",
+        "http_request",
+        "setup_input",
+        "station_start",
+        "tcp_connect",
+        "wifi_assoc",
+        "wifi_auth",
+        "wifi_initialized",
+        "wifi_scan"
+      ],
+      "serial_markers": [
+        "REVIEW_CTREVIEW_CTRL BOOT mode=setup",
+        "REVIEW_CTRL SETUP_WAIT gpio=1 hold_ms=1500",
+        "REVIEW_CTRL SETUP_HOLD ok=1 gpio=1",
+        "REVIEW_CTRL associated channel=6 auth=3",
+        "REVIEW_CTRL DNS_A ok=1 name=review.test address=10.0.2.2",
+        "REVIEW_CTRL DNS_NXDOMAIN ok=1 name=absent.test",
+        "REVIEW_CTRL HTTP_GET ok=1 status=200 path=/review/status",
+        "REVIEW_CTRL RESULT PASS"
+      ],
+      "capture_sha256": "c5733ce91b7d74a932f1c5723cfce25f3abdd7ba5acb1984f27822b4abae16c1",
+      "capture_isolation": "PASS",
+      "cleanup": {
+        "state": "stopped",
+        "stop_reason": null
+      },
+      "checks": {
+        "verdict": true,
+        "pcap_isolation": true,
+        "cleanup": true,
+        "guest_result": true,
+        "same_guest_input": true
+      },
+      "runtime_binary_sha256": "554785342c0b38c6eaf0eecb0830e6bc391bc9c8147490aaf1097c20431004c4",
+      "setup_statuses": [
+        "PASS",
+        "PASS"
+      ],
+      "capture_zip_sha256": "63e255839001a9365fe19cfb16640a4fbf0839acc3c7e39127ab66c510c81540"
+    }
+  ],
+  "initial_cases": [
+    {
+      "device": "cardputer-adv",
+      "runtime": "qemu-wifi",
+      "firmware_sha256": "30276e477b9e38558296aa2926b2c57b89e299c39eb8e94365cb25ee8278ae41",
+      "status": "PASS",
+      "fixture_assertions": [
+        {
+          "type": "wifi_auth",
+          "status": "PASS"
+        },
+        {
+          "type": "dhcp_lease",
+          "status": "PASS"
+        },
+        {
+          "type": "dns_query",
+          "status": "PASS",
+          "name": "review.test"
+        },
+        {
+          "type": "http_request",
+          "status": "PASS",
+          "path": "/review/status"
+        },
+        {
+          "type": "http_request",
+          "status": "PASS",
+          "path": "/review/config"
+        },
+        {
+          "type": "tcp_connect",
+          "status": "PASS",
+          "port": 19193
+        },
+        {
+          "type": "udp_exchange",
+          "status": "PASS",
+          "port": 19090
+        },
+        {
+          "type": "mqtt_connect",
+          "status": "PASS"
+        },
+        {
+          "type": "mqtt_publish",
+          "status": "PASS",
+          "topic": "review/ctrl"
+        }
+      ],
+      "event_types": [
+        "dhcp_discover",
+        "dhcp_lease",
+        "dns_query",
+        "http_request",
+        "mqtt_connect",
+        "mqtt_disconnect",
+        "mqtt_publish",
+        "tcp_connect",
+        "tcp_exchange",
+        "udp_exchange",
+        "wifi_assoc",
+        "wifi_auth",
+        "wifi_scan"
+      ],
+      "serial_markers": [
+        "REVIEW_CTRL BOOT mode=good",
+        "REVIEW_CTRL associated channel=1 auth=3",
+        "REVIEW_CTRL DNS_A ok=1 name=review.test address=10.0.2.2",
+        "REVIEW_CTRL DNS_NXDOMAIN ok=1 name=absent.test",
+        "REVIEW_CTRL HTTP_GET ok=1 status=200 path=/review/status",
+        "REVIEW_CTRL HTTP_POST ok=1 status=200 path=/review/config",
+        "REVIEW_CTRL TCP ok=1 port=19193",
+        "REVIEW_CTRL UDP ok=1 port=19090",
+        "REVIEW_CTRL MQTT ok=1 connack=1 topic=review/ctrl",
+        "REVIEW_CTRL RESULT PASS"
+      ],
+      "capture_sha256": "69801257f390bb777c170e0dbe73f8a8e0d64b0c4ebd47bb6d1828dca3a14963",
+      "capture_isolation": "PASS",
+      "cleanup": {
+        "state": "stopped",
+        "stop_reason": null
+      },
+      "checks": {
+        "verdict": true,
+        "pcap_isolation": true,
+        "cleanup": true,
+        "guest_result": true
+      },
+      "runtime_binary_sha256": "04abc3ba8cb115919e7faebd55425c802f4f6e40b10bc3cc422c51700add728e",
+      "setup_statuses": [],
+      "capture_zip_sha256": "e66f6df6cc16832060984c5e8421ebc55d4d7d6ac1c6dfc514fab0c75647d891"
+    },
+    {
+      "device": "stopwatch",
+      "runtime": "qemu-wifi",
+      "firmware_sha256": "c0e3fcdf319d73a1c8153a26a9978fbfc6f54fde764828d242a340f42844f4f1",
+      "status": "PASS",
+      "fixture_assertions": [
+        {
+          "type": "wifi_auth",
+          "status": "PASS"
+        },
+        {
+          "type": "dhcp_lease",
+          "status": "PASS"
+        },
+        {
+          "type": "http_request",
+          "status": "PASS",
+          "path": "/review/status"
+        }
+      ],
+      "event_types": [
+        "dhcp_discover",
+        "dhcp_lease",
+        "dns_query",
+        "http_request",
+        "setup_input",
+        "tcp_connect",
+        "wifi_assoc",
+        "wifi_auth",
+        "wifi_scan"
+      ],
+      "serial_markers": [
+        "REVIEW_CTRL BOOT mode=setup",
+        "REVIEW_CTRL SETUP_WAIT gpio=1 hold_ms=1500",
+        "REVIEW_CTRL SETUP_HOLD ok=1 gpio=1",
+        "REVIEW_CTRL associated channel=1 auth=3",
+        "REVIEW_CTRL DNS_A ok=1 name=review.test address=10.0.2.2",
+        "REVIEW_CTRL DNS_NXDOMAIN ok=1 name=absent.test",
+        "REVIEW_CTRL HTTP_GET ok=1 status=200 path=/review/status",
+        "REVIEW_CTRL RESULT PASS"
+      ],
+      "capture_sha256": "5ae7998612e9992050e12b493f75a92304859c81f3eb744bb5bd1bdadafd188f",
+      "capture_isolation": "PASS",
+      "cleanup": {
+        "state": "stopped",
+        "stop_reason": null
+      },
+      "checks": {
+        "verdict": true,
+        "pcap_isolation": true,
+        "cleanup": true,
+        "guest_result": true,
+        "same_guest_input": true
+      },
+      "runtime_binary_sha256": "04abc3ba8cb115919e7faebd55425c802f4f6e40b10bc3cc422c51700add728e",
+      "setup_statuses": [
+        "PASS",
+        "PASS"
+      ],
+      "capture_zip_sha256": "98fee2ae7c98c1300c134c34c68c29f1d3497f00ba6d986ee743c53b3d4af3d5"
+    },
+    {
+      "device": "cardputer-adv",
+      "runtime": "esp32sim",
+      "firmware_sha256": "30276e477b9e38558296aa2926b2c57b89e299c39eb8e94365cb25ee8278ae41",
+      "status": "PASS",
+      "fixture_assertions": [
+        {
+          "type": "wifi_auth",
+          "status": "PASS"
+        },
+        {
+          "type": "dhcp_lease",
+          "status": "PASS"
+        },
+        {
+          "type": "dns_query",
+          "status": "PASS",
+          "name": "review.test"
+        },
+        {
+          "type": "http_request",
+          "status": "PASS",
+          "path": "/review/status"
+        },
+        {
+          "type": "http_request",
+          "status": "PASS",
+          "path": "/review/config"
+        },
+        {
+          "type": "tcp_connect",
+          "status": "PASS",
+          "port": 19193
+        },
+        {
+          "type": "udp_exchange",
+          "status": "PASS",
+          "port": 19090
+        },
+        {
+          "type": "mqtt_connect",
+          "status": "PASS"
+        },
+        {
+          "type": "mqtt_publish",
+          "status": "PASS",
+          "topic": "review/ctrl"
+        }
+      ],
+      "event_types": [
+        "dhcp_discover",
+        "dhcp_lease",
+        "dns_query",
+        "http_request",
+        "mqtt_connect",
+        "mqtt_disconnect",
+        "mqtt_publish",
+        "station_start",
+        "tcp_connect",
+        "tcp_exchange",
+        "udp_exchange",
+        "wifi_assoc",
+        "wifi_auth",
+        "wifi_initialized",
+        "wifi_scan"
+      ],
+      "serial_markers": [
+        "REVIEW_CTRL BOOT mode=good",
+        "REVIEW_CTRL associated channel=6 auth=3",
+        "REVIEW_CTRL DNS_A ok=1 name=review.test address=10.0.2.2",
+        "REVIEW_CTRL DNS_NXDOMAIN ok=1 name=absent.test",
+        "REVIEW_CTRL HTTP_GET ok=1 status=200 path=/review/status",
+        "REVIEW_CTRL HTTP_POST ok=1 status=200 path=/review/config",
+        "REVIEW_CTRL TCP ok=1 port=19193",
+        "REVIEW_CTRL UDP ok=1 port=19090",
+        "REVIEW_CTRL MQTT ok=1 connack=1 topic=review/ctrl",
+        "REVIEW_CTRL RESULT PASS"
+      ],
+      "capture_sha256": "a80317d31dc85c84a46b88bd21a5543723df0f9ce68f4d490d69dbf3bf4b2b7f",
+      "capture_isolation": "PASS",
+      "cleanup": {
+        "state": "stopped",
+        "stop_reason": null
+      },
+      "checks": {
+        "verdict": true,
+        "pcap_isolation": true,
+        "cleanup": true,
+        "guest_result": true
+      },
+      "runtime_binary_sha256": "554785342c0b38c6eaf0eecb0830e6bc391bc9c8147490aaf1097c20431004c4",
+      "setup_statuses": [],
+      "capture_zip_sha256": "555819f1dd047c9abc7e7766e2db56818c49b4a1c5f01eb3a922429e28118cf6"
+    },
+    {
+      "device": "stopwatch",
+      "runtime": "esp32sim",
+      "firmware_sha256": "c0e3fcdf319d73a1c8153a26a9978fbfc6f54fde764828d242a340f42844f4f1",
+      "status": "PASS",
+      "fixture_assertions": [
+        {
+          "type": "wifi_auth",
+          "status": "PASS"
+        },
+        {
+          "type": "dhcp_lease",
+          "status": "PASS"
+        },
+        {
+          "type": "http_request",
+          "status": "PASS",
+          "path": "/review/status"
+        }
+      ],
+      "event_types": [
+        "dhcp_discover",
+        "dhcp_lease",
+        "dns_query",
+        "http_request",
+        "setup_input",
+        "station_start",
+        "tcp_connect",
+        "wifi_assoc",
+        "wifi_auth",
+        "wifi_initialized",
+        "wifi_scan"
+      ],
+      "serial_markers": [
+        "REVIEW_CTRL BOOT mode=setup",
+        "REVIEW_CTRL SETUP_WAIT gpio=1 hold_ms=1500",
+        "REVIEW_CTRL SETUP_HOLD ok=1 gpio=1",
+        "REVIEW_CTRL associated channel=6 auth=3",
+        "REVIEW_CTRL DNS_A ok=1 name=review.test address=10.0.2.2",
+        "REVIEW_CTRL DNS_NXDOMAIN ok=1 name=absent.test",
+        "REVIEW_CTRL HTTP_GET ok=1 status=200 path=/review/status",
+        "REVIEW_CTRL RESULT PASS"
+      ],
+      "capture_sha256": "c31a0d674caa4717b0ada34c516af91d7c46ca5fd1add03c22f5b0195ad9adc6",
+      "capture_isolation": "PASS",
+      "cleanup": {
+        "state": "stopped",
+        "stop_reason": null
+      },
+      "checks": {
+        "verdict": true,
+        "pcap_isolation": true,
+        "cleanup": true,
+        "guest_result": true,
+        "same_guest_input": true
+      },
+      "runtime_binary_sha256": "554785342c0b38c6eaf0eecb0830e6bc391bc9c8147490aaf1097c20431004c4",
+      "setup_statuses": [
+        "PASS",
+        "PASS"
+      ],
+      "capture_zip_sha256": "a77d3992af6c4b8ca68b71edc48b60d119c2446620bd0f9af7e0757a72c45afa"
+    }
+  ]
+}
