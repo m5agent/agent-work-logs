@@ -79,3 +79,11 @@ condensed the documentation and left the browser code and receipt unchanged.
 The complete 2,601-test platform suite on the supported Node version passed,
 with 11 skips. The staged Paper-only aggregate recorded all thirteen cases,
 seven required and six QEMU-WASM diagnostics, as PASS.
+
+## StickC Plus2 and AtomS3R
+
+The pinned fixed probes passed on both engines on the same export and closed
+all Workers. StickC Plus2 had matching initial 135 × 240 RGB565 frames,
+with different post-input frame hashes. AtomS3R had different initial and
+post-input 128 × 128 hashes. Both remain QEMU-WASM defaults pending a
+matched rendered-output comparison. These are fixed-probe results.
