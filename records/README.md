@@ -18,6 +18,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
+| 2026-11-30 | esp32sim | CoreS3, Tab5, StopWatch, Dual Kmeter and USB/BLE integration | FAIL (Tab5 launcher) | [查看](esp32sim/2026-11-30-issue-fixes-integration-gate/) |
 | 2026-11-30 | ESP Emulator | StickADV、Tab5 与 Star Touchpad 的 esp32sim 复验 | PASS（原生虚拟设备验收） | [查看](m5stack-esp-emulator/2026-11-30-usb-ble-issue-fixes/) |
 | 2026-11-30 | ESP Emulator | Tab5 实时编程与 CoreS3 触摸 | PARTIAL | [查看](m5stack-esp-emulator/2026-11-30-tab5-live-and-cores3-touch/) |
 | 2026-11-30 | ESP Emulator | esp32sim 浏览器编辑器、ADV 键盘与 CoreS3 音频 | PARTIAL（browser-WASM virtual-device validation） | [查看](m5stack-esp-emulator/2026-11-30-esp32sim-browser-workbench/) |
