@@ -1,0 +1,163 @@
+# per-reply 计数可得性：源码摘录
+
+基线：`78/xiaozhi-esp32` `49b4380b`（v2.5.2）。以下行号均为该基线文件的行号。
+StackChan v1.6.2 自带的 `firmware/patches/xiaozhi-esp32.patch` 不修改 `audio_service.cc`、
+`mqtt_protocol.cc`、`websocket_protocol.cc`、`protocol.h`，只修改 `application.cc`、
+`cores3_audio_codec.cc` 等；因此前四个文件的行号可直接对照，PR #140 应用后函数体内行号会位移，
+以函数名为准。
+
+## 1. MQTT 序号缺口（已有逐事件日志）
+
+来源：https://github.com/78/xiaozhi-esp32/blob/49b4380b3faa0ceadd28a3e78aaf0f311c46c57e/main/protocols/mqtt_protocol.cc#L333-L342
+
+```cpp
+            if (sequence <= remote_sequence_) {
+                ESP_LOGW(TAG, "Received duplicate/old audio sequence: %lu, last: %lu", sequence,
+                         remote_sequence_);
+                return;
+            }
+            if (sequence != remote_sequence_ + 1) {
+                ESP_LOGW(TAG, "Received audio packet with wrong sequence: %lu, expected: %lu",
+                         sequence, remote_sequence_ + 1);
+            }
+```
+
+会话边界（音频通道打开时归零）：
+https://github.com/78/xiaozhi-esp32/blob/49b4380b3faa0ceadd28a3e78aaf0f311c46c57e/main/protocols/mqtt_protocol.cc#L495-L501
+
+```cpp
+        local_sequence_ = 0;
+        remote_sequence_ = 0;
+```
+
+结论：一条回复的缺口事件数 = 该区间内 `wrong sequence` 告警条数；跳过包数 = Σ(N − expected)。
+没有聚合计数，但信息完整。
+
+## 2. WebSocket 帧无序号
+
+来源：https://github.com/78/xiaozhi-esp32/blob/49b4380b3faa0ceadd28a3e78aaf0f311c46c57e/main/protocols/protocol.h#L19-L33
+
+```cpp
+struct BinaryProtocol2 {
+    uint16_t version;
+    uint16_t type;          // Message type (0: OPUS, 1: JSON)
+    uint32_t reserved;      // Reserved for future use
+    uint32_t timestamp;     // Timestamp in milliseconds (used for server-side AEC)
+    uint32_t payload_size;  // Payload size in bytes
+    uint8_t payload[];      // Payload data
+} __attribute__((packed));
+
+struct BinaryProtocol3 {
+    uint8_t type;
+    uint8_t reserved;
+    uint16_t payload_size;
+    uint8_t payload[];
+} __attribute__((packed));
+```
+
+结论：WS 没有序号字段，缺口指标只在 MQTT 组有定义；v2 的 `timestamp` 只能做未实现的替代信号。
+
+## 3. 解码队列丢包（无日志、无计数）
+
+来源：https://github.com/78/xiaozhi-esp32/blob/49b4380b3faa0ceadd28a3e78aaf0f311c46c57e/main/audio/audio_service.cc#L609-L627
+
+```cpp
+bool AudioService::PushPacketToDecodeQueue(std::unique_ptr<AudioStreamPacket> packet, bool wait) {
+    std::unique_lock<std::mutex> lock(audio_queue_mutex_);
+    const uint32_t generation = playback_generation_;
+    if (audio_decode_queue_.size() >= MAX_DECODE_PACKETS_IN_QUEUE) {
+        if (wait) {
+            audio_queue_cv_.wait(lock, [this, generation]() {
+                return service_stopped_.load() || generation != playback_generation_ ||
+                       audio_decode_queue_.size() < MAX_DECODE_PACKETS_IN_QUEUE;
+            });
+        } else {
+            return false;
+        }
+    }
+    ...
+```
+
+调用点忽略返回值：
+https://github.com/78/xiaozhi-esp32/blob/49b4380b3faa0ceadd28a3e78aaf0f311c46c57e/main/application.cc#L554-L556
+
+```cpp
+    protocol_->OnIncomingAudio([this](std::unique_ptr<AudioStreamPacket> packet) {
+        if (GetDeviceState() == kDeviceStateSpeaking) {
+            audio_service_.PushPacketToDecodeQueue(std::move(packet));
+        }
+    });
+```
+
+统计结构没有解码丢包列：
+https://github.com/78/xiaozhi-esp32/blob/49b4380b3faa0ceadd28a3e78aaf0f311c46c57e/main/audio/audio_service.h#L106-L112
+
+```cpp
+struct DebugStatistics {
+    uint32_t input_count = 0;
+    uint32_t decode_count = 0;
+    uint32_t encode_count = 0;
+    uint32_t playback_count = 0;
+    uint32_t encode_drop_count = 0;
+};
+```
+
+队列深度：
+https://github.com/78/xiaozhi-esp32/blob/49b4380b3faa0ceadd28a3e78aaf0f311c46c57e/main/audio/audio_service.h#L42-L43
+
+```cpp
+#define MAX_PLAYBACK_TASKS_IN_QUEUE 2
+#define MAX_DECODE_PACKETS_IN_QUEUE (1200 / OPUS_FRAME_DURATION_MS)
+```
+
+PR #140 把 WS 路径改为 `PushPacketToDecodeQueue(std::move(packet), prefer_websocket)`，
+`prefer_websocket=true` 时走等待分支，不再丢包。
+
+## 4. 播放欠载（写接口不上报）
+
+来源：https://github.com/78/xiaozhi-esp32/blob/49b4380b3faa0ceadd28a3e78aaf0f311c46c57e/main/boards/m5stack/core-s3/cores3_audio_codec.cc#L241-L248
+
+```cpp
+int CoreS3AudioCodec::Write(const int16_t* data, int samples) {
+    if (output_enabled_) {
+        ESP_ERROR_CHECK_WITHOUT_ABORT(esp_codec_dev_write(output_dev_, (void*)data, samples * sizeof(int16_t)));
+    }
+    return samples;
+}
+```
+
+可用的饥饿代理（输出任务等空队列）：
+https://github.com/78/xiaozhi-esp32/blob/49b4380b3faa0ceadd28a3e78aaf0f311c46c57e/main/audio/audio_service.cc#L327-L338
+
+```cpp
+        audio_queue_cv_.wait(
+            lock, [this]() { return !audio_playback_queue_.empty() || service_stopped_.load(); });
+    ...
+        codec_->OutputData(task.pcm);
+        /* Update the last output time */
+        last_output_time_ = std::chrono::steady_clock::now();
+```
+
+## 5. 打断语义（沿用 2026-11-28 结论）
+
+`Stop()`：https://github.com/78/xiaozhi-esp32/blob/49b4380b3faa0ceadd28a3e78aaf0f311c46c57e/main/audio/audio_service.cc#L173-L190
+
+```cpp
+    bool notify_drained = false;
+    {
+        std::lock_guard<std::mutex> lock(audio_queue_mutex_);
+        ++playback_generation_;
+        audio_encode_queue_.clear();
+        ...
+        audio_queue_cv_.notify_all();
+    }
+```
+
+`ResetDecoder()`：同文件 L798-L813，同样在持锁时 `++playback_generation_` 并 `notify_all()`。
+因此等待谓词会被打断行为唤醒，不会永久阻塞。
+
+## 6. 设备与服务可用性（本轮只读核对）
+
+- 硬件测试中心：在线节点为通用 ESP32 夹具（profile `unknown`），无 CoreS3/StackChan DUT。
+- 本机 Device Service：有 `stackchan`（ESP32-S3，16 MB flash）虚拟设备，但没有 AI.AGENT
+  OTA/信令/音频；虚拟设备只能覆盖启动与 codec 初始化（2026-11-28 记录）。

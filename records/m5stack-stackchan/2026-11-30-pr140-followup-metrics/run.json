@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-30",
+  "kind": "pr_review",
+  "overall_status": "REVIEW",
+  "title": "StackChan #140 follow-up: availability of per-reply audio loss counters",
+  "source": {
+    "pull_request": "https://github.com/m5stack/StackChan/pull/140",
+    "repository": "m5stack/StackChan",
+    "base_commit": "28b9f0c",
+    "head_commit": "30820d66dfebe8d73e8cb38d05f43e85330dcb43",
+    "comment_author": "Forairaaaaa",
+    "comment_scope": "per-reply sequence gaps, decode queue drops, playback underruns; second-unit A/B; interrupt and reconnect"
+  },
+  "hardware": {},
+  "firmware": {
+    "dependency": "78/xiaozhi-esp32",
+    "dependency_commit": "49b4380b3faa0ceadd28a3e78aaf0f311c46c57e",
+    "dependency_tag": "v2.5.2",
+    "build_in_this_round": false
+  },
+  "execution": {
+    "environment": "macOS arm64; read-only source inspection of the pinned dependency; no device operations",
+    "note": "No StackChan/CoreS3 DUT at the test center (online nodes are generic ESP32 fixtures); the local virtual StackChan has no AI.AGENT audio path."
+  },
+  "checks": [
+    {
+      "name": "mqtt_sequence_gap_metric",
+      "status": "REVIEW",
+      "detail": "Per-packet duplicate/old and wrong-sequence warnings exist; remote_sequence_ resets when the audio channel opens, so a per-reply gap count can be aggregated from logs. No aggregate counter."
+    },
+    {
+      "name": "websocket_sequence_gap_metric",
+      "status": "REVIEW",
+      "detail": "BinaryProtocol2/3 carry no sequence field; the gap metric is undefined on the WS-first trial arm. v2 timestamp deltas are an unimplemented substitute."
+    },
+    {
+      "name": "decode_queue_drop_counter",
+      "status": "REVIEW",
+      "detail": "PushPacketToDecodeQueue returns false on full and the MQTT caller ignores it; DebugStatistics has no decode-drop field. The trial WS path waits instead, so its drop count is zero by construction."
+    },
+    {
+      "name": "playback_underrun_counter",
+      "status": "REVIEW",
+      "detail": "CoreS3AudioCodec::Write discards the esp_codec_dev_write result; I2S TX underrun is not reported there. Output-task starvation is the only software proxy."
+    },
+    {
+      "name": "interrupt_wait_semantics",
+      "status": "REVIEW",
+      "detail": "Wait predicate includes service_stopped_ and playback_generation_; Stop() and ResetDecoder() bump the generation and notify under audio_queue_mutex_. A WS callback blocked on a full queue delays later JSON control frames by one frame slot per buffered packet (20 x 60 ms worst case)."
+    },
+    {
+      "name": "per_reply_counts",
+      "status": "NOT RUN",
+      "detail": "No StackChan unit and no AI.AGENT audio path; no reply was decoded locally."
+    },
+    {
+      "name": "second_unit_ab",
+      "status": "NOT RUN",
+      "detail": "No second unit available."
+    },
+    {
+      "name": "interrupt_and_reconnect_measured",
+      "status": "NOT RUN",
+      "detail": "Source semantics only; no measured interrupt or reconnect timing."
+    },
+    {
+      "name": "virtual_device_boot_codec_init",
+      "status": "PARTIAL",
+      "detail": "Carried over from the 2026-11-28 record: trial and stock builds boot to AI.AGENT on the virtual StackChan and initialize the codec; not rerun this round."
+    }
+  ]
+}
