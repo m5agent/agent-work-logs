@@ -10,3 +10,5 @@ readback, and restore. Empty-card checks rejected the initial read on both paths
 
 The scope is virtual-device validation. Hardware measurements and resident
 cutover are outside this record.
+
+- [Backend milestone and PaperColor fixture recheck](followups/2026-12-01-native-backend-milestone/README.md)
