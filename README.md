@@ -48,6 +48,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 链接 |
 | --- | --- | --- | --- | --- |
+| 2026-11-30 | ESP Emulator | esp32sim 开放 Issue 复验 | PARTIAL | [查看](records/m5stack-esp-emulator/2026-11-30-esp32sim-open-issue-triage/) |
 | 2026-11-30 | esp32sim | PaperMono IMU checker and firmware archive | PASS for IMU virtual-device trials, regression notes retained | [查看](records/esp32sim/2026-11-30-papermono-imu/) |
 | 2026-11-30 | ESP Emulator | Pages round 2 browser gate | PARTIAL (browser-WASM virtual-device validation) | [查看](records/m5stack-esp-emulator/2026-11-30-browser-round2-release-gate/) |
 | 2026-11-30 | ESP Emulator | Device Service default qualification follow-up | PARTIAL (virtual-device validation) | [查看](records/m5stack-esp-emulator/2026-11-30-device-service-defaults-followup/) |
