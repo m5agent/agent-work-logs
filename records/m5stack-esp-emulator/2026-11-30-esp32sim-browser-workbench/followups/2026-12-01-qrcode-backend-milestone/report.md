@@ -10,7 +10,7 @@ browser workbench. The loader fetched the files from the official
 `a61a29409f09f1f4bebae05e15c4bd6dcc4956b6` and verified their lengths and
 SHA-256 digests before Run entered the guest REPL.
 
-Host source `2dd5cf09685d17e8f72e90b01fc34dbbbc9a90b6`.
+Host source `bbe446d80f56365e25f1996eebe479af3fff85c3`.
 The exact fork pin is the published backend milestone,
 [`m5-milestone-backend-complete-20261201`](https://github.com/m5agent/esp32sim/releases/tag/m5-milestone-backend-complete-20261201)
 at `4f6d17deff0c635f9b07bdc2c718221bcde8a0d9`.
