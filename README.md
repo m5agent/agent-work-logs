@@ -50,6 +50,7 @@
 | --- | --- | --- | --- | --- |
 | 2026-11-30 | ESP Emulator | Tab5 实时编程与 CoreS3 触摸 | PARTIAL | [查看](records/m5stack-esp-emulator/2026-11-30-tab5-live-and-cores3-touch/) |
 | 2026-11-30 | ESP Emulator | esp32sim 浏览器编辑器、ADV 键盘与 CoreS3 音频 | PARTIAL（browser-WASM virtual-device validation） | [查看](records/m5stack-esp-emulator/2026-11-30-esp32sim-browser-workbench/) |
+| 2026-11-30 | ESP Emulator | esp32sim review-sta 夹具和保存任务对照 | PARTIAL | [查看](records/m5stack-esp-emulator/2026-11-30-esp32sim-review-sta/) |
 | 2026-11-30 | ESP Emulator | esp32sim 开放 Issue 复验 | PARTIAL | [查看](records/m5stack-esp-emulator/2026-11-30-esp32sim-open-issue-triage/) |
 | 2026-11-30 | esp32sim | PaperMono IMU checker and firmware archive | PASS for IMU virtual-device trials, regression notes retained | [查看](records/esp32sim/2026-11-30-papermono-imu/) |
 | 2026-11-30 | ESP Emulator | Pages round 2 browser gate | PARTIAL (browser-WASM virtual-device validation) | [查看](records/m5stack-esp-emulator/2026-11-30-browser-round2-release-gate/) |
