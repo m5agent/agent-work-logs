@@ -58,3 +58,9 @@ descriptor defaults to 1). The PR also intentionally does not add
 - Third buffer as a scanout target: pointer valid, but only buffer 1 -> 0 was
   switched visually.
 - Flip cadence / tearing: not measured.
+
+## Published reply
+
+- <https://github.com/m5stack/M5GFX/pull/457#issuecomment-7271314215>
+  (one comment, English; PR remains OPEN, no code pushed, no other repository changed)
+- The comment cites record permalink `3bb7983a8a50ca7df8a4b805e501b492bc6b91b7`.
