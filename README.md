@@ -50,6 +50,7 @@
 | --- | --- | --- | --- | --- |
 | 2026-11-30 | ESP Emulator | Atom S3 headless reviewer qualification | PASS (five-board verdict parity); PARTIAL (camera HTTP) | [查看](records/m5stack-esp-emulator/2026-11-30-atom-s3-review-readiness/) |
 | 2026-11-30 | ESP Emulator | esp32sim reviewer job parity | PARTIAL (virtual-device validation) | [Report](records/m5stack-esp-emulator/2026-11-30-esp32sim-reviewer-job-parity/) |
+| 2026-11-30 | ESP Emulator | ESP32sim candidate board gaps and StopWatch STA | PARTIAL (virtual-device validation) | [Report](records/m5stack-esp-emulator/2026-11-30-esp32sim-board-gaps-final/) |
 | 2026-11-30 | ESP Emulator | ESP32sim final Device Service default candidate | PARTIAL (virtual-device validation) | [查看](records/m5stack-esp-emulator/2026-11-30-esp32sim-final-device-defaults/) |
 | 2026-11-30 | ESP Emulator | StackChan SCSCL UART framing | PASS (virtual-device validation) | [查看](records/m5stack-esp-emulator/2026-11-30-stackchan-servo-framing/) |
 | 2026-11-30 | M5Stack Web Design | 品牌标志、favicon 与页面编排 | `PASS`（示例与发布回读） | [查看](records/m5stack-web-design/2026-11-30-brand-identity-and-art-direction/) |
