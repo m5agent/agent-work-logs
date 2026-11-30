@@ -4,7 +4,7 @@
 - 结果：`REVIEW`
 - 工作类型：`issue`
 - 问题来源：https://github.com/m5stack/StackChan/issues/136
-- GitHub 回复：https://github.com/m5stack/StackChan/issues/136#issuecomment-7271386563（待发布后核对）
+- GitHub 回复：https://github.com/m5stack/StackChan/issues/136#issuecomment-7271837526
 - 源码版本：`m5stack/StackChan @ 28b9f0c`（v1.6.2）；`78/xiaozhi-esp32 @ v2.5.2`；`78/esp-ml307 @ 39638f2`
 - 环境：macOS，源码只读检视；无 v1.6.2 实机；本机 Device Service 有 `stackchan` profile（qemu-esp32s3）
 
