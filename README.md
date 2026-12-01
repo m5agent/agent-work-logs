@@ -54,6 +54,7 @@
 | 2026-12-01 | Firmware Review Service | 审查服务切到 esp32sim 后端：WDT 崩溃簇消失 | `PASS`（373 项测试；Geoputer/Harmonica 原 QEMU WDT 在 esp32sim 不再出现） | [查看](records/firmware-review-service/2026-12-01-esp32sim-backend-switch/) |
 | 2026-12-01 | Firmware Review Service | 最近 145 条审查复盘：人工主因转为模拟器崩溃与交互覆盖 | `PARTIAL`（7 条启动 WDT 崩溃已提模拟器 #343；369 项测试） | [查看](records/firmware-review-service/2026-12-01-latest-batch-triage/) |
 | 2026-12-01 | ESP Emulator | Archive ADV native rollout and live reviewer replay | virtual-device validation | [Report](records/m5stack-esp-emulator/2026-12-01-adv-native-rollout-343-reviewer/) |
+| 2026-12-01 | ESP Emulator | Archive Harmonica Coach PSRAM and display diagnosis | virtual-device validation | [Report](records/m5stack-esp-emulator/2026-12-01-issue-348-harmonica-psram/) |
 | 2026-12-01 | ESP Emulator | Issue #343 ADV and StackChan reviewer WDT | PASS (native virtual-device validation) | [Report](records/m5stack-esp-emulator/2026-12-01-issue-343-reviewer-watchdog/) |
 | 2026-12-01 | ESP Emulator | Issue #324 Cardputer-ADV mesh-rs backlight | PASS (virtual-device validation) | [Report](records/m5stack-esp-emulator/2026-12-01-issue-324-adv-mesh-backlight/) |
 | 2026-12-01 | ESP Emulator | StickS3 ordinary native default | PASS (virtual-device validation) | [Report](records/m5stack-esp-emulator/2026-12-01-sticks3-ordinary-native-default/) |
