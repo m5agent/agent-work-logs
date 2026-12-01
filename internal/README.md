@@ -4,6 +4,7 @@
 
 | 日期 | 对象 | 主题 | 状态 |
 | --- | --- | --- | --- |
+| 2026-12-01 | Firmware Reviewer | [Guest-progress rollout and rollback](records/firmware-review-service/2026-12-01-guest-progress-shadow-rollout/) | PARTIAL（虚拟设备验收通过，影子重放中止并回滚） |
 | 2026-12-01 | ESP Emulator | [Development host disk cleanup](records/m5stack-esp-emulator/2026-12-01-development-disk-cleanup/) | PASS |
 | 2026-12-01 | Firmware Reviewer | [Hardened reviewer shadow deployment](records/firmware-review-service/2026-12-01-shadow-reviewer-deployment/) | PARTIAL |
 | 2026-12-01 | ESP Emulator | [CoreMatrix resident rollout](records/m5stack-esp-emulator/2026-12-01-corematrix-resident-cutover/) | PASS |
