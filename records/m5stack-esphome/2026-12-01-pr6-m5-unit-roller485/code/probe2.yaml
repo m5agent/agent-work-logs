@@ -1,0 +1,151 @@
+esphome:
+  name: roller485-pr6
+
+esp32:
+  board: m5stack-cores3
+  framework:
+    type: esp-idf
+
+logger:
+  level: DEBUG
+  hardware_uart: UART0
+  baud_rate: 115200
+
+i2c:
+  sda: 2
+  scl: 1
+
+m5_unit_roller485:
+  id: roller
+  update_interval: 1s
+
+sensor:
+  - platform: m5_unit_roller485
+    speed:
+      name: Roller speed
+      id: s_speed
+    position:
+      name: Roller position
+      id: s_pos
+    current:
+      name: Roller current
+      id: s_cur
+    voltage:
+      name: Roller voltage
+      id: s_vin
+    temperature:
+      name: Roller temperature
+      id: s_temp
+    encoder:
+      name: Roller encoder
+      id: s_enc
+
+text_sensor:
+  - platform: m5_unit_roller485
+    status:
+      name: Roller status
+      id: t_status
+
+switch:
+  - platform: m5_unit_roller485
+    motor:
+      name: Roller motor
+      id: sw_motor
+      restore_mode: ALWAYS_OFF
+    stall_protection:
+      name: Roller stall protection
+      id: sw_stall
+
+select:
+  - platform: m5_unit_roller485
+    mode:
+      name: Roller mode
+      id: sel_mode
+
+number:
+  - platform: m5_unit_roller485
+    speed:
+      name: Roller target speed
+      id: n_speed
+    speed_max_current:
+      name: Roller speed max current
+      id: n_speed_ma
+    position:
+      name: Roller target position
+      id: n_pos
+    position_max_current:
+      name: Roller position max current
+      id: n_pos_ma
+    current:
+      name: Roller target current
+      id: n_cur
+
+button:
+  - platform: m5_unit_roller485
+    reset_stall:
+      name: Roller reset stall
+      id: b_reset
+
+light:
+  - platform: m5_unit_roller485
+    name: Roller LED
+    id: l_led
+    gamma_correct: 1.0
+
+# Probe-only: publish the entity states that ESPHome would normally send to Home
+# Assistant, so they are visible in UART0.
+interval:
+  - interval: 5s
+    then:
+      - lambda: |-
+          ESP_LOGI("probe", "STATE speed=%.2f pos=%.2f cur=%.2f vin=%.2f temp=%.1f enc=%.0f status=%s motor=%d stall=%d mode=%s",
+                   id(s_speed).state, id(s_pos).state, id(s_cur).state, id(s_vin).state,
+                   id(s_temp).state, id(s_enc).state, id(t_status).state.c_str(),
+                   id(sw_motor).state, id(sw_stall).state, id(sel_mode).current_option().c_str());
+          ESP_LOGI("probe", "TARGET speed=%.2f speed_ma=%.0f pos=%.2f pos_ma=%.0f cur=%.0f",
+                   id(n_speed).state, id(n_speed_ma).state, id(n_pos).state,
+                   id(n_pos_ma).state, id(n_cur).state);
+
+  - interval: 9s
+    then:
+      - select.set:
+          id: sel_mode
+          option: "Speed"
+      - number.set:
+          id: n_speed
+          value: 1500
+      - number.set:
+          id: n_speed_ma
+          value: 800
+      - switch.turn_on: sw_motor
+
+  - interval: 15s
+    then:
+      - select.set:
+          id: sel_mode
+          option: "Position"
+      - number.set:
+          id: n_pos
+          value: 90.25
+      - number.set:
+          id: n_pos_ma
+          value: 600
+
+  - interval: 21s
+    then:
+      - light.turn_on:
+          id: l_led
+          brightness: 100%
+          red: 100%
+          green: 50%
+          blue: 0%
+      - switch.turn_on: sw_stall
+
+  - interval: 27s
+    then:
+      - switch.turn_off: sw_motor
+      - switch.turn_off: sw_stall
+
+  - interval: 33s
+    then:
+      - button.press: b_reset

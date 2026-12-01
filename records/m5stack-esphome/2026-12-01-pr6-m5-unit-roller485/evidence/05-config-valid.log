@@ -1,0 +1,335 @@
+INFO ESPHome 2026.11.0-dev
+INFO Reading configuration 30-cores3-roller-probe2.yaml...
+esphome:
+  name: roller485-pr6
+  includes:
+    - /private/tmp/pr6-evidence/roller_regs.h
+  on_boot:
+    - priority: -100.0
+      then:
+        - delay: 6s
+        - logger.log:
+            format: PHASE 1 speed
+            level: DEBUG
+            tag: main
+            args: []
+        - select.set:
+            id: sel_mode
+            option: Speed
+        - number.set:
+            id: n_speed
+            value: 1500.0
+        - number.set:
+            id: n_speed_ma
+            value: 800.0
+        - switch.turn_on:
+            id: sw_motor
+        - delay: 1s
+        - lambda: !lambda |-
+            dump_roller_regs(id(bus), "P1");
+        - delay: 2s
+        - logger.log:
+            format: PHASE 2 position
+            level: DEBUG
+            tag: main
+            args: []
+        - select.set:
+            id: sel_mode
+            option: Position
+        - number.set:
+            id: n_pos
+            value: 90.25
+        - number.set:
+            id: n_pos_ma
+            value: 600.0
+        - delay: 1s
+        - lambda: !lambda |-
+            dump_roller_regs(id(bus), "P2");
+        - delay: 2s
+        - logger.log:
+            format: PHASE 3 led
+            level: DEBUG
+            tag: main
+            args: []
+        - light.turn_on:
+            id: l_led
+            brightness: 1.0
+            red: 1.0
+            green: 0.5
+            blue: 0.0
+            state: true
+        - switch.turn_on:
+            id: sw_stall
+        - delay: 1s
+        - lambda: !lambda |-
+            dump_roller_regs(id(bus), "P3");
+        - delay: 2s
+        - logger.log:
+            format: PHASE 4 off
+            level: DEBUG
+            tag: main
+            args: []
+        - switch.turn_off:
+            id: sw_motor
+        - switch.turn_off:
+            id: sw_stall
+        - delay: 1s
+        - lambda: !lambda |-
+            dump_roller_regs(id(bus), "P4");
+        - delay: 2s
+        - logger.log:
+            format: PHASE 5 reset
+            level: DEBUG
+            tag: main
+            args: []
+        - button.press:
+            id: b_reset
+        - delay: 1s
+        - lambda: !lambda |-
+            dump_roller_regs(id(bus), "P5");
+        - delay: 2s
+        - logger.log:
+            format: PHASE 6 final
+            level: DEBUG
+            tag: main
+            args: []
+  min_version: 2026.11.0-dev
+  build_path: build/roller485-pr6
+  friendly_name: ''
+  platformio_options: {}
+  build_flags: []
+  environment_variables: {}
+  includes_c: []
+  libraries: []
+  name_add_mac_suffix: false
+  merge_warnings: true
+  debug_scheduler: false
+  suspend_loop: false
+  areas: []
+  devices: []
+esp32:
+  board: m5stack-cores3
+  framework:
+    type: esp-idf
+    version: 5.5.6
+    sdkconfig_options: {}
+    log_level: ERROR
+    advanced:
+      compiler_optimization: SIZE
+      enable_idf_experimental_features: false
+      enable_lwip_assert: true
+      ignore_efuse_custom_mac: false
+      ignore_efuse_mac_crc: false
+      sram1_as_iram: false
+      enable_lwip_dhcp_server: false
+      enable_lwip_mdns_queries: true
+      enable_lwip_bridge_interface: false
+      enable_lwip_tcpip_core_locking: true
+      enable_lwip_check_thread_safety: true
+      disable_libc_locks_in_iram: true
+      disable_vfs_support_termios: true
+      disable_vfs_support_select: true
+      disable_vfs_support_dir: true
+      freertos_in_iram: false
+      ringbuf_in_iram: false
+      heap_in_iram: false
+      execute_from_psram: false
+      loop_task_stack_size: 8192
+      enable_ota_rollback: false
+      enable_ota_downgrade_protection: false
+      use_full_certificate_bundle: false
+      include_builtin_idf_components: []
+      enable_full_printf: false
+      disable_debug_stubs: true
+      disable_ocd_aware: true
+      disable_usb_serial_jtag_secondary: true
+      disable_dev_null_vfs: true
+      disable_mbedtls_peer_cert: true
+      disable_mbedtls_pkcs7: true
+      disable_mbedtls_tls: true
+      disable_mbedtls_tls_server: true
+      disable_mbedtls_tls_extras: true
+      disable_regi2c_in_iram: true
+      adc_oneshot_in_iram: false
+      disable_fatfs: true
+    components: []
+  flash_size: 4MB
+  watchdog_timeout: 5s
+  variant: ESP32S3
+  cpu_frequency: 240MHZ
+logger:
+  level: DEBUG
+  hardware_uart: UART0
+  baud_rate: 115200
+  tx_buffer_size: 512
+  deassert_rts_dtr: false
+  task_log_buffer_size: 768
+  logs: {}
+  runtime_tag_levels: false
+i2c:
+  - id: bus
+    sda: 2
+    scl: 1
+    sda_pullup_enabled: true
+    scl_pullup_enabled: true
+    frequency: 50000.0
+    scan: true
+m5_unit_roller485:
+  - id: roller
+    update_interval: 1s
+    address: 0x64
+sensor:
+  - platform: m5_unit_roller485
+    speed:
+      name: Roller speed
+      id: s_speed
+      disabled_by_default: false
+      force_update: false
+      unit_of_measurement: RPM
+      icon: mdi:rotate-right
+      accuracy_decimals: 0
+      state_class: measurement
+    position:
+      name: Roller position
+      id: s_pos
+      disabled_by_default: false
+      force_update: false
+      unit_of_measurement: °
+      icon: mdi:angle-acute
+      accuracy_decimals: 1
+      state_class: measurement
+    current:
+      name: Roller current
+      id: s_cur
+      disabled_by_default: false
+      force_update: false
+      unit_of_measurement: mA
+      accuracy_decimals: 0
+      device_class: current
+      state_class: measurement
+    voltage:
+      name: Roller voltage
+      id: s_vin
+      disabled_by_default: false
+      force_update: false
+      unit_of_measurement: V
+      accuracy_decimals: 2
+      device_class: voltage
+      state_class: measurement
+      entity_category: diagnostic
+    temperature:
+      name: Roller temperature
+      id: s_temp
+      disabled_by_default: false
+      force_update: false
+      unit_of_measurement: °C
+      accuracy_decimals: 0
+      device_class: temperature
+      state_class: measurement
+      entity_category: diagnostic
+    encoder:
+      name: Roller encoder
+      id: s_enc
+      disabled_by_default: false
+      force_update: false
+      icon: mdi:counter
+      accuracy_decimals: 0
+      state_class: measurement
+text_sensor:
+  - platform: m5_unit_roller485
+    status:
+      name: Roller status
+      id: t_status
+      disabled_by_default: false
+      icon: mdi:engine
+      entity_category: diagnostic
+switch:
+  - platform: m5_unit_roller485
+    motor:
+      name: Roller motor
+      id: sw_motor
+      restore_mode: ALWAYS_OFF
+      disabled_by_default: false
+      icon: mdi:engine
+    stall_protection:
+      name: Roller stall protection
+      id: sw_stall
+      disabled_by_default: false
+      entity_category: config
+      icon: mdi:shield-alert
+      restore_mode: DISABLED
+select:
+  - platform: m5_unit_roller485
+    mode:
+      name: Roller mode
+      id: sel_mode
+      disabled_by_default: false
+      icon: mdi:cog
+number:
+  - platform: m5_unit_roller485
+    speed:
+      name: Roller target speed
+      id: n_speed
+      disabled_by_default: false
+      mode: AUTO
+      icon: mdi:speedometer
+      unit_of_measurement: RPM
+    speed_max_current:
+      name: Roller speed max current
+      id: n_speed_ma
+      disabled_by_default: false
+      mode: AUTO
+      device_class: current
+      unit_of_measurement: mA
+    position:
+      name: Roller target position
+      id: n_pos
+      disabled_by_default: false
+      mode: AUTO
+      icon: mdi:angle-acute
+      unit_of_measurement: °
+    position_max_current:
+      name: Roller position max current
+      id: n_pos_ma
+      disabled_by_default: false
+      mode: AUTO
+      device_class: current
+      unit_of_measurement: mA
+    current:
+      name: Roller target current
+      id: n_cur
+      disabled_by_default: false
+      mode: AUTO
+      device_class: current
+      unit_of_measurement: mA
+button:
+  - platform: m5_unit_roller485
+    reset_stall:
+      name: Roller reset stall
+      id: b_reset
+      disabled_by_default: false
+      icon: mdi:restart-alert
+light:
+  - platform: m5_unit_roller485
+    name: Roller LED
+    id: l_led
+    gamma_correct: 1.0
+    disabled_by_default: false
+    resume_effect: false
+    default_transition_length: 1s
+    flash_transition_length: 0s
+interval:
+  - interval: 2s
+    then:
+      - lambda: !lambda |-
+          ESP_LOGI("probe", "STATE speed=%.2f pos=%.2f cur=%.2f vin=%.2f temp=%.1f enc=%.0f status=%s motor=%d stall=%d mode=%s",
+                   id(s_speed).state, id(s_pos).state, id(s_cur).state, id(s_vin).state,
+                   id(s_temp).state, id(s_enc).state, id(t_status).state.c_str(),
+                   id(sw_motor).state, id(sw_stall).state, id(sel_mode).current_option().c_str());
+          ESP_LOGI("probe", "TARGET speed=%.2f speed_ma=%.0f pos=%.2f pos_ma=%.0f cur=%.0f",
+                   id(n_speed).state, id(n_speed_ma).state, id(n_pos).state,
+                   id(n_pos_ma).state, id(n_cur).state);
+    startup_delay: 0s
+
+INFO Configuration is valid!
+EXIT:0

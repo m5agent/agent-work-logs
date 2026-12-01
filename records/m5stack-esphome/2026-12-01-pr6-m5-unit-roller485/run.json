@@ -1,0 +1,140 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-01",
+  "kind": "pr_review",
+  "overall_status": "PARTIAL",
+  "title": "m5stack/esphome#6 [m5_unit_roller485] Add support for the Unit Roller485",
+  "source": {
+    "issue": "",
+    "pull_request": "https://github.com/m5stack/esphome/pull/6",
+    "repository": "m5stack/esphome",
+    "base_commit": "8a412b0a2fa01b0d861c3f40a1f5b1ab78f4ac8e",
+    "base_branch": "m5-dev",
+    "head_commit": "511df0f25407469538b5ab9128e9dd776f09faee",
+    "published_reply": "PENDING"
+  },
+  "hardware": {},
+  "firmware": {
+    "board": "m5stack-cores3",
+    "target": "esp32s3 (esp32-idf, ESP-IDF 5.5.6)",
+    "probe_build_config": "code/probe2.yaml",
+    "probe_source_bin_sha256": "42f68ad980f0bfd08fb357157b1e46adc0b047a41f89fef8aeb229123bd04791",
+    "probe_composed_firmware_sha256": "0ed4e9375e2b874f3391c58a52cf12dc98b7355b6a0bd445e2ce15390b138d6a",
+    "firmware_padding": "16 MB padded 0xFF by Device Service import",
+    "component_test_config": "tests/components/m5_unit_roller485/test.esp32-idf.yaml"
+  },
+  "execution": {
+    "environment": "macOS arm64; CPython 3.13 venv with repository requirements (ESPHome 2026.11.0-dev); ESP-IDF 5.5.6; local Device Service cores3 QEMU profile with the roller485 Unit model on PORT.A",
+    "task_id": "",
+    "session_id": [
+      "8b150fd6ae3f49b09223dc8cf46c3a11",
+      "15b2b1bce52f42c9b4141ebfae83d7b2"
+    ]
+  },
+  "checks": [
+    {
+      "name": "vendor protocol cross-check",
+      "command": "M5Unit-Roller485-Internal-FW@7216b24 and M5Unit-Roller@90c84dd sources; UIFlow2 unit/roller485.py",
+      "result": "PASS",
+      "detail": "registers 0x00-0x0F/0x12/0x20/0x30-0x33/0x34/0x38/0x3C/0x40/0x50/0x60/0x80/0x90/0xB0/0xC0/0xFE, units, byte order, RGB B/G/R order, mode numbers and 0x0B stall-reset match"
+    },
+    {
+      "name": "16-byte 0x00..0x0F burst read contract",
+      "command": "firmware i2c_protocol.c read path and i2c_ex.c buffer",
+      "result": "PASS",
+      "detail": "firmware prepares 0x0F-reg+1 bytes from 0x00; I2C_RECEIVE_BUFFER_LEN=600"
+    },
+    {
+      "name": "host unit tests",
+      "command": "script/cpp_unit_test.py m5_unit_roller485",
+      "result": "PASS",
+      "detail": "22 tests from 6 test suites passed"
+    },
+    {
+      "name": "component build (esp32-idf)",
+      "command": "script/test_build_components.py -c m5_unit_roller485 -t esp32-idf",
+      "result": "PASS",
+      "detail": "1 passed, 0 failed"
+    },
+    {
+      "name": "config validation",
+      "command": "python -m esphome config code/probe2.yaml",
+      "result": "PASS",
+      "detail": "Configuration is valid"
+    },
+    {
+      "name": "repo custom checks",
+      "command": "script/ci-custom.py -c",
+      "result": "PASS",
+      "detail": "exit 0"
+    },
+    {
+      "name": "virtual-device boot",
+      "command": "QEMU CoreS3 + roller485 on PORT.A",
+      "result": "PASS",
+      "detail": "Found device at 0x64, Firmware version 3, setup() finished successfully!, no Communication failed"
+    },
+    {
+      "name": "virtual-device command and raw register round-trip",
+      "command": "probe2 phases P1..P5, guest raw I2C read-back",
+      "result": "PASS",
+      "detail": "mode 1->2, target speed 150000 (1500.00 rpm), target position 9025 (90.25 deg), speed/position limit 80000/60000 (800/600 mA), motor 1->0, stall 1->0, brightness 100, RGB 00 80 FF 01"
+    },
+    {
+      "name": "virtual-device status text",
+      "command": "same sessions",
+      "result": "PARTIAL",
+      "detail": "Standby and Running observed; Over voltage/Stalled/Error only host-tested because fault/system-state are read-only fixtures"
+    },
+    {
+      "name": "sensor scaling with non-zero readbacks",
+      "command": "Unit model actual speed/position/current",
+      "result": "PARTIAL",
+      "detail": "model does not simulate motor physics; virtual sensors read 0 rpm/0 deg/0 mA, 12 V, 30 C; non-zero scaling covered by host tests"
+    },
+    {
+      "name": "LED virtual observation",
+      "command": "guest raw read of 0x10/0x30..0x33",
+      "result": "PARTIAL",
+      "detail": "brightness 100 and B/G/R=0/128/255 + mode 1 read back; the Unit model has no RGB QOM property and does not model LED optics"
+    },
+    {
+      "name": "stall reset effect",
+      "command": "button press + raw read",
+      "result": "PARTIAL",
+      "detail": "0x0B write is host-tested; model cannot inject a fault, so clearing a real fault is NOT RUN"
+    },
+    {
+      "name": "hardware validation",
+      "command": "not available",
+      "result": "NOT RUN",
+      "detail": "no physical Roller485; motor/load/stall/thermal/LED optics/OLED menu/RS485 electrical and frame layer unverified"
+    },
+    {
+      "name": "CODEOWNERS generator",
+      "command": "script/build_codeowners.py --check",
+      "result": "FAIL",
+      "detail": "pre-existing on m5-dev for unrelated components; the new m5_unit_roller485 entry matches the generator output"
+    }
+  ],
+  "evidence": [
+    "evidence/01-pr-metadata.txt",
+    "evidence/02-protocol-crosscheck.md",
+    "evidence/03-host-unit-tests.log",
+    "evidence/04-component-build.log",
+    "evidence/05-config-valid.log",
+    "evidence/06-cores3-roller-serial.log",
+    "evidence/07-session2-units-samples.json",
+    "evidence/08-session2-create.json",
+    "evidence/09-register-decoded.md",
+    "evidence/10-firmware-import.txt",
+    "evidence/11-ci-notes.md",
+    "evidence/12-model-limits.md",
+    "evidence/13-published-reply.md"
+  ],
+  "notes": [
+    "The Roller485 QEMU model is an I2C register/transaction observer, not a motor or electrical model.",
+    "The model reports firmware version 3 while the current public internal-FW source is V4; the register subset used here is the same.",
+    "The 0x33 LED user-mode byte is written only on the first LED write per connection; the Unit OLED menu can set rgb_show_mode back to 0 and the component does not restore it until reconnect."
+  ]
+}
