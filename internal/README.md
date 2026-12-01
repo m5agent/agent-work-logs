@@ -4,6 +4,7 @@
 
 | 日期 | 对象 | 主题 | 状态 |
 | --- | --- | --- | --- |
+| 2026-12-01 | ESP Emulator | [Development host disk cleanup](records/m5stack-esp-emulator/2026-12-01-development-disk-cleanup/) | PASS |
 | 2026-12-01 | Firmware Reviewer | [Hardened reviewer shadow deployment](records/firmware-review-service/2026-12-01-shadow-reviewer-deployment/) | PARTIAL |
 | 2026-12-01 | ESP Emulator | [CoreMatrix resident rollout](records/m5stack-esp-emulator/2026-12-01-corematrix-resident-cutover/) | PASS |
 | 2026-12-01 | ESP Emulator | [Native backend resident rollout](records/m5stack-esp-emulator/2026-12-01-native-backend-resident-rollout/) | PASS |
