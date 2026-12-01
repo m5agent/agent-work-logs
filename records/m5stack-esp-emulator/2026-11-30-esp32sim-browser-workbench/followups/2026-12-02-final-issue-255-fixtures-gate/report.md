@@ -1,0 +1,21 @@
+# Final #255 browser fixture integration gate
+
+Virtual-device validation used fork `c51955bc06e123b98a371208e12598a0152354ac` on integration base `a62c8769c144a402da672682bc4400e95988332b`, parked host `4df3ff399128463026e3acc8a39386f767306ec7` on `955b3db9dcdbe13fb3407d0a5bfe7d6f74150cc9`, browser manifest `52abd9dcbc63969ae89ee0952b840e84c8acf8e9d9efcd20fdf97adf2cb6ad08` and WASM `cc0bdf4c2dd41e78a1b0bd5453077131e275da91105476107cc5cb30925af158`. The source export used the stock CoreS3 UIFlow2 v2.5.3 workbench flash `b9fe8334023c1b1f95e7c51b3a63724e621a6789812083848ed3ea7eaa332d49`.
+
+The native workspace passed 2,163 tests with 35 filtered by the standard command. Both strict Clippy lanes and the WASM build passed. Four sentinels preserved their instruction counts and serial digests. CoreS3 passed 15/15 and Cardputer-ADV passed 11/11, including SD and audio. Tab5 recorded 25 PASS, the existing Speaker documentation defect and two unavailable originals. The host ran 2,617 tests with 11 skips and passed the four validators, Node contracts and scope check.
+
+| Browser replay | Observed result |
+| --- | --- |
+| E220-433 | The original sender reached a paired guest through Port C UART. Its serial control read and compared 200 bytes. The original receiver still reproduced the pinned UIFlow2 fragmented-read mismatch. Both pair attempts verified isolation before pairing and after disconnect. |
+| ESP-NOW | The original sent action frames through Wi-Fi descriptors. The guest printed returned data, stopped receiving on detach and resumed after reconnect. The detached control observed no callbacks. |
+| LAN Module, HTTPS GET and MQTT over SSL | All three passed their actual restricted transport and application behaviors. The wired guest used W5500 SPI, ARP and DHCP. MQTT connected and subscribed through TLS and processed the visible Publish tap. Detached controls could not reach the peers. |
+| ImagePlus HTTPS | The exact official PNG reached guest LittleFS. All 5,212 opaque positions matched and zero matched with the fixture detached. The export excluded the PNG. The browser accepts a checksum-matched user file because the official CDN omits Pages CORS headers. |
+| Gateway H2 Unit and Gateway H2 Module | Both exact originals established the UART coordinator, reported the discovered light, updated the screen and switched the bound light off, on and off. Both detached controls refused pairing. |
+| Display Module | The external 1280 × 720 image came from the modeled peripheral's actual ID, timing and draw paths. The stock control emitted no external image. |
+| Shared change regression | All six existing Cardputer-ADV and CoreS3 radio pairs passed. Ten prior S3 UART cases passed, and the previous UART/radio protocol cohort retained 19 PASS and one existing documentation defect. |
+
+An independent exact-base three-trial CPU comparison alternated both binaries on the three hello demos and Pocket Tank. The evidence includes per-case median user CPU time and matching instruction counts. Reproduction uses the source-locked bootstrap, the existing isolated Workbench presets, original source digests, one pair or attachment per session and the real guest steps shown above.
+
+The earlier FastEPD Clippy failure came from the inherited aafa4dfa code. The integration base now includes the upstream lint fix-forward. The earlier separate local checks and two preflight launcher/pin corrections remain documented. Hosted validation is pending on this combined candidate. BLE UART remains a separately recorded smoke case. [TLS and GRAM evidence](https://github.com/m5agent/agent-work-logs/blob/86843ec8b9bbea44da0184a994be49059aaaf53e/records/m5stack-esp-emulator/2026-11-30-esp32sim-browser-workbench/followups/2026-12-02-cores3-https-panel-readback/report.md) · [Gateway and Display evidence](https://github.com/m5agent/agent-work-logs/blob/f3bc4d8c31100cfcd9e88a078b2b60a716b36da2/records/m5stack-esp-emulator/2026-11-30-esp32sim-browser-workbench/followups/2026-12-02-cores3-gateway-display-workbench/report.md) · [BLE UART provenance](https://github.com/m5agent/agent-work-logs/blob/553bca5e5f99d9865be807604376929e8ee80661/records/m5stack-esp-emulator/2026-11-30-esp32sim-browser-workbench/followups/2026-12-02-cores3-ble-symbol-provenance/report.md)
+
+[Evidence summary](evidence.summary.json)
