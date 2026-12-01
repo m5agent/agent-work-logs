@@ -48,6 +48,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 链接 |
 | --- | --- | --- | --- | --- |
+| 2026-12-01 | ESP Emulator | Tab5 Overpass legacy Xesppie fix | `PASS` (virtual-device validation) | [查看](records/m5stack-esp-emulator/2026-12-01-overpass-tab5-xesppie-illegal-instruction/followups/2026-12-01-legacy-xesppie-fix/) |
 | 2026-12-01 | ESPHome | #6 Unit Roller485 组件评审 | `PARTIAL`（virtual-device validation：构建、启动、mode/target/max-current/motor/stall/RGB raw 回读 PASS；实机与真实电机/堵转/RS485 NOT RUN） | [查看](records/m5stack-esphome/2026-12-01-pr6-m5-unit-roller485/) |
 | 2026-12-01 | M5StopWatch-UserDemo | #9 MCUI 迁移与 V1.0 | `PARTIAL`（virtual-device validation：构建、启动、Launcher 顺序、秒表、表盘旋转、FluidBox PASS；CI clang-format FAIL；C152-V11 与实机 NOT RUN） | [查看](records/m5stack-github/2026-12-01-stopwatch-userdemo-pr-9/) |
 | 2026-12-01 | Firmware Review Service | 剩余人工复核归因与优化路线 | `REVIEW`（交互 48 细分；审查流程优先，模拟器并行） | [查看](records/firmware-review-service/2026-12-01-manual-reduction-plan/) |
