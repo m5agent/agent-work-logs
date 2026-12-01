@@ -48,6 +48,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 链接 |
 | --- | --- | --- | --- | --- |
+| 2026-12-01 | ESP Emulator | #238 DNS scoring correction | PASS (saved capture re-score) | [报告](records/m5stack-esp-emulator/2026-11-30-esp32sim-review-sta/followups/2026-12-01-dns-scoring-correction/) |
 | 2026-12-01 | ESP Emulator | #238 META TV IR STA replay | STA PASS, DNS assertion FAIL | [报告](records/m5stack-esp-emulator/2026-11-30-esp32sim-review-sta/followups/2026-12-01-meta-tv-ir-sta/) |
 | 2026-12-01 | ESP Emulator | #238 FlipHack portal verdict | PASS (reviewer), PARTIAL (#238) | [报告](records/m5stack-esp-emulator/2026-11-30-esp32sim-review-sta/followups/2026-12-01-credential-portal-verdict/) |
 | 2026-12-01 | ESP Emulator | #238 application network scope evidence | PARTIAL (virtual-device validation) | [报告](records/m5stack-esp-emulator/2026-11-30-esp32sim-review-sta/followups/2026-12-01-application-network-boundaries/) |
