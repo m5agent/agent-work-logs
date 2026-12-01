@@ -16,3 +16,5 @@ had a guest reset and remains in the evidence.
 - [Redacted trial receipts](evidence/trials.json)
 
 The original app's navigation and operation contract remains open.
+
+- [Rebuild at 8ab86940 and serial qualification receipts](evidence/8ab86940-trials.json) (PASS)
