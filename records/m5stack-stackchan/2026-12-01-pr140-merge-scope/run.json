@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-01",
+  "kind": "pr_review",
+  "overall_status": "REVIEW",
+  "title": "StackChan #140 follow-up: verification that camera/OTA/I2C/WiFi hunks are base content and the default-on residual is Read() returning 0",
+  "source": {
+    "pull_request": "https://github.com/m5stack/StackChan/pull/140",
+    "repository": "m5stack/StackChan",
+    "head_commit": "42b7dc2700545114e421950367573b5142dbb41c",
+    "base_commit": "28b9f0c8bd6acd81cb3c70f1a93c3e373b39d400",
+    "comment_author": "pkh31337",
+    "comment_created_at": "2026-12-01T12:20:13Z",
+    "comment_scope": "agreement that writes counts output calls; camera, OTA/app binding, I2C and WiFi changes are already in the base branch and identical; microphone read fix default-on; playback trial default-off; extra diagnostics deferred to a follow-up"
+  },
+  "hardware": {},
+  "firmware": {
+    "dependency": "78/xiaozhi-esp32",
+    "dependency_commit": "49b4380b3faa0ceadd28a3e78aaf0f311c46c57e",
+    "dependency_tag": "v2.5.2",
+    "patch_base": "m5stack/StackChan firmware/patches/xiaozhi-esp32.patch at 28b9f0c8",
+    "patch_head": "pkh31337/StackChan firmware/patches/xiaozhi-esp32.patch at 42b7dc27",
+    "build_in_this_round": false
+  },
+  "execution": {
+    "environment": "macOS arm64; read-only patch-section comparison; local Device Service has a stackchan profile (esp32sim) with no AI.AGENT transport or audio path",
+    "commands": [
+      "curl raw.githubusercontent.com/m5stack/StackChan/28b9f0c8/firmware/patches/xiaozhi-esp32.patch",
+      "curl raw.githubusercontent.com/pkh31337/StackChan/42b7dc27/firmware/patches/xiaozhi-esp32.patch",
+      "python3 section split + sha256 comparison",
+      "curl raw.githubusercontent.com/pkh31337/StackChan/42b7dc27/firmware/main/Kconfig.projbuild",
+      "curl raw.githubusercontent.com/78/xiaozhi-esp32/49b4380b/main/audio/audio_service.cc",
+      "curl raw.githubusercontent.com/78/xiaozhi-esp32/49b4380b/main/audio/audio_codec.cc",
+      "curl http://127.0.0.1:8787/api/v1/devices (stackchan: supported/creatable/backend_ready true, runtime esp32sim)"
+    ],
+    "checks": [
+      "patch section sha256 equality for esp_video.cc/h, i2c_device.cc/h, wifi_board.h, ota.cc/h, application.h, cores3_audio_codec.h",
+      "guard inventory of every added line in application.cc, audio_service.cc/h, protocol.h, mqtt_protocol.cc, cores3_audio_codec.cc",
+      "Kconfig defaults for STACKCHAN_AI_AUDIO_TRIAL and STACKCHAN_AI_AUDIO_METRICS"
+    ]
+  },
+  "results": {
+    "identical_sections": [
+      "main/application.h",
+      "main/boards/common/esp_video.cc",
+      "main/boards/common/esp_video.h",
+      "main/boards/common/i2c_device.cc",
+      "main/boards/common/i2c_device.h",
+      "main/boards/common/wifi_board.h",
+      "main/ota.cc",
+      "main/ota.h",
+      "main/boards/m5stack/core-s3/cores3_audio_codec.h"
+    ],
+    "changed_sections": ["main/application.cc", "main/boards/m5stack/core-s3/cores3_audio_codec.cc"],
+    "head_only_sections": [
+      "main/audio/audio_service.cc",
+      "main/audio/audio_service.h",
+      "main/protocols/mqtt_protocol.cc",
+      "main/protocols/protocol.h"
+    ],
+    "kconfig_defaults": {
+      "STACKCHAN_AI_AUDIO_TRIAL": "n",
+      "STACKCHAN_AI_AUDIO_METRICS": "n"
+    },
+    "unguarded_change": "CoreS3AudioCodec::Read returns 0 on disabled input, samples<=0 or esp_codec_dev_read != ESP_CODEC_DEV_OK",
+    "failure_path": "InputData false -> ReadAudioData false -> AudioInputTask vTaskDelay(10 ms); last_input_time_ not refreshed, so a persistent failure is powered down after AUDIO_POWER_TIMEOUT_MS and re-enabled on the next read",
+    "retracted_claim": "camera/OTA app binding/I2C/WiFi hunks are not part of this PR delta"
+  },
+  "not_run": [
+    "build of either configuration in this round",
+    "virtual-device run (stackchan profile has no AI.AGENT transport or audio)",
+    "hardware, second CoreS3 unit, speaker recording",
+    "esp_codec_dev_read failure rate on real I2C/TDM",
+    "review of the camera/OTA/I2C/WiFi hunks themselves"
+  ]
+}
