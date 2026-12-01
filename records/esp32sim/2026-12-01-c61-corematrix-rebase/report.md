@@ -23,3 +23,7 @@ The host gate ran on `6115527e01f228d80c148845c701baad01aded58`. [Host PR #335](
 The browser harness initially rejected a symlinked output path and then found that the fresh host checkout had no ignored output parent. Both attempts stopped before guest launch. The successful rerun used the same source-built WASM after resolving the real path and creating the parent directory.
 
 Use the original qualification recipe and replace the fork commit with the exact revision above. Run each gate in sequence. The receipt binds the native and WASM artifacts, ROM and firmware hashes, frame sequence, controller readings, paired radio payloads and service cleanup to the rebased revision. Physical hardware, the Wi-Fi data plane, browser hard reset and a Pages deployment were outside this qualification. [Qualification receipt](evidence/qualification-summary.json)
+
+## Host merge
+
+The coordinator merged host head `a19d3a17859cf330053a065754e2276d873dcaf3` into `main` at `196e944c1cee43e74e8b607eb3add3dd9491b003` after both hosted checks passed. The merged runtime lock pins esp32sim `3d84a44a70543157ef7cdcff8963b2d3df3b2a96`. Pages dispatch and Device Service cutover are tracked separately. [PR #335](https://github.com/m5agent/m5stack-esp-emulator/pull/335) · [Merge commit](https://github.com/m5agent/m5stack-esp-emulator/commit/196e944c1cee43e74e8b607eb3add3dd9491b003)
