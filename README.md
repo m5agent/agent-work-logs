@@ -61,6 +61,7 @@
 | 2026-12-01 | ESP Emulator | PaperColor and StackChan native Device Service qualification | PASS (virtual-device validation) | [Report](records/m5stack-esp-emulator/2026-12-01-native-papercolor-stackchan-defaults/) |
 | 2026-12-01 | ESP Emulator | Remaining ESP32 browser defaults and K132 keyboard | PASS (virtual-device validation) | [Report](records/m5stack-esp-emulator/2026-12-01-browser-esp32sim-final-defaults/) |
 | 2026-12-01 | ESP Emulator | Paper PM1 and SPI SD integration | PASS (virtual-device validation) | [Report](records/m5stack-esp-emulator/2026-12-01-esp32sim-paper-power-sd-integration/) |
+| 2026-12-01 | ESP Emulator | Tab5 Overpass 1.0.0 illegal instruction: P4 Xesppie not modelled | `PARTIAL`（归因到 P4 Xesppie/SIMD 未建模；[issue #345](https://github.com/m5agent/m5stack-esp-emulator/issues/345)） | [查看](records/m5stack-esp-emulator/2026-12-01-overpass-tab5-xesppie-illegal-instruction/) |
 | 2026-11-30 | ESP Emulator | Atom S3 headless reviewer qualification | PASS (five-board verdict parity); PARTIAL (camera HTTP) | [查看](records/m5stack-esp-emulator/2026-11-30-atom-s3-review-readiness/) |
 | 2026-11-30 | ESP Emulator | esp32sim reviewer job parity | PARTIAL (virtual-device validation) | [Report](records/m5stack-esp-emulator/2026-11-30-esp32sim-reviewer-job-parity/) |
 | 2026-11-30 | ESP Emulator | ESP32sim candidate board gaps and StopWatch STA | PARTIAL (virtual-device validation) | [Report](records/m5stack-esp-emulator/2026-11-30-esp32sim-board-gaps-final/) |

@@ -1,0 +1,74 @@
+{
+  "record": "2026-12-01-overpass-tab5-xesppie-illegal-instruction",
+  "review_job": "job-1b784c0bb1ad",
+  "serial": {
+    "bytes": 28292,
+    "sha256": "09ec29700d89fac8ccb0732df78077dbcbbc201580a27f7e637e51507b12d0f3"
+  },
+  "crash_diagnostics": {
+    "status": "observed",
+    "kind": "panic",
+    "reason": "Illegal instruction",
+    "core": 1,
+    "repeated_resets": true,
+    "panic_count": 3,
+    "elf_status": "not_uploaded",
+    "symbolization_eligible": false,
+    "backend_illegal_instruction": false,
+    "mepc": "0x40058b82",
+    "mtval": "0x0e02a03b",
+    "mcause": 2
+  },
+  "emulator_failure": {
+    "schema_version": 2,
+    "category": "guest_failure_observed",
+    "phase": "guest_observation",
+    "source": "matched_native_crash_receipt",
+    "source_code": "panic",
+    "device_id": "tab5",
+    "runtime": "esp32sim",
+    "firmware_conclusion": "UNRESOLVED",
+    "review_error_code": "E_SIM_MODEL_GAP"
+  },
+  "app0_segments": [
+    {"index": 0, "load_addr": "0x401a0020", "length": 1493220},
+    {"index": 1, "load_addr": "0x30100000", "length": 112},
+    {"index": 2, "load_addr": "0x4ff00000", "length": 13972},
+    {"index": 3, "load_addr": "0x40000020", "length": 1675088},
+    {"index": 4, "load_addr": "0x4ff03694", "length": 71932},
+    {"index": 5, "load_addr": "0x4ff15000", "length": 14624},
+    {"index": 6, "load_addr": "0x501080f4", "length": 32}
+  ],
+  "faulting_window": {
+    "note": "VA = app0 segment 3 base 0x40000020 + section offset; disassembled from the segment start so instruction alignment is preserved",
+    "listing": [
+      "40058b78  blez  a1, 40058bb0",
+      "40058b7c  c.addi sp, -16",
+      "40058b7e  c.sw  a2, 0(sp)",
+      "40058b80  c.mv  a3, sp",
+      "40058b82  0e02a03b   <-- trap (mcause=2, mtval=0x0e02a03b)",
+      "40058b86  c.addi sp, 16",
+      "40058b88  andi  a4, a1, 3",
+      "40058b8c  srli  a5, a1, 2",
+      "40058b90  beqz  a5, 40058ba6",
+      "40058b92  8201223b",
+      "40058b96  8201223b",
+      "40058b9a  8201223b",
+      "40058b9e  8201223b",
+      "40058ba2  addi  a5, a5, -1",
+      "40058ba4  bnez  a5, 40058b92",
+      "40058ba6  beqz  a4, 40058bb0",
+      "40058ba8  8201223b",
+      "40058bac  addi  a4, a4, -1",
+      "40058bae  bnez  a4, 40058ba8",
+      "40058bb0  c.ret"
+    ]
+  },
+  "boundaries": [
+    "physical Tab5 not run",
+    "ELF symbolization not run (elf not uploaded)",
+    "exact mnemonic not resolved by the available toolchains",
+    "--no-jit control run not performed on the deployed runtime",
+    "QOM/device_state, first frame, network and touch not observed"
+  ]
+}

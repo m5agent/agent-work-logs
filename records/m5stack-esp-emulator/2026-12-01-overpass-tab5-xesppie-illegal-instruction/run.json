@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "kind": "issue",
+  "source": {
+    "issue": "https://github.com/m5agent/m5stack-esp-emulator/issues/345",
+    "review_job": "job-1b784c0bb1ad",
+    "lane": "SIM_PARTIAL",
+    "review_status": "manual_review",
+    "error_code": "E_SIM_MODEL_GAP"
+  },
+  "hardware": {
+    "device_id": "tab5",
+    "chip": "ESP32-P4NRW32",
+    "sku": "C145 / K145",
+    "display": "1280x720",
+    "validation": "virtual-device validation"
+  },
+  "firmware": {
+    "name": "Overpass Satellite Tracker",
+    "version": "1.0.0",
+    "version_id": "2127651188479143938",
+    "file_name": "overpass-tab5-1.0.0.bin",
+    "size": 16690368,
+    "sha256": "22796cb81f121d286b2ec2c73134770d72c4379e32b08d24a71f7ae0491c8dfe",
+    "composed_image_sha256": "dc91b45f9ad778ab71f3483c130b77f44fc10e75eac1db7804ceacec710f0ccf",
+    "app_descriptor": {
+      "project_name": "arduino-lib-builder",
+      "idf_version": "v5.5.6-436-ga45de8ccca1",
+      "elf_sha256_prefix": "9e8836aacd"
+    }
+  },
+  "execution": {
+    "runtime": "esp32sim",
+    "board": "m5stack-tab5",
+    "runtime_commit": "3d84a44a70543157ef7cdcff8963b2d3df3b2a96",
+    "runtime_binary_sha256": "21f24fac78e1cef4cb88c7cb4a77747e2db8dd78744da9f42a18292efdd93007",
+    "rom": "esp32p4_rev0_rom.elf",
+    "rom_sha256": "948f2c7d108d04a9c3a982f9c1c498fb17f2c4a68abc51f87782592034d7ce44",
+    "flash_mib": 16,
+    "psram_mib": 32,
+    "session_id_sha256": "8857f9c517738a4c36e12adc9fff79fb1db147b636f1d3e7473a679b2e333bd5",
+    "crash": {
+      "kind": "panic",
+      "reason": "Illegal instruction",
+      "mcause": 2,
+      "mepc": "0x40058b82",
+      "mtval": "0x0e02a03b",
+      "panic_count": 3,
+      "repeated_resets": true,
+      "faulting_segment": {
+        "label": "app0",
+        "segment_index": 3,
+        "load_addr": "0x40000020",
+        "length": 1675088
+      }
+    }
+  },
+  "checks": {
+    "image_and_partition_parse": "PASS",
+    "virtual_flash": "PASS",
+    "boot_and_ui": "PARTIAL",
+    "readiness": "FAIL (HTTP 408 application_readiness)",
+    "virtual_observation": "NOT RUN",
+    "input_and_function": "NOT RUN",
+    "network": "NOT RUN",
+    "device_state": "NOT RUN",
+    "hardware_validation": "NOT RUN",
+    "elf_symbolization": "NOT RUN",
+    "no_jit_control_run": "NOT RUN"
+  },
+  "attribution": {
+    "conclusion": "esp32sim P4 model does not implement Xesppie (SIMD) instructions; guest executes one in a SIMD copy path after the earth-partition mmap and panics with Illegal instruction",
+    "evidence_class": ["virtual-device validation", "code-level verification"],
+    "known_gap_refs": [
+      "esp32sim riscv-rv32/src/state.rs: Cpu::new_esp32p4() sets isa_ext = ISA_HWLP only",
+      "esp32sim docs/esp32p4.md: Xesppie decodes as illegal",
+      "esp32sim docs/roadmap.md item 12: Xesppie not implemented"
+    ]
+  }
+}
