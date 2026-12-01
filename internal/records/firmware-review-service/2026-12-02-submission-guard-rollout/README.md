@@ -18,3 +18,5 @@
 - [部署与候选筛选摘要](evidence/observations-summary.json)
 
 - [首条全新候选的复核与预览](followup.md)
+
+- [启用线上 DSH 与第二次待审筛选](followups/2026-12-02-live-dsh/)
