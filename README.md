@@ -48,6 +48,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 链接 |
 | --- | --- | --- | --- | --- |
+| 2026-12-02 | ESP Emulator | Native final fixtures repin | PASS (virtual-device validation) | [报告](records/m5stack-esp-emulator/2026-12-02-native-final-fixtures-repin/) |
 | 2026-12-02 | ESP Emulator | PaperS3 and native semantic inputs rollout | PASS (virtual-device validation) | [报告](records/m5stack-esp-emulator/2026-12-02-papers3-semantic-input-rollout/) |
 | 2026-12-02 | ESP Emulator | #357 native Cardputer navigation input | PASS (virtual-device validation) | [报告](records/m5stack-esp-emulator/2026-12-02-issue-357-native-cardputer-navigation/) |
 | 2026-12-02 | esp32sim | Tagged FastEPD full fork gate | PASS (baseline-relative) | [报告](records/esp32sim/2026-12-02-fastepd-tagged-full-fork-gate/) |
