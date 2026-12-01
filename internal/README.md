@@ -4,6 +4,7 @@
 
 | 日期 | 对象 | 主题 | 状态 |
 | --- | --- | --- | --- |
+| 2026-12-02 | Firmware Reviewer | [自动交接演练与文案门禁](records/firmware-review-service/2026-12-02-manual-auto-handoff-dry-run/) | PARTIAL |
 | 2026-12-02 | Firmware Reviewer | [关联复审部署与第二批交接](records/firmware-review-service/2026-12-02-linked-review-second-batch/) | PARTIAL |
 | 2026-12-02 | Firmware Reviewer | [关联复审部署与首轮交接](records/firmware-review-service/2026-12-02-linked-review-first-batch/) | PASS |
 | 2026-12-02 | Firmware Reviewer | [提交防护部署与待审队列核对](records/firmware-review-service/2026-12-02-submission-guard-rollout/) | PARTIAL（部署 PASS，首批回传 NOT RUN） |
