@@ -4,6 +4,7 @@
 
 | 日期 | 对象 | 主题 | 状态 |
 | --- | --- | --- | --- |
+| 2026-12-01 | Firmware Reviewer | Credential-portal reviewer shadow deployment | PASS | [报告](records/firmware-review-service/2026-12-01-credential-portal-shadow/) |
 | 2026-12-01 | Firmware Reviewer | [Claim inventory and checklist shadow validation](records/firmware-review-service/2026-12-01-aa7d3ee-shadow-checklists/) | PARTIAL |
 | 2026-12-01 | ESP Emulator | Native capabilities and StopWatch reviewer rollout | PASS | [报告](records/m5stack-esp-emulator/2026-12-01-native-capabilities-and-managed-stopwatch/) |
 | 2026-12-01 | Firmware review | External dependency shadow rollout | PASS | [报告](records/firmware-review-service/2026-12-01-external-dependency-verdict/) |
