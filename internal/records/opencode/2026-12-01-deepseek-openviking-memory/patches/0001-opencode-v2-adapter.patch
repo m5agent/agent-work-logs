@@ -1,0 +1,196 @@
+--- a/openviking/ingest/sources/opencode.py
++++ b/openviking/ingest/sources/opencode.py
+@@ -1,13 +1,17 @@
+ # Copyright (c) 2026 Beijing Volcano Engine Technology Co., Ltd.
+ # SPDX-License-Identifier: AGPL-3.0
+-"""OpenCode (sst/opencode) adapter — SUPPORTED-EXPERIMENTAL.
++"""OpenCode adapter — SUPPORTED-EXPERIMENTAL.
+ 
+-Logs: ``~/.local/share/opencode/opencode.db`` (SQLite, WAL). ``session(id, title,
+-directory, model, time_created)``; ``message(id, session_id, time_created, data JSON
+-{role, modelID, providerID, …})``; the actual text lives in ``part(message_id,
+-time_created, data JSON{type, text})``. Polled read-only via (time_created, id) cursor.
++Handles both on-disk layouts:
+ 
+-Older OpenCode versions used a JSON file-store; that layout is deferred (clear error).
++* **V2** (OpenCode >= 2, ``opencode.db`` tables ``session_v2`` / ``session_message`` /
++  ``session_part``): user text lives in ``session_message.data.text``, assistant text in
++  ``session_part`` rows of ``type='text'`` (ordered by ``ordinal``).
++* **V1** (OpenCode 1.x tables ``session`` / ``message`` / ``part``): text always lives in
++  ``part`` rows.
++
++This file is a drop-in replacement for ``openviking/ingest/sources/opencode.py`` shipped by
++OpenViking 0.5.x. Re-apply it after an OpenViking upgrade with ``reapply.sh`` next to it.
+ """
+ 
+ from __future__ import annotations
+@@ -31,6 +35,25 @@
+         roots = self.roots()
+         return roots[0] if roots else self.default_paths()[0]
+ 
++    # --- schema ------------------------------------------------------------
++    def _schema(self) -> str:
++        """``"v2"`` when the OpenCode 2 tables exist, else ``"v1"``."""
++        cached = getattr(self, "_schema_cache", None)
++        if cached:
++            return cached
++        conn = self._connect()
++        try:
++            names = {
++                row[0]
++                for row in conn.execute("SELECT name FROM sqlite_master WHERE type IN ('table','view')")
++            }
++        finally:
++            conn.close()
++        schema = "v2" if "session_v2" in names and "session_message" in names else "v1"
++        self._schema_cache = schema
++        return schema
++
++    # --- discovery ---------------------------------------------------------
+     def discover_sessions(self):
+         db = self.db_path()
+         if not db.exists():
+@@ -41,11 +64,13 @@
+                     "is not supported (deferred); only opencode.db is supported"
+                 )
+             return
++        schema = self._schema()
++        table = "session_v2" if schema == "v2" else "session"
+         conn = self._connect()
+         try:
+             rows = conn.execute(
+-                "SELECT id, title, directory, model, time_created "
+-                "FROM session ORDER BY time_created"
++                f"SELECT id, title, directory, model, time_created "
++                f"FROM {table} ORDER BY time_created"
+             ).fetchall()
+         finally:
+             conn.close()
+@@ -59,11 +84,20 @@
+                 meta={"cwd": r["directory"], "session_model": r["model"]},
+             )
+ 
++    # --- rows --------------------------------------------------------------
+     def fetch_rows(self, conn, ref: SessionRef, cursor, limit: int) -> List[sqlite3.Row]:
+         t = cursor.value.get("time", 0)
+         last_id = cursor.value.get("id", "")
+         # opencode message ids are ULID-like (monotonic with insertion), so (time, id)
+         # is a stable order/cursor.
++        if self._schema() == "v2":
++            return conn.execute(
++                "SELECT id, time_created, type, data FROM session_message "
++                "WHERE session_id = ? AND type IN ('user', 'assistant') "
++                "AND (time_created > ? OR (time_created = ? AND id > ?)) "
++                "ORDER BY time_created, id LIMIT ?",
++                (ref.locator, t, t, last_id, limit),
++            ).fetchall()
+         return conn.execute(
+             "SELECT id, time_created, data FROM message "
+             "WHERE session_id = ? AND (time_created > ? OR (time_created = ? AND id > ?)) "
+@@ -71,6 +105,14 @@
+             (ref.locator, t, t, last_id, limit),
+         ).fetchall()
+ 
++    @staticmethod
++    def _row_role(row: sqlite3.Row, data: dict) -> str:
++        role = data.get("role")
++        if role:
++            return role
++        keys = row.keys()
++        return row["type"] if "type" in keys else ""
++
+     def row_complete(self, conn, row) -> bool:
+         # A message row may exist before its `part` text is flushed; only advance the
+         # cursor past it once it is final, so late-arriving parts are never skipped.
+@@ -78,28 +120,32 @@
+             data = json.loads(row["data"])
+         except (ValueError, TypeError):
+             return True
+-        if data.get("role") == "user":
++        if self._row_role(row, data) == "user":
+             return True
+         return bool((data.get("time") or {}).get("completed") or data.get("finish"))
+ 
+     def rows_to_messages(self, conn, ref: SessionRef, rows) -> List[NormalizedMessage]:
++        v2 = self._schema() == "v2"
+         out: List[NormalizedMessage] = []
+         for row in rows:
+             try:
+                 data = json.loads(row["data"])
+             except (ValueError, TypeError):
+                 continue
+-            role = data.get("role")
++            role = self._row_role(row, data)
+             if role not in ("user", "assistant"):
+                 continue
+ 
+-            text = self._reassemble_text(conn, row["id"])
++            text = self._reassemble_text(conn, row["id"], v2=v2)
++            if not text and role == "user" and isinstance(data.get("text"), str):
++                # OpenCode 2 keeps the user's prompt inline instead of in a part row.
++                text = data["text"].strip()
+             if not text:
+                 continue
+ 
+             if role == "assistant":
+-                model = data.get("modelID") or ref.meta.get("session_model")
+-                peer = self.assistant_peer(model, data.get("providerID"))
++                model, provider = self._assistant_model(data, ref)
++                peer = self.assistant_peer(model, provider)
+             else:
+                 model = data.get("modelID")
+                 peer = self.user_peer(cwd=ref.meta.get("cwd"))
+@@ -110,7 +156,7 @@
+                     created_at=iso_from_epoch_ms(row["time_created"]),
+                     peer_id=peer,
+                     meta={
+-                        "model": data.get("modelID"),
++                        "model": model,
+                         "provider": data.get("providerID"),
+                         "cwd": ref.meta.get("cwd"),
+                     },
+@@ -119,11 +165,39 @@
+         return out
+ 
+     @staticmethod
+-    def _reassemble_text(conn, message_id: str) -> str:
+-        parts = conn.execute(
+-            "SELECT data FROM part WHERE message_id = ? ORDER BY time_created, id",
+-            (message_id,),
+-        ).fetchall()
++    def _assistant_model(data: dict, ref: SessionRef):
++        """Model id / provider for the assistant turn (V1 top-level, V2 nested dict)."""
++        model = data.get("modelID")
++        provider = data.get("providerID")
++        nested = data.get("model")
++        if isinstance(nested, dict):
++            model = nested.get("id") or nested.get("modelID") or model
++            provider = nested.get("providerID") or provider
++        if not model:
++            session_model = ref.meta.get("session_model")
++            if isinstance(session_model, str) and session_model.strip().startswith("{"):
++                try:
++                    parsed = json.loads(session_model)
++                    model = parsed.get("id") or parsed.get("modelID") or model
++                    provider = parsed.get("providerID") or provider
++                except (ValueError, TypeError):
++                    pass
++            elif isinstance(session_model, str):
++                model = session_model
++        return model, provider
++
++    @staticmethod
++    def _reassemble_text(conn, message_id: str, *, v2: bool = False) -> str:
++        if v2:
++            parts = conn.execute(
++                "SELECT data FROM session_part WHERE message_id = ? ORDER BY ordinal",
++                (message_id,),
++            ).fetchall()
++        else:
++            parts = conn.execute(
++                "SELECT data FROM part WHERE message_id = ? ORDER BY time_created, id",
++                (message_id,),
++            ).fetchall()
+         chunks: List[str] = []
+         for p in parts:
+             try:

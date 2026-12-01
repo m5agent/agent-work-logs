@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-01",
+  "kind": "infra_baseline",
+  "overall_status": "PASS",
+  "title": "opencode v2.4.3 with DeepSeek default model and OpenViking per-session memory",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "local workstation (no source repository change)",
+    "base_commit": ""
+  },
+  "hardware": {},
+  "firmware": {},
+  "execution": {
+    "environment": "macOS 26.5.1 arm64; opencode v2.4.3 (Homebrew anomalyco/tap/opencode-v2); OpenViking 0.5.3 local uv tool on 127.0.0.1:1933; launchd ai.openviking.server + ai.openviking.ingest.opencode",
+    "task_id": "",
+    "session_id": ""
+  },
+  "checks": [
+    {
+      "name": "default model registration",
+      "command": "opencode models",
+      "status": "PASS",
+      "result": "deepseek-official/deepseek-flash and deepseek-official/deepseek-v4-pro listed"
+    },
+    {
+      "name": "default model inference",
+      "command": "opencode run --standalone \"只回复：OK\"",
+      "status": "PASS",
+      "result": "model answered via provider deepseek-official, model deepseek-flash"
+    },
+    {
+      "name": "recall injection",
+      "command": "opencode run --standalone \"系统提示里有没有 <openviking-context> 块\"",
+      "status": "PASS",
+      "result": "model confirmed the block and quoted the first memory uri and content"
+    },
+    {
+      "name": "recall quality on real history",
+      "command": "opencode run --standalone \"DeskFolio 3.2.6 审查结论\"",
+      "status": "PASS",
+      "result": "returned the full prior verdict and its source uri"
+    },
+    {
+      "name": "MCP connection",
+      "command": "opencode run --standalone --print-logs",
+      "status": "PASS",
+      "result": "mcp connected server=openviking tools=24; model executed openviking.remember through Code Mode"
+    },
+    {
+      "name": "ingest backfill",
+      "command": "openviking-server ingest backfill --harness opencode",
+      "status": "PASS",
+      "result": "2 sessions / 4 messages / 2 commits"
+    },
+    {
+      "name": "ingest live idle commit after poller patch",
+      "command": "new opencode session then wait 25s",
+      "status": "PASS",
+      "result": "commit_count=1, pending_tokens=0 without restarting the service"
+    },
+    {
+      "name": "session coverage",
+      "command": "sqlite3 session_v2 count vs ingest_cursor count",
+      "status": "PASS",
+      "result": "8 opencode sessions, 8 ingest cursors, 8/8 committed"
+    },
+    {
+      "name": "memory extraction output",
+      "command": "OpenViking session memories_extracted + memory file read",
+      "status": "PASS",
+      "result": "memory file created from opencode session; content free of secrets and internal endpoints"
+    },
+    {
+      "name": "health check suite",
+      "command": "~/.config/opencode/openviking-bridge/check.sh --deep",
+      "status": "PASS",
+      "result": "all checks passed"
+    }
+  ],
+  "evidence": [
+    "evidence/health-check.txt",
+    "evidence/ingest-status.txt",
+    "evidence/versions.txt",
+    "evidence/installed-files.txt",
+    "patches/0001-opencode-v2-adapter.patch",
+    "patches/0002-poller-idle-commit.patch"
+  ],
+  "notes": [
+    "Not run: opencode TUI long-running interaction, Desktop/Web clients, multi-repository peer attribution.",
+    "The two patches live in the OpenViking site-packages and are overwritten by an OpenViking upgrade; re-apply with ~/.config/opencode/openviking-bridge/reapply.sh and re-run check.sh.",
+    "Recall and capture are independent: recall is a plugin on every model call, capture is a launchd watch service replaying the session database."
+  ]
+}

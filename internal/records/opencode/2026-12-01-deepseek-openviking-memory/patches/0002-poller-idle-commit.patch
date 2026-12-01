@@ -1,0 +1,20 @@
+--- a/openviking/ingest/poller.py
++++ b/openviking/ingest/poller.py
+@@ -114,9 +114,15 @@
+ 
+         rec = self.store.get(name, ref.native_session_id)
+         if appended or (rec and rec.needs_commit):
+-            self._dirty[(name, ref.native_session_id)] = _Dirty(
+-                name, cfg, source, ref, time.monotonic()
++            key = (name, ref.native_session_id)
++            previous = self._dirty.get(key)
++            # m5agent patch: only a real append restarts the idle clock. A tick that only
++            # observes needs_commit keeps the previous activity time so the idle commit can
++            # actually fire for short sessions.
++            last_activity = (
++                time.monotonic() if appended or previous is None else previous.last_activity
+             )
++            self._dirty[key] = _Dirty(name, cfg, source, ref, last_activity)
+             committed = await self.replayer.maybe_commit_on_threshold(
+                 name, ref, cfg.commit.commit_token_threshold, cfg.commit.keep_recent_count
+             )
