@@ -25,3 +25,7 @@ the predecessor after its queue drains. It preserves job state and config.
 The code and config backup and online SQLite backup are retained. The database
 backup passed a consistency check. The native rollout did not restart the
 reviewer control plane. Neither managed worker was replaced or reconfigured.
+
+## Archived staging cleanup
+
+Free space measured 54.9 GiB before and 59.6 GiB after cleanup. Removed 17 task-owned build directories, six isolated state directories, and four merged worktrees. The cleanup checked open files, processes, and rollout symlinks. Both rollback generations per native role were retained. [Cleanup receipt](evidence/cleanup.summary.json)
