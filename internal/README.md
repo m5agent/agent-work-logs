@@ -4,6 +4,7 @@
 
 | 日期 | 对象 | 主题 | 状态 |
 | --- | --- | --- | --- |
+| 2026-12-01 | ESP Emulator | [CoreMatrix resident rollout](records/m5stack-esp-emulator/2026-12-01-corematrix-resident-cutover/) | PASS |
 | 2026-12-01 | ESP Emulator | [Native backend resident rollout](records/m5stack-esp-emulator/2026-12-01-native-backend-resident-rollout/) | PASS |
 | 2026-11-30 | Firmware Reviewer | [Shadow reviewer parity patch](records/m5stack-esp-emulator/2026-11-30-esp32sim-reviewer-job-parity/) | PARTIAL |
 | 2026-11-30 | ESP Emulator | [Resident esp32sim issue-fix rollout](records/m5stack-esp-emulator/2026-11-30-resident-esp32sim-issue-fixes/) | PASS |
