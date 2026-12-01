@@ -1,0 +1,164 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-01",
+  "kind": "pr_review",
+  "overall_status": "PARTIAL",
+  "title": "M5StopWatch-UserDemo PR #9 MCUI migration review",
+  "source": {
+    "pull_request": "https://github.com/m5stack/M5StopWatch-UserDemo/pull/9",
+    "repository": "m5stack/M5StopWatch-UserDemo",
+    "base_commit": "81099c784991dc77f522de1a5bf62ec5de9ae0b5",
+    "head_commit": "e7d18cfd2a66380d7374a2caae0152b94e2b7dd1"
+  },
+  "hardware": {},
+  "firmware": {
+    "board": "M5StopWatch",
+    "device_id": "stopwatch",
+    "target": "esp32s3",
+    "framework": "ESP-IDF v5.5.5 (xtensa-esp-elf-g++ 14.2.0)",
+    "libraries": {
+      "mooncake-ui": "6a9caa81d7e653146f651a50481825bb29219621 (v0.1.0)",
+      "mooncake": "v2.3.3",
+      "mooncake_log": "v1.5.0",
+      "M5GFX": "0.2.19",
+      "ArduinoJson": "v7.4.3",
+      "M5IOE1": "1.0.8",
+      "M5PM1": "1.0.6",
+      "BMI270_BMM150_Sensor": "0.1.2"
+    },
+    "app_image_bytes": 3514896,
+    "app_partition_bytes": 5177344,
+    "app_image_sha256": "acf3675455a902c0faeab947016084b93d7397549b10feda76d7426276a7a14b",
+    "merged_image_sha256": "f52b2629dba1c25101a8fcafe8997a5147feb37d878cbf8dcad46067fd10d95e",
+    "imported_firmware_sha256": "d854be2ea9f8a13035290491e5654ecbd2d1f5eabd28a9a48506b3f50a6cb62c",
+    "flash_bytes": 16777216,
+    "psram_bytes": 8388608
+  },
+  "execution": {
+    "environment": "macOS arm64 build host; local Device Service stopwatch profile on the esp32sim runtime; no physical hardware",
+    "service_session_id": "a7a2eef9e42141948466ede29ebed2e8",
+    "runtime": "esp32sim",
+    "runtime_commit": "3d84a44a70543157ef7cdcff8963b2d3df3b2a96",
+    "runtime_binary_sha256": "8a2e7a0c4ce9dacc12b94f4dbd35e98c58bbc85b5c14028ae786120e9a874e9a",
+    "runtime_board": "stopwatch",
+    "runtime_rom_sha256": "c0ce0f338d1de1bdc6efbef1591779a2a42c1ab7d759d3c6ae8ae63a7dd34cfd"
+  },
+  "checks": [
+    {
+      "name": "build at PR head with ESP-IDF 5.5.5",
+      "status": "PASS",
+      "detail": "exit 0; app 3,514,896 B of 5,177,344 B (32% free)",
+      "evidence": "evidence/build-pr9.md"
+    },
+    {
+      "name": "cold boot and display on virtual stopwatch",
+      "status": "PASS",
+      "detail": "CST820 detected, boot logo presented in 7 ms, first-run guide rendered; no panic and no task watchdog report",
+      "evidence": "evidence/serial-markers.txt, evidence/crash-summary.json, evidence/frames/01-first-run-guide.png"
+    },
+    {
+      "name": "A+B home chord dismisses the first-run guide",
+      "status": "PASS",
+      "detail": "GPIO2 and GPIO1 held together for ~1.2 s; launcher replaces the guide",
+      "evidence": "evidence/serial-session.log, evidence/frames/02-launcher-pages-montage.png"
+    },
+    {
+      "name": "launcher order with FluidBox last",
+      "status": "PASS",
+      "detail": "9 pages: AlarmClock, WatchFace, Stopwatch, Badge, IMU, Audio.FFT, LuckyWheel, Settings, FluidBox",
+      "evidence": "evidence/frames/02-launcher-pages-montage.png, evidence/frames/03-launcher-fluidbox-last.png"
+    },
+    {
+      "name": "settings pages and version",
+      "status": "PASS",
+      "detail": "Device/Time & Date/Firmware groups render; Version: V1.0; no Diagnostics group on CST820",
+      "evidence": "evidence/frames/04-settings-device-menu.png, evidence/frames/05-settings-firmware-version.png"
+    },
+    {
+      "name": "Wi-Fi settings page",
+      "status": "PASS",
+      "detail": "page opens with an Enable Wi-Fi toggle and Off status",
+      "evidence": "evidence/frames/06-wifi-settings.png"
+    },
+    {
+      "name": "stopwatch app start/stop and elapsed time",
+      "status": "PASS",
+      "detail": "START begins counting; elapsed 00:00:04.11 and continuing; button shows STOP",
+      "evidence": "evidence/frames/07-stopwatch-running.png"
+    },
+    {
+      "name": "watch face render and IMU rotation",
+      "status": "PASS",
+      "detail": "classic face renders; injected IMU sample rotates the composed surface",
+      "evidence": "evidence/frames/08-watchface.png, evidence/frames/09-watchface-rotated-imu.png"
+    },
+    {
+      "name": "FluidBox app animation",
+      "status": "PASS",
+      "detail": "opens from the last launcher page; two frames 2 s apart differ",
+      "evidence": "evidence/frames/10-fluidbox-frame-a.png, evidence/frames/11-fluidbox-frame-b.png"
+    },
+    {
+      "name": "PMIC power LED off at display init",
+      "status": "PASS",
+      "detail": "serial shows M5PM1_LED LED Enable Level: Low after display init",
+      "evidence": "evidence/serial-markers.txt"
+    },
+    {
+      "name": "CI clang-format check",
+      "status": "FAIL",
+      "detail": "Formatting Check job 142511040382 fails at e7d18cf; local clang-format 22.1.8 reports 70/137 mismatching files",
+      "evidence": "evidence/format-check.md, evidence/format-failing-files.txt"
+    },
+    {
+      "name": "physical C152 and C152-V11 runtime",
+      "status": "NOT RUN",
+      "detail": "no local StopWatch hardware",
+      "evidence": ""
+    },
+    {
+      "name": "CST9217 detection and V11 multitouch test",
+      "status": "NOT RUN",
+      "detail": "the esp32sim stopwatch model exposes only a CST820 at I2C 0x15; supportsMultiTouch() is false on this profile",
+      "evidence": ""
+    },
+    {
+      "name": "audio output, Wi-Fi association, battery/charging, PMIC LED on brightness=0",
+      "status": "NOT RUN",
+      "detail": "outside the modeled or exercised paths",
+      "evidence": ""
+    },
+    {
+      "name": "FluidBox long-run performance and memory stability",
+      "status": "NOT RUN",
+      "detail": "only an interactive smoke run was performed",
+      "evidence": ""
+    }
+  ],
+  "evidence": [
+    "evidence/build-pr9.md",
+    "evidence/serial-session.log",
+    "evidence/serial-markers.txt",
+    "evidence/crash-summary.json",
+    "evidence/runtime-identity.json",
+    "evidence/format-check.md",
+    "evidence/format-failing-files.txt",
+    "evidence/frames/01-first-run-guide.png",
+    "evidence/frames/02-launcher-pages-montage.png",
+    "evidence/frames/03-launcher-fluidbox-last.png",
+    "evidence/frames/04-settings-device-menu.png",
+    "evidence/frames/05-settings-firmware-version.png",
+    "evidence/frames/06-wifi-settings.png",
+    "evidence/frames/07-stopwatch-running.png",
+    "evidence/frames/08-watchface.png",
+    "evidence/frames/09-watchface-rotated-imu.png",
+    "evidence/frames/10-fluidbox-frame-a.png",
+    "evidence/frames/11-fluidbox-frame-b.png"
+  ],
+  "notes": [
+    "The virtual StopWatch models the C152 (CST820) touch controller only; the C152-V11 CST9217 path is not exercised.",
+    "The only merge-blocking item is the failing clang-format check; the functional paths tested all pass.",
+    "Two i2c.master 'port has not been initialized' lines at 354 ms come from the i2c_bus component's own init and are followed by a successful bus initialization.",
+    "No local patch: this record reviews an external PR."
+  ]
+}

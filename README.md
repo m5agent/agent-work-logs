@@ -48,6 +48,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 链接 |
 | --- | --- | --- | --- | --- |
+| 2026-12-01 | M5StopWatch-UserDemo | #9 MCUI 迁移与 V1.0 | `PARTIAL`（virtual-device validation：构建、启动、Launcher 顺序、秒表、表盘旋转、FluidBox PASS；CI clang-format FAIL；C152-V11 与实机 NOT RUN） | [查看](records/m5stack-github/2026-12-01-stopwatch-userdemo-pr-9/) |
 | 2026-12-01 | Firmware Review Service | 剩余人工复核归因与优化路线 | `REVIEW`（交互 48 细分；审查流程优先，模拟器并行） | [查看](records/firmware-review-service/2026-12-01-manual-reduction-plan/) |
 | 2026-12-01 | Firmware Review Service | 9 条 WDT 崩溃任务 esp32sim 全量复跑 | `PASS`（5 条转 VERIFIED，0 条再崩溃；2 条 META RADAR 网络 PASS） | [查看](records/firmware-review-service/2026-12-01-esp32sim-crash-rerun/) |
 | 2026-12-01 | Firmware Review Service | 审查服务切到 esp32sim 后端：WDT 崩溃簇消失 | `PASS`（373 项测试；Geoputer/Harmonica 原 QEMU WDT 在 esp32sim 不再出现） | [查看](records/firmware-review-service/2026-12-01-esp32sim-backend-switch/) |
