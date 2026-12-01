@@ -1,0 +1,10 @@
+# CoreS3 System Audio and Power originals on Pages
+
+Virtual-device validation used [production run 46679872589](https://github.com/m5agent/m5stack-esp-emulator/actions/runs/46679872589) with the fixed CoreS3 UIFlow2 v2.5.3 workbench firmware `b9fe8334023c1b1f95e7c51b3a63724e621a6789812083848ed3ea7eaa332d49`. The host was `e7e2be253a264ba648d2f0e7806c10e8b71d4a0f`, the fork `d1c930adffaa8d94d03856eb0276df17da668002`, the Pages manifest `75b2f0b1582130efa3b211cc4c46baca385fec78433d0536f970aa45ef69afa4` and the runtime WASM `830bb456126ef7176b2d81a19c5d7332f93067975138464a298e748d1280cdab`. The manifest matched before and after the replay. Both original Python digests and the independent screenshot digests are in the summary. Each guest acknowledged Interrupt and closed its Worker.
+
+| Exact original | Guest behavior |
+| --- | --- |
+| System Audio | PASS. The unchanged example took virtual I²S microphone data, wrote a 7,974-byte AMR whose SHA-256 was `e1f9a6c33ff2e07fd1ac77d826a069d80f1acbfb3a29c1cf85033353e94224ea`, and played it through the guest audio driver. Guest and Web Audio agreed on 237,809 nonzero PCM samples after the output settled. |
+| Power | PARTIAL. The idle text stayed unchanged without input and a 100 ms Power key click changed it from Text to clicked. A 2,700 ms hold still displayed clicked. The first replay with a 1,250 ms hold showed the same result. The public Workbench sends a single power-key request and the WASM command maps it to a fixed 200 ms PMIC press. |
+
+Replay with the exact original bytes through the CoreS3 Workbench editor. Use the fixed WAV linked by hash in the summary for virtual microphone input and read the AMR path through the guest UART after playback. For Power, focus the model canvas, press P, and compare the idle, click and hold frame areas. The first audio attempt interrupted before the complete output oracle. The retained second attempt required settled matching sample counts. Physical properties were NOT RUN. [Source, input, frame and audio receipts](evidence.summary.json)
