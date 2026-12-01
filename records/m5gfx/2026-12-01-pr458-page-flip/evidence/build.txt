@@ -1,0 +1,39 @@
+# Build and firmware identity
+
+PR: m5stack/M5GFX#458
+head: e002025185a4236192f62bcba4e5543b589e133e (dsi_page_flip)
+base: 95053731739d1bd5181a4bf98dda447b36293318 (develop at run time)
+
+Toolchain: arduino-cli 1.6.0
+Arduino-ESP32: 3.3.13
+ESP-IDF: 5.5.6 (esp_idf_version.h in esp32p4-libs 3.3.13)
+Libraries: M5GFX at the PR head above; M5Unified 0.3.1 (92eb60f)
+
+Build commands:
+arduino-cli compile --fqbn esp32:esp32:m5stack_tab5 --libraries ./libs \
+  --build-path probe_flip/build --output-dir probe_flip/out probe_flip
+arduino-cli compile --fqbn esp32:esp32:m5stack_tab5 --libraries ./libs \
+  --build-path probe3/build --output-dir probe3/out probe3
+arduino-cli compile --fqbn esp32:esp32:m5stack_tab5 --libraries ./libs \
+  --build-path probe_default/build --output-dir probe_default/out probe_default
+arduino-cli compile --fqbn esp32:esp32:m5stack_cores3 --libraries ./libs \
+  --build-path probe_spi/build --output-dir probe_spi/out probe_spi
+
+Merged images (arduino-cli merged.bin, 16 MiB for Tab5, 8 MiB for CoreS3):
+27e9c05e07c693db42791fa759ea686a2d44028161d2d5e8c7cae3ba31bd6ea3  probe_flip.ino.merged.bin
+ad8c95a8fab46695b13f4c659fce13ab4f0afb0c6618825a8340b5b241f10aea  probe3.ino.merged.bin
+948c6977eb3c9caab72790c0d9b690d7d9f558cd1345ef3f97b40ea02a6d15b1  probe_default.ino.merged.bin
+8efccbf1764e9d15e0abef54de6a5c8391da6525ec8821c858375b566fef726f  probe_spi.ino.merged.bin
+
+Runtime: esp32sim, board m5stack-tab5 / m5stack-cores3
+runtime commit 3d84a44a70543157ef7cdcff8963b2d3df3b2a96
+runtime binary sha256 21f24fac78e1cef4cb88c7cb4a77747e2db8dd78744da9f42a18292efdd93007
+ROM sha256 948f2c7d108d04a9c3a982f9c1c498fb17f2c4a68abc51f87782592034d7ce44
+Tab5 memory: 16 MiB flash, 32 MiB PSRAM; frames 720x1280 RGB565
+CoreS3 memory: 8 MiB flash; frames 320x240 RGB565
+
+Sessions:
+2-buffer flip: 2d9e3f96469f49d6bf5d9f0042f7034b
+3-buffer flip: 416d0ae5e3124585a905f9eb81c956d1
+1-buffer default: 0bbda8c7c35744d8a7475dd99a577a78
+CoreS3 SPI: 762d201d68744c6698712b298087f6e8
