@@ -4,6 +4,7 @@
 
 | 日期 | 对象 | 主题 | 状态 |
 | --- | --- | --- | --- |
+| 2026-12-02 | Firmware Reviewer | [提交防护部署与待审队列核对](records/firmware-review-service/2026-12-02-submission-guard-rollout/) | PARTIAL（部署 PASS，首批回传 NOT RUN） |
 | 2026-12-01 | Firmware Reviewer | [DSH cache and Chinese checklist shadow validation](records/firmware-review-service/2026-12-01-dsh-cache-checklist-shadow/) | PARTIAL |
 | 2026-12-01 | Firmware Reviewer | Review-sta DNS scoring shadow deployment | PASS | [报告](records/firmware-review-service/2026-12-01-review-sta-dns-scoring-shadow/) |
 | 2026-12-01 | Firmware Reviewer | Credential-portal reviewer shadow deployment | PASS | [报告](records/firmware-review-service/2026-12-01-credential-portal-shadow/) |
