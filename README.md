@@ -48,6 +48,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 链接 |
 | --- | --- | --- | --- | --- |
+| 2026-12-01 | Firmware Review Service | 最近 145 条审查复盘：人工主因转为模拟器崩溃与交互覆盖 | `PARTIAL`（7 条启动 WDT 崩溃已提模拟器 #343；369 项测试） | [查看](records/firmware-review-service/2026-12-01-latest-batch-triage/) |
 | 2026-12-01 | ESP Emulator | StickS3 ordinary native default | PASS (virtual-device validation) | [Report](records/m5stack-esp-emulator/2026-12-01-sticks3-ordinary-native-default/) |
 | 2026-12-01 | ESP Emulator | StopWatch ordinary native default | PASS (virtual-device validation) | [Report](records/m5stack-esp-emulator/2026-12-01-stopwatch-ordinary-native-default/) |
 | 2026-12-01 | ESP Emulator | CoreMatrix native reviewer admission | PASS (virtual-device validation) | [Report](records/m5stack-esp-emulator/2026-12-01-corematrix-native-review-admission/) |
