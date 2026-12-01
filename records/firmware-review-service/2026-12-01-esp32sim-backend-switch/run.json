@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-01",
+  "kind": "code_change",
+  "overall_status": "PASS",
+  "title": "审查服务切到 esp32sim 后端：WDT 崩溃簇消失",
+  "source": {
+    "issue": "m5stack-esp-emulator#343",
+    "pull_request": "",
+    "repository": "firmware-review-service",
+    "base_commit": "180f373"
+  },
+  "hardware": {},
+  "firmware": {
+    "geoputer": {"job_id": "job-2e46c6393097", "before": "qemu-wifi WDT 0.0s", "after": "esp32sim no WDT, interaction partial"},
+    "harmonica": {"job_id": "job-b3fc932d236b", "before": "qemu WDT 41.2s", "after": "esp32sim no WDT, no frame"}
+  },
+  "execution": {
+    "environment": "macOS arm64; resident review service; Device Service qemu+esp32sim; review-sta; saved-snapshot retries submit=false; no physical hardware",
+    "task_id": "esp32sim-backend-switch-2026-12-01",
+    "session_id": ""
+  },
+  "checks": [
+    {
+      "name": "backend audit",
+      "status": "PASS",
+      "detail": "devices advertise runtimes.esp32sim backend_ready; review service was forcing qemu"
+    },
+    {
+      "name": "review-sta runtime preference",
+      "status": "PASS",
+      "detail": "esp32sim when advertised; qemu-wifi fallback"
+    },
+    {
+      "name": "offline runtime preference",
+      "status": "PASS",
+      "detail": "esp32sim when backend_ready; qemu fallback"
+    },
+    {
+      "name": "session payload forwarding",
+      "status": "PASS",
+      "detail": "runtime/network now forwarded for esp32sim"
+    },
+    {
+      "name": "regression suite",
+      "status": "PASS",
+      "detail": "373 tests passed"
+    },
+    {
+      "name": "WDT reproduction",
+      "status": "PASS",
+      "detail": "Geoputer and Harmonica no longer WDT on esp32sim"
+    },
+    {
+      "name": "remaining crash jobs",
+      "status": "NOT RUN",
+      "detail": "META RADAR x3, air mouse, Adversary not re-run"
+    },
+    {
+      "name": "physical hardware",
+      "status": "NOT RUN",
+      "detail": "out of scope"
+    }
+  ],
+  "evidence": [
+    "evidence/esp32sim-switch-summary.json"
+  ],
+  "notes": [
+    "The review service was explicitly requesting qemu/qemu-wifi despite the simulator defaulting supported boards to esp32sim.",
+    "Session payload previously dropped esp32sim runtime/network, causing network DISABLED.",
+    "No simulator code changed; issue #343 updated with the esp32sim result."
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "commit": "65b2c60",
+  "tests": {
+    "command": "python3 -m unittest discover -s tests -v",
+    "passed": 373,
+    "failed": 0
+  },
+  "root_cause": [
+    "review service hardcoded qemu/qemu-wifi",
+    "session payload only forwarded runtime/network for qemu-unified/qemu-wifi",
+    "esp32sim session therefore lost runtime/network (network DISABLED)"
+  ],
+  "fixes": [
+    "review-sta prefers esp32sim when backend_ready and service_features includes review-sta",
+    "offline whole-device sessions prefer esp32sim when available",
+    "session payload forwards esp32sim runtime/network",
+    "fallback to qemu/qemu-wifi on admission failure"
+  ],
+  "verification": [
+    {
+      "job": "job-2e46c6393097",
+      "name": "Geoputer",
+      "before": "qemu-wifi/review-sta 0.0s Interrupt WDT",
+      "after": "esp32sim/review-sta no WDT, E_INTERACTION_CLAIM_PARTIAL"
+    },
+    {
+      "job": "job-b3fc932d236b",
+      "name": "Harmonica Coach",
+      "before": "qemu 41.2s Interrupt WDT",
+      "after": "esp32sim no WDT, E_NO_FRAME"
+    }
+  ],
+  "issue_comment": "https://github.com/m5agent/m5stack-esp-emulator/issues/343#issuecomment-7302597205",
+  "limits": [
+    "remaining WDT jobs not re-run",
+    "Harmonica no-frame NOT RUN",
+    "Tab5/missing models NOT RUN",
+    "core network setup NOT RUN",
+    "physical hardware NOT RUN"
+  ]
+}
