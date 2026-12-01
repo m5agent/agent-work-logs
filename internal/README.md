@@ -5,6 +5,7 @@
 | 日期 | 对象 | 主题 | 状态 |
 | --- | --- | --- | --- |
 | 2026-12-01 | ESP Emulator | Native Overpass rollout and disk cleanup | PASS | [报告](records/m5stack-esp-emulator/2026-12-01-overpass-native-device-rollout/) |
+| 2026-12-01 | Firmware Reviewer | [Exploratory-input shadow deployment](records/firmware-review-service/2026-12-01-exploratory-input-shadow/) | PASS (seven fresh virtual-device reviews) |
 | 2026-12-01 | Firmware Reviewer | [Targeted shadow evidence fixes](records/firmware-review-service/2026-12-01-targeted-shadow-evidence-fixes/) | PARTIAL (seven fresh virtual-device reviews) |
 | 2026-12-01 | Firmware Reviewer | [Guest-progress rollout redo](records/firmware-review-service/2026-12-01-guest-progress-shadow-redo/) | PASS（十二个独立影子任务，保留历史记录） |
 | 2026-12-01 | Firmware Reviewer | [Guest-progress rollout and rollback](records/firmware-review-service/2026-12-01-guest-progress-shadow-rollout/) | PARTIAL（虚拟设备验收通过，影子重放中止并回滚） |
