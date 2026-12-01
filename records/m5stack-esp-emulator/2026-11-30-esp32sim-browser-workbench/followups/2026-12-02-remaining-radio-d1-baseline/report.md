@@ -1,0 +1,15 @@
+# CoreS3 E220-433 and ESP-NOW workbench fixtures
+
+Virtual-device validation used CoreS3 firmware `b9fe8334023c1b1f95e7c51b3a63724e621a6789812083848ed3ea7eaa332d49`, fork `0df81c995bcaefa04f7bb079dda0229d77adeafd` and host `8b04384ef754a8795542c07760df718c6c204a1d` on `e7e2be253a264ba648d2f0e7806c10e8b71d4a0f`. The local export manifest was `019fc80cf3b3e94f7e361c6c42a727ef5473a418c866fc996d259ad883ffe05e` and the browser WASM was `338808f3c4b724d2809876ee4640ca16e452acc804555e19dea2375dc67cf56b`.
+
+The original ESP-NOW example sent through the Wi-Fi MAC descriptors. Two unencrypted action payloads returned through its receive callback. The guest emitted no new callback values while disconnected. It printed two additional decoded 32-bit values after reconnecting. The detached stock profile rejected peer attachment and printed no receives. Both Workers closed.
+
+The original E220 transmitter passed the browser pair through UART1 at 9600 baud on Port C. A second guest's serial reader returned all 200 bytes of a routed packet and matched the browser bridge payload. The detached interval and the interval after disconnect delivered no new frames. The unmodified receiver separately reproduced the v2.5.3 fragmented UART read behavior with zero padding. This receiver stays classified as a firmware API mismatch. Both pairs closed their two Workers.
+
+The earlier diagnosis cited local commit references. The public release tags resolve to the same driver bytes, SHA-256 `d07379f88f5737d41a91e90ee46fac817cc94901b0fab64611953c6f3faf2818`. At line 223 the driver reads each fragment into the start of the same buffer and accumulates the count, then slices with that count. [UIFlow2 2.5.3 source](https://github.com/m5stack/uiflow-micropython/blob/50e440780492aa847378c7d3477ab912f7063bac/m5stack/libs/unit/lora_e220_433.py#L223) · [UIFlow2 2.5.4 source](https://github.com/m5stack/uiflow-micropython/blob/e437118892520ba987c2d930a2428db1cab65ab1/m5stack/libs/unit/lora_e220_433.py#L223) · [Original guest diagnosis](https://github.com/m5agent/agent-work-logs/blob/966d8f3baca571bd3b64d1d1c55422bfd6ba2ab7/records/m5stack-esp-emulator/2026-11-30-esp32sim-browser-workbench/followups/2026-12-01-e220-fragmented-uart-driver-diagnosis/report.md)
+
+All six existing CoreS3 and Cardputer-ADV LoRa/CC1101 browser pairs passed. Native workspace completed 2,114 tests, with 35 filtered by the documented workspace command. Both Clippy lanes, the WASM build, four sentinels, CoreS3 15/15 and Cardputer-ADV 11/11 passed. Tab5 recorded 25 PASS, the existing Speaker diagnosis and two unavailable exact originals. Host completed 2,616 tests with 11 skips and passed its four validators and Node contracts.
+
+The initial host suite found a stale generated line count. Regenerating the overview changed only the documentation and produced the same export manifest. Ten initial native co-simulation checks stopped at a missing P4 Hosted bootloader. The rerun used 31 byte-verified inputs restored from the previous d1 gate. Live Pages verification and physical RF were not run for this candidate.
+
+[Evidence summary](evidence.summary.json)
