@@ -64,6 +64,27 @@ Adversary 转内容失败。
 - PaperS3 E-Ink 触摸/刷新时序；
 - 应用自身在该屏幕不响应。
 
+
+## 继续复跑：7 条无首帧任务
+
+切到 esp32sim 后又复跑了 7 条 `E_NO_FRAME`：
+
+| 任务 | 固件 | 结果 |
+| --- | --- | --- |
+| `job-656fbeafd125` | StackChan 川剧变脸 | **done/SIM_VERIFIED** |
+| `job-a709b2ca44b7` | Star Touchpad | `E_INTERACTION_CLAIM_PARTIAL` |
+| `job-58f87aaff47d` | Star Touchpad | `E_INTERACTION_CLAIM_PARTIAL` |
+| `job-8caa9a1606c2` | fotometro-m5 | `E_INTERACTION_CLAIM_PARTIAL` |
+| `job-b3fc932d236b` | Harmonica Coach | 仍 `E_NO_FRAME` |
+| `job-681e09cb97f5` | mesh-rs | 仍 `E_NO_FRAME`（已知 issue #324） |
+| `job-de5df553db65` | Gameboy Enhanced | 新出现 `E_SIM_APP_CRASH` |
+
+本轮新增 1 条 done，无首帧从 7 降到 2；Gameboy Enhanced 在 esp32sim 上仍崩溃，
+说明不是所有崩溃都由后端切换解决，需要单独按应用/模型排查。
+
+当前最近 147 条：done 53、manual 85、failed 7、service_error 1、running 1；
+`E_SIM_APP_CRASH` 仅剩 1 条，最大人工来源是交互 48 条。
+
 ## 文件
 
 - `report.md`：完整复跑表、统计和剩余项

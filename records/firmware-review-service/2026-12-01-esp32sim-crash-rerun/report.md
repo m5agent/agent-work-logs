@@ -89,3 +89,21 @@ review-sta 的同 guest Wi-Fi 夹具数据面（DHCP/HTTP 等断言 PASS）。
 - 交互 45 条：`NOT RUN`；
 - 无档案 10、Tab5 5、无首帧 7、核心网络 9、EDC Book 启动失败：`NOT RUN`；
 - 物理设备复跑：`NOT RUN`。
+
+## 8. 继续复跑：7 条无首帧任务
+
+| 任务 | 固件 | esp32sim 结果 |
+| --- | --- | --- |
+| `job-656fbeafd125` | StackChan 川剧变脸 | **done/SIM_VERIFIED** |
+| `job-a709b2ca44b7` | Star Touchpad | E_INTERACTION_CLAIM_PARTIAL |
+| `job-58f87aaff47d` | Star Touchpad | E_INTERACTION_CLAIM_PARTIAL |
+| `job-8caa9a1606c2` | fotometro-m5 | E_INTERACTION_CLAIM_PARTIAL |
+| `job-b3fc932d236b` | Harmonica Coach | E_NO_FRAME |
+| `job-681e09cb97f5` | mesh-rs | E_NO_FRAME（已知 #324） |
+| `job-de5df553db65` | Gameboy Enhanced | E_SIM_APP_CRASH |
+
+无首帧从 7 降到 2；新增 1 条 done。Gameboy Enhanced 在 esp32sim 上仍崩溃，
+需要按应用单独定位，不能继续归因于 QEMU 后端。
+
+当前最近 147 条：done 53、manual 85、failed 7、service_error 1、running 1；
+最大人工来源是 `E_INTERACTION_CLAIM_PARTIAL` 48 条。
