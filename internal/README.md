@@ -4,6 +4,7 @@
 
 | 日期 | 对象 | 主题 | 状态 |
 | --- | --- | --- | --- |
+| 2026-12-02 | Firmware Reviewer | [人工审查交接启用与观察](records/firmware-review-service/2026-12-02-manual-only-handoff-activation/) | PASS |
 | 2026-12-02 | Firmware Reviewer | [功能清单部署与自动交接门禁](records/firmware-review-service/2026-12-02-reviewer-feature-checklist-rollout/) | PARTIAL |
 | 2026-12-02 | Firmware Reviewer | [前置 DSH 部署与交接门禁](records/firmware-review-service/2026-12-02-reviewer-early-dsh-rollout/) | PARTIAL |
 | 2026-12-02 | Firmware Reviewer | [自动交接演练与文案门禁](records/firmware-review-service/2026-12-02-manual-auto-handoff-dry-run/) | PARTIAL |
