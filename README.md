@@ -48,6 +48,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 链接 |
 | --- | --- | --- | --- | --- |
+| 2026-12-01 | ESP Emulator | StickS3 ordinary native default | PASS (virtual-device validation) | [Report](records/m5stack-esp-emulator/2026-12-01-sticks3-ordinary-native-default/) |
 | 2026-12-01 | ESP Emulator | CoreMatrix native reviewer admission | PASS (virtual-device validation) | [Report](records/m5stack-esp-emulator/2026-12-01-corematrix-native-review-admission/) |
 | 2026-12-01 | ESP Emulator | CoreMatrix native Device Service readback | PASS (virtual-device validation) | [Report](records/m5stack-esp-emulator/2026-12-01-corematrix-native-service-readback/) |
 | 2026-12-01 | ESP Emulator | Tab5 native reviewer playback | PASS (virtual-device validation) | [Report](records/m5stack-esp-emulator/2026-12-01-native-tab5-review-playback/) |
