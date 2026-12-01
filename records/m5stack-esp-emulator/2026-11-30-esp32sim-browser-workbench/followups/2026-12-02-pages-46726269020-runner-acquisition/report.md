@@ -1,0 +1,5 @@
+# Pages workflow 46726269020 runner acquisition
+
+Production input 3af07dccad513a5004196968bfb2055026c44a1f pinned esp32sim c51955bc06e123b98a371208e12598a0152354ac. Both runtime jobs received no hosted runner on attempts 1 and 2. On attempt 3, both pinned QEMU runtime builds completed. The main build had zero steps and no runner, and deployment was skipped. GitHub marked the missing assignments with a macOS ARM64 capacity notice. [Attempts 1](https://github.com/m5agent/m5stack-esp-emulator/actions/runs/46726269020/attempts/1) · [2](https://github.com/m5agent/m5stack-esp-emulator/actions/runs/46726269020/attempts/2) · [3](https://github.com/m5agent/m5stack-esp-emulator/actions/runs/46726269020/attempts/3)
+
+Attempt 4 was cancelled while both runtime jobs were queued with zero steps and no runner. Pages still served the previous verified HTTPS manifest 75b2f0b1582130efa3b211cc4c46baca385fec78433d0536f970aa45ef69afa4. The next production dispatch combines the Workbench fixture batch and the browser Power hold. [Attempt 4](https://github.com/m5agent/m5stack-esp-emulator/actions/runs/46726269020/attempts/4) · [Workflow and artifact receipts](evidence.summary.json)
