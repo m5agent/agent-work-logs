@@ -1,0 +1,9 @@
+# #357 Cardputer-ADV direct Escape dispatch
+
+The exact FeiyuOS for Cardputer ADV 0.7.5 source SHA-256 is `057b1c7b1ac665d88e42ec10f8f2befea4bcedcbed9f5e461a7d21c73b67fcfb`. The normalized flash SHA-256 is `537e53bbdf904931f43f4d9a80719e315854cc19fd174fca4d49a54456dddf81`. On the baseline esp32sim service the exact `key esc` tap returned HTTP 409. The same request returned HTTP 200 on candidate `3f4b3e22963662458cb060064370cf6974339cb6` with native fork `a62c8769c144a402da672682bc4400e95988332b` and its hash-locked service-control overlay. Unmapped `f24` returned 409 with the key name.
+
+The direct input and review-setup paths now use the existing board profile mapping and the same ordered key-edge dispatcher. Native tests cover Esc, its alias, the arrows and Delete on both Cardputer models, a bounded review-setup hold, rejection before dispatch when metadata is unavailable, and raw Delete edges. Ran 2620 tests in 213.482s with 11 skipped.
+
+The service receipt records a 120 ms host hold. In the pinned ADV keyboard docs firmware with source SHA-256 `ff5b8b152ba201852ded8684ca517bdf63ea155961ff99e9ff19fad11f4fcf78`, the actual guest read four bytes from TCA8418 FIFO register `0x04`. They were `0x83 0x81 0x01 0x03`, in the order Fn press, backtick press, backtick release, Fn release. The active-low GPIO11 interrupt trace gives relative virtual times [0.0, 20.0, 120.001, 140.0] ms, with a 100.001 ms overlap. This is the same native board, package and HTTP input path as the exact FeiyuOS replay.
+
+The exact FeiyuOS replay displayed a nonblank frame and recorded zero keypad FIFO reads during its bounded observation. The HTTP result applies to that exact image. Guest consumption and timing were verified with the pinned ADV keyboard firmware. App-level task cancellation and physical hardware were NOT RUN. Both isolated sessions were stopped. Raw captures and firmware stay in private storage.

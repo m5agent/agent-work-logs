@@ -48,6 +48,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 链接 |
 | --- | --- | --- | --- | --- |
+| 2026-12-02 | ESP Emulator | #357 native Cardputer navigation input | PASS (virtual-device validation) | [报告](records/m5stack-esp-emulator/2026-12-02-issue-357-native-cardputer-navigation/) |
 | 2026-12-02 | esp32sim | Tagged FastEPD full fork gate | PASS (baseline-relative) | [报告](records/esp32sim/2026-12-02-fastepd-tagged-full-fork-gate/) |
 | 2026-12-02 | esp32sim | FastEPD strict Clippy fix-forward | PASS (virtual-device validation) | [报告](records/esp32sim/2026-12-02-fastepd-clippy-fix-forward/) |
 | 2026-12-02 | ESP Emulator | #352 StickC Plus2 native button edges | PASS (virtual-device validation) | [报告](records/m5stack-esp-emulator/2026-12-02-issue-352-native-button-edges/) |
