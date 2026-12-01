@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-01",
+  "kind": "issue",
+  "overall_status": "PARTIAL",
+  "title": "M5GFX #456: PR #458 on develop replaces the last Tab5 page-flip patch",
+  "source": {
+    "issue": "https://github.com/m5stack/M5GFX/issues/456",
+    "pull_request": "https://github.com/m5stack/M5GFX/pull/458",
+    "repository": "m5stack/M5GFX",
+    "develop_commit": "d18d0bcb28e1c205d2d4f936bfae12984b0a3c86",
+    "pr_head_commit": "e002025185a4236192f62bcba4e5543b589e133e",
+    "note": "GitHub compare e002025...d18d0bc is ahead_by 1 with no changed files; the merged tree equals the reviewed PR head tree"
+  },
+  "hardware": {},
+  "firmware": {
+    "toolchain": "arduino-cli 1.6.0; Arduino-ESP32 3.3.13; ESP-IDF 5.5.6; FQBN esp32:esp32:m5stack_tab5",
+    "libraries": "M5GFX develop d18d0bc; M5Unified 0.3.1 fb20bf9",
+    "sketch": "code/probe_flip_final.ino (author's loop verbatim; public setBufferCount/setDrawBuffer/setVisibleBuffer only; no direct esp_lcd_panel_draw_bitmap, no _lines_buffer access)",
+    "app_bin_sha256": "eec7b2cbcdf776475be1dfe6f6ca223fa9bde16f3ec2f6d3b39c2af09c849f4a",
+    "merged_bin_sha256": "5ec56e500d2fd91a0bcadf86b8c55ad47bd245df7baade445c1cf6ef0545f46f",
+    "merged_size_bytes": 16777216
+  },
+  "execution": {
+    "environment": "macOS arm64; local Device Service tab5 profile, esp32sim runtime, board m5stack-tab5, 720x1280 RGB565 DSI, 16 MiB flash / 32 MiB PSRAM; no physical hardware",
+    "session_id": "be0d3d92e97d43ce9c484992cb581e02",
+    "runtime_identity": {
+      "commit": "3d84a44a70543157ef7cdcff8963b2d3df3b2a96",
+      "binary_sha256": "21f24fac78e1cef4cb88c7cb4a77747e2db8dd78744da9f42a18292efdd93007",
+      "rom_sha256": "948f2c7d108d04a9c3a982f9c1c498fb17f2c4a68abc51f87782592034d7ce44"
+    },
+    "frames": {
+      "frame_0": "6712ae570d951ce873e556d326044e8fd4e9525ac35ec7e9b34d75e64be3c59a",
+      "frame_1": "ecf2ba87e1ed90af03bfee876e147635bfc6f37c6b88b49183a7b52573ab9dc9",
+      "frame_2": "c13c4e55b43dbc66253c3c58fb2a63327711cdcd5893ee7648e4e22377a8d6c7",
+      "frame_3": "0d8c7f103f852de8c044f1ecbb48e4e685a786ec87bdab293bf9fc2a4f28a48a",
+      "frame_4": "58cbad5094060e465629c9b67f173b1e2ad313a0f30f3274d08ba6ce2c9508b6",
+      "frame_5": "42b2981184a63690df71f05e6ebcd625caca0713cf200a081af13abfcfc5f54e",
+      "final_magenta": "1ac6b8dce9c692d0982caae4c6a65e73250a3759259d05948f4bba0d18e99bc0",
+      "size_px": [720, 1280]
+    }
+  },
+  "checks": [
+    {
+      "id": "two-buffers-allocated",
+      "status": "PASS",
+      "detail": "setBufferCount(2) before M5.begin(): requested=2 allocated=2, b0=0x48000a40, b1=0x481c2a80, handle non-null"
+    },
+    {
+      "id": "draw-target-follows-setDrawBuffer",
+      "status": "PASS",
+      "detail": "6/6 iterations setDrawBuffer(back)=true and getBuffer()==getBuffer(back)"
+    },
+    {
+      "id": "drawing-goes-to-back-buffer",
+      "status": "PASS",
+      "detail": "each iteration changed only the selected buffer; the other buffer's checksum was identical before and after the round"
+    },
+    {
+      "id": "visible-switch",
+      "status": "PASS",
+      "detail": "6/6 setVisibleBuffer(back)=true, 5315-11293 us per call"
+    },
+    {
+      "id": "captured-frames-match-drawn-scene",
+      "status": "PASS",
+      "detail": "frame_0..5 corner (8,8) equals the background and centre equals the centre rectangle colour; 6/6 match"
+    },
+    {
+      "id": "tight-flip-loop",
+      "status": "PASS",
+      "detail": "60 iterations: 60 true, 0 false; 12321-12403 us per setVisibleBuffer, avg 12324 us; 1000135 us including full-screen fill"
+    },
+    {
+      "id": "final-frame",
+      "status": "PASS",
+      "detail": "final fillScreen(0xF81F) + setVisibleBuffer showed 100% magenta in the capture"
+    },
+    {
+      "id": "no-direct-dpi-call-or-lines-buffer-access",
+      "status": "PASS",
+      "detail": "probe uses only setBufferCount/setDrawBuffer/setVisibleBuffer and normal drawing; getPanelHandle() is checked for non-null only"
+    },
+    {
+      "id": "physical-tab5-tearing-and-fps",
+      "status": "NOT RUN",
+      "detail": "no Tab5 hardware on this host; author's 21 fps and no-tearing result is not reproduced"
+    },
+    {
+      "id": "p4-rev3-vsync-limitation",
+      "status": "NOT RUN",
+      "detail": "runtime is IDF 5.5.6, which has on_frame_buf_complete; the 5.5.0-5.5.4 VSYNC path is not modelled"
+    },
+    {
+      "id": "timeout-retry-path",
+      "status": "NOT RUN",
+      "detail": "all setVisibleBuffer calls returned true on the first try; the 100 ms timeout and same-index retry were not exercised"
+    },
+    {
+      "id": "three-buffer-rotation-cross-core",
+      "status": "NOT RUN",
+      "detail": "not exercised in this run; covered only partially by the earlier PR #458 review"
+    }
+  ],
+  "published_reply": {
+    "issue_comment": "https://github.com/m5stack/M5GFX/issues/456",
+    "language": "en",
+    "policy": "one comment; no close, no push, no change to the upstream repository"
+  },
+  "limits": [
+    "virtual-device validation only; no physical Tab5",
+    "12.3 ms is a frame-completion wait, not a measured frame rate",
+    "no tearing or real fps measurement",
+    "P4 rev3 VSYNC path, timeout retry and three-buffer path not exercised"
+  ]
+}
