@@ -65,3 +65,13 @@ Screenshots and raw job data are represented by hashes and numeric summaries
 to omit guest identifiers and service state details.
 
 [Redacted measurements and gate receipts](evidence/guest-and-gates.summary.json)
+
+## Follow-up replay for 玄机OS v60
+
+The archived intake metadata identified the pinned stock factory boot base.
+The reviewer intake function recovered the exact historical composed image,
+SHA-256 `893d853fbb2e3ea767c75b1e5bd5d1f9a203ef2db9054b938a53f61ad22b1955`,
+using the original app bytes. That image rendered 32,400 nonblack pixels at
+the 5.0, 10.1 and 15.1 second samples in the same isolated native package and
+stopped cleanly. The earlier partition intake attempt is retained above.
+[Control replay summary](evidence/os60-replay.summary.json)
