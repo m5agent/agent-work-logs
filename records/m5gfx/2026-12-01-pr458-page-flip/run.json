@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-01",
+  "kind": "pr_review",
+  "overall_status": "PARTIAL",
+  "title": "M5GFX #458: Panel_DSI setDrawBuffer/setVisibleBuffer page flipping on the Tab5 virtual device",
+  "source": {
+    "repository": "m5stack/M5GFX",
+    "pull_request": "https://github.com/m5stack/M5GFX/pull/458",
+    "head_commit": "e002025185a4236192f62bcba4e5543b589e133e",
+    "base_commit": "95053731739d1bd5181a4bf98dda447b36293318",
+    "state_at_run": "OPEN, mergeable; 4 CI jobs failed in the 'Install board package' step (infrastructure), the inspected build jobs passed"
+  },
+  "hardware": {},
+  "firmware": {
+    "toolchain": "arduino-cli 1.6.0; Arduino-ESP32 3.3.13; ESP-IDF 5.5.6",
+    "libraries": "M5GFX PR head e002025; M5Unified 0.3.1 (92eb60f)",
+    "images": {
+      "probe_flip_merged_sha256": "27e9c05e07c693db42791fa759ea686a2d44028161d2d5e8c7cae3ba31bd6ea3",
+      "probe3_merged_sha256": "ad8c95a8fab46695b13f4c659fce13ab4f0afb0c6618825a8340b5b241f10aea",
+      "probe_default_merged_sha256": "948c6977eb3c9caab72790c0d9b690d7d9f558cd1345ef3f97b40ea02a6d15b1",
+      "probe_spi_merged_sha256": "8efccbf1764e9d15e0abef54de6a5c8391da6525ec8821c858375b566fef726f"
+    }
+  },
+  "execution": {
+    "environment": "local Device Service tab5 and cores3 profiles, esp32sim runtime; Tab5 720x1280 RGB565, 16 MiB flash / 32 MiB PSRAM; CoreS3 320x240; no physical hardware",
+    "runtime_identity": {
+      "commit": "3d84a44a70543157ef7cdcff8963b2d3df3b2a96",
+      "binary_sha256": "21f24fac78e1cef4cb88c7cb4a77747e2db8dd78744da9f42a18292efdd93007",
+      "rom_sha256": "948f2c7d108d04a9c3a982f9c1c498fb17f2c4a68abc51f87782592034d7ce44"
+    },
+    "sessions": {
+      "two_buffer_flip": "2d9e3f96469f49d6bf5d9f0042f7034b",
+      "three_buffer_flip": "416d0ae5e3124585a905f9eb81c956d1",
+      "single_buffer_default": "0bbda8c7c35744d8a7475dd99a577a78",
+      "cores3_spi": "762d201d68744c6698712b298087f6e8"
+    },
+    "frames": {
+      "blue": "5e421ddd53a65cf045c22f06251792e464f4d1920a5319d205fbb24ef887dc17",
+      "green": "d41cf896fecd877e4b18fc475b85500c49f2e52ac163278a4b7c92ab2d2c4e2c",
+      "red": "e7d80c4da43684a7682b0b0bcba80b1bebf618f2ce1c3977b46e55ac99c6357d",
+      "yellow": "51889ec7db2019ad6f22e801f59cd571a6db6ec774539e7b6c3bb61bafe72726"
+    }
+  },
+  "checks": [
+    {
+      "id": "two-buffers-allocated",
+      "status": "PASS",
+      "detail": "setBufferCount(2) before begin(): requested=2 allocated=2, b0=0x48000a40, b1=0x481c2a80"
+    },
+    {
+      "id": "draw-target-follows-setDrawBuffer",
+      "status": "PASS",
+      "detail": "setDrawBuffer(1)=true, getBuffer()==b1; fillScreen(0x07E0) changed b1 only (b0 checksum unchanged 97686000)"
+    },
+    {
+      "id": "visible-switch-and-frame",
+      "status": "PASS",
+      "detail": "setVisibleBuffer(1)=true in 2699 us; captured 720x1280 frame 100% (0,255,0)"
+    },
+    {
+      "id": "back-buffer-draw-does-not-disturb-scanout",
+      "status": "PASS",
+      "detail": "while b1 was shown, filled b0 red without setVisibleBuffer(); captured frame stayed 100% green and b1 checksum unchanged"
+    },
+    {
+      "id": "show-second-buffer",
+      "status": "PASS",
+      "detail": "setVisibleBuffer(0)=true in 12407 us; captured frame 100% (255,0,0)"
+    },
+    {
+      "id": "two-buffer-flip-loop",
+      "status": "PASS",
+      "detail": "24 flips: 24 true, 0 fail, 12048-12324 us per setVisibleBuffer, 399746 us total (16.7 ms/flip including fill)"
+    },
+    {
+      "id": "out-of-range-index",
+      "status": "PASS",
+      "detail": "with 2 buffers setDrawBuffer(2)/setVisibleBuffer(2)/setDrawBuffer(9) all false; draw target stayed b0"
+    },
+    {
+      "id": "three-buffers",
+      "status": "PASS",
+      "detail": "requested=3 allocated=3 with distinct pointers; red/green/blue frames matched 0/1/2; 18 1<->2 flips all true, avg 12347 us"
+    },
+    {
+      "id": "three-buffer-back-buffer-isolation",
+      "status": "PASS",
+      "detail": "while b2 (blue) was shown, b0 was filled yellow without being shown; captured frame stayed 100% blue"
+    },
+    {
+      "id": "single-buffer-default-regression",
+      "status": "PASS",
+      "detail": "requested=1 allocated=1; setDrawBuffer(0)=true, setDrawBuffer(1)=false, setVisibleBuffer(1)=false, setVisibleBuffer(0)=true; blue and red frames correct"
+    },
+    {
+      "id": "non-dsi-cores3-regression",
+      "status": "PASS",
+      "detail": "all four calls returned false on the SPI ST7789 path; blue and red frames correct"
+    },
+    {
+      "id": "physical-tab5",
+      "status": "NOT RUN",
+      "detail": "no Tab5 hardware on this host; tearing, real frame rate and PSRAM bandwidth are not measured"
+    },
+    {
+      "id": "p4-rev3-vsync-limitation",
+      "status": "NOT RUN",
+      "detail": "the model raises the frame-done notice after the whole frame; the IDF 5.5.0-5.5.4 / 6.0.0-6.0.2 VSYNC path is not modelled"
+    },
+    {
+      "id": "lt8912b",
+      "status": "NOT RUN",
+      "detail": "no LT8912B device profile; compile coverage only"
+    },
+    {
+      "id": "cross-core-or-unpinned-caller",
+      "status": "NOT RUN",
+      "detail": "the probe called the API from the Arduino loop task; the 2-notice path was not exercised"
+    }
+  ]
+}
