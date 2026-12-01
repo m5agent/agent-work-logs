@@ -20,6 +20,7 @@
 | --- | --- | --- | --- | --- |
 | 2026-12-01 | ESP Emulator | Archive ADV native rollout and live reviewer replay | virtual-device validation | [Report](m5stack-esp-emulator/2026-12-01-adv-native-rollout-343-reviewer/) |
 | 2026-12-01 | ESP Emulator | Archive Harmonica Coach PSRAM and display diagnosis | virtual-device validation | [Report](m5stack-esp-emulator/2026-12-01-issue-348-harmonica-psram/) |
+| 2026-12-01 | ESP Emulator | Verify reviewer selector after the subsequent resident deployment | virtual-device validation | [Report](m5stack-esp-emulator/2026-12-01-adv-native-rollout-343-reviewer/followups/2026-12-01-reviewer-latest/) |
 | 2026-12-01 | ESP Emulator | Issue #343 ADV and StackChan reviewer WDT | PASS (native virtual-device validation) | [Report](m5stack-esp-emulator/2026-12-01-issue-343-reviewer-watchdog/) |
 | 2026-12-01 | ESP Emulator | Issue #324 Cardputer-ADV mesh-rs backlight | PASS (virtual-device validation) | [Report](m5stack-esp-emulator/2026-12-01-issue-324-adv-mesh-backlight/) |
 | 2026-12-01 | ESP Emulator | Remaining ESP32 browser defaults and K132 keyboard | PASS (virtual-device validation) | [Report](m5stack-esp-emulator/2026-12-01-browser-esp32sim-final-defaults/) |
