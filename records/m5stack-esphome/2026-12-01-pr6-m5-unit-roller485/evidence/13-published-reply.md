@@ -63,4 +63,8 @@ One CI note: `script/build_codeowners.py --check` fails on the current `m5-dev` 
 for many unrelated components already missing from `CODEOWNERS`; the new
 `m5_unit_roller485` entry itself matches the generator output.
 
-Detailed log, decode and probe: <PUBLIC_PERMALINK>
+---
+
+GitHub comment: https://github.com/m5stack/esphome/pull/6#issuecomment-7308199803
+
+Fixed-commit record link is appended to the live comment after this record commit.

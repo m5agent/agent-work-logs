@@ -9,7 +9,7 @@
   base `m5-dev @ 8a412b0a2fa01b0d861c3f40a1f5b1ab78f4ac8e`
 - 环境：macOS arm64；CPython 3.13 venv 中的 ESPHome 2026.11.0-dev；ESP-IDF 5.5.6；
   本机 Device Service 的 `cores3` QEMU profile 与 `roller485` Unit 模型（PORT.A，0x64）
-- 已发布回复：<https://github.com/m5stack/esphome/pull/6#issuecomment-PLACEHOLDER>
+- 已发布回复：<https://github.com/m5stack/esphome/pull/6#https://github.com/m5stack/esphome/pull/6#issuecomment-7308199803>
 
 ## 结论
 
