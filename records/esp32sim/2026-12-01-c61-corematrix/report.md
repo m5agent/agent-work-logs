@@ -77,3 +77,7 @@ Early command attempts passed C3 an unavailable PSRAM option and used the wrong 
 5. Use the archive's native CoreS3 and ADV runners, the fork's C6 document/peer runners, and the Tab5 gate with their existing independent fixtures. [Firmware archive](https://github.com/m5agent/m5stack-firmware-archive) · [Tab5 harness](https://github.com/m5agent/agent-work-logs/tree/b2c5b12a4d45e63069a6d15e6393b0c60f72e1b6/records/esp32sim/2026-11-26-tab5-milestone-3/code)
 
 Raw console, frame series, full evidence ZIPs and mutable Flash remain in controlled validation storage. The published summary retains sizes, hashes and pass criteria. The run did not exercise deployment to Pages, C61 network traffic, browser hard reset, or physical behavior. [Structured evidence](evidence/qualification-summary.json)
+
+## Host merge
+
+The coordinator merged host head `a19d3a17859cf330053a065754e2276d873dcaf3` into `main` at `196e944c1cee43e74e8b607eb3add3dd9491b003` after both hosted checks passed. The merged runtime lock pins esp32sim `3d84a44a70543157ef7cdcff8963b2d3df3b2a96`. Pages dispatch and Device Service cutover are tracked separately. [PR #335](https://github.com/m5agent/m5stack-esp-emulator/pull/335) · [Merge commit](https://github.com/m5agent/m5stack-esp-emulator/commit/196e944c1cee43e74e8b607eb3add3dd9491b003)
