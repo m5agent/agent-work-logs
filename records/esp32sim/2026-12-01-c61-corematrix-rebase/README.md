@@ -5,3 +5,5 @@ The three CoreMatrix patches were rebased onto the OLED Units tip `37fc7b5f74a6d
 - [Gate results and reproduction](report.md)
 - [Qualification receipt](evidence/qualification-summary.json)
 - [Original qualification](../2026-12-01-c61-corematrix/report.md)
+
+- [CoreMatrix stock Pages gate follow-up](pages-stock-gate.md)
