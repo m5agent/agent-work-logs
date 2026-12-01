@@ -18,6 +18,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
+| 2026-12-01 | ESP Emulator | Issue #343 ADV and StackChan reviewer WDT | PASS (native virtual-device validation) | [Report](m5stack-esp-emulator/2026-12-01-issue-343-reviewer-watchdog/) |
 | 2026-12-01 | ESP Emulator | Issue #324 Cardputer-ADV mesh-rs backlight | PASS (virtual-device validation) | [Report](m5stack-esp-emulator/2026-12-01-issue-324-adv-mesh-backlight/) |
 | 2026-12-01 | ESP Emulator | Remaining ESP32 browser defaults and K132 keyboard | PASS (virtual-device validation) | [Report](m5stack-esp-emulator/2026-12-01-browser-esp32sim-final-defaults/) |
 | 2026-11-30 | ESP Emulator | Atom S3 headless reviewer qualification | PASS (five-board verdict parity); PARTIAL (camera HTTP) | [查看](m5stack-esp-emulator/2026-11-30-atom-s3-review-readiness/) |
