@@ -4,6 +4,7 @@
 
 | 日期 | 对象 | 主题 | 状态 |
 | --- | --- | --- | --- |
+| 2026-12-01 | ESP Emulator | Native capabilities and StopWatch reviewer rollout | PASS | [报告](records/m5stack-esp-emulator/2026-12-01-native-capabilities-and-managed-stopwatch/) |
 | 2026-12-01 | Firmware review | External dependency shadow rollout | PASS | [报告](records/firmware-review-service/2026-12-01-external-dependency-verdict/) |
 | 2026-12-01 | ESP Emulator | Native Overpass rollout and disk cleanup | PASS | [报告](records/m5stack-esp-emulator/2026-12-01-overpass-native-device-rollout/) |
 | 2026-12-01 | Firmware Reviewer | [Exploratory-input shadow deployment](records/firmware-review-service/2026-12-01-exploratory-input-shadow/) | PASS (seven fresh virtual-device reviews) |

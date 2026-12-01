@@ -48,6 +48,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 链接 |
 | --- | --- | --- | --- | --- |
+| 2026-12-01 | ESP Emulator | #238 STA capabilities and exact StopWatch replay | PASS (virtual-device validation) | [报告](records/m5stack-esp-emulator/2026-11-30-esp32sim-review-sta/followups/2026-12-01-native-capabilities-and-managed-stopwatch/) |
 | 2026-12-01 | ESP Emulator | #238 external review dependencies | PARTIAL (virtual-device validation) | [报告](records/m5stack-esp-emulator/2026-11-30-esp32sim-review-sta/followups/2026-12-01-reviewer-external-dependencies/) |
 | 2026-12-01 | ESP Emulator | Tab5 Overpass Device Service pin | PASS (virtual-device validation) | [报告](records/m5stack-esp-emulator/2026-12-01-overpass-tab5-xesppie-illegal-instruction/followups/2026-12-01-native-device-service-pin/) |
 | 2026-12-01 | ESP Emulator | Tab5 Overpass legacy Xesppie fix | `PASS` (virtual-device validation) | [查看](records/m5stack-esp-emulator/2026-12-01-overpass-tab5-xesppie-illegal-instruction/followups/2026-12-01-legacy-xesppie-fix/) |
