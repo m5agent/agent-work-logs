@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-01",
+  "kind": "pr_review",
+  "overall_status": "REVIEW",
+  "title": "StackChan #140 follow-up: ownership of the codec write count and the depth/in-flight field",
+  "source": {
+    "pull_request": "https://github.com/m5stack/StackChan/pull/140",
+    "repository": "m5stack/StackChan",
+    "head_commit": "42b7dc2700545114e421950367573b5142dbb41c",
+    "comment_author": "pkh31337",
+    "comment_scope": "queue depth at playback-wait entry with decode_in_flight_; timestamps for speaker-recording alignment; correction that the patch already returns the written sample count from Write and the caller discards it; merge willingness with the trial off by default"
+  },
+  "hardware": {},
+  "firmware": {
+    "dependency": "78/xiaozhi-esp32",
+    "dependency_commit": "49b4380b3faa0ceadd28a3e78aaf0f311c46c57e",
+    "dependency_tag": "v2.5.2",
+    "patch": "pkh31337/StackChan firmware/patches/xiaozhi-esp32.patch at 42b7dc27",
+    "build_in_this_round": false
+  },
+  "execution": {
+    "environment": "macOS arm64; read-only source inspection of the patch and the pinned dependency; local Device Service has a stackchan profile (esp32sim) with no AI.AGENT transport or audio path",
+    "commands": [
+      "curl https://raw.githubusercontent.com/pkh31337/StackChan/42b7dc2700545114e421950367573b5142dbb41c/firmware/patches/xiaozhi-esp32.patch",
+      "curl https://raw.githubusercontent.com/78/xiaozhi-esp32/49b4380b3faa0ceadd28a3e78aaf0f311c46c57e/main/audio/audio_codec.cc",
+      "curl https://raw.githubusercontent.com/78/xiaozhi-esp32/49b4380b3faa0ceadd28a3e78aaf0f311c46c57e/main/audio/audio_service.cc",
+      "curl http://127.0.0.1:8787/api/v1/devices"
+    ]
+  },
+  "checks": [
+    {
+      "name": "write_returns_written_samples",
+      "status": "REVIEW",
+      "detail": "Patch lines 819-842 replace CoreS3AudioCodec::Write: it writes in AUDIO_CODEC_DMA_FRAME_NUM chunks, returns `written` on a non-OK driver result (L837) and on success (L842). The author's correction is accepted; my earlier citation was the unpatched upstream file cores3_audio_codec.cc:241-248."
+    },
+    {
+      "name": "caller_discards_write_count",
+      "status": "REVIEW",
+      "detail": "AudioCodec::OutputData is void (audio_codec.cc:17-19) and drops Write's return; the only in-tree call is AudioService::AudioOutputTask (upstream audio_service.cc:351). `++reply_.writes` (patch L242) runs after that call, once per popped playback task, conditioned on task.reply_id == reply_.id."
+    },
+    {
+      "name": "writes_semantics",
+      "status": "REVIEW",
+      "detail": "writes=1491 counts output calls, one per received packet. A 60 ms frame whose later DMA sub-write fails still counts 1 and plays the remainder as silence; a sample-exact count needs an int return from OutputData plus samples_out/short_writes."
+    },
+    {
+      "name": "depth_inflight_snapshot_feasible",
+      "status": "REVIEW",
+      "detail": "wait_start is computed after AudioOutputTask acquires audio_queue_mutex_ and before audio_queue_cv_.wait (patch L211-217); audio_decode_queue_ (audio_service.h:187) and decode_in_flight_ (audio_service.h:193) are guarded by the same mutex, so no new locking is needed."
+    },
+    {
+      "name": "depth_interpretation",
+      "status": "REVIEW",
+      "detail": "depth>0/inflight=false => decoder not picked up the packet; depth>0/inflight=true => decode in progress and slower than the 60 ms cadence if the wait exceeds it; depth==0/inflight=true => last packet draining; depth==0/inflight=false => nothing on the device, arrival pacing."
+    },
+    {
+      "name": "wake_depth_redundant",
+      "status": "REVIEW",
+      "detail": "A wait ends when one decode push lands, and that packet was popped from the decode queue before decoding, so exit-minus-entry depth is consistently about -1; the wait duration already carries the decode time."
+    },
+    {
+      "name": "queue_capacity",
+      "status": "REVIEW",
+      "detail": "MAX_DECODE_PACKETS_IN_QUEUE = 1200/60 = 20, MAX_PLAYBACK_TASKS_IN_QUEUE = 2 (audio_service.h:42-43); AUDIO_CODEC_DMA_FRAME_NUM = 240 (audio_codec.h:16), used as a 10 ms chunk by the patch comment."
+    },
+    {
+      "name": "merge_scope_default_off",
+      "status": "REVIEW",
+      "detail": "Changes outside CONFIG_STACKCHAN_AI_AUDIO_TRIAL ride along in a default-off merge: esp_video capture lifecycle and capture_mutex_, OTA activation code replaced by app binding, I2C TryReadRegs, virtual StartWifiConfigMode. Not reviewed in detail this round."
+    },
+    {
+      "name": "runtime_counters",
+      "status": "NOT RUN",
+      "detail": "The local stackchan profile is display/touch/peripheral simulation without AI.AGENT transport, Opus decoding or a speaker path; it cannot produce depth, in-flight or write counts."
+    },
+    {
+      "name": "second_unit_and_recording",
+      "status": "NOT RUN",
+      "detail": "No second CoreS3 unit and no synchronized speaker recording."
+    },
+    {
+      "name": "codec_driver_partial_write_semantics",
+      "status": "NOT RUN",
+      "detail": "Whether esp_codec_dev_write can return ESP_CODEC_DEV_OK after a partial DMA enqueue was not checked this round."
+    }
+  ]
+}

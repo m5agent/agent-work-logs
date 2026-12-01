@@ -1,0 +1,66 @@
+StackChan #140 — 源码摘录与固定链接
+采集时间：2026-12-01T11:30Z
+补丁：pkh31337/StackChan firmware/patches/xiaozhi-esp32.patch @ 42b7dc2700545114e421950367573b5142dbb41c
+上游：78/xiaozhi-esp32 @ 49b4380b3faa0ceadd28a3e78aaf0f311c46c57e (v2.5.2)
+
+[A] 补丁 L819-842：Write 返回实际写入样本数
+    https://github.com/pkh31337/StackChan/blob/42b7dc2700545114e421950367573b5142dbb41c/firmware/patches/xiaozhi-esp32.patch#L819-L842
+    int CoreS3AudioCodec::Write(const int16_t* data, int samples) {
+        if (!output_enabled_ || samples <= 0)
+            return 0;
+        ...
+        while (written < samples) {
+            const int count = std::min(samples - written, static_cast<int>(output.size()));
+            ...
+            const int result = esp_codec_dev_write(output_dev_, output.data(), count * sizeof(int32_t));
+            if (result != ESP_CODEC_DEV_OK) {
+                ESP_ERROR_CHECK_WITHOUT_ABORT(result);
+                return written;                        <- L837
+            }
+            written += count;
+        }
+        return written;                                <- L842
+    }
+
+[B] 上游 audio_codec.cc:17-19：调用方丢弃返回值
+    https://github.com/78/xiaozhi-esp32/blob/49b4380b3faa0ceadd28a3e78aaf0f311c46c57e/main/audio/audio_codec.cc#L17-L19
+    void AudioCodec::OutputData(std::vector<int16_t>& data) {
+        Write(data.data(), data.size());
+    }
+
+[C] 上游 audio_service.cc:351（唯一调用点）与 337/368 输出在飞
+    codec_->OutputData(task.pcm);
+
+[D] 补丁 L242：writes 自增位置与条件
+    https://github.com/pkh31337/StackChan/blob/42b7dc2700545114e421950367573b5142dbb41c/firmware/patches/xiaozhi-esp32.patch#L242
+        output_in_flight_ = true;                      (L~240 上下文)
+        ...
+        if (task.reply_id && task.reply_id == reply_.id) {
+            ++reply_.writes;                           <- L242
+        }
+
+[E] 补丁 L211-217：wait_start 在持锁之后、cv.wait 之前
+    std::unique_lock<std::mutex> lock(audio_queue_mutex_);
+    const int64_t wait_start = previous_reply && audio_playback_queue_.empty() ? esp_timer_get_time() : 0;
+    audio_queue_cv_.wait(lock, [this]() { return !audio_playback_queue_.empty() || service_stopped_.load(); });
+
+[F] 同锁保护（上游 audio_service.h）
+    L187: FixedQueue<std::unique_ptr<AudioStreamPacket>, kAudioTestingPacketCapacity> audio_decode_queue_;
+    L193: bool decode_in_flight_ = false;
+    L42:  #define MAX_PLAYBACK_TASKS_IN_QUEUE 2
+    L43:  #define MAX_DECODE_PACKETS_IN_QUEUE (1200 / OPUS_FRAME_DURATION_MS)   // = 20
+    L144: bool PushPacketToDecodeQueue(std::unique_ptr<AudioStreamPacket> packet, bool wait = false);
+
+[G] audio_codec.h:16（上游）
+    #define AUDIO_CODEC_DMA_FRAME_NUM 240
+
+[H] 本机 Device Service（2026-12-01T11:31Z，只读）
+    GET /api/v1/devices -> device_id=stackchan, soc=ESP32-S3, runtime=esp32sim,
+    display=ILI9342C 320x240, peripheral_status=simulated, warnings=[]
+    该 profile 无 AI.AGENT 传输 / Opus 解码 / 扬声器通路。
+
+[I] 默认关闭仍生效的补丁改动（无 CONFIG_STACKCHAN_AI_AUDIO_TRIAL 保护）
+    main/boards/common/esp_video.cc + .h   : capture_mutex_、CaptureFrame(preview, discard_frames)
+    main/ota.cc + ota.h                    : 激活码 -> requires_app_binding_
+    main/boards/common/i2c_device.cc + .h  : TryReadRegs
+    main/boards/common/wifi_board.h        : StartWifiConfigMode 虚函数化
