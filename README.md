@@ -48,6 +48,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 链接 |
 | --- | --- | --- | --- | --- |
+| 2026-12-02 | esp32sim | FastEPD strict Clippy fix-forward | PASS (virtual-device validation) | [报告](records/esp32sim/2026-12-02-fastepd-clippy-fix-forward/) |
 | 2026-12-02 | ESP Emulator | #352 StickC Plus2 native button edges | PASS (virtual-device validation) | [报告](records/m5stack-esp-emulator/2026-12-02-issue-352-native-button-edges/) |
 | 2026-12-01 | ESP Emulator | #351 PaperS3 DeskFolio 4.3.0 | PASS (virtual-device validation) | [报告](records/m5stack-esp-emulator/2026-12-01-issue-351-papers3-fastepd/) |
 | 2026-12-01 | ESP Emulator | #238 DNS scoring correction | PASS (saved capture re-score) | [报告](records/m5stack-esp-emulator/2026-11-30-esp32sim-review-sta/followups/2026-12-01-dns-scoring-correction/) |
