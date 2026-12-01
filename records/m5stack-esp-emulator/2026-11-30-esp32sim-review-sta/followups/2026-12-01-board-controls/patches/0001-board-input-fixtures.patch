@@ -1,0 +1,166 @@
+--- a/tests/network/review_sta_controls/build.sh
++++ b/tests/network/review_sta_controls/build.sh
+@@ -20,6 +20,9 @@
+   "stopwatch-setup-b esp32s3 16MB setup 1"
+   "paperdiy-setup-b esp32s3 16MB setup 3"
+   "classic-4mb-good esp32 4MB good"
++  "classic-4mb-offline esp32 4MB offline"
++  "c6-4mb-offline esp32c6 4MB offline"
++  "c6-16mb-offline esp32c6 16MB offline"
+   "c6-4mb-good esp32c6 4MB good"
+   "c6-16mb-good esp32c6 16MB good"
+   "classic-8mb-good esp32 8MB good"
+@@ -30,16 +33,48 @@
+   "classic-16mb-offline esp32 16MB offline"
+   "stickcplus2-setup-b esp32 8MB setup 39"
+   "core2-setup-b esp32 16MB setup 39"
++  "core2-setup-touch esp32 16MB setup 21,22,0x38,0x02,0x0f,1"
++  "cores3-setup-touch esp32s3 16MB setup 12,11,0x38,0x02,0x0f,1"
++  "papers3-setup-touch esp32s3 16MB setup 41,42,0x5d,0x814e,0x0f,1"
++  "stamplc-setup-expander esp32s3 8MB setup 13,15,0x43,0x0f,0x04,0"
++  "basic-setup-b esp32 16MB setup 38"
++  "papercolor-setup-b esp32s3 16MB setup 9"
++  "papermono-setup-b esp32s3 16MB setup 3"
++  "stackchan-setup-a esp32s3 16MB setup 10"
++  "nesso-setup-a esp32c6 16MB setup 10,8,0x43,0x0f,0x01,0"
++  "classic-4mb-setup39 esp32 4MB setup 39"
++  "classic-4mb-setup37 esp32 4MB setup 37"
++  "classic-4mb-setup38 esp32 4MB setup 38"
++  "classic-4mb-setup35 esp32 4MB setup 35"
++  "classic-8mb-setup37 esp32 8MB setup 37"
++  "s3-8mb-setup0 esp32s3 8MB setup 0"
++  "s3-8mb-setup41 esp32s3 8MB setup 41"
++  "s3-16mb-setup0 esp32s3 16MB setup 0"
++  "c6-4mb-setup9 esp32c6 4MB setup 9"
+ )
+ 
+ for row in "${targets[@]}"; do
+   read -r label chip size mode gpio <<<"$row"
+   [[ -n "${ONLY:-}" && ",$ONLY," != *",$label,"* ]] && continue
+   lower=$(tr '[:upper:]' '[:lower:]' <<<"$size")
+-  build="$out/build-$label"
++  case "$chip-$lower" in
++    esp32-4mb) reusable=classic-4mb-good ;;
++    esp32-8mb) reusable=classic-8mb-good ;;
++    esp32-16mb) reusable=classic-16mb-good ;;
++    esp32s3-8mb) reusable=s3-8mb-good ;;
++    esp32s3-16mb) reusable=s3-16mb-offline ;;
++    esp32c6-4mb) reusable=c6-4mb-good ;;
++    esp32c6-16mb) reusable=c6-16mb-good ;;
++    *) exit 2 ;;
++  esac
++  build="$out/build-$reusable"
+   args=(-D "REVIEW_MODE=$mode" -D "SDKCONFIG=$build/sdkconfig"
+         -D "SDKCONFIG_DEFAULTS=$here/sdkconfig.defaults.$chip-$lower")
+-  [[ -n "${gpio:-}" ]] && args+=(-D "REVIEW_SETUP_GPIO=$gpio")
++  if [[ "${gpio:-}" == *,* ]]; then
++    args+=(-D "REVIEW_SETUP_I2C=$gpio")
++  elif [[ -n "${gpio:-}" ]]; then
++    args+=(-D REVIEW_SETUP_I2C= -D "REVIEW_SETUP_GPIO=$gpio")
++  fi
+   IDF_TARGET=$chip "$python" "$IDF_PATH/tools/idf.py" -C "$here" -B "$build" "${args[@]}" build >"$out/$label.log" 2>&1 \
+     || { echo "BUILD FAIL $label (see $out/$label.log)"; exit 1; }
+   if [[ $chip == esp32 ]]; then bootloader=0x1000; freq=40m; else bootloader=0; freq=80m; fi
+--- a/tests/network/review_sta_controls/main/CMakeLists.txt
++++ b/tests/network/review_sta_controls/main/CMakeLists.txt
+@@ -1,5 +1,5 @@
+ idf_component_register(SRCS "review_main.c" INCLUDE_DIRS "."
+-                       REQUIRES esp_wifi esp_netif esp_event nvs_flash lwip esp_driver_gpio)
++                       REQUIRES esp_wifi esp_netif esp_event nvs_flash lwip esp_driver_gpio esp_driver_i2c)
+ 
+ # ESP-IDF first evaluates this file in a requirements scan that cannot see
+ # command-line cache variables. Validate and configure only in the real pass.
+@@ -22,8 +22,17 @@
+ endif()
+ 
+ if(REVIEW_MODE STREQUAL "setup")
+-    if(NOT DEFINED REVIEW_SETUP_GPIO)
++    if(REVIEW_SETUP_I2C)
++        string(REPLACE "," ";" config "${REVIEW_SETUP_I2C}")
++        set(index 0)
++        foreach(field SDA SCL ADDR REG MASK ACTIVE)
++            list(GET config ${index} value)
++            target_compile_definitions(${COMPONENT_LIB} PRIVATE "REVIEW_SETUP_I2C_${field}=${value}")
++            math(EXPR index "${index} + 1")
++        endforeach()
++    elseif(NOT DEFINED REVIEW_SETUP_GPIO)
+         message(FATAL_ERROR "REVIEW_MODE=setup requires -D REVIEW_SETUP_GPIO=<active-low button GPIO>")
++    else()
++        target_compile_definitions(${COMPONENT_LIB} PRIVATE "REVIEW_SETUP_GPIO=${REVIEW_SETUP_GPIO}")
+     endif()
+-    target_compile_definitions(${COMPONENT_LIB} PRIVATE "REVIEW_SETUP_GPIO=${REVIEW_SETUP_GPIO}")
+ endif()
+--- a/tests/network/review_sta_controls/main/review_main.c
++++ b/tests/network/review_sta_controls/main/review_main.c
+@@ -4,6 +4,9 @@
+ #include <string.h>
+ 
+ #include "driver/gpio.h"
++#ifdef REVIEW_SETUP_I2C_ADDR
++#include "driver/i2c_master.h"
++#endif
+ #include "esp_event.h"
+ #include "esp_netif.h"
+ #include "esp_wifi.h"
+@@ -62,6 +65,53 @@
+ #endif
+ 
+ #ifdef REVIEW_MODE_SETUP
++#ifdef REVIEW_SETUP_I2C_ADDR
++static bool wait_for_setup_hold(void)
++{
++    i2c_master_bus_handle_t bus;
++    i2c_master_dev_handle_t device;
++    i2c_master_bus_config_t config = {
++        .i2c_port = I2C_NUM_0,
++        .sda_io_num = REVIEW_SETUP_I2C_SDA,
++        .scl_io_num = REVIEW_SETUP_I2C_SCL,
++        .clk_source = I2C_CLK_SRC_DEFAULT,
++        .glitch_ignore_cnt = 7,
++        .flags.enable_internal_pullup = true,
++    };
++    i2c_device_config_t target = {
++        .dev_addr_length = I2C_ADDR_BIT_LEN_7,
++        .device_address = REVIEW_SETUP_I2C_ADDR,
++        .scl_speed_hz = 100000,
++    };
++    ESP_ERROR_CHECK(i2c_new_master_bus(&config, &bus));
++    ESP_ERROR_CHECK(i2c_master_bus_add_device(bus, &target, &device));
++#if REVIEW_SETUP_I2C_REG > 0xff
++    const uint8_t address[] = {REVIEW_SETUP_I2C_REG >> 8, REVIEW_SETUP_I2C_REG & 0xff};
++#else
++    const uint8_t address[] = {REVIEW_SETUP_I2C_REG};
++#endif
++    printf("REVIEW_CTRL SETUP_WAIT i2c\n");
++    bool released = false;
++    bool seen = false;
++    for (int elapsed = 0; elapsed < 120000; elapsed += 20) {
++        uint8_t value;
++        if (i2c_master_transmit_receive(device, address, sizeof(address), &value, sizeof(value), 20) == ESP_OK) {
++            const bool active = (value & REVIEW_SETUP_I2C_MASK) != 0;
++            if (active != REVIEW_SETUP_I2C_ACTIVE) {
++                released = true;
++            } else if (released) {
++                seen = true;
++                break;
++            }
++        }
++        vTaskDelay(pdMS_TO_TICKS(20));
++    }
++    ESP_ERROR_CHECK(i2c_master_bus_rm_device(device));
++    ESP_ERROR_CHECK(i2c_del_master_bus(bus));
++    printf("REVIEW_CTRL SETUP_HOLD ok=%d i2c\n", seen);
++    return seen;
++}
++#else
+ #ifndef REVIEW_SETUP_GPIO
+ #error "REVIEW_MODE_SETUP requires REVIEW_SETUP_GPIO (active-low button)"
+ #endif
+@@ -92,6 +142,7 @@
+     return false;
+ }
+ #endif
++#endif
+ 
+ #ifndef REVIEW_MODE_OFFLINE
+ static bool join_station(void)
