@@ -36,3 +36,26 @@ secondary lease and verify that the Core2 binding is still the legacy one.
 
 Issue #238 remains open for saved-app navigation and operation. The network
 verdict here covers the isolated configured station and same-session DHCP.
+
+## ARM64 package rebuilt on 8ab86940
+
+The dedicated sealed worker rebuilt from `8ab86940e20a3c87e00faafc6e09aa1812146431` and applied the
+Device Service control overlay. In the one overlapping CoreS3 hunk, the
+build retained the new UART fixture condition and the previous servo accessor.
+
+- Linux ARM64 interpreter SHA-256 `f53f97aff432a609ebd95f5b7aeb3cc0945467796f12db1b3354b541899491e0`
+- Sealed payload SHA-256 `3f42690fcb72b90a3cbef3b72f631838c1f2f2104ca95d90ab019b4ffdadaca8`
+- Guest Device Service source `124890ad604fa0f6804a7c203b18ff9381a89c89`
+- Resolved service-control overlay SHA-256 `0d92dd14f47c6d54edc2585fe7ddbf8542cf493dbf7a7aaed5ba0d901466e978`
+
+The sealed instance rejected six altered requests for a different image,
+board, runtime, normalized firmware, NVS or DHCP profile at scope admission.
+The legacy Core2 job returned SIM_VERIFIED on QEMU through the original
+binding. The two exact StopWatch jobs returned SIM_VERIFIED and SIM_VERIFIED
+with the interpreter identity and original saved inputs. All ran serially
+while a separate live-like Device Service guest served 246
+serial and framebuffer observations. Submission was off. The load session
+stopped and the secondary worker drained. The original worker process
+identity was unchanged. See the [trial receipts](evidence/8ab86940-trials.json).
+
+The saved application navigation and operation contract for #238 remains open.
