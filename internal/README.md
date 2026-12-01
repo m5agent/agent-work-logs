@@ -4,6 +4,7 @@
 
 | 日期 | 对象 | 主题 | 状态 |
 | --- | --- | --- | --- |
+| 2026-12-01 | Firmware Reviewer | [DSH cache and Chinese checklist shadow validation](records/firmware-review-service/2026-12-01-dsh-cache-checklist-shadow/) | PARTIAL |
 | 2026-12-01 | Firmware Reviewer | Review-sta DNS scoring shadow deployment | PASS | [报告](records/firmware-review-service/2026-12-01-review-sta-dns-scoring-shadow/) |
 | 2026-12-01 | Firmware Reviewer | Credential-portal reviewer shadow deployment | PASS | [报告](records/firmware-review-service/2026-12-01-credential-portal-shadow/) |
 | 2026-12-01 | Firmware Reviewer | [Claim inventory and checklist shadow validation](records/firmware-review-service/2026-12-01-aa7d3ee-shadow-checklists/) | PARTIAL |
