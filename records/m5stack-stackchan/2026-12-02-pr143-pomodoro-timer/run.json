@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-02",
+  "kind": "pr_review",
+  "overall_status": "FAIL",
+  "title": "StackChan #143 Pomodoro timer: builds and runs in the virtual device, but the phase-end chime panics on a null audio codec and reboots",
+  "source": {
+    "pull_request": "https://github.com/m5stack/StackChan/pull/143",
+    "repository": "m5stack/StackChan",
+    "head_commit": "ebf5a740fbcbdd295fd38e04e60c1fe44b0a2e25",
+    "base_commit": "28b9f0c8bd6acd81cb3c70f1a93c3e373b39d400",
+    "author": "gianpaj",
+    "state": "open (draft)",
+    "created_at": "2026-12-02T17:00:16Z",
+    "changed_files": 17
+  },
+  "hardware": {},
+  "firmware": {
+    "project": "StackChan firmware",
+    "idf": "ESP-IDF v6.1",
+    "target": "esp32s3",
+    "flash_size": 16777216,
+    "app_size": 3795136,
+    "app_partition_size": 5177344,
+    "assets_size": 2455981,
+    "assets_partition_size": 4194304,
+    "merged_image_sha256": "a3ad7e2881f60a6707fe42d1228bfecb1a49b9817f668e9f714d6bb431509047",
+    "app_bin_sha256": "70f71efb2c8192f330148d29dad730afa52d250c6919384b964e02606c6ac911",
+    "firmware_manifest_id": "27ca3c4331f5190a6d3849aabfcd389c73bb1810966eee5056cc1359bf6c6d75"
+  },
+  "execution": {
+    "environment": "macOS arm64; ESP-IDF v6.1; local Device Service with the stackchan profile (esp32sim, 16 MiB flash, 8 MiB PSRAM, ILI9342 320x240, BMI270 modeled); BMI270 accel injected through QOM in g",
+    "commands": [
+      "cmake -S firmware/tests -B build-host-tests && cmake --build build-host-tests && ctest --output-on-failure",
+      "idf.py build (firmware/)",
+      "python -m esptool merge_bin --flash_mode dio --flash_freq 80m --flash_size 16MB 0x0 bootloader 0x8000 partition-table 0xd000 ota_data_initial 0x20000 app 0xa00000 assets",
+      "POST /artifacts, POST /firmware, POST /sessions (device_id=stackchan, runtime=esp32sim)",
+      "POST /sessions/{id}/input kind=touch / kind=drag",
+      "POST /sessions/{id}/qom path=/machine/bmi270 property=accel-x|accel-y|accel-z",
+      "GET /sessions/{id}/frame.png, GET /sessions/{id}/serial"
+    ],
+    "checks": [
+      "host tests: motion_math_test and pomodoro_test pass",
+      "boot log: [HAL-IMU] BMI270 init ok, [POMODORO] on create, assets map 2432 KB",
+      "launcher card renders 188x150 tomato icon between DANCE and SETUP",
+      "idle 25:00 -> tap start -> focus countdown, orange accent, first dot lit, Doubt face",
+      "tap pause freezes the clock (identical frame hash 2 s apart), gray accent",
+      "injected nod (raw accel 0, 0.819, -0.574 g, held 0.7 s, upright return) commits StartPause; trace logs show nz=+0.57",
+      "injected left lean (raw accel 0.643, 0.766, 0 g, held 0.8 s, upright return) commits Skip -> short break 04:59",
+      "close to launcher, wait, reopen: remaining time decreased, i.e. the deadline ran while another app owned the screen",
+      "shake (three spikes) while the app was closed produced no reset on reopen",
+      "assets partition is not regenerated on an incremental build when only assets/assets_bin changes; removing build/generated_assets.bin adds icon_pomodoro.bin"
+    ]
+  },
+  "results": {
+    "app_behavior_virtual": {
+      "launcher_card": "PASS",
+      "idle_focus_break_paused_states": "PASS",
+      "tap_start_pause": "PASS",
+      "nod_gesture": "PASS",
+      "left_lean_skip": "PASS",
+      "background_continuation": "PASS",
+      "shake_reset_gate": "PASS",
+      "phase_end_chime": "FAIL (LoadProhibited panic in AudioService::PlaySound -> reboot)"
+    },
+    "host_tests": "PASS (2/2)",
+    "build": "PASS (app 3,795,136 / 5,177,344 B; assets 2,455,981 / 4,194,304 B)",
+    "findings": [
+      "BLOCKER: play_phase_chime -> hal_bridge::app_play_sound -> AudioService::PlaySound dereferences codec_ == nullptr in mooncake app mode; the short-break end logged \"phase chime\" and then panicked (PC 0x42012d1d, EXCVADDR 0x0f) and rebooted. AudioService::codec_ is only set by Application::Initialize(), which main.cpp only reaches after uninstallAllApps() when AI.AGENT is requested; Pomodoro only exists before that.",
+      "generated_assets.bin custom command depends on sdkconfig and the generator script only, so a new assets_bin file is missed by incremental builds; the card then renders without its icon and assets::get_image logs an error",
+      "gesture windows are shorter than the 100 ms IMU sample period in hal_imu.cpp: kReturnMs=120 ms needs two consecutive upright samples; kArmMs/kHoldMs quantize to the sample period",
+      "render_phase_chime() is referenced only by the host test; the firmware plays pre-encoded Ogg Opus blobs, so the chime-shape test does not exercise the shipped bytes",
+      "skipping a work phase within a second still increments completed_rounds and lights the round dot"
+    ],
+    "crash": {
+      "kind": "LoadProhibited",
+      "pc": "0x42012d1d",
+      "excvaddr": "0x0000000f",
+      "stack": [
+        "AudioService::PlaySound (audio_service.cc:764)",
+        "Application::PlaySound (application.cc:1343)",
+        "hal_bridge::app_play_sound (hal_bridge.cc:151)",
+        "AppPomodoro::play_phase_chime (app_pomodoro.cpp:352)",
+        "AppPomodoro::onSleeping (app_pomodoro.cpp:209)",
+        "mooncake::AppAbility::baseUpdate",
+        "AbilityManager::update_ability",
+        "AbilityManager::updateAbilities",
+        "Mooncake::update",
+        "app_main (main.cpp:52)"
+      ],
+      "cause": "AudioService::codec_ is nullptr because Application::Initialize() never ran in mooncake app mode",
+      "reproduced_from": "5-minute short break reaching zero while the app was closed in the launcher"
+    }
+  },
+  "not_run": [
+    "physical StackChan/CoreS3 unit",
+    "servo/head motion, LED colors and the 8 degree yaw sway",
+    "audible chime (the virtual device has no speaker capture); the crash was reproduced instead",
+    "full 25/5/15 minute cycle and the long-break SetDone chime",
+    "Pomodoro behavior after a Dance/EzData warm reboot",
+    "BMM150/compass path (not used by the app)"
+  ]
+}

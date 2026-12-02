@@ -1,0 +1,23 @@
+# New asset is not picked up by an incremental build
+
+# Build tree reused from an earlier build (same firmware tree, previous commit):
+$ ls -l build/generated_assets.bin
+-rw-r--r--  2455978  generated_assets.bin          # previous commit, no icon_pomodoro
+$ strings -a build/generated_assets.bin | grep icon_music
+icon_music.bin
+$ strings -a build/generated_assets.bin | grep -c icon_pomodoro
+0
+
+# The custom command only depends on sdkconfig and the generator script:
+#   firmware/main/CMakeLists.txt:457-459
+#     DEPENDS ${SDKCONFIG} ${XIAOZHI_MAIN_DIR}/../scripts/build_default_assets.py
+# while the new file lives in the --extra_files directory (CMakeLists.txt:417, 441-442).
+
+$ rm build/generated_assets.bin && idf.py build
+$ ls -l build/generated_assets.bin
+-rw-r--r--  2455981  generated_assets.bin
+$ strings -a build/generated_assets.bin | grep -c icon_pomodoro
+2
+
+# Before: launcher card rendered without the tomato icon and assets::get_image logged
+# a failed lookup. After: 01-launcher-card-pomodoro.png.
