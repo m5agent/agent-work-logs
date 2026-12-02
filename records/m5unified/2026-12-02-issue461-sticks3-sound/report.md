@@ -128,3 +128,10 @@ M5PM1 的 `gpio_function_t` 是每引脚 2 bit（`gpio=0b00 / irq=0b01 / special
 - `evidence/summary-030.json`、`summary-031.json`、`summary-030g031.json`：三组运行摘要
 - `evidence/serial-031.log`：0.3.1 probe 串口标记
 - `evidence/issue-thread.md`：条目时间线与最新评论原文
+
+## 7. 发布回复
+
+- 2026-12-02T14:21:48Z 在 `m5stack/M5Unified#461` 发布 1 条日语回复：
+  <https://github.com/m5stack/M5Unified/issues/461#issuecomment-7348418396>
+- 回复中引用公开记录 commit `b60d999b` 的 `report.md`；未关闭 Issue、未 push 上游、未改他人仓库。
+- 回复原文归档于 `evidence/reply.md`。
