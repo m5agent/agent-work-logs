@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-02",
+  "timezone": "Asia/Shanghai",
+  "kind": "issue",
+  "overall_status": "PARTIAL",
+  "title": "M5Unified #461 M5StickS3 sound after 0.3.1: virtual-device PCM identical to 0.3.0",
+  "source": {
+    "repository": "m5stack/M5Unified",
+    "issue": "https://github.com/m5stack/M5Unified/issues/461",
+    "issue_author": "Senshu-hiro2",
+    "comment": "https://github.com/m5stack/M5Unified/issues/461#issuecomment-7347884595",
+    "comment_created_at": "2026-12-02T14:02:32Z",
+    "state": "OPEN",
+    "language": "ja",
+    "m5unified_release": "0.3.0 (96576a14247ddc935149145aa6b51943464120f1) / 0.3.1 (fb20bf98cf73416bf15e004cd4b2237972900f7d)",
+    "m5gfx_release": "0.3.0 (28d47949bdc84f30881623476f555398e2194313) / 0.3.1 (504242a08f9f0518455596316cd83e92c66aeb10)",
+    "reply_comment": null
+  },
+  "hardware": {
+    "status": "NOT RUN",
+    "reason": "No physical M5StickS3 was used. Acoustics, analog amplifier, speaker and battery brownout are not modeled by the virtual device."
+  },
+  "firmware": {
+    "boards": [
+      "esp32sim StickS3 (board m5stack-sticks3, PROBE_BOARD=26, 8 MiB Flash / 8 MiB PSRAM)"
+    ],
+    "m5unified": ["0.3.0", "0.3.1"],
+    "m5gfx": ["0.3.0", "0.3.1"],
+    "variants": [
+      "M5Unified 0.3.0 + M5GFX 0.3.0 (merged sha256 b0a92d147e3be40f7e9c5944107544b274a0d6fd2f086f374fd89d3326d47b1b)",
+      "M5Unified 0.3.1 + M5GFX 0.3.1 (merged sha256 56d27433dc1fe9b4a3f11020c717b28a152e4b70de3d0cd37f7f538c65303a07)",
+      "M5Unified 0.3.0 + M5GFX 0.3.1 (merged sha256 9f3a989e9c3f8f13b1708dcc3ac9f61db66e95bee5e20ac8e0e9e36a5d9640e2)"
+    ],
+    "core": "esp32:esp32 3.3.13",
+    "toolchain": "xtensa-esp-elf 14.4.0 (esp-x32 2610)",
+    "build_flags": "-DM5GFX_BOARD=26; FQBN esp32:esp32:esp32s3:FlashSize=8M,PSRAM=enabled,PartitionScheme=default",
+    "sample_rate_hz": 22050
+  },
+  "execution": {
+    "environment": "macOS arm64; arduino-cli 1.6.0; local Device Service /api/v1 (internal test endpoint, not published); esp32sim StickS3 session with speaker_capture=true",
+    "commands": [
+      "arduino-cli compile -b esp32:esp32:esp32s3:FlashSize=8M,PSRAM=enabled,PartitionScheme=default --libraries <sketchbook> --build-property compiler.cpp.extra_flags=-DM5GFX_BOARD=26 --output-dir <out> sketch/sfx",
+      "POST /api/v1/artifacts (merged 8 MiB image) -> POST /api/v1/firmware (kind=merged, device_id=sticks3)",
+      "POST /api/v1/sessions {device_id:sticks3, runtime:esp32sim, speaker_capture:true}",
+      "GET /api/v1/sessions/{id}/serial until PROBE_DONE",
+      "GET /api/v1/sessions/{id}/audio.pcm?offset=0&limit=524288",
+      "GET /api/v1/sessions/{id}/audio.pcm?format=metrics&sample_rate_hz=22050",
+      "GET /api/v1/sessions/{id}/qom?path=/machine/board/pmic&property=registers"
+    ],
+    "verified_at": "2026-12-02T14:20Z",
+    "replied_at": null
+  },
+  "checks": [
+    {
+      "layer": "source",
+      "status": "PASS",
+      "detail": "0.3.0 -> 0.3.1 changes the StickS3 PA init from clearing 0x16 bit 3 (gpio1 field) to 0x03<<6 (gpio3 bits 7:6); with the gpio3 field at 0 the write result is the same."
+    },
+    {
+      "layer": "build",
+      "status": "PASS",
+      "detail": "Three StickS3 probe firmware variants built: 0.3.0+0.3.0, 0.3.1+0.3.1, 0.3.0+0.3.1; the guest reports PROBE_BOARD=26 and speaker 22050 Hz."
+    },
+    {
+      "layer": "virtual-device",
+      "status": "PASS",
+      "detail": "I2S PCM common prefix 280,972 bytes (~6.37 s at 22050 Hz mono s16le; 1 s tone + 40 SFX) is byte-identical across the three variants, SHA-256 c932368827c36a86b3f4a60ff9555b647627bdedb4574acd84ad88a382a67568."
+    },
+    {
+      "layer": "virtual-device",
+      "status": "PASS",
+      "detail": "Extended 0.3.0 vs 0.3.1 captures match over 524,288 bytes (~11.9 s), SHA-256 4dd51c0c84c9bad96d1f2c4145b4651179fc7b3cb41fb711e86988a769e58d51."
+    },
+    {
+      "layer": "virtual-device",
+      "status": "PASS",
+      "detail": "M5PM1 state after playback is identical in all three variants: pa-enabled=true, 0x11=0x0C (PA enable bit 3), 0x16=0x00 (gpio3 function bits 0)."
+    },
+    {
+      "layer": "audio_metrics",
+      "status": "PASS",
+      "detail": "Metrics identical: dominant_frequency_hz=880.064, peak=4001, rms=2305.656, 32768 frames."
+    },
+    {
+      "layer": "hardware",
+      "status": "NOT RUN",
+      "detail": "No physical M5StickS3; acoustic distortion, analog PA gain, speaker and supply brownout are outside the model."
+    },
+    {
+      "layer": "reporter_app",
+      "status": "NOT RUN",
+      "detail": "The reporter's full GAME application (bgm::onSfx, timers/ISRs, long high-rate SFX) was not available; only the tone() call shape was reproduced."
+    },
+    {
+      "layer": "reporter_environment",
+      "status": "NOT RUN",
+      "detail": "Windows + Arduino IDE 2.3.11 + m5stack:esp32 3.3.10 not available; this run used macOS + arduino-cli + esp32:esp32 3.3.13."
+    },
+    {
+      "layer": "root_cause",
+      "status": "NOT RUN",
+      "detail": "Root cause not identified; the virtual data path shows no 0.3.1 difference, so the reply asks for version/power/reset/log evidence instead of asserting a cause."
+    }
+  ],
+  "evidence": [
+    "evidence/probe-sfx.ino",
+    "evidence/builds.txt",
+    "evidence/source-diff.txt",
+    "evidence/pcm-compare.txt",
+    "evidence/pcm-compare.py",
+    "evidence/summary-030.json",
+    "evidence/summary-031.json",
+    "evidence/summary-030g031.json",
+    "evidence/serial-031.log",
+    "evidence/issue-thread.md"
+  ],
+  "notes": [
+    "Issue is Japanese; the single new reply is Japanese.",
+    "The issue stays OPEN; nothing was pushed upstream and no other repository was modified.",
+    "The reply states virtual-device validation plus code-level diff, and lists NOT RUN items.",
+    "Session ids were removed from the archived summaries."
+  ]
+}

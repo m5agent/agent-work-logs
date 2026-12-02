@@ -1,0 +1,54 @@
+# M5Unified 0.3.0 -> 0.3.1: StickS3 audio-related source changes
+
+## Diffstat (whole release)
+ .github/workflows/ArduinoBuild.yml         |  42 ++++-
+ README.md                                  |   1 +
+ examples/Basic/Buzzer/Buzzer.ino           |  24 +++
+ examples/Test/build_test/main/main.cpp     |  10 ++
+ idf_component.yml                          |   4 +-
+ library.json                               |   4 +-
+ library.properties                         |   4 +-
+ src/M5Unified.cpp                          |   3 +
+ src/M5Unified.hpp                          |  52 +++++--
+ src/M5Unified.inl                          |  47 +++++-
+ src/gitTagVersion.h                        |   2 +-
+ src/utility/Buzzer_Class.hpp               |  96 ++++++++++++
+ src/utility/Buzzer_Class.inl               | 240 +++++++++++++++++++++++++++++
+ src/utility/I2C_Class.hpp                  |   8 +-
+ src/utility/I2C_Class.inl                  |  16 ++
+ src/utility/IMU_Class.hpp                  |   1 +
+ src/utility/IMU_Class.inl                  |  26 ++++
+ src/utility/Power_Class.hpp                |  32 +++-
+ src/utility/Power_Class.inl                | 178 ++++++++++++++++++++-
+ src/utility/Speaker_Class.hpp              |  41 +++--
+ src/utility/Speaker_Class.inl              | 100 ++++++++----
+ src/utility/imu/LSM6DS3TRC_Class.hpp       |  52 +++++++
+ src/utility/imu/LSM6DS3TRC_Class.inl       | 187 ++++++++++++++++++++++
+ src/utility/led/LED_M5StamP4XHub_Class.hpp |  35 +++++
+ src/utility/led/LED_M5StamP4XHub_Class.inl |  74 +++++++++
+ src/utility/power/M5PM1_Class.inl          |   2 +-
+ src/utility/rtc/PCF8563_Class.inl          |  11 +-
+ 27 files changed, 1207 insertions(+), 85 deletions(-)
+
+## StickS3 board init (only audio/PA-related change for this board)
+### 0.3.0 src/M5Unified.inl:1978-1982
+      // PA Control Pin Init
+      this->In_I2C.bitOff(m5pm1_i2c_addr, 0x16, 1 << 3, 100000); // Set pin gpio3 as gpio function
+      this->In_I2C.bitOn(m5pm1_i2c_addr, 0x10, 1 << 3, 100000);  // Set pin gpio3 mode: output
+      this->In_I2C.bitOff(m5pm1_i2c_addr, 0x13, 1 << 3, 100000); // Set gpio3 push-pull mode
+      this->In_I2C.bitOff(m5pm1_i2c_addr, 0x11, 1 << 3, 100000); // Set gpio3 output low
+
+### 0.3.1 src/M5Unified.inl:2002-2006
+      // PA Control Pin Init
+      this->In_I2C.bitOff(m5pm1_i2c_addr, 0x16, 0x03 << 6, 100000); // Set pin gpio3 as gpio function (2 bits per pin, gpio3 = bits 7:6)
+      this->In_I2C.bitOn(m5pm1_i2c_addr, 0x10, 1 << 3, 100000);  // Set pin gpio3 mode: output
+      this->In_I2C.bitOff(m5pm1_i2c_addr, 0x13, 1 << 3, 100000); // Set gpio3 push-pull mode
+      this->In_I2C.bitOff(m5pm1_i2c_addr, 0x11, 1 << 3, 100000); // Set gpio3 output low
+
+M5PM1 gpio_function_t: gpio=0b00, irq=0b01, special=0b11 (2 bits per pin, gpio3 = 0x16 bits 7:6).
+0.3.0 cleared 0x08 (bit 3 of gpio1's field); 0.3.1 clears 0xC0 (gpio3's field).
+
+## Speaker_Class public-channel path
+0.3.1 adds a ninth, internal channel for M5.Buzzer and masks the public-channel
+predicates (isPlaying/getPlayingChannels/stop) with 0..7. tone()/playRaw()/mixer
+math for channels 0..7 is otherwise unchanged; the probe PCM below is identical.
