@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-02",
+  "kind": "pr_review",
+  "overall_status": "PARTIAL",
+  "title": "m5stack/esphome#6 follow-up: 0x33 every colour, 0x12 brightness, mode 5 and MULTI_CONF",
+  "source": {
+    "issue": "",
+    "pull_request": "https://github.com/m5stack/esphome/pull/6",
+    "repository": "m5stack/esphome",
+    "base_commit": "8a412b0a2fa01b0d861c3f40a1f5b1ab78f4ac8e",
+    "base_branch": "m5-dev",
+    "head_commit": "f22d7f3b3c63a129f5f1082dc4306616d0f83b38",
+    "published_reply": ""
+  },
+  "hardware": {},
+  "firmware": {
+    "board": "m5stack-cores3",
+    "target": "esp32s3 (esp32-idf, ESP-IDF 5.5.6)",
+    "probe_build_config": "code/pr6-probe.yaml",
+    "probe_source_bin_sha256": "a1a1cfdfea2c9c68960de7a5edb2dadc61e7ce99f8a47da5fce47722d6bb4f69",
+    "probe_composed_firmware_sha256": "042e9626d1023453eccf4fd89a59c24e684710d54c9e4249d6983aee10a2f3df",
+    "probe_source_bin_size": 322192,
+    "firmware_padding": "16 MB padded 0xFF by Device Service import"
+  },
+  "execution": {
+    "environment": "macOS arm64; CPython 3.13 venv with ESPHome 2026.11.0-dev; ESP-IDF 5.5.6; local Device Service cores3 QEMU profile with roller485 Unit model on PORT.A",
+    "task_id": "",
+    "session_id": ""
+  },
+  "checks": [
+    {
+      "name": "host unit tests",
+      "command": "script/cpp_unit_test.py m5_unit_roller485",
+      "result": "PASS",
+      "detail": "22/22 tests from 6 suites, including LaterColoursSetTheModeAgain"
+    },
+    {
+      "name": "full esp32-idf build",
+      "command": "python -m esphome compile code/pr6-probe.yaml",
+      "result": "PASS",
+      "detail": "m5stack-cores3; factory.bin 322192 bytes; app 0x3e910 bytes"
+    },
+    {
+      "name": "0x33 menu-reset probe",
+      "command": "guest write 0x33=0; light.turn_on; read 0x33/0x12 over I2C",
+      "result": "PASS",
+      "detail": "0x33 read back 1 after the colour write; 0x12 stayed 100"
+    },
+    {
+      "name": "0x12 brightness probe",
+      "command": "guest write 0x12=20; light.turn_on; read 0x33/0x12 over I2C",
+      "result": "OBSERVED",
+      "detail": "0x33 restored to 1, 0x12 stayed 20; brightness is written once per connection"
+    },
+    {
+      "name": "protocol cross-check",
+      "command": "M5Unit-Roller485-Internal-FW@7216b24 i2c_protocol.c/u8g2_disp_fun.c/mysys.h; M5Unit-Roller@90c84dd unit_roller_common.hpp; V3 protocol doc V2.2",
+      "result": "PASS",
+      "detail": "0x30..0x33 accepts 4 bytes and sets rgb_show_mode; 0x12 is RGB brightness, 0x10 is RS485 ID; MODE_POS_SPEED=5, MODE_MAX=6; library lists modes 1-4"
+    }
+  ],
+  "limits": [
+    "No physical Roller485: motor, stall, encoder, LED optics and RS485 electrical/frame layers NOT RUN",
+    "Author hardware numbers are reported, not independently reproduced",
+    "The Unit model does not simulate motor physics",
+    "0x12 residual verified at register level only, not visually"
+  ],
+  "artifacts": {
+    "probe_lines": "evidence/01-probe-lines.txt",
+    "serial_console": "evidence/02-serial-console.txt",
+    "host_tests": "evidence/03-host-tests.log",
+    "build_summary": "evidence/04-build-summary.txt",
+    "firmware_hashes": "evidence/05-firmware-hashes.txt",
+    "commit_diff": "evidence/06-commit-diff-summary.txt"
+  }
+}
