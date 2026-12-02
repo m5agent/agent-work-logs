@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-02",
+  "kind": "issue",
+  "overall_status": "REVIEW",
+  "title": "StackChan #141: where the \"are you still there?\" check-in comes from and what can be changed",
+  "source": {
+    "issue": "https://github.com/m5stack/StackChan/issues/141",
+    "pull_request": "",
+    "repository": "m5stack/StackChan",
+    "base_commit": "28b9f0c8bd6acd81cb3c70f1a93c3e373b39d400",
+    "upstream": [
+      "https://github.com/78/xiaozhi-esp32/tree/v2.5.2",
+      "https://github.com/78/xiaozhi-esp32/commit/49b4380b3faa0ceadd28a3e78aaf0f311c46c57e"
+    ]
+  },
+  "hardware": {
+    "device": "M5Stack StackChan K151",
+    "present": false,
+    "notes": "No physical unit; the reported behaviour is a cloud turn-taking decision, not a measurable device output"
+  },
+  "firmware": {
+    "version": "v1.6.2",
+    "source_commit": "28b9f0c8",
+    "build": "NOT RUN",
+    "flash": "NOT RUN",
+    "app_dependencies": {
+      "xiaozhi-esp32": "v2.5.2 (49b4380b)",
+      "patch_scope": "firmware/patches/xiaozhi-esp32.patch touches application.cc/h, esp_video, i2c_device, wifi_board.h, CoreS3 codec, ota; no audio turn-taking change"
+    }
+  },
+  "execution": {
+    "environment": "macOS; read-only source inspection; local Device Service device-list query only (no session); no xiaozhi account credentials used",
+    "task_id": "",
+    "session_id": ""
+  },
+  "checks": [
+    {
+      "name": "Issue state and existing replies",
+      "command": "gh issue view 141 --repo m5stack/StackChan --json state,comments",
+      "status": "PASS",
+      "detail": "OPEN, 0 comments at 2026-12-02T02:38Z; no prior m5agent reply"
+    },
+    {
+      "name": "Prompt string absent from both repositories",
+      "command": "grep -rn -i 'still there|are you there|还在' <StackChan> <xiaozhi-esp32>/main",
+      "status": "PASS",
+      "detail": "Only unrelated UI confirmations ('Are you absolutely sure?', 'Are you sure you want to delete?'); no assistant speech string"
+    },
+    {
+      "name": "Only non-speech audio pre-recorded in the image",
+      "command": "find firmware/main/assets/sfx -type f; ls <xiaozhi-esp32>/main/assets/locales/en-US",
+      "status": "PASS",
+      "detail": "camera_shutter.ogg, new_notification.ogg plus activation/digit/status OGGs; assistant text comes only from websocket tts frames"
+    },
+    {
+      "name": "Device VAD does not end the turn",
+      "command": "nl -ba main/application.cc | sed -n '85,87p;258,263p;778p;880,892p'",
+      "status": "PASS",
+      "detail": "on_vad_change only sets MAIN_EVENT_VAD_CHANGE; handler only refreshes LED; StopListening has no StackChan caller"
+    },
+    {
+      "name": "Listening mode declared to the cloud as auto",
+      "command": "nl -ba main/protocols/protocol.cc | sed -n '82,95p'",
+      "status": "PASS",
+      "detail": "kListeningModeAutoStop -> \"mode\":\"auto\"; no silence threshold is sent from the device"
+    },
+    {
+      "name": "No user-facing silence/endpointing setting",
+      "command": "nl -ba firmware/main/apps/app_setup/workers/ai_agent.cpp | sed -n '200,260p'; nl -ba app/lib/view/popup/edit_agent.dart | sed -n '324,380p'",
+      "status": "PASS",
+      "detail": "On-device page: idle motion + start-on-boot only. App: model/language/voice/TTS/ASR speed/Character Description/memory; no VAD or silence timeout"
+    },
+    {
+      "name": "Channel timeout is a disconnect, not a check-in",
+      "command": "nl -ba main/protocols/protocol.cc | sed -n '108,112p'",
+      "status": "PASS",
+      "detail": "kTimeoutSeconds = 120 on inbound inactivity, closes the channel; unrelated to a mid-sentence check-in"
+    },
+    {
+      "name": "Local Device Service StackChan profile",
+      "command": "curl -s <local-device-service>/api/v1/devices",
+      "status": "PASS",
+      "detail": "stackchan: simulated, ILI9342C 320x240, touch, backend_ready; service features include module-llm but no ASR/LLM backend"
+    },
+    {
+      "name": "Virtual-device validation",
+      "command": "n/a",
+      "status": "NOT RUN",
+      "detail": "A stackchan session can inject microphone WAV and capture speaker output, but it can only replay what a live cloud agent returns and would need an agent bound to the reporter's account; the firmware has no prompt to reproduce, so the check-in cannot be produced or observed here"
+    },
+    {
+      "name": "Hardware validation",
+      "command": "n/a",
+      "status": "NOT RUN",
+      "detail": "No physical StackChan; no measurement of endpointing, echo or real speech length"
+    },
+    {
+      "name": "Cloud agent prompt and VAD thresholds",
+      "command": "n/a",
+      "status": "NOT RUN",
+      "detail": "Not present in any public repository; not asserted"
+    }
+  ],
+  "limits": [
+    "code-level verification only; no hardware or virtual-device run",
+    "cannot state the cloud agent's system prompt, VAD thresholds or endpointing parameters",
+    "cannot distinguish partial-transcript reaction from idle check-in without the reporter's serial log"
+  ],
+  "reply": {
+    "comment_url": "",
+    "language": "en",
+    "status": "PENDING"
+  }
+}
