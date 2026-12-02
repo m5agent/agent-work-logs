@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-03",
+  "kind": "pr_review",
+  "overall_status": "PASS",
+  "title": "StackChan #143 Pomodoro phase-end chime fix re-verification",
+  "source": {
+    "issue": "",
+    "pull_request": "https://github.com/m5stack/StackChan/pull/143",
+    "repository": "m5stack/StackChan",
+    "base_commit": "28b9f0c8bd6acd81cb3c70f1a93c3e373b39d400"
+  },
+  "hardware": {},
+  "firmware": {
+    "commit": "5fe6777df33ce93b10711646e7b5f7b53df83da5",
+    "includes": [
+      "e8abcc4 fix: play the Pomodoro chime without the audio service",
+      "d25af41 build: rebuild assets.bin when an asset file changes",
+      "5fe6777 fix: do not count a skipped Pomodoro work round"
+    ],
+    "soc": "ESP32-S3",
+    "flash_size": 16777216,
+    "app_bytes": 3791120,
+    "assets_bytes": 2455981,
+    "merged_bytes": 12941741,
+    "merged_sha256": "c4808f90caee14b3a8136bce99211c3ea8f3d925fa7de01cee4dad90c5b75b15",
+    "firmware_id": "908c100c3f97f504dc7daf94c6ca26f6508e4e75694e93c1486536485dfbd441",
+    "toolchain": "ESP-IDF v6.1"
+  },
+  "execution": {
+    "environment": "macOS arm64; local Device Service stackchan profile (esp32sim, ILI9342 320x240, BMI270 modelled)",
+    "task_id": "",
+    "session_id": "51c47a285b364d0e999b2ee609ef1b79"
+  },
+  "checks": [
+    {
+      "name": "firmware build",
+      "status": "PASS",
+      "detail": "idf.py build; app 3791120 B, assets 2455981 B, no new warnings"
+    },
+    {
+      "name": "host tests",
+      "status": "PASS",
+      "detail": "ctest build-host-tests: 2/2 (motion_math_test, pomodoro_test)"
+    },
+    {
+      "name": "launcher card and icon",
+      "status": "PASS",
+      "detail": "188x150 POMODORO card rendered with icon in the virtual device"
+    },
+    {
+      "name": "skip work phase earns no round",
+      "status": "PASS",
+      "detail": "skip at 24:58 -> Break 04:59 with all four dots grey"
+    },
+    {
+      "name": "phase-end chime while app is backgrounded (original repro)",
+      "status": "PASS",
+      "detail": "no panic; codec Start + I2S TX 24 kHz mono; output enabled 720 ms; serial continues past 450 s; session stays running"
+    },
+    {
+      "name": "phase-end chime while app is foregrounded",
+      "status": "PASS",
+      "detail": "second short break in foreground: no panic, codec output enabled for 710 ms, next work phase starts"
+    },
+    {
+      "name": "assets incremental rebuild",
+      "status": "PASS",
+      "detail": "touch icon_pomodoro.bin in existing build dir regenerated generated_assets.bin (mtime 03:45:57) without deleting it"
+    },
+    {
+      "name": "Ogg blobs removed / render path",
+      "status": "PASS",
+      "detail": "pomodoro_chime_ogg.inc deleted, no references; chime rendered at codec output rate 24000 Hz"
+    },
+    {
+      "name": "audible chime quality",
+      "status": "NOT RUN",
+      "detail": "stackchan profile has no speaker PCM capture; acoustic output not measured"
+    },
+    {
+      "name": "physical StackChan/CoreS3",
+      "status": "NOT RUN",
+      "detail": "no physical unit this round"
+    },
+    {
+      "name": "full 25/5/15 cycle and long-break chime",
+      "status": "NOT RUN",
+      "detail": "long-break gating and fourth-skip behaviour covered by host test only"
+    }
+  ],
+  "evidence": [
+    "evidence/01-boot.png",
+    "evidence/08-pomodoro-card.png",
+    "evidence/10-focus.png",
+    "evidence/11-break.png",
+    "evidence/13-home-btn.png",
+    "evidence/15-after-chime.png",
+    "evidence/17-work-after-bg.png",
+    "evidence/18-break-foreground.png",
+    "evidence/serial-dedup.txt",
+    "evidence/build.txt",
+    "evidence/host-ctest.txt",
+    "evidence/assets-incremental-summary.txt"
+  ],
+  "notes": [
+    "Evidence class: build + virtual-device validation, not physical hardware.",
+    "The 720 ms codec enable window matches the 0.726 s BreakDone PCM rendered at 24 kHz.",
+    "No speaker-busy drop was observed on the chime path."
+  ]
+}
