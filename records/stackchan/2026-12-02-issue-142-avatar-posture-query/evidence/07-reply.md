@@ -17,12 +17,12 @@
 - 单位：内部 0.1°，工具除以 10 得到整数度，向零截断。
 - 零位：每台设备 NVS 里的标定零位（`servo/zero_pos_1` / `zero_pos_2`，缺省 raw 460 / 620；`firmware/main/hal/hal_servo.cpp:45-72`、`:337-357`），不是舵机机械原点，重校准会改写。
 - 读数来源：每次调用都通过 SCS 总线 `ReadPos` 读实际位置（UART1 1 Mbps，id 1/2；`hal_servo.cpp:89-103`），按 `(raw - zero) * 50 / 16` 换算（`:206`），再限幅。
-- 量程：yaw ±1280（±128°）；pitch 30..870（3°–87°）。工具描述写的 pitch 0–90 与实现不一致，读数最小是 30（3°），0° 不会作为读数返回。
+- 量程：yaw ±1280（±128°）；pitch 内部限幅 30..870（3.0°–87.0°），工具返回的 pitch 最小是 3，不会出现 0。工具描述写的 pitch 0–90 与实现不一致。
 - 真实反馈 / 缓存 / 失败：工具响应没有状态字段。只有 raw 超出 `[0,1000]` 才回退到缓存角度，并打印 `ignore invalid current pos: N, fallback angle: M`（`hal_servo.cpp:89-103`）。反过来说，总线异常但返回了区间内数值（例如 0）会被当成有效位置再限幅，调用方无法只凭响应判断，只能看设备串口日志。
 
 **3. 关于 messaging API 的授权**
 
-- 设备侧 MCP 的模型是“设备为 server、后端 gateway 为 client”（xiaozhi `docs/mcp-protocol.md`）。`/api/messaging/device/tools/list|call` 是这条能力的 HTTP 入口，请求体为 `{name, arguments}` + Bearer token，由 gateway 路由到目标 agent 当前在线的设备。
+- 设备侧 MCP 的模型是“设备为 server、后端 gateway 为 client”（xiaozhi `docs/mcp-protocol.md`）。`/api/messaging/device/tools/list|call` 是这条能力的 HTTP 入口，请求体为 `{name, arguments}` + Bearer token（公开的 xiaozhi-assets-generator 页面就是这样调用的）；调用要成功，设备必须在该 agent 的会话里在线。
 - 原厂绑定链路在服务端完成设备激活（`server/internal/xiaozhi/xiaozhi.go:408-430` 以 `serial_number` + `mac_address` 调 `api/agents/devices/activate`），agent 由这条链路创建和管理。
 - 但公开仓库没有说明“通过原厂绑定加入的 StackChan”所有者如何取得这个 token，也没有说明请求如何指定目标设备；App 里有一个 MCP 接入点页（`app/lib/view/home/mcp_page.dart:70-72`、`:283-310`，生成 `wss://api.xiaozhi.me/mcp/?token=…` 并展示接入点状态），但仅凭公开代码无法确认它是设备工具的调用凭据，还是给 agent 配置外部 MCP 工具接入点。我没有可复现的绑定账号，未实测，因此不在这里给未经验证的授权步骤。
 - 一旦调用成功，设备串口会打印 `get_head_angles: {...}`（tag `HAL-MCP`，`hal_mcp.cpp:38`），可用它确认请求确实落到本机。
@@ -43,4 +43,4 @@
 - 未对比 App `1.2.13+38` 与仓库 `1.2.8+32` 的 UI 差异；`0x15` 的定义在 `1.2.8+32` 已存在，版本差不是这次“无响应”的原因。
 - 不能排除 1.6.2 之后存在实现 `0x15` 的未公开固件；公开仓库目前停在 `28b9f0c`。
 
-完整记录：__RECORD_URL__
+完整记录：https://github.com/m5agent/agent-work-logs/commit/dd8760f11fd115b91e9b0abb4f90e75d76630c87
