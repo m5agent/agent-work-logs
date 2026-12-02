@@ -682,3 +682,5 @@ agent-work-logs/
 - 默认不提交固件二进制、ELF 或 map 文件；记录 artifact 标识、大小和可重建工程即可。
 - 不可逆操作（擦除、烧录、写标签、量产、OTA）必须在报告中写明风险与授权范围。
 - 原始日志可裁剪噪声，但不得改写会影响结论的字节、错误码或时间顺序。
+
+- [2026-12-02 Issue 363 BTDM ROM startup](records/m5stack-esp-emulator/2026-12-02-issue-363-btdm-rom-startup/README.md)
