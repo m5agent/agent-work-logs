@@ -684,3 +684,5 @@ agent-work-logs/
 - 原始日志可裁剪噪声，但不得改写会影响结论的字节、错误码或时间顺序。
 
 - [2026-12-02 Issue 363 BTDM ROM startup](records/m5stack-esp-emulator/2026-12-02-issue-363-btdm-rom-startup/README.md)
+
+- [2026-12-02 Issue 363 native rollout](records/m5stack-esp-emulator/2026-12-02-issue-363-native-rollout/README.md)
