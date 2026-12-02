@@ -4,7 +4,7 @@
 - 结果：`REVIEW`
 - 工作类型：`issue`
 - 问题来源：https://github.com/m5stack/StackChan/issues/142
-- GitHub 回复：待链接
+- GitHub 回复：https://github.com/m5stack/StackChan/issues/142#issuecomment-7344525020
 - 源码版本：`m5stack/StackChan @ 28b9f0c`（v1.6.2，`main` 与 `firmware-dev` 同提交）；App 源码同提交，`app/pubspec.yaml` 为 `1.2.8+32`
 - 环境：macOS arm64；只读源码检视；本机 Device Service 有 `stackchan` profile（simulated），本次未创建会话
 
