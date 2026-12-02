@@ -47,7 +47,7 @@ Issue 保持 `OPEN`，未关闭、未 push 上游、未改他人仓库，只发 
 
 ## 已发布回复
 
-- 见 `report.md` 末尾；1 条日语回复，Issue 仍 `OPEN`
+- <https://github.com/m5stack/M5Unified/issues/461#issuecomment-7339878712>（1 条，日语；Issue 仍 `OPEN`，未关闭、未 push、未改他人仓库）
 
 ## 未覆盖项
 
