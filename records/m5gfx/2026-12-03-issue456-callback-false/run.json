@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-03",
+  "kind": "issue",
+  "overall_status": "PARTIAL",
+  "title": "M5GFX #456: app-registered DPI callback takes over the flip wait; setVisibleBuffer() false semantics",
+  "source": {
+    "issue": "https://github.com/m5stack/M5GFX/issues/456",
+    "pull_request": "https://github.com/m5stack/M5GFX/pull/458",
+    "repository": "m5stack/M5GFX",
+    "base_commit": "d18d0bcb28e1c205d2d4f936bfae12984b0a3c86",
+    "comment": "huntson, 2026-12-02T16:04:32Z, https://github.com/m5stack/M5GFX/issues/456"
+  },
+  "hardware": {},
+  "firmware": {
+    "toolchain": "arduino-cli 1.6.0; Arduino-ESP32 3.3.13; ESP-IDF 5.5.6; FQBN esp32:esp32:m5stack_tab5",
+    "libraries": "M5GFX develop d18d0bcb28e1c205d2d4f936bfae12984b0a3c86; M5Unified 0.3.1 fb20bf98cf73416bf15e004cd4b2237972900f7d",
+    "sketch": "code/probe_cb_false.ino (public setBufferCount/setDrawBuffer/setVisibleBuffer; getPanelHandle() only for the documented app-side registration)",
+    "app_bin_sha256": "7045348c881f1328a26632573c1849ba594caa0343566baf797ce2e80bb3dd1a",
+    "merged_bin_sha256": "bc449039085820e2529067ce6fa9139f0035a317163a2c24833ef85facc52d1c",
+    "merged_size_bytes": 16777216
+  },
+  "execution": {
+    "environment": "macOS arm64; local Device Service tab5 profile, esp32sim runtime, board m5stack-tab5, 720x1280 RGB565 DSI, 16 MiB flash / 32 MiB PSRAM; no physical hardware",
+    "session_id": "871d600164ec4f2aaf7768df6fdd6a1a",
+    "runtime_identity": {
+      "commit": "55fb180ee98ba8881c1465b58cf143fa35a506e0",
+      "binary_sha256": "70e5016c01c12e01142b9d077ae1f9a069cbf6bd2a17d25b66ac52ea6dadbf1d",
+      "rom_sha256": "948f2c7d108d04a9c3a982f9c1c498fb17f2c4a68abc51f87782592034d7ce44"
+    },
+    "frames": {
+      "frame_0": "8d04d7b0b752506a608acc01b262bd90f5bb5decd17755ac6d3e4e4eae4bfedf",
+      "frame_1": "2b33e847a8df3e65cd587f64b41a85337e95f87a1a5b31941efd15cc348919c4",
+      "frame_2": "d003cd02fe1a739e6e6c03c839b47b72d5880e2c7d3bf9abcce91857060a6e58",
+      "size_px": [720, 1280]
+    }
+  },
+  "checks": [
+    {
+      "id": "buffer-allocation",
+      "layer": "device_response",
+      "status": "PASS",
+      "detail": "requested=2 allocated=2, b0 and b1 non-null, DPI handle non-null"
+    },
+    {
+      "id": "baseline-flip",
+      "layer": "data_behavior",
+      "status": "PASS",
+      "detail": "setVisibleBuffer(1) with M5GFX-owned callback: true, 5120 us"
+    },
+    {
+      "id": "false-out-of-range",
+      "layer": "data_behavior",
+      "status": "PASS",
+      "detail": "setVisibleBuffer(7) -> false in 0 us; following setVisibleBuffer(0) -> true in 1 us"
+    },
+    {
+      "id": "app-callback-register",
+      "layer": "device_response",
+      "status": "PASS",
+      "detail": "esp_lcd_dpi_panel_register_event_callbacks(on_vsync, on_frame_buf_complete) returned ESP_OK"
+    },
+    {
+      "id": "flip-after-callback-replacement",
+      "layer": "data_behavior",
+      "status": "PASS",
+      "detail": "three calls returned false after 100359 / 100371 / 100001 us; frames still switched"
+    },
+    {
+      "id": "frame-content",
+      "layer": "visual_or_physical",
+      "status": "PASS",
+      "detail": "3/3 captures matched background, centre colour and per-frame white mark bar (8/16/24 px)"
+    },
+    {
+      "id": "app-callback-counters",
+      "layer": "device_response",
+      "status": "PASS",
+      "detail": "vsync=198 frame=198, then 228/228 after 0.5 s (~60/s), so the app slot itself works"
+    },
+    {
+      "id": "visible-buffer-state-on-timeout",
+      "layer": "review",
+      "status": "REVIEW",
+      "detail": "code-level: Panel_DSI.inl:177-180 sets _visible_buffer=index before returning false; no getter to read it at runtime"
+    },
+    {
+      "id": "header-false-doc",
+      "layer": "review",
+      "status": "REVIEW",
+      "detail": "code-level: M5GFX.h:269-270 lists only not-DSI / pre-init / out-of-range, not the timeout case"
+    }
+  ],
+  "evidence": [
+    "evidence/serial.txt",
+    "evidence/build.txt",
+    "evidence/frame_0.png",
+    "evidence/frame_1.png",
+    "evidence/frame_2.png",
+    "evidence/runtime.json"
+  ],
+  "notes": [
+    "Physical Tab5 NOT RUN; tearing, real frame rate, IDF 5.5.0-5.5.4 VSYNC path, 3 buffers, rotation and cross-core calls NOT RUN.",
+    "The 100 ms figures are the library's wait budget, not a frame period.",
+    "No upstream change was made; the probe firmware lives only in the test session and this record."
+  ]
+}
