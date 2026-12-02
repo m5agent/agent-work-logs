@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-02",
+  "timezone": "Asia/Shanghai",
+  "kind": "issue",
+  "overall_status": "PARTIAL",
+  "title": "M5Unified #461 Arduino IDE 2.3.11 link failure: 0.3.1 links in equivalent host build",
+  "source": {
+    "repository": "m5stack/M5Unified",
+    "issue": "https://github.com/m5stack/M5Unified/issues/461",
+    "issue_author": "Senshu-hiro2",
+    "created_at": "2026-12-02T08:28:01Z",
+    "state": "OPEN",
+    "language": "ja",
+    "m5unified_release": "0.3.1 (fb20bf98cf73416bf15e004cd4b2237972900f7d)",
+    "m5gfx_release": "0.3.1 (504242a08f9f0518455596316cd83e92c66aeb10)",
+    "reporter_project": "https://github.com/ADdevx/AD-Arcade-M5StickCPlus2 @ 5f37f2f",
+    "reply_comment": ""
+  },
+  "hardware": {
+    "status": "NOT RUN",
+    "reason": "Build/link issue; no runtime behaviour is involved and no physical device was used."
+  },
+  "firmware": {
+    "m5unified": "0.3.1",
+    "m5gfx": "0.3.1",
+    "boards": ["m5stack:esp32:m5stack_stickc_plus2", "esp32:esp32:m5stack_stickc_plus2"],
+    "cores": ["m5stack:esp32 3.3.10", "esp32:esp32 3.3.13"],
+    "toolchain": "xtensa-esp-elf-g++ 14.2.0 (crosstool-NG esp-14.2.0_20260121, tools esp-x32 2601)",
+    "libraries_source": "Arduino Library Manager, installed into a fresh temporary sketchbook"
+  },
+  "execution": {
+    "environment": "macOS 26.5.1 arm64; arduino-cli 1.6.0; host build only, no emulator and no device",
+    "commands": [
+      "arduino-cli lib install \"M5Unified@0.3.1\"",
+      "arduino-cli core install m5stack:esp32@3.3.10",
+      "arduino-cli compile --fqbn m5stack:esp32:m5stack_stickc_plus2 <minimal sketch> -v",
+      "arduino-cli compile --fqbn m5stack:esp32:m5stack_stickc_plus2 <reporter src/> -v",
+      "arduino-cli compile --fqbn esp32:esp32:m5stack_stickc_plus2 <reporter src/> -v",
+      "nm -C build/libraries/M5Unified/M5Unified.cpp.o"
+    ],
+    "verified_at": "2026-12-02T08:45Z"
+  },
+  "checks": [
+    {
+      "layer": "build",
+      "status": "PASS",
+      "detail": "Minimal M5.begin/M5.update sketch links with M5Unified 0.3.1 + M5GFX 0.3.1 on m5stack:esp32 3.3.10 (g++ 14.2.0) and on esp32:esp32 3.3.13."
+    },
+    {
+      "layer": "build",
+      "status": "PASS",
+      "detail": "Reporter's own source tree (AD-Arcade-M5StickCPlus2 5f37f2f src/) links on both cores: 1,175,027 bytes (35%) on m5stack 3.3.10, 1,168,122 bytes (34%) on esp32 3.3.13."
+    },
+    {
+      "layer": "evidence",
+      "status": "PASS",
+      "detail": "M5Unified.cpp.o from the successful build defines M5 (B) and m5::M5Unified::update() (T); library.properties is 0.3.1 with depends=M5GFX (>=0.3.1)."
+    },
+    {
+      "layer": "build",
+      "status": "PASS",
+      "detail": "M5Unified 0.3.1 with M5GFX 0.3.0 also links, so a mixed library pair does not explain the undefined symbols."
+    },
+    {
+      "layer": "root_cause",
+      "status": "NOT RUN",
+      "detail": "Root cause not identified: the reporter's Windows + Arduino IDE 2.3.11 environment could not be reproduced locally."
+    },
+    {
+      "layer": "reporter_environment",
+      "status": "NOT RUN",
+      "detail": "No Windows host and no Arduino IDE 2.3.11 GUI build were available."
+    },
+    {
+      "layer": "corruption_simulation",
+      "status": "NOT RUN",
+      "detail": "Replacing M5Unified.cpp.o with an empty object to reproduce the exact signature was not executed; it is only a hypothesis offered to the reporter."
+    },
+    {
+      "layer": "hardware",
+      "status": "NOT RUN",
+      "detail": "Not applicable to a link-time failure; no device run."
+    }
+  ],
+  "evidence": [
+    "evidence/build_ad_m5stack_3.3.10.log",
+    "evidence/build_ad_esp32_3.3.13.log",
+    "evidence/build_min_m5stack_3.3.10.log",
+    "evidence/m5unified-object-symbols.txt",
+    "evidence/library_files.txt",
+    "evidence/toolchain_versions.txt",
+    "evidence/issue.md"
+  ],
+  "notes": [
+    "Issue is Japanese; the single reply is Japanese.",
+    "Issue stays OPEN; nothing was pushed upstream and no other repository was modified.",
+    "The reply states code-level verification only and lists NOT RUN items.",
+    "The presented cause (incomplete install or stale/partial object cache) is explicitly a check, not a confirmed root cause."
+  ]
+}
