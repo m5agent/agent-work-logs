@@ -1,0 +1,85 @@
+commit f22d7f3b3c63a129f5f1082dc4306616d0f83b38
+Author: Braven-agents <bravenchiam63@gmail.com>
+Date:   Wed Dec 2 09:53:39 2026 +0800
+
+    [m5_unit_roller485] Write the LED mode with every colour
+    
+    The menu on the unit can switch the LED back to its own colours, so the
+    mode byte now goes with every colour instead of once per connection.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+ .../components/m5_unit_roller485/m5_unit_roller485.cpp | 18 +++++++++++-------
+ .../components/m5_unit_roller485/m5_unit_roller485.h   |  4 ++--
+ .../m5_unit_roller485/test_m5_unit_roller485.cpp       |  9 ++++++---
+ 3 files changed, 19 insertions(+), 12 deletions(-)
+commit f22d7f3b3c63a129f5f1082dc4306616d0f83b38
+Author: Braven-agents <bravenchiam63@gmail.com>
+Date:   Wed Dec 2 09:53:39 2026 +0800
+
+    [m5_unit_roller485] Write the LED mode with every colour
+    
+    The menu on the unit can switch the LED back to its own colours, so the
+    mode byte now goes with every colour instead of once per connection.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
+diff --git a/esphome/components/m5_unit_roller485/m5_unit_roller485.cpp b/esphome/components/m5_unit_roller485/m5_unit_roller485.cpp
+index 146230c..3dbd186 100644
+--- a/esphome/components/m5_unit_roller485/m5_unit_roller485.cpp
++++ b/esphome/components/m5_unit_roller485/m5_unit_roller485.cpp
+@@ -42,7 +42,7 @@ bool M5UnitRoller485::connect_() {
+     }
+   }
+ #endif
+-  this->led_mode_set_ = false;
++  this->led_brightness_set_ = false;
+   if (this->led_set_ && !this->write_led_())
+     return false;
+   // Publish every setting again, in case the unit changed while it was away
+@@ -83,6 +83,7 @@ bool M5UnitRoller485::read_settings_() {
+     this->stall_protection_switch_->publish_state(data[REG_STALL_PROTECTION] != 0);
+ #endif
+ #ifdef USE_SELECT
++  // Firmware V4 adds a fifth mode that the M5Unit-Roller library does not list; the select then keeps its state
+   const uint8_t mode = data[REG_MODE];
+   if (mode != this->mode_ && this->mode_select_ != nullptr && mode >= 1 && mode <= this->mode_select_->size())
+     this->mode_select_->publish_state(mode - 1);
+@@ -201,13 +202,16 @@ void M5UnitRoller485::add_target_number(uint8_t reg, number::Number *number) {
+ #endif
+ 
+ bool M5UnitRoller485::write_led_() {
+-  // B, G, R, then 1 to show this colour instead of the unit's own status colours
+-  const uint8_t rgb[4] = {this->led_[2], this->led_[1], this->led_[0], 1};
+-  if (this->led_mode_set_)
+-    return this->write_bytes(REG_RGB, rgb, 3);
+   // The light scales the colour itself, so the unit's brightness stays at full
+-  this->led_mode_set_ = this->write_u8_(REG_RGB_BRIGHTNESS, 100) && this->write_bytes(REG_RGB, rgb, sizeof(rgb));
+-  return this->led_mode_set_;
++  if (!this->led_brightness_set_) {
++    if (!this->write_u8_(REG_RGB_BRIGHTNESS, 100))
++      return false;
++    this->led_brightness_set_ = true;
++  }
++  // B, G, R, then 1 to show this colour instead of the unit's own status colours. The menu on the unit can set the
++  // mode back to 0, so it goes with every colour.
++  const uint8_t rgb[4] = {this->led_[2], this->led_[1], this->led_[0], 1};
++  return this->write_bytes(REG_RGB, rgb, sizeof(rgb));
+ }
+ 
+ bool M5UnitRoller485::write_u8_(uint8_t reg, uint8_t value) { return this->write_bytes(reg, &value, 1); }
+diff --git a/esphome/components/m5_unit_roller485/m5_unit_roller485.h b/esphome/components/m5_unit_roller485/m5_unit_roller485.h
+index dd5281c..25fea50 100644
+--- a/esphome/components/m5_unit_roller485/m5_unit_roller485.h
++++ b/esphome/components/m5_unit_roller485/m5_unit_roller485.h
+@@ -124,8 +124,8 @@ class M5UnitRoller485 : public i2c::I2CDevice, public PollingComponent {
+   bool connected_{false};
+   bool connected_once_{false};
+   bool led_set_{false};
+-  // The LED mode and brightness are written once per connection, then only the colour
+-  bool led_mode_set_{false};
++  // The LED brightness is written once per connection
++  bool led_brightness_set_{false};
+ };
+ 
+ }  // namespace esphome::m5_unit_roller485
