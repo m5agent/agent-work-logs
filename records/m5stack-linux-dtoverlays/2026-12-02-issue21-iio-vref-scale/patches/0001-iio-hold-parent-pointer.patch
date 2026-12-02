@@ -1,0 +1,46 @@
+diff --git a/modules/m5ioe1-1.0/m5ioe1.c b/modules/m5ioe1-1.0/m5ioe1_patched.c
+index c2fd957..7601fdf 100644
+--- a/modules/m5ioe1-1.0/m5ioe1.c
++++ b/modules/m5ioe1-1.0/m5ioe1_patched.c
+@@ -171,6 +171,10 @@ struct m5ioe1_priv {
+ #endif
+ };
+ 
++struct m5ioe1_iio_priv {
++    struct m5ioe1_priv *parent;
++};
++
+ /* ============================================================================
+  * Regmap configuration
+  * ============================================================================ */
+@@ -789,7 +793,8 @@ static int m5ioe1_iio_read_raw(struct iio_dev *indio_dev,
+                    struct iio_chan_spec const *chan,
+                    int *val, int *val2, long mask)
+ {
+-    struct m5ioe1_priv *m5ioe1 = iio_priv(indio_dev);
++    struct m5ioe1_iio_priv *iio = iio_priv(indio_dev);
++    struct m5ioe1_priv *m5ioe1 = iio->parent;
+     int ret;
+ 
+     switch (mask) {
+@@ -843,16 +848,16 @@ static int m5ioe1_adc_setup(struct m5ioe1_priv *m5ioe1)
+ {
+     struct device *dev = &m5ioe1->i2c->dev;
+     struct iio_dev *indio_dev;
+-    struct m5ioe1_priv *priv;
++    struct m5ioe1_iio_priv *iio;
+     int ret;
+     unsigned int vref_l, vref_h;
+ 
+-    indio_dev = devm_iio_device_alloc(dev, sizeof(*priv));
++    indio_dev = devm_iio_device_alloc(dev, sizeof(*iio));
+     if (!indio_dev)
+         return -ENOMEM;
+ 
+-    priv = iio_priv(indio_dev);
+-    *priv = *m5ioe1;
++    iio = iio_priv(indio_dev);
++    iio->parent = m5ioe1;
+ 
+     indio_dev->name = m5ioe1->i2c->name;
+     indio_dev->modes = INDIO_DIRECT_MODE;

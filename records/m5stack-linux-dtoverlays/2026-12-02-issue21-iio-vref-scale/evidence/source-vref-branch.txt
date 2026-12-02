@@ -1,0 +1,16 @@
+   708	    } else if (channel == M5IOE1_ADC_CHANNEL_VREF) {
+   709	        ret = regmap_read(m5ioe1->regmap, M5IOE1_REF_VOLT_L, &val_l);
+   710	        if (ret) {
+   711	            dev_err(dev, "Failed to read REF_VOLT_L: %d\n", ret);
+   712	            goto out_unlock;
+   713	        }
+   714	
+   715	        ret = regmap_read(m5ioe1->regmap, M5IOE1_REF_VOLT_H, &val_h);
+   716	        if (ret) {
+   717	            dev_err(dev, "Failed to read REF_VOLT_H: %d\n", ret);
+   718	            goto out_unlock;
+   719	        }
+   720	
+   721	        *val = val_l | (val_h << 8);
+   722	        m5ioe1->vref_mv = *val;
+   723	
