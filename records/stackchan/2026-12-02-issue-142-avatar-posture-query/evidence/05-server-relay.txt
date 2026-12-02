@@ -1,0 +1,50 @@
+# m5stack/StackChan @ 28b9f0c — server relays 0x15 both ways, documents it, but has no posture data
+
+## server/internal/web_socket/web_socket.go:453-460 — device -> app forwarding of GetAvatarPosture
+   453				}
+   454				break
+   455			case GetAvatarPosture:
+   456				appClients := getAppClients(client.GetMac())
+   457				for _, appClient := range appClients {
+   458					appSendMessage(ctx, appClient, messageType, msg)
+   459				}
+   460				break
+
+## server/internal/web_socket/web_socket.go:747-751 — app -> device forwarding of GetAvatarPosture
+   747			case GetAvatarPosture:
+   748				stackChanClient := getStackChanClient(client.GetMac())
+   749				if stackChanClient != nil {
+   750					stackChanSendMessage(ctx, stackChanClient, messageType, msg)
+   751				}
+
+## server/README.MD:961 — documented frame type
+   959	| `0x13` | `OffPhoneScreen` | Stop phone-screen projection |
+   960	| `0x14` | `Dance` | Dance playback message |
+   961	| `0x15` | `GetAvatarPosture` | Query avatar posture |
+   962	| `0x16` | `DeviceOffline` | Device offline notification |
+   963	| `0x17` | `DeviceOnline` | Device online notification |
+
+## server/internal/xiaozhi/xiaozhi.go:408-430 — factory binding activates the device on xiaozhi.me
+   408	func ActivateDevice(serialNumber string, macAddress string) (bool, error) {
+   409		requestData := g.Map{
+   410			"serial_number": serialNumber,
+   411			"mac_address":   macAddress,
+   412		}
+   413
+   414		var resp xiaozhi.XiaoZhiResponse[xiaozhi.AgentsDevicesActivate]
+   415		err := doRequest("POST", deviceActivate, requestData, &resp)
+   416		if err != nil {
+   417			g.Log().Error(ctx, "activate device failed: %v", err)
+   418			return false, err
+   419		}
+   420		if !resp.Success {
+   421			if resp.Message == ErrDeviceAlreadyAdded.Error() {
+   422				return false, ErrDeviceAlreadyAdded
+   423			}
+   424			if resp.Message == OtherSerialNumbers.Error() {
+   425				return false, OtherSerialNumbers
+   426			}
+   427			return false, newXiaoZhiFailureError("activate device", resp.Message)
+   428		}
+   429		return true, nil
+   430	}

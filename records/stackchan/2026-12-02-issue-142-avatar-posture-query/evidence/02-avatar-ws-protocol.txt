@@ -1,0 +1,62 @@
+# m5stack/StackChan @ 28b9f0c — AVATAR WebSocket protocol
+
+## firmware/main/hal/hal_ws_avatar.cpp:49-75 — DataType enum (0x14 then 0x18; no 0x15/0x16/0x17)
+    49	    enum class DataType : uint8_t {
+    50	        Opus              = 0x01,
+    51	        Jpeg              = 0x02,
+    52	        ControlAvatar     = 0x03,
+    53	        ControlMotion     = 0x04,
+    54	        StartCameraStream = 0x05,
+    55	        StopCameraStream  = 0x06,
+    56	        TextMessage       = 0x07,
+    57	        RequestCall       = 0x09,
+    58	        DeclineCall       = 0x0A,
+    59	        AcceptCall        = 0x0B,
+    60	        EndCall           = 0x0C,
+    61	        SetDeviceName     = 0x0D,
+    62	        GetDeviceName     = 0x0E,
+    63	        HeartbeatPing     = 0x10,
+    64	        HeartbeatPong     = 0x11,
+    65	        VideoModeOn       = 0x12,
+    66	        VideoModeOff      = 0x13,
+    67	        DanceSequence     = 0x14,
+    68	        StartAudioStream  = 0x18,
+    69	        StopAudioStream   = 0x19,
+    70	        AimedTakePhoto    = 0x1A,
+    71	        AppLanAddress     = 0x1B,
+    72	    };
+    73
+    74	    enum class Channel : uint8_t {
+    75	        Remote,
+
+## firmware/main/hal/hal_ws_avatar.cpp:241-252 — ControlMotion is write-only (no reply packet)
+   241	                    break;
+   242	                }
+   243	                case DataType::ControlMotion: {
+   244	                    // Protocol: [Type(1)] [Length(4)] [Payload]
+   245	                    if (msg.data.size() >= 5) {
+   246	                        std::string payload(msg.data.begin() + 5, msg.data.end());
+   247	                        // ESP_LOGI(_tag.c_str(), "Control Motion Payload: %s", payload.c_str());
+   248	                        GetHAL().onWsMotionData.emit(payload);
+   249	                    }
+   250	                    break;
+   251	                }
+   252	                case DataType::RequestCall: {
+
+## firmware/main/hal/hal_ws_avatar.cpp:386-392 — unknown types are dropped
+   386	                }
+   387	                case DataType::StopAudioStream: {
+   388	                    break;
+   389	                }
+   390	                default:
+   391	                    break;
+   392	            }
+
+## firmware/main/hal/hal_ws_avatar.cpp:33-35 — WS URL points at the M5Stack cloud relay
+    30	#include "utils/local_network/local_network_protocol.h"
+    31
+    32	static std::string _tag = "WS-Avatar";
+    33
+    34	static const std::string _setting_ns              = "stackchan";
+    35	static const std::string _setting_device_name_key = "device_name";
+    36

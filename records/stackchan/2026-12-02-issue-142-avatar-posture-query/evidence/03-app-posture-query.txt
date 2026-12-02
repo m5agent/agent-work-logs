@@ -1,0 +1,53 @@
+# m5stack/StackChan @ 28b9f0c — app-side posture query
+
+## app/lib/model/msg_type.dart:20-30 — 0x15 getAvatarPosture is an app-side frame type
+    20	  ping(0x10),
+    21	  pong(0x11),
+    22	  onPhoneScreen(0x12),
+    23	  offPhoneScreen(0x13),
+    24	  dance(0x14),
+    25	  getAvatarPosture(0x15),
+    26	  deviceOffline(0x16),
+    27	  deviceOnline(0x17),
+    28	  onAudio(0x18),
+    29	  offAudio(0x19),
+    30	  aimedTakePhoto(0x1A),
+
+## app/lib/view/popup/motion.dart:55-72 — MOTION page sends 0x15 on open, has no response branch
+    55	      mouth: ExpressionItem(weight: 0),
+    56	    );
+    57	    motionData = MotionData(
+    58	      pitchServo: MotionDataItem(),
+    59	      yawServo: MotionDataItem(),
+    60	    );
+    61	    // Entering MOTION starts the LAN service; leaving the page releases it.
+    62	    unawaited(LocalAreaNetworkService.instance.retainForPage());
+    63
+    64	    _send(.getAvatarPosture);
+    65
+    66	    WebSocketUtil.shared.addObserver(tag, (message) {
+    67	      if (message is Uint8List) {
+    68	        final result = AppState.shared.parseMessage(message);
+    69	        final msgType = result.$1;
+    70	        if (msgType != null) {
+    71	          switch (msgType) {
+    72	            case .getAvatarPosture:
+
+## app/lib/model/expression_data.dart:110-116 — local defaults are angle 0
+   110	class MotionDataItem {
+   111	  int angle;
+   112	  int speed;
+   113	  int rotate;
+   114
+   115	  MotionDataItem({this.angle = 0, this.speed = 500, this.rotate = 0});
+   116
+
+## app/lib/view/popup/motion.dart:474-481 — displayed yaw/pitch come from local joystick state
+   474	                  motionData.yawServo.angle.toDouble(),
+   475	                  motionData.pitchServo.angle.toDouble(),
+   476	                ),
+   477	                onImmediatelyRelease: (point) {
+   478	                  setState(() {
+   479	                    motionData.yawServo.rotate = 0;
+   480	                    motionData.yawServo.angle = point.dx.toInt();
+   481	                    motionData.pitchServo.angle = point.dy.toInt();
