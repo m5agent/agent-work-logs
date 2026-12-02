@@ -37,6 +37,7 @@
 - `evidence/build-config-compare.md`：IDE / PIO の構成比較と出典
 - `evidence/canvas-psram-notes.md`：canvas の PSRAM 確保経路のソース参照
 - `evidence/issue-thread-latest.md`：今回のコメント原文
+- `evidence/reply.md`：公開した返信原文
 
 ## 未覆盖项
 
@@ -47,5 +48,7 @@
 
 ## 已发布回复
 
-- 返信 1 条（日本語、Issue は `OPEN` のまま。close / push / 他リポジトリ変更なし）。
-- 返信日時と URL は送信後にこの節へ追記する。
+- <https://github.com/m5stack/M5Unified/issues/461#issuecomment-7361669836>（1 条、日本語）
+- 返信は「他のライブラリの差異ではない → 構成差（まず PSRAM）→ PSRAM を切る／PIO を
+  IDE 構成に寄せる」の順。Issue は `OPEN` のまま、close / push / 他リポジトリ変更なし。
+- 返信原文：`evidence/reply.md`
