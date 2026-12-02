@@ -47,3 +47,12 @@
 - Windows / Arduino IDE 2.3.11 の実行：`NOT RUN`（ログの読取りのみ）。
 - バイト列の再比較は今回行っていない。デジタル PCM の一致は
   `records/m5unified/2026-12-02-issue461-sticks3-sound/` の結果をそのまま参照する。
+
+## 已发布回复
+
+- <https://github.com/m5stack/M5Unified/issues/461#issuecomment-7362591396>（1 条、日本語）
+- 结论顺序：ログで板型・入力は正常 → 残るのは音声側かビルド構成 → PIO の `qio_qspi` は
+  StickS3 の Octal PSRAM と不一致 → `psramFound()` の確認と、IDE の PSRAM=Disabled を
+  1 変数で再試験。
+- Issue は `OPEN` のまま。close / push / 他リポジトリ変更なし。
+- 返信原文：`evidence/reply.md`（検証ログの URL を反映済み）。
