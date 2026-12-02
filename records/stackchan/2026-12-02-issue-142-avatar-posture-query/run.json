@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-02",
+  "kind": "issue",
+  "overall_status": "REVIEW",
+  "title": "StackChan #142: read-only yaw/pitch query while AVATAR stays active",
+  "source": {
+    "issue": "https://github.com/m5stack/StackChan/issues/142",
+    "repository": "m5stack/StackChan",
+    "commit": "28b9f0c8bd6acd81cb3c70f1a93c3e373b39d400",
+    "firmware_version": "v1.6.2",
+    "app_version_repo": "1.2.8+32",
+    "app_version_reporter": "1.2.13 build 38",
+    "author": "lostyukino",
+    "state_at_review": "OPEN, no comments"
+  },
+  "hardware": {},
+  "firmware": {
+    "version": "v1.6.2",
+    "commit": "28b9f0c",
+    "branches_at_commit": [
+      "main",
+      "firmware-dev"
+    ],
+    "dependency": "78/xiaozhi-esp32",
+    "dependency_tag": "v2.5.2"
+  },
+  "execution": {
+    "environment": "macOS arm64; read-only source inspection; no device or session created",
+    "device_service_profile": {
+      "device_id": "stackchan",
+      "runtime": "esp32sim",
+      "peripheral_status": "simulated",
+      "frame_size": [
+        320,
+        240
+      ],
+      "features": [
+        "flash",
+        "serial",
+        "screenshot",
+        "input",
+        "qom",
+        "device_state",
+        "storage",
+        "network"
+      ],
+      "network_isolation": "userspace-fixture-only",
+      "host_egress": "deny"
+    },
+    "sessions": []
+  },
+  "checks": [
+    {
+      "name": "avatar_and_ai_agent_are_mutually_exclusive",
+      "status": "PASS",
+      "level": "review",
+      "detail": "firmware/main/main.cpp:30-64 uninstalls all Mooncake apps and destroys Mooncake before startXiaozhi; hal_bridge.cc:112-120 initializes the xiaozhi Application only there; app_avatar.cpp:75 starts the WS avatar only when AVATAR opens"
+    },
+    {
+      "name": "avatar_ws_protocol_has_no_posture_read",
+      "status": "PASS",
+      "level": "review",
+      "detail": "hal_ws_avatar.cpp:49-75 lists 0x14 then 0x18; 0x04 ControlMotion is write-only (243-250); unknown types hit default: break (390)"
+    },
+    {
+      "name": "app_0x15_get_avatar_posture_is_not_implemented_on_device",
+      "status": "PASS",
+      "level": "review",
+      "detail": "msg_type.dart:25 defines 0x15, motion.dart:64 sends it, motion.dart:68-72 has no response handling; firmware enum lacks 0x15; server only relays (web_socket.go:455-460, 747-751) and documents it (README.MD:961)"
+    },
+    {
+      "name": "motion_page_zero_is_local_default",
+      "status": "PASS",
+      "level": "review",
+      "detail": "motion.dart:57-60 initializes MotionData with MotionDataItem(); expression_data.dart:115 defaults angle to 0; values are driven by local joystick state (motion.dart:474-481)"
+    },
+    {
+      "name": "only_pose_read_is_mcp_get_head_angles",
+      "status": "PASS",
+      "level": "review",
+      "detail": "hal_mcp.cpp:28-40 registers self.robot.get_head_angles; read path hal_servo.cpp:89-103 via SCS ReadPos; unit 0.1 deg with /10 truncation; zero from NVS (45-72, 337-357); fallback only when raw outside [0,1000]; pitch clamped to 30..870 (3.0-87.0 deg)"
+    },
+    {
+      "name": "device_activation_and_messaging_model",
+      "status": "PASS",
+      "level": "review",
+      "detail": "server/internal/xiaozhi/xiaozhi.go:408-430 activates the device on xiaozhi.me with serial+MAC; device-side MCP is device=server, gateway=client; /api/messaging/device/tools/* needs a Bearer token and an online device; the public repo does not document how a factory-bound owner obtains that token"
+    },
+    {
+      "name": "owner_device_tools_token_flow",
+      "status": "NOT RUN",
+      "detail": "NOT RUN: no documented owner flow in the public repo; the app MCP access-point page (mcp_page.dart:70-72, 283-310) could not be confirmed as a device-tools credential; needs a bound account and an online AI.Agent session"
+    },
+    {
+      "name": "hardware_validation",
+      "status": "NOT RUN",
+      "detail": "no StackChan available with the reporter's bound account and AVATAR session"
+    },
+    {
+      "name": "virtual_device_validation",
+      "status": "NOT RUN",
+      "detail": "stackchan profile exists and can boot v1.6.2, but AVATAR and the AI Agent both need a live session with the M5/xiaozhi cloud; the profile network is userspace-fixture-only with host egress denied, so that session cannot be established"
+    }
+  ],
+  "references": [
+    "https://github.com/m5stack/StackChan/issues/142",
+    "https://github.com/m5stack/StackChan/blob/28b9f0c8bd6acd81cb3c70f1a93c3e373b39d400/firmware/main/hal/hal_mcp.cpp",
+    "https://github.com/m5stack/StackChan/blob/28b9f0c8bd6acd81cb3c70f1a93c3e373b39d400/firmware/main/main.cpp",
+    "https://github.com/m5stack/StackChan/blob/28b9f0c8bd6acd81cb3c70f1a93c3e373b39d400/firmware/main/hal/hal_servo.cpp",
+    "https://github.com/m5stack/StackChan/blob/28b9f0c8bd6acd81cb3c70f1a93c3e373b39d400/firmware/main/hal/hal_ws_avatar.cpp",
+    "https://github.com/m5stack/StackChan/blob/28b9f0c8bd6acd81cb3c70f1a93c3e373b39d400/app/lib/model/msg_type.dart",
+    "https://github.com/78/xiaozhi-esp32/blob/v2.5.2/docs/mcp-usage.md",
+    "https://github.com/78/xiaozhi-esp32/blob/v2.5.2/docs/mcp-protocol.md",
+    "https://github.com/78/xiaozhi-esp32/issues/1956#issuecomment-4348069251"
+  ]
+}

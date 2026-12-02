@@ -1,0 +1,98 @@
+# m5stack/StackChan @ 28b9f0c — the only firmware pose read path
+
+## firmware/main/hal/hal_mcp.cpp:27-40 — MCP tool self.robot.get_head_angles
+    27	    mclog::tagInfo(_tag, "add robot.get_head_angles tool");
+    28	    mcp_server.AddTool("self.robot.get_head_angles",
+    29	                       "Returns current yaw/pitch in degrees. Neutral position is {yaw:0, pitch:0}.",
+    30	                       std::vector<Property>{}, [this](const PropertyList& properties) -> ReturnValue {
+    31	                           LvglLockGuard lock;  // StackChan motion update is under the lvgl lock
+    32
+    33	                           auto& motion      = GetStackChan().motion();
+    34	                           int current_yaw   = motion.yawServo().getCurrentAngle() / 10;
+    35	                           int current_pitch = motion.pitchServo().getCurrentAngle() / 10;
+    36
+    37	                           auto result = fmt::format(R"({{"yaw": {}, "pitch": {}}})", current_yaw, current_pitch);
+    38	                           mclog::tagInfo(_tag, "get_head_angles: {}", result);
+    39	                           return result;
+    40	                       });
+
+## firmware/main/hal/hal_servo.cpp:45-72 — zero position comes from NVS, default 460/620
+    45	    void get_zero_pos_from_nvs()
+    46	    {
+    47	        _zero_pos     = _config.defaultZeroPos;
+    48	        bool is_valid = false;
+    49
+    50	        {
+    51	            Settings settings(_config.settingNs, false);
+    52	            int nvs_zero_pos = settings.GetInt(_config.settingZeroPositionKey, -1);
+    53
+    54	            // Limit check
+    55	            if (nvs_zero_pos >= _config.rawPosLimit.x && nvs_zero_pos <= _config.rawPosLimit.y) {
+    56	                _zero_pos = nvs_zero_pos;
+    57	                is_valid  = true;
+    58	                mclog::tagInfo(_tag, "id: {} get zero pos: {} from settings", _config.id, _zero_pos);
+    59	            } else {
+    60	                is_valid = false;
+    61	                mclog::tagWarn(_tag, "id: {} get invalid zero pos: {} from settings", _config.id, nvs_zero_pos);
+    62	            }
+    63	        }
+    64
+    65	        if (!is_valid) {
+    66	            _zero_pos = _config.defaultZeroPos;
+    67	            mclog::tagInfo(_tag, "id: {} override zero pos to default: {}", _config.id, _zero_pos);
+    68
+    69	            Settings settings(_config.settingNs, true);
+    70	            settings.SetInt(_config.settingZeroPositionKey, _zero_pos);
+    71	        }
+    72	    }
+
+## firmware/main/hal/hal_servo.cpp:89-103 — each read is an SCS ReadPos with clamped fallback
+    89	    int getCurrentAngle() override
+    90	    {
+    91	        int current_pos = _scs_bus.ReadPos(_config.id);
+    92	        if (!is_raw_pos_valid(current_pos)) {
+    93	            int fallback_angle = uitk::clamp(Servo::getCurrentAngle(), getAngleLimit().x, getAngleLimit().y);
+    94	            mclog::tagWarn(_tag, "id: {} ignore invalid current pos: {}, fallback angle: {}", _config.id, current_pos,
+    95	                           fallback_angle);
+    96	            return fallback_angle;
+    97	        }
+    98
+    99	        int angle = raw_pos_to_angle(current_pos);
+   100	        angle     = uitk::clamp(angle, getAngleLimit().x, getAngleLimit().y);
+   101	        // mclog::tagInfo(_tag, "id: {} current pos: {} angle: {}", _id, current_pos, angle);
+   102	        return angle;
+   103	    }
+
+## firmware/main/hal/hal_servo.cpp:200-208 — validity check and raw->0.1deg conversion
+   200	    {
+   201	        return raw_pos >= _config.rawPosLimit.x && raw_pos <= _config.rawPosLimit.y;
+   202	    }
+   203
+   204	    int raw_pos_to_angle(int raw_pos) const
+   205	    {
+   206	        return (raw_pos - _zero_pos) * 5 * 10 / 16;
+   207	    }
+   208
+
+## firmware/main/hal/hal_servo.cpp:337-357 — yaw/pitch limits (-1280..1280, 30..870) and defaults
+   337	    ServoConfig_t yaw_servo_config;
+   338	    yaw_servo_config.id                     = 1;
+   339	    yaw_servo_config.defaultZeroPos         = 460;
+   340	    yaw_servo_config.angleLimit             = Vector2i(-1280, 1280);
+   341	    yaw_servo_config.rawPosLimit            = Vector2i(0, 1000);
+   342	    yaw_servo_config.settingNs              = "servo";
+   343	    yaw_servo_config.settingZeroPositionKey = "zero_pos_1";
+   344	    yaw_servo_config.enablePwmMode          = true;
+   345
+   346	    ServoConfig_t pitch_servo_config;
+   347	    pitch_servo_config.id                     = 2;
+   348	    pitch_servo_config.defaultZeroPos         = 620;
+   349	    pitch_servo_config.angleLimit             = Vector2i(30, 870);
+   350	    pitch_servo_config.rawPosLimit            = Vector2i(0, 1000);
+   351	    pitch_servo_config.settingNs              = "servo";
+   352	    pitch_servo_config.settingZeroPositionKey = "zero_pos_2";
+   353	    pitch_servo_config.enableStallProtection  = true;
+   354
+   355	    auto yaw_servo   = std::make_unique<ScsServo>(yaw_servo_config);
+   356	    auto pitch_servo = std::make_unique<ScsServo>(pitch_servo_config);
+   357	    auto motion      = std::make_unique<Motion>(std::move(yaw_servo), std::move(pitch_servo));
