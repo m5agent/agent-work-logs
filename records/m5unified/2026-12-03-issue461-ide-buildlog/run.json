@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-03",
+  "timezone": "Asia/Shanghai",
+  "kind": "issue",
+  "overall_status": "REVIEW",
+  "title": "M5Unified #461 follow-up: Arduino IDE build log shows no third-party library, the IDE/PIO gap is build config",
+  "source": {
+    "repository": "m5stack/M5Unified",
+    "issue": "https://github.com/m5stack/M5Unified/issues/461",
+    "issue_author": "Senshu-hiro2",
+    "state": "OPEN",
+    "language": "ja",
+    "latest_comment_attachment": "https://github.com/user-attachments/files/35770002/Arduino-IDE-log.txt",
+    "latest_comment_screenshot": "https://github.com/user-attachments/assets/70bc1a84-60be-4450-82bc-1000a2e60a0c"
+  },
+  "hardware": {
+    "status": "NOT RUN",
+    "reason": "No physical M5StickS3. Acoustics, analog PA, speaker and supply behavior are not covered."
+  },
+  "firmware": {
+    "boards": [
+      "m5stack:esp32:m5stack_sticks3 (reporter, Arduino IDE build log)",
+      "esp32-s3-devkitc-1 (reporter, PIO env m5sticks3)"
+    ],
+    "m5unified": "0.3.1 (fb20bf98cf73416bf15e004cd4b2237972900f7d)",
+    "m5gfx": "0.3.1 (504242a08f9f0518455596316cd83e92c66aeb10)",
+    "core": {
+      "reporter_ide": "m5stack 3.3.10, esp-x32 2601, xtensa-esp32s3-elf-g++ 14.2.0, -Os, PSRAM=opi, qio 80 MHz",
+      "reporter_pio": "pioarduino 53.03.13 / framework-arduinoespressif32 3.1.3, toolchain 13.2.0, -O2, no PSRAM, dio 40 MHz merged"
+    },
+    "libraries_reported": [
+      "M5Unified@0.3.1",
+      "M5GFX@0.3.1",
+      "Preferences@3.3.10"
+    ],
+    "sizes": {
+      "ide_sketch_bytes": 1236083,
+      "ide_global_bytes": 87616,
+      "pio_flash_bytes": 1223120,
+      "pio_ram_bytes": 85288
+    }
+  },
+  "execution": {
+    "environment": "macOS arm64; no build or device run this round; analysis of the reporter's build log, the public platformio.ini and the M5Unified/M5GFX 0.3.0->0.3.1 diffs",
+    "commands": [],
+    "verified_at": "2026-12-03T00:00Z"
+  },
+  "checks": [
+    {
+      "layer": "source",
+      "status": "PASS",
+      "detail": "The reporter's log resolves only M5Unified@0.3.1, M5GFX@0.3.1 and Preferences@3.3.10; no third-party library is compiled. Link succeeds at 1,236,083 bytes (36%)."
+    },
+    {
+      "layer": "source",
+      "status": "PASS",
+      "detail": "PIO env m5sticks3 uses board esp32-s3-devkitc-1 (no PSRAM), -O2, framework 3.1.3; IDE uses PSRAM=opi, -Os, core 3.3.10, g++ 14.2.0; library commits are identical."
+    },
+    {
+      "layer": "source",
+      "status": "PASS",
+      "detail": "M5Unified 0.3.0->0.3.1 changes the StickS3 audio path only in the M5PM1 0x16 GPIO3 clear (1<<3 -> 0x03<<6); public channel tone()/mixer code is unchanged."
+    },
+    {
+      "layer": "source",
+      "status": "PASS",
+      "detail": "M5Canvas canvas(&M5.Display) sets _psram=true (src/M5GFX.h:319); with PSRAM the 240x135 canvas is allocated from PSRAM, without it SpriteBuffer falls back to DMA/internal RAM (SpriteBuffer.inl:133-138)."
+    },
+    {
+      "layer": "hardware",
+      "status": "NOT RUN",
+      "detail": "No physical M5StickS3; sound, analog PA and supply were not observed."
+    },
+    {
+      "layer": "reporter_environment",
+      "status": "NOT RUN",
+      "detail": "Windows / Arduino IDE 2.3.11 / m5stack:esp32 3.3.10 was not available; only the attached log was read."
+    },
+    {
+      "layer": "virtual-device",
+      "status": "NOT RUN",
+      "detail": "Not used this round: the virtual StickS3 runs esp32:esp32 3.3.13 and does not model the IDE-only PSRAM canvas path or analog audio. The digital PCM comparison was done in records/m5unified/2026-12-02-issue461-sticks3-sound/."
+    },
+    {
+      "layer": "root_cause",
+      "status": "NOT RUN",
+      "detail": "Root cause not identified; the reply asks for a one-variable hardware test (PSRAM off, then PIO with PSRAM/-Os)."
+    }
+  ],
+  "evidence": [
+    "evidence/arduino-ide-log-key-lines.txt",
+    "evidence/build-config-compare.md",
+    "evidence/canvas-psram-notes.md",
+    "evidence/source-diff-pm1.txt",
+    "evidence/issue-thread-latest.md"
+  ],
+  "notes": [
+    "The issue stays OPEN; nothing was pushed upstream and no other repository was modified.",
+    "Only one Japanese reply is posted for this new comment.",
+    "The record is code-level verification only; no runtime validation is claimed."
+  ]
+}
