@@ -1,0 +1,50 @@
+   842	static int m5ioe1_adc_setup(struct m5ioe1_priv *m5ioe1)
+   843	{
+   844	    struct device *dev = &m5ioe1->i2c->dev;
+   845	    struct iio_dev *indio_dev;
+   846	    struct m5ioe1_priv *priv;
+   847	    int ret;
+   848	    unsigned int vref_l, vref_h;
+   849	
+   850	    indio_dev = devm_iio_device_alloc(dev, sizeof(*priv));
+   851	    if (!indio_dev)
+   852	        return -ENOMEM;
+   853	
+   854	    priv = iio_priv(indio_dev);
+   855	    *priv = *m5ioe1;
+   856	
+   857	    indio_dev->name = m5ioe1->i2c->name;
+   858	    indio_dev->modes = INDIO_DIRECT_MODE;
+   859	    indio_dev->info = &m5ioe1_iio_info;
+   860	    indio_dev->channels = m5ioe1_iio_channels;
+   861	    indio_dev->num_channels = ARRAY_SIZE(m5ioe1_iio_channels);
+   862	
+   863	    ret = regmap_read(m5ioe1->regmap, M5IOE1_REF_VOLT_L, &vref_l);
+   864	    if (ret) {
+   865	        dev_err(dev, "Failed to read REF_VOLT_L: %d\n", ret);
+   866	        return ret;
+   867	    }
+   868	
+   869	    ret = regmap_read(m5ioe1->regmap, M5IOE1_REF_VOLT_H, &vref_h);
+   870	    if (ret) {
+   871	        dev_err(dev, "Failed to read REF_VOLT_H: %d\n", ret);
+   872	        return ret;
+   873	    }
+   874	
+   875	    m5ioe1->vref_mv = vref_l | (vref_h << 8);
+   876	    if (m5ioe1->vref_mv == 0)
+   877	        m5ioe1->vref_mv = 3300;
+   878	
+   879	    dev_info(dev, "Reference voltage: %u mV\n", m5ioe1->vref_mv);
+   880	
+   881	    ret = devm_iio_device_register(dev, indio_dev);
+   882	    if (ret) {
+   883	        dev_err(dev, "Failed to register IIO device: %d\n", ret);
+   884	        return ret;
+   885	    }
+   886	
+   887	    dev_info(dev, "ADC device registered with %d channels\n",
+   888	         indio_dev->num_channels);
+   889	
+   890	    return 0;
+   891	}

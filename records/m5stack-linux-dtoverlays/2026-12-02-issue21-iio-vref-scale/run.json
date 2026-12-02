@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-02",
+  "kind": "issue",
+  "overall_status": "PASS",
+  "title": "m5stack/m5stack-linux-dtoverlays #21: M5IOE1 IIO private data is a stale struct copy, so in_voltage*_scale is 0 until a VREF raw read patches the copy; reproduced on a hosted harness and the reported fix validated",
+  "source": {
+    "issue": "https://github.com/m5stack/m5stack-linux-dtoverlays/issues/21",
+    "repository": "m5stack/m5stack-linux-dtoverlays",
+    "base_branch": "main",
+    "base_commit": "a3fd3e83c0247e16e194e7e40f7fc1f5be933dd4",
+    "author": "OyczE",
+    "created_at": "2026-12-02T12:56:48Z",
+    "state": "OPEN",
+    "comments_before": 0
+  },
+  "hardware": {},
+  "firmware": {
+    "file": "modules/m5ioe1-1.0/m5ioe1.c",
+    "sha256": "31205081717c4051808458a37149ec26f99a1f12bb3cb187cef6dc178977f9b3",
+    "lines": 1452
+  },
+  "execution": {
+    "environment": "macOS arm64; no Cardputer Zero hardware; Device Service cardputer-zero profile supported=false creatable=false backend_ready=false (__missing_qemu__/__missing_rom__); no Linux kernel headers; docker daemon unusable (read-only containerd metadata store)",
+    "method": "hosted harness: real m5ioe1.c compiled against stub kernel/regmap/IIO headers; m5ioe1_probe() executed against a 256-byte register file, then m5ioe1_iio_read_raw() called directly",
+    "task_id": "",
+    "session_id": ""
+  },
+  "checks": [
+    {
+      "name": "stale_copy_reproduced",
+      "status": "PASS",
+      "evidence": "stock a3fd3e8: PROBE_STATE parent->vref_mv=3388 iio_copy->vref_mv=0; in_voltage0_raw=2424; first scale=0.000000000; after VREF raw=3388 scale=0.827148438 — identical to the issue report"
+    },
+    {
+      "name": "vref_read_patches_the_copy",
+      "status": "PASS",
+      "evidence": "POST_VREF iio_copy->vref_mv=3388 with same_object=0, i.e. the write at m5ioe1.c:722 lands in the copy, matching the reported side effect"
+    },
+    {
+      "name": "reported_fix_validated",
+      "status": "PASS",
+      "evidence": "patches/0001-iio-hold-parent-pointer.patch applied: first scale=0.827148438, unchanged after VREF raw"
+    },
+    {
+      "name": "residual_zero_vref_guard_missing",
+      "status": "PASS",
+      "evidence": "after zeroing REF_VOLT registers and reading VREF raw, scale returns to 0.000000000 both before and after the fix; setup has the 3300 fallback at m5ioe1.c:876-877 but the runtime path at m5ioe1.c:721-722 does not"
+    },
+    {
+      "name": "kernel_build",
+      "status": "NOT RUN",
+      "evidence": "no kernel headers on host; docker daemon cannot start containers (read-only containerd metadata store)"
+    },
+    {
+      "name": "hardware_validation",
+      "status": "NOT RUN",
+      "evidence": "no Cardputer Zero; author's PASS log accepted but not independently repeated"
+    },
+    {
+      "name": "virtual_device_validation",
+      "status": "NOT RUN",
+      "evidence": "cardputer-zero profile not creatable and not an ESP32 firmware target; IIO/regmap/mutex semantics cannot be exercised without a kernel"
+    },
+    {
+      "name": "lock_semantics",
+      "status": "NOT RUN",
+      "evidence": "stub mutex_* are no-ops; copied-mutex impact assessed from Documentation/locking/mutex-design.rst only"
+    }
+  ],
+  "artifacts": {
+    "record": "records/m5stack-linux-dtoverlays/2026-12-02-issue21-iio-vref-scale/",
+    "patch": "patches/0001-iio-hold-parent-pointer.patch",
+    "harness": "code/harness.c",
+    "run": "code/run.sh"
+  }
+}

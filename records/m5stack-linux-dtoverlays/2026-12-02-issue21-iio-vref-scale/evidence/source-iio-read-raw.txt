@@ -1,0 +1,31 @@
+   788	static int m5ioe1_iio_read_raw(struct iio_dev *indio_dev,
+   789	                   struct iio_chan_spec const *chan,
+   790	                   int *val, int *val2, long mask)
+   791	{
+   792	    struct m5ioe1_priv *m5ioe1 = iio_priv(indio_dev);
+   793	    int ret;
+   794	
+   795	    switch (mask) {
+   796	    case IIO_CHAN_INFO_RAW:
+   797	        ret = m5ioe1_adc_read_raw(m5ioe1, chan->channel, val);
+   798	        if (ret < 0)
+   799	            return ret;
+   800	
+   801	        return IIO_VAL_INT;
+   802	
+   803	    case IIO_CHAN_INFO_SCALE:
+   804	        if (chan->type == IIO_VOLTAGE) {
+   805	            *val = m5ioe1->vref_mv;
+   806	            *val2 = M5IOE1_ADC_RESOLUTION;
+   807	            return IIO_VAL_FRACTIONAL_LOG2;
+   808	        } else if (chan->type == IIO_TEMP) {
+   809	            *val = 1;
+   810	            return IIO_VAL_INT;
+   811	        }
+   812	
+   813	        return -EINVAL;
+   814	
+   815	    default:
+   816	        return -EINVAL;
+   817	    }
+   818	}
