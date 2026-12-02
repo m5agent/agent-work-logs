@@ -125,7 +125,7 @@ arduino-cli compile --fqbn m5stack:esp32:m5stack_stickc_plus2 <sketch> -v
 > - 0.3.1 は M5GFX 0.3.1 を要求します（`depends=M5GFX (>=0.3.1)`）。M5GFX が 0.3.0 のまま
 >   残っていないかも併せてご確認ください。
 >
-> 検証ログ: <permalink>
+> 検証ログ: https://github.com/m5agent/agent-work-logs/blob/0edded945c54f878755bca1825bc2ce121425061/records/m5unified/2026-12-02-issue461-arduino-link/report.md
 
 ## 6. 边界与规矩
 
