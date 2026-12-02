@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-02",
+  "kind": "issue",
+  "overall_status": "PARTIAL",
+  "title": "m5stack/m5stack-linux-dtoverlays #21 follow-up: author supplies real W=1 build, physical first-read and dynamic lockdep evidence; revised patch removes the runtime VREF write and is re-verified on a hosted harness",
+  "source": {
+    "issue": "https://github.com/m5stack/m5stack-linux-dtoverlays/issues/21",
+    "author_comment": "https://github.com/m5stack/m5stack-linux-dtoverlays/issues/21#issuecomment-7359914242",
+    "author_comment_id": 7359914242,
+    "repository": "m5stack/m5stack-linux-dtoverlays",
+    "base_branch": "main",
+    "base_commit": "a3fd3e83c0247e16e194e7e40f7fc1f5be933dd4",
+    "author": "OyczE",
+    "files": {
+      "thread_attachment_patch": {
+        "url": "https://github.com/user-attachments/files/35743967/0002-m5ioe1-iio-share-parent-state.patch",
+        "sha256": "53476954b2704d85efa8e679932df147b937a9bbe8c27567664ac4378cbc7b3d",
+        "note": "pre-revision patch still attached to the first author comment"
+      },
+      "evidence_archive": {
+        "url": "https://github.com/user-attachments/files/35768203/m5ioe1-issue21-hardware-evidence-20261202.zip",
+        "sha256": "8239abbb6ac7d0daa3d2b22f04ae7385e6ed9a1f49b7e4cdc412226cd91d98fe",
+        "size_bytes": 180805,
+        "matches_claim": true
+      },
+      "revised_patch": {
+        "path": "patches/0002-m5ioe1-iio-share-parent-state.patch",
+        "sha256": "1cc9c83c2d624f26ba36246798e7af658b4de53335ad24dfc87ea250fe5d88c8",
+        "bytes_identical_to_archive_copy": true,
+        "matches_claim": true
+      }
+    }
+  },
+  "hardware": {},
+  "firmware": {
+    "file": "modules/m5ioe1-1.0/m5ioe1.c",
+    "sha256": "31205081717c4051808458a37149ec26f99a1f12bb3cb187cef6dc178977f9b3",
+    "lines": 1452,
+    "patched_sha256": "d77b91484d5688751318d823e83cc30b9c83007d6ee422ba2c0ff0a4cfa1eb21"
+  },
+  "execution": {
+    "environment": "macOS arm64, clang; no CardputerZero hardware; Device Service cardputer-zero supported=false creatable=false backend_ready=false (separate Linux backend); no Linux 6.18 kernel headers; container runtime unusable",
+    "method": "hosted harness: real m5ioe1.c compiled against stub kernel/regmap/IIO headers; m5ioe1_probe() then m5ioe1_iio_read_raw() on stock and on the revised author patch; plus byte-level review of the author evidence archive",
+    "commands": [
+      "git apply --check patches/0002-m5ioe1-iio-share-parent-state.patch",
+      "code/harness/run.sh"
+    ]
+  },
+  "checks": [
+    {
+      "name": "archive_hash_matches_claim",
+      "status": "PASS",
+      "evidence": "zip sha256 8239abbb...d98fe equals the comment claim; all 6 hashes listed in the archive README verify with shasum -c"
+    },
+    {
+      "name": "revised_patch_hash_matches_claim",
+      "status": "PASS",
+      "evidence": "archive copy sha256 1cc9c83c...d88c8 equals the comment claim; the in-thread attachment is still the pre-revision 53476954... file"
+    },
+    {
+      "name": "patch_applies_to_current_main",
+      "status": "PASS",
+      "evidence": "git apply --check against main a3fd3e8 source: 4 hunks applied with offsets +1/+1/-1/-1, rc=0, no rejects"
+    },
+    {
+      "name": "runtime_vref_write_removed",
+      "status": "PASS",
+      "evidence": "after apply the only vref_mv writer is probe at m5ioe1.c:879 plus the 0->3300 fallback at :880-881; iio_priv() only at :795 and :858"
+    },
+    {
+      "name": "first_scale_read_valid",
+      "status": "PASS",
+      "evidence": "patched: in_voltage0_scale(first)=0.827148438 and unchanged after VREF raw; stock: 0.000000000 then 0.827148438"
+    },
+    {
+      "name": "zero_vref_regression_closed",
+      "status": "PASS",
+      "evidence": "forced zero-VREF raw read: patched keeps 0.827148438, stock drops to 0.000000000 - the previous residual hazard is gone by construction"
+    },
+    {
+      "name": "lockdep_evidence_internally_consistent",
+      "status": "PASS",
+      "evidence": "run2 identity srcversion 4BCCF880... and ko sha256 8895156... match the comment; 8 CONFIGs =y; debug_locks 1->1; locking-errors and dmesg.delta 0 bytes; /proc/lockdep shows &m5ioe1->lock OPS 56016 (4 per sequence) and the parent->regmap edge"
+    },
+    {
+      "name": "inline_ab_numbers_traceable",
+      "status": "FAIL",
+      "evidence": "comment block 2442/0.814453125/3333 matches neither m5ioe1-iio-fixed.txt (2444/0.813720703/3336, srcversion 8A6F1769...) nor lockdep-run2/first-scale.txt (2438/0.814453125/3336, srcversion 4BCCF880...); values from two runs are mixed"
+    },
+    {
+      "name": "vref_channel_scale_abi",
+      "status": "REVIEW",
+      "evidence": "M5IOE1_ADC_CHANNEL sets RAW|SCALE for VREF (m5ioe1.c:828-844); in_voltage5_scale=vref/4096 on a mV raw value gives 2714.6 mV for a 3336 mV reading (stock 2802.4 for 3388)"
+    },
+    {
+      "name": "w1_build_independently_verifiable",
+      "status": "REVIEW",
+      "evidence": "log is a UTF-16LE PowerShell transcript with the compiler stderr wrapped in a NativeCommandError record; shows CC [M]/LD [M] but no make command line or ko hash; warning lines 411/1077 vs main 407/1065 imply a different source snapshot"
+    },
+    {
+      "name": "kernel_build",
+      "status": "NOT RUN",
+      "evidence": "no Linux 6.18 headers and no working container runtime on this host"
+    },
+    {
+      "name": "physical_first_read",
+      "status": "NOT RUN",
+      "evidence": "no CardputerZero hardware; author log reviewed only"
+    },
+    {
+      "name": "dynamic_lockdep",
+      "status": "NOT RUN",
+      "evidence": "no debug kernel / hardware; author tarballs reviewed only"
+    }
+  ],
+  "publication": {
+    "comment": "pending at record time; posted as a single English comment, issue left OPEN, no push to the upstream repository"
+  }
+}

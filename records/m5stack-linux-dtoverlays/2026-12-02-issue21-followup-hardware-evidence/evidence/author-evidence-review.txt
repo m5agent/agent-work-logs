@@ -1,0 +1,81 @@
+# Author evidence cross-check, m5stack/m5stack-linux-dtoverlays#21
+# reviewer: m5agent; reviewed 2026-12-02T21:53Z; author comment 7359914242 (21:52:51Z)
+
+## 1. A/B first-read numbers: comment inline block vs the two attached logs
+
+comment inline block:
+  voltage0_raw=2442
+  voltage0_scale_before_vref=0.814453125
+  voltage5_vref_raw=3333
+  voltage0_scale_after_vref=0.814453125
+
+evidence/m5ioe1-iio-fixed.txt  (module_srcversion=8A6F1769245F84FB4C5A4BF):
+  voltage0_raw=2444
+  voltage0_scale_before_vref=0.813720703
+  voltage5_vref_raw=3336
+  voltage0_scale_after_vref=0.813720703
+
+evidence/lockdep-run2/first-scale.txt  (module_srcversion=4BCCF8809B146DE684F1905):
+  voltage0_raw=2438
+  voltage0_scale_before_vref=0.814453125
+  voltage5_vref_raw=3336
+  voltage0_scale_after_vref=0.814453125
+
+scale is latched_vref/4096:
+  0.814453125 * 4096 = 3336
+  0.813720703 * 4096 = 3333
+
+fixed.txt            : latched 3333, ADC-measured VREF 3336  -> self-consistent
+run2 first-scale.txt : latched 3336, ADC-measured VREF 3336  -> self-consistent
+comment block        : scale(3336) paired with VREF raw 3333, raw 2442 in neither file
+                     -> values from two runs mixed; no module_srcversion stated
+
+Both attached logs do show the claimed invariant: scale identical before/after the VREF raw read.
+
+## 2. Lockdep run2 checks
+
+identity.txt          : kernel=6.18.39-v8, srcversion=4BCCF8809B146DE684F1905,
+                        m5ioe1.ko.xz sha256=889515614a03f4cd22647a331085680e6c7cd26d249847c8b5e826b494a19242
+                        (matches the comment's module identity)
+kernel.config         : CONFIG_PROVE_LOCKING / DEBUG_LOCK_ALLOC / DEBUG_MUTEXES / DEBUG_LOCKDEP /
+                        DEBUG_ATOMIC_SLEEP / LOCK_STAT / IKCONFIG / IKCONFIG_PROC all =y
+lockdep-stats before  : debug_locks: 1; lock-classes 1556
+lockdep-stats after   : debug_locks: 1; lock-classes 1572
+locking-errors.txt    : 0 bytes
+dmesg.delta.txt       : 0 bytes
+result.txt            : sequences_total=14000, locking_errors=0, PASS
+lockdep-relevant.txt  : "&m5ioe1->lock"                OPS 56016 FD 36 BD 6
+                        "m5ioe1:276:(&m5ioe1_regmap_config)->lock" OPS 168114
+                        edge &m5ioe1->lock -> m5ioe1 regmap lock present, no cycle reported
+56016 / 14000 = 4.0 lock acquisitions per sequence -> the ADC mutex is genuinely exercised,
+not merely registered.
+
+## 3. W=1 build log
+
+- UTF-16LE PowerShell transcript; compiler stderr arrives wrapped in a PowerShell
+  NativeCommandError record ("docker : m5ioe1.c: In function ...").
+- Build steps present: CC [M] m5ioe1.o -> MODPOST -> CC .module-common.o -> LD [M] m5ioe1.ko.
+- Warnings at m5ioe1.c:1077:9 ("variable 'arg' set but not used") and m5ioe1.c:411:13
+  ("m5ioe1_gpio_set_void defined but not used").
+  Current main carries these at 1065 and 407, so the Buildroot snapshot
+  (m5stack-dtoverlays-4f7aeee9...) is not the main commit; the patch adds no warning of its own.
+- Log does not contain the make invocation (so W=1 itself is inferred, not shown) nor a hash of
+  the produced m5ioe1.ko.
+
+## 4. VREF channel ABI (existing wart, now visible)
+
+M5IOE1_ADC_CHANNEL() sets IIO_CHAN_INFO_RAW|SCALE for every channel incl. VREF
+(m5ioe1.c:828-844). So in_voltage5_scale = vref/4096 on a channel whose raw value is already mV:
+  fixed.txt numbers: 3336 * 0.813720703 = 2714.6 mV
+  stock numbers    : 3388 * 0.827148438 = 2802.4 mV
+Neither is the measured 3336/3388 mV, so any userspace applying scale to channel 5 gets a wrong
+voltage. Pre-existing, but with probe as the single vref owner the two values no longer coincide,
+so the inconsistency is now observable.
+
+## 5. Encoding note
+
+`m5ioe1-w1-build.txt` was shipped in the archive as UTF-16LE with CRLF (original sha256
+e18973a4077cd5a11e6eceda72b4598f5626252345491fb6fbb0e82a8bfd5ded, bytes identical to the
+archive copy, verified). It is stored here transcoded to UTF-8/CRLF-stripped so the record
+passes the strict UTF-8 publication check; the content is otherwise unmodified.
+Trailing spaces were also stripped from that transcript; no other edits.
