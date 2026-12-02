@@ -59,3 +59,8 @@ Issue 保持 `OPEN`，未关闭、未 push 上游、未改他人仓库，只发 
   `esp32:esp32@3.3.13` + arduino-cli，库代码相同但核心版本不同。
 - M5Unified 0.3.1 + M5GFX 0.3.0 的错配组合：`NOT RUN`（0.3.1 声明要求 M5GFX >= 0.3.1）。
 - 复位后 M5PM1 `0x16` 保留非 0 的硬件状态：`NOT RUN`；虚拟模型观察到 0。
+
+## 已发布回复
+
+- <https://github.com/m5stack/M5Unified/issues/461#issuecomment-7348418396>（1 条，日语；Issue 仍 `OPEN`，未关闭、未 push 上游、未改他人仓库）
+- 回复中引用的公开记录：commit `b60d999b`（报告发布时）；回复原文见 `evidence/reply.md`
