@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-02",
+  "kind": "pr_review",
+  "overall_status": "PASS",
+  "title": "m5stack/esphome#6 follow-up: LED brightness written with every colour",
+  "source": {
+    "issue": "",
+    "pull_request": "https://github.com/m5stack/esphome/pull/6",
+    "repository": "m5stack/esphome",
+    "base_branch": "m5-dev",
+    "head_commit": "5f3dbe2ebc146695ec3f69266a79e7068c8386ae",
+    "previous_head_commit": "f22d7f3b3c63a129f5f1082dc4306616d0f83b38",
+    "published_reply": ""
+  },
+  "hardware": {},
+  "firmware": {
+    "board": "m5stack-cores3",
+    "target": "esp32s3 (esp32-idf, ESP-IDF 5.5.6)",
+    "probe_build_config": "code/pr6-probe.yaml",
+    "probe_source_bin_sha256": "e89e0f725e35832b90010a15dc9d8eb07409e2d0ff2114d3b73598e143795656",
+    "probe_source_bin_size": 322192,
+    "probe_composed_firmware_sha256": "2d6a553c3827a5437f8b09317b4c8e1a501f27e81b02d7c2e98405acb2a37cb3",
+    "firmware_padding": "16 MB padded 0xFF by Device Service import"
+  },
+  "execution": {
+    "environment": "macOS arm64; ESPHome 2026.11.0-dev; ESP-IDF 5.5.6; local Device Service cores3 QEMU profile with roller485 Unit model on PORT.A",
+    "session_id": "0b94b1801cf14d3ea43403dd25ab5edc",
+    "artifact_id": "e89e0f725e35832b90010a15dc9d8eb07409e2d0ff2114d3b73598e143795656",
+    "firmware_id": "2d6a553c3827a5437f8b09317b4c8e1a501f27e81b02d7c2e98405acb2a37cb3"
+  },
+  "checks": [
+    {
+      "name": "host unit tests",
+      "command": "script/cpp_unit_test.py m5_unit_roller485",
+      "result": "PASS",
+      "detail": "22/22 tests from 6 suites, including LaterColoursSetTheModeAndBrightnessAgain"
+    },
+    {
+      "name": "full esp32-idf build",
+      "command": "python -m esphome compile pr6-probe.yaml",
+      "result": "PASS",
+      "detail": "m5stack-cores3; factory.bin 322192 bytes; app 0x3ea90 bytes"
+    },
+    {
+      "name": "0x12 menu-reset probe",
+      "command": "guest write 0x12=20; light.turn_on; read 0x12/0x33 over I2C",
+      "result": "PASS",
+      "detail": "0x12 read back 100 and 0x33 read back 1 after the next colour write"
+    },
+    {
+      "name": "0x33 mode probe",
+      "command": "guest write 0x33=0; light.turn_on; read 0x33 over I2C",
+      "result": "PASS",
+      "detail": "0x33 read back 1; prior fix still effective"
+    },
+    {
+      "name": "clang-tidy naming",
+      "command": "source inspection",
+      "result": "PASS",
+      "detail": "to_byte_ renamed to to_byte at definition and call sites; clang-tidy itself NOT RUN"
+    }
+  ],
+  "limits": [
+    "No physical Roller485: LED optics, motor, stall, encoder and RS485 electrical/frame layers NOT RUN",
+    "0x12 restore verified at register level only, not visually",
+    "clang-tidy not executed locally; build and tests pass",
+    "The Unit model reports firmware version 3; the author's unit reports 1"
+  ],
+  "artifacts": {
+    "probe_lines": "evidence/01-probe-lines.txt",
+    "serial_console": "evidence/02-serial-console.txt",
+    "host_tests": "evidence/03-host-tests.log",
+    "build_summary": "evidence/04-build-summary.txt",
+    "firmware_hashes": "evidence/05-firmware-hashes.txt",
+    "unit_state": "evidence/06-unit-state.json",
+    "commit_diff": "evidence/07-commit-diff-summary.txt"
+  }
+}

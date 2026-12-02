@@ -1,0 +1,117 @@
+esphome:
+  name: roller485-pr6-probe
+  on_boot:
+    priority: -100
+    then:
+      - script.execute: menu_probe
+
+esp32:
+  board: m5stack-cores3
+  framework:
+    type: esp-idf
+
+logger:
+  level: DEBUG
+  hardware_uart: UART0
+  baud_rate: 115200
+
+i2c:
+  id: port_a
+  sda: 2
+  scl: 1
+  frequency: 100kHz
+
+m5_unit_roller485:
+  id: roller
+  update_interval: 1s
+
+sensor:
+  - platform: m5_unit_roller485
+    speed:
+      name: Roller speed
+      id: s_speed
+    position:
+      name: Roller position
+      id: s_pos
+    current:
+      name: Roller current
+      id: s_cur
+
+text_sensor:
+  - platform: m5_unit_roller485
+    status:
+      name: Roller status
+      id: t_status
+
+switch:
+  - platform: m5_unit_roller485
+    motor:
+      name: Roller motor
+      id: sw_motor
+      restore_mode: ALWAYS_OFF
+    stall_protection:
+      name: Roller stall protection
+      id: sw_stall
+
+select:
+  - platform: m5_unit_roller485
+    mode:
+      name: Roller mode
+      id: sel_mode
+
+light:
+  - platform: m5_unit_roller485
+    name: Roller LED
+    id: l_led
+    gamma_correct: 1.0
+    default_transition_length: 0s
+
+# One-shot menu simulation. 0x33 is the unit's rgb_show_mode, 0x12 its RGB
+# brightness. The unit's own menu can change both; write the register directly
+# to reproduce that, then let the light write a colour.
+script:
+  - id: menu_probe
+    then:
+      - delay: 8s
+      - lambda: |-
+          bool ok = id(roller).write_byte(0x33, 0);
+          uint8_t v = 0xFF;
+          bool rok = id(roller).read_byte(0x33, &v);
+          ESP_LOGI("probe", "MENU33 set=0 ok=%d read=%u rok=%d", ok, v, rok);
+
+      - delay: 2s
+      - light.turn_on:
+          id: l_led
+          brightness: 100%
+          red: 100%
+          green: 0%
+          blue: 0%
+
+      - delay: 2s
+      - lambda: |-
+          uint8_t mode = 0xFF, bright = 0xFF;
+          bool mok = id(roller).read_byte(0x33, &mode);
+          bool bok = id(roller).read_byte(0x12, &bright);
+          ESP_LOGI("probe", "AFTER-LIGHT mode=%u (mok=%d) brightness=%u (bok=%d)", mode, mok, bright, bok);
+
+      - delay: 4s
+      - lambda: |-
+          bool ok = id(roller).write_byte(0x12, 20);
+          uint8_t v = 0xFF;
+          bool rok = id(roller).read_byte(0x12, &v);
+          ESP_LOGI("probe", "MENU12 set=20 ok=%d read=%u rok=%d", ok, v, rok);
+
+      - delay: 2s
+      - light.turn_on:
+          id: l_led
+          brightness: 100%
+          red: 0%
+          green: 0%
+          blue: 100%
+
+      - delay: 2s
+      - lambda: |-
+          uint8_t mode = 0xFF, bright = 0xFF;
+          bool mok = id(roller).read_byte(0x33, &mode);
+          bool bok = id(roller).read_byte(0x12, &bright);
+          ESP_LOGI("probe", "AFTER-LIGHT2 mode=%u (mok=%d) brightness=%u (bok=%d)", mode, mok, bright, bok);
