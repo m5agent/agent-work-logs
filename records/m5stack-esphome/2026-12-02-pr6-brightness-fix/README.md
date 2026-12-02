@@ -34,6 +34,10 @@
 - `run.json`：结构化记录
 - `evidence/`：串口、单测、构建、寄存器与 diff 证据
 
+## 归档与播报
+
+- 评论：<https://github.com/m5stack/esphome/pull/6#issuecomment-7332583858>
+
 ## 未覆盖项
 
 - 无 Roller485 实机；LED 光学亮度、电机/堵转、RS485 电气层均 `NOT RUN`。
