@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-03",
+  "timezone": "Asia/Shanghai",
+  "kind": "issue",
+  "overall_status": "REVIEW",
+  "title": "M5Unified #461 follow-up: button log matches v1.9.6 and confirms board/input; PIO uses qio_qspi while StickS3 PSRAM is octal",
+  "source": {
+    "repository": "m5stack/M5Unified",
+    "issue": "https://github.com/m5stack/M5Unified/issues/461",
+    "issue_author": "Senshu-hiro2",
+    "state": "OPEN",
+    "language": "ja",
+    "latest_comment_id": "IC_kwDOGL8F788AAAABttXsvg",
+    "latest_comment_at": "2026-12-02T23:48:02Z",
+    "reply_comment": "pending"
+  },
+  "hardware": {
+    "status": "NOT RUN",
+    "reason": "No physical M5StickS3. Acoustics, analog PA, speaker and supply behavior are not covered."
+  },
+  "firmware": {
+    "boards": [
+      "m5stack:esp32:m5stack_sticks3 (reporter, Arduino IDE 2.3.11, PSRAM=opi)",
+      "esp32-s3-devkitc-1 (reporter, PIO env m5sticks3, memory_type=qio_qspi)"
+    ],
+    "app": "ADdevx/AD-Arcade-M5StickCPlus2 @ 3fde956 (v1.9.6)",
+    "m5unified": "0.3.1 (fb20bf98cf73416bf15e004cd4b2237972900f7d)",
+    "m5gfx": "0.3.1 (504242a08f9f0518455596316cd83e92c66aeb10)",
+    "core": {
+      "reporter_ide": "m5stack 3.3.10, esp-x32 2601, xtensa-esp32s3-elf-g++ 14.2.0, -Os, PSRAM=opi, qio 80 MHz",
+      "reporter_pio": "pioarduino 53.03.13 / framework-arduinoespressif32 3.1.3, toolchain 13.2.0, -O2, BOARD_HAS_PSRAM, memory_type=qio_qspi"
+    },
+    "reported_sizes": {
+      "ide_sketch_bytes": 1236083,
+      "ide_global_bytes": 87616
+    }
+  },
+  "execution": {
+    "environment": "macOS arm64; no build or device run this round; log/source/build-config analysis",
+    "commands": [],
+    "verified_at": "2026-12-02T23:53Z"
+  },
+  "checks": [
+    {
+      "layer": "source",
+      "status": "PASS",
+      "detail": "Every line in the reported log matches a print in AD-Arcade v1.9.6: main.cpp:526 banner, sdbak.cpp:142 NVS line, itest.cpp:18 input-test banner, itest.cpp:34-35 button lines."
+    },
+    {
+      "layer": "source",
+      "status": "PASS",
+      "detail": "board=26 maps to board_M5StickS3 (boardName() in main.cpp:212-230 returns M5StickS3); imu=1 and pwrIsC=0 are expected for StickS3, so board detection is not the fault."
+    },
+    {
+      "layer": "source",
+      "status": "PASS",
+      "detail": "itest.cpp:34-35 calls sfx(1200,15)/sfx(1000,15) right after wasPressed() and the print; input edges are being delivered."
+    },
+    {
+      "layer": "source",
+      "status": "PASS",
+      "detail": "The paste includes the setup() banner, so the application startup log was captured; only the ROM bootloader output right after reset is missing."
+    },
+    {
+      "layer": "source",
+      "status": "PASS",
+      "detail": "Reporter IDE build: FQBN PSRAM=opi, -I .../qio_opi/include, -Os, core 3.3.10, g++ 14.2.0. Reporter PIO: memory_type=qio_qspi, -O2, framework 3.1.3."
+    },
+    {
+      "layer": "source",
+      "status": "PASS",
+      "detail": "M5Stack StickS3 specification lists 8 MB PSRAM as Octal and the official PlatformIO example uses board_build.arduino.memory_type=qio_opi (docs.m5stack.com/en/core/StickS3)."
+    },
+    {
+      "layer": "source",
+      "status": "PASS",
+      "detail": "Local framework-arduinoespressif32 has distinct tools/sdk/esp32s3/qio_qspi and qio_opi variants (libesp_hw_support.a 1,416,488 vs 1,381,794 bytes), i.e. the memory_type selects the PSRAM mode build."
+    },
+    {
+      "layer": "hardware",
+      "status": "NOT RUN",
+      "detail": "No physical StickS3; the muddy sound, analog PA and supply were not observed."
+    },
+    {
+      "layer": "virtual-device",
+      "status": "NOT RUN",
+      "detail": "Not used: the virtual StickS3 does not model the analog PA/speaker or real-time load; the digital PCM comparison is in records/m5unified/2026-12-02-issue461-sticks3-sound/."
+    },
+    {
+      "layer": "root_cause",
+      "status": "NOT RUN",
+      "detail": "Root cause not isolated. The reply asks for psramFound() in both builds, the IDE PSRAM=Disabled rebuild, and optionally PIO with qio_opi."
+    }
+  ],
+  "evidence": [
+    "evidence/issue-comment-23-48.md",
+    "evidence/button-log-and-source.md",
+    "evidence/psram-mode.md",
+    "evidence/reply.md"
+  ],
+  "notes": [
+    "The issue stays OPEN; nothing was pushed upstream and no other repository was modified.",
+    "Only one Japanese reply is posted for this new comment.",
+    "The qio_qspi -> PSRAM-not-initialized inference is stated as a possibility until the reporter checks psramFound().",
+    "No byte-level PCM comparison was repeated this round."
+  ]
+}
