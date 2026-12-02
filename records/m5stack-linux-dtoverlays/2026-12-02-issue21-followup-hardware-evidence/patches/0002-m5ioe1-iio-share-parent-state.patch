@@ -1,0 +1,67 @@
+From: OycZERO maintainers
+Subject: [PATCH] m5ioe1: share parent state with the IIO device
+
+Keep one authoritative m5ioe1_priv instance.  Copying the complete parent
+state into IIO private data duplicates a mutex and kernel-owned pointers, and
+the copy is made before vref_mv is initialized.  Consequently the first
+voltage scale read returns zero until a VREF raw read happens to update the
+stale IIO copy.
+
+Store only a pointer to the parent state in IIO private data so raw and scale
+reads use the initialized, locked device state.
+
+Upstream-Status: Pending
+Bug: https://github.com/m5stack/m5stack-linux-dtoverlays/issues/21
+
+--- a/modules/m5ioe1-1.0/m5ioe1.c
++++ b/modules/m5ioe1-1.0/m5ioe1.c
+@@ -170,6 +170,10 @@ struct m5ioe1_priv {
+ #endif
+ };
+ 
++struct m5ioe1_iio_priv {
++    struct m5ioe1_priv *parent;
++};
++
+ /* ============================================================================
+  * Regmap configuration
+  * ============================================================================ */
+@@ -718,7 +722,6 @@ static int m5ioe1_adc_read_raw(struct m5ioe1_priv *m5ioe1,
+         }
+ 
+         *val = val_l | (val_h << 8);
+-        m5ioe1->vref_mv = *val;
+ 
+     } else {
+         if (channel < M5IOE1_ADC_CHANNEL_1 ||
+@@ -789,7 +793,8 @@ static int m5ioe1_iio_read_raw(struct iio_dev *indio_dev,
+                    struct iio_chan_spec const *chan,
+                    int *val, int *val2, long mask)
+ {
+-    struct m5ioe1_priv *m5ioe1 = iio_priv(indio_dev);
++    struct m5ioe1_iio_priv *iio = iio_priv(indio_dev);
++    struct m5ioe1_priv *m5ioe1 = iio->parent;
+     int ret;
+ 
+     switch (mask) {
+@@ -843,16 +848,16 @@ static int m5ioe1_adc_setup(struct m5ioe1_priv *m5ioe1)
+ {
+     struct device *dev = &m5ioe1->i2c->dev;
+     struct iio_dev *indio_dev;
+-    struct m5ioe1_priv *priv;
++    struct m5ioe1_iio_priv *iio;
+     int ret;
+     unsigned int vref_l, vref_h;
+ 
+-    indio_dev = devm_iio_device_alloc(dev, sizeof(*priv));
++    indio_dev = devm_iio_device_alloc(dev, sizeof(*iio));
+     if (!indio_dev)
+         return -ENOMEM;
+ 
+-    priv = iio_priv(indio_dev);
+-    *priv = *m5ioe1;
++    iio = iio_priv(indio_dev);
++    iio->parent = m5ioe1;
+ 
+     indio_dev->name = m5ioe1->i2c->name;
+     indio_dev->modes = INDIO_DIRECT_MODE;
