@@ -7,7 +7,9 @@
 - 源码版本：`m5stack/m5stack-linux-dtoverlays` @ `a3fd3e83c0247e16e194e7e40f7fc1f5be933dd4`（`main`，2026-11-19）
 - 驱动：`modules/m5ioe1-1.0/m5ioe1.c`（1452 行，sha256 `31205081…f9b3`）
 - 环境：macOS arm64；无 Cardputer Zero 实机；Device Service `cardputer-zero` 不可创建；无 Linux 内核头文件；docker daemon 不可用
-- 已发布回复：见文末
+- 已发布回复：[issue #21 comment 7346283830](https://github.com/m5stack/m5stack-linux-dtoverlays/issues/21#issuecomment-7346283830)（2026-12-02T13:03:23Z，1 条英文；issue 保持 OPEN，未 push 上游）
+- 作者并行补充：[comment 7346197981](https://github.com/m5stack/m5stack-linux-dtoverlays/issues/21#issuecomment-7346197981)（2026-12-02T12:59:56Z）附
+  `0002-m5ioe1-iio-share-parent-state.patch`，已核对其产物与本轮 harness 验证的改写**逐字节一致**
 
 ## 结论
 
@@ -34,6 +36,9 @@
   - 桩里 `parent->vref_mv=3388` 而 `iio_copy->vref_mv=0`、`same_object=0`，直接证明“副本拿不到父对象的值”
 - 复现：`code/run.sh`（`build.sh` 编两个二进制）
 - patch（报告方案，供对照）：`patches/0001-iio-hold-parent-pointer.patch`
+- 作者 patch 交叉核对：`evidence/author-patch-crosscheck.txt` —— 在 `a3fd3e8` 上 `git apply` 通过，
+  改出的 `m5ioe1.c` 与 harness 用的 `m5ioe1_patched.c` 相同（sha256 `7640c422…c6f4`），
+  即本轮 harness 结果就是对该 patch 的验证；该 patch 未加运行时 0 值兜底
 - 本机 profile：`evidence/local-profile-cardputer-zero.txt`
 - 源码定点：`evidence/source-adc-setup.txt`、`source-iio-read-raw.txt`、`source-vref-branch.txt`
 
