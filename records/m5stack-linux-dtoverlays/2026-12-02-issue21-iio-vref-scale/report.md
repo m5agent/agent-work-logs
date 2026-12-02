@@ -107,6 +107,14 @@ in_voltage0_scale (after)  = 0.827148438
 
 首次读即有效，且读 VREF 后不再变化，与作者实机 `PASS` 一致。
 
+### 4.1 与作者 patch 的对应关系
+
+作者在 issue 下补了 `0002-m5ioe1-iio-share-parent-state.patch`（2026-12-02T12:59:56Z，
+`https://github.com/user-attachments/files/35743967/0002-m5ioe1-iio-share-parent-state.patch`，
+sha256 `53476954…7b3d`）。在 `a3fd3e8` 上 `git apply --check` 通过；应用后得到的 `m5ioe1.c`
+与本轮 harness 使用的 `m5ioe1_patched.c` 逐字节相同（sha256 `7640c422…c6f4`）。
+因此第 4 节的 `PASS` 结果可以直接读作对作者该 patch 的验证，而不只是对“同类改写”的验证。
+
 ## 5. 报告之外的发现
 
 ### 5.1 运行时 VREF 分支缺 0 值守卫（建议一并修）
@@ -146,4 +154,5 @@ Documentation/locking/mutex-design.rst 明确禁止复制 mutex，且 lockdep �
 - 未编译真实内核模块（无头文件、docker 不可用），`-Werror`/`W=1` 结果未知。
 - 锁语义未实测，5.2 的结论按内核文档推断。
 - I2C 时序、转换耗时、regmap 缓存行为未建模；ADC 数据由桩给定。
-- 5.1 的“瞬时读到 0”是否在实机发生未验证，属于防御性建议，不是已观测缺陷。
+- 5.1 的“瞬时读到 0”是否在实机发生未验证，属于防御性建议，不是已观测缺陷；
+  作者 patch 未包含该兜底，5.1 仍然成立。
