@@ -28,8 +28,8 @@ v 0.3.1 に更新後、M5StickS3 にてサウンド機能が上手くいきま�
 
 動作コードは以下のようなものです。
 ``` cpp
-void sfx(int freq, int ms, bool stopPrev) { 
-  if (g_sound) { 
+void sfx(int freq, int ms, bool stopPrev) {
+  if (g_sound) {
      bgm::onSfx(ms);
      M5.Speaker.tone(freq, ms, -1, stopPrev);
    }
