@@ -1,0 +1,45 @@
+# Phase-end chime panic (virtual device, stackchan / esp32sim)
+# PR head ebf5a740, merged image sha256 a3ad7e28...509047, ELF sha256 prefix 242b539f7
+# Reproduced: POMODORO started, skipped to a 5-minute short break, closed to the
+
+# launcher (app sleeping), break reached 0 -> onSleeping() -> play_phase_chime().
+
+[1704067825193] [info] [POMODORO] phase chime
+Guru Meditation Error: Core  0 panic'ed (LoadProhibited). Exception was unhandled.
+PC      : 0x42012d1d  EXCVADDR: 0x0000000f
+Backtrace: 0x42012d1a:0x3fcc0070 0x42021764:0x3fcc00d0 0x4205772d:0x3fcc00f0
+           0x4203cf11:0x3fcc0110 0x4203cf2f:0x3fcc0150 0x4226007c:0x3fcc0190
+           0x420ab912:0x3fcc01b0 0x420abac5:0x3fcc01d0 0x420abbe9:0x3fcc0210
+           0x4207d7e9:0x3fcc0230 0x42008a7b:0x3fcc0270
+Rebooting...
+rst:0xc (RTC_SW_CPU_RST)
+
+# addr2line -pfiaC -e build/stack-chan.elf
+0x42012d1a: AudioService::PlaySound(std::basic_string_view<char...> const&)
+            at xiaozhi-esp32/main/audio/audio_service.cc:764
+0x42021764: Application::PlaySound(...) at xiaozhi-esp32/main/application.cc:1343
+0x4205772d: hal_bridge::app_play_sound(...) at firmware/main/hal/board/hal_bridge.cc:151
+0x4203cf11: AppPomodoro::play_phase_chime(...) at firmware/main/apps/app_pomodoro/app_pomodoro.cpp:352
+0x4203cf2f: AppPomodoro::onSleeping() at firmware/main/apps/app_pomodoro/app_pomodoro.cpp:209
+0x4226007c: mooncake::AppAbility::baseUpdate() at components/mooncake/src/ability/app_ability.cpp:43
+0x420ab912: mooncake::AbilityManager::update_ability(...) at ability_manager.cpp:175
+0x420abac5: mooncake::AbilityManager::updateAbilities() at ability_manager.cpp:67
+0x420abbe9: mooncake::Mooncake::update() at mooncake.cpp:37
+0x4207d7e9: app_main at firmware/main/main.cpp:52
+
+# faulting instructions (codec_ is the first member of AudioService)
+42012d18 <AudioService::PlaySound(...)>:
+42012d1b: l32i.n a8, a2, 0     ; a8 = codec_
+42012d1d: l8ui   a8, a8, 15    ; codec_->output_enabled_ -> fault at 0x0f when codec_ == 0
+
+# precondition
+# - AudioService::codec_ is assigned only in AudioService::Initialize()
+#   (audio_service.cc:48-49), called only from Application::Initialize()
+#   (application.cc:74), reached only through hal_bridge::start_xiaozhi_app()
+#   from Hal::startXiaozhi() (hal.cpp:179-202).
+# - main.cpp only calls startXiaozhi() after the mooncake launcher loop breaks
+#   and after uninstallAllApps() + DestroyMooncake() (main.cpp:57-65).
+# - startAiAgentOnBoot defaults to false (hal.h:133, hal_bridge.h:31, NVS key "boot_ai"),
+#   and when it is true main.cpp skips installing the launcher apps entirely.
+# => In mooncake app mode the audio service is never initialized, so every
+#    phase-end chime dereferences a null codec.

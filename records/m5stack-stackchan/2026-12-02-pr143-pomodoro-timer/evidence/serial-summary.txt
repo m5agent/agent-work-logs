@@ -1,0 +1,40 @@
+# StackChan #143 - serial excerpt from the virtual-device session
+# Source: Device Service session console stream. The service merges the
+# "console" and "usb-serial-jtag" channels, so every firmware line arrives twice;
+# duplicates are removed below. Wall-clock prefixes are the guest log timestamps.
+# PR head ebf5a740, ESP-IDF v6.1, merged image sha256 a3ad7e28...509047.
+
+I (9) boot:  3 ota_0            OTA app          00 10 00020000 004f0000
+I (9) boot:  5 assets           Unknown data     01 82 00a00000 00400000
+I (236) boot: Loaded app from partition at offset 0x20000
+I (317) ili9341: LCD panel create success, version: 2.1.0
+I (467) M5Stack-StackChan-Board: CIPHER:0x55 / FIRMID:0x00 / VENDID:0x11, panel:ILI9342C
+I (477) StackChanAvatarDisplay: Turning display on
+I (1517) Assets: The assets map size is 2432 KB (partition 4096 KB)
+[1704067201352] [info] [Launcher] on open
+[1704067201356] [info] [POMODORO] on create
+[1704067201282] [info] [HAL-IMU] BMI270 init ok
+
+# open, idle -> recognizer arms on the injected upright sample (raw accel 0, +1, 0 g)
+[1704067337512] [info] [POMODORO] on open
+[1704067337540] [info] [POMODORO] wait upright nx=-0.00 ny=-1.00 nz=-0.00
+[1704067337822] [info] [POMODORO] armed upright nx=-0.00 ny=-1.00 nz=-0.00
+
+# nod: raw (0, 0.819, -0.574) g held 0.75 s, then upright (0, 1, 0)
+[1704067350222] [info] [POMODORO] holding nod nx=-0.00 ny=-0.82 nz=0.57
+[1704067350622] [info] [POMODORO] return nod nx=-0.00 ny=-0.82 nz=0.57
+[1704067351222] [info] [POMODORO] return upright nx=-0.00 ny=-1.00 nz=-0.00
+[1704067351422] [info] [POMODORO] cooldown upright nx=-0.00 ny=-1.00 nz=-0.00 start
+
+# left lean: raw (0.643, 0.766, 0) g held 0.8 s, then upright
+[1704067382122] [info] [POMODORO] holding left nx=-0.64 ny=-0.77 nz=-0.00
+[1704067382522] [info] [POMODORO] return left nx=-0.64 ny=-0.77 nz=-0.00
+[1704067383022] [info] [POMODORO] return upright nx=-0.00 ny=-1.00 nz=-0.00
+[1704067383222] [info] [POMODORO] cooldown upright nx=-0.00 ny=-1.00 nz=-0.00 skip
+
+# close to the launcher with the home button; the app keeps sleeping and ticking
+[1704067530612] [info] [POMODORO] on close
+
+# two shake bursts while the app was closed (launcher on screen)
+[1704067508388] [info] [HAL-IMU] Shake Detected!
+[1704067509690] [info] [HAL-IMU] Shake Detected!
