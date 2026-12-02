@@ -1,0 +1,36 @@
+# M5Unified 0.3.0 -> 0.3.1 の M5StickS3 音声経路の差分（抜粋）
+
+出典：`m5stack/M5Unified` 0.3.0 `96576a14247ddc935149145aa6b51943464120f1` ->
+0.3.1 `fb20bf98cf73416bf15e004cd4b2237972900f7d`。
+
+## M5PM1 GPIO3 機能ビット（src/M5Unified.inl）
+
+```diff
+@@ board M5StickS3, PA Control Pin Init
+-      this->In_I2C.bitOff(m5pm1_i2c_addr, 0x16, 1 << 3, 100000); // Set pin gpio3 as gpio function
++      this->In_I2C.bitOff(m5pm1_i2c_addr, 0x16, 0x03 << 6, 100000); // Set pin gpio3 as gpio function (2 bits per pin, gpio3 = bits 7:6)
+       this->In_I2C.bitOn(m5pm1_i2c_addr, 0x10, 1 << 3, 100000);  // Set pin gpio3 mode: output
+       this->In_I2C.bitOff(m5pm1_i2c_addr, 0x13, 1 << 3, 100000); // Set gpio3 push-pull mode
+       this->In_I2C.bitOff(m5pm1_i2c_addr, 0x11, 1 << 3, 100000); // Set gpio3 output low
+```
+
+M5PM1 の GPIO 機能は 1 ピン 2 bit。gpio3 は `0x16` の bit 7:6 で、0.3.0 が清していた
+`1 << 3` は gpio1 側のフィールド。`0x16` の gpio3 フィールドが 0 なら両者の書き込み結果は
+同じで、ビルド構成に依存しない。
+
+## Speaker_Class
+
+0.3.1 の `Speaker_Class` 変更は `M5.Buzzer` 用の内部 9 チャンネル追加が中心で、公開
+チャンネル 0..7 の `tone()` / ミキシングの計算は 0.3.0 と同じ。仮想 StickS3 の PCM 比較
+（`records/m5unified/2026-12-02-issue461-sticks3-sound/`）でも 524,288 bytes が一致した。
+
+## Power / I2C
+
+`Power_Class` の大きな追加は M5StamP4XHub 向け（ESP32-P4）と INA226、`I2C_Class` の変更は
+`isEnabled()` ガード。M5StickS3 の音声経路には影響しない。
+
+## M5GFX 0.3.1
+
+表示 / SPI 側は変更が大きい（`platforms/esp32/common.inl`、`Bus_SPI.inl`、
+board_detect の `prepare.inl` / `probe_hardware.inl`）。PIO でも同じ 0.3.1 を使っているため、
+これ単独では IDE / PIO の差を説明しないが、PSRAM 上の canvas を転送する経路には関係し得る。
