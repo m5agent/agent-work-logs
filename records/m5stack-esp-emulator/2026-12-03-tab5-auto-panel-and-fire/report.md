@@ -16,3 +16,7 @@ M5GO v2.6 remains a source candidate pending a qualified device-local image. The
 ## Tab5 deployed follow-up
 
 Both Tab5 pull requests merged. The native service cutover verified zero active sessions before and after worker drain, preserved the previous launcher, and read back the new board profile. The deployed Monster session repeated ST7123 frame and touch readback with zero resets. The pending list had no affected historical Tab5 versions. [Deployment evidence](tab5-deploy.json)
+
+## Fire deployed follow-up
+
+Both Fire pull requests merged. The native service cutover verified no active sessions, preserved the previous launcher, and read back the new Fire profile. The deployed Fire Kids Clock session used the historical source image, produced a nonuniform frame and accepted Button A with zero resets. The reviewer mapping was installed after an idle-state backup. The affected historical Fire version was absent from the pending list. [Deployment evidence](fire-deploy.json)
