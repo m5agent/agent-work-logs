@@ -64,3 +64,8 @@ relative links, and both homepages rendered the new embed sections.
 The rebased head `3132fa20cbd875f3d3ddb5515979c97f5abe3416` is based on `500c662d7a8db15380bacd796b6ed2daebd20e09`.
 At initial readback, both PR CI jobs were pending and the PR was mergeable.
 [PR #366](https://github.com/m5agent/m5stack-esp-emulator/pull/366) · [Per-firmware validation ledger](https://github.com/m5agent/m5stack-esp-emulator/blob/3132fa20cbd875f3d3ddb5515979c97f5abe3416/docs/validation-ledger.md#2026-12-02-virtual-device-validation-browser-wasm)
+
+The supplemental startup-preparation and offline Unit contracts ran 210 cases
+with three skips. Python compilation and all 12 TLS fleet migration checks
+also passed. The two Actions event runs are linked below.
+[Push CI](https://github.com/m5agent/m5stack-esp-emulator/actions/runs/47020004871) · [PR CI](https://github.com/m5agent/m5stack-esp-emulator/actions/runs/47020030986)
