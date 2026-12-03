@@ -18,6 +18,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
+| 2026-12-03 | ESP Emulator | Tab5 controller selection and Fire v2.6 | PARTIAL (virtual-device validation) | [Report](m5stack-esp-emulator/2026-12-03-tab5-auto-panel-and-fire/) |
 | 2026-12-03 | ESP Emulator | Native firmware review startup replay | PARTIAL (virtual-device validation) | [Report](m5stack-esp-emulator/2026-12-03-native-review-gap-replay/) |
 | 2026-12-03 | ESP Emulator | Documentation embed source and validation | PARTIAL (browser-WASM validation and local gate PASS) | [Report](m5stack-esp-emulator/2026-12-03-docs-embed-publish/) |
 | 2026-12-01 | ESP Emulator | Guest CPU retirement in Device Service | PASS (virtual-device validation) | [Report](m5stack-esp-emulator/2026-12-01-guest-cpu-progress/) |
