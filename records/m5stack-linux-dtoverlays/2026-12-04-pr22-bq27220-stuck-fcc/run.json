@@ -1,0 +1,165 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-04",
+  "kind": "pr_review",
+  "overall_status": "PARTIAL",
+  "title": "m5stack/m5stack-linux-dtoverlays #22: BQ27220 stuck FCC/RC 0x8546 reset; logic and placement verified in host A/B model, hardware/build not run",
+  "source": {
+    "pull_request": "https://github.com/m5stack/m5stack-linux-dtoverlays/pull/22",
+    "repository": "m5stack/m5stack-linux-dtoverlays",
+    "base_branch": "main",
+    "base_commit": "a3fd3e83c0247e16e194e7e40f7fc1f5be933dd4",
+    "head_commit": "0f2a61955f64be2b3588f933f337dcc95bd8e2a1",
+    "author": "ak-rex",
+    "changed_files": 1,
+    "additions": 24,
+    "deletions": 0,
+    "prior_comments": 0,
+    "prior_reviews": 0,
+    "state": "OPEN",
+    "mergeable_state": "CLEAN",
+    "comment": ""
+  },
+  "hardware": {},
+  "firmware": {
+    "file": "modules/bq27220-1.0/bq27xxx_battery.ko",
+    "sha256": ""
+  },
+  "execution": {
+    "environment": "macOS arm64; no Cardputer Zero/Raspberry Pi hardware; local Device Service cardputer-zero profile supported=false creatable=false backend_ready=false with __missing_qemu__/__missing_rom__ (separate Linux ARM64 backend); no Linux kernel headers or cross toolchain for a module build; repository CI only has a WeCom digest forwarder",
+    "task_id": "",
+    "session_id": ""
+  },
+  "checks": [
+    {
+      "name": "patch_scope",
+      "status": "PASS",
+      "evidence": "1 file, +24/-0, single commit 0f2a619; only modules/bq27220-1.0/bq27xxx_battery.c; evidence/pr-scope.txt, evidence/pr-diff.txt"
+    },
+    {
+      "name": "reset_command_semantics",
+      "status": "PASS",
+      "evidence": "BQ27220_MAC_RESET 0x0041 matches TI SLUUBD4A 3.2.16 (full reset, only in UNSEALED); helper calls bq27xxx_battery_unseal(), which verifies the SEC state at bq27xxx_battery.c:1406 before the MAC write at :1501"
+    },
+    {
+      "name": "placement_before_dc_skip",
+      "status": "PASS",
+      "evidence": "call at :2737 precedes the 'design capacity already matches' early return at :2765; after RESET DC reads ROM default 3000, so the skip fails and program_config at :2833 reprograms DC/FCC in the same boot"
+    },
+    {
+      "name": "threshold_matches_existing_error_path",
+      "status": "PASS",
+      "evidence": "guard fcc/rc > 32767 matches the 0..32767 TRM range and bq27xxx_battery_read_fcc()'s fcc > 32767 -> -EIO at :2999; 32767 itself stays accepted"
+    },
+    {
+      "name": "locking",
+      "status": "PASS",
+      "evidence": "both settings call sites hold di->lock: probe :3825-3827, forced reinit work :3374; helper adds only two reads before the threshold and the 2 s wait only on invalid values"
+    },
+    {
+      "name": "bug_reproduced_on_base",
+      "status": "PASS",
+      "evidence": "host model, base a3fd3e8, DC 1750 + FCC/RC 0x8546: early skip, FCC stays 34118 (charge_full -EIO); evidence/host-harness-ab-base.txt"
+    },
+    {
+      "name": "fix_reproduced_on_head",
+      "status": "PASS",
+      "evidence": "host model, head 0f2a619: reset=1 -> program=1 -> DC 1750 / FCC 1350, sealed; evidence/host-harness-ab-patched.txt"
+    },
+    {
+      "name": "healthy_path_unchanged",
+      "status": "PASS",
+      "evidence": "healthy 1350/1350: no reset and no programming on both base and head; helper boundary case 32767/32767 also does not trigger"
+    },
+    {
+      "name": "helper_error_paths",
+      "status": "PASS",
+      "evidence": "10/10 helper cases: single-register invalid values reset; read errors do not; unseal failure sends no RESET and skips the 2 s wait; RESET write failure skips the 2 s wait; evidence/host-harness-helper.txt"
+    },
+    {
+      "name": "seal_after_reset_on_non_programming_paths",
+      "status": "FAIL",
+      "evidence": "helper unseals, but read_design_dt returns without program_config when the node has no capacity/voltage props (:2833-:2838), when power_supply_get_battery_info() fails, or when forced program_config returns -EINVAL at :2453 before out_seal; model shows sealed=0 for the no-props case. Shipped v3/v5 overlays always define capacity + design voltage, so Cardputer Zero is unaffected; non-blocking residual."
+    },
+    {
+      "name": "post_reset_verification",
+      "status": "REVIEW",
+      "evidence": "no FCC/RC re-read after BQ27XXX_MSLEEP(2000); a gauge that ignores RESET would not be logged, and RC is not rewritten by program_config(); suggested as a dev_err diagnostic, non-blocking"
+    },
+    {
+      "name": "origin_of_0x8546",
+      "status": "REVIEW",
+      "evidence": "0x8546 = 1350 | BIT(15); bq27220_battery_write_dm_reg() encodes 1350 as 0x05 0x46, so the current DM path cannot set bit 15 for that value; the original writer is not identified in the PR description. Open question, non-blocking."
+    },
+    {
+      "name": "hardware_validation",
+      "status": "NOT RUN",
+      "evidence": "no Cardputer Zero / Raspberry Pi on this host; the author's kernel 7.3.1 hardware log is self-reported and was not independently reproduced"
+    },
+    {
+      "name": "virtual_device_validation",
+      "status": "NOT RUN",
+      "evidence": "cardputer-zero profile supported=false creatable=false backend_ready=false, missing __missing_qemu__/__missing_rom__, reason 'CardputerZero uses a separate Linux backend'; this is a Linux I2C driver, not an ESP32 firmware path; evidence/local-profile-summary.txt"
+    },
+    {
+      "name": "kernel_build_w1",
+      "status": "NOT RUN",
+      "evidence": "no Linux kernel headers or cross toolchain on this host; Docker daemon could not create new containers (read-only metadata), so no container build either"
+    },
+    {
+      "name": "reset_timing_and_gauge_state",
+      "status": "NOT RUN",
+      "evidence": "model assumes RESET -> DC 3000 from the author's log; 2 s sufficiency, SEAL state change and post-reset RC/SOC values are not measured"
+    },
+    {
+      "name": "i2c_error_injection",
+      "status": "NOT RUN",
+      "evidence": "stubs return error codes without exercising the real SMBus/I2C stack"
+    },
+    {
+      "name": "ci_build",
+      "status": "NOT RUN",
+      "evidence": "repository CI only runs the WeCom digest forwarder; no kernel module build job"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "evidence/host-harness-helper.txt",
+      "description": "10 helper cases: healthy, 0x8546 on FCC/RC/both, 32767/32768 boundary, I2C errors, unseal failure, RESET write failure"
+    },
+    {
+      "path": "evidence/host-harness-ab-base.txt",
+      "description": "base a3fd3e8 probe-path model: field case keeps FCC 34118; first-boot case already reprogrammed; healthy case unchanged; no-props case"
+    },
+    {
+      "path": "evidence/host-harness-ab-patched.txt",
+      "description": "head 0f2a619 probe-path model: reset triggers and reprogramming completes; healthy case unchanged; no-props case leaves sealed=0"
+    },
+    {
+      "path": "evidence/pr-metadata.json.txt",
+      "description": "full gh pr view JSON: body, commits, files, empty comments/reviews, mergeable CLEAN"
+    },
+    {
+      "path": "evidence/pr-diff.txt",
+      "description": "git diff a3fd3e8 0f2a619"
+    },
+    {
+      "path": "evidence/pr-scope.txt",
+      "description": "commit stat for 0f2a619"
+    },
+    {
+      "path": "evidence/pr-commit.txt",
+      "description": "commit message, author and date"
+    },
+    {
+      "path": "evidence/local-profile-summary.txt",
+      "description": "redacted local Device Service cardputer-zero fields; no endpoint or host identifiers"
+    }
+  ],
+  "notes": [
+    "Evidence class is host-level test plus code-level verification; no virtual-device or hardware run was possible on this host.",
+    "The A/B gauge model is built from the PR's hardware log (RESET -> DC 3000; program -> DC 1750/FCC 1350); it is not a gauge measurement.",
+    "The unsealed residual is narrow (nodes without capacity/voltage properties) and does not affect the shipped v3/v5 overlays; reported as non-blocking with a one-line seal proposal.",
+    "No upstream branch was pushed, no PR was closed, and no other repository was modified; one English review comment was posted."
+  ]
+}

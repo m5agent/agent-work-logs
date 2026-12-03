@@ -1,0 +1,13 @@
+0f2a61955f64be2b3588f933f337dcc95bd8e2a1 Rex <rex@linux.com> 2026-12-03 17:11:10 -0500
+bq27220: reset the gauge when FCC/RemainingCapacity is stuck invalid
+
+FullChargeCapacity and RemainingCapacity can both read 0x8546 (1350 mAh with
+bit 15 set). The gauge then reports 0%, Critical and Dead, and charge_full
+fails with -EIO. The state survives reboots because the gauge is powered from
+the battery. Probe skips configuration when DesignCapacity already matches,
+and a forced re-init rewrites data memory without clearing the bad values.
+
+If FCC or RC reads above 32767, unseal and send RESET (0x0041) at the start of
+bq27220_battery_read_design_dt(). DesignCapacity then reads the ROM default,
+so the full profile is programmed in the same boot.
+
