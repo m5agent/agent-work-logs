@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-04",
+  "kind": "issue_followup",
+  "overall_status": "PARTIAL",
+  "title": "m5stack/esphome-yaml #128 display noise follow-up and PR #7 workaround",
+  "source": {
+    "issue": "https://github.com/m5stack/esphome-yaml/issues/128",
+    "issue_comment": "https://github.com/m5stack/esphome-yaml/issues/128#issuecomment-7393302514",
+    "pull_request": "https://github.com/m5stack/esphome/pull/7",
+    "pr_review_comment": "https://github.com/m5stack/esphome/pull/7#issuecomment-7393743889",
+    "repository": "m5stack/esphome-yaml",
+    "pull_request_repository": "m5stack/esphome",
+    "base_branch": "feat-voice-pyramid",
+    "head_repository": "logical-and/esphome",
+    "head_branch": "fix/voice-pyramid-esphome-2026.11",
+    "head_commit": "66e1e90c00917b0ae1ff6ae73e4f1f91907b2f90",
+    "author": "logical-and",
+    "language": "en"
+  },
+  "hardware": {},
+  "firmware": {
+    "board": "M5Stack AtomS3R",
+    "target": "esp32s3",
+    "esphome_versions": [
+      "2026.11.2",
+      "2026.10.2"
+    ],
+    "firmware_id": "cf33f9991f7ba4919cde6dd804ef09775a1a7bec3f2b83ec587f12fab9e44dbd",
+    "artifact_name": "vp-factory-2026.11.2-flash.bin",
+    "runtime": "esp32sim",
+    "runtime_variant": "st7735s",
+    "display": "ST7735 128x128"
+  },
+  "execution": {
+    "environment": "macOS host; local Device Service atoms3r profile; ESPHome 2026.11.2 and 2026.10.2 build matrix referenced from the PR #7 review; no physical hardware",
+    "runtime_identity": {
+      "runtime": "esp32sim",
+      "commit": "4b3dc9c5e5a58aaf4da354691ab2483014392db4",
+      "binary_sha256": "8dfcee61f414cfdf72caea15ebbbc4d744e662d8da9cb577bdd40665384f37ae",
+      "rom_sha256": "c0ce0f338d1de1bdc6efbef1591779a2a42c1ab7d759d3c6ae8ae63a7dd34cfd",
+      "board": "m5stack-atoms3r"
+    },
+    "sessions": [
+      {
+        "id": "79958a079ea4444fa1738c65eea80a6b",
+        "purpose": "boot the 2026.11.2 image and sample the panel frame counter",
+        "created_at": "2026-12-03T22:17:54Z",
+        "final_state": "stopped",
+        "result": "setup succeeded; UI timer initialized; panel frames rose 1328 to 6512 over 10 s; frame.png remained blank"
+      }
+    ]
+  },
+  "checks": [
+    {
+      "name": "PR #7 head matches the workaround branch",
+      "status": "PASS",
+      "method": "GitHub API branch and PR head comparison",
+      "observed": "both 66e1e90c00917b0ae1ff6ae73e4f1f91907b2f90"
+    },
+    {
+      "name": "main-config external_components overrides the package source",
+      "status": "PASS",
+      "method": "local two-source package/main order test plus external_components loader review",
+      "observed": "package source is processed first; the later main-config source wins via meta_path.insert(0)"
+    },
+    {
+      "name": "build on ESPHome 2026.11.2",
+      "status": "PASS",
+      "method": "prior PR #7 review; minimal config with both components and ST7735 settings; not rebuilt this round",
+      "observed": "build passed"
+    },
+    {
+      "name": "build on ESPHome 2026.10.2",
+      "status": "PASS",
+      "method": "prior PR #7 review; same config; not rebuilt this round",
+      "observed": "build passed"
+    },
+    {
+      "name": "virtual AtomS3R boot and display write path",
+      "status": "PASS",
+      "method": "Device Service esp32sim session, serial and /machine/board/panel frames",
+      "observed": "setup success; frames 1328 to 6512 over 10 s"
+    },
+    {
+      "name": "visual confirmation of the animation",
+      "status": "NOT RUN",
+      "method": "frame.png capture",
+      "observed": "128x128 blank PNG, 125 bytes, SHA256 7659100791b0b0d9d5707576f6d04cdae4e769ae4ba3034169540fe3990efae5"
+    },
+    {
+      "name": "physical AtomS3R + Voice Pyramid",
+      "status": "NOT RUN",
+      "method": "n/a",
+      "observed": "no local device"
+    },
+    {
+      "name": "full factory YAML with the audio stack on 2026.10.2",
+      "status": "NOT RUN",
+      "method": "n/a",
+      "observed": "not rebuilt this round"
+    },
+    {
+      "name": "runtime A/B of old and fixed display paths",
+      "status": "NOT RUN",
+      "method": "n/a",
+      "observed": "old-path conclusion is code-level only"
+    }
+  ],
+  "limits": [
+    "No physical AtomS3R; hardware animation and LED colors are covered only by the reporter.",
+    "The virtual device proves frames are pushed to the panel, not that the rendered pixels are correct; frame capture stayed blank.",
+    "The 2026.10.2 and 2026.11.2 build results are referenced from the earlier PR #7 review and were not rerun in this round.",
+    "The workaround points at a fork branch; pinning 66e1e90 keeps the reviewed tree."
+  ]
+}
