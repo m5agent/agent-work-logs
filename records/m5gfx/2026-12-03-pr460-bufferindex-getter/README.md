@@ -41,7 +41,7 @@ PR 把 #458 引入、尚未发布的 `setDrawBuffer()` / `setVisibleBuffer()` �
 `dpi_set_visible_buffer()` 对越界 / 空缓冲 index 会在 `waits_left = 0` 之前提前返回
 （`Panel_DSI.inl:141-147`），所以这类“另一个 index 的失败调用”不会丢掉尚未完成的同 index
 补等；新增注释写的是“no intervening call for another index, even a failed one”
-（`Panel_FrameBufferBase.hpp:89-91`、`M5GFX.h:276-278`），比实现更严格。建议改为
+（`Panel_FrameBufferBase.hpp:86-88`、`M5GFX.h:274-275`），比实现更严格。建议改为
 “another valid index”，或把 `waits_left = 0` 移到范围检查之前以匹配文档承诺。
 
 ## 文件

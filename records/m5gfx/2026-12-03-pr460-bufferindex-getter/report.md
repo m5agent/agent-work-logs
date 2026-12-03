@@ -42,7 +42,7 @@ PR #458（2026-12-01 合入 develop）为 `Panel_DSI` 增加了 `setDrawBuffer()
   `git tag --contains e002025`（#458 的提交）为空，两个旧名字从未进入发布标签。改名只影响
   跟踪 `develop` 的代码（例如 #456 中已迁移到 #458 API 的 Tab5 固件需要机械改名）。
 - **getter 语义**：`dpi_set_visible_buffer()` 只在成功切换或等待超时后写 `visible = index`
-  （`Panel_DSI.inl:177-180`）；越界 / 空缓冲（`:141-147`）与 `draw_bitmap` 失败（`:166-173`）
+  （`Panel_DSI.inl:177-180`）；越界 / 空缓冲（`:141-147`）与 `draw_bitmap` 失败（`:166-172`）
   不改记录。因此文档“false 后 getter == 请求 index ⇒ 请求已被记录、等待超时”与代码一致。
 - **单缓冲**：`_visible_buffer` 在 `init_dpi` 中置 0（`Panel_DSI.inl:354`、
   `Panel_LT8912B.inl:1058`），缓冲数 ≥1 时 getter 返回 0，与“0 after init, including
@@ -56,7 +56,7 @@ PR #458（2026-12-01 合入 develop）为 `Panel_DSI` 增加了 `setDrawBuffer()
 （`Panel_DSI.inl:141-147`）。所以发生超时后，如果应用调用 `setVisibleBufferIndex()` 传入
 越界 index 或空缓冲 index，待补等的 `waits_left` 仍在；而新增注释写的是
 “with no intervening call for another index, even a failed one”
-（`Panel_FrameBufferBase.hpp:89-91`、`M5GFX.h:276-278`）。该差异方向是“文档比实现更严格”，
+（`Panel_FrameBufferBase.hpp:86-88`、`M5GFX.h:274-275`）。该差异方向是“文档比实现更严格”，
 不会导致错误行为；建议把措辞收窄为“another valid index”，或把 `waits_left = 0` 放到范围
 检查之前，使实现匹配文档承诺。该路径无法在本次运行时验证：越界调用不改变待等状态，且没有
 不替换回调就能稳定触发超时的手段。
