@@ -15,3 +15,16 @@ markers and candidate output. The inventory is a campaign input.
 
 Full API coverage, functional peripheral oracles, hardware-only behavior
 and triage of all generated candidates are outside this bounded pilot.
+
+## Campaign pilot closeout
+
+Across pilot iterations, archived guest invocation markers show 924 distinct
+case invocations across 346 board/callable combinations on 11 boards. The
+coverage summary counts explicit argument values per invocation, including
+repeated values in positional and keyword forms. It excludes unresolved
+attribute lookup and rejects at program admission.
+
+Fire v2.6 returned HTTP 429 with the service revision quota exhausted. The
+runner preserved its checkpoint. All 36 created sessions reached terminal
+state and their evidence ZIPs passed CRC checks. The production cohort and
+fixture-dependent portion of the sweep remain partial.
