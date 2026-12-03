@@ -13,4 +13,4 @@ The device pickers group by product series. Chromium exercised the picker at des
 - [Run metadata](run.json)
 - [Virtual-device evidence](evidence/chain.json)
 
-Firmware validation covers Chain Captain and the Encoder. Browser WASM validation covers the predefined CoreS3 Dual Kmeter example. The other four accessory inputs and full Unit matrix were not run. Local service cutover is outside this record.
+Firmware validation covers Chain Captain and the Encoder. Browser WASM validation covers the predefined CoreS3 Dual Kmeter example. The other four accessory inputs and full Unit matrix were not run. The merged build was deployed and read back through its browser and native-service paths.
