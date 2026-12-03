@@ -81,4 +81,5 @@ PushESPComponent.yml:13     - uses: actions/checkout@v4
 
 ## 已发布回复
 
-- 待回填（评论发布后补 URL）。
+- <https://github.com/m5stack/M5GFX/pull/459#issuecomment-7364103863>
+  （英文，1 条；PR 保持 OPEN，未 close、未 push 上游、未改他人代码）

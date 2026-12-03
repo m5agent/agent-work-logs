@@ -45,7 +45,8 @@
   `submodules` 输入、v7.0.0 的 fork-PR 限制、v5 的最低 runner 版本（v2.327.1，托管的
   `ubuntu-latest` 满足）。
 - `patches/0001-ci-checkout-v7.patch`：PR head 差分，已在 base `d18d0bc` 上双向检查通过。
-- 已发布回复：见本目录 `report.md` 末尾（脚本回填）。
+- 已发布回复：<https://github.com/m5stack/M5GFX/pull/459#issuecomment-7364103863>
+  （1 条，英文；PR 仍 OPEN，未 close、未 push 上游、未改他人代码）
 
 ## 未覆盖项
 
