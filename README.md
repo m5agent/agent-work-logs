@@ -52,6 +52,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 链接 |
 | --- | --- | --- | --- | --- |
+| 2026-12-03 | ESP Emulator | PaperDIY TRMNL FastEPD scan completion | PASS (isolated native frame) | [Report](records/m5stack-esp-emulator/2026-12-03-paperdiy-trmnl-fastepd/) |
 | 2026-12-03 | ESP Emulator | Tab5 controller selection and Fire v2.6 | PARTIAL (virtual-device validation) | [Report](records/m5stack-esp-emulator/2026-12-03-tab5-auto-panel-and-fire/) |
 | 2026-12-03 | ESP Emulator | Native firmware review startup replay | PARTIAL (virtual-device validation) | [Report](records/m5stack-esp-emulator/2026-12-03-native-review-gap-replay/) |
 | 2026-12-03 | ESP Emulator | Documentation embed source and validation | PARTIAL (browser-WASM validation and local gate PASS) | [Report](records/m5stack-esp-emulator/2026-12-03-docs-embed-publish/) |
