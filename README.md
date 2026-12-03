@@ -52,6 +52,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 链接 |
 | --- | --- | --- | --- | --- |
+| 2026-12-03 | M5Stack Models | Chain Captain and five Chain accessories | PARTIAL (model build and WebGL render PASS) | [Report](records/m5stack-models/2026-12-03-chain-series/) |
 | 2026-12-03 | M5GFX | #460 `*BufferIndex` 改名与 `getVisibleBufferIndex()` | `PARTIAL`（virtual-device validation：Tab5 2/1 块与 CoreS3 非 DSI 的 getter/换页语义 PASS；实机、LT8912B、P4 rev3 VSYNC NOT RUN） | [查看](records/m5gfx/2026-12-03-pr460-bufferindex-getter/) |
 | 2026-12-03 | ESP Emulator | Original M5Paper startup and light sleep | PASS (isolated native startup and rocker wake) | [Report](records/m5stack-esp-emulator/2026-12-03-original-m5paper/) |
 | 2026-12-03 | ESP Emulator | M5GO and ESP32-S3 cache heap startup | PASS (native startup and display) | [Report](records/m5stack-esp-emulator/2026-12-03-m5go-and-s3-cache-heap/) |
