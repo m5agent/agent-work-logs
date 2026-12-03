@@ -46,6 +46,8 @@
 
 ## 对外记录索引
 
+- [M5Burner simulator review replays](records/m5stack-esp-emulator/2026-12-03-review-runtime-replays/README.md)
+
 - [M5Stack Tough native simulator profile](records/m5stack-esp-emulator/2026-12-03-tough-native-profile/README.md)
 
 | 日期 | 对象 | 主题 | 结果 | 链接 |
