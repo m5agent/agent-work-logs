@@ -705,3 +705,5 @@ agent-work-logs/
 - [Chain Captain UserDemo 与 Chain UART](records/m5stack-esp-emulator/2026-12-03-chain-captain/)
 
 - [Firmware review routing and storage](records/esp32sim/2026-12-03-review-atom-sd-m5go/README.md)
+
+- [TimerCamera factory AP and Tab5 IMU](records/esp32sim/2026-12-03-timercamera-tab5-review/README.md)
