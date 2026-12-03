@@ -4,7 +4,7 @@
 - Result: PARTIAL
 - Work type: code_change
 - Source: [PR 379](https://github.com/m5agent/m5stack-esp-emulator/pull/379)
-- Revision: `469e432297cee8a236fa71eb9dacaa25cf8275c6`
+- Revision: `2c3e6295b25944b9de5932a2ac95b7c82ebdbcd6`
 - Environment: Chromium, native Device Service and esp32sim virtual device
 
 The device pickers group by product series. Chromium exercised the picker at desktop and phone widths. The Chain UART backend reproduced the official firmware's encoder display transition.
