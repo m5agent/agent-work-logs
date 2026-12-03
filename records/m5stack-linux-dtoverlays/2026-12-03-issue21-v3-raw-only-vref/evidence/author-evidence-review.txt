@@ -1,0 +1,94 @@
+# Review of OyczE v3 evidence archive and comment 7373871872 (2026-12-03)
+
+## Provenance chain
+- ZIP sha256 3be06bd4a0b5d6bbebc580af1af1bbe1e6b4eeb018ad909e041aa823e4c419d0 = comment claim.
+- Archive README lists 16 payload SHA-256; all 16 verify (evidence/hash-check.txt).
+- patch/0002-m5ioe1-iio-share-parent-state.patch sha256
+  7aa3c670ed1ba5ad8e48dcdd9ac7da680a0fabda7eea1fc012d667c6b348bf30 = comment claim.
+- README pinned upstream commit 4f7aeee9fc103ebb03d22cac476bb191ecfb321e; its
+  modules/m5ioe1-1.0/m5ioe1.c sha256 is 3120508...f9b3, identical to current main
+  a3fd3e8, so the base file has not moved.
+
+## Corrected v2 block (comment) vs retained v2 archive
+- Comment: 2444 / 0.813720703 / 3336 / 0.813720703 with srcversion 8A6F1769245F84FB4C5A4BF.
+- 2026-12-02 archive evidence/m5ioe1-iio-fixed.txt: identical five lines
+  (kernel 6.18.39-v8, same srcversion, 2444, 0.813720703, 3336, 0.813720703).
+- => the previous provenance mix-up is closed for the v2 block.
+- The separate v2 debug module identity in the comment (4BCCF8809B146DE684F1905 /
+  889515614a03f4cd22647a331085680e6c7cd26d249847c8b5e826b494a19242) equals
+  lockdep-run2/identity.txt and m5ioe1.ko.xz in the 2026-12-02 archive.
+
+## v3 identity consistency
+- module_srcversion 51DFC51C0A9DA4E791A58DB appears identically in
+  build/m5ioe1-v3-w1-build.log, hardware/physical-first-read-sanitized.txt and
+  lockdep/identity-sanitized.txt.
+- module_ko_xz_sha256 adef000a07ab4797536e785fbb5fed41a6e318db31ac77cfce8bb3fd38b03f70
+  likewise appears in all three; the build log also records the unstripped and
+  installed .ko hashes.
+- signed_update_sha256 e736522... is claimed but the update package is excluded from
+  the archive, so it cannot be independently recomputed here.
+
+## Physical first read arithmetic (internal consistency)
+- in_voltage0_raw=2439, scale before/after=0.812744140, VREF raw=3333 mV,
+  in_voltage5_scale absent.
+- 0.812744140 x 4096 = 3329.0 (IIO truncates 3329/4096 = 0.812744140625 to 9 dp).
+- So the latched probe value is 3329 mV while the later VREF read is 3333 mV, a 4 mV
+  probe-vs-runtime delta. This is exactly what "probe is the only writer, runtime read
+  does not update the latched scale" predicts; the two values are not expected to be
+  equal.
+- 2439 x 0.812744140 = 1982.3 mV for channel 0; no contradiction.
+- The archive does not include the boot line "Reference voltage: 3329 mV", so the
+  latched value is inferred from the scale rather than read directly.
+
+## Lockdep
+- kernel.config: all 8 claimed options =y (PROVE_LOCKING, DEBUG_LOCK_ALLOC,
+  DEBUG_MUTEXES, DEBUG_LOCKDEP, DEBUG_ATOMIC_SLEEP, LOCK_STAT, IKCONFIG,
+  IKCONFIG_PROC).
+- lockdep-stats-before.txt and -after.txt both contain "debug_locks: 1".
+- locking-errors.txt and dmesg.delta.txt are 0 bytes.
+- concurrency-8x250 / 16x250 / 32x250: 2000 / 4000 / 8000 sequences, all PASS.
+- lockdep-relevant-post-run.txt:
+  &m5ioe1->lock OPS 28010; m5ioe1 regmap lock OPS 84092.
+  28010 = 2 x 14000 + 10; 84092 = 6 x 14000 + 92, so the counts are self-consistent
+  with the stated 14,000 sequences.
+- Cross-run note: the 2026-12-02 run recorded &m5ioe1->lock OPS 56016 for the same
+  14,000 sequences (4 per sequence). The v3 run therefore executed half the
+  per-sequence locked operations of run2; the v3 PASS stands on its own, but the two
+  runs are not directly comparable as identical workloads.
+
+## Build provenance mismatch (non-blocking, needs clarification)
+- build/m5ioe1-v3-w1-build.log: patched_build_source_sha256 =
+  c95cb713c7070a34ebb9171ff40de77d9ff3d6692304efee73ae146906b6201d.
+- Applying the archived patch to the pinned/base m5ioe1.c (3120508...) with GNU patch
+  yields 6c561f7aeabf120c5eafcdc2f6ba7db4bfb177981ea9f1850e1fa4575dc283ae.
+- Warning-line cross-check: build log shows m5ioe1.c:1087 for `u32 arg` and :411 for
+  m5ioe1_gpio_set_void; the patched upstream file has them at 1077 and 411. The
+  patch adds 4 lines (struct) + 8 lines (VREF macro) before line 1077, which explains
+  1065 -> 1077, not 1087. The built source therefore carries ~10 additional lines
+  between the VREF macro and m5ioe1_pinconf_set() that the archived patch does not add.
+- Consequence: the built/booted module is not reproducible from "pinned commit + this
+  patch"; either the extra local change must be stated/attached, or the source hash
+  and warning lines need correcting.
+
+## Patch application defect (blocking for git users)
+- Hunk 4 of the patch (@@ -832,0 +837,8 @@) has zero context lines.
+- GNU patch ("Empty context always matches", line-number placement) inserts the macro
+  at m5ioe1.c:836, before the channel array: correct, compiles, behaves as intended.
+- git apply 2.55.0 reports "Hunk #4 succeeded at 1457 (offset 620 lines)" and appends
+  the macro after MODULE_LICENSE at :1457; the same happens with git am. The result
+  does not compile:
+    error: call to undeclared function 'M5IOE1_VREF_CHANNEL'
+    error: initializer element is not a compile-time constant
+- Fix: regenerate the patch with git diff -U3 (three context lines) or place the new
+  #define adjacent to M5IOE1_ADC_CHANNEL so the hunk is anchored.
+
+## Comment body hygiene
+- The line "Evidence archive: [...zip](ARCHIVE_URL_PLACEHOLDER)" leaves a literal
+  placeholder; the actual attachment is at the bottom of the comment
+  (user-attachments/files/35795986/...).
+
+## ABI note
+- Removing IIO_CHAN_INFO_SCALE from channel 5 removes /sys/.../in_voltage5_scale.
+  No in-tree documentation or tooling in m5stack-linux-dtoverlays references that
+  attribute (grep found only generic CoreMP135 docs), and the patch commit message
+  states the change. Downstream consumers outside the repo were not audited.
