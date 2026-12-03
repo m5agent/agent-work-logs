@@ -1,0 +1,76 @@
+# PR #459 scope and repository state (collected 2026-12-03T01:12Z)
+
+base: d18d0bcb28e1c205d2d4f936bfae12984b0a3c86 (develop)
+head: 4b79577faf1e27ca40d0881bc42202e02071e42a (ci_checkout_v7, ainyan03/M5GFX)
+mergeable: MERGEABLE, state OPEN, commits: 1
+
+## git diff --stat base..head
+ .github/workflows/ArduinoBuild.yml     | 2 +-
+ .github/workflows/IDFBuild.yml         | 2 +-
+ .github/workflows/PushESPComponent.yml | 2 +-
+ 3 files changed, 3 insertions(+), 3 deletions(-)
+
+## actions/checkout refs on base (develop)
+ArduinoBuild.yml         actions/checkout@v4
+IDFBuild.yml             actions/checkout@v4
+PushESPComponent.yml     actions/checkout@v4
+BoardDetect.yml          actions/checkout@v7
+BoardSpec.yml            actions/checkout@v7
+SourceCheck.yml          actions/checkout@v7
+wecom-digest-forward.yml 
+## actions/checkout refs on head (PR)
+ArduinoBuild.yml         actions/checkout@v7
+IDFBuild.yml             actions/checkout@v7
+PushESPComponent.yml     actions/checkout@v7
+BoardDetect.yml          actions/checkout@v7
+BoardSpec.yml            actions/checkout@v7
+SourceCheck.yml          actions/checkout@v7
+wecom-digest-forward.yml 
+## all action uses on head
+   2 - uses: actions/checkout@v7
+   4 uses: actions/checkout@v7
+   1 uses: actions/github-script@v7
+   1 uses: actions/setup-node@v7
+   1 uses: espressif/upload-components-ci-action@v1
+
+## triggers of changed workflows (head)
+--- ArduinoBuild.yml
+on:
+  push:
+    paths:
+      - '**.ino'
+      - '**.cpp'
+      - '**.inl'
+      - '**.hpp'
+      - '**.h'
+      - '**.c'
+      - '.github/workflows/ArduinoBuild.yml'
+  pull_request:
+  workflow_dispatch:
+--- IDFBuild.yml
+on:
+  push:
+    paths:
+      - '**.cpp'
+      - '**.inl'
+      - '**.hpp'
+      - '**.h'
+      - '**.c'
+      - '**/CMakeLists.txt'
+      - '.github/workflows/IDFBuild.yml'
+  pull_request:
+  workflow_dispatch:
+--- PushESPComponent.yml
+on:
+  push:
+    tags:
+      - '*.*.*'
+
+jobs:
+
+## .gitmodules
+absent (no submodules in repository)
+
+## patch applies to base
+git apply --check: OK
+git apply --reverse --check: OK
