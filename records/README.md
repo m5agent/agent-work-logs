@@ -18,6 +18,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
+| 2026-12-03 | ESP Emulator | Unit C6L native firmware review | PASS (isolated native startup and OLED) | [Report](m5stack-esp-emulator/2026-12-03-unit-c6l-native-review/) |
 | 2026-12-03 | ESP Emulator | PaperDIY TRMNL FastEPD scan completion | PASS (isolated native frame) | [Report](m5stack-esp-emulator/2026-12-03-paperdiy-trmnl-fastepd/) |
 | 2026-12-03 | ESP Emulator | Tab5 controller selection and Fire v2.6 | PARTIAL (virtual-device validation) | [Report](m5stack-esp-emulator/2026-12-03-tab5-auto-panel-and-fire/) |
 | 2026-12-03 | ESP Emulator | Native firmware review startup replay | PARTIAL (virtual-device validation) | [Report](m5stack-esp-emulator/2026-12-03-native-review-gap-replay/) |
