@@ -43,3 +43,19 @@ does not establish peripheral data-plane behavior. The remaining parameter
 combinations and fixture-dependent operations still need device-specific tests.
 
 [Module results](evidence/module-getters-summary.json) · [Guest probe](code/module-getters.py)
+
+
+## Release and open cases
+
+The host change merged at `05a6c33466478dd5eb560ba3df2df6b349895dec`.
+The staged source and exact native binaries repeated CoreMatrix nonce and frame
+validation. The resident switches await a passing fork CI run.
+
+PaperColor also returned a nonce from a draw-only script, while the retained
+frame stayed blank. The next reproduction should compare the firmware’s
+`M5.begin()` peripheral transactions with the documented board path before
+attributing the stall. The stock Tab5 v2.5.5 bootstrap timeout likewise remains open.
+
+CoreS3 and StackChan returned both ALS getters, the display count and display
+index, the LED count and external button state. This ran one documented
+argument case for `M5.getDisplayIndex(board)`. No sensor input was varied.
