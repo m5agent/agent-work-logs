@@ -9,3 +9,5 @@ sources.
 - [Procedure and limits](report.md)
 - [Run metadata](run.json)
 - [Stock evidence summary](evidence/stock-summary.json)
+
+- [Follow-up with 34 passing models](followups/2026-12-03-official-release-cross-check/)

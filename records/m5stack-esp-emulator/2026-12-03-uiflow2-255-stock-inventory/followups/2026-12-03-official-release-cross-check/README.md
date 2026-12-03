@@ -1,0 +1,22 @@
+# Official release artifact cross-check
+
+The updated inventory covers 44 devices. 34 reached the UIFlow2 startup
+screen or original REPL with v2.5.5. Five runs remain partial and five models
+lack an unambiguous official image in the reviewed sources.
+
+The public GitHub release images for Atom Echo and AtomU each reached a
+MicroPython prompt and matched the official release asset digest. The
+original StickC Plus reached its UIFlow2 screen with a tag build whose bytes
+matched the M5Burner listing shared with StickC Plus SE. The earlier AtomU
+M5Burner image used listing version v0.1 and showed UIFlow2 v2.5.4 at boot.
+It remains in the evidence history.
+
+StickC Plus2 passed a controlled display and Button A probe. The guest
+reported its button edge after injected Button A and the captured framebuffer
+was red. AtomS3, Core2 and CoreS3 reported the display API marker. The broader
+interface matrix remains partial. Tab5 and CoreMatrix passed stock startup
+but their controlled bootstrap retries failed before executing a probe.
+
+- [Updated inventory](inventory.md)
+- [Stock evidence](evidence/stock-summary.json)
+- [Controlled probe evidence](evidence/probe-summary.json)
