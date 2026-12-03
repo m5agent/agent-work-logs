@@ -1,0 +1,123 @@
+# M5Unified PR #462 diff scope (collected 2026-12-03T01:14Z)
+
+base: 92eb60f055c6dcc205c95406235df4afa694eec7  (develop)
+head: 0ca579df2cb881177f94049903e33230dd86bb13  (ci_checkout_v7)
+
+## commits ahead of develop
+0ca579d CI: move the last three workflows to actions/checkout@v7
+
+## diffstat
+ .github/workflows/ArduinoBuild.yml     | 2 +-
+ .github/workflows/IDFBuild.yml         | 2 +-
+ .github/workflows/PushESPComponent.yml | 2 +-
+ 3 files changed, 3 insertions(+), 3 deletions(-)
+
+## full diff
+diff --git a/.github/workflows/ArduinoBuild.yml b/.github/workflows/ArduinoBuild.yml
+index 27678fa..1129704 100644
+--- a/.github/workflows/ArduinoBuild.yml
++++ b/.github/workflows/ArduinoBuild.yml
+@@ -109,7 +109,7 @@ jobs:
+ 
+     steps:
+       - name: Checkout
+-        uses: actions/checkout@v4
++        uses: actions/checkout@v7
+ 
+       - name: Determine M5GFX repo and branch
+         id: m5gfx
+diff --git a/.github/workflows/IDFBuild.yml b/.github/workflows/IDFBuild.yml
+index 724addf..a541360 100644
+--- a/.github/workflows/IDFBuild.yml
++++ b/.github/workflows/IDFBuild.yml
+@@ -70,7 +70,7 @@ jobs:
+ 
+     steps:
+       - name: Checkout
+-        uses: actions/checkout@v4
++        uses: actions/checkout@v7
+ 
+       - name: Determine M5GFX repo and branch
+         id: m5gfx
+diff --git a/.github/workflows/PushESPComponent.yml b/.github/workflows/PushESPComponent.yml
+index db5cf49..5324944 100644
+--- a/.github/workflows/PushESPComponent.yml
++++ b/.github/workflows/PushESPComponent.yml
+@@ -10,7 +10,7 @@ jobs:
+     if: github.repository == 'm5stack/M5Unified'
+     runs-on: ubuntu-latest
+     steps:
+-      - uses: actions/checkout@v4
++      - uses: actions/checkout@v7
+         with:
+           submodules: 'recursive'
+       - name: Upload component to the component registry
+
+## checkout@ versions on develop
+ArduinoBuild.yml:112:        uses: actions/checkout@v4
+IDFBuild.yml:73:        uses: actions/checkout@v4
+PushESPComponent.yml:13:      - uses: actions/checkout@v4
+SourceCheck.yml:24:        uses: actions/checkout@v7
+
+## checkout@ versions on PR head
+.github/workflows/SourceCheck.yml:24:        uses: actions/checkout@v7
+.github/workflows/IDFBuild.yml:73:        uses: actions/checkout@v7
+.github/workflows/PushESPComponent.yml:13:      - uses: actions/checkout@v7
+.github/workflows/ArduinoBuild.yml:112:        uses: actions/checkout@v7
+
+## all uses: on PR head
+   1 112:        uses: actions/checkout@v7
+   1 13:      - uses: actions/checkout@v7
+   1 17:        uses: espressif/upload-components-ci-action@v1
+   1 24:        uses: actions/checkout@v7
+   1 43:        uses: actions/github-script@v7
+   1 73:        uses: actions/checkout@v7
+
+## runs-on
+.github/workflows/SourceCheck.yml:20:    runs-on: ubuntu-latest
+.github/workflows/IDFBuild.yml:24:    runs-on: ubuntu-latest
+.github/workflows/PushESPComponent.yml:11:    runs-on: ubuntu-latest
+.github/workflows/wecom-digest-forward.yml:27:    runs-on: ubuntu-latest
+.github/workflows/ArduinoBuild.yml:24:    runs-on: ubuntu-latest
+
+## submodule files
+no .gitmodules
+
+## triggers
+-- ArduinoBuild
+on:
+  push:
+    paths:
+      - '**.ino'
+      - '**.cpp'
+      - '**.inl'
+      - '**.hpp'
+      - '**.h'
+      - '**.c'
+      - '.github/workflows/ArduinoBuild.yml'
+  pull_request:
+  workflow_dispatch:
+-- IDFBuild
+on:
+  push:
+    paths:
+      - '**.cpp'
+      - '**.inl'
+      - '**.hpp'
+      - '**.h'
+      - '**.c'
+      - '**/CMakeLists.txt'
+      - '.github/workflows/IDFBuild.yml'
+  pull_request:
+  workflow_dispatch:
+-- PushESPComponent
+on:
+  push:
+    tags:
+      - '*.*.*'
+
+jobs:
+
+## patch apply checks on base
+git apply --check: OK
+git apply --reverse --check: OK
