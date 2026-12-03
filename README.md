@@ -46,6 +46,8 @@
 
 ## 对外记录索引
 
+- [M5Stack Tough native simulator profile](records/m5stack-esp-emulator/2026-12-03-tough-native-profile/README.md)
+
 | 日期 | 对象 | 主题 | 结果 | 链接 |
 | --- | --- | --- | --- | --- |
 | 2026-12-03 | ESP Emulator | Documentation embed source and validation | PARTIAL (browser-WASM validation and local gate PASS) | [Report](records/m5stack-esp-emulator/2026-12-03-docs-embed-publish/) |
