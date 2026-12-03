@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-04",
+  "kind": "issue_triage",
+  "overall_status": "PARTIAL",
+  "title": "CoreS3-UserDemo #6 follow-up: does lib_deps git v2.2.0 change the linked camera archive",
+  "source": {
+    "issue": "https://github.com/m5stack/CoreS3-UserDemo/issues/6",
+    "repository": "m5stack/CoreS3-UserDemo",
+    "head_commit": "b429684",
+    "author": "Andersama",
+    "language": "en",
+    "trigger_comment": "issuecomment-7393376651"
+  },
+  "hardware": {},
+  "firmware": {
+    "board": "M5CoreS3",
+    "target": "esp32s3",
+    "framework": "Arduino-ESP32 2.0.7 (PlatformIO espressif32 6.1.0, ESP-IDF 4.4.4)",
+    "toolchain": "xtensa-esp32s3 8.4.0+2021r2-patch5",
+    "platformio_core": "6.2.0",
+    "archives": {
+      "framework_esp32s3": {
+        "path": "framework-arduinoespressif32/tools/sdk/esp32s3/lib/libesp32-camera.a",
+        "sha256": "f05ec6d6a954b4ea2d564998ab06e088f4964b9f991ca2ba7f5d86bb9cfbd952",
+        "cam_task_stack_bytes": 2048,
+        "provenance": "Arduino-ESP32 2.0.7 prebuilt SDK"
+      },
+      "repo_lib": {
+        "path": "lib/libesp32-camera.a",
+        "sha256": "17fcd163d3867f9c7a740182062a0109b37ab5f29d6e058db30e1d91e5a3df6e",
+        "cam_task_stack_bytes": 4096
+      }
+    }
+  },
+  "execution": {
+    "environment": "macOS host; PlatformIO Core 6.2.0 venv; no physical hardware; no virtual-device run in this round",
+    "commands": [
+      "pio run -e framework_only -e registry -e gitv220 (minimal repro)",
+      "pio run -e gitv220compat (lib_compat_mode=off)",
+      "pio run -e M5CoreS3 (repo b429684 with git #v2.2.0)",
+      "grep -n cam_hal.c.obj .pio/build/M5CoreS3/firmware.map"
+    ],
+    "artifacts": {
+      "minimal_project_config": "evidence/platformio-minimal-test.ini"
+    }
+  },
+  "checks": [
+    {
+      "name": "PlatformIO registry versions for espressif/esp32-camera",
+      "status": "PASS",
+      "method": "registry API v3 package listing",
+      "observed": "2.0.4, 2.0.0, 1.0.0 only"
+    },
+    {
+      "name": "upstream package manifest at tag v2.2.0",
+      "status": "PASS",
+      "method": "raw library.json and idf_component.yml from github.com/espressif/esp32-camera v2.2.0",
+      "observed": "library.json version=2.0.0, frameworks=espidf; idf_component.yml idf>=5.1, esp_jpeg ^1.3.1"
+    },
+    {
+      "name": "repo build with lib_deps git #v2.2.0",
+      "status": "PASS",
+      "method": "pio run -e M5CoreS3 on b429684",
+      "observed": "build succeeded; esp32-camera 2.0.0+sha.f525707 installed in .pio/libdeps; no camera object/archive under .pio/build/M5CoreS3/lib*"
+    },
+    {
+      "name": "linked cam_hal object provenance on real repo build",
+      "status": "PASS",
+      "method": "firmware.map archive member listing",
+      "observed": "cam_hal.c.obj still from framework-arduinoespressif32 .../libesp32-camera.a"
+    },
+    {
+      "name": "LDF compatibility of the package under framework=arduino",
+      "status": "PASS",
+      "method": "minimal repro with same platform/board/framework",
+      "observed": "Framework incompatible library .../esp32-camera"
+    },
+    {
+      "name": "forced source build (lib_compat_mode=off)",
+      "status": "FAIL",
+      "method": "pio run -e gitv220compat",
+      "observed": "fatal error: jpeg_decoder.h: No such file or directory (esp_jpeg component dependency not fetched)"
+    },
+    {
+      "name": "runtime reproduction of the 2 KB canary crash",
+      "status": "NOT RUN",
+      "method": "n/a",
+      "observed": "build/link question; no hardware and no new virtual-device session"
+    }
+  ],
+  "limits": [
+    "No physical CoreS3 or virtual-device run in this round; conclusions are build/link level.",
+    "Forced source-build path was not completed by adding esp_jpeg manually; not required to answer the question.",
+    "Whether a future registry publication would be picked up under Arduino is inferred from frameworks=espidf, not measured."
+  ]
+}

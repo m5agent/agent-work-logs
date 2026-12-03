@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-03",
+  "kind": "issue_triage",
+  "overall_status": "PARTIAL",
+  "title": "CoreS3-UserDemo #6 cam_task stack canary on CameraApp entry",
+  "source": {
+    "issue": "https://github.com/m5stack/CoreS3-UserDemo/issues/6",
+    "repository": "m5stack/CoreS3-UserDemo",
+    "head_commit": "b429684",
+    "author": "Andersama",
+    "language": "en"
+  },
+  "hardware": {},
+  "firmware": {
+    "board": "M5CoreS3",
+    "target": "esp32s3",
+    "framework": "Arduino-ESP32 2.0.7 (PlatformIO espressif32 6.1.0)",
+    "shipped_image": {
+      "path": "firmware/M5StackCoreS3-UserDemo-V0.5-BO-20230601_0x0.bin",
+      "sha256": "89bc0eac0affbad8fd468268ed6b5aa7c299a1a4d170fd9561287963b288bd6a"
+    },
+    "composed_flash_sha256": "c6ff56ce8a0ca76a37f2ddf4041902731cb33e54cd6aa2476a6ff477974f7fec",
+    "camera_archives": {
+      "framework_3.20007.0_esp32s3": {
+        "path": "framework-arduinoespressif32/tools/sdk/esp32s3/lib/libesp32-camera.a",
+        "sha256": "f05ec6d6a954b4ea2d564998ab06e088f4964b9f991ca2ba7f5d86bb9cfbd952",
+        "cam_task_stack_bytes": 2048,
+        "literal_offset": "0x50",
+        "literal_value": "00080000"
+      },
+      "repo_lib": {
+        "path": "lib/libesp32-camera.a",
+        "sha256": "17fcd163d3867f9c7a740182062a0109b37ab5f29d6e058db30e1d91e5a3df6e",
+        "cam_task_stack_bytes": 4096,
+        "literal_offset": "0x50",
+        "literal_value": "00100000"
+      }
+    },
+    "driver_reference": "espressif/esp32-camera v2.0.4 driver/cam_hal.c:38 (CAM_TASK_STACK 2*1024), :195 (ESP_LOGE FB-SIZE)"
+  },
+  "execution": {
+    "environment": "macOS host; local Device Service cores3 profile, esp32sim runtime commit 4b3dc9c5; no physical hardware",
+    "runtime_identity_sha256": "8dfcee61f414cfdf72caea15ebbbc4d744e662d8da9cb577bdd40665384f37ae",
+    "sessions": [
+      {
+        "id": "6fb0f38f04734c2084331e19c4431b15",
+        "purpose": "boot shipped image and enter CameraApp by touch",
+        "result": "reached HomeMenu and AppCamera, no camera init failure, no panic"
+      },
+      {
+        "id": "950c31834d7e4682843d98c41f44bd90",
+        "purpose": "attach 320x240 P6 PPM camera fixture and drive frame path",
+        "result": "stalled on boot splash; frame unchanged, no new serial; no FB-SIZE branch reached"
+      }
+    ],
+    "camera_fixture_artifact_id": "4248f8f85787866afa0acc179b2b46de29a64b084cc2b83e446de2397afb89fe"
+  },
+  "checks": [
+    {
+      "name": "framework prebuilt camera archive cam_task stack size",
+      "status": "PASS",
+      "method": "xtensa-esp32s3-elf-objdump -s/-r -j .literal.cam_config cam_hal.c.obj",
+      "observed": "usStackDepth literal 0x800 = 2048"
+    },
+    {
+      "name": "repo libesp32-camera.a cam_task stack size",
+      "status": "PASS",
+      "method": "same objdump extraction from lib/libesp32-camera.a",
+      "observed": "usStackDepth literal 0x1000 = 4096"
+    },
+    {
+      "name": "upstream fix presence",
+      "status": "PASS",
+      "method": "esp32-camera commit 181004ceb3 / c1c0da435e, PR 787/788, arduino-esp32#11672",
+      "observed": "default stack 4096 plus lightweight logging in cam_task; fix released in esp32-camera 2.1.1"
+    },
+    {
+      "name": "virtual CoreS3 boot and CameraApp entry",
+      "status": "PASS",
+      "method": "device service session, console/usb-serial-jtag, frame capture",
+      "observed": "HomeMenu -> AppCamera, camera page rendered, no panic"
+    },
+    {
+      "name": "virtual reproduction of the canary crash",
+      "status": "NOT RUN",
+      "method": "camera fixture session",
+      "observed": "guest stalled before HomeMenu; no mismatched frame delivered"
+    },
+    {
+      "name": "physical CoreS3 reproduction",
+      "status": "NOT RUN",
+      "method": "n/a",
+      "observed": "no local device"
+    }
+  ],
+  "limits": [
+    "No physical CoreS3 run; hardware behavior is inferred from the reported trace and the archives.",
+    "Crash not reproduced at runtime with a 2 KB archive build.",
+    "Whether a stock PIO build links the registry esp32-camera source or the framework prebuilt archive was not rebuilt in this round."
+  ]
+}
