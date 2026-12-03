@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-03",
+  "kind": "pr",
+  "overall_status": "PASS",
+  "title": "M5GFX #459: move the last three workflows to actions/checkout@v7 (CI execution verification)",
+  "source": {
+    "issue": "",
+    "pull_request": "https://github.com/m5stack/M5GFX/pull/459",
+    "repository": "m5stack/M5GFX",
+    "base_commit": "d18d0bcb28e1c205d2d4f936bfae12984b0a3c86",
+    "head_commit": "4b79577faf1e27ca40d0881bc42202e02071e42a"
+  },
+  "hardware": {},
+  "firmware": {},
+  "execution": {
+    "environment": "GitHub Actions ubuntu-latest (PR CI runs 47008548365 Arduino Build, 47008548393 ESP-IDF Build, 47008548166 translation unit consistency); macOS arm64 host used only for read-only source/metadata checks and patch application; no local workflow rerun",
+    "task_id": "",
+    "session_id": ""
+  },
+  "checks": [
+    {
+      "id": "diff-scope",
+      "status": "PASS",
+      "detail": "exactly 3 files +3/-3: ArduinoBuild.yml, IDFBuild.yml, PushESPComponent.yml each change actions/checkout@v4 -> @v7; no other changes; base d18d0bc, head 4b79577, single commit, MERGEABLE; patch applies to base with git apply --check and --reverse --check"
+    },
+    {
+      "id": "last-v4-users",
+      "status": "PASS",
+      "detail": "on base develop, only those three workflows still used actions/checkout@v4; BoardDetect/BoardSpec/SourceCheck already used @v7 and wecom-digest-forward.yml has no checkout, so the PR body's 'last three' claim is accurate"
+    },
+    {
+      "id": "node20-premise",
+      "status": "PASS",
+      "detail": "pre-PR develop push run 46580884038 log contains 'Node.js 20 is deprecated ... actions/checkout@v4 ... forced to run on Node.js 24'; after the change, PR runs 47008548365, 47008548393 and 47008548166 each contain 0 occurrences of the warning"
+    },
+    {
+      "id": "checkout-v7-runtime-inputs",
+      "status": "PASS",
+      "detail": "actions/checkout@v7 and v7.0.1 both resolve to 3d3c42e5aac5ba805825da76410c181273ba90b1; action.yml declares runs.using: node24; submodules input is still present with unchanged semantics, so PushESPComponent.yml's submodules: recursive remains valid"
+    },
+    {
+      "id": "v7-breaking-change-applicability",
+      "status": "PASS",
+      "detail": "v7 blocks checkout of fork PRs for pull_request_target and workflow_run only; ArduinoBuild/IDFBuild use push/pull_request/workflow_dispatch and PushESPComponent uses tag push, so the restriction does not apply"
+    },
+    {
+      "id": "ci-execution",
+      "status": "PASS",
+      "detail": "37/37 checks success on head 4b79577: Arduino Build 21 jobs (incl. m5stack core), ESP-IDF Build 15 jobs, translation unit consistency 1; Arduino logs show 'Run actions/checkout@v7' and download of SHA 3d3c42e"
+    },
+    {
+      "id": "patch-reproducibility",
+      "status": "PASS",
+      "detail": "patches/0001-ci-checkout-v7.patch applies cleanly to base d18d0bc and reverse-checks after application"
+    },
+    {
+      "id": "push-component-tag-path",
+      "status": "NOT RUN",
+      "detail": "PushESPComponent.yml only runs on '*.*.*' tag pushes and this PR carries no tag; only read-only verification of its checkout input and trigger semantics was performed"
+    },
+    {
+      "id": "local-workflow-rerun",
+      "status": "NOT RUN",
+      "detail": "not run locally: no GitHub Actions runner on the review host, so conclusions rely on the upstream PR CI logs preserved in evidence/"
+    },
+    {
+      "id": "hardware-validation",
+      "status": "NOT RUN",
+      "detail": "not applicable: a CI action version bump changes no firmware or runtime behavior"
+    },
+    {
+      "id": "virtual-device-validation",
+      "status": "NOT RUN",
+      "detail": "structurally not applicable: no observable firmware difference exists on any virtual device for this change"
+    },
+    {
+      "id": "self-hosted-runner-compat",
+      "status": "NOT RUN",
+      "detail": "not applicable: all three workflows use hosted ubuntu-latest; v7's minimum runner v2.327.1 is therefore not a repository risk"
+    }
+  ],
+  "evidence": [
+    "evidence/diff-scope.txt",
+    "evidence/ci-checks.txt",
+    "evidence/ci-checks.json",
+    "evidence/node20-warning.txt",
+    "evidence/checkout-v7.txt",
+    "patches/0001-ci-checkout-v7.patch"
+  ],
+  "notes": [
+    "PR left OPEN; no close, no push, no change to m5stack/M5GFX.",
+    "No m5agent comment or review existed before this review.",
+    "Only comment posted: see report.md '已发布回复'."
+  ]
+}
