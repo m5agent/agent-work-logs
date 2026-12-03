@@ -445,3 +445,5 @@
 - [Simulator product series audit](../records/m5stack-esp-emulator/2026-12-03-device-series-audit/README.md) · 2026-12-03 · PARTIAL
 
 - [UIFlow2 v2.5.5 independent triage](uiflow-micropython/2026-12-03-v255-independent-triage/)
+
+- [UIFlow2 LCD missing image path](uiflow-micropython/2026-12-03-lcd-missing-image/)
