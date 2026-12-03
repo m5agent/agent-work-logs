@@ -35,7 +35,7 @@
 - `run.json`：構造化記録
 - `evidence/issue-comment-00-17.md`：今回のコメント原文
 - `evidence/code-facts.md`：0.3.1 の該当行と 0.3.0 との差分確認
-- `evidence/reply.md`：公開した返信原文（投稿後に URL を追記）
+- `evidence/reply.md`：公開した返信原文と URL（[issuecomment-7363103912](https://github.com/m5stack/M5Unified/issues/461#issuecomment-7363103912)）
 
 ## 未覆盖项
 
