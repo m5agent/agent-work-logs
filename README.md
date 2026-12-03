@@ -48,6 +48,7 @@
 
 - [UIFlow2 Atom peripheral follow-up](records/m5stack-esp-emulator/2026-12-03-uiflow-atom-peripheral-followup/README.md)
 
+- [UIFlow2 live source on M5GO, Tab5 and Paper boards](records/m5stack-esp-emulator/2026-12-03-live-uiflow2-core-paper/README.md)
 - [UIFlow2 inventory sweep runner](records/m5stack-esp-emulator/2026-12-03-uiflow-automated-sweep/README.md)
 - [Native UIFlow2 button qualification](records/m5stack-esp-emulator/2026-12-03-uiflow-native-button-qualification/README.md)
 - [UIFlow2 Atom harness and catalog](records/esp-emulator/2026-12-03-uiflow-atom-harness/README.md)

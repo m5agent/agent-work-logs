@@ -18,6 +18,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
+| 2026-12-03 | ESP Emulator | UIFlow2 live source on M5GO, Tab5 and Paper boards | PARTIAL (virtual-device validation) | [Report](m5stack-esp-emulator/2026-12-03-live-uiflow2-core-paper/) |
 | 2026-12-03 | ESP Emulator | Chain Captain browser-WASM | PASS (virtual-device validation) | [Report](m5stack-esp-emulator/2026-12-03-chain-captain-browser/) |
 | 2026-12-03 | M5Stack Models | Chain Captain and five Chain accessories | PARTIAL (model build and WebGL render PASS) | [Report](m5stack-models/2026-12-03-chain-series/) |
 | 2026-12-03 | ESP Emulator | Original M5Paper startup and light sleep | PASS (isolated native startup and rocker wake) | [Report](m5stack-esp-emulator/2026-12-03-original-m5paper/) |

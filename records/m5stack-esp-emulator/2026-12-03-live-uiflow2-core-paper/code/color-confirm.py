@@ -1,0 +1,13 @@
+import M5
+print("nonce-3a00c70eb3084d24b2c4c95fb9a491b9")
+M5.begin()
+print("PAPERCOLOR_INIT_OK")
+M5.Lcd.setEpdMode(M5.Lcd.EPDMode.EPD_TEXT)
+M5.Lcd.startWrite()
+M5.Lcd.fillScreen(0xFFFFFF)
+M5.Lcd.setTextColor(0, 0xFFFFFF)
+M5.Lcd.setFont(M5.Lcd.FONTS.DejaVu40)
+M5.Lcd.drawString("UIFlow live", 30, 30)
+M5.Lcd.endWrite()
+print("PAPERCOLOR_DRAW_OK")
+print("CAMPAIGN_DONE")
