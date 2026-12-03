@@ -12,3 +12,5 @@ Battery ADC, EEPROM, physical e-paper waveforms, touch and RTC alarm wake remain
 - [Native runtime PR](https://github.com/m5agent/esp32sim/pull/10)
 - [Device Service PR](https://github.com/m5agent/m5stack-esp-emulator/pull/373)
 - [Original firmware release](https://github.com/bradmcnally/slowdraw/releases/tag/v1.0.0)
+
+The deployed worker reproduced the M5Paper rocker wake and accepted the Unit C6L timed SYS KEY. Both firmware runs recorded zero resets. The reviewer mapping was installed after an idle backup. No affected versions remained pending. [Deployment evidence](deployment.json)
