@@ -1,0 +1,54 @@
+From 0ca579df2cb881177f94049903e33230dd86bb13 Mon Sep 17 00:00:00 2001
+From: ainyan03 <205502311+ainyan03@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 00:26:28 +0000
+Subject: [PATCH] CI: move the last three workflows to actions/checkout@v7
+
+actions/checkout@v4 targets Node.js 20, which GitHub Actions runners deprecate; every run on develop warned that it is forced onto Node.js 24. The other workflows already use v7.
+---
+ .github/workflows/ArduinoBuild.yml     | 2 +-
+ .github/workflows/IDFBuild.yml         | 2 +-
+ .github/workflows/PushESPComponent.yml | 2 +-
+ 3 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/.github/workflows/ArduinoBuild.yml b/.github/workflows/ArduinoBuild.yml
+index 27678fa..1129704 100644
+--- a/.github/workflows/ArduinoBuild.yml
++++ b/.github/workflows/ArduinoBuild.yml
+@@ -109,7 +109,7 @@ jobs:
+ 
+     steps:
+       - name: Checkout
+-        uses: actions/checkout@v4
++        uses: actions/checkout@v7
+ 
+       - name: Determine M5GFX repo and branch
+         id: m5gfx
+diff --git a/.github/workflows/IDFBuild.yml b/.github/workflows/IDFBuild.yml
+index 724addf..a541360 100644
+--- a/.github/workflows/IDFBuild.yml
++++ b/.github/workflows/IDFBuild.yml
+@@ -70,7 +70,7 @@ jobs:
+ 
+     steps:
+       - name: Checkout
+-        uses: actions/checkout@v4
++        uses: actions/checkout@v7
+ 
+       - name: Determine M5GFX repo and branch
+         id: m5gfx
+diff --git a/.github/workflows/PushESPComponent.yml b/.github/workflows/PushESPComponent.yml
+index db5cf49..5324944 100644
+--- a/.github/workflows/PushESPComponent.yml
++++ b/.github/workflows/PushESPComponent.yml
+@@ -10,7 +10,7 @@ jobs:
+     if: github.repository == 'm5stack/M5Unified'
+     runs-on: ubuntu-latest
+     steps:
+-      - uses: actions/checkout@v4
++      - uses: actions/checkout@v7
+         with:
+           submodules: 'recursive'
+       - name: Upload component to the component registry
+-- 
+2.55.0
+

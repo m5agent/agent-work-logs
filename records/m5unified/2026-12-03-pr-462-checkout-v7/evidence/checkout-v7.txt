@@ -1,0 +1,49 @@
+# actions/checkout v7 facts (collected 2026-12-03T01:15Z)
+
+## tag v7 -> commit
+3d3c42e5aac5ba805825da76410c181273ba90b1
+3d3c42e5aac5ba805825da76410c181273ba90b1 commit
+
+## package version
+3:  "version": "7.0.1",
+
+## action.yml runtime
+runs:
+  using: node24
+  main: dist/index.js
+  post: dist/index.js
+
+## submodules input
+  submodules:
+    description: >
+      Whether to checkout submodules: `true` to checkout submodules or `recursive` to
+      recursively checkout submodules.
+
+
+      When the `ssh-key` input is not provided, SSH URLs beginning with `git@github.com:` are
+      converted to HTTPS.
+    default: false
+  set-safe-directory:
+    description: Add repository path as safe.directory for Git global config by running `git config --global --add safe.directory <path>`
+    default: true
+
+## v4 runtime for comparison
+runs:
+  using: node20
+  main: dist/index.js
+
+## runner minimum / fork PR restriction (README)
+7:- Safer fork pull request handling: checkout now refuses to check out fork pull request code by default when the workflow is triggered by `pull_request_target` or `workflow_run`. These triggers run with the base repository's `GITHUB_TOKEN`, secrets, and runner access, where executing a fork's code commonly leads to "pwn request" vulnerabilities.
+25:  - This requires a minimum Actions Runner version of [v2.327.1](https://github.com/actions/runner/releases/tag/v2.327.1) to run.
+
+## actions/github-script runtime (used by wecom-digest-forward.yml:43)
+github-script@v7:   using: node20
+github-script@v8:   using: node24
+
+## pull_request_target / workflow_run usage in this repository
+.github/workflows/wecom-digest-forward.yml:14:  pull_request_target:
+  -> that workflow has no checkout step (only actions/github-script), so the v7 fork-PR
+     checkout restriction does not apply to it.
+No workflow in the repository uses workflow_run.
+
+github-script@v8:   using: node24

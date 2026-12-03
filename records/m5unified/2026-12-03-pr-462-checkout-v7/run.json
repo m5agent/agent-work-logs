@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-03",
+  "timezone": "Asia/Shanghai",
+  "kind": "pr",
+  "overall_status": "PASS",
+  "title": "M5Unified #462: last three workflows move to actions/checkout@v7; 36/36 checks green, Node.js 20 warning gone",
+  "source": {
+    "repository": "m5stack/M5Unified",
+    "pr": "https://github.com/m5stack/M5Unified/pull/462",
+    "pr_author": "ainyan03",
+    "state": "OPEN",
+    "language": "en",
+    "head_sha": "0ca579df2cb881177f94049903e33230dd86bb13",
+    "base_branch": "develop",
+    "base_sha": "92eb60f055c6dcc205c95406235df4afa694eec7",
+    "created_at": "2026-12-03T01:04:59Z",
+    "comments_before": 0,
+    "reviews_before": 0,
+    "mergeable": "MERGEABLE",
+    "merge_state": "CLEAN"
+  },
+  "hardware": {
+    "status": "NOT RUN",
+    "reason": "Not applicable: the diff changes only GitHub Actions workflow YAML, with no firmware or device runtime behavior."
+  },
+  "firmware": {
+    "status": "NOT RUN",
+    "reason": "No firmware build or flash in this review; the executable evidence is the PR's own GitHub Actions runs."
+  },
+  "execution": {
+    "virtual_device": "NOT USED",
+    "virtual_device_reason": "No virtual-device profile can exercise a CI action version bump; the change has no firmware runtime surface.",
+    "commands": [
+      "gh pr view 462 --repo m5stack/M5Unified --json files,comments,reviews,statusCheckRollup",
+      "gh pr diff 462 --repo m5stack/M5Unified",
+      "git diff origin/develop...pr462",
+      "gh run watch 47008558500 --repo m5stack/M5Unified --exit-status",
+      "gh run watch 47008558205 --repo m5stack/M5Unified --exit-status",
+      "gh run view 46221485149 --repo m5stack/M5Unified --log | grep -c 'Node.js 20 is deprecated'",
+      "git apply --check patches/0001-ci-checkout-v7.patch (on base 92eb60f)",
+      "git apply --reverse --check patches/0001-ci-checkout-v7.patch"
+    ]
+  },
+  "checks": [
+    {
+      "id": "scope-matches-body",
+      "status": "PASS",
+      "detail": "Single commit 0ca579d changes 3 files, +3/-3: ArduinoBuild.yml:112, IDFBuild.yml:73, PushESPComponent.yml:13 checkout@v4 -> @v7. No other files, inputs or matrix rows touched."
+    },
+    {
+      "id": "last-three-v4-claim",
+      "status": "PASS",
+      "detail": "On develop only those three workflows pin @v4; SourceCheck.yml:24 was already @v7 and wecom-digest-forward.yml has no checkout. After the patch no @v4 checkout remains."
+    },
+    {
+      "id": "premise-node20-warning",
+      "status": "PASS",
+      "detail": "Pre-PR develop push run 46221485149 (head 92eb60f) contains 21 occurrences of 'Node.js 20 is deprecated ... actions/checkout@v4 ... forced to run on Node.js 24'. The three PR-head runs contain 0 occurrences of 'Node.js 20'."
+    },
+    {
+      "id": "node-runtime-switch",
+      "status": "PASS",
+      "detail": "actions/checkout@v4 action.yml uses node20; v7 (7.0.1, tag commit 3d3c42e) uses node24. Job logs resolve actions/checkout@v7 in all 21 Arduino and 14 ESP-IDF jobs."
+    },
+    {
+      "id": "input-compat",
+      "status": "PASS",
+      "detail": "checkout@v7 still declares the submodules input accepting true/'recursive' with default false; PushESPComponent.yml's 'recursive' remains valid (repo has no .gitmodules, so it is a no-op, as before)."
+    },
+    {
+      "id": "v7-fork-pr-restriction",
+      "status": "PASS",
+      "detail": "v7 refuses fork PR checkout under pull_request_target/workflow_run. The three changed workflows use push/pull_request/workflow_dispatch and tag push; the only pull_request_target workflow (wecom-digest-forward.yml) has no checkout step."
+    },
+    {
+      "id": "runner-compat",
+      "status": "PASS",
+      "detail": "All five workflows use ubuntu-latest (GitHub-hosted), so the v7 minimum runner v2.327.1 is satisfied and no self-hosted runner upgrade is implied."
+    },
+    {
+      "id": "arduino-build-ci",
+      "status": "PASS",
+      "detail": "Run 47008558500 on head 0ca579d: success, 21/21 jobs (esp32, esp32s3, esp32c6, esp32c5, esp32p4, esp32h2, m5stack_core, m5stack_cores3 matrix rows)."
+    },
+    {
+      "id": "idf-build-ci",
+      "status": "PASS",
+      "detail": "Run 47008558205 on head 0ca579d: success, 14/14 jobs across IDF 5.2.6 / 5.3 / 6.1 and multiple targets."
+    },
+    {
+      "id": "sourcecheck-ci",
+      "status": "PASS",
+      "detail": "Run 47008558102 on head 0ca579d: success; that workflow already used checkout@v7."
+    },
+    {
+      "id": "check-rollup",
+      "status": "PASS",
+      "detail": "36/36 checks success on head 0ca579d; PR mergeable=MERGEABLE, mergeStateStatus=CLEAN."
+    },
+    {
+      "id": "patch-apply",
+      "status": "PASS",
+      "detail": "patches/0001-ci-checkout-v7.patch applies and reverse-applies cleanly on base 92eb60f."
+    },
+    {
+      "id": "pushespcomponent-execution",
+      "status": "NOT RUN",
+      "detail": "PushESPComponent.yml triggers only on *.*.* tag pushes, so the modified step cannot run from a PR; read only, matching the PR description."
+    },
+    {
+      "id": "wecom-github-script-node20",
+      "status": "REVIEW",
+      "detail": "wecom-digest-forward.yml is untouched and still uses actions/github-script@v7 (node20; v8 is node24). Belongs to the repository that file is synced from, out of scope here."
+    }
+  ],
+  "artifacts": [
+    "report.md",
+    "evidence/diff-scope.txt",
+    "evidence/ci-checks.txt",
+    "evidence/node20-warning.txt",
+    "evidence/checkout-v7.txt",
+    "patches/0001-ci-checkout-v7.patch"
+  ]
+}
