@@ -20,3 +20,5 @@ but their controlled bootstrap retries failed before executing a probe.
 - [Updated inventory](inventory.md)
 - [Stock evidence](evidence/stock-summary.json)
 - [Controlled probe evidence](evidence/probe-summary.json)
+
+[Input follow-up](evidence/input-followup-summary.json) confirmed a guest button edge on AtomS3 and exact (40, 38) touch readback on Core2 and CoreS3. The StackChan calibration hold yielded a white follow-up frame and remains partial.
