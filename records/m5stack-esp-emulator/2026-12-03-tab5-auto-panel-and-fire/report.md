@@ -12,3 +12,7 @@ The Fire v2.6 candidate adds the Core-family display and buttons, 8 MiB PSRAM, M
 M5GO v2.6 remains a source candidate pending a qualified device-local image. The previous Cardputer FeiyuOS reset and PaperDIY TRMNL no-frame investigation remain open.
 
 [Fire v2.6 hardware specification](https://docs.m5stack.com/en/core/Fire_v2.6) · [Tab5 hardware revisions](https://docs.m5stack.com/en/core/Tab5)
+
+## Tab5 deployed follow-up
+
+Both Tab5 pull requests merged. The native service cutover verified zero active sessions before and after worker drain, preserved the previous launcher, and read back the new board profile. The deployed Monster session repeated ST7123 frame and touch readback with zero resets. The pending list had no affected historical Tab5 versions. [Deployment evidence](tab5-deploy.json)
