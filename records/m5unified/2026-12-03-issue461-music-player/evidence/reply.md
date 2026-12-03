@@ -1,3 +1,7 @@
+# 公開した返信（2026-12-03T00:36:59Z、issuecomment-7363393526）
+
+https://github.com/m5stack/M5Unified/issues/461#issuecomment-7363393526
+
 音楽プレーヤーのご報告、ありがとうございます。これで音程の軸は閉じられます。
 
 **結論**
