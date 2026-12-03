@@ -1,0 +1,71 @@
+# Author comment 7389159517 (2026-12-03T19:06:20Z) - claim capture
+# source: https://github.com/m5stack/m5stack-linux-dtoverlays/issues/21#issuecomment-7389159517
+# retrieved_utc: 2026-12-03T19:12:07Z
+
+I regenerated the v3 patch and corrected the remaining artifact provenance.
+The earlier `7aa3c670...` v3 patch file is superseded because its macro hunk had
+no context and could be relocated by Git. The replacement has anchored context,
+a valid author identity and applies cleanly with `git apply`.
+
+Corrected patch identity:
+
+```text
+patch_sha256=4b32541717f291e8545c8b6ed9542bf22d1e55483729500702319f371fa80f2c
+upstream_commit=4f7aeee9fc103ebb03d22cac476bb191ecfb321e
+upstream_m5ioe1_c_sha256=31205081717c4051808458a37149ec26f99a1f12bb3cb187cef6dc178977f9b3
+source_after_issue21_patch_sha256=2c3e9b438b762887505097322e5d22dd0658466c44e129b0abc6059bc5b1bd96
+
+The unexplained build-source hash from my previous archive came from one
+additional, independent OycZERO patch. The physical v3 image compiled:
+
+upstream
++ 0002-m5ioe1-iio-share-parent-state.patch
++ 0003-m5ioe1-pwm-hold-inactive-level.patch
+= c95cb713c7070a34ebb9171ff40de77d9ff3d6692304efee73ae146906b6201d
+
+0003 changes only PWM disable behavior and does not touch the IIO parent-state
+or VREF channel code. The replacement evidence includes both patches and all
+three complete source states, so the built source is now directly reproducible.
+
+I repeated the real ARM64 W=1 module build from that reconstructed source
+using a plain Linux-side UTF-8 log. It reproduced the previous unstripped module
+byte for byte:
+
+module_srcversion=51DFC51C0A9DA4E791A58DB
+output_ko_sha256=4c5cfc6004093b0ac9395f17e8f657413900e847bb9a1765627d86344620e94d
+
+The physical first-read and lockdep evidence therefore remains tied to the
+identical module build. The installed compressed module used on hardware was:
+
+module_srcversion=51DFC51C0A9DA4E791A58DB
+module_ko_xz_sha256=adef000a07ab4797536e785fbb5fed41a6e318db31ac77cfce8bb3fd38b03f70
+
+The hardware record remains:
+
+voltage0_raw=2439
+voltage0_scale_before_vref=0.812744140
+voltage5_vref_raw_mv=3333
+voltage5_scale_present=no
+voltage0_scale_after_vref=0.812744140
+
+The 3329 mV probe-latched value is inferred from the scale rather than quoted
+as a separately captured boot line. The supported physical claim is that VREF
+is raw-only and the normal-channel scale did not change across the VREF read.
+
+The retained v3 lockdep run completed 14,000 sequences with debug_locks: 1
+before and after, zero locking-error bytes and a zero-length post-marker dmesg
+delta. I am not comparing its operation count with the earlier v2 run because
+the workloads were not identical.
+
+The attached corrected archive supersedes both the earlier v3 archive and its
+patch artifact. It contains the corrected patch, independent PWM patch, full
+source chain, clean W=1 log, exact rebuilt module, sanitized physical
+first-read record, kernel configuration and lockdep evidence. It excludes
+credentials, network configuration, persistent data, update packages and OS
+images.
+
+m5ioe1-issue21-v3-corrected-20261203.zip
+bytes=103706
+sha256=ed366366c1f04eb6dfb4a4b62a1f4a8846ba44eed8bcbc765d38185245a5cbdd
+
+[m5ioe1-issue21-v3-corrected-20261203.zip](https://github.com/user-attachments/files/35829779/m5ioe1-issue21-v3-corrected-20261203.zip)

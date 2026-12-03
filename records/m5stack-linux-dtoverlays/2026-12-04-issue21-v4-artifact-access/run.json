@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-04",
+  "kind": "issue",
+  "overall_status": "PARTIAL",
+  "title": "m5stack/m5stack-linux-dtoverlays #21 follow-up: corrected v3 source state reproduced; corrected evidence archive returns 404",
+  "source": {
+    "issue": "https://github.com/m5stack/m5stack-linux-dtoverlays/issues/21",
+    "author_comment": "https://github.com/m5stack/m5stack-linux-dtoverlays/issues/21#issuecomment-7389159517",
+    "author_comment_id": 7389159517,
+    "author_comment_created_utc": "2026-12-03T19:06:20Z",
+    "repository": "m5stack/m5stack-linux-dtoverlays",
+    "base_branch": "main",
+    "base_commit": "4f7aeee9fc103ebb03d22cac476bb191ecfb321e",
+    "author": "OyczE",
+    "files": {
+      "corrected_archive": {
+        "url": "https://github.com/user-attachments/files/35829779/m5ioe1-issue21-v3-corrected-20261203.zip",
+        "claimed_size_bytes": 103706,
+        "claimed_sha256": "ed366366c1f04eb6dfb4a4b62a1f4a8846ba44eed8bcbc765d38185245a5cbdd",
+        "http_status": 404,
+        "retrievable": false
+      },
+      "retained_v3_archive": {
+        "url": "https://github.com/user-attachments/files/35795986/m5ioe1-issue21-v3-evidence-20261203-portable.zip",
+        "sha256": "3be06bd4a0b5d6bbebc580af1af1bbe1e6b4eeb018ad909e041aa823e4c419d0",
+        "size_bytes": 78386,
+        "http_status": 200,
+        "retrievable": true
+      },
+      "corrected_patch": {
+        "claimed_sha256": "4b32541717f291e8545c8b6ed9542bf22d1e55483729500702319f371fa80f2c",
+        "retrievable": false
+      },
+      "retained_v3_patch": {
+        "path": "patches/0002-m5ioe1-iio-share-parent-state.patch",
+        "sha256": "7aa3c670ed1ba5ad8e48dcdd9ac7da680a0fabda7eea1fc012d667c6b348bf30",
+        "matches_retained_archive": true
+      }
+    }
+  },
+  "hardware": {},
+  "firmware": {
+    "file": "modules/m5ioe1-1.0/m5ioe1.c",
+    "sha256": "31205081717c4051808458a37149ec26f99a1f12bb3cb187cef6dc178977f9b3",
+    "lines": 1452,
+    "v3_patched_sha256": "6c561f7aeabf120c5eafcdc2f6ba7db4bfb177981ea9f1850e1fa4575dc283ae",
+    "v3_patched_sha256_git_apply_misplaced": "5515fdc1c128d3f64cc10632d085b0988a5476164424c21bfa2c5ec0bb16e0e0",
+    "corrected_source_sha256_reproduced": "2c3e9b438b762887505097322e5d22dd0658466c44e129b0abc6059bc5b1bd96",
+    "corrected_reconstructed_patch_sha256": "fbf96e3232d7578c9f9ff92bfb733a3fd082decb25a7d2404cede06cd5f86138",
+    "claimed_build_source_sha256": "c95cb713c7070a34ebb9171ff40de77d9ff3d6692304efee73ae146906b6201d"
+  },
+  "execution": {
+    "environment": "macOS arm64, git 2.55.0, GNU patch, python3; no CardputerZero hardware; Device Service cardputer-zero supported=false creatable=false backend_ready=false (separate Linux backend); no Linux 6.18 kernel headers; kernel build not attempted",
+    "method": "fetch upstream 4f7aeee9 and the author comment; apply the retained v3 patch with GNU patch and with git apply; transform the correct result by moving one blank line to match the claimed corrected source hash; regenerate a -U3 patch and apply it with git apply on a clean tree; compare the new comment's module identities with the retained 2026-12-03 archive; probe all attachment URLs with anonymous curl",
+    "commands": [
+      "code/repro.sh /tmp/repro-v4",
+      "git apply patches/0002-m5ioe1-iio-share-parent-state.patch",
+      "git apply --check patches/0002-corrected-reconstructed.patch",
+      "curl -sS -o /dev/null -w '%{http_code}' https://github.com/user-attachments/files/35829779/m5ioe1-issue21-v3-corrected-20261203.zip"
+    ]
+  },
+  "checks": [
+    {
+      "name": "author_comment_is_new",
+      "status": "PASS",
+      "evidence": "comment 7389159517 is the latest (2026-12-03T19:06:20Z); no m5agent reply after it"
+    },
+    {
+      "name": "base_source_hash",
+      "status": "PASS",
+      "evidence": "4f7aeee9 modules/m5ioe1-1.0/m5ioe1.c = 3120508...f9b3, equals the comment claim and current main"
+    },
+    {
+      "name": "retained_v3_patch_gnu_apply",
+      "status": "PASS",
+      "evidence": "GNU patch applies 6/6 hunks at the intended location; result 6c561f7a...83ae"
+    },
+    {
+      "name": "retained_v3_patch_git_apply",
+      "status": "FAIL",
+      "evidence": "git apply still appends M5IOE1_VREF_CHANNEL after MODULE_LICENSE at :1457 (result 5515fdc1...), the defect the corrected patch is meant to fix"
+    },
+    {
+      "name": "corrected_source_state_reproduced",
+      "status": "PASS",
+      "evidence": "6c561f7a... with one blank line moved before the VREF macro hashes to 2c3e9b43...bd96, exactly the comment's source_after_issue21_patch_sha256; all other bytes identical"
+    },
+    {
+      "name": "corrected_state_applies_with_git_apply",
+      "status": "PASS",
+      "evidence": "reconstructed -U3 patch (fbf96e32...), 4 hunks, applies clean to a clean 4f7aeee9 tree; macro lands at :837"
+    },
+    {
+      "name": "module_identity_matches_retained_v3_archive",
+      "status": "PASS",
+      "evidence": "4c5cfc60... (unstripped .ko), adef000a... (.ko.xz) and srcversion 51DFC51C... are already in the retained 2026-12-03 build log"
+    },
+    {
+      "name": "corrected_archive_retrievable",
+      "status": "FAIL",
+      "evidence": "files/35829779/...zip returns HTTP 404 on repeated anonymous requests including ?download=1 and ?raw=1; the three earlier attachment URLs in the same thread return 302 and the v3 archive downloads with matching sha256"
+    },
+    {
+      "name": "corrected_patch_hash",
+      "status": "NOT RUN",
+      "evidence": "patch file 4b325417... only exists inside the missing archive"
+    },
+    {
+      "name": "pwm_patch_scope",
+      "status": "NOT RUN",
+      "evidence": "0003-m5ioe1-pwm-hold-inactive-level.patch not retrievable; cannot verify it only changes PWM disable behavior"
+    },
+    {
+      "name": "build_source_chain",
+      "status": "NOT RUN",
+      "evidence": "needs 0003 to compute 2c3e9b43 + 0003 = c95cb713"
+    },
+    {
+      "name": "w1_build_log_and_rebuild",
+      "status": "NOT RUN",
+      "evidence": "new W=1 log and rebuilt .ko are inside the missing archive; no local ARM64 6.18 toolchain"
+    },
+    {
+      "name": "hardware_first_read_and_lockdep",
+      "status": "NOT RUN",
+      "evidence": "no CardputerZero; author results reviewed, not reproduced"
+    }
+  ],
+  "limits": [
+    "The corrected archive is unavailable, so patch identity, 0003 content, W=1 log and the rebuild are unverified.",
+    "The reproduced corrected source state proves the claimed hash but not that the author's 4b325417 patch produces exactly it (a different hunk split can yield the same file).",
+    "No kernel build, no lockdep run, no hardware run; virtual-device does not apply to an ARM64 IIO module."
+  ]
+}

@@ -1,0 +1,35 @@
+# Source-state reproduction (code/repro.sh)
+# retrieved_utc: 2026-12-03T19:12:22Z
+
+31205081717c4051808458a37149ec26f99a1f12bb3cb187cef6dc178977f9b3  modules/m5ioe1-1.0/m5ioe1.c
+6c561f7aeabf120c5eafcdc2f6ba7db4bfb177981ea9f1850e1fa4575dc283ae  ../gnu/modules/m5ioe1-1.0/m5ioe1.c
+2c3e9b438b762887505097322e5d22dd0658466c44e129b0abc6059bc5b1bd96
+2c3e9b438b762887505097322e5d22dd0658466c44e129b0abc6059bc5b1bd96  modules/m5ioe1-1.0/m5ioe1.c
+837:#define M5IOE1_VREF_CHANNEL(_idx, _name) {		\
+
+# diff: retained v3 patch state (6c561f7a) vs corrected state (2c3e9b43)
+--- /tmp/repro-v4/gnu/modules/m5ioe1-1.0/m5ioe1.c	2026-12-04 03:12:26.322808188 +0800
++++ /tmp/repro-v4/corrected.c	2026-12-04 03:12:26.366056495 +0800
+@@ -833,6 +833,7 @@
+                   BIT(IIO_CHAN_INFO_SCALE),	\
+     .datasheet_name = _name,			\
+ }
++
+ #define M5IOE1_VREF_CHANNEL(_idx, _name) {		\
+     .type = IIO_VOLTAGE,				\
+     .indexed = 1,					\
+@@ -841,7 +842,6 @@
+     .datasheet_name = _name,			\
+ }
+ 
+-
+ static const struct iio_chan_spec m5ioe1_iio_channels[] = {
+     M5IOE1_ADC_CHANNEL(M5IOE1_ADC_CHANNEL_1, IIO_VOLTAGE, "ADC1_IO2"),
+     M5IOE1_ADC_CHANNEL(M5IOE1_ADC_CHANNEL_2, IIO_VOLTAGE, "ADC2_IO4"),
+
+# regenerated anchored patch hunks
+5:@@ -171,6 +171,10 @@ struct m5ioe1_priv {
+16:@@ -719,7 +723,6 @@ static int m5ioe1_adc_read_raw(struct m5ioe1_priv *m5ioe1,
+24:@@ -789,7 +792,8 @@ static int m5ioe1_iio_read_raw(struct iio_dev *indio_dev,
+34:@@ -830,29 +834,37 @@ static const struct iio_info m5ioe1_iio_info = {
+patch_sha256 fbf96e3232d7578c9f9ff92bfb733a3fd082decb25a7d2404cede06cd5f86138
