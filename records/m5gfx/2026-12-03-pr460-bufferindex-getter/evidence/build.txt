@@ -1,0 +1,45 @@
+# Build and firmware identity
+
+PR: m5stack/M5GFX#460
+head: 3cb3e1dffbe93b60a2eec810755a1656d027eaf9 (dsi_visible_buffer_getter)
+base: c2a27645fa7f5a55b93ff6c0928fb71d9e75d12c (develop at run time)
+
+Toolchain: arduino-cli 1.6.0
+Arduino-ESP32: 3.3.13
+ESP-IDF: 5.5.6 (esp_idf_version.h in esp32p4-libs 3.3.13)
+Libraries: M5GFX at the PR head above (library.properties still reports 0.3.1);
+           M5Unified 0.3.1 (fb20bf98cf73416bf15e004cd4b2237972900f7d)
+Probe source: probe460.ino sha256 55c55943309400b1ea90df4814aa08e2fcbd1dc941233583b1284905b4957a1f
+
+Build commands (from /tmp/review460 with libs/M5GFX -> PR checkout, libs/M5Unified -> 0.3.1):
+arduino-cli compile --fqbn esp32:esp32:m5stack_tab5 --libraries ./libs \
+  --build-property "compiler.cpp.extra_flags=-DPROBE_BUFFERS=2 -DPROBE_CALLBACK_TEST=1" \
+  --build-path build2 --output-dir out2 probe460
+arduino-cli compile --fqbn esp32:esp32:m5stack_tab5 --libraries ./libs \
+  --build-property "compiler.cpp.extra_flags=-DPROBE_BUFFERS=1" \
+  --build-path build1 --output-dir out1 probe460
+arduino-cli compile --fqbn esp32:esp32:m5stack_cores3 --libraries ./libs \
+  --build-property "compiler.cpp.extra_flags=-DPROBE_BUFFERS=2" \
+  --build-path buildc3 --output-dir outc3 probe460
+
+Merged images (arduino-cli merged.bin, 16 MiB for Tab5, 8 MiB for CoreS3):
+71162ffba7fefd9efa490b43dc5b07fb9d2431ce5a62e5e0bbc4fbc1c83e9eb6  out2/probe460.ino.merged.bin  (Tab5, 2 buffers, callback test)
+8721081ff87afe6c33af15ca35eaf7c44fd897679f4012d477c0473bb73c7aef  out1/probe460.ino.merged.bin  (Tab5, default single buffer)
+03b3328aed67be9370b8dbf928498a159299bcec0b7a7ec237f859b9f16cce96  outc3/probe460.ino.merged.bin  (CoreS3, non-DSI)
+
+Build results: all three merged images built without errors (compiler diagnostics were not
+collected in full, so no warning count is claimed). CI on the PR head reported 39/39 checks
+SUCCESS (see ci.txt).
+
+Runtime: esp32sim, board m5stack-tab5 / m5stack-cores3
+runtime commit 55fb180ee98ba8881c1465b58cf143fa35a506e0
+runtime binary sha256 70e5016c01c12e01142b9d077ae1f9a069cbf6bd2a17d25b66ac52ea6dadbf1d
+runtime ROM sha256 948f2c7d108d04a9c3a982f9c1c498fb17f2c4a68abc51f87782592034d7ce44
+runtime service patch sha256 15f1fdd8a2beec941bcd796982a450d388646b6ac314350586eb6d247c861b8f
+Tab5 memory: 16 MiB flash, 32 MiB PSRAM; frames 720x1280 RGB565
+CoreS3 memory: 8 MiB flash; frames 320x240 RGB565
+
+Sessions:
+2-buffer + callback test: 9fa4c4e60b7342d3823de00ee284e57f
+1-buffer default: 2d46f6cac02c4804804d417ae5c953b9
+CoreS3 non-DSI: 642f1ab1b75e48fdbb5aa9936ebee49c

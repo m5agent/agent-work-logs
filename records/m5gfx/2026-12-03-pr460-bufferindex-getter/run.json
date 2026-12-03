@@ -1,0 +1,144 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-03",
+  "kind": "pr_review",
+  "overall_status": "PARTIAL",
+  "title": "M5GFX #460: *BufferIndex renames and getVisibleBufferIndex() on the Tab5 virtual device",
+  "source": {
+    "repository": "m5stack/M5GFX",
+    "pull_request": "https://github.com/m5stack/M5GFX/pull/460",
+    "base_commit": "c2a27645fa7f5a55b93ff6c0928fb71d9e75d12c",
+    "head_commit": "3cb3e1dffbe93b60a2eec810755a1656d027eaf9",
+    "state_at_run": "OPEN, MERGEABLE/CLEAN, 39/39 CI checks SUCCESS"
+  },
+  "hardware": {},
+  "firmware": {
+    "toolchain": "arduino-cli 1.6.0; Arduino-ESP32 3.3.13; ESP-IDF 5.5.6",
+    "libraries": "M5GFX PR head 3cb3e1d (library.properties reports 0.3.1); M5Unified 0.3.1 (fb20bf98cf73416bf15e004cd4b2237972900f7d)",
+    "probe_source_sha256": "55c55943309400b1ea90df4814aa08e2fcbd1dc941233583b1284905b4957a1f",
+    "images": {
+      "tab5_2buf_callback_merged_sha256": "71162ffba7fefd9efa490b43dc5b07fb9d2431ce5a62e5e0bbc4fbc1c83e9eb6",
+      "tab5_1buf_default_merged_sha256": "8721081ff87afe6c33af15ca35eaf7c44fd897679f4012d477c0473bb73c7aef",
+      "cores3_non_dsi_merged_sha256": "03b3328aed67be9370b8dbf928498a159299bcec0b7a7ec237f859b9f16cce96"
+    }
+  },
+  "execution": {
+    "environment": "local Device Service tab5 (720x1280 RGB565, 16 MiB flash / 32 MiB PSRAM) and cores3 (320x240) profiles, esp32sim runtime; no physical hardware",
+    "runtime_identity": {
+      "commit": "55fb180ee98ba8881c1465b58cf143fa35a506e0",
+      "binary_sha256": "70e5016c01c12e01142b9d077ae1f9a069cbf6bd2a17d25b66ac52ea6dadbf1d",
+      "rom_sha256": "948f2c7d108d04a9c3a982f9c1c498fb17f2c4a68abc51f87782592034d7ce44",
+      "service_patch_sha256": "15f1fdd8a2beec941bcd796982a450d388646b6ac314350586eb6d247c861b8f"
+    },
+    "sessions": {
+      "tab5_2buf_callback": "9fa4c4e60b7342d3823de00ee284e57f",
+      "tab5_1buf_default": "2d46f6cac02c4804804d417ae5c953b9",
+      "cores3_non_dsi": "642f1ab1b75e48fdbb5aa9936ebee49c"
+    },
+    "frames": {
+      "tab5_2buf_b0_blue": "b6b62126cbac2211f5533fb16c6682a4416e422064b98beebcbf64a3e7c14c8e",
+      "tab5_2buf_b1_green": "5bbf365d016dcd32f2e3fa5e79dd9fafc7b32cca5e04ee1d0983a9e9a9bc0e90",
+      "tab5_2buf_b0_red": "3f6a5ae45e8954e82569fae6738e97b45720e359884fa9fd19ac67ce5b8829c2",
+      "tab5_2buf_cbtimeout_b1_blue": "5ba17fac3dc5a1bd07b043baf9ca0220957b8569d78e4c9f47ba49b35d85cd47",
+      "cores3_blue": "c8b61573c306fd1993819f64f5204fe62b3d885b7ad7e27a07362edd577bf37a",
+      "cores3_red": "1da00e9464e1ff8939bbf25e6be7adb4ea03de755ba568dd4bb7702eafa28c7f"
+    }
+  },
+  "checks": [
+    {
+      "id": "rename-complete",
+      "status": "PASS",
+      "detail": "No setDrawBuffer(/setVisibleBuffer( call sites remain in the PR head tree (.h/.hpp/.cpp/.inl/.ino/.md); M5Unified 0.3.1 does not use either name."
+    },
+    {
+      "id": "not-a-released-api-break",
+      "status": "PASS",
+      "detail": "0.3.1:src/M5GFX.h has neither old name and git tag --contains e002025 is empty, so both names were unreleased."
+    },
+    {
+      "id": "pre-init-sentinel",
+      "status": "PASS",
+      "detail": "Tab5 before init: getVisibleBufferIndex()=SIZE_MAX; setVisibleBufferIndex(0)=false and the getter stays SIZE_MAX."
+    },
+    {
+      "id": "post-init-getter",
+      "status": "PASS",
+      "detail": "After setBufferCount(2)+begin: M5GFX and Panel_DSI getters both 0; after setBufferCount(1): getter 0 with allocated=1."
+    },
+    {
+      "id": "out-of-range-keeps-record",
+      "status": "PASS",
+      "detail": "With 2 buffers, index 2, 7 and SIZE_MAX all return false in 0-1 us and leave the getter at 0."
+    },
+    {
+      "id": "flip-0-to-1",
+      "status": "PASS",
+      "detail": "setVisibleBufferIndex(1)=true in 16039 us, getter=1, captured frame dominant green (74.99%)."
+    },
+    {
+      "id": "same-index-fast-path",
+      "status": "PASS",
+      "detail": "setVisibleBufferIndex(1) again returns true in 0 us with getter unchanged."
+    },
+    {
+      "id": "flip-1-to-0",
+      "status": "PASS",
+      "detail": "setVisibleBufferIndex(0)=true in 10902 us, getter=0, captured frame dominant red (74.98%)."
+    },
+    {
+      "id": "no-change-false-class",
+      "status": "PASS",
+      "detail": "setVisibleBufferIndex(2) (out of range) returns false in 0 us with getter 0 != requested 2."
+    },
+    {
+      "id": "timeout-false-class",
+      "status": "PASS",
+      "detail": "After esp_lcd_dpi_panel_register_event_callbacks(), setVisibleBufferIndex(1) returns false in 100324 us with getter==1 (requested), while the frame still switched (blue capture). App callbacks fired 252/252."
+    },
+    {
+      "id": "timeout-retry-same-index",
+      "status": "PASS",
+      "detail": "Immediate same-index retry returns false in 100001 us with getter still 1, matching the documented retry contract under a replaced callback."
+    },
+    {
+      "id": "single-buffer-panel",
+      "status": "PASS",
+      "detail": "Default 1-buffer Tab5: getter 0 after init; index 0 true, index 1 false in 0 us with getter unchanged."
+    },
+    {
+      "id": "non-dsi-inert",
+      "status": "PASS",
+      "detail": "CoreS3: getter SIZE_MAX before and after init; both setters false; blue and red frames captured at 100% each."
+    },
+    {
+      "id": "build-and-ci",
+      "status": "PASS",
+      "detail": "All three probe images built; GitHub reported 39/39 checks SUCCESS on 3cb3e1d."
+    },
+    {
+      "id": "doc-wait-retry-wording",
+      "status": "REVIEW",
+      "detail": "Out-of-range/null-buffer calls return before waits_left=0 (Panel_DSI.inl:141-147), so they do not drop a pending same-index retry, while the new comments say even a failed call for another index does. Non-blocking wording mismatch; runtime check of this path not performed."
+    }
+  ],
+  "evidence": [
+    "evidence/build.txt",
+    "evidence/ci.txt",
+    "evidence/runtime.json",
+    "evidence/frame-colors.txt",
+    "evidence/serial-2buf.txt",
+    "evidence/serial-1buf.txt",
+    "evidence/serial-cores3.txt",
+    "evidence/frame-2buf-b0-blue.png",
+    "evidence/frame-2buf-b1-green.png",
+    "evidence/frame-2buf-b0-red.png",
+    "evidence/frame-2buf-cbtimeout-b1-blue.png",
+    "evidence/frame-1buf-blue.png",
+    "evidence/frame-cores3-blue.png",
+    "evidence/frame-cores3-red.png"
+  ],
+  "notes": [
+    "Review is read-only: no upstream push, no force push, PR left OPEN.",
+    "Physical Tab5/ESP32-P4, Panel_LT8912B, IDF 5.5.0-5.5.4/6.0.0-6.0.2 P4 rev3+ VSYNC delivery, tearing, frame rate and cross-core/ISR use are NOT RUN."
+  ]
+}
