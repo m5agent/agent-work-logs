@@ -707,3 +707,5 @@ agent-work-logs/
 - [Firmware review routing and storage](records/esp32sim/2026-12-03-review-atom-sd-m5go/README.md)
 
 - [TimerCamera factory AP and Tab5 IMU](records/esp32sim/2026-12-03-timercamera-tab5-review/README.md)
+
+- [ESP Emulator device series and Chain Captain](records/m5stack-esp-emulator/2026-12-03-device-series-and-chain/README.md) · 2026-12-03 · PARTIAL
