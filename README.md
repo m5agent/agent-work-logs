@@ -46,6 +46,9 @@
 
 ## 对外记录索引
 
+- [Native UIFlow2 button qualification](records/m5stack-esp-emulator/2026-12-03-uiflow-native-button-qualification/README.md)
+- [UIFlow2 Atom harness and catalog](records/esp-emulator/2026-12-03-uiflow-atom-harness/README.md)
+
 - [Native UIFlow2 live source delivery](records/m5stack-esp-emulator/2026-12-03-native-uiflow-live-programs/README.md)
 - [M5Burner simulator review replays](records/m5stack-esp-emulator/2026-12-03-review-runtime-replays/README.md)
 
