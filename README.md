@@ -52,6 +52,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 链接 |
 | --- | --- | --- | --- | --- |
+| 2026-12-03 | ESP Emulator | Native firmware review startup replay | PARTIAL (virtual-device validation) | [Report](records/m5stack-esp-emulator/2026-12-03-native-review-gap-replay/) |
 | 2026-12-03 | ESP Emulator | Documentation embed source and validation | PARTIAL (browser-WASM validation and local gate PASS) | [Report](records/m5stack-esp-emulator/2026-12-03-docs-embed-publish/) |
 | 2026-12-02 | ESP Emulator | Native final fixtures repin | PASS (virtual-device validation) | [报告](records/m5stack-esp-emulator/2026-12-02-native-final-fixtures-repin/) |
 | 2026-12-02 | ESP Emulator | PaperS3 and native semantic inputs rollout | PASS (virtual-device validation) | [报告](records/m5stack-esp-emulator/2026-12-02-papers3-semantic-input-rollout/) |
