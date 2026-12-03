@@ -24,3 +24,11 @@ but their controlled bootstrap retries failed before executing a probe.
 [Input follow-up](evidence/input-followup-summary.json) confirmed a guest button edge on AtomS3 and exact (40, 38) touch readback on Core2 and CoreS3. The StackChan calibration hold yielded a white follow-up frame and remains partial.
 
 [System probe follow-up](evidence/system-probes-summary.json) confirmed calendar progression on Core2, NVS committed integer readback on StickC Plus2, and a one-shot Timer callback on AtomS3. These checks cover the exercised APIs on those virtual targets.
+
+The bundled UIFlow2 coder example in `docs/m5ui/label.md:93–97` imports
+`M5Label` from the module, then references the unbound name `m5ui`.
+The original import pattern raised NameError in a fresh CoreS3 virtual
+guest. The corrected probe imports the module and uses the default parent.
+It rendered the expected label. The example's later `page0` reference
+also lacks a definition in the shown snippet.
+[Documentation reproduction](evidence/m5ui-doc-summary.json)
