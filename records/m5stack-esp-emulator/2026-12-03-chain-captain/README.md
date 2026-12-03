@@ -9,3 +9,5 @@
 The virtual Chain Captain booted to a 240 × 240 frame. The guest enumerated five Chain accessories. Its Encoder detail value changed from 0 to 192 after a host fixture was read through the ESP32-S3 UART.
 
 [Report](report.md) · [Run receipt](run.json) · [Evidence summary](evidence/summary.json)
+
+[Combined runtime retest](evidence/combined-runtime-summary.json)
