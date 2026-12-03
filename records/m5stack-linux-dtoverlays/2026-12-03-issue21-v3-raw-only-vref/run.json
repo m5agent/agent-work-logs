@@ -1,0 +1,153 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-03",
+  "kind": "issue",
+  "overall_status": "PARTIAL",
+  "title": "m5stack/m5stack-linux-dtoverlays #21 follow-up: v3 raw-only VREF revision re-verified on a hosted harness; one git-apply defect and one build-provenance mismatch remain",
+  "source": {
+    "issue": "https://github.com/m5stack/m5stack-linux-dtoverlays/issues/21",
+    "author_comment": "https://github.com/m5stack/m5stack-linux-dtoverlays/issues/21#issuecomment-7373871872",
+    "author_comment_id": 7373871872,
+    "repository": "m5stack/m5stack-linux-dtoverlays",
+    "base_branch": "main",
+    "base_commit": "a3fd3e83c0247e16e194e7e40f7fc1f5be933dd4",
+    "author": "OyczE",
+    "files": {
+      "evidence_archive": {
+        "url": "https://github.com/user-attachments/files/35795986/m5ioe1-issue21-v3-evidence-20261203-portable.zip",
+        "sha256": "3be06bd4a0b5d6bbebc580af1af1bbe1e6b4eeb018ad909e041aa823e4c419d0",
+        "size_bytes": 78386,
+        "matches_claim": true
+      },
+      "v3_patch": {
+        "path": "patches/0002-m5ioe1-iio-share-parent-state.patch",
+        "sha256": "7aa3c670ed1ba5ad8e48dcdd9ac7da680a0fabda7eea1fc012d667c6b348bf30",
+        "matches_claim": true,
+        "bytes_identical_to_archive_copy": true
+      }
+    }
+  },
+  "hardware": {},
+  "firmware": {
+    "file": "modules/m5ioe1-1.0/m5ioe1.c",
+    "sha256": "31205081717c4051808458a37149ec26f99a1f12bb3cb187cef6dc178977f9b3",
+    "lines": 1452,
+    "patched_sha256": "6c561f7aeabf120c5eafcdc2f6ba7db4bfb177981ea9f1850e1fa4575dc283ae",
+    "patched_with_git_apply_sha256": "5515fdc1c128d3f64cc10632d085b0988a5476164424c21bfa2c5ec0bb16e0e0"
+  },
+  "execution": {
+    "environment": "macOS arm64, clang, git 2.55.0, GNU patch; no CardputerZero hardware; Device Service cardputer-zero supported=false creatable=false backend_ready=false missing __missing_qemu__/__missing_rom__; no Linux 6.18 kernel headers; container runtime unusable",
+    "method": "hosted harness: real m5ioe1.c compiled against stub kernel/regmap/IIO headers; m5ioe1_probe() then m5ioe1_iio_read_raw() on stock and on the v3 patch, including channel mask and forced zero-VREF checks; patch applied separately with GNU patch, git apply and git am; byte-level review of the v3 evidence archive and build logs",
+    "commands": [
+      "code/harness/run.sh",
+      "git apply --check patches/0002-m5ioe1-iio-share-parent-state.patch",
+      "patch -p1 < patches/0002-m5ioe1-iio-share-parent-state.patch",
+      "git am patches/0002-m5ioe1-iio-share-parent-state.patch"
+    ]
+  },
+  "checks": [
+    {
+      "name": "archive_hash_matches_claim",
+      "status": "PASS",
+      "evidence": "zip sha256 3be06bd4...419d0 equals the comment claim"
+    },
+    {
+      "name": "all_payload_hashes",
+      "status": "PASS",
+      "evidence": "16/16 SHA-256 rows in the archive README verify"
+    },
+    {
+      "name": "v3_patch_hash_matches_claim",
+      "status": "PASS",
+      "evidence": "archive patch sha256 7aa3c670...bf30 equals the comment claim"
+    },
+    {
+      "name": "v2_provenance_corrected",
+      "status": "PASS",
+      "evidence": "corrected block 2444/0.813720703/3336 with 8A6F1769... is byte-identical to the retained 2026-12-02 evidence/m5ioe1-iio-fixed.txt"
+    },
+    {
+      "name": "patch_applies_with_gnu_patch",
+      "status": "PASS",
+      "evidence": "6/6 hunks apply to main a3fd3e8; macro lands at m5ioe1.c:836 before the channel array; patched sha256 6c561f7a..."
+    },
+    {
+      "name": "patch_applies_with_git",
+      "status": "FAIL",
+      "evidence": "hunk 4 has zero context; git apply 2.55.0 and git am append M5IOE1_VREF_CHANNEL after MODULE_LICENSE at :1457 (offset 620), and the result fails to compile with 'call to undeclared function M5IOE1_VREF_CHANNEL'"
+    },
+    {
+      "name": "single_writer_vref_mv",
+      "status": "PASS",
+      "evidence": "after apply the only writers are probe :887 and the 0->3300 fallback :888-889; iio_priv() only at :795/:866; read path goes through iio->parent"
+    },
+    {
+      "name": "vref_channel_raw_only",
+      "status": "PASS",
+      "evidence": "channel 5 info_mask_separate = 0x1 (RAW only); channels 0-4 keep 0x3 (RAW|SCALE); in_voltage5_scale is no longer advertised"
+    },
+    {
+      "name": "first_scale_read_valid",
+      "status": "PASS",
+      "evidence": "v3 first in_voltage0_scale=0.827148438 vs stock 0.000000000; unchanged after VREF raw read"
+    },
+    {
+      "name": "zero_vref_stable",
+      "status": "PASS",
+      "evidence": "forced zero-VREF raw read: v3 stays 0.827148438, stock drops to 0.000000000"
+    },
+    {
+      "name": "hardware_numbers_self_consistent",
+      "status": "PASS",
+      "evidence": "0.812744140 x 4096 = 3329 (probe-latched) and the runtime VREF read is 3333 mV; the 4 mV delta is exactly what the single-writer design predicts"
+    },
+    {
+      "name": "lockdep_evidence_internally_consistent",
+      "status": "PASS",
+      "evidence": "8/8 CONFIGs =y; debug_locks 1->1 in lockdep_stats; locking-errors.txt and dmesg.delta.txt 0 bytes; 2000/4000/8000 sequences PASS; &m5ioe1->lock OPS 28010 = 2x14000+10 and regmap 84092 = 6x14000+92"
+    },
+    {
+      "name": "lockdep_cross_run_comparability",
+      "status": "REVIEW",
+      "evidence": "the 2026-12-02 run recorded &m5ioe1->lock OPS 56016 for the same 14000 sequences; v3 executed half the per-sequence locked ops, so the runs are not identical workloads"
+    },
+    {
+      "name": "build_source_reproducible",
+      "status": "FAIL",
+      "evidence": "build log patched_build_source_sha256=c95cb713... but pinned commit + v3 patch gives 6c561f7a...; the 'u32 arg' warning is at 1087 in the build log vs 1077 after the patch, i.e. ~10 unreported lines in the built tree"
+    },
+    {
+      "name": "abi_removal_documented",
+      "status": "REVIEW",
+      "evidence": "in_voltage5_scale disappears; the patch commit message states the raw-only VREF ABI; no in-repo consumer found, external consumers not audited"
+    },
+    {
+      "name": "comment_archive_link",
+      "status": "FAIL",
+      "evidence": "the body contains a literal [zip](ARCHIVE_URL_PLACEHOLDER); the real attachment is user-attachments/files/35795986/... at the end"
+    },
+    {
+      "name": "kernel_build",
+      "status": "NOT RUN",
+      "evidence": "no Linux 6.18 headers and no working container runtime"
+    },
+    {
+      "name": "physical_first_read",
+      "status": "NOT RUN",
+      "evidence": "no CardputerZero hardware; author log reviewed only"
+    },
+    {
+      "name": "dynamic_lockdep",
+      "status": "NOT RUN",
+      "evidence": "no debug kernel / hardware; author files reviewed only"
+    },
+    {
+      "name": "virtual_device_validation",
+      "status": "NOT APPLICABLE",
+      "evidence": "cardputer-zero profile is supported=false creatable=false backend_ready=false with __missing_qemu__/__missing_rom__; ARM64 Linux kernel module is outside the ESP32 virtual-device path"
+    }
+  ],
+  "publication": {
+    "comment": "pending at record time; to be posted as a single English comment citing this record, issue left OPEN, no push to the upstream repository"
+  }
+}

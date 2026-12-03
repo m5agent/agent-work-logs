@@ -1,0 +1,59 @@
+# Patch application on current main (2026-12-03)
+git_version=git version 2.55.0
+base_commit=a3fd3e83c0247e16e194e7e40f7fc1f5be933dd4
+base_m5ioe1_sha256=31205081717c4051808458a37149ec26f99a1f12bb3cb187cef6dc178977f9b3
+base_lines=    1452
+
+## git apply --check -v
+Checking patch modules/m5ioe1-1.0/m5ioe1.c...
+Hunk #1 succeeded at 171 (offset 1 line).
+Hunk #2 succeeded at 723 (offset 1 line).
+Hunk #3 succeeded at 792 (offset -1 lines).
+Hunk #4 succeeded at 1457 (offset 620 lines).
+Hunk #5 succeeded at 842 (offset -8 lines).
+Hunk #6 succeeded at 847 (offset -8 lines).
+
+## git apply (produces the built-tree candidate)
+../patches/0002-m5ioe1-iio-share-parent-state.patch:58: new blank line at EOF.
++
+warning: 1 line adds whitespace errors.
+gitapply_source_sha256=5515fdc1c128d3f64cc10632d085b0988a5476164424c21bfa2c5ec0bb16e0e0
+411:static void m5ioe1_gpio_set_void(struct gpio_chip *chip, unsigned offset, int value)
+843:    M5IOE1_VREF_CHANNEL(M5IOE1_ADC_CHANNEL_VREF, "VREF"),
+1069:    u32 arg;
+1457:#define M5IOE1_VREF_CHANNEL(_idx, _name) {		\
+
+## GNU patch -p1 --verbose (same artifact, line-number placement)
+|--- a/modules/m5ioe1-1.0/m5ioe1.c
+|+++ b/modules/m5ioe1-1.0/m5ioe1.c
+--------------------------
+Patching file 'modules/m5ioe1-1.0/m5ioe1.c' using Plan A...
+Hunk #1 succeeded at 171 (offset 1 line).
+Hunk #2 succeeded at 723 (offset 1 line).
+Hunk #3 succeeded at 792 (offset -1 lines).
+Empty context always matches.
+Hunk #4 succeeded at 836 (offset -1 lines).
+Hunk #5 succeeded at 851 (offset 1 line).
+Hunk #6 succeeded at 854 (offset -1 lines).
+done
+gnupatch_source_sha256=6c561f7aeabf120c5eafcdc2f6ba7db4bfb177981ea9f1850e1fa4575dc283ae
+411:static void m5ioe1_gpio_set_void(struct gpio_chip *chip, unsigned offset, int value)
+836:#define M5IOE1_VREF_CHANNEL(_idx, _name) {		\
+851:    M5IOE1_VREF_CHANNEL(M5IOE1_ADC_CHANNEL_VREF, "VREF"),
+1077:    u32 arg;
+
+## git am (kernel-style workflow)
+.git/rebase-apply/patch:40: new blank line at EOF.
++
+warning: 1 line adds whitespace errors.
+fatal: empty ident name (for <>) not allowed
+Applying: m5ioe1: share parent state with the IIO device
+gitam_worktree_source_sha256=5515fdc1c128d3f64cc10632d085b0988a5476164424c21bfa2c5ec0bb16e0e0
+843:    M5IOE1_VREF_CHANNEL(M5IOE1_ADC_CHANNEL_VREF, "VREF"),
+1457:#define M5IOE1_VREF_CHANNEL(_idx, _name) {		\
+
+## Build log cross-check
+build_log_patched_source_sha256=c95cb713c7070a34ebb9171ff40de77d9ff3d6692304efee73ae146906b6201d
+build_log_warning_lines: arg=1087 gpio_set_void=411
+expected_from_v3_on_main: arg=1077 gpio_set_void=411
+delta_before_pinctrl_section=+10 lines not added by the patch

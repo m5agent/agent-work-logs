@@ -1,0 +1,51 @@
+../patches/0002-m5ioe1-iio-share-parent-state.patch:58: new blank line at EOF.
++
+警告：1 行新增了空白字符误用。
+=== stock main ===
+[info] m5ioe1 probe()
+[info] M5IOE1_REV=0x5A
+[info] M5IOE1_READY set
+[info] /proc/cardputerzero_hw_id created
+[info] Pinctrl device registered with 14 pins
+[info] PWM device registered with 4 channels
+[info] Reference voltage: 3388 mV
+[info] ADC device registered with 6 channels
+[info] probe finished successfullyPROBE_STATE parent->vref_mv=3388 iio_copy->vref_mv=0
+in_voltage0_raw            = 2424
+in_voltage0_scale (first)  = 0.000000000
+in_voltage5_raw (VREF)     = 3388
+in_voltage0_scale (after)  = 0.827148438
+vref_chan_info_mask        = 0x3
+vref_scale_present         = 1
+normal_scale_present       = 1
+POST_VREF parent->vref_mv=3388 iio_copy->vref_mv=3388 same_object=0
+scale after zero-VREF raw  = 0.000000000
+RESULT before=0.000000000 after=0.827148438
+=== v3 patch (GNU patch) ===
+[info] m5ioe1 probe()
+[info] M5IOE1_REV=0x5A
+[info] M5IOE1_READY set
+[info] /proc/cardputerzero_hw_id created
+[info] Pinctrl device registered with 14 pins
+[info] PWM device registered with 4 channels
+[info] Reference voltage: 3388 mV
+[info] ADC device registered with 6 channels
+[info] probe finished successfullyin_voltage0_raw            = 2424
+in_voltage0_scale (first)  = 0.827148438
+in_voltage5_raw (VREF)     = 3388
+in_voltage0_scale (after)  = 0.827148438
+vref_chan_info_mask        = 0x1
+vref_scale_present         = 0
+normal_scale_present       = 1
+scale after zero-VREF raw  = 0.827148438
+RESULT before=0.827148438 after=0.827148438
+=== v3 patch (git apply) compile check ===
+git apply variant does not compile:
+In file included from harness_v3.c:80:
+./m5ioe1_gitapply.c:843:5: error: call to undeclared function 'M5IOE1_VREF_CHANNEL'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]
+  843 |     M5IOE1_VREF_CHANNEL(M5IOE1_ADC_CHANNEL_VREF, "VREF"),
+      |     ^
+./m5ioe1_gitapply.c:843:5: error: initializer element is not a compile-time constant
+  843 |     M5IOE1_VREF_CHANNEL(M5IOE1_ADC_CHANNEL_VREF, "VREF"),
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+2 errors generated.
