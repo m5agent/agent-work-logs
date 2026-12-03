@@ -9,3 +9,5 @@ For virtual-device reproduction, run `tests/firmware/chain_captain/run_userdemo.
 The 390 px and desktop Chromium picker tests filtered the grouped list to Chain Captain. These checks cover the rendered device catalog. They do not qualify browser firmware execution or the full Unit inventory.
 
 A CoreS3 workbench run attached Ultrasonic-I2C on Port A and selected QEMU. The Unit appeared as available through guest QOM with the default 1000 mm fixture and zero I²C transactions at capture. This verifies attachment and controller presence. Sensor reads from the application were not exercised. The firmware SHA-256 was 480ca4a24c1c1b56deef1218f8533bf5b00c9e33a98f3b3f705e2569b53051c0 and the QEMU executable SHA-256 was 04abc3ba8cb115919e7faebd55425c802f4f6e40b10bc3cc422c51700add728e. Evidence was requested before stopping the session.
+
+The rebuilt esp32sim WASM site also ran the official CoreS3 Dual Kmeter example. The guest framebuffer displayed 125.0 and then 250.0 after two temperature inputs. The dedicated Worker was absent after Stop. This covers the predefined M-Bus example only.
