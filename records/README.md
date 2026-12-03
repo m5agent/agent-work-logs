@@ -439,3 +439,5 @@
 | 2026-10-24 | `m5stack-schematics-text` | AI Pyramid `llm-llm` deb 平台路径修正与全量链接审计 | `PASS` / PR #2 待审核 | [查看](m5stack-schematics-text/2026-10-24-ai-pyramid-llm-deb-link/) |
 
 - [ESP Emulator device series and Chain Captain](../records/m5stack-esp-emulator/2026-12-03-device-series-and-chain/README.md) · 2026-12-03 · PARTIAL
+
+- [Simulator product series audit](../records/m5stack-esp-emulator/2026-12-03-device-series-audit/README.md) · 2026-12-03 · PARTIAL

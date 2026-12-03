@@ -709,3 +709,5 @@ agent-work-logs/
 - [TimerCamera factory AP and Tab5 IMU](records/esp32sim/2026-12-03-timercamera-tab5-review/README.md)
 
 - [ESP Emulator device series and Chain Captain](records/m5stack-esp-emulator/2026-12-03-device-series-and-chain/README.md) · 2026-12-03 · PARTIAL
+
+- [Simulator product series audit](records/m5stack-esp-emulator/2026-12-03-device-series-audit/README.md) · 2026-12-03 · PARTIAL
