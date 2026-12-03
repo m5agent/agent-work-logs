@@ -1,0 +1,47 @@
+--- a/examples/Encoder_Example/Encoder_Example.ino
++++ b/examples/Encoder_Example/Encoder_Example.ino
+@@ -5,9 +5,10 @@
+  */
+ 
+ #include "M5Chain.h"
++#include <Wire.h>
+ 
+-#define TXD_PIN GPIO_NUM_21  // Tx
+-#define RXD_PIN GPIO_NUM_22  // Rx
++#define TXD_PIN GPIO_NUM_18  // Tx
++#define RXD_PIN GPIO_NUM_17  // Rx
+ 
+ Chain M5Chain;
+ 
+@@ -38,10 +39,31 @@
+     }
+ }
+ 
++// Chain Captain board adaptation. Drive IOE1 PYG4 and PM1 PMG3
++// through the internal I2C controller to enable the Chain power output.
++bool setBit(uint8_t address, uint8_t reg, uint8_t bit, bool enable)
++{
++    Wire.beginTransmission(address);
++    Wire.write(reg);
++    if (Wire.endTransmission(false) || Wire.requestFrom(address, uint8_t(1)) != 1) return false;
++    uint8_t value = Wire.read();
++    Wire.beginTransmission(address);
++    Wire.write(reg);
++    Wire.write(enable ? (value | bit) : (value & ~bit));
++    return Wire.endTransmission() == 0;
++}
++
+ void setup()
+ {
+     Serial.begin(115200);
+     Serial.println("M5Chain Encoder Test");
++    Wire.begin(3, 2, 100000);
++    if (!setBit(0x4f, 0x03, 8, true) || !setBit(0x4f, 0x13, 8, false) ||
++        !setBit(0x4f, 0x05, 8, true) || !setBit(0x6e, 0x10, 8, true) ||
++        !setBit(0x6e, 0x13, 8, false) || !setBit(0x6e, 0x11, 8, true)) {
++        Serial.println("Captain Chain power initialization failed");
++        return;
++    }
+     M5Chain.begin(&Serial2, 115200, RXD_PIN, TXD_PIN);
+ 
+     if (M5Chain.isDeviceConnected()) {

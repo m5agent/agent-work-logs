@@ -13,3 +13,7 @@ The virtual Chain Captain booted to a 240 × 240 frame. The guest enumerated fiv
 [Combined runtime retest](evidence/combined-runtime-summary.json)
 
 [Deployed UserDemo replay](evidence/deployed-userdemo-summary.json)
+
+[Arduino Encoder example replay](evidence/encoder-example-summary.json) · [Captain board adaptation](patches/0001-captain-board-setup.patch)
+
+Apply the board adaptation to the pinned M5Chain checkout, then build the example with the `esp32:esp32:esp32s3:FlashSize=16M,PSRAM=opi` FQBN and the same checkout as the Arduino library. The merged image reaches the M5Chain device list, then reads the injected count through UART.
