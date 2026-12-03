@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [Native UIFlow2 live source delivery](records/m5stack-esp-emulator/2026-12-03-native-uiflow-live-programs/README.md)
 - [M5Burner simulator review replays](records/m5stack-esp-emulator/2026-12-03-review-runtime-replays/README.md)
 
 - [M5Stack Tough native simulator profile](records/m5stack-esp-emulator/2026-12-03-tough-native-profile/README.md)
