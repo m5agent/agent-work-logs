@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-03",
+  "timezone": "Asia/Shanghai",
+  "kind": "issue",
+  "overall_status": "REVIEW",
+  "title": "M5Unified #461 follow-up: pitch-only report narrows to the I2S/ES8311 clock layer; 0.3.0 vs 0.3.1 audio path is identical",
+  "source": {
+    "repository": "m5stack/M5Unified",
+    "issue": "https://github.com/m5stack/M5Unified/issues/461",
+    "issue_author": "Senshu-hiro2",
+    "state": "OPEN",
+    "language": "ja",
+    "latest_comment_at": "2026-12-03T00:17:40Z",
+    "latest_comment_url": "https://github.com/m5stack/M5Unified/issues/461#issuecomment-7363023641",
+    "reply_comment": "PENDING"
+  },
+  "hardware": {
+    "status": "NOT RUN",
+    "reason": "No physical M5StickS3 or M5StickC Plus2. Frequency measurement and buzzer acoustics are not covered."
+  },
+  "firmware": {
+    "status": "NOT RUN",
+    "reason": "No firmware build or flash in this round; the record is a source-level comparison of M5Unified 0.3.0 and 0.3.1."
+  },
+  "execution": {
+    "virtual_device": "NOT USED",
+    "virtual_device_reason": "esp32sim StickS3 models the I2S PCM but not the real I2S/ES8311 clock chain or the analog stage, so it cannot decide the perceived pitch.",
+    "commands": [
+      "git clone --filter=blob:none --no-checkout https://github.com/m5stack/M5Unified.git",
+      "git diff 0.3.0 0.3.1 -- src/ src/utility/Speaker_Class.inl",
+      "sed -n '2396,2410p;2636,2648p' src/M5Unified.inl"
+    ]
+  },
+  "checks": [
+    {
+      "id": "audio-path-diff-030-031",
+      "status": "REVIEW",
+      "detail": "Only two StickS3 audio-path changes between 0.3.0 and 0.3.1: the M5PM1 0x16 mask (1<<3 -> 0x03<<6) and the ES8311 enable-callback GPIO ordering. _default_tone_wav, tone(), the I2S std config and the ES8311 clock register values are unchanged."
+    },
+    {
+      "id": "pitch-determination",
+      "status": "REVIEW",
+      "detail": "Pitch is set by the 16-sample sine table, the 22050 Hz output rate and ES8311 MCLK=BCLK (0x01=0xB5). No library code path scales the tone frequency by a constant factor."
+    },
+    {
+      "id": "plus2-baseline",
+      "status": "REVIEW",
+      "detail": "M5StickC Plus2 uses spk_cfg.buzzer = true (1-bit delta-sigma square wave into a passive buzzer, magnification 48); StickS3 uses a sine through ES8311 + AW8737. The 1200 Hz comparison is not like-for-like."
+    },
+    {
+      "id": "absolute-frequency-measurement",
+      "status": "NOT RUN",
+      "detail": "Requires the author to play M5.Speaker.tone(1200, 3000) and read it with a tuner app."
+    },
+    {
+      "id": "es8311-clock-readback",
+      "status": "NOT RUN",
+      "detail": "Requires the author to print M5.Speaker.config().sample_rate and ES8311 0x01/0x02 on 0.3.0 and 0.3.1."
+    }
+  ],
+  "artifacts": [
+    "report.md",
+    "evidence/issue-comment-00-17.md",
+    "evidence/code-facts.md",
+    "evidence/reply.md"
+  ]
+}
