@@ -13,7 +13,8 @@
   `__missing_qemu__` / `__missing_rom__`，Linux ARM64 后端）；无 Linux 内核头文件/
   工具链，无法重建模块；仓库 CI 只有 WeCom digest 转发，没有模块构建任务
 - 证据等级：**host-level test + code-level verification**
-- 已发布回复：`PENDING`（1 条，英文；PR 仍 OPEN，未 close、未 push 上游、未改他人代码）
+- 已发布回复：<https://github.com/m5stack/m5stack-linux-dtoverlays/pull/22#issuecomment-7394293624>
+  （1 条，英文；PR 仍 OPEN，未 close、未 push 上游、未改他人代码）
 
 ## 结论
 
