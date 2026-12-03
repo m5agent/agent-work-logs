@@ -5,6 +5,7 @@
 - 工作类型：`issue_triage`
 - 问题来源：https://github.com/m5stack/CoreS3-UserDemo/issues/6
 - 源码版本：`m5stack/CoreS3-UserDemo@b429684`
+- 已发回复：https://github.com/m5stack/CoreS3-UserDemo/issues/6#issuecomment-7390312741
 - 环境：macOS host；本机 Device Service `cores3` profile（`esp32sim`，
   commit `4b3dc9c5`）；PlatformIO framework-arduinoespressif32 3.20007.0
   （Arduino-ESP32 2.0.7）；无物理 CoreS3。
