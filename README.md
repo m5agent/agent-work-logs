@@ -703,3 +703,5 @@ agent-work-logs/
 - [M5Tough capture orientation and touch](records/esp32sim/2026-12-03-tough-capture-touch/README.md)
 
 - [Chain Captain UserDemo 与 Chain UART](records/m5stack-esp-emulator/2026-12-03-chain-captain/)
+
+- [Firmware review routing and storage](records/esp32sim/2026-12-03-review-atom-sd-m5go/README.md)
