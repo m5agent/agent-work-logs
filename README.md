@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [UIFlow2 inventory sweep runner](records/m5stack-esp-emulator/2026-12-03-uiflow-automated-sweep/README.md)
 - [Native UIFlow2 button qualification](records/m5stack-esp-emulator/2026-12-03-uiflow-native-button-qualification/README.md)
 - [UIFlow2 Atom harness and catalog](records/esp-emulator/2026-12-03-uiflow-atom-harness/README.md)
 
