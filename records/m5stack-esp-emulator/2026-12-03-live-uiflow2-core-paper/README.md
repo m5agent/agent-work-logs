@@ -6,3 +6,5 @@ its original campaign script. Tab5 v2.5.5 still timed out in live bootstrap.
 
 See the [report](report.md), [run metadata](run.json), and retained
 [frames and session summary](evidence/).
+
+[Final UART0 and four-board replay](followups/tab5-uart0/README.md)

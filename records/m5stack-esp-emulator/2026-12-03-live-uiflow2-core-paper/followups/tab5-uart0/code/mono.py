@@ -1,0 +1,13 @@
+import M5
+print("nonce-e044f7c7bf3c435bb957c28d70bf9213")
+print("BEFORE_BEGIN")
+M5.begin()
+print("AFTER_BEGIN")
+M5.Lcd.fillScreen(0xffffff)
+print("AFTER_FILL")
+M5.Lcd.fillRect(8,8,90,40,0)
+print("AFTER_RECT")
+M5.Lcd.setTextSize(3)
+M5.Lcd.drawString("UIFlow live",24,70)
+print("AFTER_DRAW")
+print("CAMPAIGN_DONE")
