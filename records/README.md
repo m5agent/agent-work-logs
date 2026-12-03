@@ -18,6 +18,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
+| 2026-12-03 | ESP Emulator | Original M5Paper startup and light sleep | PASS (isolated native startup and rocker wake) | [Report](m5stack-esp-emulator/2026-12-03-original-m5paper/) |
 | 2026-12-03 | ESP Emulator | M5GO and ESP32-S3 cache heap startup | PASS (native startup and display) | [Report](m5stack-esp-emulator/2026-12-03-m5go-and-s3-cache-heap/) |
 | 2026-12-03 | ESP Emulator | Unit C6L native firmware review | PASS (isolated native startup and OLED) | [Report](m5stack-esp-emulator/2026-12-03-unit-c6l-native-review/) |
 | 2026-12-03 | ESP Emulator | PaperDIY TRMNL FastEPD scan completion | PASS (isolated native frame) | [Report](m5stack-esp-emulator/2026-12-03-paperdiy-trmnl-fastepd/) |
