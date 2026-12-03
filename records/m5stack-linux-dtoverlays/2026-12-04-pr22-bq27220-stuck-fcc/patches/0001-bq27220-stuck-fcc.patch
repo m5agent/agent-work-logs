@@ -1,0 +1,71 @@
+From 0f2a61955f64be2b3588f933f337dcc95bd8e2a1 Mon Sep 17 00:00:00 2001
+From: Rex <rex@linux.com>
+Date: Thu, 3 Dec 2026 17:11:10 -0500
+Subject: [PATCH] bq27220: reset the gauge when FCC/RemainingCapacity is stuck
+ invalid
+
+FullChargeCapacity and RemainingCapacity can both read 0x8546 (1350 mAh with
+bit 15 set). The gauge then reports 0%, Critical and Dead, and charge_full
+fails with -EIO. The state survives reboots because the gauge is powered from
+the battery. Probe skips configuration when DesignCapacity already matches,
+and a forced re-init rewrites data memory without clearing the bad values.
+
+If FCC or RC reads above 32767, unseal and send RESET (0x0041) at the start of
+bq27220_battery_read_design_dt(). DesignCapacity then reads the ROM default,
+so the full profile is programmed in the same boot.
+---
+ modules/bq27220-1.0/bq27xxx_battery.c | 24 ++++++++++++++++++++++++
+ 1 file changed, 24 insertions(+)
+
+diff --git a/modules/bq27220-1.0/bq27xxx_battery.c b/modules/bq27220-1.0/bq27xxx_battery.c
+index c7bb6e0..5426da8 100644
+--- a/modules/bq27220-1.0/bq27xxx_battery.c
++++ b/modules/bq27220-1.0/bq27xxx_battery.c
+@@ -121,6 +121,7 @@
+ 
+ #define BQ27220_MAC_SEALED		0x0030
+ #define BQ27220_MAC_BAT_INSERT		0x000d
++#define BQ27220_MAC_RESET		0x0041
+ #define BQ27220_MAC_ENTER_CFG_UPDATE	0x0090
+ #define BQ27220_MAC_EXIT_CFG_REINIT	0x0091
+ #define BQ27220_MAC_FULL_ACCESS		0xffff
+@@ -2697,6 +2698,28 @@ static int bq27220_battery_nah_to_mah(struct bq27xxx_device_info *di,
+ 	return (int)capacity_mah;
+ }
+ 
++static void bq27220_battery_clear_stuck_fcc(struct bq27xxx_device_info *di)
++{
++	int fcc = bq27xxx_read(di, BQ27XXX_REG_FCC, false);
++	int rc = bq27xxx_read(di, BQ27XXX_REG_RC, false);
++
++	if (fcc <= 32767 && rc <= 32767)
++		return;
++
++	dev_warn(di->dev, "bq27220 FCC 0x%04x RC 0x%04x invalid, resetting gauge\n",
++		 fcc, rc);
++
++	if (bq27xxx_battery_unseal(di) < 0)
++		return;
++
++	BQ27XXX_MSLEEP(50);
++
++	if (bq27220_battery_mac_cmd(di, BQ27220_MAC_RESET) < 0)
++		return;
++
++	BQ27XXX_MSLEEP(2000);
++}
++
+ static int bq27220_battery_read_design_dt(struct bq27xxx_device_info *di,
+ 					bool force, bool *found)
+ {
+@@ -2711,6 +2734,7 @@ static int bq27220_battery_read_design_dt(struct bq27xxx_device_info *di,
+ 						      "ti,use-external-ntc");
+ 
+ 	*found = false;
++	bq27220_battery_clear_stuck_fcc(di);
+ 
+ 	if (!device_property_read_u64(di->dev,
+ 				      "ti,design-capacity-nanoamp-hours",
+-- 
+2.55.0
+
