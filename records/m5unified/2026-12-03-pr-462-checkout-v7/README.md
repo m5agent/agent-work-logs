@@ -46,8 +46,8 @@
   v4 的 `node20` 对照、v7 要求 runner ≥ v2.327.1、fork PR 检出限制与 `pull_request_target`
   使用面、`github-script@v7`(node20) / `v8`(node24) 对照。
 - `patches/0001-ci-checkout-v7.patch`：PR head 差分，已在 base `92eb60f` 上双向检查通过。
-- 已发布回复：见 `evidence/reply.md`（1 条，英文；PR 仍 OPEN，未 close、未 push 上游、
-  未改他人代码）。
+- 已发布回复：<https://github.com/m5stack/M5Unified/pull/462#issuecomment-7364165560>
+  （1 条，英文；PR 仍 OPEN，未 close、未 push 上游、未改他人代码）。
 
 ## 未覆盖项
 
