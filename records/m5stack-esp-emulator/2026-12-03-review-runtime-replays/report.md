@@ -23,3 +23,11 @@ The replays used the saved firmware bytes and explicit native runtime selection 
 ## Monster for Cyberspace panel comparison
 
 The same normalized flash and candidate runtime on the GT911 profile again reached the I²C store fault before display. On ST7123 the guest reported “ST touch FW 3, 5 points” and “panel ST7123”, reached the setup frame and recorded zero resets. The second ST7123 run selected the panel through an exact normalized-flash SHA override with no variant in the request. This changes panel admission for the one image. A later I²C invalid-state message still appeared, and the underlying receive-ISR behavior remains open.
+
+## Resident follow-up validation
+
+The Monster for Cyberspace image selected ST7123 from its normalized SHA, rendered the setup frame and recorded zero resets through 65.305 virtual seconds. The request omitted a panel variant and uploaded no ELF.
+
+The other five application-crash images were replayed on the current native backend, preserving the exact normalized flash of each historical session. StickS3 watch, Cardputer Gameboy, Core2 Eyes and PaperS3 RipleyBook produced nonblank frames with zero resets during the bounded sample. PaperDIY TRMNL ran through 23.860 virtual seconds with zero resets and yielded no nonblank frame. These replays compare startup behavior. They do not establish the cause of the older guest crashes or qualify their former QEMU paths.
+
+The exact JIGGLER image on the native StickC Plus2 backend recorded 0 resets through 18.521 virtual seconds with a nonblank frame. Bluetooth HID behavior was not exercised.

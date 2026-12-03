@@ -7,3 +7,7 @@ The reviewed BIN matches the release artifact from the firmware author and the i
 The captured display is rotated 180°. Serial reported absent external encoder and ES8388 hardware. This run verified startup and touch on the named BIN. Radio operation, network exchanges, expansion hardware and physical hardware validation were NOT RUN.
 
 Rollback consists of restoring the previous runtime package and host catalog together.
+
+## Resident replay
+
+The host and fork changes merged as host PR #367 and esp32sim PR #4. After the existing review queue and sessions drained, the new Device Service package was applied with the previous launcher retained for rollback. The installed reviewer map resolved Tough to the native execution plan. A new session on the resident worker repeated the exact BIN boot and touch transition. The evidence archive was downloaded before stop, and the recorded firmware and runtime identities match the isolated replay.
