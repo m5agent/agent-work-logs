@@ -11,3 +11,5 @@ The virtual Chain Captain booted to a 240 × 240 frame. The guest enumerated fiv
 [Report](report.md) · [Run receipt](run.json) · [Evidence summary](evidence/summary.json)
 
 [Combined runtime retest](evidence/combined-runtime-summary.json)
+
+[Deployed UserDemo replay](evidence/deployed-userdemo-summary.json)
