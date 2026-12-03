@@ -22,3 +22,5 @@ but their controlled bootstrap retries failed before executing a probe.
 - [Controlled probe evidence](evidence/probe-summary.json)
 
 [Input follow-up](evidence/input-followup-summary.json) confirmed a guest button edge on AtomS3 and exact (40, 38) touch readback on Core2 and CoreS3. The StackChan calibration hold yielded a white follow-up frame and remains partial.
+
+[System probe follow-up](evidence/system-probes-summary.json) confirmed calendar progression on Core2, NVS committed integer readback on StickC Plus2, and a one-shot Timer callback on AtomS3. These checks cover the exercised APIs on those virtual targets.
