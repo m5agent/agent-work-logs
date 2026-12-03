@@ -8,3 +8,5 @@ The result covers boot and display. Board-level button behavior and LoRa packet 
 - [Runtime implementation](https://github.com/m5agent/esp32sim/pull/8)
 - [Device Service profile](https://github.com/m5agent/m5stack-esp-emulator/pull/371)
 - [Firmware release](https://github.com/meshcore-dev/MeshCore/releases/tag/repeater-v1.18.0)
+
+The service cutover and the reviewer mapping were installed while idle. The original MeshCore release drew a nonuniform frame with zero resets on the deployed worker. The timed button tap returned a runtime rejection and remains open. [Deployment evidence](deployment.json)
