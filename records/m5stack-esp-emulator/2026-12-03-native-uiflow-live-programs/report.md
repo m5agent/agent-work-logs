@@ -21,3 +21,25 @@ CoreMatrix also repeated its source probe after restarting the same state.
 The Python platform suite completed 2,621 tests with 11 skips.
 
 [Follow-up evidence](evidence/follow-up-summary.json)
+
+
+## Profile module and getter sweep
+
+The same Device Service path admitted and ran source on 39 UIFlow2 profiles.
+Thirty-eight completed the module inventory and 59 sampled import, init, or
+getter observations per profile. PaperColor reached the first `M5.begin()`
+call in the sweep and did not return within 105 wall seconds. A fresh finite
+control script returned a nonce and read the display width on that same base.
+This localizes the open case to initialization and leaves its cause unresolved.
+
+Atom Echo, AtomU, and EchoS3R initially raised a UART driver error in the
+service-injected boot script. Using their built-in UART REPL fixed the boot
+and the three profiles completed the getter probe on the same firmware bases.
+Core2 and Fire v2.6 completed after allowing more time for their UI calls.
+
+ImportError and AttributeError record what the guest firmware exposed. A
+returned getter, an inactive Wi-Fi or BLE interface, or an imported module
+does not establish peripheral data-plane behavior. The remaining parameter
+combinations and fixture-dependent operations still need device-specific tests.
+
+[Module results](evidence/module-getters-summary.json) · [Guest probe](code/module-getters.py)
