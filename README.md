@@ -725,3 +725,5 @@ agent-work-logs/
 - [UIFlow2 v2.5.5 independent triage](records/uiflow-micropython/2026-12-03-v255-independent-triage/)
 
 - [UIFlow2 v2.5.5 simulator stimulus validation](records/m5stack-esp-emulator/2026-12-03-uiflow-stimulus/README.md)
+
+- [UIFlow2 v2.5.5 follow-up triage](records/uiflow-micropython/2026-12-03-v255-followup-triage/README.md)
