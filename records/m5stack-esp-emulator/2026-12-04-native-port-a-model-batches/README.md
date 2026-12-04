@@ -8,6 +8,8 @@ Basic v2.7 (4 MiB image), Dial, Tab5 and Nesso N1 each ran the same three-device
 
 DoF6/9/10 shared one CoreS3 session through separate PaHub channels. All three returned the configured acceleration, gyro and temperature values. DoF10 returned 1002.5 hPa over the stock SPL06 driver protocol with synthetic coefficients. Servos8 V2 returned 73 degrees and 11800 mV with RGB writeback. Both INA226 variants shared address 0x41 behind separate PaHub channels and returned the expected voltage, current and power. BLDC Driver and AC Measure shared a session and exercised numeric readback and register writes.
 
-The broader catalog model port remains PARTIAL.
+8Angle and CardKB2 also passed together in one stock CoreS3 firmware session. The fixture returned ADC12 2048/4095, ADC8 128, switch asserted, RGB writeback, key A and CardKB2 firmware version 1. A separate isolated Device Service preflight returned 409 unit_address_conflict for direct equal-address INA226 attachments.
+
+Native admission covers all ten currently cataloged esp32sim Port A boards. The final Node 22 platform run passed 2631 tests with 11 skips. The broader catalog model port remains PARTIAL: 19 native models validated including the three pre-existing models, and 71 implemented host models remain to port.
 
 [Report](report.md) · [Structured record](run.json)
