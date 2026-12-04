@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-05",
+  "kind": "issue",
+  "overall_status": "PARTIAL",
+  "title": "M5GFX #462: Touch_GT911 stale _readdata[0] after lift inside a >=128 ms busy loop",
+  "source": {
+    "issue": "https://github.com/m5stack/M5GFX/issues/462",
+    "repository": "m5stack/M5GFX",
+    "author": "nunocasteleira",
+    "language": "en",
+    "state": "OPEN",
+    "comments_before_reply": 0,
+    "created_at": "2026-12-04T22:03:33Z"
+  },
+  "hardware": {
+    "physical": "none",
+    "note": "hardware test center has matrix / CoreP4 / StickS3 / Stopwatch slots only; no PaperS3"
+  },
+  "firmware": {
+    "toolchain": "arduino-cli 1.6.0; m5stack:esp32 3.3.10-a",
+    "fqbn": "m5stack:esp32:m5stack_papers3",
+    "m5gfx": "504242a08f9f0518455596316cd83e92c66aeb10 (0.3.1)",
+    "m5unified": "92eb60f055c6dcc205c95406235df4afa694eec7 (0.3.1)",
+    "merged_size_bytes": 16777216,
+    "merged_sha256": "1c014ecaa647642899c0da1658d071f3d20337abb0b010b0873dbaece5cc6137"
+  },
+  "execution": {
+    "environment": "macOS arm64; local Device Service papers3 profile, esp32sim runtime, 540x960 GT911 panel; no physical hardware",
+    "input": "touch down at (270,480), up 0.5 s after wasPressed, inside an 8 s busy window",
+    "virtual_result": "no permanent lock: isPressed() false on first update after busy_end; getCount() 0 on next sample; second tap fired wasPressed"
+  },
+  "checks": [
+    {
+      "id": "source-review",
+      "status": "PASS",
+      "detail": "Touch_GT911.inl:152-166 only refreshes _readdata[0] when bit7 is set; :186-192 clears 0x814E then polls; :200 uses stale _readdata[0] if no report arrives; :177 skips reads while INT is high"
+    },
+    {
+      "id": "virtual-papers3-repro",
+      "status": "FAIL",
+      "detail": "lift inside the 8 s busy window did not reproduce the permanent hold; model re-delivers a zero-point (0x80) report after the driver clears 0x814E, so the next poll overwrote the stale value"
+    },
+    {
+      "id": "hardware-papers3",
+      "status": "NOT RUN",
+      "detail": "no PaperS3 slot in the hardware test center"
+    },
+    {
+      "id": "patched-model-or-build",
+      "status": "NOT RUN",
+      "detail": "did not patch the emulator GT911 model or build the proposed guard"
+    }
+  ]
+}
