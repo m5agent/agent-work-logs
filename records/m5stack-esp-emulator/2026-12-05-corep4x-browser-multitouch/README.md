@@ -12,3 +12,5 @@ Core P4X indexed touch passed the guest count sequence `1 → 2 → 3 → 2 → 
 - [Browser evidence hashes and assertions](evidence/browser-summary.json)
 
 Physical touch hardware and a new native Device Service execution were not run. The workbench was not deployed.
+
+The PR #417 review follow-up passed the scoped browser and teardown checks. [Follow-up evidence](evidence/review-followup-summary.json)

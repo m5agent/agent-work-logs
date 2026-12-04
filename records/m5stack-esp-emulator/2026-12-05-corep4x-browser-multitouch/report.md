@@ -28,3 +28,17 @@ Physical hardware, an independent native guest replay, and deployment were not r
 ## Port A integration follow-up
 
 The Port A stack landed while the PR was open. The updated PR retains the native lock from platform main and the browser WASM from the replay. An export comparison found identical browser runtime, firmware input and device assets. The only asset differences were the Port A Unit catalog and Unit runtime profiles. [Export comparison](evidence/integrated-export.json)
+
+## PR #417 review follow-up
+
+Source [`b9814d938984dc496530287343250a5be54ddee2`](https://github.com/m5agent/m5stack-esp-emulator/commit/b9814d938984dc496530287343250a5be54ddee2). The branch already contained the verified main base `a312cfd4c7e6ed42447b88b352404a0941ae1e8e`.
+
+The stop path now sends each held contact release and waits for its Worker acknowledgement for up to 250 ms before aborting. Stop, Restart, device selection, and pagehide use the same teardown. Core P4X uses the fallback canvas's individual pointer phases. The Node contract covers the release order, an already pending release, the acknowledgement timeout, an unavailable Worker, and two fallback pointer starts.
+
+In headless Chrome with WebGL disabled, the generic canvas reported two contacts. Restart acknowledged the two slot releases before Worker termination. The new guest's initial LCD image matched the original zero-contact frame. Raw-canvas counts were 1 → 2 → 3 → 2 → 1 → 0. The CoreS3 guest redrew on a single tap. Each run ended with zero dedicated emulator Workers and zero iframes.
+
+The fresh static export used the reviewed esp32sim runtime and firmware archive `31f7d1dbb9e19f08ca6c4ac286d1f6e131eb2468`. The public summary includes the input sequence, acknowledgement order, runtime, firmware, manifest and frame hashes. Browser session identifiers are omitted. [Follow-up evidence](evidence/review-followup-summary.json)
+
+Build the pinned browser runtime with `bootstrap_browser_runtime.py` and export it with `build_public_site.py --browser-runtime <runtime> --output <site>`. Serve the export on an isolated port and set `M5_BROWSER_SITE` to that origin. Retrieve the two merged BINs through Git LFS at the archive revision above. Reproduce with the checked-in `test_public_esp32sim_corep4x_guest.mjs` using `M5_COREP4X_CASE=multi-touch`. Set `M5_COREP4X_FIRMWARE` to the Core P4X merged BIN. Enable `M5_COREP4X_TOUCH_LIFECYCLE=1` to exercise fallback and Restart. The harness disables WebGL and exposes the fallback canvas hidden by the raw-frame layout. Run `test_public_esp32sim_guest.mjs cores3-touch` for the control case with `M5_DOCS_FIRMWARE` pointing to a directory containing `cores3/touch/touch.ino.merged.bin`. Python platform and docs suites, all four validators, the Node contracts, diff and PR scope checks passed. This follow-up exercised the browser-WASM lane. Physical hardware and native service validation were NOT RUN.
+
+Both GitHub Actions runs completed successfully on the recorded head. Each run passed platform-contracts and network-namespace-policy. [push workflow](https://github.com/m5agent/m5stack-esp-emulator/actions/runs/47400089817) [pull_request workflow](https://github.com/m5agent/m5stack-esp-emulator/actions/runs/47400100952)
