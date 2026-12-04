@@ -48,3 +48,9 @@
   模块的绑定依赖 `srcversion` + 作者日志，不是字节级证明。
 - `0003` 上电/关机时的实际背光行为未在实机观察；第 6 点属源码级观察。
 - 未 push 上游、未关闭 issue、未改动他人仓库。
+
+## 回复
+
+- 发布唯一英文评论：https://github.com/m5stack/m5stack-linux-dtoverlays/issues/21#issuecomment-7404063527
+  （结论：归档与补丁链全部闭合；一处 `m5ioe1_pwm_disable_all()` 仍清 `PWM_EN`；`0003` 缺作者身份）
+- issue 保持 `OPEN`；未关闭、未 push 上游、未改动他人仓库。
