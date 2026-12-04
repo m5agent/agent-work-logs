@@ -54,3 +54,18 @@ Five alternating main/candidate pairs plus five main/main controls per demo. Use
 Each demo produced identical instruction counts and console hashes across all runs. The C3 candidate was slower in all five candidate pairs. The median was 5.7% above the paired main median. This is a host CPU timing observation. The [individual samples](evidence/hello-benchmark-summary.txt) retain the main/main variability. Pocket Tank produced identical console bytes and instruction counts across all 20 samples. Its main/main controls varied materially. See the [individual Pocket Tank samples](evidence/pocket-tank-benchmark-summary.txt) and the [runner](code/benchmark.py). The first collector invocation stopped before recording a sample because its parser expected a single total where the CLI reported per-core counts. The rerun sums the per-core counts.
 
 Physical hardware and platform vendoring were outside this validation run.
+
+## Native Restart review follow-up
+
+Revision `e603ab27e56cf1d073d8498ef84672d172f6eea6` releases held slots and discards queued pointer moves before sending the native reset. Old pointer moves and releases are ignored once the contact map is cleared. The protocol table also identifies Tab5 as an indexed-contact receiver and Core P4X as the board with five contacts enabled in the page.
+
+**PASS (virtual-device validation).** Start `esp32sim --chip p4 --board m5stack-corep4x --boot rom --rom <pinned-P4-rev300-ROM> --flash-image <recorded-touch-image> --flash-mb 16 --psram-mb 32 --console both --no-dump --web <test-port>`. In Chrome open `run.html`, hold two touch points on the 480-pixel-wide display, and trigger Restart while both are held. The WebSocket sent slot 0 up and slot 1 up before reset. ROM boot markers increased after reset. Moving and lifting the old pointers sent no additional touch messages. A new tap reached the guest, which reported one point then zero. The firmware SHA is in the original execution record. The runtime, ROM, canvas digest and WebSocket sequence are in [the restart evidence](evidence/native-restart-summary.json). The test browser and owned emulator were stopped after capture.
+
+**PASS (host checks).** Node 22.23.5 and Rust 1.100.1. The following ran serially under `nice`.
+
+- `node --test tools/touch-input-test.mjs` passed 10 tests.
+- `cargo clippy --workspace --all-targets -- -D warnings` exited 0. Cargo reported one existing unused-dependency manifest warning.
+- `cargo clippy --release --target wasm32-unknown-unknown -p esp32sim-wasm --features jit-tests -- -D warnings` exited 0 with zero warnings.
+- `ESP32SIM_ROM_DIR=<roms> cargo test --release --workspace -- --include-ignored --skip external_` passed 2188 tests with 0 failures, 0 ignored and 35 filtered. The C3 and S31 ROMs match the pins in `tools/fetch-rom-elfs.sh`.
+
+The PR base `28f532aa4a137dc37cabb4912bb3ffac7f52d023` is an ancestor. Physical hardware and a new browser-WASM execution were NOT RUN for this native Restart follow-up. To revert the follow-up, revert `e603ab27e56cf1d073d8498ef84672d172f6eea6`.
