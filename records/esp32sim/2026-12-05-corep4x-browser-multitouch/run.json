@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-05",
+  "kind": "code_change",
+  "overall_status": "PARTIAL",
+  "title": "Core P4X browser multi-touch",
+  "source": {
+    "repository": "https://github.com/m5agent/esp32sim",
+    "base_commit": "28f532aa4a137dc37cabb4912bb3ffac7f52d023",
+    "commit": "4f0e12b00f33d77cc87c6c60b5069c79aa8b74cb"
+  },
+  "hardware": {},
+  "firmware": {
+    "archive_commit": "31f7d1dbb9e19f08ca6c4ac286d1f6e131eb2468",
+    "sha256": "bf74435f2baed7f944d3a6f789b76526f1c9dcd01bee5f4b7a23a8c95da3ab77"
+  },
+  "execution": {
+    "environment": "Apple arm64, Rust 1.100.1, Node 22.14.0, Chrome 158.0.8127.108",
+    "validation": "virtual-device validation",
+    "wasm_sha256": "9b71cab4fd52cf58591ccb0cbc9cd08345bc435ee8d2d56fdde7d23f61f735b4"
+  },
+  "checks": [
+    {
+      "name": "native and WASM strict Clippy",
+      "status": "PASS"
+    },
+    {
+      "name": "CI release workspace tests",
+      "status": "PASS",
+      "passed": 2188,
+      "failed": 0,
+      "filtered": 35,
+      "first_attempt": "FAIL; default Node binary was missing its simdjson shared library"
+    },
+    {
+      "name": "Node pointer lifecycle",
+      "status": "PASS",
+      "passed": 9
+    },
+    {
+      "name": "WASM manifest replays",
+      "status": "PASS",
+      "manifest_count": 16,
+      "jit_handoff": "PASS"
+    },
+    {
+      "name": "Chrome Core P4X contact replay",
+      "status": "PASS",
+      "contact_counts": [
+        1,
+        2,
+        3,
+        2,
+        1,
+        0
+      ],
+      "first_attempt": "FAIL; CDP driver ended two points in one event"
+    },
+    {
+      "name": "native Core P4X fixture replays",
+      "status": "PASS",
+      "cases": [
+        "display",
+        "imu",
+        "touch",
+        "multi-touch",
+        "user-demo"
+      ]
+    },
+    {
+      "name": "physical device validation",
+      "status": "NOT RUN",
+      "reason": "virtual-device scope"
+    },
+    {
+      "name": "platform vendoring and replay",
+      "status": "NOT RUN",
+      "reason": "reserved for platform integration"
+    },
+    {
+      "name": "hello instruction and console identity",
+      "status": "PASS"
+    },
+    {
+      "name": "Pocket Tank timing",
+      "status": "NOT RUN",
+      "reason": "paired timing started and completion is pending"
+    }
+  ],
+  "evidence": [
+    "evidence/browser-replay-summary.txt",
+    "evidence/native-replay-summary.json",
+    "evidence/wasm-manifest-summary.txt",
+    "evidence/hello-benchmark-summary.txt"
+  ],
+  "notes": [
+    "C3 candidate median CPU time was 5.7% above paired main, with identical instruction count and console."
+  ]
+}
