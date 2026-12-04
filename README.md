@@ -68,6 +68,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 链接 |
 | --- | --- | --- | --- | --- |
+| 2026-12-05 | ESP Emulator | #422 Basic v2.7 会话固件身份改写导致证据绑定失败 | `PARTIAL`（virtual-device validation + code-level verification；修复 NOT RUN） | [报告](records/m5stack-esp-emulator/2026-12-05-basic-v27-firmware-identity/) |
 | 2026-12-05 | ESP Emulator | Five native CoreS3 Port A I2C Units | PARTIAL (virtual-device validation) | [Report](records/m5stack-esp-emulator/2026-12-05-native-port-a-final/) |
 | 2026-12-05 | m5stack-esp-emulator | Core P4X browser multi-contact touch | PASS | [记录](records/m5stack-esp-emulator/2026-12-05-corep4x-browser-multitouch/README.md) |
 | 2026-12-04 | ESP Emulator | Final eight native CoreS3 Port A range, air and tag Units | PASS (virtual-device validation) | [Report](records/m5stack-esp-emulator/2026-12-04-native-port-a-ranging/) |

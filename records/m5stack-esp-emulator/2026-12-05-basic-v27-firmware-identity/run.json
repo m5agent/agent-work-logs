@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-05",
+  "kind": "issue",
+  "overall_status": "PARTIAL",
+  "title": "Basic v2.7 merged-image session firmware identity breaks evidence bundle binding",
+  "source": {
+    "issue": "https://github.com/m5agent/m5stack-esp-emulator/issues/422",
+    "repository": "m5agent/m5stack-esp-emulator",
+    "base_commit": "61ff6e05d"
+  },
+  "hardware": {
+    "physical": false,
+    "model": "Basic v2.7",
+    "sku": "K001-V27",
+    "chip": "ESP32-D0WDQ6-V3"
+  },
+  "firmware": {
+    "name": "AD Arcade for M5Stack",
+    "version": "v1.10.1",
+    "file_name": "AD-Arcade-M5StackCore-v1.10.1.bin",
+    "size": 1323696,
+    "sha256": "d3072172ab1b7edbcebf367cc640655167dcb74f272e4dd1720ba3c22c87c53e",
+    "composed_sha256": "f64cf197579fe030af6a903fd2d5b633a620c9e4ed26abf7fbd188cb606a6065",
+    "prepared_flash_sha256": "ed294a1a97ad687096b05d37307d0881bd6e4f66461370e43661cbc644b7f408"
+  },
+  "execution": {
+    "environment": "native esp32sim Device Service, m5stack-basic-v27, review-sta profile",
+    "task_id": "job-8569d1ce85e5",
+    "virtual_device": true
+  },
+  "checks": [
+    {
+      "id": "virtual-device-boot",
+      "status": "PASS",
+      "detail": "ROM banner, application banner, 60.237 s observation, 13 samples, changing frames, 0 reset, 0 panic"
+    },
+    {
+      "id": "evidence-archive-gate",
+      "status": "FAIL",
+      "detail": "evidence_archive NOT VERIFIED; validate_bundle rejects manifest session.firmware_sha256 mismatch"
+    },
+    {
+      "id": "identity-mismatch",
+      "status": "PASS",
+      "detail": "firmware record f64cf197 (4 MiB) vs session d3072172 (raw artifact) reproduced offline"
+    },
+    {
+      "id": "device-service-branch",
+      "status": "PASS",
+      "detail": "platform/tools/device_service.py:14690-14696 on 61ff6e05d uses != though comment says smaller board"
+    },
+    {
+      "id": "crash-diagnostics",
+      "status": "FAIL",
+      "detail": "receipt_identity_or_schema_mismatch; symbolization unavailable"
+    },
+    {
+      "id": "input-and-claims",
+      "status": "NOT RUN",
+      "detail": "inputs_sent=0 in this review round"
+    },
+    {
+      "id": "physical-reproduction",
+      "status": "NOT RUN",
+      "detail": "no physical Core Basic; virtual-device validation only"
+    },
+    {
+      "id": "fix-and-rerun",
+      "status": "NOT RUN",
+      "detail": "issue filed; no emulator code change or fresh session rerun"
+    }
+  ],
+  "evidence": [
+    "evidence/summary.json"
+  ],
+  "notes": [
+    "Not a QEMU model, assertion, or startup-race failure.",
+    "Deterministic for basic-v27 merged uploads because legacy profile flash is 4 MiB and native board flash is 16 MiB.",
+    "Only 1 of 430 parsed local review records (18 devices) shows session identity equal to the upload artifact."
+  ]
+}
