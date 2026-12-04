@@ -24,3 +24,7 @@ The first Chrome run timed out on partial release with the default CDP path. Syn
 Use the platform's `bootstrap_browser_runtime.py`, `build_public_site.py` and `test_public_esp32sim_corep4x_guest.mjs` at the identified source commit. The Core P4X fixture manifest lists each binary path and SHA-256.
 
 Physical hardware, an independent native guest replay, and deployment were not run. The Port A stack diverges at the native esp32sim lock and needs a combined pin when the stacks are integrated.
+
+## Port A integration follow-up
+
+The Port A stack landed while the PR was open. The updated PR retains the native lock from platform main and the browser WASM from the replay. An export comparison found identical browser runtime, firmware input and device assets. The only asset differences were the Port A Unit catalog and Unit runtime profiles. [Export comparison](evidence/integrated-export.json)
