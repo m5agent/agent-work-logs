@@ -66,6 +66,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 链接 |
 | --- | --- | --- | --- | --- |
+| 2026-12-05 | m5stack-esp-emulator | Core P4X browser multi-contact touch | PASS | [记录](records/m5stack-esp-emulator/2026-12-05-corep4x-browser-multitouch/README.md) |
 | 2026-12-04 | ESP Emulator | Final eight native CoreS3 Port A range, air and tag Units | PASS (virtual-device validation) | [Report](records/m5stack-esp-emulator/2026-12-04-native-port-a-ranging/) |
 | 2026-12-04 | ESP Emulator | Twelve more native CoreS3 Port A display and I/O Units | PASS (virtual-device validation) | [Report](records/m5stack-esp-emulator/2026-12-04-native-port-a-displays/) |
 | 2026-12-04 | ESP Emulator | Twelve more native CoreS3 Port A environment and control Units | PASS (virtual-device validation) | [Report](records/m5stack-esp-emulator/2026-12-04-native-port-a-environment/) |
