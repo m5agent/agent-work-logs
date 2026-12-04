@@ -17,3 +17,11 @@ The failed baseline Cardputer ADV IRQ keyboard and StackChan body-touch cases ti
 ## Qualification boundary
 
 The hosted preview dispatch was started with `publish=false` on the PR branch. The workflow also requires the main ref for the deployment job. The local evidence covers the two Atom and seven Core P4X browser guests, with full release qualification pending. [Workflow](https://github.com/m5agent/m5stack-esp-emulator/blob/a8c9e78814e047a622771e28ffd93e7d190e53b0/.github/workflows/public-site.yml#L380)
+
+## Follow-up results
+
+The first Pages acceptance step passed all seven scripts (54 browser guest cases). The separate CoreMatrix stock default guest also passed. The focused combined gate passed all nine cases, including 517 Cardputer ADV IRQ checks and 41 StackChan body-touch checks. Both QEMU workbench guests started on the frozen Xtensa runtime and completed their input checks. The prior startup timeouts are consistent with the shared option rejection and did not recur.
+
+Python 3.12 passed 2,635 tests with 11 skips after installing the CI image dependency. The four validators, 36 Node contract scripts, diff whitespace checks and PR scope check passed.
+
+[Follow-up evidence](evidence/qualification-follow-up-summary.json) records the local full gate and hosted workflow status at readback.
