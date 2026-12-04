@@ -8,3 +8,5 @@ through the emulated I2C controller and Port A GPIO routing on both boards.
 - [Report](report.md)
 - [Structured record](run.json)
 - [Bounded test evidence](evidence/summary.json)
+
+- [Admission and inventory review follow-up](followups/2026-12-04-admission-review/)
