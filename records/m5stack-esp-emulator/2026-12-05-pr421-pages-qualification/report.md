@@ -20,7 +20,9 @@ The hosted preview dispatch was started with `publish=false` on the PR branch. T
 
 ## Follow-up results
 
-The first Pages acceptance step passed all seven scripts (54 browser guest cases). The separate CoreMatrix stock default guest also passed. The focused combined gate passed all nine cases, including 517 Cardputer ADV IRQ checks and 41 StackChan body-touch checks. Both QEMU workbench guests started on the frozen Xtensa runtime and completed their input checks. The prior startup timeouts are consistent with the shared option rejection and did not recur.
+The first Pages acceptance step passed all seven scripts (54 browser guest cases). The separate CoreMatrix stock default guest also passed. The focused combined gate passed all nine cases, including 517 Cardputer ADV IRQ checks and 41 StackChan body-touch checks. Both QEMU workbench guests started on the frozen Xtensa runtime and completed their input checks. The prior startup timeouts are consistent with the shared option rejection and did not recur. The full local combined gate passed 122/122 cases: 50 esp32sim report receipts and 72 QEMU-WASM runs.
+
+A real CoreS3 compact embed used a test-supplied hash-matched docs network manifest. The workbench fetched it once, sent the virtual Wi-Fi configuration to the Worker before start, entered running state, preserved the network parameter in the standalone link, and reached stopped state. This check covers launch dispatch and Worker configuration.
 
 Python 3.12 passed 2,635 tests with 11 skips after installing the CI image dependency. The four validators, 36 Node contract scripts, diff whitespace checks and PR scope check passed.
 
