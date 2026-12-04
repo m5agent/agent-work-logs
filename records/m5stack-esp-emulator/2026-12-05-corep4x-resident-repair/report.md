@@ -90,8 +90,9 @@ reviewer services reported healthy, and the primary service had zero sessions af
 
 The rollback command validates assets, health and reviewer idleness before switching the launchers
 back. The previous primary launcher keeps its old source/state/browser paths but uses the new
-rollout's QEMU runtime; the previous reviewer launcher keeps its old source and existing QEMU paths
-but uses the new rollout's Tab5 assets. Both pass the launcher verifier.
+rollout's QEMU and Python runtime; the previous reviewer launcher keeps its old source and existing
+QEMU paths but uses the new rollout's Tab5 assets and Python runtime. Both pass the launcher
+verifier, including an import probe for `esptool`, `elftools` and `littlefs`.
 
 Future cleanups must preserve the new rollout's entire directory, especially its native runtime,
 Python tree, ROM/eFuse/Tab5 reference assets and Tab5 C6 firmware. The cleanup procedure must also
