@@ -1,0 +1,65 @@
+# 0003 scope
+From: OycZERO maintainers
+Subject: [PATCH] m5ioe1: hold the inactive PWM level on disable requests
+
+The M5IOE1 PWM pin falls back to its GPIO output latch when PWM_EN is cleared.
+On CardputerZero the IO10 latch can be high, so disabling PWM4 leaves the LCD
+backlight physically illuminated even though the backlight class reports zero.
+
+Keep the hardware PWM channel enabled with zero duty for a disabled request,
+honouring the requested polarity.  This drives the inactive level continuously
+instead of exposing the unrelated GPIO latch.  It matches M5Stack's native
+M5GFX zero-brightness sequence for the same IO10/PWM4 connection.
+
+Hardware: M5Stack CardputerZero
+Observed-off normal-polarity PWM4 registers: L=0x00 H=0x80
+Upstream-Status: Pending
+
+--- a/modules/m5ioe1-1.0/m5ioe1.c
++++ b/modules/m5ioe1-1.0/m5ioe1.c
+@@ -505,18 +505,28 @@ static int m5ioe1_pwm_apply(struct pwm_chip *chip, struct pwm_device *pwm,
+     pwm_l_reg = M5IOE1_PWM1_L + (pwm->hwpwm * 2);
+...
+hunks: 1, files touched: 1
+
+# remaining EN-clear path in the patched tree (source/m5ioe1-compiled-after-0002-0003.c)
+587:static int m5ioe1_pwm_disable_all(struct m5ioe1_priv *m5ioe1)
+614:static int m5ioe1_pwm_setup(struct m5ioe1_priv *m5ioe1,
+646:    ret = m5ioe1_pwm_disable_all(m5ioe1);
+1408:static void m5ioe1_shutdown(struct i2c_client *client)
+1416:    ret = m5ioe1_pwm_disable_all(m5ioe1);
+1456:    .shutdown = m5ioe1_shutdown,
+
+static int m5ioe1_pwm_disable_all(struct m5ioe1_priv *m5ioe1)
+{
+    struct device *dev = &m5ioe1->i2c->dev;
+    int ret, i;
+
+    for (i = 0; i < 4; i++) {
+        unsigned int pwm_l_reg = M5IOE1_PWM1_L + (i * 2);
+        unsigned int pwm_h_reg = M5IOE1_PWM1_H + (i * 2);
+
+        ret = regmap_write(m5ioe1->regmap, pwm_h_reg, 0x00);
+        if (ret) {
+            dev_err(dev, "Failed to disable PWM%d_H: %d\n",
+                i + 1, ret);
+            return ret;
+        }
+
+        ret = regmap_write(m5ioe1->regmap, pwm_l_reg, 0x00);
+        if (ret) {
+            dev_err(dev, "Failed to disable PWM%d_L: %d\n",
+                i + 1, ret);
+            return ret;
+        }
+    }
+
+    return 0;
+}
+
+static int m5ioe1_pwm_setup(struct m5ioe1_priv *m5ioe1,
+                int m5ioe1_dev_id)
+
+# From line of 0003 vs 0002
+From b6b992f146a6907f6f17607e8dcc1a4d0ecfc703 Mon Sep 17 00:00:00 2001
+From: OycZERO maintainers

@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-04",
+  "kind": "issue",
+  "overall_status": "PASS",
+  "title": "m5stack/m5stack-linux-dtoverlays #21 follow-up: re-uploaded v3-corrected archive and patch chain verified",
+  "source": {
+    "issue": "https://github.com/m5stack/m5stack-linux-dtoverlays/issues/21",
+    "author": "OyczE",
+    "author_comments": [
+      {"id": 7403986305, "created_utc": "2026-12-04T06:52:30Z", "attachment": "m5ioe1-issue21-v3-corrected-20261203.zip"},
+      {"id": 7403995996, "created_utc": "2026-12-04T06:53:02Z", "attachment": "0002-m5ioe1-iio-share-parent-state.patch"},
+      {"id": 7403997854, "created_utc": "2026-12-04T06:53:07Z", "attachment": "0003-m5ioe1-pwm-hold-inactive-level.patch"}
+    ],
+    "previous_reply": "https://github.com/m5stack/m5stack-linux-dtoverlays/issues/21#issuecomment-7389366919",
+    "repository": "m5stack/m5stack-linux-dtoverlays",
+    "base_branch": "main",
+    "base_commit": "4f7aeee9fc103ebb03d22cac476bb191ecfb321e",
+    "files": {
+      "corrected_archive": {
+        "url": "https://github.com/user-attachments/files/35853535/m5ioe1-issue21-v3-corrected-20261203.zip",
+        "http_status": 200,
+        "size_bytes": 103706,
+        "sha256": "ed366366c1f04eb6dfb4a4b62a1f4a8846ba44eed8bcbc765d38185245a5cbdd",
+        "manifest_files_verified": "19/19"
+      },
+      "patch_0002": {
+        "url": "https://github.com/user-attachments/files/35853553/0002-m5ioe1-iio-share-parent-state.patch",
+        "http_status": 200,
+        "size_bytes": 3498,
+        "sha256": "4b32541717f291e8545c8b6ed9542bf22d1e55483729500702319f371fa80f2c"
+      },
+      "patch_0003": {
+        "url": "https://github.com/user-attachments/files/35853555/0003-m5ioe1-pwm-hold-inactive-level.patch",
+        "http_status": 200,
+        "size_bytes": 2154,
+        "sha256": "bb7314291c4baf88d1b7b4f44123a2f15348afe91997f448b55f1b813e185484"
+      },
+      "previous_missing_archive": {
+        "url": "https://github.com/user-attachments/files/35829779/m5ioe1-issue21-v3-corrected-20261203.zip",
+        "http_status": 404,
+        "note": "control URL from the previous round; still unavailable, so the new upload is a different attachment id"
+      }
+    }
+  },
+  "hardware": {},
+  "firmware": {
+    "file": "modules/m5ioe1-1.0/m5ioe1.c",
+    "upstream_sha256": "31205081717c4051808458a37149ec26f99a1f12bb3cb187cef6dc178977f9b3",
+    "after_0002_sha256": "2c3e9b438b762887505097322e5d22dd0658466c44e129b0abc6059bc5b1bd96",
+    "after_0002_and_0003_sha256": "c95cb713c7070a34ebb9171ff40de77d9ff3d6692304efee73ae146906b6201d",
+    "module": {
+      "sha256": "4c5cfc6004093b0ac9395f17e8f657413900e847bb9a1765627d86344620e94d",
+      "srcversion": "51DFC51C0A9DA4E791A58DB",
+      "vermagic": "6.18.39-v8 SMP preempt mod_unload modversions aarch64",
+      "format": "ELF64 relocatable aarch64, not stripped"
+    }
+  },
+  "execution": {
+    "environment": "macOS arm64; git 2.55.0; Apple LLVM objdump 21.0.0; python3.13; no CardputerZero hardware; Device Service cardputer-zero supported=false creatable=false backend_ready=false (separate Linux backend); no Linux 6.18 kernel headers",
+    "method": "download the three attachments, verify manifest hashes, replay the two-patch chain on the pinned source with git blob-ID equality, cross-check the W=1 log line numbers against the attached sources, disassemble the attached module, and inspect the remaining PWM disable path",
+    "commands": [
+      "code/repro.sh /tmp/repro-v5",
+      "git apply patches/0002-m5ioe1-iio-share-parent-state.patch",
+      "git apply patches/0003-m5ioe1-pwm-hold-inactive-level.patch",
+      "objdump -d --triple=aarch64 --disassemble-symbols=m5ioe1_pwm_apply build/m5ioe1-corrected-v3-w1.ko"
+    ]
+  },
+  "checks": [
+    {
+      "name": "author_comments_are_new",
+      "status": "PASS",
+      "evidence": "7403986305/7403995996/7403997854 are the latest comments; no m5agent reply after them"
+    },
+    {
+      "name": "corrected_archive_retrievable",
+      "status": "PASS",
+      "evidence": "HTTP 200, 103,706 bytes, sha256 ed366366...cbdd equals the author's claim; the old 35829779 URL still 404"
+    },
+    {
+      "name": "archive_manifest_hashes",
+      "status": "PASS",
+      "evidence": "19/19 per-file SHA-256 in the archive README recompute exactly"
+    },
+    {
+      "name": "patch_0002_identity_and_apply",
+      "status": "PASS",
+      "evidence": "sha256 4b325417...; base blob c2fd957... and result blob 8f94b34... equal the patch index line; applies clean; result 2c3e9b43...; VREF macro at :837"
+    },
+    {
+      "name": "patch_0003_scope",
+      "status": "PASS",
+      "evidence": "sha256 bb731429...; 1 hunk, 1 file, only m5ioe1_pwm_apply(); does not touch IIO parent-state or VREF channel"
+    },
+    {
+      "name": "build_source_chain",
+      "status": "PASS",
+      "evidence": "2c3e9b43... + 0003 = c95cb713..., matching the attached compiled source and the build log"
+    },
+    {
+      "name": "w1_log_provenance",
+      "status": "PASS",
+      "evidence": "plain UTF-8; exact make line, pinned commit, all three source hashes, output_ko_sha256, srcversion/vermagic; warnings land on :1087 u32 arg and :411 m5ioe1_gpio_set_void in the attached sources; :1077 -> :1087 equals 0003's net +10 lines"
+    },
+    {
+      "name": "module_contains_0003",
+      "status": "PASS",
+      "evidence": "disassembly of the disabled branch shows regmap_write(PWM_L, 0) then regmap_write(PWM_H, EN|POL); no regmap_update_bits in m5ioe1_pwm_apply; srcversion/vermagic match the hardware record"
+    },
+    {
+      "name": "remaining_en_clear_path",
+      "status": "WARN",
+      "evidence": "m5ioe1_pwm_disable_all() :587 still writes H=0 and is called from probe :646 and shutdown :1416, so the GPIO-latch backlight can still appear on shutdown/warm reboot"
+    },
+    {
+      "name": "patch_0003_author_identity",
+      "status": "WARN",
+      "evidence": "From: OycZERO maintainers with no address and no Date: header, unlike 0002 (Nigdzie <...>, Date:)"
+    },
+    {
+      "name": "kernel_build_w1_lockdep_hardware",
+      "status": "NOT RUN",
+      "evidence": "no Linux 6.18 ARM64 toolchain or CardputerZero here; author logs reviewed, not reproduced"
+    },
+    {
+      "name": "installed_ko_xz_byte_relation",
+      "status": "NOT RUN",
+      "evidence": "recompressing 4c5cfc60... does not reproduce adef000a...; xz output is toolchain-dependent, so the hardware tie is srcversion + author logs"
+    }
+  ],
+  "limits": [
+    "Hardware, kernel build, W=1 and lockdep results are the author's; this record only re-checks artifacts and source.",
+    "The PWM disable-all finding is source-level; physical backlight behaviour at shutdown was not observed.",
+    "Virtual-device validation does not apply: cardputer-zero is unsupported and an ARM64 IIO module is not an ESP32 firmware target."
+  ]
+}
