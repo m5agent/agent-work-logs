@@ -1,0 +1,38 @@
+--- a/platform/tests/test_public_esp32sim_corep4x_guest.mjs
++++ b/platform/tests/test_public_esp32sim_corep4x_guest.mjs
+@@ -120,20 +120,23 @@
+     await page.waitForFunction(()=>document.querySelector('#rawFrameCanvas').toDataURL() !== guest.idleFrame);
+     await capture('held');
+     const oldSession = await page.evaluate(()=>guest.sessionId);
+-    await page.locator('#startBtn').evaluate(el=>el.click());
+-    await page.waitForFunction(old=>guest.sessionId!==old &&
+-      document.querySelector('#runtimeStatus').dataset.status==='running',oldSession);
+-    await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+-    await waitTime(4);
++    await page.evaluate(() => {
++      Object.defineProperty(document, 'visibilityState', {configurable: true, value: 'hidden'});
++      document.dispatchEvent(new Event('visibilitychange'));
++      delete document.visibilityState;
++    });
++    await page.waitForFunction(() => guest.serial.includes('Touch points: 0') &&
++      document.querySelector('#rawFrameCanvas').toDataURL() === guest.idleFrame);
++    assert.equal(await page.evaluate(() => guest.sessionId), oldSession);
++    assert.equal((await workers()).length, 1);
++    assert.equal(await page.locator('#runtimeStatus').getAttribute('data-status'), 'running');
+     await capture('after');
+     assert.equal(report.frames.after.sha256,report.frames.before.sha256);
+-    report.restart = await page.evaluate(()=>({events:guest.lifecycle,inputs:guest.inputs}));
+-    const terminate = report.restart.events.findIndex(e=>e.terminate);
+-    assert.ok(terminate >= 0);
+-    const releases = report.restart.inputs.filter(row=>row.t==='touch-contact' && row.down===0);
+-    assert.deepEqual(releases.map(row=>row.slot),[0,1]);
+-    for (const release of releases) assert.ok(report.restart.events.slice(0,terminate)
+-      .some(e=>e.ack===release.inputId), 'Release was not acknowledged before Worker termination');
++    report.hidden = await page.evaluate(() => ({inputs:guest.inputs, serial:guest.serial}));
++    const releases = report.hidden.inputs.filter(row => row.t === 'touch-contact' && row.down === 0);
++    assert.deepEqual(releases.map(row => row.slot), [0,1]);
++    await input.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
++
+   }
+   if (kind === 'multi-touch' && !lifecycle) {
+     const input = await page.context().newCDPSession(page);
