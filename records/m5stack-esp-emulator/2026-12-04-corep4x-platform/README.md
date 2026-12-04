@@ -21,3 +21,7 @@ Device Service exercised all six Arduino examples and the factory UserDemo on th
 ## Limits
 
 Physical hardware, audio PCM, Ethernet, optional C6, USB host, CSI/JPEG, SD and the power-button state machine remain outside this run.
+
+## Review follow-up
+
+Nine Chrome virtual-device cases passed, including the Core P4X one-contact browser boundary and Tab5 and CoreS3 regressions. [Follow-up evidence](evidence/browser-review-summary.json)

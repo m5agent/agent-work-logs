@@ -25,3 +25,34 @@ The [browser receipt](evidence/browser.json) contains the asset, firmware, WASM 
 The initial platform suite exposed seven stale inventory or documentation assertions and one test affected by a real native installation inherited through the environment. The final isolated run discovered 2,635 tests. It passed 2,624 with 11 skipped. All 36 Node 20 contract scripts, the 55 focused platform and documentation checks, the four inventory validators and the Git diff and PR scope checks passed.
 
 Physical hardware and the full runtime matrix were NOT RUN.
+
+## 2026-12-05 review follow-up
+
+Platform commit `fbc9171a3811aee9ca40b160818b89466be22309` addresses the review of PR #416. The pinned
+WASM web input exposes one touch contact. Core P4X canvas input keeps
+one pointer through release, cancellation or capture loss. Three Chrome
+CDP contacts reached the canvas and the guest reported one active contact
+followed by zero. Browser startup, touch, RTC, fixed battery readback,
+stationary IMU and the factory Function swipe passed their case-specific
+assertions. Tab5 exercised the C6 sidecar and the ADC screen touch.
+CoreS3 exercised its single-finger touch example. Every case ended with
+zero simulator Workers and iframes.
+
+Reproduce the Core P4X runs with the archive fixtures under
+`tests/firmware/corep4x/cases.json` and the pinned browser bundle.
+Export with `build_public_site.py --browser-runtime <bundle> --output <site>`,
+serve the export locally and run `test_public_esp32sim_corep4x_guest.mjs`
+with `M5_BROWSER_SITE`, `M5_COREP4X_CASE` and `M5_COREP4X_FIRMWARE`.
+The Tab5 and CoreS3 harnesses are `test_public_esp32sim_board_guest.mjs tab5`
+and `test_public_esp32sim_guest.mjs cores3-touch`. The summary retains
+hashes and bounded observations. Raw browser reports and target IDs
+were omitted.
+
+- Python 3.12 platform suite 2,624 passed, 11 skipped.
+- Node 20 contracts passed, 36 scripts.
+- Four generated-data validators, docs checks (53 passed), diff check and PR scope passed.
+- NOT RUN for this follow-up. Physical hardware, the full runtime matrix
+  and a new native Device Service run. The original native evidence remains
+  in the baseline. Browser multi-contact delivery requires a runtime update.
+
+[Browser review evidence](evidence/browser-review-summary.json)
