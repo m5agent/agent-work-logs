@@ -46,6 +46,8 @@
 
 ## 对外记录索引
 
+- [Pages PR #421 qualification review](records/m5stack-esp-emulator/2026-12-05-pr421-pages-qualification/README.md)
+
 - [Core P4X simulator integration](records/m5stack-esp-emulator/2026-12-04-corep4x-platform/README.md)
 
 - [Independent Core P4X PR review](records/esp32sim/2026-12-04-corep4x-independent-review/README.md)
