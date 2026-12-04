@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-05",
+  "kind": "service_debug",
+  "overall_status": "PASS",
+  "title": "Repair Core P4X resident simulator services after release cutover",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "https://github.com/m5agent/m5stack-esp-emulator",
+    "base_commit": "237f4c2916a89ad88c16e109a0ebafdb477a3a67"
+  },
+  "hardware": {},
+  "firmware": {
+    "archive_patterns": [
+      "m5stack-firmware-archive: CoreS3 display, Core P4X display, Tab5 touch",
+      "release rollout: Tab5 UIFlow2 reference image"
+    ]
+  },
+  "execution": {
+    "environment": "macOS arm64 host, native Device Service release, isolated agent-owned instance",
+    "runtime": {
+      "repository": "https://github.com/m5agent/esp32sim.git",
+      "commit": "28f532aa4a137dc37cabb4912bb3ffac7f52d023",
+      "binary_sha256": "d720fafe5b582cd12b02f06b7fbbeb1cc7af7a458a618d2d1e25aa7421ad5837",
+      "p4_binary_sha256": "937baec2e08bcd138b1d9a091983613c44fa0cc7d577b1554d85409fc8c53c4a"
+    },
+    "session_id": [
+      "f97e9a2982b64f5aad0b4121cac48ea0",
+      "b10911497e6242d5949945fd73f00792",
+      "9e38f4f7a54e474093bde0a8dd98cf68",
+      "3fd26e5dd4604e94ac61f95013918f45"
+    ]
+  },
+  "checks": [
+    {
+      "case": "asset-restoration",
+      "status": "PASS",
+      "scope": "Frozen QEMU, ROM, Tab5 DSI, WASM, esp-emu and Python runtime restored into the new rollout and hash-verified"
+    },
+    {
+      "case": "launcher-repair",
+      "status": "PASS",
+      "scope": "Primary and reviewer launchers reference existing assets; reviewer non-asset configuration unchanged"
+    },
+    {
+      "case": "primary-persistence",
+      "status": "PASS",
+      "scope": "LaunchAgent with raised file descriptor limit; kickstart restart recovered healthy state"
+    },
+    {
+      "case": "rollback-readiness",
+      "status": "PASS",
+      "scope": "Referenced paths, service health and reviewer idleness are checked before rollback"
+    },
+    {
+      "case": "cores3-qemu",
+      "status": "PASS",
+      "scope": "Boot and non-uniform 320x240 frame",
+      "firmware_sha256": "44c7912db911b32efb994e43bbb4ff7164265111e6c5efcfa8867bd86e2ff4c8",
+      "frame_sha256": "229d9ad6d6937b1ecac55711db30247c08f94fcfe53c8fea4648dd36f99694cf",
+      "evidence_zip_sha256": "11b670afd0f8bf5cd74e6ee7effa57a061b1b446f90e8302ba441d6440cbfff9"
+    },
+    {
+      "case": "corep4x-esp32sim",
+      "status": "PASS",
+      "scope": "Boot and 480x480 display; frame hash matches the staged release record",
+      "firmware_sha256": "37de37e35da548ad3ba05336cc9b503e42438a436f932c5c30f88feba6657ac9",
+      "frame_sha256": "96667b1599798260b0d856caecffca9178df9d5347165aa301cc2d6068d17f4c",
+      "evidence_zip_sha256": "cb8071ef8846a496c5c8c3d2576977df6221624bc4b5cf53fa863c4ca122bb8f"
+    },
+    {
+      "case": "tab5-esp32sim",
+      "status": "PASS",
+      "scope": "Boot and non-uniform 720x1280 frame",
+      "firmware_sha256": "06831c107905850a32fff5846693daa4a68f272c413016baee672cc11b0e7b63",
+      "frame_sha256": "7e8e7393d13d315523a923563e6df3026520f03fa64bae0a038e74759c0f101d",
+      "evidence_zip_sha256": "94e2eb5aeb775f9325215ccfde8385c70f3d01edcdf1bcbf8d252ce82a25defd"
+    },
+    {
+      "case": "tab5-native-dsi",
+      "status": "PARTIAL",
+      "scope": "P4/C6 boot, DSI frame delivery and REPL; available UIFlow2 image did not draw",
+      "firmware_sha256": "4bd7dd79d3847ca8cc299cd619227dd96de4e4b21bee87c76d790e2ec5f88e65",
+      "frame_sha256": "b904f7b454f83c1a1304031467b1d12a62aa859ccc811d1a84b1c261efa59985",
+      "evidence_zip_sha256": "074beb8bddc9b1553c1aa9b47d3a6836360097d7e281d935f7e5c88ef9c04829"
+    },
+    {
+      "case": "physical-hardware",
+      "status": "NOT RUN",
+      "scope": "No physical device, RF, power, acoustics, optics or mechanics"
+    },
+    {
+      "case": "browser-wasm",
+      "status": "NOT RUN",
+      "scope": "No browser/WASM lane in this repair"
+    }
+  ],
+  "evidence": [
+    "evidence/runtime-assets-pinned.json",
+    "evidence/isolated-functional-summary.json"
+  ],
+  "notes": [
+    "The cleanup record marked both deleted rollouts KEEP but the deletion list removed them; environment-variable references were not checked.",
+    "The primary service was previously started by the cutover script and now has a launchd job.",
+    "Tab5 native DSI display content remains PARTIAL because the available image stops at a REPL."
+  ]
+}
