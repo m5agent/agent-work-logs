@@ -18,7 +18,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
-| 2026-12-05 | ESP Emulator | Pages PR #421 qualification review | PARTIAL | [Report](m5stack-esp-emulator/2026-12-05-pr421-pages-qualification/README.md) |
+| 2026-12-05 | ESP Emulator | Pages PR #421 qualification review | PASS (3 hosted diagnostic failures) | [Report](m5stack-esp-emulator/2026-12-05-pr421-pages-qualification/README.md) |
 | 2026-12-05 | ESP Emulator | Five native CoreS3 Port A I2C Units | PARTIAL (virtual-device validation) | [Report](m5stack-esp-emulator/2026-12-05-native-port-a-final/) |
 | 2026-12-05 | m5stack-esp-emulator | Core P4X browser multi-contact touch | PASS | [记录](m5stack-esp-emulator/2026-12-05-corep4x-browser-multitouch/README.md) |
 | 2026-12-04 | ESP Emulator | Core P4X simulator integration | PASS (virtual-device validation) | [Report](m5stack-esp-emulator/2026-12-04-corep4x-platform/) |

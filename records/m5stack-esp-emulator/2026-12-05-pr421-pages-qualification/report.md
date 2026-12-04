@@ -16,7 +16,7 @@ The failed baseline Cardputer ADV IRQ keyboard and StackChan body-touch cases ti
 
 ## Qualification boundary
 
-The hosted preview dispatch was started with `publish=false` on the PR branch. The workflow also requires the main ref for the deployment job. The local evidence covers the two Atom and seven Core P4X browser guests, with full release qualification pending. [Workflow](https://github.com/m5agent/m5stack-esp-emulator/blob/a8c9e78814e047a622771e28ffd93e7d190e53b0/.github/workflows/public-site.yml#L380)
+The hosted preview dispatch was started with `publish=false` on the PR branch. The workflow also requires the main ref for the deployment job. The hosted qualification completed successfully and GitHub marked deployment skipped. [Workflow](https://github.com/m5agent/m5stack-esp-emulator/blob/a8c9e78814e047a622771e28ffd93e7d190e53b0/.github/workflows/public-site.yml#L380)
 
 ## Follow-up results
 
@@ -27,3 +27,5 @@ A real CoreS3 compact embed used a test-supplied hash-matched docs network manif
 Python 3.12 passed 2,635 tests with 11 skips after installing the CI image dependency. The four validators, 36 Node contract scripts, diff whitespace checks and PR scope check passed.
 
 [Follow-up evidence](evidence/qualification-follow-up-summary.json) records the local full gate and hosted workflow status at readback.
+
+GitHub passed all 50 blocking cases. Its QEMU diagnostics recorded 69 PASS and 3 FAIL. Cardputer ADV IRQ passed all 517 checks. StackChan started and passed SI12T controller binding before the observer lost the guest session. The other diagnostic failures were a StamPLC programming-boot panic and an early PaperS3 QEMU worker exit. All three paths passed locally. The scheduler records such failures without failing the release gate when esp32sim is the default for the affected device. The hosted log contained zero unsupported-QEMU-option messages.
