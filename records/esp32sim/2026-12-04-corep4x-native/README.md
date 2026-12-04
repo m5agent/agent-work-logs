@@ -16,3 +16,12 @@ touch to dismiss the USB PHY eFuse failure dialog.
 | Physical hardware, browser runtime, Platform Device Service, microSD | NOT RUN |
 
 [Report](report.md) · [Run metadata](run.json) · [Fixture hashes and replay observations](evidence/firmware-summary.json)
+
+## Follow-up
+
+Native virtual-device validation passed IMU detection and stationary
+readings on the same firmware that originally reported IMU disabled.
+UserDemo skipped the USB PHY prompt and reached the startup UI. Ethernet
+initialization still reached the expected EMAC timeout.
+
+[Follow-up report](follow-up.md) · [CPU samples](evidence/follow-up-cpu-summary.json) · [Guest evidence and hashes](evidence/follow-up-guest-summary.json)
