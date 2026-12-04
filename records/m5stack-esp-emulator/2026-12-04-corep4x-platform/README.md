@@ -25,3 +25,5 @@ Physical hardware, audio PCM, Ethernet, optional C6, USB host, CSI/JPEG, SD and 
 ## Review follow-up
 
 Nine Chrome virtual-device cases passed, including the Core P4X one-contact browser boundary and Tab5 and CoreS3 regressions. [Follow-up evidence](evidence/browser-review-summary.json)
+
+The touch lane clarification and overlapping primary pointer regression passed the host contracts. [Contract evidence](evidence/touch-lanes-contract-summary.json)

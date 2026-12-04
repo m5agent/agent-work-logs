@@ -56,3 +56,37 @@ were omitted.
   in the baseline. Browser multi-contact delivery requires a runtime update.
 
 [Browser review evidence](evidence/browser-review-summary.json)
+
+## 2026-12-05 touch lane clarification
+
+Platform commit `5090568ab4fc6a8450cc1b2212514ae99f946440` documents the browser WASM single-contact input
+and the Device Service board `contact` command with five indexed slots.
+The catalog, workbench copy and project status describe the same limits.
+Snapshot regeneration produced identical bytes.
+
+The Node regression sends a primary mouse pointer and an overlapping
+primary touch pointer through the actual workbench handlers. The mouse
+retains drag ownership through release. Removing the ownership guard in
+an in-memory copy makes the expected event sequence fail. The Device
+Service command translation accepted IDs 0–4 for down and up and rejected
+ID 5.
+
+Python 3.12 with the CI dependencies ran 2,635 platform tests with
+2,624 passed and 11 skipped. All 36 Node 20 scripts, four validators,
+53 focused documentation checks, diff and PR scope checks passed. The
+first snapshot invocation failed because Pillow was missing. The initial
+Node PATH probe selected a host executable with a missing library.
+Both prerequisites were corrected before the final checks.
+
+New guest and physical runs were NOT RUN. The preceding virtual-device
+evidence used Core P4X and firmware
+`bf74435f2baed7f944d3a6f789b76526f1c9dcd01bee5f4b7a23a8c95da3ab77`.
+The [browser run](evidence/browser-review-summary.json) observed one
+guest contact from three canvas pointers, then zero on release. The
+[native run](https://github.com/m5agent/m5stack-esp-emulator/blob/fbc9171a3811aee9ca40b160818b89466be22309/docs/evidence/2026-12-04-corep4x/device-service.json)
+observed three simultaneous guest contacts from indexed board commands.
+Five is the service command capacity established by the host contract.
+
+[Follow-up contract evidence](evidence/touch-lanes-contract-summary.json)
+
+Both GitHub jobs passed for the [pull request run](https://github.com/m5agent/m5stack-esp-emulator/actions/runs/47377231536) and the [push run](https://github.com/m5agent/m5stack-esp-emulator/actions/runs/47377219819).
