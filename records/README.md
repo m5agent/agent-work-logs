@@ -18,6 +18,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
+| 2026-12-04 | ESP Emulator | Core P4X simulator integration | PASS (virtual-device validation) | [Report](m5stack-esp-emulator/2026-12-04-corep4x-platform/) |
 | 2026-12-04 | ESP Emulator | Final eight native CoreS3 Port A range, air and tag Units | PASS (virtual-device validation) | [Report](m5stack-esp-emulator/2026-12-04-native-port-a-ranging/) |
 | 2026-12-04 | ESP Emulator | Twelve more native CoreS3 Port A display and I/O Units | PASS (virtual-device validation) | [Report](m5stack-esp-emulator/2026-12-04-native-port-a-displays/) |
 | 2026-12-04 | ESP Emulator | Twelve more native CoreS3 Port A environment and control Units | PASS (virtual-device validation) | [Report](m5stack-esp-emulator/2026-12-04-native-port-a-environment/) |
