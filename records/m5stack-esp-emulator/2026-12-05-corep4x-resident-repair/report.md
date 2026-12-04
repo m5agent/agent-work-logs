@@ -18,6 +18,8 @@ A Core P4X release cutover moved the resident simulator services to platform com
 A dated disk-cleanup record marked the two older rollouts `KEEP` but the deletion list removed them.
 The cleanup check only inspected open file handles. The rollouts were referenced through process
 environment variables and launcher text, not through open files, so the references were missed.
+Historical launch records show the primary service was started directly by the cutover workbench
+script; no launchd job existed for it.
 
 After adding the missing launchd job, a second issue appeared: launchd's default soft limit of 256
 open files was too low for the resident service's large state tree and runtime sockets. The heartbeat
