@@ -1,0 +1,59 @@
+M5GFX #461 build and runtime facts
+==================================
+
+Source
+------
+- Repository: m5stack/M5GFX
+- Base: 5b12dd55d3f3b09999b6467819b82a3e11c3370c (merge of #460)
+- Head: a625d4c6fc1008de68745d35abe9168388641f72 (PR #461, one commit)
+- Merge commit: 6d51af9829ec72b7393f604c34ea8b363e81f419 (develop, 2026-12-04T05:13:09Z)
+- `git diff a625d4c 6d51af98` is empty: the merged tree equals the reviewed head.
+- Diff: 6 files, +150 / -26 (src/M5GFX.cpp, src/M5GFX.h, Panel_DSI.hpp/.inl, Panel_LT8912B.hpp/.inl)
+- PR state at review: OPEN with 0 comments / 0 reviews when verification started;
+  merged by lovyan03 at 2026-12-04T05:13:09Z while the last run was finishing.
+
+Toolchain
+---------
+- arduino-cli 1.6.0 (Homebrew)
+- FQBN: esp32:esp32:m5stack_tab5
+- Arduino-ESP32 core: 3.3.13
+- ESP-IDF under that core: 5.5.6 (esp32p4-libs 3.3.13)
+- M5GFX input: PR head a625d4c copied to ./libs/M5GFX; base input: 5b12dd5
+  copied to ./libs-base/M5GFX
+- Build commands:
+  arduino-cli compile --fqbn esp32:esp32:m5stack_tab5 --libraries ./libs \
+    --build-path build-pr/p1 probe1
+  arduino-cli compile --fqbn esp32:esp32:m5stack_tab5 --libraries ./libs \
+    --build-path build-pr/p2 probe2
+  arduino-cli compile --fqbn esp32:esp32:m5stack_tab5 --libraries ./libs-base \
+    --build-path build-base/p1 probe1
+  arduino-cli compile --fqbn esp32:esp32:m5stack_tab5 --libraries ./libs \
+    --build-path build-pr/loop2 probe_loop
+
+Images (16 MiB merged flash, SHA256)
+------------------------------------
+base 5b12dd5, 1 buffer   1c2221266918efa22deccc47a79677dce00cb099287a6e9ac07d40d45c016b7a
+PR, 1 buffer             2be0657ddea42f00201cdf2ffbb4364a4d769cc2b43918255371244e04667bd7
+PR, 2 buffers            11b37e27e55d1e57c7d62e439da9e340d7563afacbef28abf86baf65e86d745c
+PR, 4-cycle loop         7fc175cfaa9fd75613d730ad014eb4ebaaf51a1797bb3f4bd30790bc78779c75
+
+Device runtime
+--------------
+- Local Device Service, device profile `tab5`, runtime `esp32sim`, board
+  `m5stack-tab5`, 720x1280 DSI, 16 MiB flash / 32 MiB PSRAM, frame capture.
+- No physical Tab5 or other ESP32-P4 hardware attached.
+- Sessions: base-fb1 2222e468a4d34715a8272aff727ab574;
+  PR-fb1 bb5aab7a06be413aa50373a773a5553b;
+  PR-fb2 0917afcba56045a7a87e8a069bbc3141;
+  PR-loop 2607b3aa941f4a05a77e87cbe9c6d393.
+
+Host tests
+----------
+cd <PR head worktree>
+CXX=clang++ sh test/board_detect/run.sh
+Result: C++ test programs: 34 passed (exit 0). Log: evidence/host-tests.log
+
+Upstream CI at head
+-------------------
+38 pass, 1 pending (translation unit consistency), 0 fail at 2026-12-04T05:13Z.
+Failing build targets: none. Log: evidence/ci-checks.txt

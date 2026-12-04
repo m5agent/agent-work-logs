@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-04",
+  "kind": "pr-review",
+  "overall_status": "PARTIAL",
+  "title": "M5GFX #461: Panel_DSI deletes the DPI panel and frees buffers on destruction",
+  "source": {
+    "pull_request": "https://github.com/m5stack/M5GFX/pull/461",
+    "repository": "m5stack/M5GFX",
+    "author": "ainyan03",
+    "language": "en",
+    "base_commit": "5b12dd55d3f3b09999b6467819b82a3e11c3370c",
+    "head_commit": "a625d4c6fc1008de68745d35abe9168388641f72",
+    "merge_commit": "6d51af9829ec72b7393f604c34ea8b363e81f419",
+    "merged_at": "2026-12-04T05:13:09Z",
+    "merged_by": "lovyan03",
+    "diff_scope": "6 files, +150/-26"
+  },
+  "hardware": {},
+  "firmware": {
+    "toolchain": "arduino-cli 1.6.0; Arduino-ESP32 3.3.13; ESP-IDF 5.5.6; FQBN esp32:esp32:m5stack_tab5",
+    "library_under_test": "PR head a625d4c copied to ./libs/M5GFX",
+    "library_base": "5b12dd5 copied to ./libs-base/M5GFX",
+    "merged_size_bytes": 16777216,
+    "merged_sha256": {
+      "base_fb1": "1c2221266918efa22deccc47a79677dce00cb099287a6e9ac07d40d45c016b7a",
+      "pr_fb1": "2be0657ddea42f00201cdf2ffbb4364a4d769cc2b43918255371244e04667bd7",
+      "pr_fb2": "11b37e27e55d1e57c7d62e439da9e340d7563afacbef28abf86baf65e86d745c",
+      "pr_loop": "7fc175cfaa9fd75613d730ad014eb4ebaaf51a1797bb3f4bd30790bc78779c75"
+    }
+  },
+  "execution": {
+    "environment": "macOS arm64; local Device Service tab5 profile, esp32sim runtime, board m5stack-tab5, 720x1280 DSI, 16 MiB flash / 32 MiB PSRAM, frame capture; no physical hardware",
+    "sessions": {
+      "base_fb1": "2222e468a4d34715a8272aff727ab574",
+      "pr_fb1": "bb5aab7a06be413aa50373a773a5553b",
+      "pr_fb2": "0917afcba56045a7a87e8a069bbc3141",
+      "pr_loop": "2607b3aa941f4a05a77e87cbe9c6d393"
+    },
+    "frames": {
+      "size_px": [720, 1280],
+      "unique_colors_per_frame": 1,
+      "fb1_red_sha256": "515463f8923de28303aebb8b26d9e385d5fcaec7003b29c83e0d1877b9e8d680",
+      "fb1_green_sha256": "6c21664be07a8cb2c54e11aab3478dd9ee12753b26e474424c22040eb100eabd"
+    },
+    "psram_free_after_destroy_bytes": 33551440
+  },
+  "checks": [
+    {
+      "id": "pr-state",
+      "status": "PASS",
+      "detail": "OPEN with 0 comments / 0 reviews when verification started; merged by lovyan03 at 2026-12-04T05:13:09Z before any reply; merged tree equals head (empty git diff)"
+    },
+    {
+      "id": "upstream-ci",
+      "status": "PASS",
+      "detail": "38 pass, 1 pending (translation unit consistency), 0 fail at head a625d4c"
+    },
+    {
+      "id": "host-tests",
+      "status": "PASS",
+      "detail": "CXX=clang++ sh test/board_detect/run.sh -> 34/34 C++ test programs, exit 0"
+    },
+    {
+      "id": "base-reproduction",
+      "status": "PASS",
+      "detail": "base 5b12dd5, 1 fb: DESTROY1 freed=0; second init fails with 'No free interrupt inputs for DSI_BRIDGE interrupt' / esp_lcd_new_panel_dpi allocate DSI Bridge interrupt failed"
+    },
+    {
+      "id": "pr-fb1-destroy-reinit",
+      "status": "PASS",
+      "detail": "PR head, 1 fb: 1,843,548 B PSRAM returned; second init ok; red frame before destroy, green frame after re-init"
+    },
+    {
+      "id": "pr-fb2-destroy-reinit",
+      "status": "PASS",
+      "detail": "PR head, 2 fb: 3,686,764 B returned; second init ok with 2 buffers; green frame after re-init"
+    },
+    {
+      "id": "pr-repeat-cycles",
+      "status": "PASS",
+      "detail": "4 create/draw/destroy cycles, all init=1; PSRAM constant at 33,551,440 B after every destroy; internal heap -96 B per cycle after the first (disclosed Bus_DSI leak direction)"
+    },
+    {
+      "id": "releasebus-then-destroy",
+      "status": "PASS",
+      "detail": "releaseBus() then delete: no crash, DPI panel intentionally retained as documented"
+    },
+    {
+      "id": "idf-6x-source-check",
+      "status": "PASS",
+      "detail": "code-level: IDF 6.0/6.1 dpi_panel_del refuses while fbcpy_handle installed and esp_lcd_panel_del returns its result; 5.5.6 frees brg_intr in dpi_panel_del"
+    },
+    {
+      "id": "hardware-validation",
+      "status": "NOT RUN",
+      "detail": "no physical Tab5/P4 attached; author reports 5.5.5 and 6.1.1 hardware results, not re-verified here"
+    },
+    {
+      "id": "idf6-runtime",
+      "status": "NOT RUN",
+      "detail": "no IDF 6.x image executed; disable_dma2d path, delete-refused branch and 6.1 LCD-off sequence unexercised"
+    },
+    {
+      "id": "lt8912b-path",
+      "status": "NOT RUN",
+      "detail": "no LT8912B device profile or hardware on this host"
+    },
+    {
+      "id": "failure-paths",
+      "status": "NOT RUN",
+      "detail": "DCS write failure, panel delete refusal and panel replacement during re-detection were not triggered"
+    },
+    {
+      "id": "reply",
+      "status": "NOT RUN",
+      "detail": "item merged before reply; per closed-item rule no comment was posted"
+    }
+  ]
+}
