@@ -64,6 +64,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 链接 |
 | --- | --- | --- | --- | --- |
+| 2026-12-04 | ESP Emulator | Twelve more native CoreS3 Port A environment and control Units | PASS (virtual-device validation) | [Report](records/m5stack-esp-emulator/2026-12-04-native-port-a-environment/) |
 | 2026-12-04 | ESP Emulator | Twelve more native CoreS3 Port A motion and instrument Units | PASS (virtual-device validation) | [Report](records/m5stack-esp-emulator/2026-12-04-native-port-a-instruments/) |
 | 2026-12-04 | ESP Emulator | Twelve more native CoreS3 Port A sensor and actuator Units | PASS (virtual-device validation) | [Report](records/m5stack-esp-emulator/2026-12-04-native-port-a-sensors/) |
 | 2026-12-04 | ESP Emulator | Eleven more native CoreS3 Port A Unit models | PASS (virtual-device validation) | [Report](records/m5stack-esp-emulator/2026-12-04-native-port-a-controls/) |
