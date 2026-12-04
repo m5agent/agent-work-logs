@@ -32,3 +32,19 @@ Native admission covers all ten currently cataloged esp32sim Port A boards. The 
 - [2026-12-04-native-bmm350/summary.json](https://github.com/m5agent/m5stack-esp-emulator/blob/41050b93b206668201de4206a568f0fa27e060d1/docs/evidence/2026-12-04-native-bmm350/summary.json)
 - [2026-12-04-native-pahub/summary.json](https://github.com/m5agent/m5stack-esp-emulator/blob/d566b263544bb2433310594193b8db1af46ce49c/docs/evidence/2026-12-04-native-pahub/summary.json)
 - [2026-12-04-native-pahub/cross-chip.json](https://github.com/m5agent/m5stack-esp-emulator/blob/d566b263544bb2433310594193b8db1af46ce49c/docs/evidence/2026-12-04-native-pahub/cross-chip.json)
+
+## Final regression checks
+
+The requested foundation host head passed 2,630 tests with 11 skips under
+Node 22. The final source-changing host head passed 2,631 tests with 11 skips.
+The documentation follow-up passed 32 affected checks. Repo validators and PR
+scope passed.
+
+On runtime head `8e37c86c73ce8dfd9c0f0f1b807e0ab9f98b9df5`, workspace and WASM
+Clippy passed. The release workspace tests first stopped on a missing S31 ROM.
+The complete pinned ROM cache resolved it. The workspace recheck passed 2,153
+tests and identified 26 failures across three CLI targets that required the
+pinned P4 firmware images. After fetching them, the same workspace test
+executables passed all 78 co-simulation, goldens and host-control cases,
+covering the 26 failures. The pause for shared resource load was handled on the
+owned test process. Downloaded fixture files and build targets were removed.
