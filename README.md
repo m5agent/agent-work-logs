@@ -60,6 +60,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 链接 |
 | --- | --- | --- | --- | --- |
+| 2026-12-04 | ESP Emulator | Native Port A Unit models and board routing | PARTIAL (virtual-device validation) | [Report](records/m5stack-esp-emulator/2026-12-04-native-port-a-model-batches/) |
 | 2026-12-04 | ESP Emulator | Native Port A shared-bus validation | PARTIAL (virtual-device validation) | [Report](records/m5stack-esp-emulator/2026-12-04-native-port-a-shared-bus/) |
 | 2026-12-04 | ESP Emulator | Core2 and CoreS3 native Port A Units | PASS (6/6 virtual-device cases) | [Report](records/m5stack-esp-emulator/2026-12-04-native-port-a/) |
 | 2026-12-04 | nuxt-m5-docs | M5Stack 文档 Skill 语料刷新 | PASS（可复现构建、Linux 虚拟机查阅、两份分发包逐文件回读） | [查看](records/nuxt-m5-docs/2026-11-18-documentation-skill-refresh/followups/2026-12-04-assistant-local-refresh/) |

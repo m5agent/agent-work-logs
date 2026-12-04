@@ -18,6 +18,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
+| 2026-12-04 | ESP Emulator | Native Port A Unit models and board routing | PARTIAL (virtual-device validation) | [Report](m5stack-esp-emulator/2026-12-04-native-port-a-model-batches/) |
 | 2026-12-04 | ESP Emulator | Native Port A shared-bus validation | PARTIAL (virtual-device validation) | [Report](m5stack-esp-emulator/2026-12-04-native-port-a-shared-bus/) |
 | 2026-12-04 | ESP Emulator | Core2 and CoreS3 native Port A Units | PASS (6/6 virtual-device cases) | [Report](m5stack-esp-emulator/2026-12-04-native-port-a/) |
 | 2026-12-03 | ESP Emulator | UIFlow2 live source on M5GO, Tab5 and Paper boards | PARTIAL (virtual-device validation) | [Report](m5stack-esp-emulator/2026-12-03-live-uiflow2-core-paper/) |
