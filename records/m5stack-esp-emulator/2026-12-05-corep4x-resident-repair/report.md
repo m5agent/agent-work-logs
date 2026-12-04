@@ -80,7 +80,8 @@ reviewer services reported healthy, and the primary service had zero sessions af
 - No physical hardware, RF, power, acoustics, optics or mechanical validation.
 - No browser-WASM validation.
 - The primary service was not used for firmware sessions; it is reserved for user tests.
-- The reviewer queue became busy after the repair; no reviewer job was interrupted.
+- The reviewer queue became busy after the repair and later drained; no reviewer job was interrupted.
+  Full readiness verification passed once the queue was idle.
 - Tab5 native DSI display content is not proven because the available image stops at a REPL.
 
 ## Rollback and retention
