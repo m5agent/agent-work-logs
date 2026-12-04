@@ -68,3 +68,17 @@ board scope. No physical hardware, browser guest, or live service ran.
 The base and candidate follow the repository's dense Rust style.
 Workspace rustfmt reports existing formatting differences, including
 unchanged `cli/examples/uart_echo.rs`.
+
+## Closeout checks
+
+- Native and wasm32 Clippy passed with `-D warnings`. The native command
+  emitted Cargo's manifest warning for an unused wasm JIT dependency.
+- The workspace release suite passed 2,179 tests with zero failures and
+  35 filtered out. The wasm32 release build passed.
+- The archive verifier checked 2,732 files and 364 case manifests.
+  The fresh LFS readback verified the 49 indexed files in the new scope.
+- Three alternating runs per base/candidate pair retained identical
+  guest instruction counts and console hashes on both P4 revisions.
+  Median host user CPU time was 2.86026 s to 3.13005 s on rev3 and
+  2.71504 s to 2.96726 s on rev1. The source of the increase was
+  not isolated. [Paired measurements](evidence/hello-comparison.json)
