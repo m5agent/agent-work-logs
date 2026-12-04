@@ -18,6 +18,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
+| 2026-12-04 | ESP Emulator | Twelve more native CoreS3 Port A sensor and actuator Units | PASS (virtual-device validation) | [Report](m5stack-esp-emulator/2026-12-04-native-port-a-sensors/) |
 | 2026-12-04 | ESP Emulator | Eleven more native CoreS3 Port A Unit models | PASS (virtual-device validation) | [Report](m5stack-esp-emulator/2026-12-04-native-port-a-controls/) |
 | 2026-12-04 | ESP Emulator | Pin the native bootstrap and fix CoreS3 ByteSwitch address changes | PASS (virtual-device validation) | [Report](m5stack-esp-emulator/2026-12-04-port-a-bootstrap-fixes/) |
 | 2026-12-04 | ESP Emulator | Native Port A Unit models and board routing | PARTIAL (virtual-device validation) | [Report](m5stack-esp-emulator/2026-12-04-native-port-a-model-batches/) |
