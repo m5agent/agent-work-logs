@@ -40,3 +40,7 @@ replays, returned to Startup on the reverse swipe, and stayed on Startup
 on a tap. The sparse 40 ms diagnostic remained a limitation.
 
 [Touch timing and verification](touch-follow-up.md)
+
+## Touch deadline review
+
+[Idle IRQ, reset, reverse replay and SMP verification](touch-deadline-review.md)
