@@ -32,3 +32,11 @@ The corrected archive and interrupt status passed. The factory UserDemo
 left-swipe replay verified Startup to Function in the native emulator.
 
 [Review fixes and verification](review-fixes.md)
+
+## Continuous touch
+
+The native factory UserDemo opened Function on both continuous gesture
+replays, returned to Startup on the reverse swipe, and stayed on Startup
+on a tap. The sparse 40 ms diagnostic remained a limitation.
+
+[Touch timing and verification](touch-follow-up.md)
