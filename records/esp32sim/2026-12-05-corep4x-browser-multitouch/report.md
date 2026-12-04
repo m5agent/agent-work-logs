@@ -49,7 +49,8 @@ Five alternating main/candidate pairs plus five main/main controls per demo. Use
 | S3 hello | 0.31 | 0.31 | 0.31 | 0.31 | 18,710,559 |
 | C3 hello | 3.36 | 3.55 | 3.46 | 3.46 | 4,800,000,000 |
 | C6 hello | 2.04 | 2.04 | 2.12 | 2.11 | 4,800,000,000 |
+| Pocket Tank | 52.20 | 49.39 | 54.18 | 57.59 | 10,767,295,219 |
 
-Each demo produced identical instruction counts and console hashes across all runs. The C3 candidate was slower in all five candidate pairs. The median was 5.7% above the paired main median. This is a host CPU timing observation. The [individual samples](evidence/hello-benchmark-summary.txt) retain the main/main variability. Pocket Tank timing is pending.
+Each demo produced identical instruction counts and console hashes across all runs. The C3 candidate was slower in all five candidate pairs. The median was 5.7% above the paired main median. This is a host CPU timing observation. The [individual samples](evidence/hello-benchmark-summary.txt) retain the main/main variability. Pocket Tank produced identical console bytes and instruction counts across all 20 samples. Its main/main controls varied materially. See the [individual Pocket Tank samples](evidence/pocket-tank-benchmark-summary.txt) and the [runner](code/benchmark.py). The first collector invocation stopped before recording a sample because its parser expected a single total where the CLI reported per-core counts. The rerun sums the per-core counts.
 
 Physical hardware and platform vendoring were outside this validation run.
