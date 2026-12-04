@@ -25,3 +25,10 @@ UserDemo skipped the USB PHY prompt and reached the startup UI. Ethernet
 initialization still reached the expected EMAC timeout.
 
 [Follow-up report](follow-up.md) · [CPU samples](evidence/follow-up-cpu-summary.json) · [Guest evidence and hashes](evidence/follow-up-guest-summary.json)
+
+## Review fixes
+
+The corrected archive and interrupt status passed. The factory UserDemo
+left-swipe replay verified Startup to Function in the native emulator.
+
+[Review fixes and verification](review-fixes.md)
