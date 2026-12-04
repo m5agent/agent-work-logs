@@ -48,6 +48,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 链接 |
 | --- | --- | --- | --- | --- |
+| 2026-12-04 | Firmware Review Service | qemu 文件缺失导致 esp32sim 也被拒绝 | `PASS`（新任务恢复；GPS Monitor 复跑 done；594 项测试） | [查看](records/firmware-review-service/2026-12-04-esp32sim-creatable-gate/) |
 | 2026-12-02 | ESP Emulator | Native final fixtures repin | PASS (virtual-device validation) | [报告](records/m5stack-esp-emulator/2026-12-02-native-final-fixtures-repin/) |
 | 2026-12-02 | ESP Emulator | PaperS3 and native semantic inputs rollout | PASS (virtual-device validation) | [报告](records/m5stack-esp-emulator/2026-12-02-papers3-semantic-input-rollout/) |
 | 2026-12-02 | ESP Emulator | #357 native Cardputer navigation input | PASS (virtual-device validation) | [报告](records/m5stack-esp-emulator/2026-12-02-issue-357-native-cardputer-navigation/) |
