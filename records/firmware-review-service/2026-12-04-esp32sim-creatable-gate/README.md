@@ -25,6 +25,18 @@ top-level `creatable`，在选 runtime 之前就拒绝了所有设备，导致�
 修复：`creatable=false` 时，如果 `preferred_device_runtime(device) == esp32sim`，
 仍然允许执行；后续 session 会走 esp32sim。
 
+
+## 补充：qemu 回退已移除
+
+用户明确 qemu 已退役后，普通 whole-device/review-sta 路径已不再回退 qemu：
+
+- `preferred_device_runtime()` 没有 esp32sim 时返回 None，直接报覆盖不足；
+- review-sta esp32sim admission 失败时只创建 **esp32sim offline** 会话，不再尝试 qemu-wifi；
+- 普通 esp32sim session 创建失败时不再改 runtime=qemu 重试。
+
+复测 `job-3ad8afc71c61`（GPS & GNSS Monitor 重跑）：`done/SIM_VERIFIED`，
+runtime `esp32sim`，profile `review-sta`，60 秒观察和输入变化正常。
+
 ## 验证
 
 用一条有 BIN 的旧任务在修复后重跑：
