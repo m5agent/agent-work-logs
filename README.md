@@ -60,6 +60,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 链接 |
 | --- | --- | --- | --- | --- |
+| 2026-12-04 | nuxt-m5-docs | M5Stack 文档 Skill 语料刷新 | PASS（可复现构建、Linux 虚拟机查阅、两份分发包逐文件回读） | [查看](records/nuxt-m5-docs/2026-11-18-documentation-skill-refresh/followups/2026-12-04-assistant-local-refresh/) |
 | 2026-12-04 | M5GFX | #461 Panel_DSI 销毁时删除 DPI panel 并归还缓冲 | `PARTIAL`（virtual-device validation：base 复现 DSI_BRIDGE 中断耗尽、第二次 init 失败；PR 1/2 块缓冲归还 1.84/3.69 MB、重新 init 成功、4 轮循环 PSRAM 恒定；实机、IDF 6.x 运行时、LT8912B 与失败分支 NOT RUN；合并前未回复） | [查看](records/m5gfx/2026-12-04-pr461-dsi-teardown/) |
 | 2026-12-03 | ESP Emulator | UIFlow2 v2.5.5 stock firmware inventory | PARTIAL (32 confirmed model boots) | [Report](records/m5stack-esp-emulator/2026-12-03-uiflow2-255-stock-inventory/) |
 | 2026-12-03 | ESP Emulator | Chain Captain browser-WASM | PASS (virtual-device validation) | [Report](records/m5stack-esp-emulator/2026-12-03-chain-captain-browser/) |
