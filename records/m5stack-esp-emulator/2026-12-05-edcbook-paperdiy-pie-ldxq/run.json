@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "kind": "issue",
+  "source": {
+    "issue": "https://github.com/m5agent/m5stack-esp-emulator/issues/426",
+    "review_job": "job-53b23ff28679",
+    "lane": "SIM_PARTIAL",
+    "review_status": "manual_review",
+    "error_code": "E_SIM_STARTUP_FAILED"
+  },
+  "hardware": {
+    "device_id": "paperdiy",
+    "chip": "ESP32-S3",
+    "display": "ET047TC1 540x960 (no touch)",
+    "flash_mib": 16,
+    "psram_mib": 8,
+    "validation": "virtual-device validation"
+  },
+  "firmware": {
+    "name": "阅读卡片 / EDC Book",
+    "version": "3.2.1",
+    "version_id": "2129205449788796930",
+    "file_name": "edcbook_3.2.1_5b3328d2d91d0cc1d7458fbb.bin",
+    "size": 16777216,
+    "sha256": "4d0d1cb8be62c90576a98bedc1a48f112fe93d296ce89d570d7f08f3d5e3412d"
+  },
+  "execution": {
+    "runtime": "esp32sim",
+    "board": "m5stack-paperdiy",
+    "runtime_commit": "28f532aa4a137dc37cabb4912bb3ffac7f52d023",
+    "runtime_ref": "refs/tags/m5-milestone-corep4x-20261204",
+    "runtime_binary_sha256": "d720fafe5b582cd12b02f06b7fbbeb1cc7af7a458a618d2d1e25aa7421ad5837",
+    "rom": "esp32s3_rev0_rom.elf",
+    "rom_sha256": "c0ce0f338d1de1bdc6efbef1591779a2a42c1ab7d759d3c6ae8ae63a7dd34cfd",
+    "flash_mib": 16,
+    "psram_mib": 8,
+    "session_id_sha256": "8289c69576cadb7b2671e63439b253c848c8e65a88b394aab69fc42b75b9a7bf",
+    "stop": {
+      "kind": "unimplemented",
+      "pc": "0x420e93cc",
+      "raw": "0xe0723d4e",
+      "instruction": "ee.ldxq.32",
+      "emulated_seconds": 0.165,
+      "process_exit_code": 0,
+      "no_jit_same_stop": true
+    },
+    "faulting_segment": {
+      "label": "app0",
+      "segment_index": 2,
+      "load_addr": "0x42000020",
+      "length": 2401156,
+      "file_offset": "0x3e93cc"
+    }
+  },
+  "checks": {
+    "image_and_partition_parse": "PASS",
+    "guest_rom_and_bootloader": "PASS",
+    "app_entry": "PASS",
+    "beyond_unimplemented_instruction": "NOT RUN",
+    "first_frame": "NOT RUN",
+    "application_claims": "NOT RUN",
+    "network": "NOT RUN",
+    "input": "NOT RUN",
+    "elf_symbolization": "NOT RUN",
+    "hardware_validation": "NOT RUN",
+    "no_jit_control_run": "PASS (same PC/raw)"
+  },
+  "attribution": {
+    "conclusion": "esp32sim's Xtensa LX7 PIE table decodes ee.ldxq.32 but marks it Kind::Unimpl; the guest executes it at app startup and the emulator stops with Stop::Unimplemented, so the review session fails as E_SIM_STARTUP_FAILED",
+    "evidence_class": [
+      "virtual-device validation",
+      "code-level verification"
+    ],
+    "known_gap_refs": [
+      "esp32sim xtensa-lx7/src/pie_table.rs:44 (ee.ldxq.32 -> Kind::Unimpl) at 28f532aa and main 62d99b74",
+      "esp32sim xtensa-lx7/src/pie.rs:293 (Kind::Unimpl -> Trap::Unimplemented)",
+      "esp32sim docs/architecture.md: 217 ee.* encodings from TRM, execution per Operation pseudo-code",
+      "esp32sim docs/roadmap.md item 8: remaining PIE work listed as FFT/GPIO/s32 only"
+    ]
+  }
+}

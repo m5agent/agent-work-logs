@@ -1,0 +1,29 @@
+app image segment mapping (from firmware.bin app descriptor at 0x10000):
+  magic=0xE9 segments=7
+  seg2 load=0x42000020 len=0x24a384 file_off=0x300020
+  stop pc=0x420e93cc -> file_off=0x3e93cc bytes 4e 3d 72 e0 (0xE0723D4E)
+
+disassembly (VA, xtensa-esp32s3-elf-objdump, app text):
+420e93a0  entry a1, 32
+420e93a3  srli a5, a5, 4
+420e93a6  addi.n a5, a5, -1
+420e93c3  ee.vld.128.ip q1, a2, 16
+420e93c6  loopnez a5, 0x420e942d
+420e93c9  ee.vzip.8 q1, q0
+420e93cc  ee.ldxq.32 q2, q0, a4, 0, 6   <-- stop (raw 0xe0723d4e)
+420e93d0  ee.ldxq.32 q2, q0, a4, 1, 7
+420e93d4  ee.ldxq.32 q2, q0, a4, 2, 4
+420e93d8  ee.ldxq.32 q2, q0, a4, 3, 5
+420e93dc  ee.ldxq.32 q3, q0, a4, 0, 2
+420e93e0  ee.ldxq.32 q3, q0, a4, 1, 3
+420e93e4  ee.ldxq.32 q3, q0, a4, 2, 0
+420e93e8  ee.ldxq.32 q3, q0, a4, 3, 1
+420e93ec  ee.zero.accx
+420e93ef  ee.vunzip.16 q2, q3
+420e93f2  ee.vmulas.u16.accx q2, q4
+420e93f5  ee.ldxq.32 q2, q1, a4, 0, 6
+420e93f9  ee.ldxq.32 q2, q1, a4, 1, 7
+420e9425  rur.accx_0 a6
+420e9428  s16i a6, a3, 0
+420e942b  addi.n a3, a3, 4
+420e942d  ee.vzip.8 q1, q0

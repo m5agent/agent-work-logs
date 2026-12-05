@@ -1,0 +1,19 @@
+EDC Book 3.2.1 / PaperDIY: reproduction with the review runtime binary
+runtime binary sha256 d720fafe5b582cd12b02f06b7fbbeb1cc7af7a458a618d2d1e25aa7421ad5837
+BIN sha256 4d0d1cb8be62c90576a98bedc1a48f112fe93d296ce89d570d7f08f3d5e3412d
+
+command:
+  ESP32SIM_ROM_DIR=<roms> ./esp32sim --chip s3 --boot rom \
+    --flash-image edcbook_3.2.1_5b3328d2d91d0cc1d7458fbb.bin \
+    --board m5stack-paperdiy --flash-mb 16 --psram-mb 8 \
+    --console uart0 --max-seconds 2
+
+run 1 (default JIT), exit code 0:
+  [emu] stop: Unimplemented(1108251596, 3765583182) — core0 11045242 + core1 34236741 insns in 0.3s wall = 147.3 Minsn/s; emulated 0.165s (39688952 cycles); 46724 exceptions, 1813 interrupts
+  [emu] unimplemented at 420e93cc : ee.ldxq.32	q2, q0, a4, 0, 6 0xe0723d4e (raw 0xe0723d4e)
+
+run 2 (--no-jit), exit code 0:
+  [emu] stop: Unimplemented(1108251596, 3765583182) — core0 11045242 + core1 34236741 insns in 0.5s wall = 98.9 Minsn/s; emulated 0.165s (39688952 cycles); 46724 exceptions, 1813 interrupts
+  [emu] unimplemented at 420e93cc : ee.ldxq.32	q2, q0, a4, 0, 6 0xe0723d4e (raw 0xe0723d4e)
+
+review session job-53b23ff28679: same PC 0x420e93cc and raw 0xe0723d4e.
