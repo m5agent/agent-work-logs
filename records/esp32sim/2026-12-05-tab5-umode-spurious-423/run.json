@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-05",
+  "kind": "issue",
+  "overall_status": "PASS",
+  "title": "Tab5 U-mode 归因：Spurious Dictionary Reader v0.1.0（#423 追加证据）",
+  "source": {
+    "repository": "https://github.com/m5agent/m5stack-esp-emulator",
+    "issue": "https://github.com/m5agent/m5stack-esp-emulator/issues/423",
+    "comment": "https://github.com/m5agent/m5stack-esp-emulator/issues/423#issuecomment-7430596293",
+    "runtime_repository": "https://github.com/m5agent/esp32sim",
+    "runtime_commit": "28f532aa4a137dc37cabb4912bb3ffac7f52d023",
+    "firmware_repository": "https://github.com/Sudrien/spurious-dictionary-reader",
+    "firmware_tag": "v0.1.0",
+    "firmware_commit": "d77e5d368d4d98adf11649eb5c9eb0c9b53a748e"
+  },
+  "hardware": {},
+  "firmware": {
+    "name": "Spurious Dictionary Reader",
+    "version": "v0.1.0",
+    "version_id": "2129043764968992771",
+    "bin": "spurious_v0.1.0_m5tab5_standalone.bin",
+    "bytes": 1491472,
+    "sha256": "5774986f5cd107459631c87a51abd1de3702e2b79c3954cbe8b87c379deb5364",
+    "executed_image_sha256": "b70c3977627827d899a7b20b93fd541c61e8b3eaef4a78445294af7ac1c26f8b",
+    "app0_bytes": 1491428,
+    "feckless_libs_pin": "aac226075d1c0a80164ce512e6d11f50ff503be9",
+    "device": "Tab5 (ESP32-P4NRW32, 16 MiB flash / 32 MiB PSRAM)"
+  },
+  "execution": {
+    "environment": "Apple arm64; esp32sim virtual Tab5 board m5stack-tab5-auto",
+    "validation": "virtual-device validation",
+    "job": "job-373dfc866ee2",
+    "lane": "SIM_PARTIAL",
+    "status": "manual_review",
+    "error_code": "E_NO_FRAME",
+    "runtime_commit": "28f532aa4a137dc37cabb4912bb3ffac7f52d023",
+    "runtime_binary_sha256": "937baec2e08bcd138b1d9a091983613c44fa0cc7d577b1554d85409fc8c53c4a",
+    "rom_sha256": "948f2c7d108d04a9c3a982f9c1c498fb17f2c4a68abc51f87782592034d7ce44",
+    "observation_seconds": 60.366,
+    "session_id_sha256": "bf8e7464ba595091bd8422b08a4e3927796f536e9e21083dbb3ff233b220da31"
+  },
+  "checks": [
+    {
+      "name": "bootloader / partition table / app0 image parse",
+      "status": "PASS"
+    },
+    {
+      "name": "virtual-device boot and 60 s observation",
+      "status": "PASS",
+      "samples": 11
+    },
+    {
+      "name": "serial U-mode fault marker",
+      "status": "PASS",
+      "detail": "reason 1, ecall from M-mode at 0x48388368 after the box was entered"
+    },
+    {
+      "name": "framebuffer non-black",
+      "status": "FAIL",
+      "detail": "720x1280; 921600/921600 pixels #000000; 2760 bytes; constant SHA-256 740fc68976dfcbfa9cdb9e08de790a1395dfa9b97a587f9482c9137d975d9966"
+    },
+    {
+      "name": "panic / reset / coredump",
+      "status": "PASS",
+      "detail": "no panic, no reset after POWERON, no coredump"
+    },
+    {
+      "name": "flash writes during the window",
+      "status": "PASS",
+      "detail": "0 changed bytes"
+    },
+    {
+      "name": "touch input consumed",
+      "status": "FAIL",
+      "detail": "accepted=false; timed out; 2 controller reports, 0 acknowledged"
+    },
+    {
+      "name": "emulator U-mode / privilege model",
+      "status": "FAIL",
+      "detail": "exec.rs:284 traps every ecall as ECALL_M; state.rs:417 forces MPP=M; state.rs:429-436 mret never switches privilege"
+    },
+    {
+      "name": "physical Tab5 validation",
+      "status": "NOT RUN"
+    },
+    {
+      "name": "fix regression",
+      "status": "NOT RUN",
+      "detail": "attribution only; no emulator code changed"
+    }
+  ],
+  "evidence": [
+    "evidence/serial.log",
+    "evidence/qom-diff.json",
+    "evidence/flash-diff.json",
+    "evidence/wait.json",
+    "evidence/observation-summary.json",
+    "evidence/runtime-source-lines.txt",
+    "evidence/issue-comment.md"
+  ],
+  "notes": [
+    "Same root cause as issue #423: the RISC-V core has no U-mode, so the first ecall from the feckless U-mode box is reported as ecall from M-mode and the host ends the app.",
+    "This is the third independently reproduced firmware for #423, and the first where the panel, touch, USB host and microSD are initialised before the box; the black frame is therefore not a display or frame-export defect.",
+    "No new issue was opened, no emulator code was changed, nothing was pushed upstream and no issue was closed."
+  ]
+}

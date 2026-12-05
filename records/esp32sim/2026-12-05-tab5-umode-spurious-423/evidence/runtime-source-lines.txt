@@ -1,0 +1,55 @@
+# runtime commit 28f532aa4a137dc37cabb4912bb3ffac7f52d023
+## riscv-rv32/src/exec.rs:280-287
+   280	        | EspLdQacc128Ip | EspStQacc128Ip | EspLdUaStateIp | EspStUaStateIp | EspLdXaccIp | EspStUXaccIp
+   281	        | EspMovxWSarBytes | EspMovxRSarBytes | EspMovxWFftBitWidth | EspMovxRFftBitWidth => return crate::pie::exec(cpu, bus, i, pc),
+   282	        EspLpSetup | EspLpSetupi | EspLpStarti | EspLpEndi | EspLpCount | EspLpCounti => return crate::hwlp::exec(cpu, i, pc),
+   283
+   284	        Ecall => { cpu.trap(exc::ECALL_M, 0, pc); return Err(Trap::Exception(exc::ECALL_M)); }
+   285	        Ebreak => { cpu.trap(exc::BREAKPOINT, pc, pc); return Err(Trap::Ebreak(pc)); }
+   286	        Mret => { cpu.mret(); return Ok(()); }
+   287	        Wfi => { cpu.waiting = true; }
+
+## riscv-rv32/src/state.rs:57-63
+    57	pub mod exc {
+    58	    pub const INSN_MISALIGNED: u32 = 0; pub const INSN_ACCESS_FAULT: u32 = 1;
+    59	    pub const ILLEGAL_INSN: u32 = 2; pub const BREAKPOINT: u32 = 3;
+    60	    pub const LOAD_MISALIGNED: u32 = 4; pub const LOAD_ACCESS_FAULT: u32 = 5;
+    61	    pub const STORE_MISALIGNED: u32 = 6; pub const STORE_ACCESS_FAULT: u32 = 7;
+    62	    pub const ECALL_M: u32 = 11;
+    63	}
+
+## riscv-rv32/src/state.rs:403-436
+   403	    pub fn trap(&mut self, cause: u32, tval: u32, epc: u32) {
+   404	        // An SC after the handler returns must not succeed over the handler's own stores; the
+   405	        // P4's IDF vectors issue no SC to break the reservation, so the trap does.
+   406	        if self.clic { self.reservation = None; }
+   407	        self.mepc = epc;
+   408	        // Every trap pushes, so each `mret` (exception or interrupt) pops its own. Capped: a handler that never returns
+   409	        // must not grow it without bound.
+   410	        if self.clic && !self.clic_mode() {
+   411	            if self.clint_levels.len() >= 32 { self.clint_levels.remove(0); }
+   412	            self.clint_levels.push(self.mil);
+   413	        }
+   414	        self.mcause = if self.clic_mode() { (cause & (mcause::INTERRUPT | mcause::CODE)) | self.mil << mcause::MPIL_SHIFT } else { cause };
+   415	        self.mtval = tval;
+   416	        let mpie = if self.mstatus & mstatus::MIE != 0 { mstatus::MPIE } else { 0 };
+   417	        self.mstatus = (self.mstatus & !(mstatus::MIE | mstatus::MPIE)) | mpie | mstatus::MPP;
+   418	        let base = if self.clic_mode() { self.mtvec & !0x3f } else { self.mtvec & !3 };
+   419	        self.pc = if self.mtvec & 3 == 1 && cause & 0x8000_0000 != 0 {
+   420	            base.wrapping_add(4 * (cause & 0x1f))
+   421	        } else {
+   422	            base
+   423	        };
+   424	        self.waiting = false;
+   425	    }
+   426
+   427	    /// `mret`: restore the interrupt-enable bit and jump back; with a CLIC the level comes back
+   428	    /// from mcause.MPIL.
+   429	    pub fn mret(&mut self) {
+   430	        if self.clic_mode() { self.mil = (self.mcause & mcause::MPIL) >> mcause::MPIL_SHIFT; }
+   431	        // CLINT mode on a CLIC core keeps the level too (exec.rs), in hidden state pushed by `trap`.
+   432	        else if self.clic { if let Some(l) = self.clint_levels.pop() { self.mil = l; } }
+   433	        let mpie = self.mstatus & mstatus::MPIE != 0;
+   434	        self.mstatus = (self.mstatus & !mstatus::MIE) | if mpie { mstatus::MIE } else { 0 } | mstatus::MPIE;
+   435	        self.pc = self.mepc;
+   436	    }
