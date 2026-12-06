@@ -1,0 +1,139 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-06",
+  "kind": "issue",
+  "overall_status": "REVIEW",
+  "title": "StackChan v1.6.2 reads English with Japanese pronunciation when Language=Japanese",
+  "source": {
+    "issue": "https://github.com/m5stack/StackChan/issues/144",
+    "pull_request": "",
+    "repository": "https://github.com/m5stack/StackChan",
+    "base_commit": "28b9f0c8bd6acd81cb3c70f1a93c3e373b39d400",
+    "upstream": [
+      "https://github.com/78/xiaozhi-esp32/tree/v2.5.2",
+      "https://xiaozhi.me/"
+    ]
+  },
+  "hardware": {
+    "device": "M5Stack StackChan CoreS3",
+    "present": false,
+    "notes": "No physical unit used; the reported pronunciation is produced by the server-side TTS before the audio reaches the device"
+  },
+  "firmware": {
+    "target": "M5Stack StackChan (ESP32-S3)",
+    "build": "NOT RUN",
+    "flash": "NOT RUN",
+    "image_sha256": "",
+    "source_commit": "28b9f0c8",
+    "notes": "v1.6.2 pins xiaozhi-esp32 v2.5.2; the firmware TTS path only decodes server Opus packets and displays sentence_start text"
+  },
+  "execution": {
+    "environment": "macOS; read-only clone of m5stack/StackChan at 28b9f0c8 and 78/xiaozhi-esp32 at v2.5.2; local Device Service device-list query only (no session); no xiaozhi account credentials used",
+    "task_id": "",
+    "session_id": ""
+  },
+  "language_flow": {
+    "app_submit": "app/lib/view/popup/edit_agent.dart:203 and app/lib/util/xiao_zhi_util.dart:363-367 submit language + tts_voice to api/agents/{id}/config",
+    "serialization": "app/lib/model/XiaoZhi/agent_create.dart:66 includes language; :62 includes tts_voice",
+    "catalog": "GET api/user/tts-list; language keys come from tts_voices (app/lib/model/XiaoZhi/tts_list.dart:18-37)",
+    "server_model": "server/internal/model/xiaozhi/agent.go:68-82 stores language and tts_voice in AgentConfig",
+    "device_role": "xiaozhi-esp32 v2.5.2 main/application.cc:554-558 queues incoming Opus; :619-661 handles tts state and sentence_start text only"
+  },
+  "checks": [
+    {
+      "name": "Issue state and existing replies",
+      "command": "gh api repos/m5stack/StackChan/issues/144",
+      "status": "PASS",
+      "detail": "OPEN, 0 comments at read time; author JP1RAP; no prior m5agent reply"
+    },
+    {
+      "name": "Firmware TTS playback path",
+      "command": "nl -ba main/application.cc | sed -n '550,562p;616,646p'",
+      "status": "PASS",
+      "detail": "Incoming audio goes to PushPacketToDecodeQueue; tts handler only changes state and displays sentence_start text; no synthesis or phoneme handling"
+    },
+    {
+      "name": "WebSocket hello contents",
+      "command": "nl -ba main/protocols/websocket_protocol.cc | sed -n '198,222p'",
+      "status": "PASS",
+      "detail": "hello carries type/version/features/transport/audio_params only; no language or voice field"
+    },
+    {
+      "name": "v1.6.2 dependency and diff scope",
+      "command": "cat firmware/repos.json; git show --stat 0808a47; grep -n 'tts\\|language' firmware/patches/xiaozhi-esp32.patch",
+      "status": "PASS",
+      "detail": "Pins xiaozhi-esp32 v2.5.2; patch has only Lang::Strings references, no TTS/language logic change"
+    },
+    {
+      "name": "App submission of language and voice",
+      "command": "nl -ba app/lib/view/popup/edit_agent.dart | sed -n '196,209p'; nl -ba app/lib/util/xiao_zhi_util.dart | sed -n '363,367p'",
+      "status": "PASS",
+      "detail": "AgentCreate includes language and tts_voice, then POSTs to api/agents/{id}/config"
+    },
+    {
+      "name": "Language list source",
+      "command": "nl -ba app/lib/model/XiaoZhi/tts_list.dart | sed -n '18,37p'; nl -ba app/lib/view/popup/edit_agent.dart | sed -n '85,100p'",
+      "status": "PASS",
+      "detail": "Language picker keys are the tts_voices keys returned by GET api/user/tts-list"
+    },
+    {
+      "name": "Server agent config model",
+      "command": "nl -ba server/internal/model/xiaozhi/agent.go | sed -n '68,82p'",
+      "status": "PASS",
+      "detail": "AgentConfig has tts_voice and language JSON fields"
+    },
+    {
+      "name": "Unauthenticated TTS catalog probe",
+      "command": "curl -s -m 15 -w '%{http_code}' https://xiaozhi.me/api/user/tts-list",
+      "status": "PASS",
+      "detail": "401 {\"success\":false,\"message\":\"No token provided\"}; live voice IDs not observable without an account token"
+    },
+    {
+      "name": "Local Device Service StackChan profile",
+      "command": "curl -s <local-device-service>/api/v1/devices",
+      "status": "PASS",
+      "detail": "stackchan profile present: simulated, ILI9342C 320x240, touch, backend_ready"
+    },
+    {
+      "name": "v1.5.1 firmware source comparison",
+      "command": "n/a",
+      "status": "NOT RUN",
+      "detail": "v1.5.1 firmware source is not in the public repository; only the v1.6.0-to-v1.6.2 diff is available"
+    },
+    {
+      "name": "Server-side TTS behavior comparison",
+      "command": "n/a",
+      "status": "NOT RUN",
+      "detail": "xiaozhi.me TTS implementation is not public in this repository; cannot confirm whether its language handling changed"
+    },
+    {
+      "name": "Virtual-device validation",
+      "command": "n/a",
+      "status": "NOT RUN",
+      "detail": "stackchan profile runs the device-side path only; it has no bound XiaoZhi agent/voice and cannot judge server-side phonemes"
+    },
+    {
+      "name": "Hardware validation",
+      "command": "n/a",
+      "status": "NOT RUN",
+      "detail": "No CoreS3/StackChan DUT attached; no acoustic comparison of v1.5.1 and v1.6.2"
+    },
+    {
+      "name": "Flutter app build/run",
+      "command": "n/a",
+      "status": "NOT RUN",
+      "detail": "App behavior derived from source only"
+    }
+  ],
+  "limits": [
+    "code-level verification only; no hardware or virtual-device run",
+    "server-side TTS implementation not visible; v1.5.1-to-v1.6.2 server behavior cannot be confirmed",
+    "live voice catalog not readable without an account token",
+    "no listening comparison; conclusions are about code paths, not perceived audio quality"
+  ],
+  "reply": {
+    "comment_url": "",
+    "language": "en",
+    "status": "PENDING"
+  }
+}
