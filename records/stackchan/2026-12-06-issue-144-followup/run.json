@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-06",
+  "kind": "issue",
+  "overall_status": "REVIEW",
+  "title": "StackChan v1.6.2 reads English with Japanese pronunciation: follow-up with app/voice constant",
+  "source": {
+    "issue": "https://github.com/m5stack/StackChan/issues/144",
+    "pull_request": "",
+    "repository": "https://github.com/m5stack/StackChan",
+    "base_commit": "28b9f0c8bd6acd81cb3c70f1a93c3e373b39d400",
+    "upstream": [
+      "https://github.com/78/xiaozhi-esp32/tree/v2.5.2",
+      "https://xiaozhi.me/"
+    ]
+  },
+  "hardware": {
+    "device": "M5Stack StackChan CoreS3",
+    "present": false,
+    "notes": "No physical unit used; pronunciation is produced by server-side TTS before audio reaches the device"
+  },
+  "firmware": {
+    "target": "M5Stack StackChan (ESP32-S3)",
+    "build": "NOT RUN",
+    "flash": "NOT RUN",
+    "image_sha256": "",
+    "source_commit": "28b9f0c8",
+    "notes": "v1.6.2 pins xiaozhi-esp32 v2.5.2; device path decodes server Opus and displays sentence_start only"
+  },
+  "execution": {
+    "environment": "macOS; read-only GitHub API reads of m5stack/StackChan at 28b9f0c8; local Device Service device-list query only; no xiaozhi account credentials used",
+    "task_id": "",
+    "session_id": ""
+  },
+  "author_followup": {
+    "comment_url": "",
+    "app_version": "1.2.13",
+    "voice": "かずね (Kazune), same on v1.5.1 and v1.6.2",
+    "language": "Japanese",
+    "rollback_available": false,
+    "notes": "App was not updated when the pronunciation changed; v1.5.1 English sounded natural, v1.6.2 sounds katakana-like"
+  },
+  "analysis": {
+    "firmware_role": "no phoneme/language selection; decodes server Opus, displays sentence_start text",
+    "candidates": [
+      "agent stored language/tts_voice rewritten (edit form falls back to first catalog language and rebinds by voice_id)",
+      "voice catalog entry behind the display name now resolves to a different voice model"
+    ],
+    "not_distinguishable": "xiaozhi.me TTS/server implementation is not in this repository and the live catalog requires an account token"
+  },
+  "checks": [
+    {
+      "name": "Issue state and reply ownership",
+      "command": "gh api repos/m5stack/StackChan/issues/144/comments",
+      "status": "PASS",
+      "detail": "OPEN; 2 comments; latest is author JP1RAP (non-member) answering the previous m5agent questions; no org-member reply after it"
+    },
+    {
+      "name": "App edit form language fallback",
+      "command": "nl -ba app/lib/view/popup/edit_agent.dart | sed -n '129,134p'",
+      "status": "PASS",
+      "detail": "If the stored language is absent from the remote catalog, selectedLanguage falls back to languageList.first"
+    },
+    {
+      "name": "App voice rebinding by voice_id",
+      "command": "nl -ba app/lib/view/popup/edit_agent.dart | sed -n '147,154p'",
+      "status": "PASS",
+      "detail": "Voice is matched by t.voiceId == agent.ttsVoice; a changed voice_id leaves the selection unresolved"
+    },
+    {
+      "name": "Voice catalog fields",
+      "command": "nl -ba app/lib/model/XiaoZhi/tts_list.dart | sed -n '54,80p'",
+      "status": "PASS",
+      "detail": "TTsVoice carries voice_id, voice_name, language, created_at, voice_demo, so a display name is not a stable identity"
+    },
+    {
+      "name": "Repository app version vs author build",
+      "command": "gh api repos/m5stack/StackChan/contents/app/pubspec.yaml",
+      "status": "PASS",
+      "detail": "Repository app is 1.2.8+32 (2026-10-22 eff0d6b5); author runs 1.2.13, so app-side citations cover 1.2.8 only"
+    },
+    {
+      "name": "Local Device Service StackChan profile",
+      "command": "curl -s http://127.0.0.1:8787/api/v1/devices",
+      "status": "PASS",
+      "detail": "stackchan present: simulated, ILI9342C 320x240, touch, backend_ready; no bound XiaoZhi agent/voice"
+    },
+    {
+      "name": "Server-side TTS comparison",
+      "command": "n/a",
+      "status": "NOT RUN",
+      "detail": "xiaozhi.me implementation not public; no account token for the live voice catalog (401 on unauthenticated probe)"
+    },
+    {
+      "name": "Virtual-device validation",
+      "command": "n/a",
+      "status": "NOT RUN",
+      "detail": "stackchan profile exercises device-side playback only; phoneme choice happens in cloud TTS"
+    },
+    {
+      "name": "Hardware validation",
+      "command": "n/a",
+      "status": "NOT RUN",
+      "detail": "No CoreS3/StackChan DUT attached; no acoustic A/B of v1.5.1 and v1.6.2"
+    }
+  ],
+  "limits": [
+    "code-level verification only; no hardware or virtual-device run",
+    "server-side state change between the two runs cannot be confirmed from public source",
+    "app-side citations cover 1.2.8+32, not the author's 1.2.13 build",
+    "no listening comparison; conclusions concern code paths and config flow"
+  ],
+  "reply": {
+    "comment_url": "",
+    "language": "en",
+    "status": "PENDING"
+  }
+}
