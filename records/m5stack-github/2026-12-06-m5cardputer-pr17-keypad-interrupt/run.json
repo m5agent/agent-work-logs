@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-06",
+  "kind": "pr_review",
+  "overall_status": "PARTIAL",
+  "title": "M5Cardputer PR #17: recover Cardputer-ADV keypad events after a missed interrupt",
+  "source": {
+    "pull_request": "https://github.com/m5stack/M5Cardputer/pull/17",
+    "repository": "m5stack/M5Cardputer",
+    "base_commit": "master",
+    "head_commit": "7cc20b1d6c074fb30893c4987f08e33af22b9325",
+    "author": "shanecranor",
+    "language": "en"
+  },
+  "hardware": {},
+  "firmware": {
+    "board": "M5Cardputer-ADV",
+    "target": "esp32s3",
+    "framework": "Arduino-ESP32 m5stack:esp32 3.3.10-a",
+    "libraries": {
+      "M5Unified": "0.3.1",
+      "M5GFX": "0.3.1",
+      "M5Cardputer": "PR head 7cc20b1d (stock run: current master)"
+    },
+    "fqbn": "m5stack:esp32:m5stack_cardputer",
+    "images": {
+      "stock_merged_sha256": "ed50c3bc5b5c21832217cd16c1792f741c07242432b6ebd2f44fb3925dbb7a1e",
+      "patched_detached_merged_sha256": "dc3e5dbaa18a364edcdf64305fe1ab1de3fee63eca325c07abfdf95004b1d151",
+      "patched_irq_on_merged_sha256": "0f46a4637d0b867d8c723c03a6e6132b9301f31d9a9a8839e88dbf5a43fb76f3"
+    }
+  },
+  "execution": {
+    "environment": "macOS host; local esp32sim Device Service; virtual Cardputer-ADV profile; no physical hardware",
+    "runtime": "esp32sim",
+    "runtime_commit": "28f532aa4a137dc37cabb4912bb3ffac7f52d023",
+    "runtime_board": "m5stack-cardputer-adv",
+    "detected_board_id": 24,
+    "detected_board_name": "board_M5CardputerADV",
+    "input": "one virtual keyboard 'a' click (press + release, 120 ms)",
+    "commands": [
+      "arduino-cli compile --fqbn m5stack:esp32:m5stack_cardputer --libraries <stock-or-patched-libs> --output-dir <out> <probe sketch>",
+      "upload merged image, compose kind=merged for cardputer-adv, create esp32sim session",
+      "detach GPIO11 interrupt in the probe, inject keyboard 'a' click, read UART"
+    ]
+  },
+  "checks": [
+    {
+      "name": "stock library: pending key event with INT low",
+      "status": "FAIL",
+      "detail": "INT fell to 0 on the press and stayed low; key list stayed empty for the rest of the capture (no press, no release)."
+    },
+    {
+      "name": "PR head: pending key event with INT low",
+      "status": "PASS",
+      "detail": "Press and release reported 120 ms apart (keys=1 then keys=0); INT returned high."
+    },
+    {
+      "name": "PR head: normal interrupt path",
+      "status": "PASS",
+      "detail": "With GPIO11 interrupt enabled, one press and one release were reported, no duplicates."
+    },
+    {
+      "name": "physical Cardputer-ADV",
+      "status": "NOT RUN",
+      "detail": "No physical device used."
+    },
+    {
+      "name": "cycle-accurate interrupt race",
+      "status": "NOT RUN",
+      "detail": "The failing state was forced by detaching the interrupt, not by landing an event inside the getEvent/INT_STAT window."
+    },
+    {
+      "name": "repeated events, rollover, other keys",
+      "status": "NOT RUN",
+      "detail": "Only one 'a' click per run."
+    }
+  ],
+  "evidence": [
+    "evidence/stock-detached-serial.log",
+    "evidence/patched-detached-serial.log",
+    "evidence/patched-irq-on-serial.log",
+    "evidence/cp17_probe.ino.txt"
+  ],
+  "notes": [
+    "Review conclusion: the change is correct and minimal for the reported stuck-keypad state.",
+    "The exact race window remains unproven; the level check also recovers from it because it re-drains whenever INT is asserted.",
+    "pinMode(INPUT) without internal pull-up is unchanged; the existing interrupt path already depends on the board pull-up."
+  ]
+}

@@ -69,6 +69,7 @@
 | 日期 | 对象 | 主题 | 结果 | 链接 |
 | --- | --- | --- | --- | --- |
 | 2026-12-06 | StackChan | #144 v1.6.2 英文按日语发音 | `REVIEW`（code-level verification；硬件/虚拟设备 `NOT RUN`） | [报告](records/stackchan/2026-12-06-issue-144-japanese-english-pronunciation/) |
+| 2026-12-06 | M5Cardputer | #17 Cardputer-ADV 漏中断后键盘事件恢复 | `PARTIAL`（virtual-device validation：stock 复现 INT 持续拉低且按键丢失；PR 版恢复按下/释放、IRQ 正常路径无重复；实机与精确竞态窗口 NOT RUN） | [查看](records/m5stack-github/2026-12-06-m5cardputer-pr17-keypad-interrupt/) |
 | 2026-12-05 | ESP Emulator | #422 Basic v2.7 会话固件身份改写导致证据绑定失败 | `PARTIAL`（virtual-device validation + code-level verification；修复 NOT RUN） | [报告](records/m5stack-esp-emulator/2026-12-05-basic-v27-firmware-identity/) |
 | 2026-12-05 | ESP Emulator | Five native CoreS3 Port A I2C Units | PARTIAL (virtual-device validation) | [Report](records/m5stack-esp-emulator/2026-12-05-native-port-a-final/) |
 | 2026-12-05 | m5stack-esp-emulator | Core P4X browser multi-contact touch | PASS | [记录](records/m5stack-esp-emulator/2026-12-05-corep4x-browser-multitouch/README.md) |

@@ -2,6 +2,7 @@
 
 | 日期 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- |
+| 2026-12-06 | M5Cardputer #17 Cardputer-ADV 漏中断后键盘事件恢复 | `PARTIAL`（virtual-device validation：stock 复现 INT 持续拉低且按键丢失；PR 版恢复按下/释放、IRQ 正常路径无重复；实机与精确竞态窗口 NOT RUN） | [查看](2026-12-06-m5cardputer-pr17-keypad-interrupt/) |
 | 2026-12-01 | M5StopWatch-UserDemo #9 MCUI 迁移（V1.0） | `PARTIAL`（virtual-device validation：构建/启动/Launcher/FluidBox/表盘旋转 PASS；CI clang-format FAIL；C152-V11 与实机 NOT RUN） | [查看](2026-12-01-stopwatch-userdemo-pr-9/) |
 | 2026-11-23 | M5Cardputer-UserDemo #48 工具链政策与 ESP-IDF 6.1 构建实测 | PASS（v6.1 真实构建：usb 组件移除 + M5GFX C23 bool 两处失败；5.4.2 构建 NOT RUN） | [查看](2026-11-23-cardputer-userdemo-issue-48-latest-toolchain/) |
 | 2026-11-23 | M5Cardputer-UserDemo #48 rich-click/bitarray 构建报错归因 | PASS（host-level 复现检查脚本行为；4.4.6/6.1 构建 NOT RUN） | [查看](2026-11-23-cardputer-userdemo-issue-48-idf-python-env/) |
