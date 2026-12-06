@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-07",
+  "kind": "report",
+  "overall_status": "PARTIAL",
+  "title": "ESPHome feat-axp StickC Plus AXP192 sample and initial virtual-device test",
+  "source": {
+    "issue": "https://github.com/m5stack/esphome-yaml/pull/130#issuecomment-7404403798",
+    "pull_request": "https://github.com/m5stack/esphome-yaml/pull/130",
+    "repository": "m5stack/esphome (feat-axp)",
+    "base_commit": "3572bd643f878f66697fac75a12318a37d3cc2cf"
+  },
+  "hardware": {},
+  "firmware": {
+    "board": "m5stick-c",
+    "soc": "ESP32-PICO-D4",
+    "framework": "esp-idf 5.5.6",
+    "esphome_version": "2026.11.2",
+    "app_bytes": 941423,
+    "factory_image_bytes": 1007072,
+    "factory_image_sha256": "3450c5c2bef45d0a4918edb658f7f7467d2bcb013d81a5665c1c7def74cbc85d",
+    "normalized_flash_bytes": 4194304,
+    "normalized_flash_sha256": "66ddff1e859ab3142230b2e7819293a1eb58200997af445dc3dca6abc07ef74b",
+    "firmware_id": "66ddff1e859ab3142230b2e7819293a1eb58200997af445dc3dca6abc07ef74b"
+  },
+  "execution": {
+    "environment": "macOS host; ESPHome 2026.11.2 in Python 3.13 venv; ESP-IDF 5.5.6; Device Service stickc-plus esp32sim profile",
+    "task_id": "esphome-yaml-130-feat-axp-stickc-plus-sample",
+    "session_id": "821b62f9d1974e02a6b56777e3710291",
+    "control_session_id": "a4dfcdfa825d4dda99c2c92d7867a5c9"
+  },
+  "checks": [
+    {
+      "name": "esphome config",
+      "layer": "build",
+      "status": "PASS",
+      "detail": "Configuration is valid with external_components github://m5stack/esphome@feat-axp"
+    },
+    {
+      "name": "esphome compile",
+      "layer": "build",
+      "status": "PASS",
+      "detail": "Factory image generated; app 941423 bytes, Flash 51.3%"
+    },
+    {
+      "name": "virtual flash and boot",
+      "layer": "flash",
+      "status": "PASS",
+      "detail": "Device Service accepted the merged image and reached running"
+    },
+    {
+      "name": "AXP192 I2C and rail state",
+      "layer": "device_response",
+      "status": "PASS",
+      "detail": "I2C scan found 0x34; LDO2 3300 mV and LDO3 3000 mV; regulator Boot on YES"
+    },
+    {
+      "name": "ST7789V first frame",
+      "layer": "visual_or_physical",
+      "status": "PARTIAL",
+      "detail": "Virtual 135x240 frame shows the ESPHome test card; physical panel NOT RUN"
+    },
+    {
+      "name": "LDO3 boot_on control",
+      "layer": "device_response",
+      "status": "PARTIAL",
+      "detail": "Control build without always_on still has LDO3 on because the esp32sim model defaults it on; does not prove boot_on necessity"
+    },
+    {
+      "name": "physical peripherals",
+      "layer": "visual_or_physical",
+      "status": "NOT RUN",
+      "detail": "Buttons GPIO37/39, IR GPIO9, red LED GPIO10 and cold-boot backlight require a physical StickC Plus"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "evidence/config-valid.log",
+      "description": "esphome config output, ANSI stripped, password and device identifiers redacted",
+      "bytes": 10792
+    },
+    {
+      "path": "evidence/build-summary.log",
+      "description": "Tail of the ESP-IDF build log",
+      "bytes": 3934
+    },
+    {
+      "path": "evidence/serial-summary.log",
+      "description": "Virtual-device serial after boot, ANSI stripped, MAC and mDNS identifiers redacted; raw was 23272 bytes",
+      "bytes": 19426,
+      "raw_sha256": "19821c9e3a88405c4cf565e1310651a8f7868d6c96bb33ed4b9a115e5fd89b5b"
+    },
+    {
+      "path": "evidence/control-serial-summary.log",
+      "description": "Serial for the no-always_on control build, ANSI stripped and identifiers redacted; raw was 13289 bytes",
+      "bytes": 11322,
+      "raw_sha256": "859d24078eaa688976cc7e76dcc1041212f15b483b3188ca26874f97081daf38"
+    },
+    {
+      "path": "evidence/frame.png",
+      "description": "Virtual ST7789V frame after boot",
+      "sha256": "d09af908a418a73977e9c8722bf163aeae223851b9a6fbd38093451be0a222e8",
+      "bytes": 1460
+    },
+    {
+      "path": "evidence/control-frame.png",
+      "description": "Virtual ST7789V frame for the control build; byte-identical to the main sample",
+      "sha256": "d09af908a418a73977e9c8722bf163aeae223851b9a6fbd38093451be0a222e8",
+      "bytes": 1460
+    },
+    {
+      "path": "evidence/firmware.json",
+      "description": "Device Service firmware registration response",
+      "bytes": 431
+    },
+    {
+      "path": "evidence/session.json",
+      "description": "Device Service session create response",
+      "bytes": 2304
+    },
+    {
+      "path": "code/stickc-plus.yaml",
+      "description": "Reproducible StickC Plus sample for feat-axp",
+      "bytes": 2593
+    }
+  ],
+  "notes": [
+    "No upstream push, PR or issue state change was made.",
+    "The feat-axp axp192 README still documents the old channel-based API and the deprecated esphome-yaml source."
+  ]
+}
