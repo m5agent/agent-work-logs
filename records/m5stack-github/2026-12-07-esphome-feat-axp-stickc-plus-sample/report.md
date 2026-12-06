@@ -104,10 +104,10 @@ INFO Successfully compiled program.
 ```
 
 - 合并镜像：`firmware.factory.bin` 1,007,072 bytes，SHA256
-  `3450c5c2bef45d0a4918edb658f7f7467d2bcb013d81a5665c1c7def74cbc85d`。上传到本地
+  `9680ef3c6694403f2d19140c50eab991372b47a37dd8bf9750a6717f4108d0e6`。上传到本地
   Device Service 后归一化为 4 MiB flash 镜像，SHA256
-  `66ddff1e859ab3142230b2e7819293a1eb58200997af445dc3dca6abc07ef74b`。
-- 虚拟设备 session `821b62f9d1974e02a6b56777e3710291`，`esp32sim`，state `running`。
+  `11d57844e8ce692d2ac37d382b92cd953139244046a855e25d0fc3af64b427ff`。
+- 虚拟设备 session `0c70d634baae4d149a55fe992ffc4bc4`，`esp32sim`，state `running`。
 - 串口关键行：
 
 ```text

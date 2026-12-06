@@ -22,9 +22,9 @@ ESPHome 测试卡（135×240，非黑帧）。
 
 - 构建：`esphome config` → `Configuration is valid!`；`esphome compile` → 成功，Total image size
   941,423 bytes，factory 合并镜像 1,007,072 bytes，Flash 占用 51.3%。
-- 产物：factory 镜像 SHA256 `3450c5c2bef45d0a4918edb658f7f7467d2bcb013d81a5665c1c7def74cbc85d`；
-  服务归一化后的 4 MiB flash 镜像 SHA256 `66ddff1e859ab3142230b2e7819293a1eb58200997af445dc3dca6abc07ef74b`。
-- 虚拟设备：session `821b62f9d1974e02a6b56777e3710291`；串口 23,272 bytes；
+- 产物：factory 镜像 SHA256 `9680ef3c6694403f2d19140c50eab991372b47a37dd8bf9750a6717f4108d0e6`；
+  服务归一化后的 4 MiB flash 镜像 SHA256 `11d57844e8ce692d2ac37d382b92cd953139244046a855e25d0fc3af64b427ff`。
+- 虚拟设备：session `0c70d634baae4d149a55fe992ffc4bc4`；串口 9,951 bytes；
   `[C][axp_base:125] LDO2: on, 3300 mV` / `LDO3: on, 3000 mV`；
   `[C][regulator:100] Boot on: YES`；`Setup display took 394ms`；帧 SHA256
   `d09af908a418a73977e9c8722bf163aeae223851b9a6fbd38093451be0a222e8`。
