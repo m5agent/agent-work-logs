@@ -188,6 +188,8 @@ v1.6.2 提交 `0808a47` 的说明是升级 ESP-IDF 6.1 与 XiaoZhi v2.5.2、改�
 并请作者补充 App 版本、v1.5.1 是否同一音色、精确 Language key/voice ID 与 v1.5.1 对照结果。
 不关闭 issue、不 push 代码、不修改他人仓库。
 
+已发布回复：https://github.com/m5stack/StackChan/issues/144#issuecomment-7451132528
+
 回复正文：
 
 > Thanks for the detailed before/after report.
