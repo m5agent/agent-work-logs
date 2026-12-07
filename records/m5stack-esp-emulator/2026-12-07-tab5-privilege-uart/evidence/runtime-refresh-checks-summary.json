@@ -1,0 +1,177 @@
+{
+  "clippy": {
+    "command": "cargo clippy --workspace --all-targets -- -D warnings",
+    "status": "PASS",
+    "note": "Cargo reports the pre-existing unused esp32sim-wasm-jit manifest dependency. Clippy exited 0."
+  },
+  "wasm-clippy": {
+    "command": "cargo clippy --release --target wasm32-unknown-unknown -p esp32sim-wasm --features jit-tests -- -D warnings",
+    "status": "PASS"
+  },
+  "wasm-jit": {
+    "command": "tools/wasm-jit-test.sh",
+    "status": "PASS"
+  },
+  "rust-suite": {
+    "command": "ESP32SIM_ROM_DIR=<ROM_DIR> cargo test --release --workspace -- --include-ignored --skip external_",
+    "status": "PASS",
+    "passed": 2281,
+    "failed": 0,
+    "ignored": 0,
+    "filtered": 37
+  },
+  "host-suite": {
+    "command": "PYTHONPATH=platform/tools python3 -m unittest discover -s platform/tests -p 'test_*.py'",
+    "status": "PASS",
+    "tests": 2657,
+    "seconds": 241.973,
+    "skips": 11
+  },
+  "pr-scope": {
+    "command": "python3 platform/tools/check_pr_scope.py --base origin/main --head HEAD",
+    "status": "PASS",
+    "output": {
+      "status": "PASS",
+      "base": "c35835ff4abca1dded8bc544e533ddada03b4e97",
+      "head": "7bd35a77c491206ac31002549d95dfaaa1e303b5",
+      "new_blobs": 23,
+      "new_blob_bytes": 4643164,
+      "new_evidence_bytes": 90308,
+      "json_files": 1125,
+      "errors": []
+    }
+  },
+  "duplicate-json": {
+    "command": "Parse tracked JSON in both trees with a duplicate-rejecting object_pairs_hook",
+    "status": "PASS",
+    "output": [
+      "host: inspected 1266 tracked JSON files",
+      "runtime: inspected 1201 tracked JSON files"
+    ]
+  },
+  "evidence-privacy": {
+    "command": "node tools/check-evidence-privacy.mjs",
+    "status": "PASS"
+  },
+  "runtime_coverage": {
+    "command": "python3 platform/tools/runtime_coverage.py --check",
+    "status": "PASS"
+  },
+  "peripheral_catalog": {
+    "command": "python3 platform/tools/peripheral_catalog.py --check",
+    "status": "PASS"
+  },
+  "qemu_profiles": {
+    "command": "python3 platform/tools/qemu_profiles.py --check",
+    "status": "PASS"
+  },
+  "project_snapshot": {
+    "command": "python3 platform/tools/project_snapshot.py --check",
+    "status": "PASS"
+  },
+  "service-patch": {
+    "command": "git apply --check <HOST>/scripts/esp32sim-service-control.patch",
+    "patch_sha256": "61b52cbb5f44e96c5c2f48bd98604ccd788772c754342b9046899565e59cabc7",
+    "status": "PASS"
+  },
+  "ancestry": {
+    "command": "git merge-base --is-ancestor <SHA> HEAD",
+    "output": [
+      "6cb7d18f ancestor PASS",
+      "03364af6 ancestor PASS",
+      "938b9cea ancestor PASS",
+      "a7fa0bf7 ancestor PASS",
+      "d4de7619 ancestor PASS"
+    ],
+    "status": "PASS"
+  },
+  "hello": {
+    "s3": {
+      "base": {
+        "instructions": [
+          18710559,
+          18710559,
+          18710559
+        ],
+        "user_seconds": [
+          0.31,
+          0.31,
+          0.31
+        ],
+        "median_user_seconds": 0.31
+      },
+      "final": {
+        "instructions": [
+          18710559,
+          18710559,
+          18710559
+        ],
+        "user_seconds": [
+          0.31,
+          0.31,
+          0.3
+        ],
+        "median_user_seconds": 0.31
+      },
+      "matching_instruction_counts": true
+    },
+    "c3": {
+      "base": {
+        "instructions": [
+          4800000000,
+          4800000000,
+          4800000000
+        ],
+        "user_seconds": [
+          3.31,
+          3.29,
+          3.27
+        ],
+        "median_user_seconds": 3.29
+      },
+      "final": {
+        "instructions": [
+          4800000000,
+          4800000000,
+          4800000000
+        ],
+        "user_seconds": [
+          3.32,
+          3.28,
+          3.28
+        ],
+        "median_user_seconds": 3.28
+      },
+      "matching_instruction_counts": true
+    },
+    "c6": {
+      "base": {
+        "instructions": [
+          4800000000,
+          4800000000,
+          4800000000
+        ],
+        "user_seconds": [
+          1.94,
+          1.94,
+          1.94
+        ],
+        "median_user_seconds": 1.94
+      },
+      "final": {
+        "instructions": [
+          4800000000,
+          4800000000,
+          4800000000
+        ],
+        "user_seconds": [
+          1.96,
+          2.0,
+          1.94
+        ],
+        "median_user_seconds": 1.96
+      },
+      "matching_instruction_counts": true
+    }
+  }
+}

@@ -15,3 +15,5 @@ The fixed runtime displayed all three sandbox apps past their first U-mode syste
 - [Build and verification summary](evidence/checks-summary.json)
 
 Physical Tab5, keyboard entry, dictionary lookup, GPS acquisition and RF transport were `NOT RUN`.
+
+- [Merged-base PMP performance and firmware replays](runtime-refresh.md)
