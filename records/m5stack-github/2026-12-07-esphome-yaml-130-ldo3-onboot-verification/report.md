@@ -110,7 +110,7 @@ ALWAYS_ON` 的 light 在 `setup()` 之后的补写。
 
 ## 文档变更核对
 
-- `components/axp192/README.md:251`：原句 "the AXP192 only powers the display" 已改为
+- `components/axp192/README.md:252`：原句 "the AXP192 only powers the display" 已改为
   "DCDC1 supplies the ESP32-PICO-D4 ... LDO2 backlight ... LDO3 panel logic ... on_boot
   re-enables it early"，并说明 `AXP192::setup()` 关断 LDO3 的原因与修复方式；事实成立。
   唯一精度问题：`setup()` 并未"自动处理"DC1，而是不触碰（见上文 code-level）。
