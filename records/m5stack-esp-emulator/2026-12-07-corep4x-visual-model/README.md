@@ -14,3 +14,11 @@ The C157 shell uses official CAD with a centered 43.2 mm square LCD and a left-e
 - [Sanitized runtime observations](evidence/summary.json)
 
 Physical hardware, guest power delivery, and connector electrical behavior are outside this validation.
+
+## Review follow-up
+
+- Platform `m5agent/m5stack-esp-emulator @ 6620559c34554cbe39a38d98a34616ea262c6e4f`
+- Model `yuyun2000/m5stack-models @ d1abae48bf3e9507f04376b2fc4c58cdb488c9cd`
+- Result `PASS` for both browser renderers, guest frame and touch, and the inactive power cap
+- [Follow-up reproduction](report.md#review-follow-up)
+- [Follow-up evidence summary](evidence/review-fixes-summary.json)
