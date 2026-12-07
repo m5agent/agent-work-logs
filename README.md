@@ -72,6 +72,7 @@
 | --- | --- | --- | --- | --- |
 | 2026-12-07 | ESP Emulator | Tab5 #423 user-mode startup and #419 UART2 update | PASS (virtual-device validation) | [Report](records/m5stack-esp-emulator/2026-12-07-tab5-privilege-uart/) |
 | 2026-12-07 | m5stack-esp-emulator | Browser reference firmware | PASS (virtual-device startup and firmware checks) | [Report](records/m5stack-esp-emulator/2026-12-07-browser-reference-firmware/README.md) |
+| 2026-12-07 | m5stack-esp-emulator | Core P4X fallback and rear socket re-review | PASS (browser shell and Touch guest) | [Report](records/m5stack-esp-emulator/2026-12-07-corep4x-visual-fallback-review/README.md) |
 | 2026-12-07 | m5stack-esp-emulator | Core P4X exterior model and review follow-up | PASS (virtual-device visual and touch) | [Report](records/m5stack-esp-emulator/2026-12-07-corep4x-visual-model/README.md) |
 | 2026-12-06 | StackChan | #144 v1.6.2 英文按日语发音 | `REVIEW`（code-level verification；硬件/虚拟设备 `NOT RUN`） | [报告](records/stackchan/2026-12-06-issue-144-japanese-english-pronunciation/) |
 | 2026-12-06 | M5Cardputer | #17 Cardputer-ADV 漏中断后键盘事件恢复 | `PARTIAL`（virtual-device validation：stock 复现 INT 持续拉低且按键丢失；PR 版恢复按下/释放、IRQ 正常路径无重复；实机与精确竞态窗口 NOT RUN） | [查看](records/m5stack-github/2026-12-06-m5cardputer-pr17-keypad-interrupt/) |
