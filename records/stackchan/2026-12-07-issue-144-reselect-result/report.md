@@ -73,6 +73,8 @@ English 列表的首个音色，作者听到的自然英文来自另一个英文
 结论（两项结果排除了什么、修正了哪一项检查）→ 证据等级（code-level）→ 必要步骤（向服务方报告的具体
 字段、可选的新 agent 对照、过渡办法）→ 未覆盖项（硬件/虚拟设备/上游 TTS 版本历史）。
 
+已发布单条评论：https://github.com/m5stack/StackChan/issues/144#issuecomment-7485784247（issue 保持 OPEN，未关闭、未 push 上游代码）。
+
 ## 6. 未覆盖项与风险
 
 - 无实机，无法做 v1.5.1 与 v1.6.2 的听感 A/B；无 CoreS3 DUT。
