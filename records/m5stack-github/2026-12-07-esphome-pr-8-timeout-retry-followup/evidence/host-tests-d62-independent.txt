@@ -1,0 +1,54 @@
+ESPHome host-target tests, m5stack/esphome PR #8 head d62eb1fc17f0e8b2e00cb36b5b453ef51efb36f2
+Tests: 12 PR tests plus 2 independent timeout tests (code/timeout_retry_test.cpp)
+Command: PYTHONPATH=. python script/cpp_unit_test.py m5_chain_pedal
+Environment: macOS arm64, ESPHome 2026.11.0-dev checkout, host target, mock UART
+Harness note: test worktree only initialized m5_chain_base next_allowed_at/next_poll_at_
+to millis() because this host's CLOCK_MONOTONIC uptime exceeds 2^31 ms; component code unchanged.
+
+[1/3] CXX obj/src/main.cpp.o
+[2/3] CXX obj/src/m5_chain_pedal/timeout_retry_test.cpp.o
+[3/3] LINK program
+[==========] Running 14 tests from 5 test suites.
+[----------] Global test environment set-up.
+[----------] 4 tests from M5ChainPedalBinarySensorTest
+[ RUN      ] M5ChainPedalBinarySensorTest.PollReadsThePhysicalPedal
+[       OK ] M5ChainPedalBinarySensorTest.PollReadsThePhysicalPedal (88 ms)
+[ RUN      ] M5ChainPedalBinarySensorTest.LightEffectDoesNotStopButtonReads
+[       OK ] M5ChainPedalBinarySensorTest.LightEffectDoesNotStopButtonReads (1588 ms)
+[ RUN      ] M5ChainPedalBinarySensorTest.SwitchStateIsReadAtSetupThenFollowsEvents
+[       OK ] M5ChainPedalBinarySensorTest.SwitchStateIsReadAtSetupThenFollowsEvents (142 ms)
+[ RUN      ] M5ChainPedalBinarySensorTest.IgnoresOtherIndexes
+[       OK ] M5ChainPedalBinarySensorTest.IgnoresOtherIndexes (0 ms)
+[----------] 4 tests from M5ChainPedalBinarySensorTest (1819 ms total)
+[----------] 2 tests from M5ChainPedalEventTest
+[ RUN      ] M5ChainPedalEventTest.ClicksInBothWorkModes
+[       OK ] M5ChainPedalEventTest.ClicksInBothWorkModes (0 ms)
+[ RUN      ] M5ChainPedalEventTest.UnknownEventIsNotAClick
+[       OK ] M5ChainPedalEventTest.UnknownEventIsNotAClick (0 ms)
+[----------] 2 tests from M5ChainPedalEventTest (0 ms total)
+[----------] 2 tests from M5ChainPedalSelectTest
+[ RUN      ] M5ChainPedalSelectTest.ShowsTheModeReadAtSetup
+[       OK ] M5ChainPedalSelectTest.ShowsTheModeReadAtSetup (84 ms)
+[ RUN      ] M5ChainPedalSelectTest.PublishesOnlyWhenThePedalAccepts
+[       OK ] M5ChainPedalSelectTest.PublishesOnlyWhenThePedalAccepts (89 ms)
+[----------] 2 tests from M5ChainPedalSelectTest (174 ms total)
+[----------] 4 tests from M5ChainPedalTest
+[ RUN      ] M5ChainPedalTest.LedsGoOutAfterFullBrightness
+[       OK ] M5ChainPedalTest.LedsGoOutAfterFullBrightness (239 ms)
+[ RUN      ] M5ChainPedalTest.UnansweredBrightnessIsSentAgain
+[       OK ] M5ChainPedalTest.UnansweredBrightnessIsSentAgain (1150 ms)
+[ RUN      ] M5ChainPedalTest.WorkModeIsNotSaved
+[       OK ] M5ChainPedalTest.WorkModeIsNotSaved (0 ms)
+[ RUN      ] M5ChainPedalTest.RejectedSettingWarns
+[       OK ] M5ChainPedalTest.RejectedSettingWarns (76 ms)
+[----------] 4 tests from M5ChainPedalTest (1466 ms total)
+[----------] 2 tests from M5ChainPedalTimeoutTest
+[ RUN      ] M5ChainPedalTimeoutTest.BrightnessIsRetriedAfterFinalTimeout
+[       OK ] M5ChainPedalTimeoutTest.BrightnessIsRetriedAfterFinalTimeout (2824 ms)
+[ RUN      ] M5ChainPedalTimeoutTest.LedFrameIsRetriedAfterFinalTimeout
+[       OK ] M5ChainPedalTimeoutTest.LedFrameIsRetriedAfterFinalTimeout (4416 ms)
+[----------] 2 tests from M5ChainPedalTimeoutTest (7240 ms total)
+[----------] Global test environment tear-down
+[==========] 14 tests from 5 test suites ran. (10701 ms total)
+[  PASSED  ] 14 tests.
+Building unit tests: binary_sensor.m5_chain_pedal, event.m5_chain_pedal, m5_chain_pedal, select.m5_chain_pedal. Dependencies: output, uart, m5_chain_base

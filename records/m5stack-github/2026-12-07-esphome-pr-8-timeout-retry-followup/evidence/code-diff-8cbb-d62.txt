@@ -1,0 +1,80 @@
+diff --git a/esphome/components/m5_chain_base/m5_chain_base.h b/esphome/components/m5_chain_base/m5_chain_base.h
+index 57663a646..3f6532ab6 100644
+--- a/esphome/components/m5_chain_base/m5_chain_base.h
++++ b/esphome/components/m5_chain_base/m5_chain_base.h
+@@ -143,7 +143,7 @@ class M5ChainBase : public Component, public uart::UARTDevice {
+   static bool validate_packet(const uint8_t *packet, uint16_t packet_size);
+ 
+  protected:
+-  void dump_base_config();  // NOLINT(readability-identifier-naming)
++  void dump_base_config();
+ 
+   /// Called for a valid response matching the active request.
+   virtual void on_response(const ChainFrame &) {}
+@@ -152,7 +152,7 @@ class M5ChainBase : public Component, public uart::UARTDevice {
+   /// Called when the active request expires without a matching response.
+   virtual void on_request_timeout(uint8_t, uint8_t) {}
+   /// Called by the per-UART round-robin scheduler when this component is due to poll.
+-  virtual void poll_next_() {}  // NOLINT(readability-identifier-naming)
++  virtual void poll_next_() {}
+ 
+  private:
+   void register_instance_();
+@@ -164,9 +164,9 @@ class M5ChainBase : public Component, public uart::UARTDevice {
+   void handle_timeout_(uint32_t now);
+   void service_bus_(uint32_t now);
+   bool start_queued_request_(uint32_t now);
+-  static uint32_t response_timeout_for_index_(uint8_t index);  // NOLINT(readability-identifier-naming)
++  static uint32_t response_timeout_for_index_(uint8_t index);
+   /// Time the frame occupies the wire, rounded up to whole milliseconds.
+-  static uint32_t wire_time_ms_(uint16_t packet_size);  // NOLINT(readability-identifier-naming)
++  static uint32_t wire_time_ms_(uint16_t packet_size);
+ 
+   std::array<uint8_t, RECEIVE_BUFFER_SIZE> receive_buffer_{};
+   uint16_t receive_buffer_size_{0};
+diff --git a/esphome/components/m5_chain_pedal/m5_chain_pedal.cpp b/esphome/components/m5_chain_pedal/m5_chain_pedal.cpp
+index e24f130fe..049b071f5 100644
+--- a/esphome/components/m5_chain_pedal/m5_chain_pedal.cpp
++++ b/esphome/components/m5_chain_pedal/m5_chain_pedal.cpp
+@@ -280,8 +280,9 @@ void M5ChainPedal::on_request_timeout(uint8_t index, uint8_t command) {
+   // Settings and LED values are kept and resent on the next poll; a missed reading is simply dropped.
+   const PedalJob job = this->active_job_;
+   this->active_job_ = PedalJob::PEDAL_JOB_COUNT;
+-  if (job < PedalJob::PEDAL_JOB_READ_BUTTON && job != PedalJob::PEDAL_JOB_READ_SWITCH &&
+-      job != PedalJob::PEDAL_JOB_READ_WORK_MODE)
++  const bool reading = job == PedalJob::PEDAL_JOB_READ_BUTTON || job == PedalJob::PEDAL_JOB_READ_SWITCH ||
++                       job == PedalJob::PEDAL_JOB_READ_WORK_MODE;
++  if (job != PedalJob::PEDAL_JOB_COUNT && !reading)
+     this->queue_job_(job);
+   if (!this->timeout_warning_active_) {
+     ESP_LOGW(TAG, "Timeout waiting for Chain Pedal response (index=%u, command=0x%02X)", index, command);
+diff --git a/tests/components/m5_chain_pedal/test_m5_chain_pedal.cpp b/tests/components/m5_chain_pedal/test_m5_chain_pedal.cpp
+index df3d895ed..d5e3f3fd6 100644
+--- a/tests/components/m5_chain_pedal/test_m5_chain_pedal.cpp
++++ b/tests/components/m5_chain_pedal/test_m5_chain_pedal.cpp
+@@ -29,6 +29,25 @@ TEST(M5ChainPedalTest, LedsGoOutAfterFullBrightness) {
+   EXPECT_FALSE(pedal.status_has_warning());
+ }
+ 
++// The base retries twice; after that the pedal keeps the setting and sends it again
++TEST(M5ChainPedalTest, UnansweredBrightnessIsSentAgain) {
++  MockUART uart;
++  M5ChainPedal pedal;
++  pedal.set_uart_parent(&uart);
++  pedal.set_chain_index(INDEX);
++
++  const uint8_t frame[PEDAL_LED_COUNT * 3]{};
++  pedal.set_leds(frame);
++  const auto brightness = packet(cmd(m5_chain_base::ChainCommand::CHAIN_COMMAND_SET_RGB_LIGHT), {100, 0});
++  ASSERT_EQ(uart.written.size(), 1u);
++  EXPECT_EQ(uart.written[0], brightness);
++
++  // Three attempts of about 300 ms each, then the re-sent one
++  for (int i = 0; i < 150 && std::count(uart.written.begin(), uart.written.end(), brightness) < 4; i++)
++    step(pedal);
++  EXPECT_EQ(std::count(uart.written.begin(), uart.written.end(), brightness), 4);
++}
++
+ TEST(M5ChainPedalTest, WorkModeIsNotSaved) {
+   MockUART uart;
+   M5ChainPedal pedal;

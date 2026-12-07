@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-07",
+  "kind": "pr_review",
+  "overall_status": "PARTIAL",
+  "title": "m5stack/esphome #8: Chain Pedal timeout resend fix at d62eb1f",
+  "source": {
+    "issue": "",
+    "pull_request": "https://github.com/m5stack/esphome/pull/8",
+    "repository": "m5stack/esphome",
+    "base_commit": "02edef3c35d7431d0ced8b8f6932f929bb47a5d8",
+    "head_commit": "d62eb1fc17f0e8b2e00cb36b5b453ef51efb36f2",
+    "previous_head_commit": "8cbb1db0843d09cf7d1977c9e7697c03ffbb7e71"
+  },
+  "hardware": {},
+  "firmware": {},
+  "execution": {
+    "environment": "macOS arm64, ESPHome 2026.11.0-dev checkout, ESPHome host target with mock UART",
+    "task_id": "",
+    "session_id": ""
+  },
+  "checks": [
+    {
+      "name": "PR host suite at d62eb1f",
+      "status": "PASS",
+      "detail": "12/12 tests pass"
+    },
+    {
+      "name": "UnansweredBrightnessIsSentAgain at 8cbb1db",
+      "status": "FAIL",
+      "detail": "3 brightness frames, expected 4"
+    },
+    {
+      "name": "UnansweredBrightnessIsSentAgain at d62eb1f",
+      "status": "PASS",
+      "detail": "4 brightness frames"
+    },
+    {
+      "name": "Independent brightness timeout test at 8cbb1db",
+      "status": "FAIL",
+      "detail": "3 brightness frames after the final retry"
+    },
+    {
+      "name": "Independent brightness timeout test at d62eb1f",
+      "status": "PASS",
+      "detail": "at least 4 brightness frames"
+    },
+    {
+      "name": "Independent LED value timeout test at 8cbb1db",
+      "status": "FAIL",
+      "detail": "3 LED value frames after the final retry"
+    },
+    {
+      "name": "Independent LED value timeout test at d62eb1f",
+      "status": "PASS",
+      "detail": "at least 4 LED value frames"
+    },
+    {
+      "name": "Full host run at d62eb1f (12 PR + 2 independent)",
+      "status": "PASS",
+      "detail": "14/14 tests pass"
+    },
+    {
+      "name": "Other PedalJob order comparisons",
+      "status": "PASS",
+      "detail": "git grep for job < / job > in the pedal component is empty"
+    },
+    {
+      "name": "Target build at d62eb1f",
+      "status": "NOT RUN",
+      "detail": "host-only follow-up this round"
+    },
+    {
+      "name": "Virtual-device validation",
+      "status": "NOT RUN",
+      "detail": "chain-captain profile has no Chain bus or Chain Pedal peripheral model"
+    },
+    {
+      "name": "Hardware validation",
+      "status": "NOT RUN",
+      "detail": "no Chain Pedal hardware on the bench"
+    }
+  ],
+  "evidence": [
+    "evidence/host-tests-d62-suite12.txt",
+    "evidence/host-tests-d62-independent.txt",
+    "evidence/host-tests-8cbb-repro.txt",
+    "evidence/timeout-handler-d62.txt",
+    "evidence/code-diff-8cbb-d62.txt",
+    "evidence/device-service-chain-captain-profile.txt",
+    "code/timeout_retry_test.cpp",
+    "code/host-test-clock.patch"
+  ],
+  "notes": [
+    "Host test worktrees initialized m5_chain_base next_allowed_at and next_poll_at_ to millis() because the host CLOCK_MONOTONIC uptime exceeds 2^31 ms; component code was unchanged.",
+    "The fix restores the pre-reorder resend semantics for both brightness and LED value frames; no other PedalJob order-dependent comparison remains.",
+    "The author's Chain Captain run remains author-reported hardware evidence, not independently reproduced."
+  ]
+}

@@ -1,0 +1,74 @@
+ESPHome host-target tests, m5stack/esphome PR #8 previous head 8cbb1db0843d09cf7d1977c9e7697c03ffbb7e71
+Tests: the d62eb1f UnansweredBrightnessIsSentAgain test copied onto 8cbb1db, plus the 2 independent timeout tests
+Command: PYTHONPATH=. python script/cpp_unit_test.py m5_chain_pedal
+Environment: macOS arm64, ESPHome 2026.11.0-dev checkout, host target, mock UART
+Harness note: test worktree only initialized m5_chain_base next_allowed_at/next_poll_at_
+to millis() because this host's CLOCK_MONOTONIC uptime exceeds 2^31 ms; component code unchanged.
+
+[==========] Running 14 tests from 5 test suites.
+[----------] Global test environment set-up.
+[----------] 4 tests from M5ChainPedalBinarySensorTest
+[ RUN      ] M5ChainPedalBinarySensorTest.PollReadsThePhysicalPedal
+[       OK ] M5ChainPedalBinarySensorTest.PollReadsThePhysicalPedal (58 ms)
+[ RUN      ] M5ChainPedalBinarySensorTest.LightEffectDoesNotStopButtonReads
+[       OK ] M5ChainPedalBinarySensorTest.LightEffectDoesNotStopButtonReads (1287 ms)
+[ RUN      ] M5ChainPedalBinarySensorTest.SwitchStateIsReadAtSetupThenFollowsEvents
+[       OK ] M5ChainPedalBinarySensorTest.SwitchStateIsReadAtSetupThenFollowsEvents (95 ms)
+[ RUN      ] M5ChainPedalBinarySensorTest.IgnoresOtherIndexes
+[       OK ] M5ChainPedalBinarySensorTest.IgnoresOtherIndexes (0 ms)
+[----------] 4 tests from M5ChainPedalBinarySensorTest (1442 ms total)
+
+[----------] 2 tests from M5ChainPedalEventTest
+[ RUN      ] M5ChainPedalEventTest.ClicksInBothWorkModes
+[       OK ] M5ChainPedalEventTest.ClicksInBothWorkModes (0 ms)
+[ RUN      ] M5ChainPedalEventTest.UnknownEventIsNotAClick
+[       OK ] M5ChainPedalEventTest.UnknownEventIsNotAClick (0 ms)
+[----------] 2 tests from M5ChainPedalEventTest (0 ms total)
+
+[----------] 2 tests from M5ChainPedalSelectTest
+[ RUN      ] M5ChainPedalSelectTest.ShowsTheModeReadAtSetup
+[       OK ] M5ChainPedalSelectTest.ShowsTheModeReadAtSetup (85 ms)
+[ RUN      ] M5ChainPedalSelectTest.PublishesOnlyWhenThePedalAccepts
+[       OK ] M5ChainPedalSelectTest.PublishesOnlyWhenThePedalAccepts (75 ms)
+[----------] 2 tests from M5ChainPedalSelectTest (161 ms total)
+
+[----------] 4 tests from M5ChainPedalTest
+[ RUN      ] M5ChainPedalTest.LedsGoOutAfterFullBrightness
+[       OK ] M5ChainPedalTest.LedsGoOutAfterFullBrightness (187 ms)
+[ RUN      ] M5ChainPedalTest.UnansweredBrightnessIsSentAgain
+src/m5_chain_pedal/test_m5_chain_pedal.cpp:48: Failure
+Expected equality of these values:
+  std::count(uart.written.begin(), uart.written.end(), brightness)
+    Which is: 3
+  4
+
+[  FAILED  ] M5ChainPedalTest.UnansweredBrightnessIsSentAgain (10977 ms)
+[ RUN      ] M5ChainPedalTest.WorkModeIsNotSaved
+[       OK ] M5ChainPedalTest.WorkModeIsNotSaved (0 ms)
+[ RUN      ] M5ChainPedalTest.RejectedSettingWarns
+[       OK ] M5ChainPedalTest.RejectedSettingWarns (56 ms)
+[----------] 4 tests from M5ChainPedalTest (11221 ms total)
+
+[----------] 2 tests from M5ChainPedalTimeoutTest
+[ RUN      ] M5ChainPedalTimeoutTest.BrightnessIsRetriedAfterFinalTimeout
+src/m5_chain_pedal/timeout_retry_test.cpp:31: Failure
+Expected: (brightness_frames) >= (4u), actual: 3 vs 4
+
+[  FAILED  ] M5ChainPedalTimeoutTest.BrightnessIsRetriedAfterFinalTimeout (3060 ms)
+[ RUN      ] M5ChainPedalTimeoutTest.LedFrameIsRetriedAfterFinalTimeout
+src/m5_chain_pedal/timeout_retry_test.cpp:61: Failure
+Expected: (count_leds()) >= (4u), actual: 3 vs 4
+
+[  FAILED  ] M5ChainPedalTimeoutTest.LedFrameIsRetriedAfterFinalTimeout (4327 ms)
+[----------] 2 tests from M5ChainPedalTimeoutTest (7388 ms total)
+
+[----------] Global test environment tear-down
+[==========] 14 tests from 5 test suites ran. (20214 ms total)
+[  PASSED  ] 11 tests.
+[  FAILED  ] 3 tests, listed below:
+[  FAILED  ] M5ChainPedalTest.UnansweredBrightnessIsSentAgain
+[  FAILED  ] M5ChainPedalTimeoutTest.BrightnessIsRetriedAfterFinalTimeout
+[  FAILED  ] M5ChainPedalTimeoutTest.LedFrameIsRetriedAfterFinalTimeout
+
+ 3 FAILED TESTS
+Building unit tests: binary_sensor.m5_chain_pedal, event.m5_chain_pedal, m5_chain_pedal, select.m5_chain_pedal. Dependencies: m5_chain_base, output, uart

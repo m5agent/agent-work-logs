@@ -1,0 +1,33 @@
+d62eb1fc17f0e8b2e00cb36b5b453ef51efb36f2 esphome/components/m5_chain_pedal/m5_chain_pedal.cpp
+
+$ nl -ba esphome/components/m5_chain_pedal/m5_chain_pedal.cpp | sed -n "279,292p"
+   279	void M5ChainPedal::on_request_timeout(uint8_t index, uint8_t command) {
+   280	  // Settings and LED values are kept and resent on the next poll; a missed reading is simply dropped.
+   281	  const PedalJob job = this->active_job_;
+   282	  this->active_job_ = PedalJob::PEDAL_JOB_COUNT;
+   283	  const bool reading = job == PedalJob::PEDAL_JOB_READ_BUTTON || job == PedalJob::PEDAL_JOB_READ_SWITCH ||
+   284	                       job == PedalJob::PEDAL_JOB_READ_WORK_MODE;
+   285	  if (job != PedalJob::PEDAL_JOB_COUNT && !reading)
+   286	    this->queue_job_(job);
+   287	  if (!this->timeout_warning_active_) {
+   288	    ESP_LOGW(TAG, "Timeout waiting for Chain Pedal response (index=%u, command=0x%02X)", index, command);
+   289	    this->timeout_warning_active_ = true;
+   290	  }
+   291	  this->status_set_warning();
+   292	}
+
+$ git grep -n -E "job <|job >" -- esphome/components/m5_chain_pedal/
+(no order-dependent job comparisons)
+
+PedalJob enum:
+/// running light effect cannot hold the readings back.
+enum class PedalJob : uint8_t {
+  PEDAL_JOB_EVENT_MODE = 0,
+  PEDAL_JOB_SET_WORK_MODE,
+  PEDAL_JOB_READ_WORK_MODE,
+  PEDAL_JOB_READ_SWITCH,
+  PEDAL_JOB_READ_BUTTON,
+  PEDAL_JOB_BRIGHTNESS,
+  PEDAL_JOB_LEDS,
+  PEDAL_JOB_COUNT,
+};
