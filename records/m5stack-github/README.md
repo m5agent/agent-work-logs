@@ -2,6 +2,7 @@
 
 | 日期 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- |
+| 2026-12-07 | esphome #8 Chain Pedal 组件评审 | `PARTIAL`（host-level test：`pressed` 在连续 LED 帧下饿死；目标构建 PASS；当前 dev rebase 构建 FAIL；虚拟设备/实机 NOT RUN） | [查看](2026-12-07-esphome-pr-8-chain-pedal/) |
 | 2026-12-07 | esphome-yaml #130 StickC Plus LDO3 `on_boot` 修复的虚拟设备 A/B | `PASS`（virtual-device validation：加 `on_boot` 首帧为测试卡、去掉后全黑；物理硬件 NOT RUN） | [查看](2026-12-07-esphome-yaml-130-ldo3-onboot-verification/) |
 | 2026-12-06 | M5Cardputer #17 Cardputer-ADV 漏中断后键盘事件恢复 | `PARTIAL`（virtual-device validation：stock 复现 INT 持续拉低且按键丢失；PR 版恢复按下/释放、IRQ 正常路径无重复；实机与精确竞态窗口 NOT RUN） | [查看](2026-12-06-m5cardputer-pr17-keypad-interrupt/) |
 | 2026-12-01 | M5StopWatch-UserDemo #9 MCUI 迁移（V1.0） | `PARTIAL`（virtual-device validation：构建/启动/Launcher/FluidBox/表盘旋转 PASS；CI clang-format FAIL；C152-V11 与实机 NOT RUN） | [查看](2026-12-01-stopwatch-userdemo-pr-9/) |

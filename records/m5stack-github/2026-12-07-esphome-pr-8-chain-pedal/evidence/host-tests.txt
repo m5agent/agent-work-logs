@@ -1,0 +1,19 @@
+ESPHome host-target C++ tests for m5_chain_pedal
+Source: m5stack/esphome PR #8 head 2ab4731040efca7b73aa336330ba94b9e1da0ebd
+Command: PYTHONPATH=. python script/cpp_unit_test.py m5_chain_pedal
+Environment: macOS arm64, ESPHome 2026.11.0-dev checkout, host target
+
+Result: [==========] 10 tests from 4 test suites ran. (334 ms total)
+        [  PASSED  ] 10 tests.
+
+Suites: M5ChainPedalBinarySensorTest (3), M5ChainPedalEventTest (2),
+        M5ChainPedalSelectTest (2), M5ChainPedalTest (3).
+
+Harness note: m5_chain_base was locally initialized with
+`bus.next_allowed_at = millis()` when the UART bus state is created. This host's
+CLOCK_MONOTONIC has 42 days of uptime; the base branch compares the initial
+`next_allowed_at = 0` with millis() as a signed difference, so on a host with
+more than 2^31 ms uptime the first request is suppressed and 7 of the 10 tests
+fail before reaching the component. The change is test-harness only and does
+not alter the pedal code. This is a base-branch/host-clock issue, not a defect
+introduced by PR #8.

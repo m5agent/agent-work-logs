@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-07",
+  "kind": "pr_review",
+  "overall_status": "PARTIAL",
+  "title": "m5stack/esphome #8 Chain Pedal component review",
+  "source": {
+    "issue": "",
+    "pull_request": "https://github.com/m5stack/esphome/pull/8",
+    "repository": "m5stack/esphome",
+    "base_commit": "02edef3c35d7431d0ced8b8f6932f929bb47a5d8",
+    "head_commit": "2ab4731040efca7b73aa336330ba94b9e1da0ebd",
+    "base_branch": "feat-m5-chain",
+    "author": "New-Kringster",
+    "state": "open"
+  },
+  "hardware": {},
+  "firmware": {
+    "component": "m5_chain_pedal",
+    "build_target": "esp32dev",
+    "framework": "esp-idf 5.5.6",
+    "config_hash": "0xf1e80f0c",
+    "binary_bytes": 220864
+  },
+  "execution": {
+    "environment": "macOS arm64, Python 3.13.15, ESPHome 2026.11.0-dev from the PR checkout; host target unit tests with MockUART; ESP-IDF 5.5.6 target build; ESP-IDF 6.1.1 current-dev rebase build",
+    "task_id": "",
+    "session_id": ""
+  },
+  "checks": [
+    {
+      "name": "build_target_feat_m5_chain",
+      "status": "PASS",
+      "evidence": "evidence/build-esp32-target.txt",
+      "detail": "esp32dev + ESP-IDF 5.5.6; 0x35ec0 bin; RAM 13.0%; Flash 12.0%"
+    },
+    {
+      "name": "host_unit_tests_pr_suite",
+      "status": "PASS",
+      "evidence": "evidence/host-tests.txt",
+      "detail": "10/10 pass after a local m5_chain_base host-clock harness workaround; the workaround does not change pedal code"
+    },
+    {
+      "name": "host_pressed_poll_starvation",
+      "status": "FAIL",
+      "evidence": "evidence/host-pressed-starvation.txt",
+      "detail": "one LED frame per poll cycle: 10 LED requests, 0 GET_BUTTON_STATE requests; pressed never updates"
+    },
+    {
+      "name": "protocol_crosscheck_m5chain_277dcfe8",
+      "status": "PASS",
+      "evidence": "evidence/protocol-crosscheck.txt",
+      "detail": "command codes, work modes, save-flash flag, report mode and event codes match the vendor library"
+    },
+    {
+      "name": "build_current_dev_rebase",
+      "status": "FAIL",
+      "evidence": "evidence/build-current-dev.txt",
+      "detail": "m5_chain_pedal_light.h:24 get_view_internal override removed on dev 450cc2da7; ESPColorView conversion error at :26"
+    },
+    {
+      "name": "codeowners",
+      "status": "FAIL",
+      "evidence": "evidence/codeowners-check.txt",
+      "detail": "baseline check already fails; the PR-specific m5_chain_pedal/* @Jasionf line is missing"
+    },
+    {
+      "name": "virtual_device_validation",
+      "status": "NOT RUN",
+      "detail": "local Device Service exposes chain-captain, but its esp32sim.service_features has no Chain bus or Chain Pedal peripheral model"
+    },
+    {
+      "name": "hardware_validation",
+      "status": "NOT RUN",
+      "detail": "no Chain Captain or Chain Pedal on the bench; the author's Chain Captain run is the only hardware evidence"
+    }
+  ],
+  "evidence": [
+    "evidence/host-tests.txt",
+    "evidence/host-pressed-starvation.txt",
+    "evidence/build-esp32-target.txt",
+    "evidence/build-current-dev.txt",
+    "evidence/protocol-crosscheck.txt",
+    "evidence/codeowners-check.txt"
+  ],
+  "notes": [
+    "The pressed starvation is caused by the PedalJob ordering PEDAL_JOB_LEDS before PEDAL_JOB_READ_BUTTON plus the base scheduler skipping poll_next_ while a request is pending.",
+    "The light API failure is branch-wide (m5_chain_rgb and m5_chain_mono also use get_view_internal) and is not introduced by this PR alone.",
+    "Host CLOCK_MONOTONIC had 42 days of uptime; m5_chain_base compares the initial next_allowed_at=0 with millis() as a signed difference, which suppresses the first request above 2^31 ms. This is a base-branch host-clock issue."
+  ]
+}

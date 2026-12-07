@@ -1,0 +1,27 @@
+Reproduction: pressed binary sensor starves while the LED light keeps writing
+Source: m5stack/esphome PR #8 head 2ab4731; test added at
+        tests/components/m5_chain_pedal/starvation_test.cpp (see code/)
+Harness: ESPHome host target + MockUART, same rig as the PR's own tests
+
+Sequence per iteration, after the initial brightness/LED pair:
+  1. set_leds(rgb)  -> queues PEDAL_JOB_LEDS (index 5)
+  2. poll_next_()   -> queues PEDAL_JOB_READ_BUTTON (index 6)
+  3. answer the LED request; send_next_job_() runs again
+
+Observed:
+  button_reads=0 total_writes=10
+  src/m5_chain_pedal/starvation_test.cpp:34: Failure
+  Expected: (button_reads) > (0u), actual: 0 vs 0
+  [  FAILED  ] M5ChainPedalStarvationTest.PressedPollUnderContinuousLedFrames (379 ms)
+
+The 10 writes are 0x22 (brightness) and 0x20 (RGB values); none is 0xE1
+(GET_BUTTON_STATE). The PR's other 10 tests still pass.
+
+Reason: `send_next_job_()` picks the lowest pending job bit
+(m5_chain_pedal.cpp:84-94). PEDAL_JOB_BRIGHTNESS=4 and PEDAL_JOB_LEDS=5 are
+lower than PEDAL_JOB_READ_BUTTON=6 (m5_chain_pedal.h:31-41). `set_leds()`
+queues LEDS on every light frame (m5_chain_pedal.cpp:67-74), so after each LED
+response the next LED job is already pending and wins. In the real scheduler
+m5_chain_base only calls `poll_next_()` while the instance has no pending
+request, so a continuously animating light can prevent the poll from even
+being queued.

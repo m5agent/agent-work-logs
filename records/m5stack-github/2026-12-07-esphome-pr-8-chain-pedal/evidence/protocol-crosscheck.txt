@@ -1,0 +1,29 @@
+Protocol cross-check: PR #8 vs m5stack/M5Chain
+Vendor revision: 277dcfe84a5712ef1bb07299f923360c5482d107
+Files: src/ChainPedal/ChainPedal.hpp, src/ChainPedal/ChainPedal.cpp,
+       src/ChainCommon/ChainCommon.hpp, src/ChainCommon/ChainCommon.cpp
+
+Command codes (vendor -> PR):
+  0xE0 event report (vendor decodes as 0xE0) -> PEDAL_COMMAND_EVENT_REPORT
+  0xE1 GET_BUTTON_STATUS -> PEDAL_COMMAND_GET_BUTTON_STATE
+  0xE2 GET_SWITCH_STATUS -> PEDAL_COMMAND_GET_SWITCH_STATE
+  0xE3 SET_WORK_MODE     -> PEDAL_COMMAND_SET_WORK_MODE
+  0xE4 GET_WORK_MODE     -> PEDAL_COMMAND_GET_WORK_MODE
+  0xE5 SET_BUTTON_MODE   -> PEDAL_COMMAND_SET_EVENT_MODE
+
+Payloads:
+  SET_WORK_MODE: vendor {workMode, saveToFlash}; PR {mode, 0}; mode 0/1 match
+    CHAIN_PEDAL_SINGLE_MODE / CHAIN_PEDAL_SWITCH_MODE; 0 =
+    CHAIN_SAVE_FLASH_DISABLE.
+  SET_BUTTON_MODE: vendor {mode}; PR {1}; 1 = CHAIN_BUTTON_REPORT_MODE.
+  GET_BUTTON/SWITCH/WORK_MODE: no data in both.
+  Generic RGB: PR 0x20 {0, 4, r,g,b x4}; 0x22 {100, 0}; same start/count/RGB
+    layout as the existing m5_chain_key and m5_chain_tof components.
+
+Events:
+  Vendor: CHAIN_PEDAL_SINGLE_CLICK=0x0000, SWITCH_OFF=0x0400, SWITCH_ON=0x0401;
+  ChainCommon.cpp decodes val = data[7] << 8 | data[6] (low byte first).
+  PR: status=data[0], type=data[1]; type 0x04 = switch, status != 0 = on;
+  otherwise type 0/status 0 = click. Matches.
+
+No protocol mismatch found in the reviewed paths.

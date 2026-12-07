@@ -1,0 +1,24 @@
+Rebase check: PR #8 components copied onto current dev
+Source: dev 450cc2da7813f9cc5f6c155e7f35938bfd25a9cf, m5_chain_base and
+        m5_chain_pedal from PR head 2ab4731, otherwise unmodified dev
+Command: esphome compile code/pedal-build.yaml
+Target: esp32dev, framework esp-idf, ESP-IDF 6.1.1
+
+Result: FAIL
+
+m5_chain_pedal_light.h:24:23: error:
+  'esphome::light::ESPColorView esphome::m5_chain_pedal::M5ChainPedalLight::
+   get_view_internal(int32_t) const' marked 'override', but does not override
+
+m5_chain_pedal_light.h:26:97: error: could not convert '{pixel, pixel + 1,
+  pixel + 2, nullptr, effect_data_ + index, &correction_}' from
+  '<brace-enclosed initializer list>' to 'esphome::light::ESPColorView'
+
+ninja: build stopped: subcommand failed.
+ERROR ninja all size failed with exit code 1
+
+Current dev replaced get_view_internal()/ESPColorView with the
+ESPColorAccessor/BufferColorAccessor API. The PR compiles against its base
+feat-m5-chain (02edef3), which predates that change. The same old API is still
+used by m5_chain_rgb and m5_chain_mono on feat-m5-chain, so the rebase needs a
+branch-wide migration; Voice Pyramid was migrated separately in PR #7.
