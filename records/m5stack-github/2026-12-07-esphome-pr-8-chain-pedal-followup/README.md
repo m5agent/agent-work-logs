@@ -4,7 +4,7 @@
 - 结果：`PARTIAL`（host-level follow-up；无虚拟 Chain Pedal、无实机）
 - 工作类型：`pr_review`
 - 问题来源：https://github.com/m5stack/esphome/pull/8
-- 源码版本：`m5stack/esphome` PR head `8cbb1db0843d09cf7d1977c9e7697c03ffbb7e71`，上一轮 head `2ab4731040efca7b73aa336330ba94b9e1da0ebd`，base `feat-m5-chain` `02edef3c35d7431d0ced8b8f6932f929bb47a5d8`
+- 源码版本：`m5stack/esphome` PR head `8cbb1db0843d09cf7d1977c9e7697c03ffbb7e71`（复验目标；当前 head `f3b9e829a8a8b20a0284c0bb7885d876e423b284` 仅回退 `m5_chain_base` 的 NOLINT 注释），上一轮 head `2ab4731040efca7b73aa336330ba94b9e1da0ebd`，base `feat-m5-chain` `02edef3c35d7431d0ced8b8f6932f929bb47a5d8`
 - 环境：macOS arm64；ESPHome 2026.11.0-dev；ESPHome host target + mock UART；未跑目标构建
 
 ## 结论

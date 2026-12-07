@@ -2,6 +2,10 @@
 
 ## 背景与目标
 
+本轮开始时 PR head 为 `8cbb1db`。复验完成后作者又推送了 `f3b9e82`，该提交只回退
+`m5_chain_base.h` 中四个 `NOLINT(readability-identifier-naming)` 注释，`m5_chain_pedal`
+与测试没有任何差异，因此下面的结论同样适用于 `f3b9e82`。
+
 上一轮评审（PR head `2ab4731`）报告了三个问题：
 
 1. 灯效连续写帧时 `pressed` 轮询被 `PEDAL_JOB_LEDS` 优先和 base 调度门饿死；
