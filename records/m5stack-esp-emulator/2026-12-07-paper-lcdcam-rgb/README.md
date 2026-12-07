@@ -26,7 +26,8 @@ EDC Book 3.2.1 的同一原版 BIN 在 PaperDIY 显示「最近阅读 / 快速�
 - [报告](report.md)记录寄存器、修复、重放路线和边界。
 - [运行记录](run.json)记录固定版本、验证项和结果。
 - [会话摘要](evidence/session-summary.json)包括哈希、控制器计数、故障计数和停止状态。
-- 两个源码提交是可审查的补丁。复验使用原版完整 Flash，不需要另外编译应用测试工程。
+- [固定版本复验](evidence/review-head-summary.json)记录包含 C6 BLE AES 修复的最终运行时和主机检查。
+  [esp32sim 复验提交](https://github.com/m5agent/esp32sim/commit/03364af61329031e887eb508b89b079eae317c6b)，[主机复验提交](https://github.com/m5agent/m5stack-esp-emulator/commit/c8f6ec3cc9c43f90db596a7bd93bb217d2522e36)。
 
 ## 未覆盖项
 
