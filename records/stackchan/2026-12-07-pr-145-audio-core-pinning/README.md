@@ -4,7 +4,7 @@
 - 结果：`REVIEW`
 - 工作类型：`pr_review`
 - 问题来源：https://github.com/m5stack/StackChan/pull/145
-- GitHub 回复：见 `run.json` 的 `reply.comment_url`（发布后补充）
+- GitHub 回复：https://github.com/m5stack/StackChan/pull/145#issuecomment-7470724726
 - 源码版本：`m5stack/StackChan @ 9d7543d3b1048df52fd3485b09894e5fdedbc014`（PR head；base `28b9f0c8bd6acd81cb3c70f1a93c3e373b39d400`，v1.6.2）；依赖 `78/xiaozhi-esp32 @ v2.5.2`（`49b4380b3faa0ceadd28a3e78aaf0f311c46c57e`）
 - 环境：macOS；StackChan PR head 与 xiaozhi v2.5.2 只读 clone；本机 ESP-IDF 6.1 源码；Device Service 设备列表 `GET` 只读查询，未创建会话、未使用账号凭据
 
