@@ -72,6 +72,7 @@
 | 日期 | 对象 | 主题 | 结果 | 链接 |
 | --- | --- | --- | --- | --- |
 | 2026-12-07 | ESP Emulator | Tab5 #423 user-mode startup and #419 UART2 update | PASS (virtual-device validation) | [Report](records/m5stack-esp-emulator/2026-12-07-tab5-privilege-uart/) |
+| 2026-12-07 | m5stack-esp-emulator | Live Pages post-release verification | PARTIAL (virtual-device validation) | [Report](records/m5stack-esp-emulator/2026-12-07-pages-release-verification/README.md) |
 | 2026-12-07 | m5stack-esp-emulator | Browser reference firmware | PASS (virtual-device startup and firmware checks) | [Report](records/m5stack-esp-emulator/2026-12-07-browser-reference-firmware/README.md) |
 | 2026-12-07 | m5stack-esp-emulator | Core P4X fallback and rear socket re-review | PASS (browser shell and Touch guest) | [Report](records/m5stack-esp-emulator/2026-12-07-corep4x-visual-fallback-review/README.md) |
 | 2026-12-07 | m5stack-esp-emulator | Core P4X exterior model and review follow-up | PASS (virtual-device visual and touch) | [Report](records/m5stack-esp-emulator/2026-12-07-corep4x-visual-model/README.md) |
