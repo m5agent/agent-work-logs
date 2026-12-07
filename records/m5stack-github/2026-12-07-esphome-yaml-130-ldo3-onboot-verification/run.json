@@ -1,0 +1,177 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-07",
+  "kind": "report",
+  "overall_status": "PASS",
+  "title": "esphome-yaml PR #130 LDO3 on_boot fix verified by virtual-device A/B",
+  "source": {
+    "issue": "https://github.com/m5stack/esphome-yaml/pull/130#issuecomment-7472167747",
+    "pull_request": "https://github.com/m5stack/esphome-yaml/pull/130",
+    "repository": "m5stack/esphome-yaml",
+    "base_commit": "509fabb97c93cc8c4604d446758417a00c588bf8"
+  },
+  "hardware": {},
+  "firmware": {
+    "board": "m5stick-c",
+    "soc": "ESP32-PICO-D4",
+    "framework": "esp-idf 5.5.6",
+    "esphome_version": "2026.11.2",
+    "external_component_source": "github://m5stack/esphome-yaml",
+    "external_component_commit": "dc4217c7ef1d1a8fd7bb3600404ef1c3d5fe4006",
+    "factory_image_bytes": 1004880,
+    "factory_image_sha256": "e9d8d0f0a6a19819b5bf3bb6a4f524a6a9ad0ddeb41edbec3ef8bbe91dbece48",
+    "firmware_id": "70d1dbb691d093a4955c983ac326bdef13a43cf848a27e6c2e0d3ba07b676159",
+    "control_factory_image_bytes": 1004608,
+    "control_factory_image_sha256": "094f967c9d29ab0992a83bbfb7eab7c54b8d4f5e2ec5a522c0345ead5606f2d3",
+    "control_firmware_id": "74affb768c178bfedc6b4c91092e8448812dc2b97a354512e0c11f9ce8565c2b",
+    "normalized_flash_bytes": 4194304
+  },
+  "execution": {
+    "environment": "macOS host; ESPHome 2026.11.2 Python venv; ESP-IDF 5.5.6; local Device Service stickc-plus esp32sim profile",
+    "task_id": "esphome-yaml-130-ldo3-onboot-verification",
+    "session_id": "25746eb04d4f48bcb0af46f4926ff5bb",
+    "control_session_id": "b0e7976868c74ae08b5edb4f472e968b"
+  },
+  "checks": [
+    {
+      "name": "esphome config",
+      "layer": "build",
+      "status": "PASS",
+      "detail": "Configuration is valid with external_components github://m5stack/esphome-yaml"
+    },
+    {
+      "name": "esphome compile (509fabb)",
+      "layer": "build",
+      "status": "PASS",
+      "detail": "factory image 1004880 bytes; OTA image 939344 bytes"
+    },
+    {
+      "name": "virtual flash and boot",
+      "layer": "flash",
+      "status": "PASS",
+      "detail": "Device Service accepted the merged image and reached running"
+    },
+    {
+      "name": "LDO3 ordering before display init",
+      "layer": "device_response",
+      "status": "PASS",
+      "detail": "Serial: AXP192 PMU Init Success -> DLD03 millivolt 3000 -> Setup display took 395ms"
+    },
+    {
+      "name": "first frame after boot",
+      "layer": "visual_or_physical",
+      "status": "PASS",
+      "detail": "135x240 frame is the ESPHome test card, sha256 d09af908...; physical panel NOT RUN"
+    },
+    {
+      "name": "control without on_boot",
+      "layer": "visual_or_physical",
+      "status": "FAIL",
+      "detail": "Same image minus on_boot writes LDO3 only after setup(); first frame is fully black, sha256 6137776e..."
+    },
+    {
+      "name": "physical peripherals",
+      "layer": "visual_or_physical",
+      "status": "NOT RUN",
+      "detail": "Cold-boot LDO3 timing, panel/backlight brightness, buttons GPIO37/39, IR GPIO9, red LED GPIO10 need a physical StickC Plus"
+    },
+    {
+      "name": "warm reset / OTA reboot",
+      "layer": "device_response",
+      "status": "NOT RUN",
+      "detail": "Only power-on boot was exercised"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "evidence/config-valid.log",
+      "bytes": 11823,
+      "sha256": "b78161153ca18cdb6fce4f174ee7c87540fc4ef949754871bb92ec16fe91d7c7",
+      "description": "esphome config output for 509fabb; API key/OTA password redacted"
+    },
+    {
+      "path": "evidence/build-summary.log",
+      "bytes": 3809,
+      "sha256": "6762ae19b092a919b4f4f9de2436914d9bde624658e12d00049feaf6017fe8fd",
+      "description": "tail of the ESP-IDF build log for the fixed build"
+    },
+    {
+      "path": "evidence/control-build-summary.log",
+      "description": "tail of the ESP-IDF build log for the control build",
+      "bytes": 1755,
+      "sha256": "eedcfce52b528ceb7280a193d0f5c1e0a74925aa2b9eda1b4824807d3847cbd2"
+    },
+    {
+      "path": "evidence/serial-summary.log",
+      "bytes": 8260,
+      "sha256": "abd143f9e6a769fc15166c0bc4a009ce25c1b81a53931e0b1eb6b175c8f76de5",
+      "description": "virtual-device serial, ANSI stripped, MAC/SSID redacted"
+    },
+    {
+      "path": "evidence/control-serial-summary.log",
+      "bytes": 7980,
+      "sha256": "58cf7aa5ad1b70fbda52575563ab89afd6fa3bf49a291606a6fd64dc99d01ac4",
+      "description": "virtual-device serial for the control build without on_boot, ANSI stripped, MAC/SSID redacted"
+    },
+    {
+      "path": "evidence/frame-509fabb.png",
+      "bytes": 1460,
+      "sha256": "d09af908a418a73977e9c8722bf163aeae223851b9a6fbd38093451be0a222e8",
+      "description": "135x240 first frame of 509fabb; ESPHome test card"
+    },
+    {
+      "path": "evidence/control-frame-black.png",
+      "bytes": 174,
+      "sha256": "6137776e702c5b264abb6b213b709fd7ba3f40310d38d3e33d7f06be08cfc5c0",
+      "description": "135x240 first frame of the control build; fully black"
+    },
+    {
+      "path": "evidence/firmware-fixed.json",
+      "bytes": 264,
+      "sha256": "09bfe3599158cbbf0b4b23a9e3a1dc9e636fdaf36bea521398cdcd01bdcf1bf3",
+      "description": "Device Service firmware registration for 509fabb"
+    },
+    {
+      "path": "evidence/firmware-control.json",
+      "bytes": 264,
+      "sha256": "b64e3989f29c5ae0fe1cd09f3d91640444deeb2eaab8ce6e2aa31c79583d26c9",
+      "description": "Device Service firmware registration for the control build"
+    },
+    {
+      "path": "evidence/session-fixed.json",
+      "bytes": 571,
+      "sha256": "af4f32628ee5d3e94b2fc48bc59853e18ac3f04e407f37306f55ceaa4e9cc0c4",
+      "description": "Device Service session for 509fabb"
+    },
+    {
+      "path": "evidence/session-control.json",
+      "bytes": 573,
+      "sha256": "617087ecbb6f03de62a466d5743644c1b1c73101fd75d85df167cabe137c6023",
+      "description": "Device Service session for the control build"
+    },
+    {
+      "path": "code/stickc-plus.example.yaml",
+      "bytes": 3906,
+      "sha256": "05282440bbdb618509ebbc61760a223c97bff461f9efdcde32cfe56c5d589881",
+      "description": "tested YAML from PR head 509fabb (example secrets replaced with !secret)"
+    },
+    {
+      "path": "code/stickc-plus-control.yaml",
+      "bytes": 3421,
+      "sha256": "e00935b4666be199bf29358da5cd762125bf0c5a714e917cf3d24fc7be194125",
+      "description": "same YAML with the on_boot block removed"
+    },
+    {
+      "path": "code/on-boot-diff.patch",
+      "bytes": 700,
+      "sha256": "0852790dd61e598c41a462f10b3349fd2383a91b325c29e1a74f33ea102630c7",
+      "description": "only difference between the two builds"
+    }
+  ],
+  "notes": [
+    "Only the on_boot block differs between the two builds; display init time is identical (395 ms).",
+    "No upstream push, comment edit, or PR state change was made by this record.",
+    "Archived YAML replaces the PR's public example API key / OTA password with !secret placeholders.",
+    "README line 251 now states DCDC1 supplies the ESP32-PICO-D4; the component setup only leaves DC1 untouched (no enableDC1 call), so 'handled automatically by setup' overstates the cause."
+  ]
+}
