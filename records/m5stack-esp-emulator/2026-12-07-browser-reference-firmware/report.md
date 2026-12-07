@@ -63,3 +63,13 @@ counts. It contains selected behavior markers and public artifact identities.
 It excludes private run locations and raw logs. Additional published firmware
 hashes were verified at acquisition and composition level. Physical hardware,
 the full browser guest matrix, and deployment to Pages were not run.
+
+## Main update follow-up
+
+PR #431 advanced the base to `b96fba5d3bcc726bc4fc648b224d33485662c5d4`.
+The merge resolved its generated project snapshot conflict at
+`b860e4b01db5bf603f479fd058fb4d2d79a433e3`. The rebuilt Pages manifest is
+byte-identical to the tested export. All 2,282 listed assets retain their
+lengths and SHA-256 values. The browser runs above remain tied to that
+manifest and to the same hash-pinned firmware. See the
+[follow-up execution record](evidence/main-update-summary.json).
