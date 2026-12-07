@@ -1,0 +1,32 @@
+# Source: https://github.com/m5stack/M5Unit-NFC/issues/9#issuecomment-7487437494
+# Author: mfranchini, 2026-12-07T15:44:42Z (public GitHub comment, quoted as upstream evidence)
+# Excerpt only; the full comment also contains flash/partition/build info.
+
+Update: I realized that some of my earlier tests were run with the U216 unpowered, so those
+results are not valid. I have now powered the module from 5 V, with a common ground, and rerun
+the M5Unit-NFC Detect example on my ESP32-C3 SuperMini using SDA=GPIO10 and SCL=GPIO6.
+
+M5.begin() completes and the I2C adapter reports SDA=10/SCL=6. However, initialization still
+fails:
+  i2c_master_transmit_receive failed: [259] ESP_ERR_INVALID_STATE
+  Not detected ST25R3916 1E,07
+  Unit NFC init: FAIL
+The setup also reports M5StampC3U from NVS, although the Arduino board selection is
+ESP32C3_DEV. I have not established whether that affects the I2C configuration.
+
+[...]
+
+Could you advise whether this M5StampC3U autodetection is expected, and whether support can
+test my powered U216 on the reference Atom Lite setup?
+
+# Key excerpt of the attached Detect log (powered, M5.begin() path):
+
+[  2712][I][esp32-hal-i2c-ng.c:112] i2cInit(): Initializing I2C Master: num=0 sda=10 scl=6 freq=100000
+[  2713][I][adapter_i2c.cpp:116] WireImpl(): I2C SDA:10, SCL:6
+Units.add: OK
+[  2772][E][esp32-hal-i2c-ng.c:372] i2cWriteReadNonStop(): i2c_master_transmit_receive failed: [259] ESP_ERR_INVALID_STATE
+[  2773][E][Wire.cpp:532] requestFrom(): i2cWriteReadNonStop returned Error 259
+[  2942][E][unit_ST25R3916.cpp:171] begin(): Not detected ST25R3916 1E,07
+
+# Author's separate control: no M5.begin() call at all
+# (same 259 + 1E,07; board autodetection not involved)

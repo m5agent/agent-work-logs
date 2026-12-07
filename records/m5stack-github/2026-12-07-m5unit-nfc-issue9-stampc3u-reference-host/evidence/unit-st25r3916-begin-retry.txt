@@ -1,0 +1,37 @@
+# M5Unit-NFC src/unit/unit_ST25R3916.cpp (excerpts, main branch)
+# source: https://github.com/m5stack/M5Unit-NFC/blob/main/src/unit/unit_ST25R3916.cpp
+#   - begin() retry loop and gate print (:163-171)
+#   - readICIdentity() (:546-556)
+
+    }
+
+    // Wait for chip power-on to stabilize (warm boot via USB upload can leave the chip in a transient state)
+    m5::utility::delay(50);
+
+    // Chip detection with retry (warm boot may need extra time before I2C responds reliably)
+    uint8_t type{}, rev{};
+    bool detected = false;
+    for (int attempt = 0; attempt < 5; ++attempt) {
+        if (readICIdentity(type, rev) && type == VALID_IDENTIFY_TYPE && rev != 0) {
+            detected = true;
+            break;
+        }
+        m5::utility::delay(20);
+    }
+    if (!detected) {
+        M5_LIB_LOGE("Not detected ST25R3916 %02X,%02X", type, rev);
+        return false;
+    }
+
+    // Defensive reset: stop any leftover activities (RF field, transmit, receive) from
+bool UnitST25R3916::readICIdentity(uint8_t& type, uint8_t& rev)
+{
+    type = rev = 0;
+    uint8_t value{};
+    if (read_register8(REG_IC_IDENTITY, value)) {
+        type = (value >> 3) & 0x1F;
+        rev  = value & 0x07;
+        return true;
+    }
+    return false;
+}

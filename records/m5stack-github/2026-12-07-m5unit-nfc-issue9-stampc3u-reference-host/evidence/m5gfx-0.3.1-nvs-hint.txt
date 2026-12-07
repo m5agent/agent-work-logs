@@ -1,0 +1,36 @@
+# M5GFX 0.3.1 src/M5GFX.cpp (excerpts: NVS hint load, request.hint, save)
+# source: https://github.com/m5stack/M5GFX/blob/0.3.1/src/M5GFX.cpp
+
+               static_cast<unsigned>(_detect_config.fixed_board));
+      return false;
+    }
+
+#if defined (M5GFX_HAS_BOARD_DETECT)
+    static constexpr char NVS_KEY[] = "AUTODETECT";
+    std::uint32_t hint_board = 0;
+    std::uint32_t nvs_handle = 0;
+    if (0 == nvs_open(LIBRARY_NAME, NVS_READONLY, &nvs_handle))
+    {
+      nvs_get_u32(nvs_handle, NVS_KEY, static_cast<uint32_t*>(&hint_board));
+      nvs_close(nvs_handle);
+      ESP_LOGI(LIBRARY_NAME, "[Autodetect] load from NVS : board:%d", (int)hint_board);
+    }
+
+    if (0 == hint_board)
+    }
+
+    board_detect::detect_request_t request;
+    request.hint = hint_board <= UINT16_MAX
+                 ? static_cast<board_detect::board_id_t>(hint_board) : board_detect::board_id_unknown;
+    request.fallback = static_cast<board_detect::board_id_t>(_detect_config.fallback_board);
+    request.allow_reset = use_reset;
+    // Failures other than no_signature retry up to max_attempts.
+
+    // Unresolved members and failed adoption must never replace a saved hint.
+    if (board_detect::should_persist_detection(outcome, hint_board)) {
+      if (0 == nvs_open(LIBRARY_NAME, NVS_READWRITE, &nvs_handle)) {
+        ESP_LOGI(LIBRARY_NAME, "[Autodetect] save to NVS : board:%d", (int)board);
+        nvs_set_u32(nvs_handle, NVS_KEY, board);
+        nvs_close(nvs_handle);
+      }
+    }

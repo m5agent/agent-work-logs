@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-07",
+  "kind": "report",
+  "overall_status": "REVIEW",
+  "title": "M5Unit-NFC issue 9 round 7: M5StampC3U autodetection and reference-host ownership",
+  "source": {
+    "issue": "https://github.com/m5stack/M5Unit-NFC/issues/9#issuecomment-7487437494",
+    "repository": "m5stack/M5Unit-NFC",
+    "issue_number": 9,
+    "comment_author": "mfranchini",
+    "comment_created_at": "2026-12-07T15:44:42Z"
+  },
+  "hardware": {},
+  "firmware": {
+    "target": "esp32c3",
+    "arduino_esp32": "3.3.12",
+    "esp_idf": "5.5.5",
+    "m5gfx": "0.3.1",
+    "m5unified": "0.3.1",
+    "m5unit_nfc": "main",
+    "unit": "U216 (ST25R3916, I2C 0x50)",
+    "host": "ESP32-C3 SuperMini, SDA=GPIO10, SCL=GPIO6, 100 kHz",
+    "measured": {
+      "supply_v": 5.0,
+      "idle_sda_v": 3.3,
+      "idle_scl_v": 3.3
+    }
+  },
+  "execution": {
+    "environment": "m5agent macOS host, read-only source review; no U216, no Atom Lite, no ESP32-C3 on the bench",
+    "layer": "review",
+    "hardware_validation": "NOT RUN",
+    "virtual_device_validation": "NOT RUN",
+    "virtual_device_reason": "Device Service /api/v1/devices lists 45 profiles and none is ESP32-C3; the ST25R3916 unit profile is admitted on cores3 only and is a deterministic I2C fixture (always ACKs, fixed 0x2A)"
+  },
+  "checks": [
+    {
+      "name": "M5GFX C3 family detector",
+      "layer": "review",
+      "status": "PASS",
+      "detail": "src/board_detect/m5/esp32c3.inl 0.3.1: signature true when USB Serial/JTAG SOF advances; confirm unconditionally assigns desc_stampc3u. Any native-USB ESP32-C3 is reported as board 135."
+    },
+    {
+      "name": "M5GFX NVS hint flow",
+      "layer": "review",
+      "status": "PASS",
+      "detail": "src/M5GFX.cpp:935-942 loads AUTODETECT as a hint; :988 passes request.hint; detection re-runs; :1034 persists. The NVS line is not a cached decision."
+    },
+    {
+      "name": "M5Unified board 135 side effects",
+      "layer": "review",
+      "status": "PASS",
+      "detail": "C3 fallback returns board_M5StampC3U (M5Unified.inl:1571); C3 I2C pin table empty (:180-181); _setup_pinmap falls back to the board_unknown row of 255s (:197, :508-529); only pin action is GPIO9 input_pullup (:1901); GPIO2 is the RGB LED pin (:269). No effect on GPIO10/6."
+    },
+    {
+      "name": "author no-M5.begin control",
+      "layer": "review",
+      "status": "PASS",
+      "detail": "Same 259 + 1E,07 without M5.begin(), so board autodetection cannot be causal (author evidence, 2026-12-07)."
+    },
+    {
+      "name": "powered Detect log interpretation",
+      "layer": "review",
+      "status": "PASS",
+      "detail": "readICIdentity() zeroes type/rev on entry (unit_ST25R3916.cpp:546-556); one 259 line and a final 1E,07 mean the last of five attempts completed and returned 0xF7."
+    },
+    {
+      "name": "author unit on reference Atom Lite",
+      "layer": "hardware",
+      "status": "NOT RUN",
+      "detail": "No U216, Atom Lite or ESP32-C3 available here; must be arranged with M5Stack support or the maintainer who produced the reference trace."
+    },
+    {
+      "name": "virtual-device reproduction",
+      "layer": "device_response",
+      "status": "NOT RUN",
+      "detail": "No ESP32-C3 profile; NFC unit fixture is deterministic and cannot produce a NACK or a constant non-register byte."
+    },
+    {
+      "name": "withdrawn attribution",
+      "layer": "review",
+      "status": "PASS",
+      "detail": "Intermittent NACK/endTx=5 attribution to the module is withdrawn for runs the author now reports as unpowered; WROOM-32U power state requested."
+    }
+  ],
+  "limits": [
+    "code-level verification only",
+    "no electrical measurement or edge capture during a transaction",
+    "author's unit not tested on a known-good host"
+  ]
+}

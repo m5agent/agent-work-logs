@@ -1,0 +1,76 @@
+# M5Unified 0.3.1 src/M5Unified.inl (excerpts)
+# source: https://github.com/m5stack/M5Unified/blob/0.3.1/src/M5Unified.inl
+
+## :197  board_unknown row of _pin_table_i2c_ex_in (all 255)
+{ board_t::board_unknown      , 255        ,255         , 255        ,255 },
+
+## :178-183  C3 section of the internal/external I2C pin table is empty
+{ board_t::board_M5PowerHub   , 255        ,       255 , GPIO_NUM_1 ,GPIO_NUM_2  },
+{ board_t::board_M5ChainCaptain,GPIO_NUM_17,GPIO_NUM_18, 255        ,255         },
+#elif defined (CONFIG_IDF_TARGET_ESP32C3)
+#elif defined (CONFIG_IDF_TARGET_ESP32C6)
+{ board_t::board_M5UnitC6L     ,GPIO_NUM_4 ,GPIO_NUM_5 , GPIO_NUM_4 ,GPIO_NUM_5  },
+{ board_t::board_ArduinoNessoN1,GPIO_NUM_4 ,GPIO_NUM_5 , GPIO_NUM_4 ,GPIO_NUM_5  },
+
+## :265-272  board 135 RGB LED pin (GPIO2)
+{ board_t::board_M5CardputerADV,GPIO_NUM_21 },
+{ board_t::board_M5PaperColor , GPIO_NUM_21 },
+#elif defined (CONFIG_IDF_TARGET_ESP32C3)
+{ board_t::board_M5StampC3    , GPIO_NUM_2  },
+{ board_t::board_M5StampC3U   , GPIO_NUM_2  },
+#elif defined (CONFIG_IDF_TARGET_ESP32C6)
+{ board_t::board_M5NanoC6     , GPIO_NUM_20 },
+{ board_t::board_M5UnitC6L    , GPIO_NUM_2  },
+
+## :1568-1573  C3 compile-time fallback board
+    if (m5gfx::get_pkg_ver() == 1) { return board_t::board_M5StampS3Mini; }
+    return board_t::board_M5StampS3;
+#elif defined (CONFIG_IDF_TARGET_ESP32C3)
+    return board_t::board_M5StampC3U;
+#elif defined (CONFIG_IDF_TARGET_ESP32C6) || defined (CONFIG_IDF_TARGET_ESP32H2) || defined (CONFIG_IDF_TARGET_ESP32C5)
+    // Package-only Stamp suggestions arrive as detector candidates. Do not
+
+## :508-529  _setup_pinmap copies the first matching row, else the board_unknown row
+    if (id == board_t::board_M5Tab5X) {
+      id = board_t::board_M5Tab5;
+    }
+
+    constexpr const std::pair<const void*, size_t> tbl[] = {
+      { _pin_table_i2c_ex_in, sizeof(_pin_table_i2c_ex_in[0]) },
+      { _pin_table_port_bc, sizeof(_pin_table_port_bc[0]) },
+      { _pin_table_port_de, sizeof(_pin_table_port_de[0]) },
+      { _pin_table_sd, sizeof(_pin_table_sd[0]) },
+      { _pin_table_other0, sizeof(_pin_table_other0[0]) },
+      { _pin_table_other1, sizeof(_pin_table_other1[0]) },
+      { _pin_table_mbus, sizeof(_pin_table_mbus[0]) },
+    };
+
+    int8_t* dst = _get_pin_table;
+    for (auto &p : tbl) {
+      const uint8_t* t = (uint8_t*)p.first;
+      size_t len = p.second;
+      while (t[0] != id && t[0] != board_t::board_unknown) { t += len; }
+      memcpy(dst, &t[1], len - 1);
+      dst += len - 1;
+    }
+
+## :1586-1595  _setup_i2c reads pin table (255 => no bus opened)
+  void M5Unified::_setup_i2c(board_t board)
+  {
+#if defined (M5UNIFIED_PC_BUILD)
+    (void)board;
+#else
+
+    gpio_num_t in_scl = (gpio_num_t)getPin(pin_name_t::in_i2c_scl);
+    gpio_num_t in_sda = (gpio_num_t)getPin(pin_name_t::in_i2c_sda);
+    gpio_num_t ex_scl = (gpio_num_t)getPin(pin_name_t::ex_i2c_scl);
+    gpio_num_t ex_sda = (gpio_num_t)getPin(pin_name_t::ex_i2c_sda);
+
+## :1898-1904  board 135 button pin action in _begin()
+      m5gfx::pinMode(GPIO_NUM_3, m5gfx::pin_mode_t::input_pullup);
+      break;
+
+    case board_t::board_M5StampC3U:
+      m5gfx::pinMode(GPIO_NUM_9, m5gfx::pin_mode_t::input_pullup);
+      break;
+
