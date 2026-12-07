@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-07",
+  "kind": "issue",
+  "overall_status": "REVIEW",
+  "title": "StackChan v1.6.2 English read with Japanese pronunciation: reselect-and-save keeps symptom",
+  "source": {
+    "issue": "https://github.com/m5stack/StackChan/issues/144",
+    "pull_request": "",
+    "repository": "https://github.com/m5stack/StackChan",
+    "base_commit": "28b9f0c8bd6acd81cb3c70f1a93c3e373b39d400",
+    "upstream": [
+      "https://github.com/78/xiaozhi-esp32/tree/v2.5.2",
+      "https://xiaozhi.me/"
+    ]
+  },
+  "hardware": {
+    "device": "M5Stack StackChan CoreS3",
+    "present": false,
+    "notes": "No physical unit; pronunciation is produced by upstream TTS before audio reaches the device"
+  },
+  "firmware": {
+    "target": "M5Stack StackChan (ESP32-S3)",
+    "build": "NOT RUN",
+    "flash": "NOT RUN",
+    "image_sha256": "",
+    "source_commit": "28b9f0c8",
+    "notes": "v1.6.2 (0808a479) diff has no TTS/language logic; pins xiaozhi-esp32 v2.5.2 and replaces audio/camera drivers"
+  },
+  "execution": {
+    "environment": "macOS; read-only clone of m5stack/StackChan at 28b9f0c8; read-only local Device Service device-list query; no xiaozhi account credentials used",
+    "task_id": "",
+    "session_id": ""
+  },
+  "author_followup": {
+    "comment_url": "https://github.com/m5stack/StackChan/issues/144#issuecomment-7485605519",
+    "settings": "Language: Japanese, Voice: Kazune",
+    "reselect_saved": true,
+    "reselect_result": "symptom unchanged; English still read with katakana pronunciation",
+    "language_english_result": "natural, native-like English (voice is reset to the first English voice by the app)"
+  },
+  "analysis": {
+    "closed_candidate": "stale stored language/tts_voice: the app save posts language and tts_voice straight to the upstream agent config endpoint, so the server holds the current Japanese key and Kazune voice_id",
+    "corrected_previous_check": "switching Language in app 1.2.x resets the voice to the first voice of the new language, so the English test compared a different voice",
+    "remaining_candidates": [
+      "the serving behind the same voice_id changed between the two runs",
+      "the Japanese language value now forces Japanese phonology on Latin text"
+    ],
+    "not_distinguishable": "upstream TTS implementation and its version history are not in this repository; live voice catalog requires an account token"
+  },
+  "checks": [
+    {
+      "name": "Issue state and reply ownership",
+      "command": "gh issue view 144 -R m5stack/StackChan --json comments,state",
+      "status": "PASS",
+      "detail": "OPEN; 4 comments; latest is author JP1RAP reporting new results; no org-member reply after it; new comment is not a bare thanks"
+    },
+    {
+      "name": "App save posts language and tts_voice upstream",
+      "command": "nl -ba app/lib/view/popup/edit_agent.dart | sed -n '196,217p'; nl -ba app/lib/util/xiao_zhi_util.dart | sed -n '363,367p'; nl -ba app/lib/model/XiaoZhi/agent_create.dart | sed -n '62,66p'",
+      "status": "PASS",
+      "detail": "POST api/agents/{id}/config with data {tts_voice, language}; reselect-and-save therefore rewrites both upstream fields"
+    },
+    {
+      "name": "Language change resets voice selection",
+      "command": "nl -ba app/lib/view/popup/edit_agent.dart | sed -n '69p;103,111p;444p'",
+      "status": "PASS",
+      "detail": "ever(selectedLanguage) -> _updateTtsVoiceList -> selectedTtsVoice = ttsList.first"
+    },
+    {
+      "name": "Edit form fallback and voice rebind",
+      "command": "nl -ba app/lib/view/popup/edit_agent.dart | sed -n '130,134p;147,154p'",
+      "status": "PASS",
+      "detail": "Stored language absent from catalog falls back to first key; voice matched by voice_id"
+    },
+    {
+      "name": "v1.6.2 diff scope",
+      "command": "git show --stat 0808a479; git show 0808a479 | grep -E '^[+-].*(tts|TTS|language|Language|voice|Voice)'",
+      "status": "PASS",
+      "detail": "52 files changed; only wake-word model rename matches the TTS grep; no language/TTS request logic"
+    },
+    {
+      "name": "Server config forwarding",
+      "command": "nl -ba server/internal/xiaozhi/xiaozhi.go | sed -n '718,739p'",
+      "status": "PASS",
+      "detail": "StackChan World BFF forwards language/tts_voice to upstream api/agents/{id}/config; TTS synthesis itself is not in this repository"
+    },
+    {
+      "name": "Local Device Service StackChan profile",
+      "command": "local Device Service /api/v1/devices read-only query",
+      "status": "PASS",
+      "detail": "stackchan present: esp32sim backend, board m5stack-stackchan, 320x240, backend_ready; no bound agent/voice"
+    },
+    {
+      "name": "Upstream TTS comparison",
+      "command": "n/a",
+      "status": "NOT RUN",
+      "detail": "TTS service is not public and not in this repository; live voice catalog requires an account token (not used)"
+    },
+    {
+      "name": "Virtual-device validation",
+      "command": "n/a",
+      "status": "NOT RUN",
+      "detail": "Phoneme choice happens in cloud TTS before audio reaches the device; no bound agent/voice in the local profile"
+    },
+    {
+      "name": "Hardware validation",
+      "command": "n/a",
+      "status": "NOT RUN",
+      "detail": "No CoreS3/StackChan DUT attached; no acoustic A/B of v1.5.1 and v1.6.2"
+    }
+  ],
+  "limits": [
+    "code-level verification only; no hardware or virtual-device run",
+    "upstream TTS behaviour between the two runs cannot be confirmed from public source",
+    "app-side citations cover 1.2.8+32, not the author's 1.2.13 build",
+    "no listening comparison; conclusions concern code paths and configuration flow"
+  ],
+  "reply": {
+    "comment_url": "（发布后补充）",
+    "language": "en",
+    "status": "POSTED"
+  }
+}
