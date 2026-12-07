@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [Core P4X PR #430 final review](records/m5stack-esp-emulator/2026-12-07-pr430-final-review/README.md)
 - [PaperDIY / PaperS3 EPDiy RGB 显示修复](records/m5stack-esp-emulator/2026-12-07-paper-lcdcam-rgb/README.md)
 - [Pages PR #421 qualification review](records/m5stack-esp-emulator/2026-12-05-pr421-pages-qualification/README.md)
 - [Basic v2.7 firmware evidence identity](records/m5stack-esp-emulator/2026-12-07-issue422-firmware-evidence/README.md)
