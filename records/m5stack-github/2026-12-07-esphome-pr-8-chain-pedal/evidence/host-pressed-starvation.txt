@@ -3,25 +3,33 @@ Source: m5stack/esphome PR #8 head 2ab4731; test added at
         tests/components/m5_chain_pedal/starvation_test.cpp (see code/)
 Harness: ESPHome host target + MockUART, same rig as the PR's own tests
 
-Sequence per iteration, after the initial brightness/LED pair:
-  1. set_leds(rgb)  -> queues PEDAL_JOB_LEDS (index 5)
-  2. poll_next_()   -> queues PEDAL_JOB_READ_BUTTON (index 6)
-  3. answer the LED request; send_next_job_() runs again
+Two variants, both after the initial brightness/LED pair:
 
-Observed:
-  button_reads=0 total_writes=10
-  src/m5_chain_pedal/starvation_test.cpp:34: Failure
-  Expected: (button_reads) > (0u), actual: 0 vs 0
-  [  FAILED  ] M5ChainPedalStarvationTest.PressedPollUnderContinuousLedFrames (379 ms)
+A. QueuedButtonPollLosesToLedJob
+   Each iteration: set_leds(rgb), then poll_next_() by hand even though a LED
+   request is on the wire, then answer the LED request.
+   Observed: queued: button_reads=0 total_writes=10
+   [  FAILED  ] M5ChainPedalStarvationTest.QueuedButtonPollLosesToLedJob
+   The button read is queued but the LED job (priority 5) always wins over
+   READ_BUTTON (priority 6).
 
-The 10 writes are 0x22 (brightness) and 0x20 (RGB values); none is 0xE1
-(GET_BUTTON_STATE). The PR's other 10 tests still pass.
+B. SchedulerNeverPollsWhileLedFramesKeepBusy
+   Each iteration: set_leds(rgb) first, then call poll_next_() only if
+   !pedal.request_pending(), mirroring m5_chain_base::service_bus_'s gate.
+   Observed: scheduler: button_reads=0 total_writes=10
+   [  FAILED  ] M5ChainPedalStarvationTest.SchedulerNeverPollsWhileLedFramesKeepBusy
+   The LED frame is already in flight every time the gate is checked, so
+   poll_next_() is never called at all.
+
+The 10 writes in each run are 0x22 (brightness) and 0x20 (RGB values); none is
+0xE1 (GET_BUTTON_STATE). The PR's other 10 tests still pass.
 
 Reason: `send_next_job_()` picks the lowest pending job bit
 (m5_chain_pedal.cpp:84-94). PEDAL_JOB_BRIGHTNESS=4 and PEDAL_JOB_LEDS=5 are
 lower than PEDAL_JOB_READ_BUTTON=6 (m5_chain_pedal.h:31-41). `set_leds()`
 queues LEDS on every light frame (m5_chain_pedal.cpp:67-74), so after each LED
-response the next LED job is already pending and wins. In the real scheduler
-m5_chain_base only calls `poll_next_()` while the instance has no pending
-request, so a continuously animating light can prevent the poll from even
-being queued.
+response the next LED job is already pending and wins. Separately, the only
+place that queues READ_BUTTON is `poll_next_()` (m5_chain_pedal.cpp:76-82),
+and m5_chain_base::service_bus_ skips poll_next_() for an instance with a
+pending request. With a multi-hop chain the LED round trip can exceed the light
+effect interval, so the gate can stay closed indefinitely.

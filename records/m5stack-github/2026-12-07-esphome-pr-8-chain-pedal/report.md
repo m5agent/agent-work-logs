@@ -20,9 +20,13 @@
      `PEDAL_JOB_BRIGHTNESS=4`、`PEDAL_JOB_LEDS=5` 排在
      `PEDAL_JOB_READ_BUTTON=6` 之前；`send_next_job_()` 取最低 pending 位；
      `set_leds()` 每帧都会重新置 `PEDAL_JOB_LEDS`。灯效运行时，LED 响应回来时下一个
-     LED job 已经在排队，按钮轮询永远排不上；此外 base 调度器在实例
-     `request_pending_` 时不会调用 `poll_next_()`，按钮轮询可能根本不会入队。
-     host 复现：10 次 LED 请求、0 次 `GET_BUTTON_STATE`，`pressed` 不更新。
+     LED job 已经在排队，按钮轮询即使入队也排不上。另一个独立问题是按钮轮询唯一的
+     入队点是 `poll_next_()`，而 base 调度器在实例 `request_pending_` 时不会调用
+     它；多跳链上 LED 往返时间可能大于灯效帧周期，这个门会一直关着。
+     host 复现两种变体：手动入队时 0 次按钮读；按 base 调度器门建模时
+     `poll_next_()` 从不被调用。两者都是 10 次 LED 请求、0 次
+     `GET_BUTTON_STATE`，`pressed` 不更新。修复需要同时给按钮读独立的到期时间
+     （不能只依赖 `poll_next_`）并把它排在 LED 帧任务之前。
   2. **灯组件仍用 2026.11 之前的 AddressableLight API。**
      `m5_chain_pedal_light.h:24` 的 `get_view_internal()` / `ESPColorView` 在当前
      `dev`（`450cc2da7`）已不存在，重新基于 dev 构建会在第 24 行报
@@ -75,7 +79,7 @@
 | build (target, feat-m5-chain) | PASS | esp32dev + ESP-IDF 5.5.6 编译成功，bin/RAM/Flash 见 `evidence/build-esp32-target.txt` |
 | build (current dev rebase) | FAIL | `m5_chain_pedal_light.h:24` 旧 API，见 `evidence/build-current-dev.txt` |
 | host unit tests (PR suite) | PASS | 10/10，见 `evidence/host-tests.txt` |
-| host pressed-poll starvation | FAIL | 10 LED 请求 / 0 按钮请求，见 `evidence/host-pressed-starvation.txt` |
+| host pressed-poll starvation | FAIL | 两种变体均为 10 LED 请求 / 0 按钮请求，见 `evidence/host-pressed-starvation.txt` |
 | protocol cross-check | PASS | 命令码、载荷、事件位与 `M5Chain@277dcfe8` 一致 |
 | codeowners | FAIL | 基线已失败；新增组件行缺失 |
 | virtual-device | NOT RUN | Device Service 有 `chain-captain` profile，但 `service_features` 无 Chain 总线/Pedal 外设模型 |
@@ -94,6 +98,8 @@
 ## 风险与回滚
 
 - 只读评审，无代码、无仓库改动、无 push。
-- 建议修复方向：把 `PEDAL_JOB_READ_BUTTON` 调到 `PEDAL_JOB_BRIGHTNESS` /
-  `PEDAL_JOB_LEDS` 之前（例如放在 READ_SWITCH 之后），或让轮询优先于帧任务；
+- 建议修复方向：给 `pressed` 读一个独立的到期时间（例如在 `set_leds()`/`loop()`
+  里按 `millis()` 与 `get_update_interval()` 入队），不要只依赖 `poll_next_()`；
+  同时把 `PEDAL_JOB_READ_BUTTON` 调到 `PEDAL_JOB_BRIGHTNESS` /
+  `PEDAL_JOB_LEDS` 之前（例如放在 READ_SWITCH 之后）。
   灯组件按 `ESPColorAccessor`/`BufferColorAccessor` 迁移；重新生成 CODEOWNERS。

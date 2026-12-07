@@ -20,10 +20,16 @@ One functional issue and two non-blocking gaps remain:
    `PEDAL_JOB_LEDS` (5) is ordered before `PEDAL_JOB_READ_BUTTON` (6), and
    `send_next_job_()` always picks the lowest pending job. A light effect
    queues a new LED job on every frame, so the LED job is always pending and
-   wins over the button poll; the base scheduler also skips `poll_next_()`
-   while the instance has a pending request. Reproduced on the PR's own host
-   harness: 10 LED requests, 0 `GET_BUTTON_STATE` requests, `pressed` never
-   updates. The click event still works because it is unsolicited.
+   wins over the button poll; separately, the only queue point for
+   `READ_BUTTON` is `poll_next_()`, and the base scheduler skips
+   `poll_next_()` while the instance has a pending request. Reproduced on the
+   PR's own host harness with two variants: (a) poll queued by hand while a LED
+   request is in flight — 0 button reads; (b) the base scheduler gate modelled
+   — the poll is never called. Both give 10 LED requests and 0
+   `GET_BUTTON_STATE`; `pressed` never updates. The click event still works
+   because it is unsolicited. The fix needs both an independent due time for
+   the button read (not only `poll_next_`) and a priority above the LED frame
+   jobs.
 2. **Forward compatibility (not introduced by this PR alone).**
    `m5_chain_pedal_light.h:24` uses the pre-2026.11 `get_view_internal()` /
    `ESPColorView` API. It compiles on `feat-m5-chain` but fails on current
@@ -43,8 +49,9 @@ One functional issue and two non-blocking gaps remain:
 - Host tests: 10/10 pass with the PR's own suite after a local base-clock
   workaround; the workaround is a `m5_chain_base` host-clock issue, not a
   pedal change.
-- Starvation reproduction: `button_reads=0 total_writes=10` with one LED frame
-  per poll cycle.
+- Starvation reproduction: two host tests (`QueuedButtonPollLosesToLedJob` and
+  `SchedulerNeverPollsWhileLedFramesKeepBusy`) both give
+  `button_reads=0 total_writes=10` with one LED frame per poll cycle.
 - Rebase build: current `dev` + the two Chain components fails at
   `m5_chain_pedal_light.h:24` / `:26`.
 - Protocol table: all Pedal command codes and payloads match the vendor

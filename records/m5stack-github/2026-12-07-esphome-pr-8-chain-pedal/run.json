@@ -44,7 +44,7 @@
       "name": "host_pressed_poll_starvation",
       "status": "FAIL",
       "evidence": "evidence/host-pressed-starvation.txt",
-      "detail": "one LED frame per poll cycle: 10 LED requests, 0 GET_BUTTON_STATE requests; pressed never updates"
+      "detail": "two variants (poll queued by hand, and the base scheduler gate modelled): 10 LED requests, 0 GET_BUTTON_STATE requests; pressed never updates"
     },
     {
       "name": "protocol_crosscheck_m5chain_277dcfe8",
@@ -84,7 +84,7 @@
     "evidence/codeowners-check.txt"
   ],
   "notes": [
-    "The pressed starvation is caused by the PedalJob ordering PEDAL_JOB_LEDS before PEDAL_JOB_READ_BUTTON plus the base scheduler skipping poll_next_ while a request is pending.",
+    "The pressed starvation has two causes: PedalJob orders LED frames before READ_BUTTON, and the only queue point is poll_next_(), which the base scheduler skips while the instance has a pending request. The fix needs an independent due time plus a higher priority.",
     "The light API failure is branch-wide (m5_chain_rgb and m5_chain_mono also use get_view_internal) and is not introduced by this PR alone.",
     "Host CLOCK_MONOTONIC had 42 days of uptime; m5_chain_base compares the initial next_allowed_at=0 with millis() as a signed difference, which suppresses the first request above 2^31 ms. This is a base-branch host-clock issue."
   ]
