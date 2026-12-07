@@ -69,6 +69,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 链接 |
 | --- | --- | --- | --- | --- |
+| 2026-12-07 | ESP Emulator | Tab5 #423 user-mode startup and #419 UART2 update | PASS (virtual-device validation) | [Report](records/m5stack-esp-emulator/2026-12-07-tab5-privilege-uart/) |
 | 2026-12-07 | m5stack-esp-emulator | Browser reference firmware | PASS (virtual-device startup and firmware checks) | [Report](records/m5stack-esp-emulator/2026-12-07-browser-reference-firmware/README.md) |
 | 2026-12-07 | m5stack-esp-emulator | Core P4X exterior model | PASS (virtual-device visual and touch) | [Report](records/m5stack-esp-emulator/2026-12-07-corep4x-visual-model/README.md) |
 | 2026-12-06 | StackChan | #144 v1.6.2 英文按日语发音 | `REVIEW`（code-level verification；硬件/虚拟设备 `NOT RUN`） | [报告](records/stackchan/2026-12-06-issue-144-japanese-english-pronunciation/) |
