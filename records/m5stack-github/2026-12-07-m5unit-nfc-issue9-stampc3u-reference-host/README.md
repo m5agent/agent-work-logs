@@ -4,6 +4,7 @@
 - 结果：`REVIEW`（code-level 复核；物理硬件与 virtual-device 均 `NOT RUN`）
 - 工作类型：`issue_reply`
 - 问题来源：<https://github.com/m5stack/M5Unit-NFC/issues/9#issuecomment-7487437494>
+- 本轮回复：<https://github.com/m5stack/M5Unit-NFC/issues/9#issuecomment-7487728088>
 - 上游仓库：`m5stack/M5Unit-NFC`（issue 保持 OPEN，仅回帖）
 - 引用源码：M5GFX `0.3.1`、M5Unified `0.3.1`、M5Unit-NFC `main`（`src/unit/unit_ST25R3916.cpp`）、
   U216 原理图文本（`m5stack-schematics-text`）
