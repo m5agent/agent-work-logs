@@ -1,0 +1,22 @@
+diff --git a/esphome/components/m5_chain_base/m5_chain_base.cpp b/esphome/components/m5_chain_base/m5_chain_base.cpp
+index 99022046f..3d352dfbd 100644
+--- a/esphome/components/m5_chain_base/m5_chain_base.cpp
++++ b/esphome/components/m5_chain_base/m5_chain_base.cpp
+@@ -37,6 +37,8 @@ static ChainBusState *get_bus_state(uart::UARTComponent *parent, bool create) {
+     for (auto &bus : chain_buses) {
+       if (bus.parent == nullptr) {
+         bus.parent = parent;
++        // Host-test only: CLOCK_MONOTONIC uptime exceeds 2^31 ms here.
++        bus.next_allowed_at = millis();
+         return &bus;
+       }
+     }
+@@ -62,6 +64,8 @@ void M5ChainBase::register_instance_() {
+   for (auto &instance : chain_instances) {
+     if (instance == nullptr) {
+       instance = this;
++      // Host-test only: an initial next_poll_at_=0 is a future time under signed comparison here.
++      this->next_poll_at_ = millis();
+       if (get_bus_state(this->parent_, true) == nullptr) {
+         ESP_LOGW(TAG, "Too many M5Stack Chain UART buses; requests may not be scheduled");
+       }
