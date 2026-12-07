@@ -1,0 +1,49 @@
+# ESP-IDF 6.1 source references for the PR's FPU-pinning premise
+# time: 2026-12-07T03:20:04Z
+# checkout: components/freertos/FreeRTOS-Kernel (vendored in ESP-IDF 6.1)
+
+## portable/xtensa/portasm.S:748-756 (_frxt_coproc_exc_hook)
+    /* CP operations are incompatible with unpinned tasks. Thus we pin the task
+    to the current running core. */
+    movi    a3, pxCurrentTCBs
+    addx4   a3, a2, a3
+    l32i    a3, a3, 0                       /* a3 = pxCurrentTCBs[xCurCoreID] */
+    movi    a4, offset_xCoreID
+    l32i    a4, a4, 0                       /* a4 = offset_xCoreID */
+    add     a3, a3, a4                      /* a3 = &TCB.xCoreID */
+    s32i    a2, a3, 0                       /* TCB.xCoreID = xCurCoreID */
+
+## portable/xtensa/port.c:68-71
+const DRAM_ATTR uint32_t offset_cpsa = XT_CP_SIZE;  /* Offset to start of the CPSA area on the stack. See uxInitialiseStackCPSA(). */
+#if configNUM_CORES > 1
+/* Offset to TCB_t.xCoreID member. Used to pin unpinned tasks that use the FPU. */
+const DRAM_ATTR uint32_t offset_xCoreID = offsetof(StaticTask_t, xDummyCoreID);
+
+## include/freertos/task.h:517-524 (xTaskCreateStaticPinnedToCore prototype)
+        extern TaskHandle_t xTaskCreateStaticPinnedToCore( TaskFunction_t pxTaskCode,
+                                                           const char * const pcName,
+                                                           const uint32_t ulStackDepth,
+                                                           void * const pvParameters,
+                                                           UBaseType_t uxPriority,
+                                                           StackType_t * const pxStackBuffer,
+                                                           StaticTask_t * const pxTaskBuffer,
+                                                           const BaseType_t xCoreID );
+
+## esp_additions/freertos_tasks_c_additions.h:157-161 (core-id assertion)
+                                        const BaseType_t xCoreID )
+    {
+        BaseType_t xReturn;
+
+        configASSERT( taskVALID_CORE_ID( xCoreID ) == pdTRUE || xCoreID == tskNO_AFFINITY );
+
+## FreeRTOS-Kernel/tasks.c:1122-1131 (unicore ignores xCoreID)
+    pxNewTCB->uxPriority = uxPriority;
+    #if ( configNUMBER_OF_CORES > 1 )
+    {
+        pxNewTCB->xCoreID = xCoreID;
+    }
+    #else /* configNUMBER_OF_CORES > 1 */
+    {
+        /* Avoid compiler warning about unreferenced parameter. */
+        ( void ) xCoreID;
+    }

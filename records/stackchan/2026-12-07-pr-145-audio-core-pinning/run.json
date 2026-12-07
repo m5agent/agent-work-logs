@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-07",
+  "kind": "pr_review",
+  "overall_status": "REVIEW",
+  "title": "StackChan PR #145: pin Opus decode and AFE fetch tasks to core 1",
+  "source": {
+    "issue": "",
+    "pull_request": "https://github.com/m5stack/StackChan/pull/145",
+    "repository": "https://github.com/m5stack/StackChan",
+    "base_commit": "28b9f0c8bd6acd81cb3c70f1a93c3e373b39d400",
+    "head_commit": "9d7543d3b1048df52fd3485b09894e5fdedbc014",
+    "upstream": [
+      "https://github.com/78/xiaozhi-esp32/tree/v2.5.2",
+      "https://github.com/78/xiaozhi-esp32/commit/49b4380b3faa0ceadd28a3e78aaf0f311c46c57e"
+    ],
+    "patch_sha256": "021a4af107124eee171c143b8fa4886f94b42b1ec123864a75c27c63fa27d3f1"
+  },
+  "hardware": {
+    "device": "M5Stack StackChan CoreS3",
+    "present": false,
+    "notes": "No physical unit attached. The PR author's single-unit measurements (245 to 7 playback stalls, 61 ms median decode wall time) are quoted, not reproduced."
+  },
+  "firmware": {
+    "target": "M5Stack StackChan (ESP32-S3)",
+    "build": "NOT RUN",
+    "flash": "NOT RUN",
+    "image_sha256": "",
+    "source_commit": "9d7543d3",
+    "notes": "Local ESP-IDF 6.1 checkout available, but the xiaozhi dependency tree was not fetched/built; the author built and flashed the change on hardware."
+  },
+  "execution": {
+    "environment": "macOS; read-only clones of m5stack/StackChan at the PR head and 78/xiaozhi-esp32 v2.5.2; local ESP-IDF 6.1 source checkout; one read-only Device Service device-list query (no session); no xiaozhi account credentials used",
+    "task_id": "",
+    "session_id": ""
+  },
+  "change": {
+    "file": "firmware/patches/xiaozhi-esp32.patch",
+    "additions": 58,
+    "deletions": 0,
+    "inner_changes": [
+      "main/audio/audio_service.cc: xTaskCreate -> xTaskCreatePinnedToCore for opus_codec, core 1 (tskNO_AFFINITY on unicore)",
+      "main/audio/engines/afe_audio_engine.cc: xTaskCreateStatic -> xTaskCreateStaticPinnedToCore for audio_afe, core 1 (tskNO_AFFINITY on unicore)"
+    ],
+    "unchanged": [
+      "opus_codec priority 2 and stack 2048 * 12",
+      "audio_afe priority 3 and kProcessingTaskStackSize",
+      "existing patch sections"
+    ]
+  },
+  "checks": [
+    {
+      "name": "PR state and existing replies",
+      "command": "gh api repos/m5stack/StackChan/pulls/145; gh pr checks 145",
+      "status": "PASS",
+      "detail": "OPEN, author serialx (FIRST_TIME_CONTRIBUTOR), 0 comments, 0 reviews, no m5agent reply; no CI checks configured on the branch. Author force-pushed the same patch at 03:15:13Z (head 9d7543d3, patch sha256 unchanged)."
+    },
+    {
+      "name": "Inner patch applies to xiaozhi-esp32 v2.5.2",
+      "command": "git apply --check firmware/patches/xiaozhi-esp32.patch",
+      "status": "PASS",
+      "detail": "Clean apply and real apply on 78/xiaozhi-esp32 v2.5.2 49b4380b; 13 files changed; patch is +58/-0 against the StackChan base."
+    },
+    {
+      "name": "Static pinned task API and unicore guard",
+      "command": "read ESP-IDF 6.1 task.h / freertos_tasks_c_additions.h / tasks.c",
+      "status": "PASS",
+      "detail": "xTaskCreateStaticPinnedToCore takes 8 arguments as used; creation asserts allow tskNO_AFFINITY; the unicore port ignores xCoreID, so the CONFIG_FREERTOS_UNICORE branch is safe."
+    },
+    {
+      "name": "FPU pinning mechanism claimed by the PR",
+      "command": "read ESP-IDF 6.1 portable/xtensa/portasm.S and port.c",
+      "status": "PASS",
+      "detail": "_frxt_coproc_exc_hook pins an unpinned task to the current core on its first coprocessor exception; port.c documents offset_xCoreID as used to pin unpinned FPU users."
+    },
+    {
+      "name": "Task placement premise and adjacent audio path",
+      "command": "nl -ba main/audio/audio_service.cc; nl -ba main/audio/engines/afe_audio_engine.cc; nl -ba main/audio/audio_codec.cc",
+      "status": "PASS",
+      "detail": "AFE branch already pins audio_input to core 0 at priority 8; audio_afe (priority 3) and opus_codec (priority 2) both land on core 1; audio_output stays unpinned but its integer PCM16->I2S path does not enter the FPU hook."
+    },
+    {
+      "name": "Local StackChan device profile",
+      "command": "GET /api/v1/devices (read-only)",
+      "status": "PASS",
+      "detail": "stackchan profile present: ESP32-S3, esp32sim, simulated peripherals, ILI9342C 320x240, touch. No session created; the profile cannot produce a live AI.AGENT Opus stream."
+    },
+    {
+      "name": "Hardware validation",
+      "command": "n/a",
+      "status": "NOT RUN",
+      "detail": "No CoreS3/StackChan DUT or xiaozhi agent session; cannot reproduce the playback stalls, decode latency, CPU share or listening result."
+    },
+    {
+      "name": "Virtual-device validation",
+      "command": "n/a",
+      "status": "NOT RUN",
+      "detail": "The observable requires a live AI.AGENT MQTT/UDP reply stream plus per-core CPU accounting; without a xiaozhi session the stackchan profile generates no Opus decode load, so it cannot confirm or refute the stutter fix."
+    },
+    {
+      "name": "Firmware build",
+      "command": "n/a",
+      "status": "NOT RUN",
+      "detail": "ESP-IDF 6.1 is available locally, but the xiaozhi dependency tree was not fetched and the image was not built; the author reports building and testing on hardware."
+    },
+    {
+      "name": "Unicore runtime",
+      "command": "n/a",
+      "status": "NOT RUN",
+      "detail": "Only the IDF single-core code path was inspected; no unicore build/run."
+    },
+    {
+      "name": "Author measurements reproduction",
+      "command": "n/a",
+      "status": "NOT RUN",
+      "detail": "The 245 -> 7 stall counts, 61 ms median decode time and audible improvement are the author's one-unit data, quoted as such."
+    }
+  ],
+  "limits": [
+    "code-level verification only; no hardware or virtual-device run",
+    "author's measurements were not independently reproduced",
+    "the author did not test interrupting a reply or long replies such as the 92 s case in #140",
+    "core 1 has a moderate idle margin (about 28% while speaking, per the author)",
+    "the textual conflict with #140 is expected; the actual changes do not overlap"
+  ],
+  "reply": {
+    "comment_url": "",
+    "language": "en",
+    "status": "PENDING"
+  }
+}
