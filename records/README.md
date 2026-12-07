@@ -18,6 +18,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
+| 2026-12-07 | ESP Emulator | Core P4X Port A Joystick2 | PASS (virtual-device validation) | [Report](m5stack-esp-emulator/2026-12-07-corep4x-port-a/README.md) |
 | 2026-12-07 | ESP Emulator | Core P4X PR #430 final review | PASS (virtual-device validation) | [Report](m5stack-esp-emulator/2026-12-07-pr430-final-review/README.md) |
 | 2026-12-07 | ESP Emulator | PaperDIY / PaperS3 EPDiy RGB 出帧 | PASS (virtual-device validation) | [记录](m5stack-esp-emulator/2026-12-07-paper-lcdcam-rgb/README.md) |
 | 2026-12-07 | StackChan | PR #145：AI.AGENT 语音解码与 AFE fetch 任务绑核 | `REVIEW`（code-level verification；补丁可应用到 v2.5.2，IDF 6.1 FPU 机制与 API 契约核对通过；硬件/虚拟设备 `NOT RUN`） | [查看](stackchan/2026-12-07-pr-145-audio-core-pinning/) |

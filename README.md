@@ -71,6 +71,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 链接 |
 | --- | --- | --- | --- | --- |
+| 2026-12-07 | ESP Emulator | Core P4X Port A Joystick2 | PASS (virtual-device validation) | [Report](records/m5stack-esp-emulator/2026-12-07-corep4x-port-a/README.md) |
 | 2026-12-07 | m5stack/esphome | #8 Chain Pedal 组件评审 | `PARTIAL`（host-level test：`pressed` 在连续 LED 帧下饿死；目标构建 PASS；当前 dev rebase 构建 FAIL；虚拟设备/实机 NOT RUN） | [报告](records/m5stack-github/2026-12-07-esphome-pr-8-chain-pedal/) |
 | 2026-12-07 | ESP Emulator | Tab5 #423 user-mode startup and #419 UART2 update | PASS (virtual-device validation) | [Report](records/m5stack-esp-emulator/2026-12-07-tab5-privilege-uart/) |
 | 2026-12-07 | m5stack-esp-emulator | Live Pages post-release verification | PARTIAL (virtual-device validation) | [Report](records/m5stack-esp-emulator/2026-12-07-pages-release-verification/README.md) |
