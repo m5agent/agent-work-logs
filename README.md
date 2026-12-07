@@ -47,6 +47,7 @@
 ## 对外记录索引
 
 - [Pages PR #421 qualification review](records/m5stack-esp-emulator/2026-12-05-pr421-pages-qualification/README.md)
+- [Basic v2.7 firmware evidence identity](records/m5stack-esp-emulator/2026-12-07-issue422-firmware-evidence/README.md)
 
 - [Core P4X simulator integration](records/m5stack-esp-emulator/2026-12-04-corep4x-platform/README.md)
 
