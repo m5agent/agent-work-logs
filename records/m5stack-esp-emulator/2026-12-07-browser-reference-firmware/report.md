@@ -73,3 +73,28 @@ byte-identical to the tested export. All 2,282 listed assets retain their
 lengths and SHA-256 values. The browser runs above remain tied to that
 manifest and to the same hash-pinned firmware. See the
 [follow-up execution record](evidence/main-update-summary.json).
+
+## Tab5 archive and reference guard follow-up
+
+The firmware archive's [PR #3](https://github.com/m5agent/m5stack-firmware-archive/pull/3)
+merged the exact Tab5 C6 LFS commit into `main`. The pinned URL returned
+HTTP 200 to a cross-origin GET with `Access-Control-Allow-Origin: *`, and
+the browser companion loader verified the ZIP and its four flash segments.
+
+After rebasing PR #434, the host guard rejected each independent revert of
+the CoreS3 touch download, Core P4X reference row, and Tab5 version. It
+passed after restoration. The Python suite ran 2657 tests with
+11 skips, and the Node contracts and repository validators passed.
+
+Virtual-device validation served an isolated static export built with
+`build_public_site.py --browser-runtime <verified-runtime>`. In headed
+Chromium, one Run click with zero files selected opened the Tab5 UIFlow2
+launcher. The C6 log reported RPC response `0x216` to `0x116`. Stop took
+the observed dedicated Worker count from one to zero via Worker.terminate.
+CDP target enumeration was NOT RUN in the shared Chromium preview. The
+[follow-up summary](evidence/tab5-archive-and-guard-summary.json) records the export, firmware, runtime, frame,
+and screenshot hashes. The summary omits local endpoints, raw serial logs,
+and browser session identifiers.
+
+Physical hardware, other guest cases, the full Pages export byte gate,
+and deployment were NOT RUN for this follow-up.
