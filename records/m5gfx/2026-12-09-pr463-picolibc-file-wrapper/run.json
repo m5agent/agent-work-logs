@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-09",
+  "kind": "pr_review",
+  "overall_status": "PARTIAL",
+  "title": "M5GFX #463: DataWrapperT<FILE> under ESP-IDF 6.1 / picolibc",
+  "source": {
+    "repository": "m5stack/M5GFX",
+    "pull_request": "https://github.com/m5stack/M5GFX/pull/463",
+    "base_commit": "6d51af9829ec72b7393f604c34ea8b363e81f419",
+    "head_commit": "3a1071d0d42bc9351c4d3ff6e2eff4ee38e804bc",
+    "state_at_run": "OPEN, MERGEABLE/CLEAN, 37/37 CI checks pass, no comments or reviews"
+  },
+  "hardware": {},
+  "firmware": {
+    "toolchain": "ESP-IDF v6.1 (CONFIG_LIBC_PICOLIBC=y), xtensa-esp-elf esp-15.2.0_20251204 with -specs=picolibc.specs; host g++ 21.0.0 (glibc)",
+    "library": "M5GFX PR head 3a1071d, base 6d51af9, built as an ESP-IDF component for esp32",
+    "probe_source_sha256": "ae55f8e428d8a4f24c78c4d60525521cac2804d2cc99cd316d35893def348ad7",
+    "host_probe_source_sha256": "1f1814cbfc937a6939ff15925e8821e85bfffcc08f031e76ebe89e78d522c894",
+    "images": {
+      "pr_merged_sha256": "a19ea235a886b3161747ab2155d2b6a7c594e2aad98f4d5c6a6c27995aa1cd11",
+      "base_merged_sha256": "4efe85f9485891b31689fad3212ece575d5cf8be4bd2eec21196175f14f2b9ad",
+      "pr_firmware_sha256": "5e4fc720eb3a2821f9c7e757d56777f54eefd8fbeed3931fc9b75ad8a725312e",
+      "base_firmware_sha256": "2a603fda4b63287cb9a06cc4a6ea9758ccd4ac8f45181869c493e7d3152a6c29"
+    }
+  },
+  "execution": {
+    "environment": "local Device Service atom-echo profile (ESP32-PICO-D4, esp32sim runtime); virtual device only, no physical hardware",
+    "sessions": {
+      "pr": "37091ae1f01a45b999ea5a3203cbeabb",
+      "base": "fb9f99eeed884a6e91dc13c1b0d9ef9a"
+    },
+    "markers": {
+      "pr": "M5GFX463 file_wrapper=1, M5GFX463 open_missing=0",
+      "base": "M5GFX463 file_wrapper=0, M5GFX463 open_missing=1"
+    },
+    "host_runtime": "both revisions: open_existing=1, read1=4 ABCD, tell=4, seek2=0, read2=2 CD, open_missing=0"
+  },
+  "checks": [
+    {
+      "id": "base-picolibc-noop",
+      "status": "PASS",
+      "detail": "develop + IDF 6.1/picolibc: DataWrapperT<void> is the generic no-op (file_wrapper=0) and open() on a missing path returns 1, reproducing the reported symptom."
+    },
+    {
+      "id": "head-picolibc-selected",
+      "status": "PASS",
+      "detail": "PR head + IDF 6.1/picolibc: DataWrapperT<void> derives from DataWrapperT<FILE> (file_wrapper=1) and open() on the same missing path returns 0."
+    },
+    {
+      "id": "marker-facts",
+      "status": "PASS",
+      "detail": "picolibc <stdio.h> defines _FILE_DECLARED (and ___FILE_DECLARED); newlib defines _FSTDIO and __FILE_defined; <string.h> alone defines none of the four markers under either libc. Same on xtensa 14.2 and 15.2."
+    },
+    {
+      "id": "header-self-contained",
+      "status": "PASS",
+      "detail": "A TU including only DataWrapper.hpp cannot name FILE at develop under either libc and compiles at PR head under both; with <stdio.h> pre-included, develop fails only under picolibc."
+    },
+    {
+      "id": "newlib-selection-unchanged",
+      "status": "PASS",
+      "detail": "develop and PR head both select DataWrapperT<FILE> under newlib, so the newlib path is not changed by the patch."
+    },
+    {
+      "id": "elf-symbol-differential",
+      "status": "PASS",
+      "detail": "develop ELF defines only the no-op DataWrapperT<void>::close/read/seek/skip/tell and links no stdio; PR head ELF defines DataWrapperT<__file>::* and links fopen/fread/fclose/fseek/ftell."
+    },
+    {
+      "id": "idf6-build",
+      "status": "PASS",
+      "detail": "Both revisions build for esp32 with ESP-IDF 6.1 at -Werror; sdkconfig has CONFIG_LIBC_PICOLIBC=y and every compile flag set carries -specs=<build>/specs/picolibc.specs."
+    },
+    {
+      "id": "host-regression",
+      "status": "PASS",
+      "detail": "g++/glibc builds of DataWrapperT<void> at both revisions behave identically for open/read/tell/seek and a missing path."
+    },
+    {
+      "id": "comment-wording",
+      "status": "REVIEW",
+      "detail": "DataWrapper.hpp:27-29 attributes newlib's incidental marker to <string.h>; <string.h> alone defines none of the four markers. Non-blocking comment wording only."
+    },
+    {
+      "id": "realfs-loadfont",
+      "status": "NOT RUN",
+      "detail": "No filesystem/font/image file on the probe image; loadFont()/drawBmpFile() were not exercised end to end, only the shared DataWrapperT<void>::open() they reach."
+    },
+    {
+      "id": "physical-hardware",
+      "status": "NOT RUN",
+      "detail": "No ESP32 hardware available; runtime observation is esp32sim only."
+    },
+    {
+      "id": "other-targets",
+      "status": "NOT RUN",
+      "detail": "ESP-IDF 6.x on S3/P4/C6, Arduino-ESP32 and non-ESP platforms were not built beyond the xtensa-esp32 compile matrix."
+    },
+    {
+      "id": "small-target-code-size",
+      "status": "NOT RUN",
+      "detail": "Platforms where <stdio.h> is now included for the first time (e.g. small Arduino targets) gain the FILE wrapper and its stdio references; code-size impact not measured."
+    }
+  ],
+  "evidence": [
+    "evidence/build.txt",
+    "evidence/compile-matrix.txt",
+    "evidence/m5gfx-header-markers.txt",
+    "evidence/symbols.txt",
+    "evidence/serial-pr.txt",
+    "evidence/serial-base.txt",
+    "evidence/host-runtime.txt",
+    "evidence/sessions.json",
+    "evidence/device-atom-echo.json",
+    "evidence/DataWrapper-base.hpp",
+    "evidence/DataWrapper-pr.hpp",
+    "evidence/reply.md"
+  ],
+  "notes": [
+    "Review is read-only: no upstream push, PR left OPEN.",
+    "The failure is silent, so the passing IDF 6.0.2 CI job does not protect against this regression; it only compiles the library.",
+    "Physical hardware, real-filesystem loadFont()/draw*File(), other SoCs and code-size impact are NOT RUN."
+  ]
+}

@@ -1,0 +1,16 @@
+# Build identity for the M5GFX #463 verification (2026-12-09, UTC+8)
+
+M5GFX base  : 6d51af9829ec72b7393f604c34ea8b363e81f419 (m5stack/M5GFX develop)
+M5GFX PR    : 3a1071d0d42bc9351c4d3ff6e2eff4ee38e804bc (pull/463/head, branch datawrapper_picolibc, 1 file +7/-1)
+ESP-IDF     : ESP-IDF v6.1
+Target      : esp32 (toolchain xtensa-esp-elf esp-15.2.0_20251204)
+LibC        : CONFIG_LIBC_PICOLIBC=y (ESP-IDF 6.1 default; no CONFIG_LIBC_NEWLIB)
+picolibc    : -specs=/tmp/idf463/build_<rev>/specs/picolibc.specs on every C/C++ compile flag set
+Probe app   : main/main.cpp calls DataWrapperT<void>::open("/no_such_dir/missing_font.bin") and prints
+              is_base_of<DataWrapperT<FILE>, DataWrapperT<void>> plus the open() result.
+merged bin  : pr   a19ea235a886b3161747ab2155d2b6a7c594e2aad98f4d5c6a6c27995aa1cd11  210032 bytes
+              base 4efe85f9485891b31689fad3212ece575d5cf8be4bd2eec21196175f14f2b9ad  208112 bytes
+firmware sha: pr   5e4fc720eb3a2821f9c7e757d56777f54eefd8fbeed3931fc9b75ad8a725312e (padded to 4 MiB by the service)
+              base 2a603fda4b63287cb9a06cc4a6ea9758ccd4ac8f45181869c493e7d3152a6c29
+app ELF     : build_pr/gfx463.elf  2977012 bytes
+              build_base/gfx463.elf 2944600 bytes
