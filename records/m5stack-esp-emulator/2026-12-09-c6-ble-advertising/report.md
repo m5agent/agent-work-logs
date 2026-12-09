@@ -51,3 +51,6 @@ Each command completed successfully. The earlier C6-rejection CLI test was stopp
 - `cargo test --release -p esp32sim --test ble -- --include-ignored --skip external_ (12 passed)`
 - `ESP32SIM_VQ_NATIVE=1 cargo test --release -p esp32s3 --test machine --test virtual_stops`
 - `runtime_coverage.py, peripheral_catalog.py, qemu_profiles.py and project_snapshot.py with --check, plus check_pr_scope.py`
+
+平台提交 `cfc06366ea84f98cdd6dde993fc415b40a54b954` 的文档契约复跑通过 8 项。
+全量命令 `PYTHONPATH=platform/tools python3 -m unittest discover -s platform/tests -p 'test_*.py'` 在 265.014 秒内运行 2659 项，2648 项通过，11 项跳过，0 项失败。
