@@ -18,6 +18,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
+| 2026-12-09 | ESP Emulator | Tab5 原版 UIFlow2 DSI RX FIFO | PASS (virtual-device validation) | [记录](m5stack-esp-emulator/2026-12-09-tab5-dsi-rx/README.md) |
 | 2026-12-09 | ESP Emulator | esp32sim 文档基线与 P0 队列 | PASS（文档契约） | [记录](m5stack-esp-emulator/2026-12-09-esp32sim-authority-rebaseline/README.md) |
 | 2026-12-07 | ESP Emulator | Core P4X PR #439 independent review | PASS (virtual-device validation) | [Report](m5stack-esp-emulator/2026-12-07-pr439-port-a-rereview/README.md) |
 | 2026-12-07 | ESP Emulator | Core P4X Port A Joystick2 | PASS (virtual-device validation) | [Report](m5stack-esp-emulator/2026-12-07-corep4x-port-a/README.md) |

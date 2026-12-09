@@ -46,6 +46,8 @@
 
 ## 对外记录索引
 
+- [Tab5 原版 UIFlow2 DSI RX FIFO](records/m5stack-esp-emulator/2026-12-09-tab5-dsi-rx/README.md)
+
 - [ESP Emulator 以 esp32sim 重设文档基线](records/m5stack-esp-emulator/2026-12-09-esp32sim-authority-rebaseline/README.md)
 - [Core P4X PR #439 independent review](records/m5stack-esp-emulator/2026-12-07-pr439-port-a-rereview/README.md)
 - [Core P4X PR #430 final review](records/m5stack-esp-emulator/2026-12-07-pr430-final-review/README.md)
