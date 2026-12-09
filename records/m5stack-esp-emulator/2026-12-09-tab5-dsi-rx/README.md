@@ -21,3 +21,7 @@ GT911 对照的 ADC 点按取得两个来宾触摸回执及应用画面。
 ## 平台回归复验
 
 [完整平台门禁记录](followups/2026-12-09-platform-gates/README.md)。
+
+## 独立评审
+
+[修复复测、原版冷启动和合并记录](followups/2026-12-09-independent-review/README.md)。

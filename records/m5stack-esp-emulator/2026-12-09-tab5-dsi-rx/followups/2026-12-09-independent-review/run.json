@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-09",
+  "kind": "pr_review",
+  "overall_status": "PARTIAL",
+  "title": "Independent verification of Tab5 DSI RX FIFO",
+  "source": {
+    "repository": "https://github.com/m5agent/m5stack-esp-emulator",
+    "base_commit": "f48b59aef6d81380a7b7f20f2aca4cc4f8f86520",
+    "pull_request": "https://github.com/m5agent/m5stack-esp-emulator/pull/441",
+    "platform_reviewed_head": "734c73ae0a4e7a4e5aa38b0c47dba0d2f7ce7e90",
+    "runtime_pull_request": "https://github.com/m5agent/esp32sim/pull/48",
+    "runtime_original_head": "9be2851c700679105026f2bae35e87ce482ed449",
+    "runtime_repaired_head": "29f508e070d2d7cf1547fe2441bb6c8b5fd1923c",
+    "runtime_merge_commit": "39bc75428d5c4fc614ba780c1c56406d4fc635cc",
+    "runtime_merge_tree": "690a1f212ee0b9ba62e310b29f32d964d825f019",
+    "runtime_pin_reachable": true
+  },
+  "hardware": {
+    "physical_validation": "NOT RUN",
+    "virtual_board": "m5stack-tab5-dsi-only",
+    "rom_sha256": "948f2c7d108d04a9c3a982f9c1c498fb17f2c4a68abc51f87782592034d7ce44"
+  },
+  "firmware": {
+    "version": "v2.5.5",
+    "source_sha256": "979fb10cf27af7f3211e416531c255ffeaaa3415f22c35f41fa06811149733a8",
+    "prepared_flash_sha256": "ac0e5824cd21c7b457faab0b70b7e0a08495ba222b4a2c39b92017f2dd99192e"
+  },
+  "execution": {
+    "environment": "macOS arm64 native esp32sim Device Service",
+    "validation": "virtual-device validation",
+    "cold_boots": 2,
+    "home_png_sha256": "10513bfcbead74d40affa85c6f29204e963e8f958e44994caebf326d910ac36e",
+    "runtime_merge_tree_matches_repaired_head": true,
+    "both_sessions_stopped_before_service_shutdown": true
+  },
+  "checks": [
+    {
+      "name": "stock Tab5 cold boot, home frame, controller RX FIFO",
+      "status": "PASS"
+    },
+    {
+      "name": "original candidate INT_ST1 subword regression",
+      "status": "FAIL"
+    },
+    {
+      "name": "repaired INT_ST1 subword regression",
+      "status": "PASS"
+    },
+    {
+      "name": "fork release suite at repaired head",
+      "status": "PASS",
+      "passed": 2282,
+      "filtered_external": 37
+    },
+    {
+      "name": "fork native and WASM Clippy at repaired head",
+      "status": "PASS"
+    },
+    {
+      "name": "cargo fmt --check",
+      "status": "FAIL",
+      "note": "same failure on unchanged base"
+    },
+    {
+      "name": "platform scope, lock, validators and targeted adapter tests",
+      "status": "PASS"
+    },
+    {
+      "name": "platform merge",
+      "status": "PARTIAL",
+      "note": "final platform CI running"
+    }
+  ],
+  "evidence": [
+    "evidence/original-candidate-summary.json",
+    "evidence/repaired-candidate-summary.json",
+    "evidence/checks-summary.json",
+    "evidence/platform-scope-summary.json"
+  ],
+  "notes": [
+    "Public summaries omit raw frames, private service endpoints, credentials and session identifiers."
+  ]
+}
