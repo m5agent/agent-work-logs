@@ -68,7 +68,18 @@ S3 3/5/8/11 s 串口与来宾指令数逐字节一致，增量在约 5 ms 处饱
 
 ## 交付
 
-合并与推送状态见 `run.json` 的 `delivery` 字段。若本轮结束时 GitHub 仍不可达，
-以 `run.json` 记录的实际状态为准，不把未推送的分支写成已合并。
+- esp32sim#50 合并：`0e7f9e09789a585ebabf776c5a7d7d5dfc4b67e2`（合并提交的 tree 与评审过的
+  `5f7bdb62` 相同）。
+- 平台#443 合并：`269722b1f08251d7b9305f6fb355988e18f48ddb`；平台 `main` 的
+  `scripts/esp32sim-runtime.lock.json` 最终 `ref`/`commit` 均为 `0e7f9e09…`，
+  保留 main 的 43 个 feature（含 `c6-ble-link-layer`）。
+- CI：平台 #443 的 `platform-contracts`（5m01s / 4m45s）与 `network-namespace-policy`
+  （49s）全部 pass；esp32sim 仓库无托管 CI。
+- 合并后删除两端已合并的 `t3/p0-wdt-warm-reboot` 远/本地分支，移除 7 个 worktree
+  （review-50、review-443、review2-50、review2-50-base、review2-443 及作者的
+  p0-wdt-warm-reboot、p0-wdt-warm-reboot-esp32sim，均先确认为 clean），删除本轮
+  创建的 cargo target 目录与 `~/.cache/m5agent/wdt-review`。
+- 过程中 GitHub 直连因本机代理节点失效中断约一小时；仅在 GitHub 操作期间把 Clash
+  `PROXY` 选择器临时切到 `DIRECT`，完成后恢复为原节点 `Jump-Hanxiao-Hysteria2`。
 
 物理硬件、浏览器 WASM、P4 与 RF 为 `NOT RUN`。
