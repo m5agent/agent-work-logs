@@ -13,5 +13,6 @@ ESP 固件后续按 esp32sim 排期。QEMU 和冻结 esp-emu 的专项标为退�
 - [变更与复核](report.md)
 - [结构化记录](run.json)
 - [命令结果摘要](evidence/checks-summary.json)
+- [PR #440 独立复核](followups/2026-12-09-pr440-independent-review/report.md)
 
 本次未执行来宾、硬件验证或部署，已有运行证据可按报告中的原记录复查。
