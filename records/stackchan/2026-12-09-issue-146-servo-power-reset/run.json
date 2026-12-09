@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-09",
+  "kind": "issue",
+  "overall_status": "REVIEW",
+  "title": "StackChan K151 whole-unit reset during continuous servo motion - power-path attribution",
+  "source": {
+    "issue": "https://github.com/m5stack/StackChan/issues/146",
+    "pull_request": "",
+    "repository": "https://github.com/m5stack/StackChan",
+    "base_commit": "",
+    "upstream": [
+      "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1205/SCH_Adapter.png",
+      "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1205/SCH_Power.png",
+      "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1205/SCH_Ring.png",
+      "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1205/SCH_Touch.png"
+    ]
+  },
+  "hardware": {
+    "device": "M5Stack StackChan K151 (CoreS3 + A180 body)",
+    "present": false,
+    "notes": "No K151 unit available; battery/VM current, VBUS waveform, protection trip point and thermal rise NOT RUN"
+  },
+  "firmware": {
+    "target": "author's custom 'hop' control firmware (not published in this thread)",
+    "build": "NOT RUN",
+    "flash": "NOT RUN",
+    "image_sha256": "",
+    "source_commit": ""
+  },
+  "execution": {
+    "environment": "macOS; published StackChan Body schematics, distributor part data and official docs; local Device Service profile capability query only (no session created)",
+    "task_id": "",
+    "session_id": ""
+  },
+  "followup": {
+    "comment_url": "",
+    "status": "REVIEW",
+    "questions": [
+      "Could the base's battery protection or the AXP2101 over-current limit be tripping?",
+      "If so, what current threshold should be expected and how should it be avoided?"
+    ],
+    "evidence_class": "code-level verification (schematic + part data + official docs)",
+    "limits": [
+      "No K151 hardware; current, VBUS and trip-point measurements NOT RUN",
+      "StackChan virtual profile has no battery-protection / boost / PMIC power path, so virtual reproduction NOT RUN",
+      "FH9261-G3JZ VDIP code and Q1/Q2 Rds(on) are not public; no numeric threshold derived",
+      "Whether CoreS3 SYS still draws from the battery while VBUS is present is unverified"
+    ]
+  },
+  "checks": [
+    {
+      "name": "Issue state and existing replies",
+      "command": "gh issue view 146 --repo m5stack/StackChan --json state,comments",
+      "status": "PASS",
+      "detail": "OPEN, author codehz, 0 comments at 2026-12-09T14:47Z; no prior m5agent reply"
+    },
+    {
+      "name": "Author is not an M5Stack org member",
+      "command": "gh api orgs/m5stack/memberships/codehz",
+      "status": "REVIEW",
+      "detail": "404 with the current token scopes (admin:org not available); treated as external author, reply language follows the English thread"
+    },
+    {
+      "name": "Servo rail is not fed through the AXP2101",
+      "command": "inspect SCH_Power.png DCDC block",
+      "status": "PASS",
+      "detail": "VM 5V = TPS61088 from BAT+ through Q3 high-side switch; AXP2101 BAT pin is a parallel branch on the same BAT+ node"
+    },
+    {
+      "name": "Battery current shunt is in the total battery path",
+      "command": "inspect SCH_Adapter.png and SCH_Power.png Onboard Interface",
+      "status": "PASS",
+      "detail": "cell CON3 BAT+ -> Adapter CON4 pin7 -> Power CON4 pin7 -> Q5 -> BAT_IN -> R18 10mOhm -> BAT+ (TPS61088 VIN and BUS1 pin30); INA226 0x41 spans BAT+/BAT_IN"
+    },
+    {
+      "name": "Cell protection topology",
+      "command": "inspect SCH_Adapter.png Battery protection block",
+      "status": "PASS",
+      "detail": "FH9261-G3JZ with Q1/Q2 back-to-back NMOS between B- and GND (negative side), R2/R3/C1 peripherals"
+    },
+    {
+      "name": "PY32 VM_EN supply",
+      "command": "inspect SCH_Power.png IO Expansion block",
+      "status": "PASS",
+      "detail": "U3 PY32IO_EXP VCC = BUS_3V3, VSS = GND; IO1 drives VM_EN; output defaults low at reset"
+    },
+    {
+      "name": "FH9261 discharge OCP behaviour",
+      "command": "web: JLCPCB C19273268, sekorm FH9261-G3J listing, FH9261 series datasheet table",
+      "status": "PASS",
+      "detail": "Single-cell protection IC; VDIP family range ~50-230 mV; TDIP ~9 ms; OCP release condition is load removal; temperature sense not supported"
+    },
+    {
+      "name": "Numeric trip current",
+      "command": "n/a",
+      "status": "NOT RUN",
+      "detail": "G3JZ VDIP code and Q1/Q2 part numbers/Rds(on) are absent from the public schematic; only I_trip = VDIP/(Rds(on)Q1+Rds(on)Q2) can be stated"
+    },
+    {
+      "name": "Official duty/current limit for K151",
+      "command": "grep -i continuous/over-current/duty static/en/stackchan.md",
+      "status": "PASS",
+      "detail": "No published continuous-duty or current limit; only the 5-85 deg Y-axis stall notice"
+    },
+    {
+      "name": "Local Device Service StackChan profile",
+      "command": "GET /api/v1/devices (local Device Service)",
+      "status": "PASS",
+      "detail": "stackchan present, simulated, 320x240; features cover flash/serial/screenshot/input/device_state/storage/network; no battery-protection or boost model"
+    },
+    {
+      "name": "Virtual-device reproduction of the rail collapse",
+      "command": "n/a",
+      "status": "NOT RUN",
+      "detail": "Profile has no cell protection, TPS61088 or AXP2101 power path; cannot express a power-rail latch"
+    },
+    {
+      "name": "Hardware validation (battery/VM current, VBUS, trip point)",
+      "command": "n/a",
+      "status": "NOT RUN",
+      "detail": "No K151 unit or current probe available"
+    }
+  ],
+  "evidence": [
+    "evidence/01-issue-context.json",
+    "evidence/02-sch-power.png",
+    "evidence/03-sch-adapter.png",
+    "evidence/04-sch-power-battery-interface.png",
+    "evidence/05-power-path-excerpt.txt",
+    "evidence/06-device-service-profile.txt",
+    "evidence/07-fh9261-notes.txt",
+    "evidence/08-reply.md",
+    "evidence/09-official-docs.txt"
+  ],
+  "notes": [
+    "Reply language follows the issue (English); one comment only, no issue close, no target-repository change.",
+    "AXP2101 over-current is excluded by topology, not by measurement; the FH9261 latch remains a hypothesis and is labelled as such in the reply.",
+    "No credentials, device identifiers, MAC addresses or internal endpoints are included in this record."
+  ]
+}
