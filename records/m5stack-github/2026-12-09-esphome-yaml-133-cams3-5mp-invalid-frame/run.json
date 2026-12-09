@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-09",
+  "kind": "report",
+  "overall_status": "REVIEW",
+  "title": "esphome-yaml #133 Unit CamS3-5MP invalid frame attribution (PY260 JPEG buffer)",
+  "source": {
+    "issue": "https://github.com/m5stack/esphome-yaml/issues/133",
+    "repository": "m5stack/esphome-yaml",
+    "base_commit": "f59e28455db1f877ba31910ddca2b9dc846db025",
+    "example": "examples/camera/unit-cams3-5mp.yaml"
+  },
+  "hardware": {},
+  "firmware": {
+    "board": "unit-cams3-5mp",
+    "soc": "ESP32-S3-WROOM-1-N16R8",
+    "sensor": "PY260 (mega_ccm, PID 0x039E, SCCB 0x1F)",
+    "framework": "esp-idf",
+    "esphome_version": "2026.11.x (log line numbers 128/143/144/160)",
+    "esphome_camera_component": "esphome 2026.11.2",
+    "esp32_camera_driver": "espressif/esp32-camera v2.1.7 (202df95)",
+    "reference_working_firmware": "m5stack/UnitCamS3-UserDemo@5041024 (unitcams3-5mp)",
+    "reference_third_party": "prusa3d/Prusa-Firmware-ESP32-Cam@7c3c02c"
+  },
+  "execution": {
+    "environment": "macOS host; no physical Unit CamS3-5MP; local Device Service device list has no unit-cams3-5mp profile; hardware bench nodes: matrix/corep4/sticks3/stopwatch",
+    "task_id": "esphome-yaml-133-cams3-5mp-invalid-frame"
+  },
+  "checks": [
+    {
+      "name": "log line-number to ESPHome release mapping",
+      "layer": "code",
+      "status": "PASS",
+      "detail": "2026.10: 124/139/140/153; 2026.11: 128/143/144/160 (matches issue log); 2026.12.0b2: 123/138/139/156"
+    },
+    {
+      "name": "camera driver version for ESPHome 2026.11",
+      "layer": "code",
+      "status": "PASS",
+      "detail": "esp32_camera/__init__.py:457 pins espressif/esp32-camera 2.1.7"
+    },
+    {
+      "name": "JPEG Quality 0 root cause",
+      "layer": "code",
+      "status": "PASS",
+      "detail": "esp_camera.c:360 set_quality then :362 init_status; mega_ccm.c:326 zeroes status.quality; esp32_camera.cpp:161,171 prints st.quality"
+    },
+    {
+      "name": "invalid-frame warning originates from NULL frame after 4 s timeout",
+      "layer": "code",
+      "status": "PASS",
+      "detail": "esp32_camera.cpp:254; esp_camera.c:387,394 FB_GET_TIMEOUT=4000ms; cam_hal.c:704 timeout"
+    },
+    {
+      "name": "default JPEG frame buffer size",
+      "layer": "code",
+      "status": "PASS",
+      "detail": "cam_hal.c:587-588 recv_size=width*height/5 (15360 B at QVGA); overflow drop at cam_hal.c:296-302 prints FB-OVF"
+    },
+    {
+      "name": "comparison with working vendor firmware buffer",
+      "layer": "code",
+      "status": "PASS",
+      "detail": "UnitCamS3-UserDemo cam_hal.c:376-377 uses 2592*1944 JPEG buffer with identical camera params (hal_camera.cpp:39-45)"
+    },
+    {
+      "name": "physical reproduction and workaround test",
+      "layer": "hardware",
+      "status": "NOT RUN",
+      "detail": "no Unit CamS3-5MP on the bench"
+    },
+    {
+      "name": "virtual-device reproduction",
+      "layer": "virtual_device",
+      "status": "NOT RUN",
+      "detail": "Device Service device list has no unit-cams3-5mp profile; emulator has no DVP frame model"
+    },
+    {
+      "name": "compile check of CONFIG_CAMERA_JPEG_MODE_FRAME_SIZE_CUSTOM override",
+      "layer": "build",
+      "status": "NOT RUN",
+      "detail": "no ESPHome/ESP-IDF build environment on this host at review time"
+    },
+    {
+      "name": "confirm FB-OVF vs NO-SOI in reporter log",
+      "layer": "device_response",
+      "status": "NOT RUN",
+      "detail": "cam_hal lines requested in the reply"
+    }
+  ],
+  "references": {
+    "reply": "pending",
+    "upstream_regression_2_1_6": "https://github.com/espressif/esp32-camera/issues/846",
+    "upstream_fix_2_1_7": "https://github.com/espressif/esp32-camera/pull/847",
+    "esphome_regression_issue": "https://github.com/esphome/esphome/issues/16292",
+    "related_repo_issue": "https://github.com/m5stack/esphome-yaml/issues/91"
+  }
+}

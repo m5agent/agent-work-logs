@@ -1,0 +1,83 @@
+# code references (collected 2026-12-09, macOS host)
+
+## ESPHome 2026.11.2 esphome/components/esp32_camera/esp32_camera.cpp
+143:  ESP_LOGCONFIG(TAG, "  Resolution: %s", frame_size_to_str(this->config_.frame_size));
+144:  ESP_LOGCONFIG(TAG, "  Pixel Format: %s", pixel_format_to_str(this->config_.pixel_format));
+161:                "  JPEG Quality: %u\n"
+171:                st.quality, conf.fb_count, this->config_.fb_location == CAMERA_FB_IN_PSRAM ? "PSRAM" : "DRAM",
+254:    ESP_LOGW(TAG, "Got invalid frame from camera!");
+
+## ESPHome 2026.11.2 esp32_camera/__init__.py (driver pin)
+457:    add_idf_component(name="espressif/esp32-camera", ref="2.1.7")
+
+## espressif/esp32-camera v2.1.7 (202df95) driver/esp_camera.c
+273:    ESP_LOGD(TAG, "Doing SW reset of sensor");
+360:        s_state->sensor.set_quality(&s_state->sensor, config->jpeg_quality);
+362:    s_state->sensor.init_status(&s_state->sensor);
+387:#define FB_GET_TIMEOUT (4000 / portTICK_PERIOD_MS)
+394:    camera_fb_t *fb = cam_take(FB_GET_TIMEOUT);
+
+## espressif/esp32-camera v2.1.7 driver/cam_hal.c
+299:                            ESP_CAMERA_ETS_PRINTF(DRAM_STR("cam_hal: FB-OVF\r\n"));
+377:                                    ESP_CAMERA_ETS_PRINTF(DRAM_STR("cam_hal: FB-OVF\r\n"));
+587:#ifdef CONFIG_CAMERA_JPEG_MODE_FRAME_SIZE_AUTO
+588:        cam_obj->recv_size = cam_obj->width * cam_obj->height / 5;
+594:        cam_obj->recv_size = cam_obj->width * cam_obj->height * cam_obj->in_bytes_per_pixel;
+704:            ESP_LOGW(TAG, "Failed to get frame: timeout");
+                if (cam_event == CAM_IN_SUC_EOF_EVENT) {
+                    if(!cam_obj->psram_mode){
+                        if (cam_obj->fb_size < (frame_buffer_event->len + pixels_per_dma)) {
+                            ESP_CAMERA_ETS_PRINTF(DRAM_STR("cam_hal: FB-OVF\r\n"));
+                            ll_cam_stop(cam_obj);
+                            continue;
+                        }
+
+## espressif/esp32-camera v2.1.7 sensors/mega_ccm.c
+172:static int set_quality(sensor_t *sensor, int qs)
+175:    ret = write_reg(sensor->slv_addr, IMAGE_QUALITY_REG, qs);
+306:static int init_status(sensor_t *sensor)
+326:    sensor->status.quality = 0;
+
+## espressif/esp32-camera v2.1.7 Kconfig (JPEG buffer choice)
+    choice CAMERA_JPEG_MODE_FRAME_SIZE_OPTION
+        prompt "JPEG mode frame size option"
+        default CAMERA_JPEG_MODE_FRAME_SIZE_AUTO
+        help
+            Select whether to use automatic calculation for JPEG mode frame size or specify a custom value.
+
+        config CAMERA_JPEG_MODE_FRAME_SIZE_AUTO
+            bool "Use automatic calculation (width * height / 5)"
+            help
+                Use the default calculation for JPEG mode frame size.
+                Note: In very low resolutions like QQVGA, the default calculation tends to result in insufficient buffer size.
+
+        config CAMERA_JPEG_MODE_FRAME_SIZE_CUSTOM
+            bool "Specify custom frame size"
+            help
+                Specify a custom frame size in bytes for JPEG mode.
+
+    endchoice
+
+    config CAMERA_JPEG_MODE_FRAME_SIZE
+        int "Custom JPEG mode frame size (bytes)"
+        default 8192
+        depends on CAMERA_JPEG_MODE_FRAME_SIZE_CUSTOM
+        help
+            This option sets the custom frame size in JPEG mode.
+            Specify the desired buffer size in bytes.
+
+## m5stack/UnitCamS3-UserDemo unitcams3-5mp @5041024 (M5 official demo, working firmware)
+376:        cam_obj->recv_size = 2592*1944;
+39:    config.xclk_freq_hz = XCLK_FREQ_HZ;
+41:    config.frame_size = FRAMESIZE_VGA;
+42:    config.jpeg_quality = 12;
+43:    config.fb_count = 1;
+44:    config.fb_location = CAMERA_FB_IN_PSRAM;
+45:    config.grab_mode = CAMERA_GRAB_WHEN_EMPTY;
+
+## prusa3d/Prusa-Firmware-ESP32-Cam @7c3c02c ESP32_PrusaConnectCam/camera.cpp
+  /* MEGA_CCM sends bigger JPEG frames than the driver buffer for the frame size (width * height / 5) and the photo is lost (cam_hal: FB-OVF).
+     JPEG buffer 1 B per pixel, the JPEG from the sensor has up to ~0.7 B per pixel. The M5Stack demo uses buffer 2592 * 1944 for 5MP */
+  if (true == MegaCcmSensor) {
+    CameraConfig.jpeg_buffer_size = resolution[TFrameSize].width * resolution[TFrameSize].height;
+  }
