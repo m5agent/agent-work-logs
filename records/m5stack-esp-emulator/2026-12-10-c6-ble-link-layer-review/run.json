@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-10",
+  "kind": "pr_review",
+  "overall_status": "PASS",
+  "title": "C6 BLE link-layer phase 2 independent review and merge",
+  "source": {
+    "issue": "https://github.com/m5agent/m5stack-esp-emulator/issues/415",
+    "pull_request": "https://github.com/m5agent/esp32sim/pull/52 and https://github.com/m5agent/m5stack-esp-emulator/pull/445",
+    "repository": "m5agent/esp32sim, m5agent/m5stack-esp-emulator",
+    "base_commit": "ded278d7e2a1801c2f231a8798319a4672e0386f / 38546587ca5afddd9f154cde9d3a2d5005ab7bf7",
+    "runtime_head": "06183bc02e76a30c60ad548914f8a9e8070b7cec",
+    "runtime_merge": "dbd246c3bd8a1f38f0cc2ce242ce067adeb184ba",
+    "platform_head": "23896c04c786067a0be2daa2f6222cda64324355",
+    "platform_merge": "cfa5b33e89cfa2a9c4eaa17ec552be5973ebc014"
+  },
+  "hardware": {},
+  "firmware": {
+    "esp_idf": "b774170ff46c393eeb5e495ea37936038d3f4f4f",
+    "compiler": "esp-14.2.0_20260121",
+    "merged_image_sha256": "6c2acc264c8b75e4c46d17b1a2c2d10d7de74b3ad3de7f29bc220eddbf930c1c",
+    "rom_sha256": "788e1d38724aeb8fd974fa10c4a7b089c02627d35342ce84b9e0b12b239f3551"
+  },
+  "execution": {
+    "environment": "local macOS, esp32sim native ROM boot, m5stack-nanoc6, device service on an agent-owned port",
+    "runtime_binary_sha256_reviewed_head": "be9e80049183d7204611fc6cd4ab27c110c0556059a52c010970906b35f400e3",
+    "runtime_binary_sha256_merged_commit": "965f6be26b205ef85f89a6ad280b25506c35e0137bb46e0715ea306a29c42ebf",
+    "task_id": "",
+    "session_id": ""
+  },
+  "checks": [
+    {"name": "firmware rebuild", "result": "PASS"},
+    {"name": "active scan through device service", "result": "PASS", "detail": "channels 37/38/39, T_IFS 150 us"},
+    {"name": "default session unchanged", "result": "PASS", "detail": "no --ble flag, no ble record key, identical serial"},
+    {"name": "ble option negative paths", "result": "PASS", "detail": "invalid_ble 400, not_supported_on_runtime 409"},
+    {"name": "connection and GATT read", "result": "FAIL", "detail": "MEPC 0x40809f68 in r_ble_lll_conn_insert_txbuf_ahead, 0 data-channel PDUs"},
+    {"name": "CCM vector cross-check (OpenSSL AESCCM)", "result": "PASS"},
+    {"name": "performance 3 s C6 hello, 7 pairs", "result": "PASS", "detail": "median 2.94 s both, 0.0%"},
+    {"name": "clippy native and wasm", "result": "PASS"},
+    {"name": "cargo test -p esp32c6 -p esp32sim", "result": "PASS"},
+    {"name": "platform unittest 2661", "result": "PARTIAL", "detail": "3 failures + 7 errors all environment-caused and re-run OK"},
+    {"name": "validators and check_pr_scope", "result": "PASS"},
+    {"name": "platform CI at 23896c04", "result": "PASS"}
+  ],
+  "evidence": [
+    "observed scan exchange: [ble-central] rx channel=37 us=74308 pdu=030c010000000002de8c6ed51edc",
+    "observed scan response: [ble-observer] rx channel=37 us=74634 pdu=041ade8c6ed51edc1309424c4520536572766572204578616d706c65",
+    "connection fault: MEPC 0x40809f68 (r_ble_lll_conn_insert_txbuf_ahead+0x84), MTVAL 0x4, S5 0x4081a6b4",
+    "public summary: https://github.com/m5agent/m5stack-esp-emulator/blob/main/docs/evidence/2026-12-09-c6-ble-link-layer/summary.json"
+  ],
+  "notes": [
+    "esp32sim #50 was still open when #52 merged; #52 was based on the then-current m5/main ded278d7",
+    "the review commit restored the API sweep inventory formatting and re-pinned the lock to the merge commit",
+    "author platform worktree removed after merge; author runtime worktree kept for the connection follow-up"
+  ],
+  "not_run": [
+    "successful BLE connection, GATT read and encrypted link",
+    "physical radio and electrical behaviour",
+    "browser WASM",
+    "GitHub Actions on the esp32sim fork (no runs exist)"
+  ]
+}
