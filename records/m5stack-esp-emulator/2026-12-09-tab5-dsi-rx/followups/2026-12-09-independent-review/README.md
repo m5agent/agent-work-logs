@@ -18,3 +18,10 @@ P4 MMIO 回归复现了向只读 `INT_ST1` 做子字写入会清除挂起 IRQ �
 [平台 #441](https://github.com/m5agent/m5stack-esp-emulator/pull/441) 更新
 了锁文件，新增证据 15,025 字节。
 [范围校验](evidence/platform-scope-summary.json)
+
+平台已合入 `42629897e4df4354226d40bbc7f119642dfeb857`，锁文件中的 `ref` 和 `commit` 均指向 fork 的合并 SHA。
+[平台合约检查](https://github.com/m5agent/m5stack-esp-emulator/actions/runs/48282497314/job/148228468574) ·
+[网络策略检查](https://github.com/m5agent/m5stack-esp-emulator/actions/runs/48282489539/job/148228442232)
+
+四个工作树和两条已合并的远端分支已清理。本轮 Cargo 目标目录已删除。
+[结构化记录](run.json)
