@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [C6 BLE 合并版原生虚拟设备验证](records/m5stack-esp-emulator/2026-12-09-c6-ble-native-validation/README.md)
 - [Tab5 DSI RX 与 NanoC6 802.15.4 合并版原生验证](records/m5stack-esp-emulator/2026-12-09-tab5-dsi-nanoc6-native-validation/README.md)
 
 - [NanoC6 原控制器 BLE 广播](records/m5stack-esp-emulator/2026-12-09-c6-ble-advertising/README.md)
