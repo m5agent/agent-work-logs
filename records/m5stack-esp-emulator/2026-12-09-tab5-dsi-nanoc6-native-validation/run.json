@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-09",
+  "kind": "report",
+  "overall_status": "PASS",
+  "title": "Tab5 DSI RX 与 NanoC6 802.15.4 合并版原生验证",
+  "source": {
+    "repository": "https://github.com/m5agent/m5stack-esp-emulator",
+    "base_commit": "739d85c02f89dbee3ccd302e69eeb4e394b45709",
+    "pull_requests": [
+      "https://github.com/m5agent/m5stack-esp-emulator/pull/441",
+      "https://github.com/m5agent/m5stack-esp-emulator/pull/442"
+    ]
+  },
+  "hardware": {},
+  "firmware": {
+    "tab5": "979fb10cf27af7f3211e416531c255ffeaaa3415f22c35f41fa06811149733a8",
+    "nanoc6": "a736daf26ca51983bf6a9bd30dd79c3148631291edf50acea1b8f29600183504",
+    "cores3": "1324f12d3ddd5392f47a9eff537f9ce0b01a8e6e36d829b6bd22cdf82d2c1264",
+    "corep4x": "3d7b73c5d8d235c4e674ec83306202a1aa7786011ae88863a735dc00122df751"
+  },
+  "execution": {
+    "environment": "macOS arm64 with isolated native Device Service",
+    "validation_kind": "virtual-device validation",
+    "runtime": {
+      "binary_sha256": "6c7d8eed2d4c15a77da792d0ea25610c6501f853c7c169f580fe6df1a8324405",
+      "commit": "99908ab011ba83f4f18d78b95440dd5b31397437",
+      "p4_binary_sha256": "99e3a29eb5a7d6f5d975c6574e76c7da3a381c66f542bd4a22d9e036ac6df97a",
+      "repository": "https://github.com/m5agent/esp32sim.git",
+      "service_patch_sha256": "61b52cbb5f44e96c5c2f48bd98604ccd788772c754342b9046899565e59cabc7"
+    },
+    "browser_site_manifest_sha256": "35920b123cff34055ef5498ecef62a4db66c6d6753695b4cab39cb011083193f"
+  },
+  "checks": [
+    {
+      "name": "build",
+      "status": "PASS",
+      "detail": "构建 esp32sim 和 esp32sim-p4，核对运行时锁与 ROM。"
+    },
+    {
+      "name": "transport",
+      "status": "PASS",
+      "detail": "隔离 Device Service 健康检查、设备目录、Units API 与浏览器资产校验。"
+    },
+    {
+      "name": "device_response",
+      "status": "PASS",
+      "detail": "四个虚拟设备会话保留 ZIP，随后清空活动会话及租约。"
+    },
+    {
+      "name": "data_behavior",
+      "status": "PASS",
+      "detail": "Core P4X Wire 读出 Joystick2 注入的 X/Y 和按键值。"
+    },
+    {
+      "name": "visual_or_physical",
+      "status": "PASS",
+      "detail": "虚拟 Tab5 720×1280 主屏与 CoreS3 320×240 彩色帧。"
+    },
+    {
+      "name": "browser_wasm_guest",
+      "status": "NOT RUN",
+      "detail": "浏览器板卡绑定与 WASM 字节和上一版一致。"
+    },
+    {
+      "name": "physical_hardware",
+      "status": "NOT RUN",
+      "detail": "本轮为虚拟设备候选验收。"
+    },
+    {
+      "name": "nanoc6_pairing",
+      "status": "NOT RUN",
+      "detail": "本轮覆盖上电与 Zigbee 栈初始化。"
+    }
+  ],
+  "evidence": [
+    "evidence/native-guest-summary.json",
+    "evidence/pages-comparison-summary.json"
+  ]
+}

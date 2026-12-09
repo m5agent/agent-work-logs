@@ -18,6 +18,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
+| 2026-12-09 | ESP Emulator | Tab5 DSI RX 与 NanoC6 802.15.4 合并版原生验证 | PASS（虚拟设备） | [记录](m5stack-esp-emulator/2026-12-09-tab5-dsi-nanoc6-native-validation/README.md) |
 | 2026-12-09 | ESP Emulator | esp32sim WDT warm reboot | PARTIAL (virtual-device validation) | [记录](m5stack-esp-emulator/2026-12-09-wdt-warm-reboot/README.md) |
 | 2026-12-09 | ESP Emulator | NanoC6 原版 Zigbee 离网重入独立复核 | PASS（virtual-device validation） | [记录](m5stack-esp-emulator/2026-12-09-nanoc6-zigbee/followups/2026-12-09-independent-review/README.md) |
 | 2026-12-09 | ESP Emulator | NanoC6 Zigbee 地址与离网重入 | PASS (virtual-device validation) | [记录](m5stack-esp-emulator/2026-12-09-nanoc6-zigbee/README.md) |

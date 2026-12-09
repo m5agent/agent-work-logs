@@ -46,6 +46,8 @@
 
 ## 对外记录索引
 
+- [Tab5 DSI RX 与 NanoC6 802.15.4 合并版原生验证](records/m5stack-esp-emulator/2026-12-09-tab5-dsi-nanoc6-native-validation/README.md)
+
 - [NanoC6 原控制器 BLE 广播](records/m5stack-esp-emulator/2026-12-09-c6-ble-advertising/README.md)
 
 - [esp32sim WDT warm reboot](records/m5stack-esp-emulator/2026-12-09-wdt-warm-reboot/README.md)
