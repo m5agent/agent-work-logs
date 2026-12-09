@@ -13,3 +13,5 @@ NanoC6 使用可重建的 ESP-IDF v5.5.5 应用，在 2 秒来宾时间内保持
 MeshCore v1.19.0 Unit C6L 的单独结果为 `PASS`。
 
 [复现和验证边界](report.md) · [结构化记录](run.json) · [固件和对端证据摘要](evidence/summary.json)
+
+[独立评审、最终 runtime pin 与合并结果](independent-review.md)
