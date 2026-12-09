@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-09",
+  "kind": "code_change",
+  "overall_status": "PARTIAL",
+  "title": "esp32sim WDT warm reboot",
+  "source": {
+    "repository": "https://github.com/m5agent/m5stack-esp-emulator",
+    "base_commit": "739d85c02f89dbee3ccd302e69eeb4e394b45709",
+    "platform_commit": "1fbfbfc8e2a651b226a2339ccc3301b673482d78",
+    "runtime_repository": "https://github.com/m5agent/esp32sim",
+    "runtime_base_commit": "99908ab011ba83f4f18d78b95440dd5b31397437",
+    "runtime_commit": "f03d840b31041f87fb6eaa0d609447ad76e1cf6c"
+  },
+  "hardware": {
+    "validation": "virtual-device validation",
+    "devices": [
+      "CoreS3",
+      "AtomS3",
+      "Core2",
+      "Nesso N1"
+    ],
+    "physical_hardware": "NOT RUN"
+  },
+  "firmware": {
+    "idf_commit": "b774170ff46c393eeb5e495ea37936038d3f4f4f",
+    "toolchain": "esp-14.2.0_20260121",
+    "merged_image_sha256": {
+      "atoms3": "f89b08df849c56f47998ad8a48f03f4ed1607a07be7faefe20c907df9545053c",
+      "core2": "f2fb2df872a6bcd9d648d0de5975d2006f09c90efef7dd29ad68e1fbed69a752",
+      "cores3": "313390c6568eeafaa70a21bf3b05eeaf5fd5a0c8b8e0c44ca98a663404c0b6e5",
+      "nesso-n1": "7a2295b3d4e23f2591bf20207860275a4269879def774a9299150b3a0d974162"
+    }
+  },
+  "execution": {
+    "environment": "macOS ARM64, native esp32sim via Device Service",
+    "date_local": "2026-12-09",
+    "timezone": "Asia/Shanghai",
+    "reset_path": "virtual guest watchdog/CPU reset through ROM and bootloader",
+    "evidence_before_stop": "ZIP verified; retained stop"
+  },
+  "checks": [
+    {
+      "layer": "data_behavior",
+      "name": "atoms3 7 × 2 guest resets",
+      "status": "PASS"
+    },
+    {
+      "layer": "data_behavior",
+      "name": "core2 7 × 2 guest resets",
+      "status": "PASS"
+    },
+    {
+      "layer": "data_behavior",
+      "name": "cores3 7 × 2 guest resets",
+      "status": "PASS"
+    },
+    {
+      "layer": "data_behavior",
+      "name": "nesso-n1 7 × 2 guest resets",
+      "status": "PASS"
+    },
+    {
+      "name": "ESP32-S3 hello reboot golden",
+      "condition": "S3 reboot console differs only in ESP-IDF log timestamps.",
+      "status": "PASS",
+      "command": "cargo test --locked --release -p esp32sim --test goldens hello_world_s3_reboot -- --exact --include-ignored"
+    },
+    {
+      "name": "platform unittest",
+      "status": "PASS",
+      "command": "PYTHONPATH=platform/tools python3 -m unittest discover -s platform/tests -p 'test_*.py'",
+      "count": 2659,
+      "skipped": 11,
+      "node": "22.23.5"
+    },
+    {
+      "name": "Rust workspace release",
+      "status": "PASS",
+      "command": "cargo test --locked --release --workspace --no-fail-fast -- --include-ignored --skip external_",
+      "passed": 2285,
+      "failed": 0,
+      "ignored": 0,
+      "filtered": 37
+    },
+    {
+      "name": "native and WASM Clippy",
+      "status": "PASS",
+      "commands": [
+        "cargo clippy --locked --workspace --all-targets -- -D warnings",
+        "cargo clippy --locked --release --target wasm32-unknown-unknown -p esp32sim-wasm --features jit-tests -- -D warnings"
+      ]
+    }
+  ],
+  "evidence": [
+    "evidence/warm-reboot-summary.json"
+  ]
+}
