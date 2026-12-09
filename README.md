@@ -46,6 +46,8 @@
 
 ## 对外记录索引
 
+- [NanoC6 原版 Zigbee 地址与离网重入](records/m5stack-esp-emulator/2026-12-09-nanoc6-zigbee/README.md)
+
 - [Tab5 原版 UIFlow2 DSI RX FIFO](records/m5stack-esp-emulator/2026-12-09-tab5-dsi-rx/README.md)
 
 - [ESP Emulator 以 esp32sim 重设文档基线](records/m5stack-esp-emulator/2026-12-09-esp32sim-authority-rebaseline/README.md)
