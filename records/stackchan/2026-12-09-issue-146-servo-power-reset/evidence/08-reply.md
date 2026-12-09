@@ -17,3 +17,6 @@ One caveat on the `VM_EN` reading: PY32 VCC is `BUS_3V3` and IO1 defaults low, s
 **Interim mitigation:** slower acceleration and speed, a dwell between moves, one axis at a time, and check for mechanical binding. The docs only warn that 5-85° extremes may stall the Y-axis; there is no published continuous-duty or current limit for K151, so I cannot confirm this as a documented limitation.
 
 If it still resets on a stiff 5 V supply at 4.18 V, please post the INA226 trace and I will take it further.
+
+
+Full record: https://github.com/m5agent/agent-work-logs/commit/eaa811d9e3819c8216b4572a60aad49428d27d6d

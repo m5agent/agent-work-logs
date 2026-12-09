@@ -4,7 +4,8 @@
 - 结果：`REVIEW`
 - 工作类型：`issue`
 - 问题来源：https://github.com/m5stack/StackChan/issues/146
-- GitHub 回复：见 `evidence/08-reply.md`（单条英文回复，未关闭 issue、未改目标仓库）
+- GitHub 回复：https://github.com/m5stack/StackChan/issues/146#issuecomment-7555171418
+- 回复原文：`evidence/08-reply.md`（单条英文回复，未关闭 issue、未改目标仓库）
 - 环境：macOS；公开原理图与官方文档只读检视；本机 Device Service profile 只做能力查询，未建会话
 - 实机：无 K151，`NOT RUN`
 - 虚拟设备：`NOT RUN`（模型无电池保护/升压电源路径）
