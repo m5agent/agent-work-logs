@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-10",
+  "kind": "review",
+  "overall_status": "PASS",
+  "title": "esp32sim#50 / platform#443 WDT warm reboot third review: APP reset delivery fixed, functional replay, no per-instruction cost",
+  "source": {
+    "issue": "",
+    "pull_request": "https://github.com/m5agent/esp32sim/pull/50, https://github.com/m5agent/m5stack-esp-emulator/pull/443",
+    "repository": "m5agent/esp32sim, m5agent/m5stack-esp-emulator",
+    "base_commit": "ded278d7e2a1801c2f231a8798319a4672e0386f -> dbd246c3bd8a1f38f0cc2ce242ce067adeb184ba / 38546587ca5afddd9f154cde9d3a2d5005ab7bf7 -> cfa5b33e89cfa2a9c4eaa17ec552be5973ebc014"
+  },
+  "hardware": {},
+  "firmware": {
+    "core2_mwdt1_app": "12dbbf46b54deeaccb20d3ac0880868c67bf62dfd4497ef06b38aed949e49033",
+    "cores3_matrix": "2cb2b33ee42fbd3f7dfa578f14e8851abdc80848d0f7d6bd158107cbfc46a3ac"
+  },
+  "execution": {
+    "environment": "macOS arm64; Device Service 127.0.0.1:19170, runtime 8fb846c9, binary 3b33319730b8b81f30cb8d12e6e1778199ddbe43aa1075d4a949175de643a770, service patch 61b52cbb5f44e96c5c2f48bd98604ccd788772c754342b9046899565e59cabc7",
+    "task_id": "",
+    "session_id": "49f4f5f5ca2d4885ab50348b7faa8cdb (Core2), d1bd7dd4e3e94363a4abacaa4b78253e (CoreS3)"
+  },
+  "checks": [
+    {"name": "clippy native", "result": "PASS"},
+    {"name": "clippy wasm", "result": "PASS"},
+    {"name": "affected rust tests 8fb846c9", "result": "PASS 1654/1654"},
+    {"name": "affected rust tests merged tree 5f7bdb62", "result": "PASS 1657/1657"},
+    {"name": "pre-fix regression check", "result": "PASS esp32+s3 tests fail on e75673f2 machine.rs"},
+    {"name": "Core2 MWDT1 APP ROM restart", "result": "PASS app_boots=1 boot_core=1 app=11 pro=1"},
+    {"name": "CoreS3 warm reboot matrix", "result": "PASS 14 resets"},
+    {"name": "platform esp32sim runtime tests", "result": "PASS 42/42"},
+    {"name": "platform full unittest", "result": "environment-limited 6 failures / 7 errors (node option, missing archives/littlefs)"},
+    {"name": "platform validators", "result": "PASS"},
+    {"name": "bench C6 3 s / 30 s vs dbd246c3", "result": "-3.18% / -1.97%"},
+    {"name": "bench S3 3 s / 30 s vs dbd246c3", "result": "+3.30% (start-up) / +12.25% (two esp_restart warm reboots)"},
+    {"name": "bench S3 Pocket Tank 30 s vs dbd246c3", "result": "+0.82%"},
+    {"name": "physical hardware / browser WASM / P4", "result": "NOT RUN"}
+  ],
+  "evidence": [
+    "evidence/benchmark-new-main.json",
+    "evidence/benchmark-old-main.json",
+    "evidence/core2-console.txt",
+    "evidence/cores3-boots.txt"
+  ],
+  "delivery": {
+    "emulator_pr": "https://github.com/m5agent/esp32sim/pull/50",
+    "emulator_head_pushed": "5f7bdb62d45c28dcefd85dbfa5b064f2cbf6175e",
+    "emulator_merge_commit": "PENDING-NETWORK",
+    "platform_pr": "https://github.com/m5agent/m5stack-esp-emulator/pull/443",
+    "platform_merge_commit": "PENDING-NETWORK",
+    "blocker": "GitHub HTTPS unreachable from the host 2026-12-10 00:20-01:15 CST (local fake-IP proxy reset every TLS handshake); merges, pushes and CI waits could not complete"
+  }
+}

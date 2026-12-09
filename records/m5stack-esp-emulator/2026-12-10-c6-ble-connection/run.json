@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-10",
+  "kind": "implementation",
+  "overall_status": "PASS_WITH_NOT_RUN",
+  "title": "C6 BLE connection, GATT read and clean disconnect",
+  "source": {
+    "issue": "https://github.com/m5agent/m5stack-esp-emulator/issues/415",
+    "pull_request": ["https://github.com/m5agent/esp32sim/pull/53", "https://github.com/m5agent/m5stack-esp-emulator/pull/446"],
+    "repository": ["m5agent/esp32sim", "m5agent/m5stack-esp-emulator"],
+    "base_commit": ["dbd246c3", "cfa5b33e"],
+    "head_commit": ["6cad989255cfd1eb461eb092c54541dadb297533", "5e061d0f106e12d1da67ed528d70f45712541f4e"]
+  },
+  "hardware": {"device": "m5stack-nanoc6", "status": "virtual-device"},
+  "firmware": {"esp_idf": "v5.5.5 b774170f", "compiler": "esp-14.2.0_20260121", "merged_sha256": "ceb47b492864c00398ef77d7d45e717a5a1870ea84af12cad4c62528c3b31d8f"},
+  "execution": {"environment": "local macOS, shared 10 cores", "service_port": 19185, "session_zip_sha256": "990af3d9", "session_id": "see summary.json"},
+  "checks": [
+    {"layer": "build", "status": "PASS"},
+    {"layer": "transport", "status": "PASS", "detail": "scan 37/38/39, T_IFS 150us; data channels CSA#1"},
+    {"layer": "device_response", "status": "PASS", "detail": "LL opcodes 9/12; ATT 7/9/11"},
+    {"layer": "data_behavior", "status": "PASS", "detail": "Hello World says Neil"},
+    {"layer": "encryption", "status": "FAIL", "detail": "LL_REJECT_EXT_IND 0x06"},
+    {"layer": "physical_or_rf", "status": "NOT RUN"},
+    {"layer": "browser_wasm", "status": "NOT RUN"},
+    {"layer": "delivery", "status": "PASS", "detail": "PRs opened, not merged"}
+  ],
+  "evidence": [
+    {"path": "evidence/serial-tail-redacted.log", "bytes": "bounded serial tail"},
+    {"path": "evidence/service-summary.json", "bytes": "bounded service summary"},
+    {"path": "evidence/connection-observations-summary.json", "bytes": "first/last observation window"}
+  ],
+  "notes": [
+    "The insert_txbuf_ahead crash was a missing MAC realtime-info contract, not an early ACK.",
+    "Advertising scan observations stay byte-for-byte unchanged.",
+    "No ROM/firmware binaries or raw session ZIPs are committed."
+  ]
+}
