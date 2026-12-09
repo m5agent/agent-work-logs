@@ -51,6 +51,7 @@
 
 - [NanoC6 原控制器 BLE 广播](records/m5stack-esp-emulator/2026-12-09-c6-ble-advertising/README.md)
 
+- [esp32sim WDT warm reboot 复审修复](records/m5stack-esp-emulator/2026-12-09-wdt-warm-reboot-review-fixes/README.md)
 - [esp32sim WDT warm reboot](records/m5stack-esp-emulator/2026-12-09-wdt-warm-reboot/README.md)
 
 - [NanoC6 原版 Zigbee 离网重入独立复核](records/m5stack-esp-emulator/2026-12-09-nanoc6-zigbee/followups/2026-12-09-independent-review/README.md)
