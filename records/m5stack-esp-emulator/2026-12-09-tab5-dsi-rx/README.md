@@ -17,3 +17,7 @@ GT911 对照的 ADC 点按取得两个来宾触摸回执及应用画面。
 - [构建、回归和校验摘要](evidence/checks-summary.json)
 
 真机、Tab5 原版浏览器运行、云端配对及 D-PHY 电气行为为 `NOT RUN`。
+
+## 平台回归复验
+
+[完整平台门禁记录](followups/2026-12-09-platform-gates/README.md)。

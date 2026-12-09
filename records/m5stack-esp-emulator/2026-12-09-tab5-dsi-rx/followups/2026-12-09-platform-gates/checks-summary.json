@@ -1,0 +1,165 @@
+{
+  "rust": "1.100.1",
+  "python": "3.13.15",
+  "checks": [
+    {
+      "name": "stock-api",
+      "layer": "device_response",
+      "status": "PASS",
+      "detail": "8/8 native stock Tab5 cases, zero resets, zero active sessions after ZIP and stop"
+    },
+    {
+      "name": "platform-narrow",
+      "layer": "review",
+      "status": "PASS",
+      "command": "PYTHONPATH=platform/tools python3 -m unittest discover -s platform/tests -p 'test_device_service_esp32sim.py'",
+      "tests": 40
+    },
+    {
+      "name": "platform-docs-narrow",
+      "layer": "review",
+      "status": "PASS",
+      "command": "PYTHONPATH=platform/tools python3 -m unittest discover -s platform/tests -p 'test_docs*.py'",
+      "tests": 51
+    },
+    {
+      "name": "scope",
+      "layer": "review",
+      "status": "PASS",
+      "command": "python3 platform/tools/check_pr_scope.py --base origin/main --head HEAD",
+      "evidence_bytes": 15025
+    },
+    {
+      "name": "diff",
+      "layer": "review",
+      "status": "PASS",
+      "command": "git diff --check"
+    },
+    {
+      "name": "final-p4-tests",
+      "layer": "review",
+      "status": "PASS",
+      "command": "cargo test --release -p esp32p4 --lib",
+      "exit_code": 0,
+      "passed": 58,
+      "failed": 0,
+      "ignored": 0,
+      "log_sha256": "811880ba32df22e306ce68bf9b21d1c6b535f7fc40bc38d6ed6f311aaf59fbfa"
+    },
+    {
+      "name": "native-clippy",
+      "layer": "build",
+      "status": "PASS",
+      "command": "cargo clippy --workspace --all-targets -- -D warnings",
+      "exit_code": 0,
+      "log_sha256": "8b10f557be1518f7c828a65f1eb44360085450997e592eb74f69e375948c091a"
+    },
+    {
+      "name": "wasm-clippy",
+      "layer": "build",
+      "status": "PASS",
+      "command": "cargo clippy --release --target wasm32-unknown-unknown -p esp32sim-wasm --features jit-tests -- -D warnings",
+      "exit_code": 0,
+      "log_sha256": "d9af815fbcf984ec991f83c0e1c0de5b0a45eb3db0bd4c065d6e1a802462e922"
+    },
+    {
+      "name": "workspace-tests",
+      "layer": "review",
+      "status": "PASS",
+      "command": "ESP32SIM_ROM_DIR=<roms> cargo test --release --workspace -- --include-ignored --skip external_",
+      "exit_code": 0,
+      "passed": 2282,
+      "failed": 0,
+      "ignored": 0,
+      "log_sha256": "f6f94c50bdc00fb8e6b4b950110deda4214d469add5bfe5c636ded1251630100"
+    },
+    {
+      "name": "scheduler-tests",
+      "layer": "review",
+      "status": "PASS",
+      "command": "ESP32SIM_VQ_NATIVE=1 cargo test --release -p esp32s3 --test machine --test virtual_stops",
+      "exit_code": 0,
+      "passed": 45,
+      "failed": 0,
+      "ignored": 0,
+      "log_sha256": "59af0f2a841d2e61925c1c6a1db7f7ef8fe5aed26b9e1f45ee53d9faa856e300"
+    },
+    {
+      "name": "wasm-build",
+      "layer": "build",
+      "status": "PASS",
+      "command": "tools/wasm-build.sh",
+      "exit_code": 0,
+      "log_sha256": "aaf53409f8aadb0310bb3025c2178f50105f7c68db6f036310990155f839b646"
+    },
+    {
+      "name": "wasm-sections",
+      "layer": "review",
+      "status": "PASS",
+      "command": "node tools/check-wasm-sections.mjs web/wasm/esp32sim.wasm",
+      "exit_code": 0,
+      "log_sha256": "9158f3092a644333713e2622dbf925323a0aab2f7b7f3c2ec1144fd0bafe0fd0"
+    },
+    {
+      "name": "wasm-firmware",
+      "layer": "review",
+      "status": "PASS",
+      "command": "node tools/wasm-test.mjs hello c3-hello c6-hello c6-xiao c6-wifi p4-hello p4-c6-hosted p4-lcd35-synth s31-mosaico c6-energy-scan c6-contiki c6-contiki-net c6-rpl-net panel tdisplay-prices tdisplay-schematik",
+      "exit_code": 0,
+      "log_sha256": "8f5237f975c81c28dbe1ed487f9770e2e8fc6ad13883303f3fc0a48360dddb8c"
+    },
+    {
+      "name": "evidence-privacy",
+      "layer": "review",
+      "status": "PASS",
+      "command": "node tools/check-evidence-privacy.mjs",
+      "exit_code": 0,
+      "log_sha256": "478c80053823f4bd80f268fab70731c976ec376003eb326a962b17826f67794d"
+    },
+    {
+      "name": "platform-tests",
+      "layer": "review",
+      "status": "PASS",
+      "command": "PYTHONPATH=platform/tools python3 -m unittest discover -s platform/tests -p 'test_*.py'",
+      "exit_code": 0,
+      "tests": 2659,
+      "log_sha256": "66c5d46f32b37307e47850804ddcf031b6588744ac0a0782b08eda5ab5d6ceab",
+      "runner": "GitHub Actions / Python 3.12",
+      "passed": 2648,
+      "skipped": 11,
+      "result": "https://github.com/m5agent/m5stack-esp-emulator/actions/runs/48269353073/job/148182875555"
+    },
+    {
+      "name": "runtime_coverage",
+      "layer": "review",
+      "status": "PASS",
+      "command": "python3 platform/tools/runtime_coverage.py --check",
+      "exit_code": 0,
+      "log_sha256": "ae22dc70eea81ac4f6d6918c0d694fc72cbc72cb589a13d93dac5b5c453d9311"
+    },
+    {
+      "name": "peripheral_catalog",
+      "layer": "review",
+      "status": "PASS",
+      "command": "python3 platform/tools/peripheral_catalog.py --check",
+      "exit_code": 0,
+      "log_sha256": "6e3c49ec0c80a56051031a4bf3ba0fe16aa118f2b31f8863c09ef0bc4cc89633"
+    },
+    {
+      "name": "qemu_profiles",
+      "layer": "review",
+      "status": "PASS",
+      "command": "python3 platform/tools/qemu_profiles.py --check",
+      "exit_code": 0,
+      "log_sha256": "04a26a35d775027ee0ce627c0888eeb20272591f8801dbd6e2f0dfb2e499281e"
+    },
+    {
+      "name": "project_snapshot",
+      "layer": "review",
+      "status": "PASS",
+      "command": "python3 platform/tools/project_snapshot.py --check",
+      "exit_code": 0,
+      "log_sha256": "05110c70ad2d40d6a4943005ed5d00f2780cb44d5288bcee45128d62b19d6f1d"
+    }
+  ]
+}
