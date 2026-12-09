@@ -46,6 +46,8 @@
 
 ## 对外记录索引
 
+- [NanoC6 原版 Zigbee 离网重入独立复核](records/m5stack-esp-emulator/2026-12-09-nanoc6-zigbee/followups/2026-12-09-independent-review/README.md)
+
 - [NanoC6 原版 Zigbee 地址与离网重入](records/m5stack-esp-emulator/2026-12-09-nanoc6-zigbee/README.md)
 
 - [Tab5 原版 UIFlow2 DSI RX FIFO](records/m5stack-esp-emulator/2026-12-09-tab5-dsi-rx/README.md)

@@ -17,3 +17,5 @@
 - [复现用例](https://github.com/m5agent/m5stack-esp-emulator/tree/19725f932b990d6e89ab80ccacbdfdc61a85558e/tests/firmware/nanoc6_zigbee)
 
 Wi-Fi/BLE 共存、浏览器 WASM、物理设备和 RF 均为 `NOT RUN`。独立 Cooja 运行和双租约的可执行文件哈希见证据。
+
+[独立复核及实际合并 pin](followups/2026-12-09-independent-review/README.md)

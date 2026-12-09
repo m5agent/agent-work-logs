@@ -18,6 +18,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
+| 2026-12-09 | ESP Emulator | NanoC6 原版 Zigbee 离网重入独立复核 | PASS（virtual-device validation） | [记录](m5stack-esp-emulator/2026-12-09-nanoc6-zigbee/followups/2026-12-09-independent-review/README.md) |
 | 2026-12-09 | ESP Emulator | NanoC6 Zigbee 地址与离网重入 | PASS (virtual-device validation) | [记录](m5stack-esp-emulator/2026-12-09-nanoc6-zigbee/README.md) |
 | 2026-12-09 | ESP Emulator | Tab5 原版 UIFlow2 DSI RX FIFO | PASS (virtual-device validation) | [记录](m5stack-esp-emulator/2026-12-09-tab5-dsi-rx/README.md) |
 | 2026-12-09 | ESP Emulator | esp32sim 文档基线与 P0 队列 | PASS（文档契约） | [记录](m5stack-esp-emulator/2026-12-09-esp32sim-authority-rebaseline/README.md) |
