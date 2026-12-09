@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-04",
+  "kind": "code_change",
+  "overall_status": "PASS",
+  "title": "最近审查全人工的根因：qemu 文件缺失导致 esp32sim 也被拒绝",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "firmware-review-service",
+    "base_commit": ""
+  },
+  "hardware": {},
+  "firmware": {
+    "verification": {"job_id": "job-e510481435d0", "name": "GPS & GNSS Monitor", "device": "STICKS3", "result": "done/SIM_VERIFIED", "runtime": "esp32sim", "profile": "review-sta"}
+  },
+  "execution": {
+    "environment": "macOS arm64; review service; Device Service esp32sim; saved-snapshot; no physical hardware",
+    "task_id": "esp32sim-creatable-gate-2026-12-04",
+    "session_id": ""
+  },
+  "checks": [
+    {"name": "root cause", "status": "PASS", "detail": "top-level creatable=false because qemu files missing; esp32sim backend_ready=true"},
+    {"name": "gate fix", "status": "PASS", "detail": "allow esp32sim when preferred_device_runtime returns esp32sim"},
+    {"name": "verification", "status": "PASS", "detail": "GPS Monitor job done on esp32sim/review-sta"},
+    {"name": "old coverage records", "status": "NOT RUN", "detail": "29 E_SIM_COVERAGE jobs have no firmware.bin"},
+    {"name": "content manual", "status": "REVIEW", "detail": "Cathack/ARQAN attack tools intentionally remain manual"},
+    {"name": "physical hardware", "status": "NOT RUN", "detail": "out of scope"}
+  ],
+  "evidence": [],
+  "notes": [
+    "New jobs are no longer blocked by missing qemu files.",
+    "Old E_SIM_COVERAGE records cannot be replayed without a saved BIN.",
+    "Attack-tool content manual is intentional, not a regression."
+  ]
+}

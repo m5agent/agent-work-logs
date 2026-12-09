@@ -1,0 +1,37 @@
+esphome:
+  name: mlx-cores3
+
+esp32:
+  board: m5stack-cores3
+  framework:
+    type: esp-idf
+
+logger:
+  level: VERY_VERBOSE
+  hardware_uart: UART0
+
+
+i2c:
+  sda: GPIO2
+  scl: GPIO1
+  scan: true
+
+mlx90640:
+  id: thermal
+  refresh_rate: 4Hz
+  emissivity: 0.95
+  camera:
+    name: Thermal image
+    scale: 4
+
+sensor:
+  - platform: mlx90640
+    mlx90640_id: thermal
+    min_temperature:
+      name: Min temperature
+    max_temperature:
+      name: Max temperature
+    average_temperature:
+      name: Average temperature
+    ambient_temperature:
+      name: Sensor temperature

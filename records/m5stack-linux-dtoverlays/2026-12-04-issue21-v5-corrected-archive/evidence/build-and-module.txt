@@ -1,0 +1,70 @@
+# build log / module cross-check
+log encoding: Unicode text, UTF-8 text, with very long lines (642)
+pinned_upstream_dtoverlays_commit=4f7aeee9fc103ebb03d22cac476bb191ecfb321e
+corrected_v3_patch_sha256=4b32541717f291e8545c8b6ed9542bf22d1e55483729500702319f371fa80f2c
+source_after_0002_sha256=2c3e9b438b762887505097322e5d22dd0658466c44e129b0abc6059bc5b1bd96
+compiled_source_after_0002_and_0003_sha256=c95cb713c7070a34ebb9171ff40de77d9ff3d6692304efee73ae146906b6201d
+output_ko_sha256=4c5cfc6004093b0ac9395f17e8f657413900e847bb9a1765627d86344620e94d
+module_srcversion=51DFC51C0A9DA4E791A58DB
+module_vermagic=6.18.39-v8 SMP preempt mod_unload modversions aarch64
+
+warning line 1087 in attached compiled source:
+    u32 arg;
+warning line 1077 in attached after-0002 source:
+    u32 arg;
+warning line 411:
+static void m5ioe1_gpio_set_void(struct gpio_chip *chip, unsigned offset, int value)
+
+0003 net line delta: 23 additions (incl. header) / 13 deletions (incl. header)
+
+ELF 64-bit LSB relocatable, ARM aarch64, version 1 (SYSV), BuildID[sha1]=62fdeb2a9d4bc8032ea84f3ee6ab9dc1e75ff881, not stripped
+srcversion=51DFC51C0A9DA4E791A58DB
+vermagic=6.18.39-v8 SMP preempt mod_unload modversions aarch64
+
+m5ioe1_pwm_apply disabled branch (objdump, ARM64 relocatable):
+     2f8: b9401304     	ldr	w4, [x24, #0x10]
+     2fc: 52801003     	mov	w3, #0x80               // =128
+     300: f9400720     	ldr	x0, [x25, #0x8]
+     304: 7100049f     	cmp	w4, #0x1
+     308: 2a1703e1     	mov	w1, w23
+     30c: 52801813     	mov	w19, #0xc0              // =192
+     310: 52800002     	mov	w2, #0x0                // =0
+     314: 1a830273     	csel	w19, w19, w3, eq
+     318: 94000000     	bl	0x318 <m5ioe1_pwm_apply+0x140>
+     31c: 2a0003e3     	mov	w3, w0
+     320: 35000680     	cbnz	w0, 0x3f0 <m5ioe1_pwm_apply+0x218>
+     324: f9400720     	ldr	x0, [x25, #0x8]
+     328: 2a1303e2     	mov	w2, w19
+     32c: 2a1603e1     	mov	w1, w22
+     330: 94000000     	bl	0x330 <m5ioe1_pwm_apply+0x158>
+     334: 2a0003e3     	mov	w3, w0
+
+relocations: only regmap_write inside m5ioe1_pwm_apply, no regmap_update_bits
+0000000000000270 R_AARCH64_CALL26         regmap_write
+0000000000000288 R_AARCH64_CALL26         regmap_write
+00000000000002a0 R_AARCH64_CALL26         regmap_write
+00000000000002cc R_AARCH64_CALL26         regmap_write
+0000000000000318 R_AARCH64_CALL26         regmap_write
+0000000000000330 R_AARCH64_CALL26         regmap_write
+0000000000000344 R_AARCH64_ADR_PREL_PG_HI21 .rodata.str1.8+0x68
+0000000000000348 R_AARCH64_ADD_ABS_LO12_NC .rodata.str1.8+0x68
+0000000000000354 R_AARCH64_CALL26         _dev_err
+0000000000000370 R_AARCH64_ADR_PREL_PG_HI21 .rodata.str1.8+0xf0
+0000000000000374 R_AARCH64_ADD_ABS_LO12_NC .rodata.str1.8+0xf0
+0000000000000380 R_AARCH64_CALL26         _dev_err
+0000000000000394 R_AARCH64_ADR_PREL_PG_HI21 .rodata.str1.8+0x90
+0000000000000398 R_AARCH64_ADD_ABS_LO12_NC .rodata.str1.8+0x90
+00000000000003a0 R_AARCH64_CALL26         _dev_err
+00000000000003b4 R_AARCH64_ADR_PREL_PG_HI21 .rodata.str1.8+0xd0
+00000000000003b8 R_AARCH64_ADD_ABS_LO12_NC .rodata.str1.8+0xd0
+00000000000003c4 R_AARCH64_CALL26         _dev_err
+00000000000003d8 R_AARCH64_ADR_PREL_PG_HI21 .rodata.str1.8+0xb0
+00000000000003dc R_AARCH64_ADD_ABS_LO12_NC .rodata.str1.8+0xb0
+00000000000003e4 R_AARCH64_CALL26         _dev_err
+00000000000003f8 R_AARCH64_ADR_PREL_PG_HI21 .rodata.str1.8+0x40
+00000000000003fc R_AARCH64_ADD_ABS_LO12_NC .rodata.str1.8+0x40
+0000000000000408 R_AARCH64_CALL26         _dev_err
+00000000000001d8 R_AARCH64_ABS64          .text+0x1d8
+00000000000001f8 R_AARCH64_ABS64          .text+0xf38
+0000000000000318 R_AARCH64_ABS64          .rodata.str1.8+0x820
+00000000000003b8 R_AARCH64_ABS64          .rodata.str1.8+0x830

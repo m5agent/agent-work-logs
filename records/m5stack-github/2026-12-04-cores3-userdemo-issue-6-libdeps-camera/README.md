@@ -5,7 +5,6 @@
 - 工作类型：`issue`
 - 问题来源：https://github.com/m5stack/CoreS3-UserDemo/issues/6
 - 源码版本：`m5stack/CoreS3-UserDemo@b429684`
-- 已发回复：https://github.com/m5stack/CoreS3-UserDemo/issues/6#issuecomment-7394027396
 - 环境：macOS host；PlatformIO Core 6.2.0；`platform = espressif32@6.1.0`
   （Arduino-ESP32 2.0.7 / ESP-IDF 4.4.4）；无物理设备
 

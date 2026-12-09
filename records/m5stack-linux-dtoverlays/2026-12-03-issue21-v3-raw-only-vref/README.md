@@ -46,9 +46,3 @@
 - v3 的 lockdep 运行在同一 14,000 序列下 `&m5ioe1->lock` OPS 为 28010，只有上轮 56016 的一半，说明每序列实际锁操作数不同；该轮 PASS 本身成立，但两轮不能当作同一负载直接比较。
 - 未审计仓库外是否有用户态依赖 `in_voltage5_scale`（仓库内文档/工具未引用）；ABI 删除已在补丁提交信息中说明。
 - 未做任何持久化副作用操作：未 push 上游、未关闭 issue、未改动他人仓库。
-
-## 发布
-
-- 唯一英文评论：https://github.com/m5stack/m5stack-linux-dtoverlays/issues/21#issuecomment-7374056611
-- issue 保持 `OPEN`；未 push 上游仓库、未关闭 issue、未改动他人仓库。
-- 评论引用的是公开仓库快照 `c1894008`（发评时版本）；本文件在该快照之后补记评论链接。

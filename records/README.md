@@ -18,6 +18,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
+| 2026-12-09 | ESP Emulator | esp32sim #50 / platform #443 WDT warm reboot second review | FAIL（Classic APP 核未重启；未合并） | [Report](m5stack-esp-emulator/2026-12-09-wdt-warm-reboot-rereview/README.md) |
 | 2026-12-09 | ESP Emulator | C6 BLE 合并版原生虚拟设备验证 | PASS（虚拟设备） | [记录](m5stack-esp-emulator/2026-12-09-c6-ble-native-validation/README.md) |
 | 2026-12-09 | ESP Emulator | Tab5 DSI RX 与 NanoC6 802.15.4 合并版原生验证 | PASS（虚拟设备） | [记录](m5stack-esp-emulator/2026-12-09-tab5-dsi-nanoc6-native-validation/README.md) |
 | 2026-12-09 | ESP Emulator | esp32sim WDT warm reboot 复审修复 | PASS (virtual-device validation) | [记录](m5stack-esp-emulator/2026-12-09-wdt-warm-reboot-review-fixes/README.md) |

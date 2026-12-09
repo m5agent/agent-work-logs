@@ -6,7 +6,7 @@
 - 问题来源：https://github.com/m5stack/esphome-yaml/issues/128#issuecomment-7393302514
 - 源码版本：`logical-and/esphome@66e1e90c00917b0ae1ff6ae73e4f1f91907b2f90`（PR #7 head，base `m5stack/esphome@feat-voice-pyramid`）
 - 环境：macOS host；本机 Device Service `atoms3r` profile（`esp32sim`，runtime commit `4b3dc9c5`，`st7735s`）；ESPHome 2026.11.2 / 2026.10.2 构建证据沿用 PR #7 复核；无物理 AtomS3R
-- 已发回复：https://github.com/m5stack/esphome-yaml/issues/128#issuecomment-7394094120
+- 已发回复：待发
 
 ## 结论
 
