@@ -1,0 +1,16 @@
+--- a/esp-periph/src/timg.rs
++++ b/esp-periph/src/timg.rs
+@@ -102,5 +102,10 @@
+     fn tick(&mut self, ticks: u64, raw: &mut u32) {
+-        if let Some(until) = self.deadline() {
+-            let elapsed = ticks.saturating_mul(self.clock_rate);
+-            if ticks < until { self.elapsed += elapsed; } else { self.expire(elapsed, raw); }
++        if self.clock_rate == 0 || self.config & WDT_EN == 0 || self.config & 0x7f80_0000 == 0 || self.reset.is_some() {
++            return;
++        }
++        let elapsed = ticks.saturating_mul(self.clock_rate);
++        if self.elapsed.saturating_add(elapsed) < self.stage_ticks() {
++            self.elapsed += elapsed;
++        } else {
++            self.expire(elapsed, raw);
+         }
