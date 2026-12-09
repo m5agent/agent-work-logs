@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-09",
+  "kind": "code_change",
+  "overall_status": "PARTIAL",
+  "title": "Original ESP32-C6 BLE controller advertising",
+  "source": {
+    "issue": "https://github.com/m5agent/m5stack-esp-emulator/issues/415",
+    "repository": "m5agent/esp32sim",
+    "base_commit": "99908ab011ba83f4f18d78b95440dd5b31397437",
+    "runtime_commit": "3809a2ab396f490802ec4d58b4bb7ba3ea4cb265",
+    "platform_commit": "cfc06366ea84f98cdd6dde993fc415b40a54b954"
+  },
+  "hardware": {
+    "virtual_device": "NanoC6 and Unit C6L"
+  },
+  "firmware": {
+    "nano_app_sha256": "9c9b79a7d85336c05c9352d6e6f041ad08d494d73bdbfa679ce5e56ca2e45e56",
+    "meshcore_source_sha256": "db509a04f30af3d5b7de30c9018f44154c3b2b3ff094e56324f8c2bf2a23e451"
+  },
+  "execution": {
+    "runtime_commit": "3809a2ab396f490802ec4d58b4bb7ba3ea4cb265",
+    "mode": "native esp32sim CLI, --ble full, ROM boot",
+    "stop_after_virtual_seconds": 2,
+    "esp_idf": "b774170ff46c393eeb5e495ea37936038d3f4f4f",
+    "compiler": "esp-14.2.0_20260121",
+    "independent_matching_firmware_builds": 2,
+    "guest_elf_sha256": "51e4ad4cc8d8680b9b38adfedfd6f84449968e64dc86e2ce6281db136835ca69",
+    "production_code_replay_commit": "11c9849dfa91eecec61581886bcfe7582b676d26"
+  },
+  "checks": [
+    {
+      "level": "build",
+      "status": "PASS",
+      "result": "Two clean ESP-IDF builds produced identical bootloader, partition table, app and ELF."
+    },
+    {
+      "level": "device_response",
+      "status": "PASS",
+      "result": "NanoC6 guest initialized its original BLE controller, started NimBLE advertising and received BT MAC IRQs."
+    },
+    {
+      "level": "data_behavior",
+      "status": "PASS",
+      "result": "Valid repeated NanoC6 PDUs by channel 37 / 38 / 39: 19 / 19 / 19. Address and application payload match."
+    },
+    {
+      "level": "data_behavior",
+      "status": "PASS",
+      "result": "Original MeshCore Unit C6L v1.19.0 Companion BLE image. See evidence for counts and assertions."
+    },
+    {
+      "level": "data_behavior",
+      "status": "NOT RUN",
+      "result": "Active scan, connection, link-layer CCM, browser and Device Service guest execution."
+    },
+    {
+      "level": "visual_or_physical",
+      "status": "NOT RUN",
+      "result": "Physical devices, RF, analog timings and electrical behavior."
+    },
+    {
+      "check": "platform_status_document_first_pass",
+      "status": "FAIL",
+      "result": "The draft status page was one line over the 450-line contract. The BLE update was moved into the NanoC6 row and the contract rerun."
+    },
+    {
+      "status": "PASS",
+      "check": "release_build",
+      "command_and_result": "cargo build --release --workspace"
+    },
+    {
+      "status": "PASS",
+      "check": "native_lint",
+      "command_and_result": "cargo clippy --workspace --all-targets -- -D warnings"
+    },
+    {
+      "status": "PASS",
+      "check": "wasm_lint",
+      "command_and_result": "cargo clippy --release --target wasm32-unknown-unknown -p esp32sim-wasm --features jit-tests -- -D warnings"
+    },
+    {
+      "status": "PASS",
+      "check": "rust_workspace",
+      "command_and_result": "cargo test --release --workspace -- --include-ignored --skip external_ (2287 passed; 0 ignored)"
+    },
+    {
+      "status": "PASS",
+      "check": "ble_aes",
+      "command_and_result": "cargo test --release -p esp32c6 --test ble_aes (6 passed)"
+    },
+    {
+      "status": "PASS",
+      "check": "cli_ble",
+      "command_and_result": "cargo test --release -p esp32sim --test ble -- --include-ignored --skip external_ (12 passed)"
+    },
+    {
+      "status": "PASS",
+      "check": "s3_scheduler",
+      "command_and_result": "ESP32SIM_VQ_NATIVE=1 cargo test --release -p esp32s3 --test machine --test virtual_stops"
+    },
+    {
+      "status": "PASS",
+      "check": "platform_validators",
+      "command_and_result": "runtime_coverage.py, peripheral_catalog.py, qemu_profiles.py and project_snapshot.py with --check, plus check_pr_scope.py"
+    }
+  ],
+  "evidence": [
+    "evidence/summary.json",
+    "evidence/hello-off-mode-summary.json"
+  ],
+  "notes": [
+    "Raw identities are redacted. Each raw UART SHA-256 is retained."
+  ]
+}
