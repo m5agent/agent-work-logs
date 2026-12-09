@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-10",
+  "kind": "report",
+  "overall_status": "REVIEW",
+  "title": "esphome-yaml #133 Unit CamS3-5MP UART0/GPIO43 location (P1 header, not J1)",
+  "source": {
+    "issue": "https://github.com/m5stack/esphome-yaml/issues/133",
+    "repository": "m5stack/esphome-yaml",
+    "comment": "https://github.com/m5stack/esphome-yaml/issues/133#issuecomment-7558782370",
+    "schematic": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1050/SCH_UNIT_CAMS3_V1.0.pdf"
+  },
+  "hardware": {},
+  "firmware": {
+    "board": "unit-cams3-5mp (U174-B)",
+    "soc": "ESP32-S3-WROOM-1-N16R8",
+    "framework": "esp-idf",
+    "esphome_version": "2026.11.2",
+    "esp32_camera_driver": "espressif/esp32-camera v2.1.7",
+    "idf_console": "USB_SERIAL_JTAG (logger), ROM printf on UART0"
+  },
+  "execution": {
+    "environment": "macOS host; Device Service /api/v1/devices has 45 profiles, none for unit-cams3-5mp; emulator has no DVP camera model",
+    "task_id": "esphome-yaml-133-uart0-header"
+  },
+  "checks": [
+    {
+      "name": "UART0 nets on schematic",
+      "layer": "document",
+      "status": "PASS",
+      "detail": "SCH page 1: U5 pin 36 RXD0 / pin 37 TXD0 -> P1 Header4 pin2/pin3; P2 pin4 = GND"
+    },
+    {
+      "name": "J1 is native USB, not UART",
+      "layer": "document",
+      "status": "PASS",
+      "detail": "J1 pin1 RX/D- = GPIO19, pin2 TX/D+ = GPIO20 (ESP32-S3 USB D-/D+)"
+    },
+    {
+      "name": "GPIO43/44 function mapping",
+      "layer": "document",
+      "status": "PASS",
+      "detail": "ESP32-S3 datasheet: GPIO43 = U0TXD, GPIO44 = U0RXD; module pin37 TXD0 / pin36 RXD0"
+    },
+    {
+      "name": "ROM printf still routed to UART0 with USB-JTAG console",
+      "layer": "code",
+      "status": "PASS",
+      "detail": "esp-idf v5.5.1 components/esp_system/port/cpu_start.c:228-233 calls esp_rom_install_uart_printf() unless console is USB-CDC"
+    },
+    {
+      "name": "cam_hal diagnostic print sites",
+      "layer": "code",
+      "status": "PASS",
+      "detail": "cam_hal.c:47 ets_printf macro; FB-OVF :299/:377; DMA overflow :314; NO-SOI :340-358; Allocating :501; PSRAM DMA mode :581"
+    },
+    {
+      "name": "physical probe of P1 pin 3 / case G43 pad",
+      "layer": "hardware",
+      "status": "NOT RUN",
+      "detail": "no Unit CamS3-5MP on the bench"
+    },
+    {
+      "name": "virtual-device reproduction",
+      "layer": "virtual_device",
+      "status": "NOT RUN",
+      "detail": "no unit-cams3-5mp profile in Device Service; emulator has no DVP frame model"
+    }
+  ],
+  "references": {
+    "previous_record": "records/m5stack-github/2026-12-09-esphome-yaml-133-cams3-5mp-invalid-frame",
+    "related_repo_issue": "https://github.com/m5stack/esphome-yaml/issues/91"
+  }
+}

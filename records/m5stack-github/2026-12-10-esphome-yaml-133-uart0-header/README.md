@@ -33,7 +33,7 @@ USB D+。这两脚是 ESP32-S3 的 USB PHY 固定引脚，所以作者用 Grove2
 - ROM printf 仍走 UART0：ESP-IDF 在 `cpu_start.c:228-233` 里，只要 console 不是
   USB-CDC 就调用 `esp_rom_install_uart_printf()`，因此 `cam_hal` 的 `ets_printf`
   在 `hardware_uart: USB_SERIAL_JTAG` 的构建里也只从 G43 出来。
-- 打印点：`cam_hal.c:45-47`（`ESP_CAMERA_ETS_PRINTF` → `ets_printf`）、`:299`/`:377`
+- 打印点：`cam_hal.c:44-48`（`:47` 把 `ESP_CAMERA_ETS_PRINTF` 定义为 `ets_printf`）、`:299`/`:377`
   （`FB-OVF`，非 PSRAM-DMA 路径）、`:314`（`DMA overflow`，`CAMERA_PSRAM_DMA=y` 时）、
   `:340-358`（`NO-SOI`，首条 + 每 100 条节流）。
 - 未运行：无该机型实机；虚拟设备无 `unit-cams3-5mp` profile，模拟器也不建模 DVP 取帧。
