@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "kind": "review",
+  "source": {
+    "task": "TAB5-01 independent review and merge",
+    "platform": {
+      "repository": "m5agent/m5stack-esp-emulator",
+      "pull_request": 457,
+      "base": "09ec7740a6e77b13b6b2816640c800c5bd19544b",
+      "candidate_head": "24a0052c386a6bf34d8379e436bc8c3c7eb0172d",
+      "repin_head": "db414c55",
+      "merge": "6d529fbc",
+      "merged_into": "09ec7740a6e77b13b6b2816640c800c5bd19544b"
+    },
+    "runtime": {
+      "repository": "m5agent/esp32sim",
+      "pull_request": 61,
+      "base": "7dfcf70e49b823fc0df33ba2ea5f3861b94b54bf",
+      "head": "ac8566ecc3c51f69a504a8cb6f61de583e1dfc61",
+      "merge": "a9ba0e3853473b993b9fbd51b62b4ebb0cef24d3",
+      "tag": "m5-milestone-tab5-usb-msc-20261211"
+    }
+  },
+  "hardware": {},
+  "firmware": {
+    "tab5_msc_probe_review_build": "1dfbcdafeae2d6419b3dadb40923064ca325d3c9e90850e899cbce30daf2a463",
+    "tab5_msc_write_probe_review_build": "66ee8cdfea4e363db8591959844b137deff50d8ee59c45ba81698c14a2fd736e",
+    "maker_fighter_v1_4_original": "d96962362b262bcc4e5abcf6a720a2de1a53f0869c87916fd3f798eb845e08b6",
+    "maker_fighter_v1_4_normalized": "4da826b590d879ccb7728b20257c1847a8093868eb2752600994f1242438bdeb",
+    "usb_msc_image": "5bd764d0b98ca3dc138871bcb2c6b55833eaed74515b636a2c578cc1e9c401c3"
+  },
+  "execution": {
+    "validation": "virtual-device validation",
+    "host": "macOS arm64",
+    "python": "3.12.14",
+    "node": "22.23.5",
+    "rust": "1.100.1",
+    "runtime_binary_sha256": "51356fed0e247082ca09b83d0a62159a5ac78aff105ca9a100966019ed8e82fb",
+    "details": "evidence/"
+  },
+  "checks": [
+    {
+      "name": "fork cargo test --release (workspace, ignored, skip external_)",
+      "status": "PASS",
+      "tests": 2331
+    },
+    {
+      "name": "fork native virtual-quantum tests",
+      "status": "PASS",
+      "tests": 48
+    },
+    {
+      "name": "fork clippy native and wasm (warnings denied)",
+      "status": "PASS"
+    },
+    {
+      "name": "platform unittest suite (Node 22)",
+      "status": "PASS",
+      "tests": 2689,
+      "skipped": 11
+    },
+    {
+      "name": "platform validators and Node contracts",
+      "status": "PASS"
+    },
+    {
+      "name": "check_pr_scope and git diff --check",
+      "status": "PASS"
+    },
+    {
+      "name": "GitHub checks for the platform PR",
+      "status": "PASS"
+    },
+    {
+      "name": "independent MSC probe on the merged runtime",
+      "status": "PASS"
+    },
+    {
+      "name": "independent guest WRITE(10) attempt",
+      "status": "PASS",
+      "note": "USB STALL, no SCSI write-protect sense; session usable afterwards"
+    },
+    {
+      "name": "independent Maker Fighter 1.4 HID session",
+      "status": "PASS",
+      "hid_interrupt_in": 6
+    },
+    {
+      "name": "physical USB, browser guest, guest filesystem, USB device mode",
+      "status": "NOT RUN"
+    }
+  ],
+  "findings": [
+    {
+      "id": "write-sense",
+      "severity": "non-blocking",
+      "location": "esp-periph/src/usb_otg/host_msc.rs:59-62",
+      "detail": "WRITE(6)/WRITE(10) on the read-only medium stalls the valid CBW instead of a failed CSW with sense 7/0x27; MODE SENSE(6) still reports write protection."
+    },
+    {
+      "id": "silent-replace",
+      "severity": "non-blocking",
+      "location": "esp-periph/src/usb_otg.rs:301-305, esp-periph/src/usb_otg/host.rs:44-50",
+      "detail": "Attaching while a device occupies the port replaces it without a removal event; repeated detach returns success."
+    }
+  ]
+}

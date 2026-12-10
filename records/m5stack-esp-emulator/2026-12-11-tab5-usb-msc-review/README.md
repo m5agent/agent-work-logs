@@ -7,8 +7,9 @@
 - 平台 PR [m5agent/m5stack-esp-emulator#457](https://github.com/m5agent/m5stack-esp-emulator/pull/457)，head `24a0052c`（评审重排到 `09ec7740` 后）
 - 评审者未参与实现；合并前在评审者自己的隔离实例上重跑
 
-分叉合并提交 `a9ba0e38`，标签
-`m5-milestone-tab5-usb-msc-20261211`。平台锁重钉到该合并提交后合并。
+分叉合并提交 `a9ba0e3853473b993b9fbd51b62b4ebb0cef24d3`，标签
+`m5-milestone-tab5-usb-msc-20261211`；平台锁重钉到该提交后，平台 PR 以合并提交
+`6d529fbc` 合入 `09ec7740`。
 
 ## 结论
 

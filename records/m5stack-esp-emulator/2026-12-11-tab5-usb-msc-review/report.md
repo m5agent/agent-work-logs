@@ -1,47 +1,91 @@
-# 独立评审：Tab5 Device Service USB MSC 只读镜像插拔
+# 报告：Tab5 Device Service 只读 USB 磁盘镜像插拔的独立评审与合并
 
-（草稿，数字待复跑后填入）
+## 背景与目标
 
-## 范围
+分叉 PR [esp32sim#61](https://github.com/m5agent/esp32sim/pull/61) 把 `usb-msc`
+从脚本/CLI 层接到设备服务私有控制流；平台 PR
+[m5stack-esp-emulator#457](https://github.com/m5agent/m5stack-esp-emulator/pull/457)
+新增会话参数 `usb_msc_image_artifact_id` 与 `/input` 的 `usb-msc`
+`attach`/`detach`。目标：在不伪造宿主数据的前提下，让原生 Tab5 会话通过模拟
+DWC2 主机通道挂载一段只读原始磁盘镜像。
 
-- 分叉 PR https://github.com/m5agent/esp32sim/pull/61，head `ac8566ec`，base `m5/main` `7dfcf70e`
-- 平台 PR https://github.com/m5agent/m5stack-esp-emulator/pull/457，head `7e5cf682`，运行时锁指向分叉 head
-- 评审者未参与实现
+评审者没有参与实现，按“独立复跑后再合并”的口径执行；合并只做评审确认的
+必要修正（rebase 冲突、锁重钉、证据补充），不改实现逻辑。
 
-## 静态评审结论
+## 静态评审
 
-1. 运行时控制流转发（`esp-soc/src/machine/web.rs:555`）把 `usb-msc`/`usb-msc fs` 交给
-   `BoardModel::board_command`，P4 侧 `esp32p4/src/soc.rs:320` 调用既有
-   `Dwc2::attach_msc`。镜像由 `--usb-msc-image` 读入为 `Arc<[u8]>`（`esp-periph/src/usb_otg.rs:293`），
-   `set_msc_image` 拒绝空镜像和非 512 整倍数。
-2. USB 数据面走既有 DWC2 host 通道：`esp-periph/src/usb_otg/host.rs:130-179` 从 QTD 指向的
-   guest DMA 缓冲读 CBW、写回 READ(10) 数据；`host_msc.rs` 仅做协议解析，没有宿主侧数据注入。
-3. 只读性：镜像只读副本，无写路径；`MODE SENSE(6)` 报 WP 位（`host_msc.rs:47`）。写命令
-   `WRITE(6)/WRITE(10)` 落到 `host_msc.rs:59-62` 的 `_` 分支：先置 `(5,0x20)`，再由
-   `!input && want != 0` 置 `(7,0x27)` 并返回 `Err(STALL)`。
-   -> 问题（非阻塞，见下）：BOT 规范要求在合法 CBW 下返回失败的 CSW 并让 REQUEST SENSE
-   报告 DATA PROTECT，而不是 STALL 该管道；当前实现把 CBW 本身 STALL，guest 取不到
-   `key=7/asc=0x27`。好驱动会先读 MODE SENSE 看到 WP，因此不会触发；但“写保护 sense”
-   实际不可达，文档也没有声称它可达。
-4. 平台侧：`usb_msc_image_artifact_id` 仅接受 SHA-256（`device_service.py:14589`），尺寸
-   1..64 MiB 且 512 对齐（`:14801`），非 Tab5/native 或运行时缺少 `tab5-usb-msc` 时 409
-   （`:14653`、`:14700`）；镜像 artifact 进入 `source_artifacts`（`:15406`）随会话保活，
-   GC 只在会话结束后回收。
-5. attach/detach 状态机：attach 走 `usb-msc` + `fs`，detach 复用既有 `usb-unplug`；
-   guest 无设备时运行时返回 `ok:false`，平台转成 409 `runtime_input_rejected`；
-   未绑定镜像的 `usb-msc` 输入在平台侧 409 `unsupported_input`（`:12263`）。
-6. 宿主路径不出现在任何 guest 可见字段：会话快照只回传 artifact ID；`--usb-msc-image`
-   的宿主路径只在运行时命令行与日志中，与既有 SD/摄像头/麦克风夹具一致。
-7. 目录契约：`usb-host-p4-dwc` 从 `partial` 升为 `simulated`，带 data_plane、三条
-   injection、`tested_devices: ["tab5"]`，新增外部用例 `tab5-usb-msc-device-service`
-   与 `case_models` 映射，并把该模型从 Tab5 的 incomplete allowlist 移除；
-   corep4x 仍为 `planned` 且保留 blocker，符合 README 的按后端/设备分别声明要求。
-8. 文档：API 段、OpenAPI 创建字段/会话字段/输入 oneOf、审计清单（含 rejection-only
-   用例与 contract_sha256）、台账/状态/backlog/gap register 一致；证据摘要中的
-   固件、P4 二进制、镜像、扇区 4、证据 ZIP 哈希与原始 ZIP 逐项复核一致
-   （镜像 `5bd764d0…`，LBA 4 逐字节相等，DWC2 `ep=2 out 31/31`、`ep=1 in 512/512`、
-   `ep=1 in 13/512`），HID 证据 6 条 EP1 interrupt-IN 与三帧哈希也与声明一致。
+### 运行时
 
-## 复跑（待填）
+- `esp-soc/src/machine/web.rs:555` 新增 `("usb-msc", [] | ["fs"])` 转发到
+  `board_command`，与 `docs/boards.md:287` 已有的脚本动词一致；`--usb-msc-image`
+  由 CLI 读入（`cli/src/lib.rs:995`），`Dwc2::set_msc_image`
+  （`esp-periph/src/usb_otg.rs:293`）拒绝空镜像与非 512 整倍数。
+- 数据面：`esp-periph/src/usb_otg/host.rs:130-179` 从 guest QTD 指向的 DMA
+  缓冲取 CBW、写回 READ(10) 数据，`host_msc.rs` 只解析 BOT/SCSI，没有宿主侧
+  伪造读数。
+- 只读：镜像存为 `Arc<[u8]>`，模型没有写路径；`MODE SENSE(6)` 回 `0x80`
+  （`host_msc.rs:47`）。
+- 边界一：`host_msc.rs:59-62` 对 `WRITE(6)/WRITE(10)` 先置 `(5,0x20)`，随后
+  `!input && want != 0` 覆盖为 `(7,0x27)` 并 `Err(STALL)`，合法 CBW 被整包
+  stall，guest 得不到失败 CSW 和 `REQUEST SENSE`。BOT 1.0 §5.3.2 要求返回
+  失败 CSW 再由 sense 报告 DATA PROTECT。既有模型行为，本 PR 未改动；实测
+  guest 收到 `USB transfer status 4` 后仍可正常拔盘和再挂载，会话不受影响。
+- 边界二：`usb_otg.rs:301-305` 与 `host.rs:44-50` 在端口已占用时直接替换
+  `host.device`，不产生拔除事件；重复 `detach` 返回成功。与既有 `usb-hid`
+  语义一致，文档只建议“切换前先拔除”。
 
-## 结论（待填）
+### 平台
+
+- 创建参数只接受 SHA-256（`device_service.py:14589`），镜像 1..64 MiB 且
+  512 对齐（`:14801`），非 Tab5/native 或运行时未声明 `tab5-usb-msc` 时 409
+  （`:14653`、`:14700`）；镜像进入 `source_artifacts`（`:15406`），会话存续期间
+  不被 GC 回收。
+- 未绑定镜像的 `usb-msc` 输入在 `:12263` 返回 409 `unsupported_input`；
+  `detach` 复用既有 `usb-unplug`，运行时 `ok:false` 被转成 409
+  `runtime_input_rejected`。
+- 宿主路径只进入运行时命令行与日志（`device_service_esp32sim.py:670`），
+  会话快照/历史只回传 artifact ID。artifact 是服务级共享资源（与摄像头/麦克风
+  夹具相同，本服务不按客户端划分所有权）。
+- 目录契约：`usb-host-p4-dwc` 升为 `simulated`，带 data_plane、三条 injection、
+  `tested_devices: ["tab5"]`、外部用例 `tab5-usb-msc-device-service` 与
+  `case_models`，并从 Tab5 的 incomplete allowlist 移除；corep4x 仍为
+  `planned` 且保留 blocker。
+- 文档：API 段、OpenAPI（创建字段、会话字段、输入 oneOf）、审计清单条目与
+  `contract_sha256`、台账/状态/backlog/gap register 与实现一致。
+
+## 复跑
+
+隔离实例，运行时按平台锁与 `scripts/esp32sim-service-control.patch` 重建，
+`--debug usb_otg` 采集 DWC2。分叉合并提交 `a9ba0e38`（树与候选 `ac8566ec`
+相同）上重跑：
+
+- MSC 探针 `PASS`：`MSC_ENUMERATED`、`MSC_READ_SECTOR_4_OK`、`MSC_REMOVED`；
+  LBA 4 的 512 字节与上传镜像逐字节相等；`ep=2 out 31/31`、`ep=1 in 512/512`、
+  `ep=1 in 13/512`；`purge=0` 后 `stopped`、Flash 与租约已释放。
+- 写命令探针：`WRITE(10)` 得到 USB STALL（status 4），无 CSW、无 sense；
+  随后 `detach` 成功、guest 记录 `MSC_REMOVED`、重复 `detach` 与再次
+  `attach` 均返回 200。
+- 原版 Maker Fighter 1.4（`d9696236…` → `4da826b5…`，`gt911-ili9881c`）：
+  `usb: joystick connected`，6 条 EP1 interrupt-IN，画面由标题进入选人页。
+- 通用 HID 枚举对照：未绑定镜像的 `usb-msc` 挂载 409；`usb-hid` 挂载后
+  guest 打开设备并读配置描述符（探针按 MSC 布局校验故打印
+  `MSC_BAD_CONFIGURATION`），报告注入与拔除均成功。
+
+## 合并过程
+
+1. 分叉 PR 在 `7dfcf70e` 上 `MERGEABLE/CLEAN`，以合并提交
+   `a9ba0e3853473b993b9fbd51b62b4ebb0cef24d3` 合入，消息沿用
+   `Merge pull request #61 …`，并打标签 `m5-milestone-tab5-usb-msc-20261211`。
+2. 平台分支重排到 `origin/main` `09ec7740`（#455/#456 已合入）。冲突：
+   `docs/validation-ledger.md`（保留两段 2026-12-11 记录）、
+   `docs/project-snapshot.md`（重新生成）、
+   `tests/uiflow2/api_sweep/inventory_api.source.json`（按合并后的 OpenAPI
+   重算 `contract_sha256=515ac1bf…`）。重排后完整套件 2,689 项通过。
+3. 锁重钉到 `a9ba0e38…`；同时把评审复跑写入证据摘要 `review_rerun` 与台账，
+   并把 `WRITE(10)` 只被 STALL 的事实写进 `limits.guest_write_attempt`。
+
+## 边界与回滚
+
+物理 USB、电气行为、浏览器来宾、guest 文件系统挂载、P4 USB device 模式未测。
+回滚：平台侧撤回 #457 与锁重钉，运行时可回到 `7dfcf70e`；#61 只新增一个
+控制流分支，单独回退不影响其他服务动词。
