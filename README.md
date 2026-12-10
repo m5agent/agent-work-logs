@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [Tab5 原版 98TAB5 与 M5TabOS 冷启动](records/m5stack-esp-emulator/2026-12-11-tab5-stock-98tab5-m5tabos/README.md)
 - [CoreS3 原厂启动菜单进入 USB REPL](records/m5stack-esp-emulator/2026-12-10-cores3-stock-repl/README.md) · [独立复审](records/m5stack-esp-emulator/2026-12-10-cores3-stock-repl/followups/2026-12-10-independent-pr58-452/README.md)
 - [ESP32-C6 Wi-Fi 与断电复位](records/m5stack-esp-emulator/2026-12-10-c6-reset-domains/README.md)
 - [M5Tools #13 ToughC5 RX8130 备份充电：上游 M5Unified 已修复](records/m5tools/2026-12-10-pr13-rx8130-backup-charge/README.md)
