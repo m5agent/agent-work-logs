@@ -1,0 +1,48 @@
+Tab5 native audio and SDMMC validation, 2026-12-11
+
+Virtual-device validation: 9 isolated esp32sim Device Service sessions.
+PASS: speaker-1-corrected five ordered tones; mic-1 injected tone record/playback
+and silent control; exact UserDemo startup PCM and Music Test playback; SPI write to SDMMC read of the
+same image; ESP-IDF SDMMC create and reuse; named 409 option rejections.
+All leases released. See summary.json for the immutable artifacts and inputs.
+
+Platform Python 3.13.15:
+  PYTHONPATH=platform/tools python3 -m unittest discover -s platform/tests -p 'test_*.py'
+  Ran 2689 tests in 239.584s. OK (skipped=11).
+  The initial run failed four interim documentation/audit checks. The final
+  run passed after the files and audited OpenAPI digest were complete.
+  The docs contract tests and validators were rerun for the evidence-only
+  UserDemo replay follow-up.
+Node 22.14.0:
+  npm run --prefix platform/tests test:contracts
+  PASS (exit 0). These are host contracts, not browser-WASM guest runs.
+Repository gates:
+  python3 platform/tools/runtime_coverage.py --check
+  python3 platform/tools/peripheral_catalog.py --check
+  python3 platform/tools/qemu_profiles.py --check
+  python3 platform/tools/project_snapshot.py --check
+  git diff --check
+  python3 platform/tools/check_pr_scope.py --base origin/main --head HEAD
+  PASS for all six checks.
+
+Runtime Rust stable 1.100.1:
+  cargo test --locked --release -p esp32p4 --lib selected_stereo_sink_survives_reboot_and_can_be_restarted
+  1 passed.
+  cargo clippy --locked --workspace --all-targets -- -D warnings
+  cargo clippy --locked --release --target wasm32-unknown-unknown -p esp32sim-wasm --features jit-tests -- -D warnings
+  PASS for both Clippy invocations.
+  ESP32SIM_VQ_NATIVE=1 cargo test --locked --release -p esp32s3 --test machine --test virtual_stops
+  48 passed, 0 failed.
+  cargo fmt --all -- --check
+  FAIL. Workspace-wide formatting differences exist on the fork baseline;
+  this command is absent from the fork CI workflow.
+  cargo test --locked --release --workspace -- --include-ignored --skip external_
+  The first run failed 10 P4 co-sim tests while the pinned P4 flash fixtures
+  were absent. After the CI asset fetch commands, the same workspace gate
+  passed. 2332 passed, 0 failed, 0 ignored, 162 test result groups.
+
+The ESP-IDF probe build held the shared lock. Its first invocation supplied
+CMAKE_BUILD_PARALLEL_LEVEL but IDF did not forward a job cap to Ninja. The
+reproduction notes set IDF_PY_BUILD_JOBS=4.
+NOT RUN: physical hardware and acoustics/electrical measurements; browser-WASM
+firmware sessions; external_ Rust fixtures excluded by fork CI.
