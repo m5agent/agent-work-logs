@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-11",
+  "kind": "report",
+  "overall_status": "REVIEW",
+  "title": "esphome-yaml #133: factory UI is an unpublished build; runtime resolution change cannot recover a cold PY260",
+  "source": {
+    "issue": "https://github.com/m5stack/esphome-yaml/issues/133",
+    "repository": "m5stack/esphome-yaml",
+    "author": "p0macs",
+    "author_comment_time": "2026-12-10T21:00:54Z",
+    "previous_record": "records/m5stack-github/2026-12-11-esphome-yaml-133-factory-fhd-fbovf"
+  },
+  "hardware": {},
+  "firmware": {
+    "board": "unit-cams3-5mp (U174-B)",
+    "soc": "ESP32-S3",
+    "sensor": "PY260 / PID 0x039e (mega_ccm)",
+    "factory_asset": {
+      "name": "unit-cams3-5mp.factory.bin",
+      "release": "2026.11.0",
+      "size": 1417136,
+      "sha256": "f5301741fec09569c7578d9cf49cf6a5aa7e46dd4fcf99717c2f8f9fc89363bc",
+      "default_resolution": "1920x1080 (FHD)"
+    },
+    "esphome_version_reported": "2026.11.0",
+    "esp32_camera_driver": "espressif/esp32-camera v2.1.7"
+  },
+  "execution": {
+    "environment": "macOS host, read-only review; no build, no flash, no device; Device Service /api/v1/devices returns 45 profiles, none for unit-cams3-5mp",
+    "task_id": "esphome-yaml-133-factory-ui-resolution"
+  },
+  "checks": [
+    {
+      "name": "cam_ctl 'sensor status' values decode to the requested framesize",
+      "layer": "binary",
+      "status": "PASS",
+      "detail": "asset strings contain `frame size %s -> sensor status %u` and `PY260 rejected frame size %s`; author log prints 10 for 640x480 and 6 for 320x240; esp32-camera v2.1.7 framesize_t has FRAMESIZE_VGA=10 and FRAMESIZE_QVGA=6, and the rejection branch did not fire. cam_ctl source is not published, so this is inference from strings + enum, not line-level confirmation; status.framesize is a cached value (get_reg is NULL for this PID)."
+    },
+    {
+      "name": "runtime set_framesize does not reallocate the JPEG frame buffer",
+      "layer": "code",
+      "status": "PASS",
+      "detail": "cam_config() computes recv_size/fb_size from the boot resolution (cam_hal.c:587-595) and cam_dma_config() allocates once (cam_hal.c:480-501); set_framesize only reprograms the sensor. At FHD AUTO fb_size is 1920*1080/5 = 414720 B, above a VGA (~307200 B) or QVGA (~76800 B) frame."
+    },
+    {
+      "name": "runtime resolution change to VGA/QVGA recovers the failing boot",
+      "layer": "hardware",
+      "status": "FAIL",
+      "detail": "author-reported, not run by me: after setting 640x480 and 320x240 the log keeps printing `Got invalid frame`; no FB-OVF in the excerpt, so no oversized JPEG arrived. Confirms resolution is not a recovery path."
+    },
+    {
+      "name": "factory asset is built from a config published in the repository",
+      "layer": "repository",
+      "status": "FAIL",
+      "detail": "main has no unit-cams3-5mp factory YAML and no [[firmware]] entry in .ci/firmware-targets.toml (only an [[example]] in compile-targets.toml); no cam_ctl/mic_ctl component anywhere in the tree; release 2026.11.0 ships only the .factory.bin for this model while other firmware targets ship .factory.bin/.ota.bin/.elf. The asset contains a full camera UI that the example YAML does not."
+    },
+    {
+      "name": "only the Active LED has an observable effect in the factory UI",
+      "layer": "code",
+      "status": "PASS",
+      "detail": "all other entities are camera or microphone controls; with no frames the camera entities have nothing to act on, while the LED is a plain GPIO switch."
+    },
+    {
+      "name": "hardware reproduction",
+      "layer": "hardware",
+      "status": "NOT RUN",
+      "detail": "no Unit CamS3-5MP on the bench"
+    },
+    {
+      "name": "virtual-device reproduction",
+      "layer": "virtual_device",
+      "status": "NOT RUN",
+      "detail": "no unit-cams3-5mp profile in Device Service (45 profiles; camera boards are atoms3r-cam, atoms3r-m12, timercamera); the emulator does not model DVP/PY260 capture, so host-side source/binary review is not virtual-device validation"
+    }
+  ],
+  "references": {
+    "release_asset": "https://github.com/m5stack/esphome-yaml/releases/download/2026.11.0/unit-cams3-5mp.factory.bin",
+    "example_config": "https://github.com/m5stack/esphome-yaml/blob/main/examples/camera/unit-cams3-5mp.yaml",
+    "upstream": {
+      "cam_hal_c": "https://github.com/espressif/esp32-camera/blob/v2.1.7/driver/cam_hal.c",
+      "esp_camera_c": "https://github.com/espressif/esp32-camera/blob/v2.1.7/driver/esp_camera.c",
+      "sensor_h": "https://github.com/espressif/esp32-camera/blob/v2.1.7/driver/include/sensor.h",
+      "mega_ccm_c": "https://github.com/espressif/esp32-camera/blob/v2.1.7/sensors/mega_ccm.c"
+    }
+  }
+}
