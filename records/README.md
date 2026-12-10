@@ -18,6 +18,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
+| 2026-12-10 | ESP Emulator | StickS3 原版 Probe Sniffing 迁移至 esp32sim | 原版 Probe Sniffing PASS（virtual-device validation），BLE HID 准入仍阻断 | [记录](m5stack-esp-emulator/2026-12-10-sticks3-esp32sim-monitor/README.md) |
 | 2026-12-10 | ESP Emulator | CoreS3 原厂启动菜单进入 USB REPL | PASS（虚拟设备） | [记录](m5stack-esp-emulator/2026-12-10-cores3-stock-repl/README.md) |
 | 2026-12-10 | ESP Emulator | ESP32-C6 Wi-Fi 与断电复位 | 部分完成（虚拟设备 C6 行为已验证） | [记录](m5stack-esp-emulator/2026-12-10-c6-reset-domains/README.md) |
 | 2026-12-10 | M5Tools | #13 ToughC5 RX8130 备份电池充电默认开启：根因在固定的 M5Unified，上游 #418 已修复 | `REVIEW`（code-level verification + 构建验证；实机/虚拟设备 `NOT RUN`） | [记录](m5tools/2026-12-10-pr13-rx8130-backup-charge/README.md) |
