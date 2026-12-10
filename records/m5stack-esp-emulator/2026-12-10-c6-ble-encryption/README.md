@@ -13,6 +13,7 @@
 
 - [实施与复验报告](report.md)
 - [结构化执行记录](run.json)
+- [Node 20 平台全量复跑](followups/2026-12-10-platform-node20/README.md)
 - [会话证据摘要](evidence/session-summary.json)
 - [可复现的固件与会话用例](https://github.com/m5agent/m5stack-esp-emulator/blob/b3bd5125f83e8564573392d1292cf4434dd45a80/tests/firmware/nanoc6_ble_link/README.md)
 
