@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-11",
+  "kind": "report",
+  "overall_status": "REVIEW",
+  "title": "esphome-yaml #133: factory asset overflows at its default FHD, so it cannot stream",
+  "source": {
+    "issue": "https://github.com/m5stack/esphome-yaml/issues/133",
+    "repository": "m5stack/esphome-yaml",
+    "author": "p0macs",
+    "author_comment_time": "2026-12-10T19:29:40Z",
+    "comment_url": "https://github.com/m5stack/esphome-yaml/issues/133#issuecomment-7597880192",
+    "previous_record": "records/m5stack-github/2026-12-10-esphome-yaml-133-reset-pin-and-chip-reset"
+  },
+  "hardware": {},
+  "firmware": {
+    "board": "unit-cams3-5mp (U174-B)",
+    "soc": "ESP32-S3",
+    "sensor": "PY260 / PID 0x039e (mega_ccm)",
+    "factory_asset": {
+      "name": "unit-cams3-5mp.factory.bin",
+      "release": "2026.11.0",
+      "size": 1417136,
+      "sha256": "f5301741fec09569c7578d9cf49cf6a5aa7e46dd4fcf99717c2f8f9fc89363bc",
+      "esphome_version_reported": "2026.11.0",
+      "default_resolution": "1920x1080 (FHD)",
+      "framebuffer_count": 2
+    },
+    "esphome_version": "2026.11.2",
+    "esp32_camera_driver": "espressif/esp32-camera v2.1.7",
+    "author_logs": [
+      {"file": "ESP.Device-logs-factory-firmware.txt", "lines": 251, "fb_ovf": 0, "no_soi": 0, "observed": "factory over previous failing build; invalid frame only"},
+      {"file": "ESP.Device-logs-Easyloader-boot.txt", "lines": 67, "fb_ovf": 0, "no_soi": 0, "observed": "vendor app, ESP-IDF v5.1.4 2024-08, own camera init"},
+      {"file": "ESP.Device-logs-factory-after-easyloader.txt", "lines": 242, "fb_ovf": 229, "no_soi": 0, "observed": "factory over working module, before reset: frames arrive but overflow"},
+      {"file": "ESP.Device-logs-factory-after-easyloader-and-reset.txt", "lines": 220, "fb_ovf": 0, "no_soi": 0, "observed": "after chip reset: invalid frame only, diagnostics compiled out"}
+    ]
+  },
+  "execution": {
+    "environment": "macOS host, read-only review; no build, no flash, no device; Device Service /api/v1/devices returns 45 profiles, none for unit-cams3-5mp",
+    "task_id": "esphome-yaml-133-factory-fhd-fbovf"
+  },
+  "checks": [
+    {
+      "name": "factory asset overflows its JPEG frame buffer at its default resolution",
+      "layer": "binary",
+      "status": "PASS",
+      "detail": "author log 3 has 229 unconditional `cam_hal: FB-OVF` lines; FB-OVF prints via ESP_CAMERA_ETS_PRINTF at cam_hal.c:299/377 whenever frame_buffer_event->len + pixels_per_dma exceeds fb_size; asset boots at 1920x1080, AUTO JPEG size is 1920*1080/5 = 414720 B (cam_hal.c:588)."
+    },
+    {
+      "name": "factory asset has no NO-SOI / Allocating diagnostics compiled in",
+      "layer": "binary",
+      "status": "PASS",
+      "detail": "strings of the release binary: NO-SOI 0, Allocating 0, FB-OVF 2, DMA overflow 1; NO-SOI is inside #if CONFIG_LOG_DEFAULT_LEVEL >= 2 (cam_hal.c:118-130), which esp32/__init__.py defaults to ERROR (2288, 3550); logger: level: DEBUG does not change it."
+    },
+    {
+      "name": "four logs form a consistent sequence with the module-state finding",
+      "layer": "hardware",
+      "status": "PASS",
+      "detail": "log1 bad module state -> no frames; log2 vendor app; log3 working module -> frames overflow; log4 chip reset -> no frames. The factory failure has two stacked causes: FHD buffer too small and the ESPHome cold-init gap."
+    },
+    {
+      "name": "runtime resolution change to VGA recovers the factory image",
+      "layer": "hardware",
+      "status": "NOT RUN",
+      "detail": "needs the author's device; buffer stays 414720 B and VGA fits, but the module must respond to runtime set_framesize"
+    },
+    {
+      "name": "factory asset at VGA survives a cold boot",
+      "layer": "hardware",
+      "status": "NOT RUN",
+      "detail": "needs a rebuilt asset (QVGA + 76800, or VGA) and the author's power cycle"
+    },
+    {
+      "name": "hardware reproduction",
+      "layer": "hardware",
+      "status": "NOT RUN",
+      "detail": "no Unit CamS3-5MP on the bench"
+    },
+    {
+      "name": "virtual-device reproduction",
+      "layer": "virtual_device",
+      "status": "NOT RUN",
+      "detail": "no unit-cams3-5mp profile in Device Service (45 profiles; camera boards are atoms3r-cam, atoms3r-m12, timercamera); the emulator does not model DVP/PY260 capture"
+    }
+  ],
+  "references": {
+    "release_asset": "https://github.com/m5stack/esphome-yaml/releases/download/2026.11.0/unit-cams3-5mp.factory.bin",
+    "example_config": "https://github.com/m5stack/esphome-yaml/blob/main/examples/camera/unit-cams3-5mp.yaml",
+    "upstream": {
+      "cam_hal_c": "https://github.com/espressif/esp32-camera/blob/v2.1.7/driver/cam_hal.c",
+      "esp_camera_c": "https://github.com/espressif/esp32-camera/blob/v2.1.7/driver/esp_camera.c",
+      "mega_ccm_c": "https://github.com/espressif/esp32-camera/blob/v2.1.7/sensors/mega_ccm.c",
+      "esphome_esp32": "https://github.com/esphome/esphome/blob/2026.11.2/esphome/components/esp32/__init__.py"
+    }
+  }
+}
