@@ -61,7 +61,7 @@ PR 声明两件事：
 
 ## 3. 重命名核对
 
-- `git diff -M` 显示 9 处为纯改名（R100/R098/R094/R065）：
+- `git diff -M` 显示 14 处为改名（11×R100、R098、R094、R065）：
   `examples/voice_assistant/` → `examples/voice-assistant/`（5 个 factory + `.gitignore`）、
   `unit_ac_measure.yaml`→`unit-ac-measure.yaml`、`m5unit_encoder.yaml`→`unit-encoder.yaml`、
   `unit_fader.yaml`→`unit-fader.yaml`、`unit_tmos.yaml`→`unit-tmos.yaml`、
@@ -107,9 +107,11 @@ PR 声明两件事：
 
 ## 6. 未覆盖项
 
-- 未对 8 个示例全部执行 `esphome compile`。为保证 CI 语义真实，单独跑了
-  `examples/kit/atoms3u.yaml` 的 `compile`（见 `evidence/compile-atoms3u.txt`）；其余示例只做了
-  `config` 校验，因此 C++ 工具链路径不是每个示例都验证过。
+- 未对 8 个示例全部执行 `esphome compile`。为保证 job 语义真实，单独跑了
+  `examples/kit/atoms3u.yaml` 的 `compile`：`INFO Successfully compiled program.`，
+  `atoms3u.bin` = `0x1364a0` (1270944 B)，`firmware.factory.bin` 1336480 B，RAM 40.2% / Flash 32.3%
+  （见 `evidence/compile-atoms3u.txt`）；其余 7 个示例只做了 `config` 校验，C++ 编译路径不是每个
+  示例都验证过。
 - runner 侧行为未验证：自托管 runner 的 `docker image inspect`/`docker pull`、`upload-artifact@v7.0.2`、
   `$RUNNER_TEMP` 与 `ESPHOME_CI_CACHE_ROOT` 的路径约定都没有在本机复现。
 - `release` job 的 `needs` 只有 `prepare`/`build`，`compile-check` 失败不会阻止 draft release。

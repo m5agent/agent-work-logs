@@ -9,7 +9,7 @@
 
 ## 结论
 
-1. 重命名干净：9 处为纯改名，全仓库旧路径引用 0 条；旧 `common/pm2_5-air-quality-kit-base.yaml`
+1. 重命名干净：14 处改名（11×R100、R098、R094、R065），全仓库旧路径引用 0 条；旧 `common/pm2_5-air-quality-kit-base.yaml`
    保留为 shim，新文件与旧文件逐字节相同，`dashboard_import` 旧 URL 不会断。
 2. `discover --set examples|firmware` 的完整性校验与目标集分流都符合提交说明，本地实跑通过。
 3. 8 个 `build = true` 示例在固定镜像上 `esphome config` 全部通过（8/8）。
@@ -38,7 +38,7 @@
 
 ## 未覆盖项
 
-- 未对全部 8 个启用示例执行 `esphome compile`（只编译了 `examples/kit/atoms3u.yaml`）。
+- 未对全部 8 个启用示例执行 `esphome compile`（只编译了 `examples/kit/atoms3u.yaml`，PASS，`atoms3u.bin` 1270944 B）。
 - 自托管 runner 侧行为（docker pull、artifact upload、缓存路径约定）未复现。
 - `release` job 不依赖 `compile-check`，示例检查失败不会阻止 draft release，待维护者确认是否有意。
 - 未合并、未 push、未关闭任何条目。

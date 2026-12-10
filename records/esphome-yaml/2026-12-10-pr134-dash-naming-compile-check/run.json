@@ -1,0 +1,140 @@
+{
+  "schema_version": 1,
+  "kind": "pull-request-review",
+  "date": "2026-12-10",
+  "overall_status": "PARTIAL",
+  "collection_status": "HOST_LEVEL_CI_PATH_VERIFIED_COMPILE_ONE_EXAMPLE_ONLY",
+  "source": {
+    "repository": "https://github.com/m5stack/esphome-yaml",
+    "pull_request": "https://github.com/m5stack/esphome-yaml/pull/134",
+    "pr_state_at_review": "OPEN",
+    "pr_author": "parker-int64",
+    "head": "cd89a14df336a39189b486c86c262b09f816bf27",
+    "base_main": "7b4c505921b5d55ab624446254abaff835c0e364",
+    "head_repository": "parker-int64/esphome-yaml",
+    "actions_run": "48456801665",
+    "actions_run_result": "skipped (fork PR blocked by prepare job guard)"
+  },
+  "hardware": {
+    "physical_hardware": "NOT RUN",
+    "reason": "no runtime behaviour in scope: the PR renames YAML files and edits CI wiring"
+  },
+  "firmware": {
+    "build": "PARTIAL",
+    "detail": "one example compiled end to end (examples/kit/atoms3u.yaml -> atoms3u.bin 0x1364a0, firmware.factory.bin 1336480 B); the other 7 enabled examples were config-validated only"
+  },
+  "virtual_device": {
+    "status": "NOT RUN",
+    "reason": "no device behaviour claim to reproduce; the change is file naming plus CI target selection"
+  },
+  "execution": {
+    "validation": "host-level test",
+    "docker": "arm64 Docker engine on macOS 26.5.1",
+    "image": "ghcr.io/esphome/esphome:2026.11.2@sha256:1898bdecfa289519a5a345178f33a10b9d90fee0600d85349660733098bd1e70",
+    "host_python": "CPython 3.13.15",
+    "scripts": [
+      ".ci/scripts/firmware_ci.py discover --set firmware|examples",
+      ".ci/scripts/firmware_ci.py prepare-secrets",
+      ".ci/scripts/esphome_docker.sh <image> <cache> <data> config|compile <cfg>"
+    ]
+  },
+  "checks": [
+    {
+      "layer": "code_level",
+      "scope": "rename integrity (tracked file path references)",
+      "status": "PASS",
+      "detail": "0 stale references; every literal !include target resolves; renames are R100/R098/R094/R065"
+    },
+    {
+      "layer": "code_level",
+      "scope": "deprecated common shim",
+      "status": "PASS",
+      "detail": "common/pm2_5-air-quality-kit-base.yaml kept as !include shim; common/pm25-air-quality-kit-base.yaml byte-identical to the previous file"
+    },
+    {
+      "layer": "host_level_test",
+      "scope": "discover --set examples",
+      "status": "PASS",
+      "detail": "22 registered, 8 enabled, table completeness check passes"
+    },
+    {
+      "layer": "host_level_test",
+      "scope": "discover --set firmware",
+      "status": "PASS",
+      "detail": "10 enabled, unchanged from main"
+    },
+    {
+      "layer": "host_level_test",
+      "scope": "requested-config routing (factory vs example)",
+      "status": "PASS",
+      "detail": "factory request -> 0 in examples set; example request -> 0 in firmware set, 1 in examples set"
+    },
+    {
+      "layer": "host_level_test",
+      "scope": "changed-file routing on this PR",
+      "status": "PASS",
+      "detail": "examples set selects all 8 enabled entries because .ci/ and examples/ are touched"
+    },
+    {
+      "layer": "host_level_test",
+      "scope": "esphome config for build=true examples",
+      "status": "PASS",
+      "detail": "8/8 Configuration is valid (2026.11.2)"
+    },
+    {
+      "layer": "host_level_test",
+      "scope": "esphome config for build=false examples",
+      "status": "FAIL",
+      "detail": "14/14 fail exactly as recorded; 12 share the rejected github:// subpath source, 1 uses ../components, 1 points at a missing third-party repo"
+    },
+    {
+      "layer": "host_level_test",
+      "scope": "expanded git source probe (3 examples)",
+      "status": "PASS",
+      "detail": "type: git + url + ref + path -> Configuration is valid for switchc6, atoms3r-cam-example, station-bat-example"
+    },
+    {
+      "layer": "host_level_test",
+      "scope": "esphome compile examples/kit/atoms3u.yaml",
+      "status": "PASS",
+      "detail": "Successfully compiled program; factory/ota/elf produced"
+    },
+    {
+      "layer": "ci",
+      "scope": "compile-check job execution on this PR",
+      "status": "NOT RUN",
+      "detail": "Actions run 48456801665 skipped in 1s: prepare requires head repo == m5stack/esphome-yaml"
+    },
+    {
+      "layer": "ci",
+      "scope": "self-hosted runner behaviour (docker pull, artifact upload, cache paths)",
+      "status": "NOT RUN"
+    },
+    {
+      "layer": "device_response",
+      "scope": "runtime behaviour",
+      "status": "NOT RUN",
+      "detail": "not applicable to a naming/CI change"
+    }
+  ],
+  "findings": [
+    "renames are complete and the deprecated common file keeps dashboard_import URLs working",
+    "the new examples target table and routing behave as described in the commits",
+    "all eight enabled examples validate on the pinned image; one of them also compiles",
+    "twelve disabled examples are disabled by one fixable source-form bug: ESPHome 2026.11.2 accepts only github://owner/repo[@ref], not a subpath",
+    "the new compile-check job has never run in Actions because the PR comes from a fork and prepare is guarded"
+  ],
+  "evidence": [
+    {"file": "evidence/config-matrix.txt", "sha256": "6622152ef5f2c717a9658be08e7641beafe7483df8e83326079b0c48e5a648b7"},
+    {"file": "evidence/disabled-reasons.txt", "sha256": "ee8129beacf6bd30a6d201fb79ff42f95b286d105a7701c5be6aae0c0ecb72a0"},
+    {"file": "evidence/source-form-probe.txt", "sha256": "3dfa3f7ef62362fcb02a0cf534ea1e71ab144ba436ed86e076126b8ed1e988e6"},
+    {"file": "evidence/discover_examples.log", "sha256": "af794dc17decc902c8d687bd1aa4d6b5041e0c60969279fe4a35ef6991e185d4"},
+    {"file": "evidence/discover_firmware.log", "sha256": "81de10d31fc8402bca45a4dbdd152ec22ac032055c00de1275f7fb4c8de970c1"},
+    {"file": "evidence/routing.log", "sha256": "d40a3c24b4ab6d923b82b05b7034acda30c6f404346f646d043f843d210bd09e"},
+    {"file": "evidence/refscan.txt", "sha256": "eaa4c965e624eebb6931137623367d082e36d6273a51d4c349f6b95b7757b766"},
+    {"file": "evidence/renames.txt", "sha256": "593377830275882793f1879d52543c7c3c4039543fe12264eddab6e760f04810"},
+    {"file": "evidence/compile-atoms3u.txt", "sha256": "87e8e2a6b67a9e9e5fb9eec43c6ca1a48a22d2359c12a50c920da13d994feb57"},
+    {"file": "evidence/out_examples.txt", "sha256": "a11c66e03d6f456041b50e8686b900b069136366334cb1370ee9979ac9d80cab"},
+    {"file": "evidence/out_firmware.txt", "sha256": "fe2739fdaf11d62dbf347a1323bdb51375adadedbb87a89be68b1ef62963ee60"}
+  ]
+}
