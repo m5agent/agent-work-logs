@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [PR #447 默认 Wi-Fi 独立复核](records/m5stack-esp-emulator/2026-12-10-default-wifi/followups/2026-12-10-independent-pr447/README.md)
 - [原生 Device Service 默认 Wi-Fi](records/m5stack-esp-emulator/2026-12-10-default-wifi/README.md)
 - [合并版本原生 WDT、NanoC6 BLE 与 CoreS3 浏览器复测](records/m5stack-esp-emulator/2026-12-10-wdt-c6bleconn-runtime-validation/README.md)
 - [esp32sim #50 / platform #443 WDT warm reboot second review](records/m5stack-esp-emulator/2026-12-09-wdt-warm-reboot-rereview/README.md)
