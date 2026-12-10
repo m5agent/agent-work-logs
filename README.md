@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [StopWatch 原版首次配网与保存重启](records/m5stack-esp-emulator/2026-12-10-stopwatch-provisioning/README.md)
 - [NanoC6 BLE 加密 ATT 与错 LTK 负控](records/m5stack-esp-emulator/2026-12-10-c6-ble-encryption/README.md)
 - [原生 UIFlow2 云端出站白名单](records/m5stack-esp-emulator/2026-12-10-native-uiflow-cloud/README.md)
 - [PR #447 默认 Wi-Fi 独立复核](records/m5stack-esp-emulator/2026-12-10-default-wifi/followups/2026-12-10-independent-pr447/README.md)

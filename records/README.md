@@ -18,6 +18,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
+| 2026-12-10 | ESP Emulator | StopWatch 原版首次配网与保存重启 | PASS（virtual-device validation） | [记录](m5stack-esp-emulator/2026-12-10-stopwatch-provisioning/README.md) |
 | 2026-12-10 | ESP Emulator | NanoC6 BLE 加密 ATT 与错 LTK 负控 | PASS（虚拟设备） | [记录](m5stack-esp-emulator/2026-12-10-c6-ble-encryption/README.md) |
 | 2026-12-10 | ESP Emulator | 原生 UIFlow2 云端出站白名单 | PASS（虚拟设备传输） | [记录](m5stack-esp-emulator/2026-12-10-native-uiflow-cloud/README.md) |
 | 2026-12-10 | ESP Emulator | PR #447 默认 Wi-Fi 独立复核 | PASS（虚拟设备） | [记录](m5stack-esp-emulator/2026-12-10-default-wifi/followups/2026-12-10-independent-pr447/README.md) |
