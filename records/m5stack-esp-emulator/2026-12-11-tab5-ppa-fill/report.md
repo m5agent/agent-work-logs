@@ -54,3 +54,7 @@ P4 ECO5 ROM 身份和串口的 `PPA_PROBE_OK`、`PPA_PROBE_PASS`。缓冲区通�
 - WASM 构建、段检查和 16 个 CI 演示冒烟通过。原版 Tab5 浏览器启动是独立未运行项。
 - 平台 Python 全量执行 2,694 项，跳过 11 项，0 失败。四个验证器、Node 22.23.5 契约、`git diff --check` 及 `check_pr_scope.py` 通过。补充探针证据后重跑文档契约 51 项和生成快照检查。
 - ECO5 探针的首份合并串口把 UART 与 USB Serial/JTAG 重复计数。保留初始判据错误，按同会话独立 USB 记录及运行时复位计数复核为一次启动、七组通过。探针使用 Ninja `-j 4` 冷重建的镜像。
+
+另开新 Flash 会话使用独立 USB Serial/JTAG 复跑。七组字节全通过，
+一次加载应用、0 次后续复位、0 次 panic，停机后租约清零。
+[独立复跑摘要](evidence/eco5-replay-summary.json)
