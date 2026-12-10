@@ -13,3 +13,5 @@
 - [逐轮脱敏摘要](evidence/provisioning-summary.json)
 
 历史 QEMU 组合候选的两次 PARTIAL 保留。独立 managed Reviewer 编排、退役 QEMU 复跑、外网、WPA2、浏览器 guest、实体和物理 RF 均为 NOT RUN。
+
+- [独立复审与保存重启阻断](followups/2026-12-10-independent-review/README.md)

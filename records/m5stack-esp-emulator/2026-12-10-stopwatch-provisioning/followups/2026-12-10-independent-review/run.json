@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-10",
+  "kind": "review",
+  "overall_status": "PARTIAL",
+  "title": "StopWatch 原版配网独立复审",
+  "source": {
+    "repository": "https://github.com/m5agent/m5stack-esp-emulator",
+    "pull_request": "https://github.com/m5agent/m5stack-esp-emulator/pull/450",
+    "base_commit": "a78b4ed1f1bf7d33456c01c33f665a47d4f3cb5a",
+    "original_head": "2d0285964bde3c2eaef8621dbbb0a69265a2dc34",
+    "reviewed_head": "b5defab8855b05b85b0c121f5d4ee716e27d05ce",
+    "merge_commit": null
+  },
+  "hardware": {
+    "kind": "virtual-device",
+    "boards": [
+      "StopWatch",
+      "CoreS3"
+    ],
+    "physical": "NOT RUN"
+  },
+  "firmware": {
+    "legacy-01": "606aac7831cb4ca2bd45fdac40f0755fc918d1c7772caeaafa7965ef72c64bac",
+    "stopwatch-default": "2d97255a3f1429234606a5e7e68cbe16f5856068c310043979e9eb6c10507513",
+    "cores3-default": "1324f12d3ddd5392f47a9eff537f9ce0b01a8e6e36d829b6bd22cdf82d2c1264"
+  },
+  "execution": {
+    "environment": "macOS arm64, isolated Device Service, Python 3.12.14, Node 20.20.2, Rust 1.100.1",
+    "runtime_commit": "8c0f0431ec81017cfc0cfaf62835856c13fbe2e9",
+    "runtime_binary_sha256": "315a2ce5b25f31b577213d353c27edf6bfeb649cc8908bb3e01f6c9d7dc398ae",
+    "rom_sha256": "c0ce0f338d1de1bdc6efbef1591779a2a42c1ab7d759d3c6ae8ae63a7dd34cfd",
+    "guest_inputs": "real buttons/touch and same-session reset",
+    "positive_guest_sessions": 8
+  },
+  "checks": [
+    {
+      "check": "StopWatch empty NVS factory provisioning",
+      "status": "PASS",
+      "passed": 5,
+      "total": 5
+    },
+    {
+      "check": "StopWatch clean saved STA reconnect",
+      "status": "FAIL",
+      "passed": 0,
+      "total": 1,
+      "same_runtime_rebased_pre_fix_control": "FAIL",
+      "reconnect_after_crash": "PASS",
+      "guest_fault": "A stack overflow in task sys_evt has been detected."
+    },
+    {
+      "check": "Merge readiness",
+      "status": "FAIL",
+      "notes": "Guest crash after explicit reset. PR remains open."
+    },
+    {
+      "check": "Two UIFlow2 default station sessions",
+      "status": "PASS",
+      "passed": 2,
+      "total": 2
+    },
+    {
+      "check": "Platform suite",
+      "status": "PASS",
+      "passed": 2655,
+      "skipped": 11,
+      "failures": 0,
+      "seconds": 249.418
+    },
+    {
+      "check": "Node 20 contracts and four validators",
+      "status": "PASS"
+    },
+    {
+      "check": "Scope and GitHub checks",
+      "status": "PASS",
+      "github_checks": [
+        {
+          "bucket": "pass",
+          "link": "https://github.com/m5agent/m5stack-esp-emulator/actions/runs/48484327637/job/148939351661",
+          "name": "platform-contracts",
+          "state": "SUCCESS"
+        },
+        {
+          "bucket": "pass",
+          "link": "https://github.com/m5agent/m5stack-esp-emulator/actions/runs/48484327637/job/148939351998",
+          "name": "network-namespace-policy",
+          "state": "SUCCESS"
+        },
+        {
+          "bucket": "pass",
+          "link": "https://github.com/m5agent/m5stack-esp-emulator/actions/runs/48484321937/job/148939332229",
+          "name": "platform-contracts",
+          "state": "SUCCESS"
+        },
+        {
+          "bucket": "pass",
+          "link": "https://github.com/m5agent/m5stack-esp-emulator/actions/runs/48484321937/job/148939331928",
+          "name": "network-namespace-policy",
+          "state": "SUCCESS"
+        }
+      ]
+    },
+    {
+      "check": "Historical QEMU trace-off provisioning",
+      "status": "PARTIAL",
+      "notes": "Two historical results retained; replay NOT RUN"
+    },
+    {
+      "check": "Physical, browser guest, external egress, WPA2, managed Reviewer and live deployment",
+      "status": "NOT RUN"
+    }
+  ],
+  "evidence": [
+    "evidence/review-summary.json"
+  ]
+}
