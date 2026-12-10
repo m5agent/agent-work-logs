@@ -10,7 +10,9 @@
     "base_commit": "7dfcf70e49b823fc0df33ba2ea5f3861b94b54bf",
     "runtime_commit": "6becb4855e32016c284f9ee695c1f9f27b9b21b7",
     "platform_repository": "https://github.com/m5agent/m5stack-esp-emulator",
-    "platform_base_commit": "b389de28bfd143d421a01e081a4f787a4fd2322b"
+    "platform_base_commit": "b389de28bfd143d421a01e081a4f787a4fd2322b",
+    "runtime_pull_request": "https://github.com/m5agent/esp32sim/pull/62",
+    "platform_commit": "06f08c8c817de6cd837155f18c01904886efab66"
   },
   "hardware": {
     "board": "m5stack-tab5-auto",
@@ -78,9 +80,9 @@
       "status": "PASS"
     },
     {
-      "name": "Platform Python suite",
+      "name": "Platform Python suite (initial)",
       "status": "FAIL",
-      "reason": "Initial run found missing SC2356 coverage mapping and old catalog assertions. Targeted reruns passed; full final rerun pending.",
+      "reason": "Initial run found missing SC2356 coverage mapping and old catalog assertions. See the final run for the corrected result.",
       "tests": 2687,
       "failures": 6,
       "skipped": 11
@@ -92,6 +94,37 @@
     {
       "name": "Physical hardware, D-PHY, optics, ISP image quality and JPEG",
       "status": "NOT RUN"
+    },
+    {
+      "name": "Platform Python suite (final)",
+      "status": "PASS",
+      "tests": 2687,
+      "failures": 0,
+      "skipped": 11,
+      "skip_reasons": [
+        "Bumble is an optional runtime dependency",
+        "littlefs-python test runtime is unavailable",
+        "optional pinned local compiler unavailable; fixed bytes still parsed separately",
+        "pinned UIFlow source checkout is not available"
+      ],
+      "wall_seconds": 216.194,
+      "command": "PYTHONPATH=platform/tools python3 -m unittest discover -s platform/tests -p 'test_*.py' -v"
+    },
+    {
+      "name": "Stock Camera SCCB trace replay",
+      "status": "PARTIAL",
+      "completed_frames": 0,
+      "reason": "26 seconds after the Camera tap, the trace saw 0x0100=0 only and no sensor stream enable."
+    },
+    {
+      "name": "Optional workspace-wide cargo fmt check",
+      "status": "FAIL",
+      "reason": "Existing and changed Rust files have formatting differences. The fork CI does not run rustfmt."
+    },
+    {
+      "name": "Browser-WASM CSI guest and physical camera",
+      "status": "NOT RUN",
+      "reason": "The acceptance run used deployed-native service integration and its exact Tab5 firmware path."
     }
   ],
   "evidence": [

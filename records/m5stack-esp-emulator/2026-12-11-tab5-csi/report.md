@@ -41,3 +41,17 @@ native Clippy、WASM Clippy 和独立的 `external_tab5_csi_dw_gdma` golden。
 
 回滚从撤回平台 runtime lock 和 Tab5 相机准入开始。真机 DPHY、光学和
 ISP 画质不在该结果覆盖范围内。
+
+## 补充 SCCB 跟踪与最终复跑
+
+用同一原版 BIN、运行时与图案开启 `ESP_EMU_DEBUG=csi,i2c1`，重放
+证据中的六次触摸。Camera 点击后观察 26 秒。SCCB 记录包含 128 次
+目标地址写事务，SC2356 流控制寄存器 `0x0100` 的唯一写值是 0。
+运行时仍无 CSI DMA 完成，最后一帧继续显示 Camera 打开界面。
+原版阻塞范围已收窄至传感器启流前，具体调用点待独立定位。
+该会话也先导出 ZIP，再释放会话租约和 Flash 副本。
+
+平台 Python 全量复跑执行 `2687` 项，0 失败、`11` 跳过。
+首轮 6 项失败保留在执行记录中。Node 22 contracts、覆盖、目录、profile、
+项目快照、PR scope 和 `git diff --check` 通过。可选的整库
+`cargo fmt --check` 仍有基线与改动文件的格式差异，fork CI 未配置该检查。
