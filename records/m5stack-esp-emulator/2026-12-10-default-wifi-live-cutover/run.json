@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-10",
+  "kind": "deployment",
+  "overall_status": "PASS",
+  "title": "Native default virtual Wi-Fi resident service cutover",
+  "source": {
+    "repository": "https://github.com/m5agent/m5stack-esp-emulator",
+    "commit": "f3f88f2e907ffdaf0b03000e45dc894999fb9a53",
+    "pull_request": 447
+  },
+  "hardware": {},
+  "firmware": {
+    "cores3_uiflow2_artifact_sha256": "60441fe0dc16ab08865ad3cb4f83bd246a6efae61536103bd915109786bd3833",
+    "cores3_uiflow2_flash_sha256": "9867ac7fc10f1a419a932c8369c80dbae2aa88faa2d53f22e66dfb2c9620f091",
+    "nanoc6_uiflow2_artifact_sha256": "7f7026279984787095c5a9d5a0d8dc77bcc8fa18f2c3919ef173ca7e825219b9",
+    "nanoc6_uiflow2_flash_sha256": "ada8734d28a3ba8d7950e9c44a682bc26d903af57bf3c1fe0ff56033b5f6ca9e",
+    "corematrix_uiflow2_artifact_sha256": "5771534cb16108d9333f62c2e249830f9b6e13811ece472a9f639e9371e3cf38",
+    "corematrix_uiflow2_flash_sha256": "525d92bc52ff986fe109aa3e837cd51f48235f4a1cb260a3835e46ab8dc47cb3"
+  },
+  "execution": {
+    "environment": "macOS arm64, resident launchd services, virtual-device validation",
+    "runtime_commit": "6647ee1b0f923af638447b461299b08086451a7a",
+    "runtime_sha256": "03f4fa6456ad922ca5ba4c391fc04504230db6965043dd13eddf566117a44c42",
+    "rollout": "f3f88f2e907ffdaf0b03000e45dc894999fb9a53-native-20261210-default-wifi",
+    "previous_rollout": "4fb930cf9614e41cf50d5263f2f01099e595c0a9-native-20261210-wdt-c6bleconn",
+    "rollback": "sh rollback-command.txt in the new rollout",
+    "site_manifest_sha256": "1b2a70e3b729889e4054cb9e04fc8e086bb7cca0c7d89143abdbdd64a4fa6fee",
+    "browser_wasm_sha256": "2252eeb7b185ce03d3ecf9610266f1180175832af3e770c36205730f644c2818"
+  },
+  "checks": [
+    {"name": "rollout asset verification", "status": "PASS", "files": 559},
+    {"name": "catalog contract", "status": "PASS", "devices": 45, "esp32sim_ready": 44, "default_restricted": 42},
+    {"name": "cores3 default Wi-Fi", "status": "PASS", "serial": "lease and DNS read back"},
+    {"name": "nanoc6 default Wi-Fi", "status": "PASS", "serial": "lease and DNS read back"},
+    {"name": "cores3 network opt-out", "status": "PASS", "network": "DISABLED"},
+    {"name": "corematrix boot without wireless default", "status": "PASS"},
+    {"name": "served network checkbox", "status": "PASS"},
+    {"name": "resident cutover 8787/18853/gateway", "status": "PASS", "automatic_rollbacks_before_success": 2},
+    {"name": "post-cutover health and HTTPS isolation headers", "status": "PASS"},
+    {"name": "physical hardware and RF", "status": "NOT RUN"},
+    {"name": "host NAT or internet egress", "status": "NOT RUN"},
+    {"name": "browser WASM guest run on the LAN gateway", "status": "NOT RUN"},
+    {"name": "45-device matrix after cutover", "status": "NOT RUN"}
+  ],
+  "evidence": [
+    "evidence/candidate-check-summary.json",
+    "evidence/cutover-summary.json"
+  ]
+}
