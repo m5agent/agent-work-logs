@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-10",
+  "kind": "review",
+  "overall_status": "PASS",
+  "title": "StickS3 \u539f\u7248 Wi-Fi monitor \u63a5\u6536\u8def\u5f84\uff1a\u72ec\u7acb\u8bc4\u5ba1\u4e0e\u5408\u5e76",
+  "source": {
+    "fork_pr": "https://github.com/m5agent/esp32sim/pull/59",
+    "fork_base_before": "7d29ed945cec3066def4c1d7b05c6375e34c40d4",
+    "fork_base_after_rebases": "7c361c21eafba82c2786ec2bcb8fad868fcfbfe4",
+    "fork_head_reviewed": "9bb59173b50cc661648ad4a4b1d3323e7a57462b",
+    "fork_merge_commit": "cf572f7ff0b4100a5d181dc79e4ba3339dc35b32",
+    "fork_tag": "m5-milestone-sticks3-wifi-rx-20261210",
+    "platform_pr": "https://github.com/m5agent/m5stack-esp-emulator/pull/453",
+    "platform_base_before": "762f863c2da9ab41ba0fedeb65a7613443630d23",
+    "platform_base_after_rebases": "b3799f0261e54890d58b2ac3cb4e88dc23d6f536",
+    "platform_merge_commit": "TBD",
+    "platform_head_reviewed": "469a9a378731c6238ffecacd641c0d7be1b5e202"
+  },
+  "hardware": {
+    "device": "StickS3 / CoreS3 / StopWatch",
+    "validation": "virtual-device validation",
+    "physical_run": "NOT RUN"
+  },
+  "firmware": {
+    "sticks3_monitor": {
+      "version": "Evil-StickS3 v1.5.1-beta",
+      "sha256": "84582c9b4179b11a6d7fc1e918731e44b066f24ea7fbbfe6f9516a910c44b653"
+    },
+    "cores3_uiflow2": {
+      "sha256": "55cb5a52226acc4c21bfe681232857bb30e10267d41ce99ca395407684df26b7"
+    },
+    "stopwatch_demo_plus": {
+      "source_sha256": "606aac7831cb4ca2bd45fdac40f0755fc918d1c7772caeaafa7965ef72c64bac",
+      "normalized_flash_sha256": "f735f999d2fe6217f129fcc974edd08b0c5f9c8dca960dbadaa7b8669cf4474b"
+    }
+  },
+  "execution": {
+    "environment": "dedicated native esp32sim Device Service on a loopback port with a private state directory and token",
+    "runtime": {
+      "commit": "cf572f7ff0b4100a5d181dc79e4ba3339dc35b32",
+      "binary_sha256": "f0a6a48b16912b83a214faac7145c2879710c7241d472bc4e7379e433033991b",
+      "rom_sha256": "c0ce0f338d1de1bdc6efbef1591779a2a42c1ab7d759d3c6ae8ae63a7dd34cfd",
+      "service_patch_sha256": "61b52cbb5f44e96c5c2f48bd98604ccd788772c754342b9046899565e59cabc7"
+    },
+    "worker_active_leases_at_end": 0
+  },
+  "checks": [
+    {
+      "layer": "build",
+      "status": "PASS",
+      "detail": "cargo release workspace build, native and wasm32 clippy with -D warnings"
+    },
+    {
+      "layer": "transport",
+      "status": "PASS",
+      "detail": "StickS3 RX DMA 0->1 on injection, 0->0 in the controls; rx_dropped 0"
+    },
+    {
+      "layer": "data_behavior",
+      "status": "PASS",
+      "detail": "USB Serial/JTAG Found: m5-fixture-07 in 2/2 injections, absent in 2/2 controls"
+    },
+    {
+      "layer": "visual_or_physical",
+      "status": "PASS",
+      "detail": "after frame 4d28f8cc... shows the SSID; control frame unchanged"
+    },
+    {
+      "layer": "data_behavior",
+      "status": "PASS",
+      "detail": "CoreS3 UIFlow2 default session: IP, DNS, allowlisted TCP :1883, MQTT 20020005"
+    },
+    {
+      "layer": "device_response",
+      "status": "PASS",
+      "detail": "StopWatch Demo Plus saved STA reconnect after one POST /reset; verify_reconnect.py PASS"
+    },
+    {
+      "layer": "review",
+      "status": "PASS",
+      "detail": "bit 31 decoded from libpp wDev_ProcessRxSucData of IDF 87912cd291; model fix committed to the PR branch"
+    },
+    {
+      "layer": "delivery",
+      "status": "PASS",
+      "detail": "fork #59 merged and tagged; platform #453 re-pinned and merged"
+    }
+  ],
+  "tests": {
+    "fork_workspace": "2331 passed, 0 failed, 0 ignored (--include-ignored --skip external_)",
+    "fork_clippy_native": "PASS",
+    "fork_clippy_wasm": "PASS",
+    "platform_unittest": "2686 tests OK, 11 skipped",
+    "platform_validators": "qemu_profiles, peripheral_catalog, runtime_coverage, project_snapshot PASS",
+    "node_contracts": "PASS (Node 22.14 locally; CI pins Node 20)"
+  },
+  "not_run": [
+    "physical hardware, RF and optics",
+    "browser WASM guest execution",
+    "AirMouseS3 BLE HID pairing, subscriptions and BtnA reports (native BLE admission is C6-only)",
+    "PM1 IAP, protected 802.11 RX and high-throughput capture",
+    "C3/C6/S31 promiscuous receive"
+  ],
+  "leftover_paths": [
+    "/Users/m5agent/.cache/m5agent/wt/review-sticks3-rx",
+    "/Users/m5agent/.cache/m5agent/wt/review-sticks3-platform"
+  ]
+}
