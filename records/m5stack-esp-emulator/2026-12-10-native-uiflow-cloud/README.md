@@ -10,6 +10,7 @@
 MQTT CONNACK。CoreS3 的镜像另外获准连接 TCP 80。其他公网地址、非列出
 端口、宿主及元数据地址均被拒绝。CoreS3 的关闭负控返回 `DISABLED`。
 
+- [平台 PR #449](https://github.com/m5agent/m5stack-esp-emulator/pull/449) · [运行时 PR #55](https://github.com/m5agent/esp32sim/pull/55)
 - [执行过程、限制及测试命令](report.md)
 - [结构化执行记录](run.json)
 - [脱敏串口与固件、ROM、运行时、证据包哈希](evidence/summary.json)

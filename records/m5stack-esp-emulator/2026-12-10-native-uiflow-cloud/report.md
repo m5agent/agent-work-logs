@@ -45,6 +45,8 @@ OpenAPI 摘要，修复前核对 HTTP method/path 集一致，再更新版本与
 定向平台测试 `46/46`、文档契约 `51/51`、四个生成或目录检查均通过。
 运行时白名单单元 `3/3`，原生与 WASM Clippy 通过。
 Rust release workspace 共 `2309 PASS`、`37 filtered`，无失败。
+`ESP32SIM_VQ_NATIVE=1 cargo test --release -p esp32s3 --test machine --test virtual_stops`
+补充验证 `47 PASS`。
 
 `network: null` 关闭网络。显式 `restricted` 使用仅本地 AP。运维可用
 `M5_ESP32SIM_UIFLOW_CLOUD=0` 保留仅本地默认值。
