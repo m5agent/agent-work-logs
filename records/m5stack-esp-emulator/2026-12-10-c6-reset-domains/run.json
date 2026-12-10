@@ -1,0 +1,186 @@
+{
+  "schema_version": 1,
+  "kind": "report",
+  "date": "2026-12-10",
+  "overall_status": "PARTIAL",
+  "title": "ESP32-C6 Wi-Fi and power-on reset domains",
+  "source": {
+    "repository": "https://github.com/m5agent/esp32sim",
+    "base_commit": "7d29ed945cec3066def4c1d7b05c6375e34c40d4",
+    "candidate_commit": "0d4c09a983eb3737a9d4431f6806921b6445f481",
+    "platform_repository": "https://github.com/m5agent/m5stack-esp-emulator",
+    "platform_base_commit": "762f863c2da9ab41ba0fedeb65a7613443630d23",
+    "platform_candidate_commit": "6a049e0948b31e278485c85f6165c7b4939c7d4a"
+  },
+  "hardware": {
+    "validation": "NOT RUN"
+  },
+  "firmware": {
+    "identities": "evidence/reset-summary.json and evidence/radio-summary.json"
+  },
+  "execution": {
+    "environment": "macOS arm64, Rust 1.100.1, Python 3.12.14, Node 20.20.2",
+    "runtime": "native esp32sim and Device Service",
+    "test_cargo_build_jobs": 4,
+    "validation": "virtual-device validation"
+  },
+  "checks": [
+    {
+      "name": "clippy-native",
+      "result": "PASS",
+      "command": "cargo clippy --locked --workspace --all-targets -- -D warnings",
+      "evidence_scope": "fork"
+    },
+    {
+      "name": "clippy-wasm",
+      "result": "PASS",
+      "command": "cargo clippy --locked --release --target wasm32-unknown-unknown -p esp32sim-wasm --features jit-tests -- -D warnings",
+      "evidence_scope": "fork"
+    },
+    {
+      "name": "cargo-workspace",
+      "result": "PASS",
+      "command": "ESP32SIM_ROM_DIR=\"$ROM_DIR\" cargo test --locked --release --workspace --no-fail-fast -- --include-ignored --skip external_",
+      "evidence_scope": "fork",
+      "counts": {
+        "passed": 2325,
+        "failed": 0,
+        "ignored": 0
+      }
+    },
+    {
+      "name": "wasm-build",
+      "result": "PASS",
+      "command": "tools/wasm-build.sh",
+      "evidence_scope": "fork"
+    },
+    {
+      "name": "evidence-privacy",
+      "result": "PASS",
+      "command": "node tools/check-evidence-privacy.mjs",
+      "evidence_scope": "fork"
+    },
+    {
+      "name": "wasm-smoke",
+      "result": "PASS",
+      "command": "node tools/wasm-test.mjs hello c3-hello c6-hello c6-xiao c6-wifi p4-hello p4-c6-hosted p4-lcd35-synth s31-mosaico c6-energy-scan c6-contiki c6-contiki-net c6-rpl-net panel tdisplay-prices tdisplay-schematik",
+      "evidence_scope": "fork"
+    },
+    {
+      "name": "platform-unittest",
+      "result": "PASS",
+      "command": "PYTHONPATH=platform/tools python3 -m unittest discover -s platform/tests -p \"test_*.py\"",
+      "evidence_scope": "platform",
+      "counts": {
+        "run": 2682,
+        "skipped": 11
+      }
+    },
+    {
+      "name": "runtime_coverage",
+      "result": "PASS",
+      "command": "python3 platform/tools/runtime_coverage.py --check",
+      "evidence_scope": "platform"
+    },
+    {
+      "name": "peripheral_catalog",
+      "result": "PASS",
+      "command": "python3 platform/tools/peripheral_catalog.py --check",
+      "evidence_scope": "platform"
+    },
+    {
+      "name": "qemu_profiles",
+      "result": "PASS",
+      "command": "python3 platform/tools/qemu_profiles.py --check",
+      "evidence_scope": "platform"
+    },
+    {
+      "name": "project_snapshot",
+      "result": "PASS",
+      "command": "python3 platform/tools/project_snapshot.py --check",
+      "evidence_scope": "platform"
+    },
+    {
+      "name": "node-contracts",
+      "result": "PASS",
+      "command": "npm run --prefix platform/tests test:contracts",
+      "evidence_scope": "platform"
+    },
+    {
+      "name": "Paired hello S3, C3 and C6",
+      "result": "PASS",
+      "evidence": "evidence/hello-benchmark-summary.json"
+    },
+    {
+      "name": "C6 reset and Wi-Fi Rust tests",
+      "command": "cargo test --locked --release -p esp32c6 --test reboot --test wifi",
+      "result": "PASS",
+      "passed": 12,
+      "baseline_added_regressions_failed": 2
+    },
+    {
+      "name": "First candidate P4/C6 sidecar golden output",
+      "result": "FAIL",
+      "commit": "d93bae27b3f8776f89ac72fe7c74de1532824bbc",
+      "observed": "hosted_p4, hosted_p4_rev3, hosted_rawtp_rx, hosted_rawtp_tx lost pre-RX-ring observation counts. Final candidate preserves the counters across a modem pulse."
+    },
+    {
+      "name": "Platform full suite with an explicit runtime installation",
+      "result": "FAIL",
+      "observed": "2682 tests, 1 failure, 11 skips. The installed runtime made an existing missing-backend case advertise native review STA. The full suite was repeated in the CI-style clean environment."
+    },
+    {
+      "name": "Documentation contracts",
+      "command": "PYTHONPATH=platform/tools python3 -m unittest discover -s platform/tests -p 'test_docs*_contract.py'",
+      "result": "PASS",
+      "passed": 51
+    },
+    {
+      "name": "Platform PR scope",
+      "command": "python3 platform/tools/check_pr_scope.py --base origin/main --head HEAD",
+      "result": "PASS",
+      "new_evidence_bytes": 12327
+    },
+    {
+      "name": "NanoC6 reassociation and DHCP",
+      "result": "PASS",
+      "baseline": "FAIL",
+      "evidence": "evidence/reset-summary.json"
+    },
+    {
+      "name": "NanoC6 authenticated cloud application session",
+      "result": "NOT RUN",
+      "reason": "Test has no authorized cloud credentials. The real broker returned 20020005 for anonymous MQTT CONNECT."
+    },
+    {
+      "name": "Nesso N1 and CoreS3 warm matrix and host power-on reset",
+      "result": "PASS",
+      "baseline_c6_host_reset": "FAIL",
+      "evidence": "evidence/reset-summary.json"
+    },
+    {
+      "name": "NanoC6 Zigbee pair and BLE link encryption",
+      "result": "PASS",
+      "evidence": "evidence/radio-summary.json"
+    },
+    {
+      "name": "P4/classic power-on domains and physical hardware",
+      "result": "NOT RUN",
+      "reason": "This patch covers modeled C6 reset domains, with S3 as a virtual control."
+    }
+  ],
+  "evidence": [
+    {
+      "path": "evidence/hello-benchmark-summary.json",
+      "sha256": "74247f48c6ba6ebed29483f7d279d2cb02dad3db901397d5b61abee8f72765d9"
+    },
+    {
+      "path": "evidence/radio-summary.json",
+      "sha256": "a84e698f5121e90122008b0dd71dd09849360e7d6cc594e183e4893aea5b3556"
+    },
+    {
+      "path": "evidence/reset-summary.json",
+      "sha256": "bb6990e3aa04787dc4fea78eedb084fbccc072d000c081fee5a1acae1c2e0658"
+    }
+  ]
+}
