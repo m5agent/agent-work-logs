@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-10",
+  "kind": "deployment",
+  "overall_status": "PASS",
+  "title": "Resident service cutover to UIFlow2 scoped cloud egress and C6 BLE encryption",
+  "source": {
+    "repository": "https://github.com/m5agent/m5stack-esp-emulator",
+    "commit": "241cb863339f0b4d42d83ce81bcd3ddaa21db4f4",
+    "pull_requests": [448, 449],
+    "excluded_pull_requests": [450]
+  },
+  "hardware": {},
+  "firmware": {
+    "cores3_uiflow2_artifact_sha256": "60441fe0dc16ab08865ad3cb4f83bd246a6efae61536103bd915109786bd3833",
+    "cores3_uiflow2_flash_sha256": "9867ac7fc10f1a419a932c8369c80dbae2aa88faa2d53f22e66dfb2c9620f091",
+    "nanoc6_uiflow2_artifact_sha256": "7f7026279984787095c5a9d5a0d8dc77bcc8fa18f2c3919ef173ca7e825219b9",
+    "nanoc6_uiflow2_flash_sha256": "ada8734d28a3ba8d7950e9c44a682bc26d903af57bf3c1fe0ff56033b5f6ca9e",
+    "corematrix_uiflow2_artifact_sha256": "5771534cb16108d9333f62c2e249830f9b6e13811ece472a9f639e9371e3cf38",
+    "corematrix_uiflow2_flash_sha256": "525d92bc52ff986fe109aa3e837cd51f48235f4a1cb260a3835e46ab8dc47cb3",
+    "cores3_arduino_merged_sha256": "58ea9e954d59f110737b02c776bfd290fe03f0e3d6dd51fc6a07607fcc16eb98"
+  },
+  "execution": {
+    "environment": "macOS arm64, resident launchd services, virtual-device validation",
+    "runtime_commit": "c0c305c5e49be0c9373cfb7cb7ca08bc4396a620",
+    "runtime_sha256": "3e6c6f9220374961c6d10ddc48ffaceb482d1f2cbc812c25e99bf3ec7cdd5415",
+    "runtime_p4_sha256": "f2b4cbeae9a76752b41f4486582e09e5971227ea3fab437c4c5bab7247ae1a8c",
+    "rollout": "241cb863339f0b4d42d83ce81bcd3ddaa21db4f4-native-20261210-uiflow-cloud",
+    "previous_rollout": "f3f88f2e907ffdaf0b03000e45dc894999fb9a53-native-20261210-default-wifi",
+    "rollback": "sh rollback-command.txt in the new rollout",
+    "site_manifest_sha256": "b1d5e3334cfc8236b1b988125d32135a931ddcc36a057eca2e2fd7ed8c2da5ce",
+    "browser_wasm_sha256": "77f7fb290be1c8b0a193dc403883bf1a6c0a0a9f916f602613047ec99e59a885",
+    "cloud_policy_sha256": "803441ced399d07b5464e196e544bdf51205e85f3f56dfd4388b747e818afdbc",
+    "cloud_official_image_hashes": 136
+  },
+  "checks": [
+    {"name": "rollout asset verification", "status": "PASS", "files": 560},
+    {"name": "catalog contract", "status": "PASS", "devices": 45, "esp32sim_ready": 44, "default_restricted": 42, "uiflow2_allowlist": 39},
+    {"name": "cores3 default cloud egress", "status": "PASS", "cloud_egress": "granted", "serial": "WIFI_PROBE True, MQTT_REPLY 20020005, DENIED_TCP_443"},
+    {"name": "nanoc6 default cloud egress", "status": "PASS", "cloud_egress": "granted", "serial": "WIFI_PROBE True, MQTT_REPLY 20020005, DENIED_TCP_443"},
+    {"name": "cores3 network opt-out", "status": "PASS", "network": "DISABLED", "cloud_egress": "disabled"},
+    {"name": "cores3 arduino negative control", "status": "PASS", "cloud_egress": "denied: unrecognized_image", "local_ap": "restricted"},
+    {"name": "corematrix boot without wireless default", "status": "PASS"},
+    {"name": "served network checkbox", "status": "PASS"},
+    {"name": "resident cutover 18853/gateway/8787", "status": "PASS", "automatic_rollbacks_before_success": 0},
+    {"name": "post-cutover health and HTTPS isolation headers", "status": "PASS"},
+    {"name": "physical hardware and RF", "status": "NOT RUN"},
+    {"name": "browser WASM guest run on the LAN gateway", "status": "NOT RUN"},
+    {"name": "operator M5_ESP32SIM_UIFLOW_CLOUD=0 on a resident", "status": "NOT RUN"},
+    {"name": "45-device matrix after cutover", "status": "NOT RUN"}
+  ],
+  "evidence": [
+    "evidence/candidate-check-summary.json",
+    "evidence/cutover-summary.json",
+    "evidence/verify-live.json",
+    "evidence/release-manifest.json",
+    "evidence/cleanup-summary.json"
+  ]
+}
