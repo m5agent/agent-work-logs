@@ -21,6 +21,7 @@
 | 2026-12-11 | ESP Emulator | Tab5 默认运行时、I2S 和 SDMMC 复验 | PASS（虚拟设备） | [记录](m5stack-esp-emulator/2026-12-11-tab5-native-audio-sd/README.md) |
 | 2026-12-11 | ESP Emulator | CoreS3 UIFlow2 云端 DoH 回退 | PASS（virtual-device validation） | [记录](m5stack-esp-emulator/2026-12-11-uiflow-doh-fallback/README.md) |
 | 2026-12-11 | ESP Emulator | Tab5 原版 98TAB5 与 M5TabOS 冷启动 | PASS（virtual-device validation） | [记录](m5stack-esp-emulator/2026-12-11-tab5-stock-98tab5-m5tabos/README.md) |
+| 2026-12-11 | ESP Emulator | PR #455 Tab5 原版冷启动证据评审 | PR 合并，独立重跑 PASS；补充 PPA 填充模型缺口（virtual-device validation） | [记录](m5stack-esp-emulator/2026-12-11-tab5-stock-pr455-review/README.md) |
 | 2026-12-11 | ESP Emulator | NanoC6 R1 DHCP ACK 与网关校正 | 三会话 PASS（virtual-device validation） | [记录](m5stack-esp-emulator/2026-12-11-c6-wifi-ble-coex/followups/2026-12-11-dhcp-ack-gateway/README.md) |
 | 2026-12-11 | ESP Emulator | NanoC6 Wi-Fi/BLE 共存 R1 | 协议数据面 PASS，精确 DHCP 租约 FAIL（virtual-device validation） | [记录](m5stack-esp-emulator/2026-12-11-c6-wifi-ble-coex/README.md) |
 | 2026-12-10 | ESP Emulator | StickS3 原版 Probe Sniffing 迁移至 esp32sim | 原版 Probe Sniffing PASS（virtual-device validation），BLE HID 准入仍阻断 | [记录](m5stack-esp-emulator/2026-12-10-sticks3-esp32sim-monitor/README.md) |
