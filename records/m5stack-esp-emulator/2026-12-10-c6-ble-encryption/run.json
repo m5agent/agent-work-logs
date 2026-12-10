@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-10",
+  "kind": "code_change",
+  "overall_status": "PARTIAL",
+  "title": "NanoC6 native BLE Link Layer Encryption Start and ATT",
+  "source": {
+    "issue": "https://github.com/m5agent/m5stack-esp-emulator/issues/415",
+    "repository": "https://github.com/m5agent/m5stack-esp-emulator",
+    "base_commit": "f3f88f2e907ffdaf0b03000e45dc894999fb9a53",
+    "platform_commit": "b3bd5125f83e8564573392d1292cf4434dd45a80",
+    "runtime_repository": "https://github.com/m5agent/esp32sim",
+    "runtime_commit": "922b50e0df2d149fd010e7c66aa5c53f8a50d205"
+  },
+  "hardware": {
+    "device": "NanoC6",
+    "qualification": "virtual-device validation"
+  },
+  "firmware": {
+    "sha256": "f862f4a370b9a71d9e329ca64efc568aef9ea075908a0e9137cae44d259cdeb5",
+    "source": "esp32sim examples/c3-ble-server built for esp32c6",
+    "esp_idf_commit": "b774170ff46c393eeb5e495ea37936038d3f4f4f",
+    "compiler": "esp-14.2.0_20260121",
+    "controller_marker": "ble controller commit:[4adb29e,7f63735]"
+  },
+  "execution": {
+    "environment": "macOS arm64, Device Service, native esp32sim ROM boot",
+    "runtime_binary_sha256": "39ea1000bb6ca620445b52ed94303a7fdb9e8958b73b55d6407563a6b5ce19a3",
+    "rom_sha256": "788e1d38724aeb8fd974fa10c4a7b089c02627d35342ce84b9e0b12b239f3551"
+  },
+  "checks": [
+    {
+      "name": "baseline encryption",
+      "status": "FAIL",
+      "evidence": "LL_ENC_RSP followed by LL_REJECT_IND 0x06"
+    },
+    {
+      "name": "matching LTK and encrypted ATT",
+      "status": "PASS"
+    },
+    {
+      "name": "mismatched LTK",
+      "status": "PASS"
+    },
+    {
+      "name": "plain ATT regression",
+      "status": "PASS"
+    },
+    {
+      "name": "independent OpenSSL CCM oracle",
+      "status": "PASS"
+    },
+    {
+      "name": "full C6 BLE baseband and PHY, dedicated interrupts, hardware and WASM BLE",
+      "status": "NOT RUN"
+    },
+    {
+      "name": "ESP32-C6 BLE Rust unit tests",
+      "status": "PASS",
+      "passed": 15
+    },
+    {
+      "name": "Rust workspace release CI suite",
+      "status": "PASS",
+      "passed": 2309,
+      "filtered_external": 37
+    },
+    {
+      "name": "native and WASM Clippy",
+      "status": "PASS"
+    },
+    {
+      "name": "native S3 virtual-quantum CI controls",
+      "status": "PASS",
+      "passed": 47
+    },
+    {
+      "name": "platform full unittest, ambient Node 26",
+      "status": "FAIL",
+      "passed": 2649,
+      "failed": 4,
+      "skipped": 11,
+      "cause": "Node startup option rejected"
+    },
+    {
+      "name": "platform validators, browser contracts, PR scope",
+      "status": "PASS"
+    },
+    {
+      "name": "second Device Service run of positive, mismatch and plain ATT",
+      "status": "PASS"
+    },
+    {
+      "name": "BLE-off work equivalence, C6 hello",
+      "status": "PASS",
+      "paired_samples": 7
+    }
+  ],
+  "evidence": [
+    "evidence/session-summary.json",
+    "evidence/ble-off-benchmark.json"
+  ],
+  "notes": [
+    "No rollout or merge. RUNTIME-11 is still open for baseband, PHY and interrupts."
+  ]
+}
