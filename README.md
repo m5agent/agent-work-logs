@@ -98,6 +98,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 链接 |
 | --- | --- | --- | --- | --- |
+| 2026-12-11 | ESP Emulator | NanoC6 Wi-Fi/BLE 共存 R1 | 协议数据面 PASS，精确 DHCP 租约 FAIL（virtual-device validation） | [记录](records/m5stack-esp-emulator/2026-12-11-c6-wifi-ble-coex/README.md) |
 | 2026-12-10 | ESP Emulator | StickS3 原版 Probe Sniffing 迁移至 esp32sim | 原版 Probe Sniffing PASS（virtual-device validation），BLE HID 准入仍阻断 | [记录](records/m5stack-esp-emulator/2026-12-10-sticks3-esp32sim-monitor/README.md) |
 | 2026-12-10 | StackChan | #146 取电口差异：仅底座 USB 口复现，归因转向底座 USB 输入/旋转触点 | `REVIEW`（code-level verification：撤回 FH9261 电芯保护假设；实机/虚拟设备 `NOT RUN`） | [报告](records/stackchan/2026-12-10-issue-146-followup-duty-cycle/README.md) |
 | 2026-12-07 | ESP Emulator | Core P4X Port A Joystick2 | PASS (virtual-device validation) | [Report](records/m5stack-esp-emulator/2026-12-07-corep4x-port-a/README.md) |

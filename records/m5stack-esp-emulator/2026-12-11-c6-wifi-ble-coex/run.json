@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-11",
+  "kind": "virtual-device validation",
+  "overall_status": "PARTIAL",
+  "title": "NanoC6 Wi-Fi/BLE coexistence RUNTIME-02 R1",
+  "source": {
+    "repository": "https://github.com/m5agent/m5stack-esp-emulator",
+    "base_commit": "b389de28bfd143d421a01e081a4f787a4fd2322b",
+    "local_fixture_commit": "52a75f304fb385c35ee31fe30aa64d296d4ccca7"
+  },
+  "hardware": {
+    "board": "NanoC6",
+    "chip": "ESP32-C6",
+    "physical_rf": "NOT RUN"
+  },
+  "firmware": {
+    "source": "ESP-IDF bleprph_wifi_coex",
+    "sdk_commit": "b774170ff46c393eeb5e495ea37936038d3f4f4f",
+    "image_sha256": "17bc0a2ef80f6fe0c5786f3c0cf90e0fc7b8af1b0e8c563af5d6c44ceda1db74",
+    "elf_sha256": "72abc516c6a6529365560bfbab301fe36152e3072d75a7675ea7da353f25a261"
+  },
+  "execution": {
+    "environment": "Isolated native esp32sim Device Service and diagnostic CLI",
+    "recorded_at": "2026-12-11T02:56:30+08:00",
+    "session_id": "aafcc0f14a6e4e6bbe9e1aa0f3add729",
+    "runtime_commit": "7dfcf70e49b823fc0df33ba2ea5f3861b94b54bf",
+    "runtime_binary_sha256": "5c3d56f00fbde26c839a71464c3677d187e1b8bb610809a4085f8dac7081008e",
+    "rom_sha256": "788e1d38724aeb8fd974fa10c4a7b089c02627d35342ce84b9e0b12b239f3551",
+    "negative_control_session_ids": [
+      "aad04c6b3be241bfac18ff6091ded73d",
+      "7fc27bbcfe3d4e48af154e7c48234658"
+    ]
+  },
+  "checks": [
+    {
+      "name": "build",
+      "status": "PASS",
+      "detail": "ESP-IDF v5.5.5 / esp-14.2.0_20260121; 4 MiB merged image"
+    },
+    {
+      "name": "WPA2 and DHCP exchange",
+      "status": "PASS",
+      "detail": "Discover, Offer, Request, ACK from the restricted virtual AP"
+    },
+    {
+      "name": "planned DHCP address",
+      "status": "FAIL",
+      "detail": "R1 planned lease 192.168.4.2, pinned esp32sim VirtualNet provided 10.0.2.15"
+    },
+    {
+      "name": "ICMP/BLE overlap",
+      "status": "PASS",
+      "detail": "4 ICMP replies, virtual ADV, connect, ATT 0b00, zero ATT error responses"
+    },
+    {
+      "name": "no-ble and no-wifi controls",
+      "status": "PASS",
+      "detail": "Each mode preserves the peer still enabled"
+    },
+    {
+      "name": "single boot and cleanup",
+      "status": "PASS",
+      "detail": "UART0 reset count one, no assert or abort, ZIP before purge=0"
+    },
+    {
+      "name": "narrow platform tests",
+      "status": "PASS",
+      "detail": "56 native service, 5 coverage, 51 docs tests"
+    },
+    {
+      "name": "full platform suite",
+      "status": "PASS",
+      "detail": "Ran 2686 tests in 231.077s (skipped=11)"
+    },
+    {
+      "name": "Node contracts",
+      "status": "PASS",
+      "detail": "38 checks under v22.23.5"
+    },
+    {
+      "name": "validators and diff",
+      "status": "PASS",
+      "detail": "runtime_coverage, peripheral_catalog, qemu_profiles, project_snapshot, diff and branch scope"
+    },
+    {
+      "name": "physical RF and browser WASM",
+      "status": "NOT RUN",
+      "detail": "The tested lane is native protocol emulation"
+    },
+    {
+      "name": "airtime arbitration",
+      "status": "NOT RUN",
+      "detail": "A collision/deferral case is required to test timer and grant behavior"
+    }
+  ],
+  "evidence": [
+    "evidence/summary.json",
+    "evidence/probe-summary.json",
+    "patches/0001-nanoc6-coex-fixture.patch"
+  ],
+  "notes": [
+    "The strict lease gate failed. The bounded source commit is available in the implementation worktree. No platform PR was opened."
+  ]
+}

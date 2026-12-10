@@ -1,0 +1,2473 @@
+diff --git a/docs/evidence/2026-12-11-c6-wifi-ble-coex/README.md b/docs/evidence/2026-12-11-c6-wifi-ble-coex/README.md
+new file mode 100644
+index 00000000..99c6321a
+--- /dev/null
++++ b/docs/evidence/2026-12-11-c6-wifi-ble-coex/README.md
+@@ -0,0 +1,46 @@
++# NanoC6 Wi-Fi/BLE 共存 R1
++
++**严格验收 FAIL。协议数据面通过。** ESP-IDF v5.5.5 来宾完成 WPA2
++关联和 DHCP。计划要求 `192.168.4.2`，esp32sim 的虚拟网络实际分配
++`10.0.2.15`，网关为 `10.0.2.2`。固定测试目的地址 `192.168.4.1`
++由 restricted 虚拟网络的 ICMP 路径应答。来宾和 pcap 中的地址均为合成测试网络。
++
++| 检查 | 来宾和对端记录 |
++| --- | --- |
++| 同会话交错 | ICMP seq 1 → BLE 连接及 ATT 读取 → ICMP seq 2、3、4 → BLE 断开 |
++| BLE | 虚拟中心观察到 connectable ADV，来宾记录 `connection established; status=0`。中心收到 ATT `0b 00`，ATT Error Response 为 0 |
++| 无 BLE 对照 | 同镜像保留虚拟 WPA2 AP 和四次 ICMP 回复。BLE 模型与虚拟中心均关闭 |
++| 无 Wi‑Fi 对照 | 同镜像完成 Wi‑Fi 重试后启动 BLE，记录广播、连接、ATT 值 `00` 及断开。DHCP 和 ICMP 回包为 0 |
++| 启动与清理 | 单路 UART0 各有一次上电启动，未见 assert 或 abort。全部在停止前导出 ZIP，停机以 `purge=0` 保留历史 |
++
++首轮合并控制台混有 UART 与 USB 的镜像输出，启动计数器误记为两次。首轮原始
++判定及凭据均保留。复验从证据 ZIP 的 `uart0.log` 读取完整标记，现场动作由
++独立的 USB Serial/JTAG 日志触发，同一串口上的顺序用于交错判据。
++
++## CLI MMIO 探针
++
++同固件、ROM 和运行时二进制在独立 CLI 重放，使用
++`--log-periph --debug wifi,ble,mmio`，以 app ELF 和 mask ROM ELF 的符号
++归属访问 PC。[逐访问摘要](probe-summary.json)列出共存命名函数的所有 MMIO，
++以及目标模块中访问过的偏移和存储兜底。存储字段也包括控制器会消费的配置值。
++
++| 地址或模块 | 实测与模型范围 |
++| --- | --- |
++| `0x600AF008` LPCON 共存低频时钟 | `coex_hw_timer_freq_set` 写 `0x4` 和 `0x314`。计时换算持续回读 `0x314` |
++| `0x600AF018` LPCON 时钟使能 | 清理及配置例程切换 bit 1，读回 `0x1` / `0x3`。`0x600AF024` 的 `RST_COEX` 位在本路径无读写 |
++| `0x600AF400–0x600AF4D8` | `coex_hw_clear_reg` 写整个四字节步进区间。定时器例程对 `+0x00/+0x04/+0x08/+0x0C/+0x18/+0x1C/+0x28/+0x2C/+0x38/+0x3C` 读改写。当前为寄存器 RAM，计数、到期及硬件动作未验证 |
++| `0x600A4CA8`、`0x600A4DD8`、`0x600AD000` | Wi‑Fi 时片超时例程对前者写 `0xE0000`，PTI 初始化对第二处置 bit 5，时片重算从第三处读到 0。当前分别落在 MAC 存储兜底和通用寄存器 RAM |
++| `0x600A0000` MODEM_BB、`0x600A1000` BLE_MAC | 两个模块有 PHY 和调度相关访问。共存命名函数的 PC 未直接访问这两个模块。逐偏移清单见 JSON |
++| 中断 | Wi-Fi MAC 源 0 和 BT MAC 源 4 的处理程序都运行。INTMTX 源 5/6/8/9/10 只见启动清零，CPU IRQ 报告无相应投递 |
++
++PHY 的 `rfpll_chgp_cal` 每 20 µs 读取一次模拟 I²C 的 calibration done 位，
++最多 100 次。首启打印 `chgp_cal no done!!!` 后继续完成 DHCP、ICMP 与 ATT。
++MMIO 读重复最长的 modem 路径为 `phy_check_rx_sat` 连续读
++`0x600A708C` 100 次，`rate_to_index` 连续读 `0x600A8060` 35 次。
++探针到达 9 秒来宾时限，无共存寄存器轮询阻塞。当前两路协议收发无需新增模型。
++共享时隙的后续验证由 [R2](../../project-backlog.md#runtime-02-c6-zigbee802154)
++跟踪，优先验证定时器到期、时片/优先级及真实相冲突的收发场景。
++物理 RF、共享 airtime、WASM 和其他固件为 NOT RUN。
++
++[构建、三会话与 CLI 命令](../../../tests/firmware/c6_coex/README.md) ·
++[会话与 SHA-256 摘要](summary.json)
+diff --git a/docs/evidence/2026-12-11-c6-wifi-ble-coex/probe-summary.json b/docs/evidence/2026-12-11-c6-wifi-ble-coex/probe-summary.json
+new file mode 100644
+index 00000000..7d22e585
+--- /dev/null
++++ b/docs/evidence/2026-12-11-c6-wifi-ble-coex/probe-summary.json
+@@ -0,0 +1,1138 @@
++{
++  "trace_sha256": "41644923ca422907044390a3a72fcc363476f4bf28fdbc8d9fb73cbec3f326bc",
++  "trace_bytes": 75744311,
++  "coex_function_mmio": [
++    {
++      "op": "rd",
++      "addr": "0x600a4ca8",
++      "symbol": "pm_coex_slice_timeout_process",
++      "count": 7,
++      "values": {
++        "0x00000000": 7
++      },
++      "generic_dispatch": false
++    },
++    {
++      "op": "wr",
++      "addr": "0x600a4ca8",
++      "symbol": "pm_coex_slice_timeout_process",
++      "count": 7,
++      "values": {
++        "0x000e0000": 7
++      },
++      "generic_dispatch": false
++    },
++    {
++      "op": "rd",
++      "addr": "0x600a4dd8",
++      "symbol": "hal_coex_pti_init",
++      "count": 1,
++      "values": {
++        "0x00000000": 1
++      },
++      "generic_dispatch": false
++    },
++    {
++      "op": "wr",
++      "addr": "0x600a4dd8",
++      "symbol": "hal_coex_pti_init",
++      "count": 1,
++      "values": {
++        "0x00000020": 1
++      },
++      "generic_dispatch": false
++    },
++    {
++      "op": "rd",
++      "addr": "0x600ad000",
++      "symbol": "pm_coex_recalculate_wifi_time_slice",
++      "count": 7,
++      "values": {
++        "0x00000000": 7
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "rd",
++      "addr": "0x600af008",
++      "symbol": "coex_hw_timer_freq_set",
++      "count": 2,
++      "values": {
++        "0x00000000": 1,
++        "0x00000004": 1
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "rd",
++      "addr": "0x600af008",
++      "symbol": "coex_hw_timer_tick_get",
++      "count": 32,
++      "values": {
++        "0x00000314": 32
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "rd",
++      "addr": "0x600af008",
++      "symbol": "modem_clock_hal_deselect_all_coex_lpclk_source",
++      "count": 4,
++      "values": {
++        "0x00000000": 4
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af008",
++      "symbol": "coex_hw_timer_freq_set",
++      "count": 2,
++      "values": {
++        "0x00000004": 1,
++        "0x00000314": 1
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af008",
++      "symbol": "modem_clock_hal_deselect_all_coex_lpclk_source",
++      "count": 4,
++      "values": {
++        "0x00000000": 4
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "rd",
++      "addr": "0x600af018",
++      "symbol": "coex_hw_clear_reg",
++      "count": 2,
++      "values": {
++        "0x00000001": 1,
++        "0x00000003": 1
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "rd",
++      "addr": "0x600af018",
++      "symbol": "modem_clock_coex_configure",
++      "count": 13,
++      "values": {
++        "0x00000001": 7,
++        "0x00000003": 6
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af018",
++      "symbol": "coex_hw_clear_reg",
++      "count": 2,
++      "values": {
++        "0x00000003": 1,
++        "0x00000001": 1
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af018",
++      "symbol": "modem_clock_coex_configure",
++      "count": 13,
++      "values": {
++        "0x00000003": 7,
++        "0x00000001": 6
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "rd",
++      "addr": "0x600af400",
++      "symbol": "coex_hw_timer_set",
++      "count": 24,
++      "values": {
++        "0x1500a000": 18,
++        "0x15013ffc": 3,
++        "0x00000000": 1,
++        "0x10000000": 1,
++        "0x15000000": 1
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af400",
++      "symbol": "coex_hw_clear_reg",
++      "count": 1,
++      "values": {
++        "0x00000000": 1
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af400",
++      "symbol": "coex_hw_timer_set",
++      "count": 24,
++      "values": {
++        "0x1500a000": 19,
++        "0x15013ffc": 3,
++        "0x10000000": 1,
++        "0x15000000": 1
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "rd",
++      "addr": "0x600af404",
++      "symbol": "coex_hw_timer_set",
++      "count": 8,
++      "values": {
++        "0x00000000": 8
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af404",
++      "symbol": "coex_hw_clear_reg",
++      "count": 1,
++      "values": {
++        "0x00000000": 1
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af404",
++      "symbol": "coex_hw_timer_set",
++      "count": 8,
++      "values": {
++        "0x00000000": 8
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "rd",
++      "addr": "0x600af408",
++      "symbol": "coex_hw_timer_disable",
++      "count": 13,
++      "values": {
++        "0x00000001": 8,
++        "0x00000000": 5
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "rd",
++      "addr": "0x600af408",
++      "symbol": "coex_hw_timer_enable",
++      "count": 8,
++      "values": {
++        "0x00000000": 8
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af408",
++      "symbol": "coex_hw_clear_reg",
++      "count": 1,
++      "values": {
++        "0x00000000": 1
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af408",
++      "symbol": "coex_hw_timer_disable",
++      "count": 13,
++      "values": {
++        "0x00000000": 13
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af408",
++      "symbol": "coex_hw_timer_enable",
++      "count": 8,
++      "values": {
++        "0x00000001": 8
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "rd",
++      "addr": "0x600af40c",
++      "symbol": "coex_hw_timer_disable",
++      "count": 13,
++      "values": {
++        "0x00000000": 9,
++        "0x00000001": 4
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "rd",
++      "addr": "0x600af40c",
++      "symbol": "coex_hw_timer_enable",
++      "count": 8,
++      "values": {
++        "0x00000001": 8
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af40c",
++      "symbol": "coex_hw_clear_reg",
++      "count": 1,
++      "values": {
++        "0x00000000": 1
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af40c",
++      "symbol": "coex_hw_timer_disable",
++      "count": 13,
++      "values": {
++        "0x00000001": 13
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af40c",
++      "symbol": "coex_hw_timer_enable",
++      "count": 8,
++      "values": {
++        "0x00000000": 8
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af410",
++      "symbol": "coex_hw_clear_reg",
++      "count": 1,
++      "values": {
++        "0x00000000": 1
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af414",
++      "symbol": "coex_hw_clear_reg",
++      "count": 1,
++      "values": {
++        "0x00000000": 1
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "rd",
++      "addr": "0x600af418",
++      "symbol": "coex_hw_timer_disable",
++      "count": 11,
++      "values": {
++        "0x00000000": 11
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af418",
++      "symbol": "coex_hw_clear_reg",
++      "count": 1,
++      "values": {
++        "0x00000000": 1
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af418",
++      "symbol": "coex_hw_timer_disable",
++      "count": 11,
++      "values": {
++        "0x00000000": 11
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "rd",
++      "addr": "0x600af41c",
++      "symbol": "coex_hw_timer_disable",
++      "count": 11,
++      "values": {
++        "0x00000001": 10,
++        "0x00000000": 1
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af41c",
++      "symbol": "coex_hw_clear_reg",
++      "count": 1,
++      "values": {
++        "0x00000000": 1
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af41c",
++      "symbol": "coex_hw_timer_disable",
++      "count": 11,
++      "values": {
++        "0x00000001": 11
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af420",
++      "symbol": "coex_hw_clear_reg",
++      "count": 1,
++      "values": {
++        "0x00000000": 1
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af424",
++      "symbol": "coex_hw_clear_reg",
++      "count": 1,
++      "values": {
++        "0x00000000": 1
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "rd",
++      "addr": "0x600af428",
++      "symbol": "coex_hw_timer_disable",
++      "count": 13,
++      "values": {
++        "0x00000000": 13
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af428",
++      "symbol": "coex_hw_clear_reg",
++      "count": 1,
++      "values": {
++        "0x00000000": 1
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af428",
++      "symbol": "coex_hw_timer_disable",
++      "count": 13,
++      "values": {
++        "0x00000000": 13
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "rd",
++      "addr": "0x600af42c",
++      "symbol": "coex_hw_timer_disable",
++      "count": 13,
++      "values": {
++        "0x00000001": 12,
++        "0x00000000": 1
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af42c",
++      "symbol": "coex_hw_clear_reg",
++      "count": 1,
++      "values": {
++        "0x00000000": 1
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af42c",
++      "symbol": "coex_hw_timer_disable",
++      "count": 13,
++      "values": {
++        "0x00000001": 13
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af430",
++      "symbol": "coex_hw_clear_reg",
++      "count": 1,
++      "values": {
++        "0x00000000": 1
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af434",
++      "symbol": "coex_hw_clear_reg",
++      "count": 1,
++      "values": {
++        "0x00000000": 1
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "rd",
++      "addr": "0x600af438",
++      "symbol": "coex_hw_timer_disable",
++      "count": 4,
++      "values": {
++        "0x00000000": 4
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af438",
++      "symbol": "coex_hw_clear_reg",
++      "count": 1,
++      "values": {
++        "0x00000000": 1
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af438",
++      "symbol": "coex_hw_timer_disable",
++      "count": 4,
++      "values": {
++        "0x00000000": 4
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "rd",
++      "addr": "0x600af43c",
++      "symbol": "coex_hw_timer_disable",
++      "count": 4,
++      "values": {
++        "0x00000001": 3,
++        "0x00000000": 1
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af43c",
++      "symbol": "coex_hw_clear_reg",
++      "count": 1,
++      "values": {
++        "0x00000000": 1
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af43c",
++      "symbol": "coex_hw_timer_disable",
++      "count": 4,
++      "values": {
++        "0x00000001": 4
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af440",
++      "symbol": "coex_hw_clear_reg",
++      "count": 1,
++      "values": {
++        "0x00000000": 1
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af444",
++      "symbol": "coex_hw_clear_reg",
++      "count": 1,
++      "values": {
++        "0x00000000": 1
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af448",
++      "symbol": "coex_hw_clear_reg",
++      "count": 1,
++      "values": {
++        "0x00000000": 1
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af44c",
++      "symbol": "coex_hw_clear_reg",
++      "count": 1,
++      "values": {
++        "0x00000000": 1
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af450",
++      "symbol": "coex_hw_clear_reg",
++      "count": 1,
++      "values": {
++        "0x00000000": 1
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af454",
++      "symbol": "coex_hw_clear_reg",
++      "count": 1,
++      "values": {
++        "0x00000000": 1
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af458",
++      "symbol": "coex_hw_clear_reg",
++      "count": 1,
++      "values": {
++        "0x00000000": 1
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af45c",
++      "symbol": "coex_hw_clear_reg",
++      "count": 1,
++      "values": {
++        "0x00000000": 1
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af460",
++      "symbol": "coex_hw_clear_reg",
++      "count": 1,
++      "values": {
++        "0x00000000": 1
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af464",
++      "symbol": "coex_hw_clear_reg",
++      "count": 1,
++      "values": {
++        "0x00000000": 1
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af468",
++      "symbol": "coex_hw_clear_reg",
++      "count": 1,
++      "values": {
++        "0x00000000": 1
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af46c",
++      "symbol": "coex_hw_clear_reg",
++      "count": 1,
++      "values": {
++        "0x00000000": 1
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af470",
++      "symbol": "coex_hw_clear_reg",
++      "count": 1,
++      "values": {
++        "0x00000000": 1
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af474",
++      "symbol": "coex_hw_clear_reg",
++      "count": 1,
++      "values": {
++        "0x00000000": 1
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af478",
++      "symbol": "coex_hw_clear_reg",
++      "count": 1,
++      "values": {
++        "0x00000000": 1
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af47c",
++      "symbol": "coex_hw_clear_reg",
++      "count": 1,
++      "values": {
++        "0x00000000": 1
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af480",
++      "symbol": "coex_hw_clear_reg",
++      "count": 1,
++      "values": {
++        "0x00000000": 1
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af484",
++      "symbol": "coex_hw_clear_reg",
++      "count": 1,
++      "values": {
++        "0x00000000": 1
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af488",
++      "symbol": "coex_hw_clear_reg",
++      "count": 1,
++      "values": {
++        "0x00000000": 1
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af48c",
++      "symbol": "coex_hw_clear_reg",
++      "count": 1,
++      "values": {
++        "0x00000000": 1
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af490",
++      "symbol": "coex_hw_clear_reg",
++      "count": 1,
++      "values": {
++        "0x00000000": 1
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af494",
++      "symbol": "coex_hw_clear_reg",
++      "count": 1,
++      "values": {
++        "0x00000000": 1
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af498",
++      "symbol": "coex_hw_clear_reg",
++      "count": 1,
++      "values": {
++        "0x00000000": 1
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af49c",
++      "symbol": "coex_hw_clear_reg",
++      "count": 1,
++      "values": {
++        "0x40000000": 1
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af4a0",
++      "symbol": "coex_hw_clear_reg",
++      "count": 1,
++      "values": {
++        "0x00000001": 1
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af4a4",
++      "symbol": "coex_hw_clear_reg",
++      "count": 1,
++      "values": {
++        "0x00000000": 1
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af4a8",
++      "symbol": "coex_hw_clear_reg",
++      "count": 1,
++      "values": {
++        "0x00000000": 1
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af4ac",
++      "symbol": "coex_hw_clear_reg",
++      "count": 1,
++      "values": {
++        "0x00000000": 1
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af4b0",
++      "symbol": "coex_hw_clear_reg",
++      "count": 1,
++      "values": {
++        "0x00000000": 1
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af4b4",
++      "symbol": "coex_hw_clear_reg",
++      "count": 1,
++      "values": {
++        "0x00000000": 1
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af4b8",
++      "symbol": "coex_hw_clear_reg",
++      "count": 1,
++      "values": {
++        "0x00000000": 1
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af4bc",
++      "symbol": "coex_hw_clear_reg",
++      "count": 1,
++      "values": {
++        "0x00000000": 1
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af4c0",
++      "symbol": "coex_hw_clear_reg",
++      "count": 1,
++      "values": {
++        "0x00000001": 1
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af4c4",
++      "symbol": "coex_hw_clear_reg",
++      "count": 1,
++      "values": {
++        "0x00000002": 1
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af4c8",
++      "symbol": "coex_hw_clear_reg",
++      "count": 1,
++      "values": {
++        "0x00000003": 1
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af4cc",
++      "symbol": "coex_hw_clear_reg",
++      "count": 1,
++      "values": {
++        "0x00000000": 1
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af4d0",
++      "symbol": "coex_hw_clear_reg",
++      "count": 1,
++      "values": {
++        "0x00000000": 1
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af4d4",
++      "symbol": "coex_hw_clear_reg",
++      "count": 1,
++      "values": {
++        "0x00000000": 1
++      },
++      "generic_dispatch": true
++    },
++    {
++      "op": "wr",
++      "addr": "0x600af4d8",
++      "symbol": "coex_hw_clear_reg",
++      "count": 1,
++      "values": {
++        "0x00000000": 1
++      },
++      "generic_dispatch": true
++    }
++  ],
++  "blocks": {
++    "MODEM_BB": {
++      "storage_path": {
++        "rd": "0c0 0c8 0d4 410 414 420 424 42c 44c 450 460 468 46c 470 474 478 47c 480 484 488 48c 490 810 81c 824 828 82c 830 8c8 8e0 8e4 8e8 8ec 8f0 8f4 8f8 8fc 900 904 90c 910 914 958",
++        "wr": "0c8 0cc 0d0 0d4 0d8 0dc 0e0 410 414 418 420 424 42c 44c 450 460 468 46c 470 474 810 814 818 81c 820 8c8 8cc 8d0 8d4 8e0 8e4 8e8 8ec 8f0 8f4 8f8 8fc 900 904 90c 910 914 958"
++      },
++      "other": {
++        "rd": "0cc 418 4a0 814",
++        "wr": "0c0"
++      }
++    },
++    "BLE_MAC": {
++      "storage_path": {
++        "rd": "304 314 650 654 858 870 908 90c 91c 928 938 94c 950 954 958 95c 980 a08 a0c b04 b20 ffc",
++        "wr": "034 038 134 304 314 538 650 654 800 80c 810 844 858 85c 870 874 880 8a0 8a4 8a8 8ac 8fc 908 90c 91c 940 94c 950 954 958 95c 980 a08 a0c b00 b20 b24 ff0"
++      },
++      "other": {
++        "rd": "30c 31c 550 900 904 924",
++        "wr": "028 02c 030 308 318 928"
++      }
++    },
++    "WIFI_MAC": {
++      "storage_path": {
++        "rd": "004 00c 014 020 028 02c 034 038 03c 048 060 068 070 07c 080 090 094 098 09c 0d8 0dc 0e0 0e4 0f8 0fc 100 104 10c 110 114 118 11c 2cc 2d0 2d4 2fc 308 3ac 3b4 400 408 40c 410 414 418 41c 420 424 428 42c 430 434 438 440 44c 458 470 474 800 810 814 c1c c20 c24 c2c c34 c38 c40 c54 c58 c60 c78 c7c c80 c84 c88 c8c c98 c9c ca4 ca8 cbc cf4 d04 d14 d24 d30 d34 d40 d44 d50 d54 d60 d64 d68 d6c db8 dd0 dd4 dd8 de0 df8",
++        "wr": "000 004 00c 010 014 020 028 02c 034 038 03c 048 05c 060 064 068 06c 070 07c 098 09c 0d8 0dc 0e0 0e4 0f8 0fc 100 104 10c 110 114 118 11c 120 124 128 12c 130 134 13c 140 144 148 14c 150 158 15c 160 164 168 16c 2cc 2d0 2d4 2fc 308 400 408 40c 410 414 418 41c 420 424 428 42c 430 434 438 440 444 44c 450 458 470 474 800 804 808 80c 810 814 c1c c20 c24 c2c c38 c40 c54 c58 c60 c78 c7c c80 c84 c88 c8c c98 c9c ca4 ca8 cbc cf4 d04 d14 d24 d30 d34 d40 d44 d50 d54 d60 d64 d68 dd0 dd4 dd8 ddc de0 df8"
++      },
++      "other": {
++        "rd": "084 088 08c c48 c70 cb4 cb8 ddc",
++        "wr": "080 084 c4c cb4 d6c"
++      }
++    },
++    "WIFI_MAC_HI": {
++      "storage_path": {
++        "rd": "190 204 278 2ec 330 360 3a4 3d4 418 448 48c 490 4bc 4d0 4e0 4e8 4ec 4f4 800 804 808 80c 810 814",
++        "wr": "190 204 278 2ec 330 360 3a4 3d4 418 448 488 48c 490 4ac 4bc 5f0 5f4 5f8 5fc 600 604 608 60c 610 614 618 61c 620 624 628 62c 630 634 638 63c 640 644 648 64c 650 654 658 65c 660 664 668 66c 670 674 678 67c 680 684 688 68c 690 694 698 69c 6a0 6a4 6a8 6ac 6b0 6b4 6b8 6bc 6c0 6c4 6c8 6cc 6d0 6d4 6d8 6dc 6e0 6e4 6e8 6ec 6f0 6f4 6f8 6fc 700 704 708 70c 710 714 718 71c 720 724 728 72c 730 734 738 73c 740 744 748 74c 750 754 758 75c 760 764 768 76c 770 774 778 77c 780 784 788 78c 790 794 798 79c 7a0 7a4 7a8 7ac 7b0 7b4 7b8 7bc 7c0 7c4 7c8 7cc 800 804 808 80c 810 814 818 81c 820 824 828 82c 830 834 838 83c 840 844 848 84c 8a0 8a4 8a8 8ac 8b0 8b4 8b8 8bc 8c0 8c4 8c8 8cc 8d0 8d4 8d8 8dc 8e0 8e4 8e8 8ec"
++      },
++      "other": {
++        "rd": "",
++        "wr": ""
++      }
++    },
++    "MODEM_SYSCON": {
++      "storage_path": {
++        "rd": "804 80c 810 814 81c",
++        "wr": "804 80c 810 814 81c"
++      },
++      "other": {
++        "rd": "400 4b8 4c4",
++        "wr": "400 404 408 40c 410 414 418 41c 420 424 4b8"
++      }
++    },
++    "MODEM_LPCON": {
++      "storage_path": {
++        "rd": "004 008 00c 010 018 020 400 404 408 40c 418 41c 428 42c 438 43c",
++        "wr": "004 008 00c 010 018 020 400 404 408 40c 410 414 418 41c 420 424 428 42c 430 434 438 43c 440 444 448 44c 450 454 458 45c 460 464 468 46c 470 474 478 47c 480 484 488 48c 490 494 498 49c 4a0 4a4 4a8 4ac 4b0 4b4 4b8 4bc 4c0 4c4 4c8 4cc 4d0 4d4 4d8"
++      },
++      "other": {
++        "rd": "",
++        "wr": ""
++      }
++    }
++  },
++  "repeat_reads": [
++    {
++      "address": "0x600a708c",
++      "pc": "0x420de594",
++      "symbol": "phy_check_rx_sat",
++      "value": "0x00000000",
++      "longest_contiguous_reads": 100
++    },
++    {
++      "address": "0x600a8060",
++      "pc": "0x420db44e",
++      "symbol": "rate_to_index",
++      "value": "0x00000000",
++      "longest_contiguous_reads": 35
++    }
++  ],
++  "irq_cpu_lines": {
++    "1": {
++      "taken": 134,
++      "mapped_sources": [
++        0,
++        2
++      ]
++    },
++    "5": {
++      "taken": 62,
++      "mapped_sources": [
++        59
++      ]
++    },
++    "8": {
++      "taken": 755,
++      "mapped_sources": [
++        22
++      ]
++    },
++    "9": {
++      "taken": 894,
++      "mapped_sources": [
++        57
++      ]
++    },
++    "13": {
++      "taken": 284,
++      "mapped_sources": [
++        4
++      ]
++    }
++  },
++  "irq_source_5_6_8_9_10_map_writes": {
++    "5": [
++      [
++        0,
++        "intr_matrix_set"
++      ]
++    ],
++    "6": [
++      [
++        0,
++        "intr_matrix_set"
++      ]
++    ],
++    "8": [
++      [
++        0,
++        "intr_matrix_set"
++      ]
++    ],
++    "9": [
++      [
++        0,
++        "intr_matrix_set"
++      ]
++    ],
++    "10": [
++      [
++        0,
++        "intr_matrix_set"
++      ]
++    ]
++  },
++  "ble_att": {
++    "[ble-att] value=00 text=\"\\0\"": 1
++  },
++  "runtime_summary": [
++    "[emu] stop: Halted — 1440000000 insns in 23.2s wall = 61.9 Minsn/s; emulated 9.000s (1440000000 cycles); 0 exceptions, 2129 interrupts",
++    "[emu] wifi: 36 frames sent by the station, 103 received (0 dropped: no descriptor, 1 before the receive ring was set up); AP: 87 beacons, 6 probe responses, 14 data frames from the station, state Associated",
++    "[emu] net: 1 DHCP leases, 1 ARP replies, 0 DNS answers, 0 NTP answers, 0 TCP refused, 4 pings, 0 frames ignored"
++  ],
++  "validation": "virtual-device validation",
++  "lane": "esp32sim CLI diagnostic replay",
++  "device": "nanoc6",
++  "firmware_sha256": "17bc0a2ef80f6fe0c5786f3c0cf90e0fc7b8af1b0e8c563af5d6c44ceda1db74",
++  "elf_sha256": "72abc516c6a6529365560bfbab301fe36152e3072d75a7675ea7da353f25a261",
++  "rom_sha256": "788e1d38724aeb8fd974fa10c4a7b089c02627d35342ce84b9e0b12b239f3551",
++  "runtime_binary_sha256": "5c3d56f00fbde26c839a71464c3677d187e1b8bb610809a4085f8dac7081008e",
++  "runtime_commit": "7dfcf70e49b823fc0df33ba2ea5f3861b94b54bf",
++  "script_sha256": "699399a4da07797f6294070726e0cbbeb3543aa25c023829ea469fd8cfef90b5",
++  "serial_sha256": "2ad805803b56b13a2ee88296304d50469a7df95a93a3001dc5a1a4902e22405b",
++  "pcap": {
++    "bytes": 2970,
++    "sha256": "cf460bbc810e078b0958f35d80867cdd623ed719a5cd990b1fc803260e5ec189",
++    "dhcp_messages": [
++      "Discover",
++      "Offer",
++      "Request",
++      "ACK"
++    ],
++    "offer_ack_yiaddr": [
++      "10.0.2.15",
++      "10.0.2.15"
++    ],
++    "icmp_requests": 4,
++    "icmp_replies": 4,
++    "icmp_paired_wire_sequences": [
++      256,
++      512,
++      768,
++      1024
++    ]
++  },
++  "modem_lpcon_rst_coex_0x600af024": "not accessed"
++}
+diff --git a/docs/evidence/2026-12-11-c6-wifi-ble-coex/summary.json b/docs/evidence/2026-12-11-c6-wifi-ble-coex/summary.json
+new file mode 100644
+index 00000000..58f91f4f
+--- /dev/null
++++ b/docs/evidence/2026-12-11-c6-wifi-ble-coex/summary.json
+@@ -0,0 +1,904 @@
++{
++  "date": "2026-12-11",
++  "device": "nanoc6",
++  "validation": "virtual-device validation",
++  "strict_acceptance": "FAIL",
++  "strict_failure": "R1 planned lease 192.168.4.2, pinned esp32sim VirtualNet provided 10.0.2.15",
++  "sdk_commit": "b774170ff46c393eeb5e495ea37936038d3f4f4f",
++  "toolchain": "esp-14.2.0_20260121",
++  "esptool": "4.14.0",
++  "sdkconfig_sha256": "7af9dd040936e01099585183c3a411e1782b9443d7aadb8d403c64f0c079358f",
++  "physical_rf": "NOT RUN",
++  "shared_airtime": "NOT RUN",
++  "browser_wasm": "NOT RUN",
++  "first_run": {
++    "limits": "The SDK copy reported v5.5.5-dirty because of deleted files in the unused C3/S3 BT submodule. The original runner counted startup on the merged UART/USB stream twice. The UART0 readback confirms a single boot per lease. The DHCP address mismatch remained.",
++    "sessions": [
++      {
++        "checks": {
++          "dhcp": false,
++          "icmp": true,
++          "advertising": true,
++          "connection": true,
++          "att_read": true,
++          "disconnect": true,
++          "single_boot_no_crash": false,
++          "interleaving": true,
++          "runtime_identity": true,
++          "pcap_available": true,
++          "zip_before_stop": true,
++          "stopped_with_history": true
++        },
++        "icmp_sequences": [
++          1,
++          1,
++          2,
++          2,
++          3,
++          3,
++          4,
++          4
++        ],
++        "ping_totals": [
++          4,
++          4
++        ],
++        "att_errors": [],
++        "serial_excerpt": [
++          "I (5) boot: ESP-IDF v5.5.5-dirty 2nd stage bootloader",
++          "I (5) boot: ESP-IDF v5.5.5-dirty 2nd stage bootloader",
++          "64bytes from 192.168.4.1 icmp_seq=1 ttl=64 time=0ms",
++          "64bytes from 192.168.4.1 icmp_seq=1 ttl=64 time=0ms",
++          "I (2072) wifi_prph_coex: coI (2072) wifi_prph_coex: connection established; status=0 ",
++          "I (2552) wifi_prph_coex: disconnect; reason=531 ",
++          "I (2552) wifi_prph_coex: disconnect; reason=531 ",
++          "64bytes from 192.168.4.1 icmp_seq=2 ttl=64 time=0ms",
++          "64bytes from 192.168.4.1 icmp_seq=2 ttl=64 time=0ms",
++          "64bytes from 192.168.4.1 icmp_seq=3 ttl=64 time=0ms",
++          "64bytes from 192.168.4.1 icmp_seq=3 ttl=64 time=0ms",
++          "64bytes from 192.168.4.1 icmp_seq=4 ttl=64 time=0ms",
++          "64bytes from 192.168.4.1 icmp_seq=4 ttl=64 time=0ms",
++          "4packets transmitted, 4 received, 0% packet loss, time 0ms",
++          "4packets transmitted, 4 received, 0% packet loss, time 0ms"
++        ],
++        "att_excerpt": [
++          "[ble-att] value=00 text=\"\\0\""
++        ],
++        "validation": "virtual-device validation",
++        "physical_rf": "NOT RUN",
++        "device": "nanoc6",
++        "mode": "coex",
++        "session_id": "8285fd3eb8cc4275b2e6c4201b3bb5fb",
++        "firmware_sha256": "f9e04288b38feeedddb16b85c09d2849e69c13d54fd6304f87ad9544a81963b4",
++        "elf_sha256": "8fd66601f85d9756cd16aab8db2afe4322ddefaa9370e2f3c0023e34f4696db5",
++        "runtime_identity": {
++          "commit": "7dfcf70e49b823fc0df33ba2ea5f3861b94b54bf",
++          "binary_sha256": "5c3d56f00fbde26c839a71464c3677d187e1b8bb610809a4085f8dac7081008e",
++          "rom_sha256": "788e1d38724aeb8fd974fa10c4a7b089c02627d35342ce84b9e0b12b239f3551",
++          "board": "m5stack-nanoc6"
++        },
++        "virtual_ap": true,
++        "virtual_ble": true,
++        "inputs": [
++          "connect",
++          "read-uuid",
++          "disconnect"
++        ],
++        "pcap_sha256": "c7e8b45300b23c064da64603a588d272716ebae38ee62fa3ce75b8628e31e4cc",
++        "zip_sha256": "d70bc03b92b866e6d75e0269b53b280763c59e0854a08108cdf99b804bdaef7c",
++        "failures": [],
++        "passed": false,
++        "zip_bytes": 18416,
++        "observed_advertising_channels": [
++          37,
++          38,
++          39
++        ],
++        "att_wire_excerpt": [
++          {
++            "direction": "central",
++            "time_us": 2192773,
++            "payload": "060100ffff00282d71a259b458c81299994395122f4659"
++          },
++          {
++            "direction": "observer",
++            "time_us": 2223003,
++            "payload": "071b001f00"
++          },
++          {
++            "direction": "central",
++            "time_us": 2252773,
++            "payload": "081b001f000328"
++          },
++          {
++            "direction": "observer",
++            "time_us": 2283003,
++            "payload": "09151c00021d00f66dc907710016b0e1457e899e653a5c"
++          },
++          {
++            "direction": "central",
++            "time_us": 2312773,
++            "payload": "081d001f000328"
++          },
++          {
++            "direction": "observer",
++            "time_us": 2343003,
++            "payload": "09151e000a1f00f76dc907710016b0e1457e899e653a5c"
++          },
++          {
++            "direction": "central",
++            "time_us": 2372773,
++            "payload": "0a1f00"
++          },
++          {
++            "direction": "observer",
++            "time_us": 2403003,
++            "payload": "0b00"
++          }
++        ],
++        "uart0_sha256": "6b862db384f0b24ba8c3983b4930a50713bf21ee43b75dbc51c63a103bdca0c6",
++        "uart0_bytes": 7896,
++        "pcap": {
++          "bytes": 2970,
++          "sha256": "c7e8b45300b23c064da64603a588d272716ebae38ee62fa3ce75b8628e31e4cc",
++          "dhcp_messages": [
++            "Discover",
++            "Offer",
++            "Request",
++            "ACK"
++          ],
++          "offer_ack_yiaddr": [
++            "10.0.2.15",
++            "10.0.2.15"
++          ],
++          "icmp_requests": 4,
++          "icmp_replies": 4,
++          "icmp_paired_wire_sequences": [
++            256,
++            512,
++            768,
++            1024
++          ]
++        },
++        "uart0_reinspection": {
++          "checks": {
++            "wpa2_association": true,
++            "dhcp": true,
++            "icmp": true,
++            "advertising": true,
++            "connection": true,
++            "att_read": true,
++            "disconnect": true,
++            "single_boot_no_crash": true,
++            "planned_dhcp_address": false,
++            "interleaving": true
++          },
++          "dhcp_leases": [
++            "10.0.2.15"
++          ],
++          "icmp_sequences": [
++            1,
++            2,
++            3,
++            4
++          ],
++          "ping_totals": [
++            4,
++            4
++          ],
++          "att_errors": [],
++          "serial_excerpt": [
++            "rst:0x1 (POWERON),boot:0xf (SPI_FAST_FLASH_BOOT)",
++            "I (5) boot: ESP-IDF v5.5.5-dirty 2nd stage bootloader",
++            "I (852) wifi:security: WPA2-PSK, phy: bg, rssi: -40, cipher(pairwise:0x3, group:0x3), pmf:0",
++            "I (1862) wifi_prph_coex: got ip:10.0.2.15",
++            "64bytes from 192.168.4.1 icmp_seq=1 ttl=64 time=0ms",
++            "I (2072) wifi_prph_coex: connection established; status=0 ",
++            "I (2552) wifi_prph_coex: disconnect; reason=531 ",
++            "64bytes from 192.168.4.1 icmp_seq=2 ttl=64 time=0ms",
++            "64bytes from 192.168.4.1 icmp_seq=3 ttl=64 time=0ms",
++            "64bytes from 192.168.4.1 icmp_seq=4 ttl=64 time=0ms",
++            "4packets transmitted, 4 received, 0% packet loss, time 0ms"
++          ],
++          "att_excerpt": [
++            "[ble-att] value=00 text=\"\\0\""
++          ]
++        },
++        "guest_checkpoint": {
++          "cycle": 940801856,
++          "clock_hz": 160000000,
++          "instructions": 940801856,
++          "interrupts": 1547,
++          "exceptions": 0
++        },
++        "stop_state": "stopped",
++        "guest_state_before_zip": "running",
++        "active_cloud_egress": "disabled",
++        "result": "FAIL"
++      },
++      {
++        "checks": {
++          "dhcp": false,
++          "icmp": true,
++          "advertising": true,
++          "connection": true,
++          "att_read": true,
++          "disconnect": true,
++          "single_boot_no_crash": false,
++          "runtime_identity": true,
++          "pcap_available": true,
++          "zip_before_stop": true,
++          "stopped_with_history": true
++        },
++        "icmp_sequences": [
++          1,
++          1,
++          2,
++          2,
++          3,
++          3,
++          4,
++          4
++        ],
++        "ping_totals": [
++          4,
++          4
++        ],
++        "att_errors": [],
++        "serial_excerpt": [
++          "I (5) boot: ESP-IDF v5.5.5-dirty 2nd stage bootloader",
++          "I (5) boot: ESP-IDF v5.5.5-dirty 2nd stage bootloader",
++          "64bytes from 192.168.4.1 icmp_seq=1 ttl=64 time=0ms",
++          "64bytes from 192.168.4.1 icmp_seq=1 ttl=64 time=0ms",
++          "64bytes from 192.168.4.1 icmp_seq=2 ttl=64 time=0ms",
++          "64bytes from 192.168.4.1 icmp_seq=2 ttl=64 time=0ms",
++          "64bytes from 192.168.4.1 icmp_seq=3 ttl=64 time=0ms",
++          "64bytes from 192.168.4.1 icmp_seq=3 ttl=64 time=0ms",
++          "64bytes from 192.168.4.1 icmp_seq=4 ttl=64 time=0ms",
++          "64bytes from 192.168.4.1 icmp_seq=4 ttl=64 time=0ms",
++          "4packets transmitted, 4 received, 0% packet loss, time 0ms",
++          "4packets transmitted, 4 received, 0% packet loss, time 0ms"
++        ],
++        "att_excerpt": [],
++        "validation": "virtual-device validation",
++        "physical_rf": "NOT RUN",
++        "device": "nanoc6",
++        "mode": "no-ble",
++        "session_id": "e1e704524bbf4847a1588fa7e32f6ac9",
++        "firmware_sha256": "f9e04288b38feeedddb16b85c09d2849e69c13d54fd6304f87ad9544a81963b4",
++        "elf_sha256": "8fd66601f85d9756cd16aab8db2afe4322ddefaa9370e2f3c0023e34f4696db5",
++        "runtime_identity": {
++          "commit": "7dfcf70e49b823fc0df33ba2ea5f3861b94b54bf",
++          "binary_sha256": "5c3d56f00fbde26c839a71464c3677d187e1b8bb610809a4085f8dac7081008e",
++          "rom_sha256": "788e1d38724aeb8fd974fa10c4a7b089c02627d35342ce84b9e0b12b239f3551",
++          "board": "m5stack-nanoc6"
++        },
++        "virtual_ap": true,
++        "virtual_ble": false,
++        "inputs": [],
++        "pcap_sha256": "278595a21059a36635516a398421944fd0d3d1c5d1cac93eab077967a3f522db",
++        "zip_sha256": "264db99ac64273cea392451e42ce5c2b9e7189a29cb105b388d5f077a1d05305",
++        "failures": [],
++        "passed": false,
++        "zip_bytes": 16553,
++        "observed_advertising_channels": [],
++        "att_wire_excerpt": [],
++        "uart0_sha256": "9f53588a761e5da78d80c745e251381e141bf996cf648fc7372545296a4140b5",
++        "uart0_bytes": 6806,
++        "pcap": {
++          "bytes": 2970,
++          "sha256": "278595a21059a36635516a398421944fd0d3d1c5d1cac93eab077967a3f522db",
++          "dhcp_messages": [
++            "Discover",
++            "Offer",
++            "Request",
++            "ACK"
++          ],
++          "offer_ack_yiaddr": [
++            "10.0.2.15",
++            "10.0.2.15"
++          ],
++          "icmp_requests": 4,
++          "icmp_replies": 4,
++          "icmp_paired_wire_sequences": [
++            256,
++            512,
++            768,
++            1024
++          ]
++        },
++        "uart0_reinspection": {
++          "checks": {
++            "wpa2_association": true,
++            "dhcp": true,
++            "icmp": true,
++            "advertising": true,
++            "connection": true,
++            "att_read": true,
++            "disconnect": true,
++            "single_boot_no_crash": true
++          },
++          "dhcp_leases": [
++            "10.0.2.15"
++          ],
++          "icmp_sequences": [
++            1,
++            2,
++            3,
++            4
++          ],
++          "ping_totals": [
++            4,
++            4
++          ],
++          "att_errors": [],
++          "serial_excerpt": [
++            "rst:0x1 (POWERON),boot:0xf (SPI_FAST_FLASH_BOOT)",
++            "I (5) boot: ESP-IDF v5.5.5-dirty 2nd stage bootloader",
++            "I (862) wifi:security: WPA2-PSK, phy: bg, rssi: -40, cipher(pairwise:0x3, group:0x3), pmf:0",
++            "I (1872) wifi_prph_coex: got ip:10.0.2.15",
++            "64bytes from 192.168.4.1 icmp_seq=1 ttl=64 time=0ms",
++            "64bytes from 192.168.4.1 icmp_seq=2 ttl=64 time=0ms",
++            "64bytes from 192.168.4.1 icmp_seq=3 ttl=64 time=0ms",
++            "64bytes from 192.168.4.1 icmp_seq=4 ttl=64 time=0ms",
++            "4packets transmitted, 4 received, 0% packet loss, time 0ms"
++          ],
++          "att_excerpt": []
++        },
++        "guest_checkpoint": {
++          "cycle": 947200192,
++          "clock_hz": 160000000,
++          "instructions": 947200192,
++          "interrupts": 1145,
++          "exceptions": 0
++        },
++        "stop_state": "stopped",
++        "guest_state_before_zip": "running",
++        "active_cloud_egress": "disabled",
++        "result": "FAIL"
++      },
++      {
++        "checks": {
++          "dhcp": true,
++          "icmp": true,
++          "advertising": true,
++          "connection": true,
++          "att_read": true,
++          "disconnect": true,
++          "single_boot_no_crash": false,
++          "firmware_binding": true,
++          "peer_configuration": true,
++          "runtime_identity": true,
++          "pcap_available": true,
++          "zip_before_stop": true,
++          "stopped_with_history": true
++        },
++        "icmp_sequences": [],
++        "ping_totals": [
++          0,
++          0
++        ],
++        "att_errors": [],
++        "serial_excerpt": [
++          "I (5) boot: ESP-IDF v5.5.5-dirty 2nd stage bootloader",
++          "I (5) boot: ESP-IDF v5.5.5-dirty 2nd stage bootloader",
++          "I (14762) wifi_prph_coex: connection established; status=0 ",
++          "I (14762) wifi_prph_coex: connection established; status=0 ",
++          "I (15242) wifi_prph_coex: disconnect; reason=531 ",
++          "I (15242) wifi_prph_coex: disconnect; reason=531 ",
++          "0packets transmitted, 0 received, 4294967295% packet loss, time 4000ms",
++          "0packets transmitted, 0 received, 4294967295% packet loss, time 4000ms"
++        ],
++        "att_excerpt": [
++          "[ble-att] value=00 text=\"\\0\""
++        ],
++        "validation": "virtual-device validation",
++        "physical_rf": "NOT RUN",
++        "device": "nanoc6",
++        "mode": "no-wifi",
++        "session_id": "514d8a3bd860467b961def0db2fdd3a1",
++        "firmware_sha256": "f9e04288b38feeedddb16b85c09d2849e69c13d54fd6304f87ad9544a81963b4",
++        "elf_sha256": "8fd66601f85d9756cd16aab8db2afe4322ddefaa9370e2f3c0023e34f4696db5",
++        "runtime_identity": {
++          "commit": "7dfcf70e49b823fc0df33ba2ea5f3861b94b54bf",
++          "binary_sha256": "5c3d56f00fbde26c839a71464c3677d187e1b8bb610809a4085f8dac7081008e",
++          "rom_sha256": "788e1d38724aeb8fd974fa10c4a7b089c02627d35342ce84b9e0b12b239f3551",
++          "board": "m5stack-nanoc6"
++        },
++        "virtual_ap": false,
++        "virtual_ble": true,
++        "inputs": [
++          "connect",
++          "read-uuid",
++          "disconnect"
++        ],
++        "pcap_sha256": null,
++        "zip_sha256": "682483a49112552e140d3941bd1b4495a24812b4dfd1128f2e5db3eed2e82ae6",
++        "failures": [],
++        "passed": false,
++        "zip_bytes": 15940,
++        "observed_advertising_channels": [
++          37,
++          38,
++          39
++        ],
++        "att_wire_excerpt": [
++          {
++            "direction": "central",
++            "time_us": 14920549,
++            "payload": "060100ffff00282d71a259b458c81299994395122f4659"
++          },
++          {
++            "direction": "observer",
++            "time_us": 14950779,
++            "payload": "071b001f00"
++          },
++          {
++            "direction": "central",
++            "time_us": 14980549,
++            "payload": "081b001f000328"
++          },
++          {
++            "direction": "observer",
++            "time_us": 15010779,
++            "payload": "09151c00021d00f66dc907710016b0e1457e899e653a5c"
++          },
++          {
++            "direction": "central",
++            "time_us": 15040549,
++            "payload": "081d001f000328"
++          },
++          {
++            "direction": "observer",
++            "time_us": 15070779,
++            "payload": "09151e000a1f00f76dc907710016b0e1457e899e653a5c"
++          },
++          {
++            "direction": "central",
++            "time_us": 15100549,
++            "payload": "0a1f00"
++          },
++          {
++            "direction": "observer",
++            "time_us": 15130779,
++            "payload": "0b00"
++          }
++        ],
++        "uart0_sha256": "05c4ab4212b80490b537b3549b2f2c04cee59ab6245d98028375d5237c35d077",
++        "uart0_bytes": 7378,
++        "uart0_reinspection": {
++          "checks": {
++            "wpa2_association": true,
++            "dhcp": true,
++            "icmp": true,
++            "advertising": true,
++            "connection": true,
++            "att_read": true,
++            "disconnect": true,
++            "single_boot_no_crash": true
++          },
++          "dhcp_leases": [],
++          "icmp_sequences": [],
++          "ping_totals": [
++            0,
++            0
++          ],
++          "att_errors": [],
++          "serial_excerpt": [
++            "rst:0x1 (POWERON),boot:0xf (SPI_FAST_FLASH_BOOT)",
++            "I (5) boot: ESP-IDF v5.5.5-dirty 2nd stage bootloader",
++            "I (14762) wifi_prph_coex: connection established; status=0 ",
++            "I (15242) wifi_prph_coex: disconnect; reason=531 ",
++            "0packets transmitted, 0 received, 4294967295% packet loss, time 4000ms"
++          ],
++          "att_excerpt": [
++            "[ble-att] value=00 text=\"\\0\""
++          ]
++        },
++        "guest_checkpoint": {
++          "cycle": 2982402304,
++          "clock_hz": 160000000,
++          "instructions": 2982402304,
++          "interrupts": 3146,
++          "exceptions": 0
++        },
++        "stop_state": "stopped",
++        "guest_state_before_zip": "running",
++        "active_cloud_egress": "disabled",
++        "result": "FAIL"
++      }
++    ],
++    "probe_trace_sha256": "07c82d91d17ec5a16ad20de93e771a2fd8ba19c11ec5baab6bfaa8ba87ad0373"
++  },
++  "probe": "probe-summary.json",
++  "clean_source_sessions": [
++    {
++      "checks": {
++        "wpa2_association": true,
++        "dhcp": true,
++        "icmp": true,
++        "advertising": true,
++        "connection": true,
++        "att_read": true,
++        "disconnect": true,
++        "single_boot_no_crash": true,
++        "planned_dhcp_address": false,
++        "interleaving": true,
++        "firmware_binding": true,
++        "peer_configuration": true,
++        "runtime_identity": true,
++        "pcap_available": true,
++        "zip_before_stop": true,
++        "stopped_with_history": true
++      },
++      "dhcp_leases": [
++        "10.0.2.15"
++      ],
++      "icmp_sequences": [
++        1,
++        2,
++        3,
++        4
++      ],
++      "ping_totals": [
++        4,
++        4
++      ],
++      "att_errors": [],
++      "serial_excerpt": [
++        "rst:0x1 (POWERON),boot:0xf (SPI_FAST_FLASH_BOOT)",
++        "I (5) boot: ESP-IDF v5.5.5 2nd stage bootloader",
++        "I (852) wifi:security: WPA2-PSK, phy: bg, rssi: -40, cipher(pairwise:0x3, group:0x3), pmf:0",
++        "I (1862) wifi_prph_coex: got ip:10.0.2.15",
++        "64bytes from 192.168.4.1 icmp_seq=1 ttl=64 time=0ms",
++        "I (2082) wifi_prph_coex: connection established; status=0 ",
++        "64bytes from 192.168.4.1 icmp_seq=2 ttl=64 time=0ms",
++        "64bytes from 192.168.4.1 icmp_seq=3 ttl=64 time=0ms",
++        "64bytes from 192.168.4.1 icmp_seq=4 ttl=64 time=0ms",
++        "4packets transmitted, 4 received, 0% packet loss, time 0ms",
++        "I (5952) wifi_prph_coex: disconnect; reason=531 "
++      ],
++      "att_excerpt": [
++        "[ble-att] value=00 text=\"\\0\""
++      ],
++      "validation": "virtual-device validation",
++      "physical_rf": "NOT RUN",
++      "device": "nanoc6",
++      "mode": "coex",
++      "session_id": "aafcc0f14a6e4e6bbe9e1aa0f3add729",
++      "firmware_sha256": "17bc0a2ef80f6fe0c5786f3c0cf90e0fc7b8af1b0e8c563af5d6c44ceda1db74",
++      "elf_sha256": "72abc516c6a6529365560bfbab301fe36152e3072d75a7675ea7da353f25a261",
++      "runtime_identity": {
++        "commit": "7dfcf70e49b823fc0df33ba2ea5f3861b94b54bf",
++        "binary_sha256": "5c3d56f00fbde26c839a71464c3677d187e1b8bb610809a4085f8dac7081008e",
++        "rom_sha256": "788e1d38724aeb8fd974fa10c4a7b089c02627d35342ce84b9e0b12b239f3551",
++        "board": "m5stack-nanoc6"
++      },
++      "virtual_ap": true,
++      "virtual_ble": true,
++      "inputs": [
++        "connect",
++        "read-uuid",
++        "disconnect"
++      ],
++      "pcap_sha256": "cf460bbc810e078b0958f35d80867cdd623ed719a5cd990b1fc803260e5ec189",
++      "zip_sha256": "50dd0a2467d158b3bea42adc682111f253d85fd219a2c54cfcee7eb3855ba9a3",
++      "failures": [],
++      "passed": false,
++      "zip_bytes": 18192,
++      "observed_advertising_channels": [
++        37,
++        38,
++        39
++      ],
++      "att_wire_excerpt": [
++        {
++          "direction": "central",
++          "time_us": 2172022,
++          "payload": "060100ffff00282d71a259b458c81299994395122f4659"
++        },
++        {
++          "direction": "observer",
++          "time_us": 2202252,
++          "payload": "071b001f00"
++        },
++        {
++          "direction": "central",
++          "time_us": 2232022,
++          "payload": "081b001f000328"
++        },
++        {
++          "direction": "observer",
++          "time_us": 2262252,
++          "payload": "09151c00021d00f66dc907710016b0e1457e899e653a5c"
++        },
++        {
++          "direction": "central",
++          "time_us": 2292022,
++          "payload": "081d001f000328"
++        },
++        {
++          "direction": "observer",
++          "time_us": 2322252,
++          "payload": "09151e000a1f00f76dc907710016b0e1457e899e653a5c"
++        },
++        {
++          "direction": "central",
++          "time_us": 2352022,
++          "payload": "0a1f00"
++        },
++        {
++          "direction": "observer",
++          "time_us": 2382252,
++          "payload": "0b00"
++        }
++      ],
++      "uart0_sha256": "e8e2761fced2e2f828446475220ddd91f2b27db841a27103ae31d868cc763f8c",
++      "uart0_bytes": 7884,
++      "pcap": {
++        "bytes": 2970,
++        "sha256": "cf460bbc810e078b0958f35d80867cdd623ed719a5cd990b1fc803260e5ec189",
++        "dhcp_messages": [
++          "Discover",
++          "Offer",
++          "Request",
++          "ACK"
++        ],
++        "offer_ack_yiaddr": [
++          "10.0.2.15",
++          "10.0.2.15"
++        ],
++        "icmp_requests": 4,
++        "icmp_replies": 4,
++        "icmp_paired_wire_sequences": [
++          256,
++          512,
++          768,
++          1024
++        ]
++      },
++      "guest_checkpoint": {
++        "cycle": 956800448,
++        "clock_hz": 160000000,
++        "instructions": 956800448,
++        "interrupts": 1481,
++        "exceptions": 0
++      },
++      "stop_state": "stopped",
++      "guest_state_before_zip": "running",
++      "active_cloud_egress": "disabled",
++      "result": "FAIL"
++    },
++    {
++      "checks": {
++        "wpa2_association": true,
++        "dhcp": true,
++        "icmp": true,
++        "advertising": true,
++        "connection": true,
++        "att_read": true,
++        "disconnect": true,
++        "single_boot_no_crash": true,
++        "firmware_binding": true,
++        "peer_configuration": true,
++        "runtime_identity": true,
++        "pcap_available": true,
++        "zip_before_stop": true,
++        "stopped_with_history": true
++      },
++      "dhcp_leases": [
++        "10.0.2.15"
++      ],
++      "icmp_sequences": [
++        1,
++        2,
++        3,
++        4
++      ],
++      "ping_totals": [
++        4,
++        4
++      ],
++      "att_errors": [],
++      "serial_excerpt": [
++        "rst:0x1 (POWERON),boot:0xf (SPI_FAST_FLASH_BOOT)",
++        "I (5) boot: ESP-IDF v5.5.5 2nd stage bootloader",
++        "I (862) wifi:security: WPA2-PSK, phy: bg, rssi: -40, cipher(pairwise:0x3, group:0x3), pmf:0",
++        "I (1872) wifi_prph_coex: got ip:10.0.2.15",
++        "64bytes from 192.168.4.1 icmp_seq=1 ttl=64 time=0ms",
++        "64bytes from 192.168.4.1 icmp_seq=2 ttl=64 time=0ms",
++        "64bytes from 192.168.4.1 icmp_seq=3 ttl=64 time=0ms",
++        "64bytes from 192.168.4.1 icmp_seq=4 ttl=64 time=0ms",
++        "4packets transmitted, 4 received, 0% packet loss, time 0ms"
++      ],
++      "att_excerpt": [],
++      "validation": "virtual-device validation",
++      "physical_rf": "NOT RUN",
++      "device": "nanoc6",
++      "mode": "no-ble",
++      "session_id": "aad04c6b3be241bfac18ff6091ded73d",
++      "firmware_sha256": "17bc0a2ef80f6fe0c5786f3c0cf90e0fc7b8af1b0e8c563af5d6c44ceda1db74",
++      "elf_sha256": "72abc516c6a6529365560bfbab301fe36152e3072d75a7675ea7da353f25a261",
++      "runtime_identity": {
++        "commit": "7dfcf70e49b823fc0df33ba2ea5f3861b94b54bf",
++        "binary_sha256": "5c3d56f00fbde26c839a71464c3677d187e1b8bb610809a4085f8dac7081008e",
++        "rom_sha256": "788e1d38724aeb8fd974fa10c4a7b089c02627d35342ce84b9e0b12b239f3551",
++        "board": "m5stack-nanoc6"
++      },
++      "virtual_ap": true,
++      "virtual_ble": false,
++      "inputs": [],
++      "pcap_sha256": "637d030d24dd4bf2a2af933a53e9f5631856a4353d2a353014f329c2298749f0",
++      "zip_sha256": "92fe22f528571f401a91927cb415d521528a36726e5f4072494706ded17ad715",
++      "failures": [],
++      "passed": true,
++      "zip_bytes": 16557,
++      "observed_advertising_channels": [],
++      "att_wire_excerpt": [],
++      "uart0_sha256": "2e9ac6d5384b3e864bcf3302694eb124dbb89e3aff5e745f858ec489dfa64834",
++      "uart0_bytes": 6794,
++      "pcap": {
++        "bytes": 2970,
++        "sha256": "637d030d24dd4bf2a2af933a53e9f5631856a4353d2a353014f329c2298749f0",
++        "dhcp_messages": [
++          "Discover",
++          "Offer",
++          "Request",
++          "ACK"
++        ],
++        "offer_ack_yiaddr": [
++          "10.0.2.15",
++          "10.0.2.15"
++        ],
++        "icmp_requests": 4,
++        "icmp_replies": 4,
++        "icmp_paired_wire_sequences": [
++          256,
++          512,
++          768,
++          1024
++        ]
++      },
++      "guest_checkpoint": {
++        "cycle": 944000192,
++        "clock_hz": 160000000,
++        "instructions": 944000192,
++        "interrupts": 1144,
++        "exceptions": 0
++      },
++      "stop_state": "stopped",
++      "guest_state_before_zip": "running",
++      "active_cloud_egress": "disabled",
++      "result": "PASS"
++    },
++    {
++      "checks": {
++        "wpa2_association": true,
++        "dhcp": true,
++        "icmp": true,
++        "advertising": true,
++        "connection": true,
++        "att_read": true,
++        "disconnect": true,
++        "single_boot_no_crash": true,
++        "firmware_binding": true,
++        "peer_configuration": true,
++        "runtime_identity": true,
++        "pcap_available": true,
++        "zip_before_stop": true,
++        "stopped_with_history": true
++      },
++      "dhcp_leases": [],
++      "icmp_sequences": [],
++      "ping_totals": [
++        0,
++        0
++      ],
++      "att_errors": [],
++      "serial_excerpt": [
++        "rst:0x1 (POWERON),boot:0xf (SPI_FAST_FLASH_BOOT)",
++        "I (5) boot: ESP-IDF v5.5.5 2nd stage bootloader",
++        "I (14762) wifi_prph_coex: connection established; status=0 ",
++        "I (15242) wifi_prph_coex: disconnect; reason=531 ",
++        "0packets transmitted, 0 received, 4294967295% packet loss, time 4000ms"
++      ],
++      "att_excerpt": [
++        "[ble-att] value=00 text=\"\\0\""
++      ],
++      "validation": "virtual-device validation",
++      "physical_rf": "NOT RUN",
++      "device": "nanoc6",
++      "mode": "no-wifi",
++      "session_id": "7fc27bbcfe3d4e48af154e7c48234658",
++      "firmware_sha256": "17bc0a2ef80f6fe0c5786f3c0cf90e0fc7b8af1b0e8c563af5d6c44ceda1db74",
++      "elf_sha256": "72abc516c6a6529365560bfbab301fe36152e3072d75a7675ea7da353f25a261",
++      "runtime_identity": {
++        "commit": "7dfcf70e49b823fc0df33ba2ea5f3861b94b54bf",
++        "binary_sha256": "5c3d56f00fbde26c839a71464c3677d187e1b8bb610809a4085f8dac7081008e",
++        "rom_sha256": "788e1d38724aeb8fd974fa10c4a7b089c02627d35342ce84b9e0b12b239f3551",
++        "board": "m5stack-nanoc6"
++      },
++      "virtual_ap": false,
++      "virtual_ble": true,
++      "inputs": [
++        "connect",
++        "read-uuid",
++        "disconnect"
++      ],
++      "pcap_sha256": null,
++      "zip_sha256": "010aadbb36b9dbbf15e3237e47735bee9e32638ea016f0a0019e3058cf20b7d3",
++      "failures": [],
++      "passed": true,
++      "zip_bytes": 15926,
++      "observed_advertising_channels": [
++        37,
++        38,
++        39
++      ],
++      "att_wire_excerpt": [
++        {
++          "direction": "central",
++          "time_us": 14890254,
++          "payload": "060100ffff00282d71a259b458c81299994395122f4659"
++        },
++        {
++          "direction": "observer",
++          "time_us": 14920484,
++          "payload": "071b001f00"
++        },
++        {
++          "direction": "central",
++          "time_us": 14950254,
++          "payload": "081b001f000328"
++        },
++        {
++          "direction": "observer",
++          "time_us": 14980484,
++          "payload": "09151c00021d00f66dc907710016b0e1457e899e653a5c"
++        },
++        {
++          "direction": "central",
++          "time_us": 15010254,
++          "payload": "081d001f000328"
++        },
++        {
++          "direction": "observer",
++          "time_us": 15040484,
++          "payload": "09151e000a1f00f76dc907710016b0e1457e899e653a5c"
++        },
++        {
++          "direction": "central",
++          "time_us": 15070254,
++          "payload": "0a1f00"
++        },
++        {
++          "direction": "observer",
++          "time_us": 15100484,
++          "payload": "0b00"
++        }
++      ],
++      "uart0_sha256": "13e8007d734af0b6ef4c447fb54d177791ae293e49f8d01df9db3356b3295b26",
++      "uart0_bytes": 7366,
++      "guest_checkpoint": {
++        "cycle": 2979202240,
++        "clock_hz": 160000000,
++        "instructions": 2979202240,
++        "interrupts": 3143,
++        "exceptions": 0
++      },
++      "stop_state": "stopped",
++      "guest_state_before_zip": "running",
++      "active_cloud_egress": "disabled",
++      "result": "PASS"
++    }
++  ],
++  "protocol_data_plane": "PASS",
++  "app_project_version": "pages-20261207-80ddf627-101-gb389de28-dirty",
++  "image_artifacts": {
++    "bootloader/bootloader.bin": "ca6fd72e50873c0daf13e58473f3a9ddf4657356ed7591570abfd5069a7b9278",
++    "partition_table/partition-table.bin": "5295e8c42d6fb5f95e4e8a185932c6191d27cfc5078322475347e40e71af815a",
++    "bleprph_wifi_coex.bin": "0a5f4341257c23b9b09709972a660cffd48d2443ed178c2e0baaf3d267d7ee1b"
++  },
++  "firmware_sha256": "17bc0a2ef80f6fe0c5786f3c0cf90e0fc7b8af1b0e8c563af5d6c44ceda1db74",
++  "elf_sha256": "72abc516c6a6529365560bfbab301fe36152e3072d75a7675ea7da353f25a261"
++}
+diff --git a/tests/firmware/c6_coex/README.md b/tests/firmware/c6_coex/README.md
+new file mode 100644
+index 00000000..72823da6
+--- /dev/null
++++ b/tests/firmware/c6_coex/README.md
+@@ -0,0 +1,113 @@
++# NanoC6 Wi-Fi and BLE coexistence
++
++This fixture boots Espressif's unmodified
++[`bleprph_wifi_coex` example](https://github.com/espressif/esp-idf/tree/b774170ff46c393eeb5e495ea37936038d3f4f4f/examples/bluetooth/nimble/bleprph_wifi_coex)
++on the NanoC6 esp32sim board. Its Wi-Fi station joins the restricted WPA2
++virtual AP and pings the emulated target `192.168.4.1` four times. A virtual BLE
++central connects after the first ICMP reply, discovers the example's 128-bit
++service and reads the one-byte static characteristic. The coexistence lease
++keeps the link open through the ping totals. The runner checks the
++guest's connection position relative to its ICMP replies and the central's
++actual ATT Read Request/Response.
++
++## Build
++
++Use ESP-IDF v5.5.5 commit `b774170ff46c393eeb5e495ea37936038d3f4f4f`
++with its pinned submodules, Espressif RISC-V GCC `esp-14.2.0_20260121`,
++and the SDK's Python environment. The example is Apache-2.0. The SDK-linked
++binary radio libraries retain their Espressif terms. Only the fixture
++configuration, runner and derived evidence are tracked here.
++
++From the platform repository root, with a fresh build directory and the
++ESP-IDF environment activated:
++
++```sh
++mkdir -p .work/c6-coex
++cp -R "$IDF_PATH/examples/bluetooth/nimble/bleprph_wifi_coex" .work/c6-coex/app
++cp tests/firmware/c6_coex/sdkconfig.defaults .work/c6-coex/app/sdkconfig.coex
++(
++  cd .work/c6-coex/app
++  python "$IDF_PATH/tools/idf.py" -DIDF_TARGET=esp32c6 \
++    -DPROJECT_VER=pages-20261207-80ddf627-101-gb389de28-dirty \
++    '-DSDKCONFIG_DEFAULTS=sdkconfig.defaults;sdkconfig.coex' reconfigure
++  cmake --build build --parallel 4
++  python -m esptool --chip esp32c6 merge_bin --format raw --fill-flash-size 4MB \
++    -o merged.bin 0x0 build/bootloader/bootloader.bin \
++    0x8000 build/partition_table/partition-table.bin 0x10000 build/bleprph_wifi_coex.bin
++  shasum -a 256 merged.bin build/bleprph_wifi_coex.elf
++)
++```
++
++The explicit `PROJECT_VER` preserves the application version metadata in the
++recorded image. The clean SDK itself reports `v5.5.5`.
++
++The recorded merged image SHA-256 is
++`17bc0a2ef80f6fe0c5786f3c0cf90e0fc7b8af1b0e8c563af5d6c44ceda1db74`.
++Its ELF SHA-256 is
++`72abc516c6a6529365560bfbab301fe36152e3072d75a7675ea7da353f25a261`.
++
++## Device Service replay
++
++Provision the pinned native runtime as described in
++[deployment](../../../docs/deployment.md). Start an isolated Device Service
++with a dedicated state directory and token file, using a free loopback port
++in 19100–19299:
++
++```sh
++M5_ESP32SIM_RUNTIME_DIR="$RUNTIME_DIR" python3 platform/tools/serve.py 19163 \
++  --state-dir .work/c6-coex/service --api-token-file "$TOKEN_FILE"
++```
++
++With that service running:
++
++```sh
++for mode in coex no-ble no-wifi; do
++  python3 tests/firmware/c6_coex/run_service.py \
++    --base-url http://127.0.0.1:19163 --token-file "$TOKEN_FILE" \
++    --image .work/c6-coex/app/merged.bin --elf .work/c6-coex/app/build/bleprph_wifi_coex.elf \
++    --mode "$mode" --output ".work/c6-coex/$mode"
++done
++```
++
++The recorded coex run exits nonzero at the planned DHCP lease check. The
++virtual AP assigns `10.0.2.15` while the R1 plan requires `192.168.4.2`.
++[The R1 evidence](../../../docs/evidence/2026-12-11-c6-wifi-ble-coex/README.md)
++contains both the protocol results and the address mismatch.
++
++Each mode starts from a new lease and the same merged image. In `no-ble`,
++the service skips enabling the BLE model. In `no-wifi`, an explicit null
++network suppresses the default virtual AP and the guest runs its usual Wi-Fi
++retry path. The runner captures serial and BLE events, requests the evidence
++ZIP with the Ethernet pcap before stopping the lease, and retains history.
++Each summary binds the result to the session, image, ELF, runtime binary and
++ROM hashes. A failed case still emits a summary and exits nonzero.
++
++## MMIO probe
++
++Use the same image, ELF and runtime binary with the native CLI. The ELF
++provides symbol addresses for attributing register accesses. This direct
++diagnostic is a separate replay from the Device Service sessions.
++
++```sh
++cat > .work/c6-coex/central.script <<'SCRIPT'
++2.0 ble connect
++3.0 ble read-uuid 59462f12-9543-9999-12c8-58b459a2712d 5c3a659e-897e-45e1-b016-007107c96df7
++6.0 ble disconnect
++SCRIPT
++"$RUNTIME_DIR/esp32sim" --chip esp32c6 --board m5stack-nanoc6 --boot rom \
++  --rom "$RUNTIME_DIR/roms/esp32c6_rev0_rom.elf" \
++  --flash-image .work/c6-coex/app/merged.bin \
++  --elf .work/c6-coex/app/build/bleprph_wifi_coex.elf \
++  --wifi ssid=esp32sim,psk=esp32sim-pass --net restricted \
++  --pcap .work/c6-coex/probe.pcap --ble full --ble-observe --ble-scan \
++  --script .work/c6-coex/central.script --console uart0 --max-seconds 9 \
++  --log-periph --debug wifi,ble,mmio --no-dump \
++  > .work/c6-coex/probe.serial 2> .work/c6-coex/probe.trace
++```
++
++`--log-periph` captures first accesses to generic blocks. The additional
++`mmio` trace includes addresses inside dispatched blocks whose individual
++offsets may use register RAM. The end-of-run IRQ report counts taken CPU
++interrupts and lists their source mappings. Validation covers emulated
++protocol traffic. Physical RF, shared-airtime behavior and browser WASM are
++`NOT RUN`.
+diff --git a/tests/firmware/c6_coex/run_service.py b/tests/firmware/c6_coex/run_service.py
+new file mode 100644
+index 00000000..0ce618ee
+--- /dev/null
++++ b/tests/firmware/c6_coex/run_service.py
+@@ -0,0 +1,228 @@
++#!/usr/bin/env python3
++"""Exercise the NanoC6 coexistence fixture and two single-peer controls."""
++import argparse
++from io import BytesIO
++import json
++from pathlib import Path
++import re
++import sys
++import time
++from urllib.parse import urlencode, urlsplit
++from zipfile import BadZipFile, ZipFile
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
++from nanoc6_ble_link.run_service import ADV_ACCESS_ADDRESS, Api, digest, input, read_frames
++
++DEVICE = "nanoc6"
++SSID = "esp32sim"
++PSK = "esp32sim-pass"  # Public virtual-AP fixture value.
++SERVICE = "59462f12-9543-9999-12c8-58b459a2712d"
++CHARACTERISTIC = "5c3a659e-897e-45e1-b016-007107c96df7"
++
++PLANNED_LEASE = "192.168.4.2"
++WPA2 = "wifi:security: WPA2-PSK"
++DHCP = re.compile(r"wifi_prph_coex: got ip:([0-9.]+)")
++PING = re.compile(r"\d+ *bytes from 192\.168\.4\.1 icmp_seq=(\d+)")
++PING_END = re.compile(r"(\d+) *packets transmitted, (\d+) received")
++BOOT = re.compile(r"boot: ESP-IDF .* 2nd stage bootloader")
++RESET = re.compile(r"^rst:", re.MULTILINE)
++CRASH = re.compile(r"assert(?:ion)? failed|abort\(\)|guru meditation|BLE assert|ESP_ERROR_CHECK failed",
++                   re.IGNORECASE)
++CONNECTED = "wifi_prph_coex: connection established; status=0"
++DISCONNECTED = "wifi_prph_coex: disconnect; reason=531"
++APP_DESC = 0x10000 + 0x20  # Factory app offset plus image and segment headers.
++APP_DESC_ELF_SHA = 0x90
++BLE_QUERY = urlencode({"path": "/machine/soc/ble", "property": "events"})
++
++
++def save_json(path, value):
++    path.write_text(json.dumps(value, indent=2) + "\n", encoding="utf-8")
++
++
++def has_advertising(frames):
++    return any(who == "observer" and access == ADV_ACCESS_ADDRESS and pdu[0] & 15 == 0
++               for who, _, _, access, pdu in frames)
++
++
++def inspect(serial, events, *, wifi, ble):
++    replies = list(PING.finditer(serial))
++    end = PING_END.search(serial)
++    connected = serial.find(CONNECTED)
++    leases = DHCP.findall(serial)
++    frames = read_frames(events)
++    att = [
++        (who, us, access, pdu[6:])
++        for who, _, us, access, pdu in frames
++        if access != ADV_ACCESS_ADDRESS and pdu[0] & 3 == 2 and pdu[4:6] == b"\x04\x00"
++    ]
++    errors = {payload.hex() for who, _, _, payload in att
++              if who == "observer" and payload.startswith(b"\x01")}
++    read = any(
++        who == "central" and req.startswith(b"\x0a") and len(req) == 3
++        and any(peer == "observer" and t > us and link == access and rsp == b"\x0b\x00"
++                for peer, t, link, rsp in att)
++        for who, us, access, req in att
++    ) and any(line.startswith("[ble-att] value=00 ") for line in events)
++    checks = {
++        "wpa2_association": (WPA2 in serial) == wifi,
++        "dhcp": len(leases) == 1 if wifi else not leases,
++        "icmp": bool(end and int(end[1]) == 4 and int(end[2]) >= 2
++                     and len({reply[1] for reply in replies}) >= 2) if wifi else not replies,
++        "advertising": has_advertising(frames) == ble,
++        "connection": (connected >= 0) == ble,
++        "att_read": read == ble and not errors,
++        "disconnect": (DISCONNECTED in serial) == ble,
++        "single_boot_no_crash": (len(BOOT.findall(serial)) == 1 and len(RESET.findall(serial)) == 1
++                                 and not CRASH.search(serial)),
++    }
++    if wifi and ble:
++        checks["planned_dhcp_address"] = leases == [PLANNED_LEASE]
++        checks["interleaving"] = bool(replies and replies[0].start() < connected < replies[-1].start())
++    return {
++        "checks": checks,
++        "dhcp_leases": leases,
++        "icmp_sequences": [int(reply[1]) for reply in replies],
++        "ping_totals": [int(end[1]), int(end[2])] if end else None,
++        "att_errors": sorted(errors),
++        "serial_excerpt": [
++            line for line in serial.splitlines()
++            if any(marker in line for marker in (WPA2, CONNECTED, DISCONNECTED))
++            or any(pattern.search(line) for pattern in (DHCP, PING, PING_END, BOOT, RESET, CRASH))
++        ][:30],
++        "att_excerpt": [line for line in events if line.startswith("[ble-att]")][:15],
++    }
++
++
++def run(api, image, elf_sha, out, mode, timeout):
++    sha = digest(image)
++    firmware_artifact = api.json("/artifacts", "POST", image)
++    if firmware_artifact["sha256"] != sha:
++        raise ValueError("upload digest differs from the local image")
++    firmware = api.json("/firmware", "POST", {
++        "device_id": DEVICE, "kind": "merged", "artifact_id": firmware_artifact["artifact_id"],
++    })
++    wifi, ble = mode != "no-wifi", mode != "no-ble"
++    # A null network explicitly disables the default virtual station on NanoC6.
++    network = {"profile": "esp32sim-sta", "mode": "restricted", "ssid": SSID, "psk": PSK}
++    session = api.json("/sessions", "POST", {
++        "device_id": DEVICE, "runtime": "esp32sim", "firmware_id": firmware["firmware_id"],
++        "network": network if wifi else None, "ttl_seconds": max(90, int(timeout) + 30),
++        **({"ble": {"active_scan": True}} if ble else {}),
++    })
++    path = "/sessions/" + session["session_id"]
++    serial, events, actions = "", {}, []
++    status, pcap_sha, zip_sha, stopped = session, None, None, False
++    failures = []
++
++    def send(action, **fields):
++        input(api, path, {"kind": "ble", "action": action, **fields})
++        actions.append(action)
++
++    try:
++        deadline = time.monotonic() + timeout
++        while time.monotonic() < deadline:
++            status = api.json(path)
++            if any(stream["channel"] == "usb-serial-jtag"
++                   for stream in status.get("serial_channels", ())):
++                serial = api.json(path + "/serial?channel=usb-serial-jtag&limit=65536")["data"]
++            if CRASH.search(serial):
++                break
++            if status["state"] in {"failed", "stopped"}:
++                failures.append(f"session state={status['state']}")
++                break
++            if status["state"] == "running" and ble:
++                events.update(dict.fromkeys(api.json(path + "/qom?" + BLE_QUERY)["value"]))
++                if ("connect" not in actions and events
++                        and (not wifi or PING.search(serial))
++                        and has_advertising(read_frames(events))):
++                    send("connect")
++                if "read-uuid" not in actions and CONNECTED in serial:
++                    send("read-uuid", service=SERVICE, characteristic=CHARACTERISTIC)
++                if ("disconnect" not in actions and (not wifi or PING_END.search(serial))
++                        and any(line.startswith("[ble-att] value=00 ") for line in events)):
++                    send("disconnect")
++            if PING_END.search(serial) and (not ble or DISCONNECTED in serial):
++                break
++            time.sleep(0.04)
++        else:
++            failures.append("observation deadline")
++    except (OSError, RuntimeError, ValueError) as error:
++        failures.append(str(error))
++    finally:
++        (out / "serial.log").write_text(serial, encoding="utf-8")
++        save_json(out / "ble-events.json", list(events))
++        try:
++            status = api.json(path)
++            save_json(out / "session.json", status)
++            receipt = api.request(path + "/evidence?include=serial,logs,telemetry,network")
++            (out / "session.zip").write_bytes(receipt)
++            zip_sha = digest(receipt)
++            with ZipFile(BytesIO(receipt)) as bundle:
++                # NanoC6 can mirror UART0 onto USB. Use a single retained
++                # stream for counts and for ordering within the guest.
++                serial = bundle.read("uart0.log").decode(errors="replace")
++                (out / "serial.log").write_text(serial, encoding="utf-8")
++                if "network/capture.pcap" in bundle.namelist():
++                    pcap_sha = digest(bundle.read("network/capture.pcap"))
++        except (BadZipFile, KeyError, OSError, RuntimeError, ValueError) as error:
++            failures.append(f"evidence: {error}")
++        finally:
++            try:
++                stop = api.json(path + "?purge=0", "DELETE")
++                save_json(out / "stop.json", stop)
++                stopped = api.json(path)["state"] == "stopped"
++            except (OSError, RuntimeError, ValueError) as error:
++                failures.append(f"stop: {error}")
++
++    result = inspect(serial, list(events), wifi=wifi, ble=ble)
++    identity = status.get("runtime_identity") or {}
++    result["checks"].update(
++        firmware_binding=status.get("firmware_sha256") == sha and status.get("device_id") == DEVICE,
++        peer_configuration=("ble" in status) == ble
++        and ((status.get("network") or {}).get("profile") == "esp32sim-sta") == wifi,
++        runtime_identity=all(identity.get(key) for key in ("commit", "binary_sha256", "rom_sha256")),
++        pcap_available=bool(pcap_sha) == wifi,
++        zip_before_stop=bool(zip_sha),
++        stopped_with_history=stopped,
++    )
++    result.update(
++        validation="virtual-device validation", physical_rf="NOT RUN",
++        device=DEVICE, mode=mode, session_id=session["session_id"],
++        firmware_sha256=sha, elf_sha256=elf_sha,
++        runtime_identity={key: identity.get(key) for key in
++                          ("commit", "binary_sha256", "rom_sha256", "board")},
++        virtual_ap=wifi, virtual_ble=ble,
++        inputs=actions, pcap_sha256=pcap_sha, zip_sha256=zip_sha, failures=failures,
++        passed=all(result["checks"].values()) and not failures,
++    )
++    return result
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--base-url", required=True)
++    parser.add_argument("--token-file", type=Path, required=True)
++    parser.add_argument("--image", type=Path, required=True)
++    parser.add_argument("--elf", type=Path, required=True)
++    parser.add_argument("--output", type=Path, required=True)
++    parser.add_argument("--mode", choices=("coex", "no-ble", "no-wifi"), default="coex")
++    parser.add_argument("--timeout", type=float, default=35)
++    args = parser.parse_args()
++    url = urlsplit(args.base_url)
++    if not (url.scheme == "http" and url.hostname == "127.0.0.1"
++            and url.port in range(19100, 19300) and not url.path and not url.query and not url.fragment):
++        parser.error("--base-url must point to an isolated loopback service on port 19100–19299")
++    image, elf_sha = args.image.read_bytes(), digest(args.elf.read_bytes())
++    offset = APP_DESC + APP_DESC_ELF_SHA
++    if (image[APP_DESC:APP_DESC + 4] != bytes.fromhex("3254cdab")
++            or image[offset:offset + 32].hex() != elf_sha):
++        parser.error("ELF SHA-256 differs from the factory app descriptor")
++    args.output.mkdir(parents=True, exist_ok=False)
++    result = run(Api(args.base_url, args.token_file.read_text().strip()), image,
++                 elf_sha, args.output, args.mode, args.timeout)
++    save_json(args.output / "summary.json", result)
++    return 0 if result["passed"] else 1
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/tests/firmware/c6_coex/sdkconfig.defaults b/tests/firmware/c6_coex/sdkconfig.defaults
+new file mode 100644
+index 00000000..1154caeb
+--- /dev/null
++++ b/tests/firmware/c6_coex/sdkconfig.defaults
+@@ -0,0 +1,8 @@
++CONFIG_ESP_COEX_SW_COEXIST_ENABLE=y
++CONFIG_EXAMPLE_ESP_WIFI_SSID="esp32sim"
++CONFIG_EXAMPLE_ESP_WIFI_PASSWORD="esp32sim-pass"
++CONFIG_EXAMPLE_ESP_PING_IP="192.168.4.1"
++CONFIG_EXAMPLE_ESP_PING_COUNT=4
++CONFIG_PARTITION_TABLE_SINGLE_APP_LARGE=y
++CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
++CONFIG_APP_REPRODUCIBLE_BUILD=y
