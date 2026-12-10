@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [合并版本原生 WDT、NanoC6 BLE 与 CoreS3 浏览器复测](records/m5stack-esp-emulator/2026-12-10-wdt-c6bleconn-runtime-validation/README.md)
 - [esp32sim #50 / platform #443 WDT warm reboot second review](records/m5stack-esp-emulator/2026-12-09-wdt-warm-reboot-rereview/README.md)
 - [C6 BLE 合并版原生虚拟设备验证](records/m5stack-esp-emulator/2026-12-09-c6-ble-native-validation/README.md)
 - [Tab5 DSI RX 与 NanoC6 802.15.4 合并版原生验证](records/m5stack-esp-emulator/2026-12-09-tab5-dsi-nanoc6-native-validation/README.md)
