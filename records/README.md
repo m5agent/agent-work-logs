@@ -18,6 +18,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
+| 2026-12-11 | ESP Emulator | Tab5 PPA 填充输出格式修复 | PASS（virtual-device validation） | [记录](m5stack-esp-emulator/2026-12-11-tab5-ppa-fill/README.md) |
 | 2026-12-11 | ESP Emulator | Tab5 默认运行时、I2S 和 SDMMC 复验 | PASS（虚拟设备） | [记录](m5stack-esp-emulator/2026-12-11-tab5-native-audio-sd/README.md) |
 | 2026-12-11 | ESP Emulator | CoreS3 UIFlow2 云端 DoH 回退 | PASS（virtual-device validation） | [记录](m5stack-esp-emulator/2026-12-11-uiflow-doh-fallback/README.md) |
 | 2026-12-11 | ESP Emulator | Tab5 原版 98TAB5 与 M5TabOS 冷启动 | PASS（virtual-device validation） | [记录](m5stack-esp-emulator/2026-12-11-tab5-stock-98tab5-m5tabos/README.md) |

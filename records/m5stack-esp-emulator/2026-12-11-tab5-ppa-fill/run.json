@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-11",
+  "kind": "code_change",
+  "overall_status": "PASS",
+  "title": "Tab5 PPA fill output format",
+  "source": {
+    "repositories": [
+      {
+        "repository": "https://github.com/m5agent/esp32sim",
+        "base_commit": "505246cfd0cc42090f537bedc526004b29769efb",
+        "candidate_commit": "ad47a529a011cce62d1e31eb6a9394e5786db19c"
+      },
+      {
+        "repository": "https://github.com/m5agent/m5stack-esp-emulator",
+        "base_commit": "f8419d1c2e0ee3df6df8d4ee6d514321b43c9692",
+        "candidate_commit": "7f536b4cc94b1349c153d0247a7c31c1c7add795"
+      }
+    ],
+    "gap_origin": "https://github.com/m5agent/m5stack-esp-emulator/pull/455"
+  },
+  "hardware": {
+    "physical_tab5": "NOT RUN",
+    "device_model": "m5stack-tab5-auto"
+  },
+  "firmware": {
+    "m5tabos_0_9_2": {
+      "sha256": "f880f4cfa22242ce5e9dcce486666c4fd458b751ad94d071151dbb32c432b99b",
+      "normalized_flash_sha256": "920071099e74e90f1b0bf26c57e8c2e4d0a7a0b99a1c706447e2182f00949f76"
+    },
+    "uiflow2_2_5_5": {
+      "sha256": "979fb10cf27af7f3211e416531c255ffeaaa3415f22c35f41fa06811149733a8",
+      "normalized_flash_sha256": "ac0e5824cd21c7b457faab0b70b7e0a08495ba222b4a2c39b92017f2dd99192e"
+    },
+    "eco5_ppa_probe": {
+      "sha256": "c2784aa164cd0acaa8fad9fc339ace04adb2b72fc7901c353583bf2389b9e904",
+      "normalized_flash_sha256": "26fde205b351c1f32e84ec4290a9f2f2219cdeb413c6dddd05359f92502e26c9"
+    }
+  },
+  "execution": {
+    "environment": "isolated native Device Service on macOS ARM64",
+    "validation": "virtual-device validation",
+    "sessions": {
+      "m5tabos_0_9_2": "06e42bf1bdd9874381ca99773a5ce1cf157f46267e868e1959dc067853d93476",
+      "uiflow2_2_5_5": "020b64d4f2285cbf8b243c0a995fc23cef872e6c43811e4b31a0ed4fcb35dc7d",
+      "eco5_ppa_probe": "afe5ea99bfae1651c092b3935c4e559d4ed582301aba2cc80d38d75109488a8f"
+    }
+  },
+  "checks": [
+    {
+      "name": "runtime_release",
+      "status": "PASS",
+      "passed": 2339,
+      "failed": 0,
+      "ignored": 0,
+      "invocation": "ESP32SIM_ROM_DIR=<roms> cargo test --release --workspace -- --include-ignored --skip external_"
+    },
+    {
+      "name": "runtime_clippy_native",
+      "status": "PASS",
+      "invocation": "cargo clippy --workspace --all-targets -- -D warnings"
+    },
+    {
+      "name": "runtime_clippy_wasm",
+      "status": "PASS",
+      "invocation": "cargo clippy --release --target wasm32-unknown-unknown -p esp32sim-wasm --features jit-tests -- -D warnings"
+    },
+    {
+      "name": "runtime_wasm_smoke",
+      "status": "PASS",
+      "demos": 16,
+      "invocation": "tools/wasm-build.sh; node tools/check-wasm-sections.mjs web/wasm/esp32sim.wasm; node tools/wasm-test.mjs <16 CI manifests>"
+    },
+    {
+      "name": "platform_unittest",
+      "status": "PASS",
+      "total": 2694,
+      "skipped": 11,
+      "invocation": "PYTHONPATH=platform/tools python3 -m unittest discover -s platform/tests -p 'test_*.py'"
+    },
+    {
+      "name": "platform_validators",
+      "status": "PASS",
+      "modules": [
+        "runtime_coverage",
+        "peripheral_catalog",
+        "qemu_profiles",
+        "project_snapshot"
+      ],
+      "argument": "--check"
+    },
+    {
+      "name": "platform_node",
+      "status": "PASS",
+      "invocation": "npm run --prefix platform/tests test:contracts",
+      "node": "22.23.5"
+    },
+    {
+      "name": "diff_and_scope",
+      "status": "PASS",
+      "invocation": "git diff --check; python3 platform/tools/check_pr_scope.py --base origin/main --head HEAD"
+    },
+    {
+      "name": "M5TabOS 0.9.2 PPA self-test on baseline",
+      "status": "FAIL"
+    },
+    {
+      "name": "M5TabOS 0.9.2 PPA self-test and offline home on candidate",
+      "status": "PASS"
+    },
+    {
+      "name": "Stock UIFlow2 startup pixel comparison",
+      "status": "PASS"
+    },
+    {
+      "name": "ESP-IDF P4 ECO5 seven fill driver oracles",
+      "status": "PASS"
+    },
+    {
+      "name": "physical Tab5",
+      "status": "NOT RUN"
+    },
+    {
+      "name": "stock Tab5 browser-WASM boot",
+      "status": "NOT RUN"
+    },
+    {
+      "name": "full peripheral matrix",
+      "status": "NOT RUN"
+    }
+  ],
+  "evidence": [
+    {
+      "kind": "redacted_summary",
+      "path": "evidence/summary.json"
+    }
+  ],
+  "notes": [
+    "Session IDs are represented by hashes. Raw frames, Flash and host paths are retained locally only."
+  ]
+}

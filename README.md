@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [Tab5 PPA 填充输出格式修复](records/m5stack-esp-emulator/2026-12-11-tab5-ppa-fill/README.md)
 - [Tab5 默认运行时、I2S 和 SDMMC 复验](records/m5stack-esp-emulator/2026-12-11-tab5-native-audio-sd/README.md)
 - [Tab5 SC2356 CSI 数字采集](records/m5stack-esp-emulator/2026-12-11-tab5-csi/README.md)
 - [CoreS3 UIFlow2 云端 DoH 回退](records/m5stack-esp-emulator/2026-12-11-uiflow-doh-fallback/README.md)
