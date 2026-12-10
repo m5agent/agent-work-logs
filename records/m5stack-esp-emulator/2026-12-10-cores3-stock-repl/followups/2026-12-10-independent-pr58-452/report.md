@@ -77,3 +77,34 @@ Node 合同、四项验证器、PR scope 和 diff 检查通过。#452 的当前�
 `c4f500d20133649b435d552695e46b72b059eb7c` 四项 GitHub 检查均通过。
 
 本节记录初次评审基线。跨仓库合并状态在后续执行中补记。
+
+## C6 合并后的复验
+
+运行时基线为 `380d20b2f7be3b78f7cd0f404779c021e4029cd3`，平台基线为
+`037b1dd6bc7819f5aa92bbd8709e4c9f77d97418`。合并平台文档冲突时保留 C6
+台账条目，重新生成项目快照。变基后的运行时 `f78e21c2210421ff2f7326837137abd413af7516`
+用同一 ROM 和平台补丁重建，二进制 SHA-256
+`99715b95d88eae6daef60593a9c1cddd85ca1e7712b433e363b91097e05b9067`。
+独立启动三次均通过短命令。跨多包的 171 字节粘贴得 `CDC_PASTE 42`，
+4096 字节响应散列一致。默认会话得 `CORE_S3_IPV4 True True` 和 `granted`。
+Core2 得 `CORE2_UART_REVIEW 42`。ACL 及单一服务监听结果重复通过。
+
+Rust release 通过 2,326 项，过滤 37 项。原生和 WASM Clippy 均通过。
+平台首轮环境实际调用 Node 26，四项因旧 Node 参数被移除而失败。使用单独安装、
+核验归档哈希的 Node 20.20.2 重跑，2,674 项通过、11 项跳过，Node 合同通过。
+覆盖、外设目录、profile、项目快照、PR scope 与空白检查通过。
+
+运行时以合并提交 `7c361c21eafba82c2786ec2bcb8fad868fcfbfe4` 合入。
+其源码树与通过验证的 `f78e21c2` 相同，里程碑
+`m5-milestone-cores3-stock-repl-20261210` 已回读到该提交。
+
+锁定合并 SHA 后，通过平台提交 `d41ff19c1dada6cd42cac24a9bcbafa2405a985a`
+重建运行时，二进制 SHA-256
+`02e61783fbdb7e9ad6f0458d7d8990115cc2d49979785527746b7990ee0f6fdd`。
+该二进制再次从原版菜单取得 `CORE_S3_MENU_REPL 42`，4 KiB 响应散列一致，
+多行粘贴得 `CDC_PASTE 42`。设备服务定向测试 55 项和四项验证器通过。
+
+平台提交通过四项 GitHub 检查后合入，合并提交为
+`b3799f0261e54890d58b2ac3cb4e88dc23d6f536`。读回主线与通过 CI 的提交
+源码树一致，运行时锁的 `ref` 和 `commit` 均为 `7c361c21eafba82c2786ec2bcb8fad868fcfbfe4`。
+[最终 GitHub 检查](https://github.com/m5agent/m5stack-esp-emulator/pull/452/checks)。

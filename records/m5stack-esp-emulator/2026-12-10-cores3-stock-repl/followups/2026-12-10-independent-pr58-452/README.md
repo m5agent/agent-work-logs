@@ -1,6 +1,7 @@
 # CoreS3 USB OTG CDC 独立复审
 
 - 日期 `2026-12-10`
+- 结果 `PASS`，两仓库已合并，轮询间隔的输出仍标为 `PARTIAL`
 - 工作类型 `pr_review`
 - 路径 `virtual-device validation`，CoreS3 和 Core2 原生 Device Service 会话
 - 来源 [esp32sim #58](https://github.com/m5agent/esp32sim/pull/58) 与 [平台 #452](https://github.com/m5agent/m5stack-esp-emulator/pull/452)
