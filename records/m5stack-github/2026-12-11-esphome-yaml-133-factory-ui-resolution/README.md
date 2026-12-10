@@ -17,9 +17,11 @@
 1. **`sensor status 10` / `6` 是 VGA / QVGA，不是错误码。** `cam_ctl` 打印的是驱动的
    `status.framesize`；在 esp32-camera v2.1.7 的 `framesize_t` 中 `FRAMESIZE_VGA` = 10、
    `FRAMESIZE_QVGA` = 6。工厂二进制里另有一条失败分支文案
-   `PY260 rejected frame size %s`，本次日志没有出现，说明两次 `set_framesize` 都走了成功路径。
-   因此运行时的分辨率选择器、SCCB 写路径在“坏状态”下仍然是通的，问题不在 UI/select。
-   注意这是驱动缓存值，不是回读值（该 PID 的 `get_reg` 为 NULL），只能证明写入被接受。
+   `PY260 rejected frame size %s`，本次日志没有出现，说明两次请求都没有落入该失败分支。
+   因此可以排除“选择器传了非法或错误的分辨率枚举”这一可能。但要注意，
+   `sensor->status.framesize = framesize` 是在写寄存器之前**无条件赋值**的
+   （`mega_ccm.c:99`），且该 PID 没有 `get_reg`，所以这个值不能证明寄存器写入成功，
+   也不能证明模组真的切换了输出模式——与此前 `vertical_flip` 设置无效的观察一致。
 2. **运行时改分辨率不可能救回这次启动。** JPEG 帧缓冲在 `esp_camera_init` → `cam_config`
    → `cam_dma_config` 时按启动分辨率一次性计算并分配（`cam_hal.c:587-595`、`:480-501`），
    `set_framesize` 只重编程 sensor，不会重新分配缓冲。资产以 FHD 启动时 AUTO 缓冲约

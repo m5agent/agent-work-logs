@@ -38,11 +38,13 @@ frame size %s -> sensor status %u
 两次值与请求的分辨率一一对应；失败分支的专用文案 `PY260 rejected frame size`
 没有出现。`cam_ctl` 源码不在 `m5stack/esphome-yaml` 仓库中，无法逐行确认它打印的
 字段，但从“二进制文案 + 请求分辨率 + 枚举值完全对应 + 失败分支未触发”可以判断：
-`set_framesize` 被调用并返回成功，驱动把 `status.framesize` 更新为请求值。
+选择器传入的枚举正确、请求在支持范围内，`set_framesize` 没有走非法值回退。
 
-证据边界：这是驱动侧缓存值。`mega_ccm` 对该 PID 没有 `get_reg`（为 NULL），
-主机无法回读 sensor 寄存器，因此不能证明模组真的切换了输出模式；只能证明
-选择器与 SCCB 写路径在“坏状态”下仍然工作。
+**重要边界**：`mega_ccm.c:91-100` 在写任何寄存器之前就执行
+`sensor->status.framesize = framesize;`，随后才 `write_reg()` 并返回 `ret`。
+因此 `status 10/6` 不能证明寄存器写入成功，也不能证明模组真的切换到 VGA/QVGA；
+它只能排除“UI 传了错误枚举”。该 PID 没有 `get_reg`（为 NULL），主机也无法回读，
+这与之前 `vertical_flip` 设置无效的观察一致：不能假设驱动的写一定被模组接受。
 
 ### 2.2 运行时改分辨率不会重分配帧缓冲
 

@@ -35,7 +35,7 @@
       "name": "cam_ctl 'sensor status' values decode to the requested framesize",
       "layer": "binary",
       "status": "PASS",
-      "detail": "asset strings contain `frame size %s -> sensor status %u` and `PY260 rejected frame size %s`; author log prints 10 for 640x480 and 6 for 320x240; esp32-camera v2.1.7 framesize_t has FRAMESIZE_VGA=10 and FRAMESIZE_QVGA=6, and the rejection branch did not fire. cam_ctl source is not published, so this is inference from strings + enum, not line-level confirmation; status.framesize is a cached value (get_reg is NULL for this PID)."
+      "detail": "asset strings contain `frame size %s -> sensor status %u` and `PY260 rejected frame size %s`; author log prints 10 for 640x480 and 6 for 320x240; esp32-camera v2.1.7 framesize_t has FRAMESIZE_VGA=10 and FRAMESIZE_QVGA=6, and the rejection branch did not fire. This rules out a wrong enum from the UI, but NOT a failed register write: mega_ccm.c:91-100 assigns sensor->status.framesize before write_reg() and get_reg is NULL for this PID, so the printed value is not readback."
     },
     {
       "name": "runtime set_framesize does not reallocate the JPEG frame buffer",
