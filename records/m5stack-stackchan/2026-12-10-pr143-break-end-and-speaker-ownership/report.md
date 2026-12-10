@@ -112,7 +112,7 @@ I (334387) AudioCodec: Set output enable to false
 ### 3. 扬声器所有权（运行时未复验，code-level）
 
 尝试在 Setup → Hardware Test → Microphone 页面等待短休结束并检查提示音是否被截断。该
-`stackchan` profile 没有麦克风模型：进入页面后每次 `getMicWaveformFrame()` 的
+`stackchan` profile 的麦克风输入在本轮不可用：进入页面后每次 `getMicWaveformFrame()` 的
 `esp_codec_dev_read` 都返回 `ESP_FAIL`，串口在数秒内被错误日志填满，Back 点击不再生效；
 带 16 kHz 单声道 WAV 夹具的会话同样失败。该 profile 也不在 `service_features` 中提供
 `speaker-capture`，无法采集提示音 PCM 来判断输出是否被提前关闭。因此
