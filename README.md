@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [Device Service SVC-04 退役路由收口](records/m5stack-esp-emulator/2026-12-11-svc-04-routing/README.md)
 - [Tab5 PPA 填充输出格式修复](records/m5stack-esp-emulator/2026-12-11-tab5-ppa-fill/README.md)
 - [Tab5 默认运行时、I2S 和 SDMMC 复验](records/m5stack-esp-emulator/2026-12-11-tab5-native-audio-sd/README.md)
 - [Tab5 SC2356 CSI 数字采集](records/m5stack-esp-emulator/2026-12-11-tab5-csi/README.md)
