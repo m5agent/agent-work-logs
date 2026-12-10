@@ -35,3 +35,12 @@ python3 tests/firmware/cores3_stock_repl/run_service.py \
 [APP. RUN 来宾帧](evidence/app-run.png)经人工检查，无设备标识。会话标识、原始 ZIP 和其他帧保存在本地证据中，公开摘要保留成员计数与原件 SHA-256。回滚方式是保留当前基线的运行时锁与服务路由。该验收使用隔离实例。
 
 首次平台门禁的 API 审计清单仍绑定旧 OpenAPI SHA-256，导致契约测试失败。已核对操作集合、更新清单摘要，并补齐观察页对 CDC 通道元数据的投影。
+
+## 回归检查
+
+平台 `2ac289caddf87e25b422d695e3dbfbba77597138`、运行时 `056cfcfa91bae0913aae136fa75857e1d2d86751`。最终设备回归脚本另跑两次，逐项验证 ZIP 内容哈希、串口留存和租约释放。同一运行时的 v2.5.3 归档 CLI CDC 对照也输出 `42`。
+
+- Python 3.12.14 全量平台套件通过 2674 项，跳过 11 项。
+- Node 20.20.2 `npm run --prefix platform/tests test:contracts` 通过。
+- Rust 1.100.1 release workspace 通过 2323 项，`external_` 过滤 37 项。原生和 WASM Clippy 均通过。
+- 覆盖、外设目录、profile、项目快照和 PR scope 检查通过。两份源码 diff 均通过空白检查。

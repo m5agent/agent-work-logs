@@ -3,16 +3,17 @@
   "kind": "code_change",
   "date": "2026-12-10",
   "overall_status": "PASS",
-  "title": "CoreS3 \u539f\u5382\u542f\u52a8\u83dc\u5355\u8fdb\u5165 USB REPL",
   "source": {
-    "issue": "API-01",
     "repository": "https://github.com/m5agent/m5stack-esp-emulator",
     "base_commit": "762f863c2da9ab41ba0fedeb65a7613443630d23",
-    "fork_head": "056cfcfa91bae0913aae136fa75857e1d2d86751"
+    "platform_head": "2ac289caddf87e25b422d695e3dbfbba77597138",
+    "fork_head": "056cfcfa91bae0913aae136fa75857e1d2d86751",
+    "issue": "API-01"
   },
   "hardware": {
     "model": "CoreS3",
-    "validation": "virtual-device validation"
+    "board": "m5stack-cores3",
+    "mode": "virtual-device validation"
   },
   "firmware": {
     "version": "UIFlow2 v2.5.5",
@@ -24,6 +25,7 @@
     "psram_bytes": 8388608
   },
   "execution": {
+    "environment": "macOS arm64, standalone native esp32sim",
     "runtime": {
       "commit": "056cfcfa91bae0913aae136fa75857e1d2d86751",
       "binary_sha256": "ed3e64aaa6dc9bc6650aff3dd750a69e3c8dc1673bbe310ac3a153e7e9d9e84f",
@@ -31,52 +33,70 @@
       "board": "m5stack-cores3",
       "service_patch_sha256": "61b52cbb5f44e96c5c2f48bd98604ccd788772c754342b9046899565e59cabc7"
     },
-    "environment": "macOS arm64, isolated native Device Service",
     "active_leases_after": 0
   },
   "checks": [
     {
-      "name": "CoreS3 stock launcher to REPL",
+      "name": "stock launcher, panel, FT5x06 and USB OTG CDC REPL",
       "status": "PASS",
-      "runs": 4
+      "initial_runs": 2,
+      "final_runner_replays": 2
     },
     {
-      "name": "archive UIFlow2 v2.5.3 CLI CDC",
+      "name": "archived UIFlow2 v2.5.3 CLI CDC scripting control",
       "status": "PASS",
-      "output": "42"
+      "result": "42"
     },
     {
-      "name": "cargo release workspace",
+      "name": "initial platform API audit",
+      "status": "FAIL",
+      "reason": "audit inventory still pointed at the old OpenAPI SHA-256"
+    },
+    {
+      "name": "offline platform suite on Python 3.12.14 / Node 20.20.2",
+      "status": "PASS",
+      "passed": 2674,
+      "skipped": 11
+    },
+    {
+      "name": "npm run --prefix platform/tests test:contracts",
+      "status": "PASS",
+      "node": "20.20.2"
+    },
+    {
+      "name": "cargo test --release --workspace -- --include-ignored --skip external_",
       "status": "PASS",
       "passed": 2323,
       "filtered": 37
     },
     {
-      "name": "native and WASM Clippy",
+      "name": "cargo clippy --workspace --all-targets -- -D warnings",
       "status": "PASS"
     },
     {
-      "name": "first platform gate",
-      "status": "FAIL",
-      "reason": "API audit inventory used the previous OpenAPI digest"
-    },
-    {
-      "name": "platform inventory and observation projection tests after synchronization",
+      "name": "cargo clippy --release --target wasm32-unknown-unknown -p esp32sim-wasm --features jit-tests -- -D warnings",
       "status": "PASS"
     },
     {
-      "name": "full platform retest on corrected platform head",
-      "status": "NOT RUN",
-      "reason": "queued for the shared test host lock"
+      "name": "coverage, peripheral catalog, profiles, snapshot, diff and PR scope",
+      "status": "PASS"
     },
     {
-      "name": "physical hardware, browser-WASM guest, and complete factory application",
+      "name": "physical hardware and browser-WASM guest",
       "status": "NOT RUN",
-      "reason": "native launcher/REPL scope"
+      "reason": "native Device Service acceptance scope"
+    },
+    {
+      "name": "complete factory application",
+      "status": "NOT RUN",
+      "reason": "separate API-01 backlog sub-item"
     }
   ],
   "evidence": [
     "evidence/summary.json",
     "evidence/app-run.png"
+  ],
+  "notes": [
+    "Session IDs and lab paths stay in the local archive. Original ZIP and PNG SHA-256 values are retained in the summary."
   ]
 }
