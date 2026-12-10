@@ -6,7 +6,7 @@
 - 固件：Evil-StickS3 v1.5.1-beta，SHA-256 `84582c9b4179b11a6d7fc1e918731e44b066f24ea7fbbfe6f9516a910c44b653`
 - 运行时：esp32sim `cf572f7ff0b4100a5d181dc79e4ba3339dc35b32`（#59 合并提交），服务补丁二进制 `f0a6a48b16912b83a214faac7145c2879710c7241d472bc4e7379e433033991b`
 - 平台：`b3799f0261e54890d58b2ac3cb4e88dc23d6f536` 之上评审
-- 合并：[fork #59](https://github.com/m5agent/esp32sim/pull/59) `cf572f7f` · [平台 #453](https://github.com/m5agent/m5stack-esp-emulator/pull/453) `TBD` · 标签 `m5-milestone-sticks3-wifi-rx-20261210`
+- 合并：[fork #59](https://github.com/m5agent/esp32sim/pull/59) `cf572f7f` · [平台 #453](https://github.com/m5agent/m5stack-esp-emulator/pull/453) `6857cd75` · 标签 `m5-milestone-sticks3-wifi-rx-20261210`
 - 证据：[完整报告](report.md) · [执行记录](run.json)
 - 边界：真机、RF、浏览器来宾 NOT RUN
 

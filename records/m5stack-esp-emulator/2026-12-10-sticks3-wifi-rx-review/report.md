@@ -82,7 +82,7 @@ Fork（`9bb59173`，base `7c361c21`）：
 ## 6. 合并
 
 - fork #59：merge commit `cf572f7f`，标签 `m5-milestone-sticks3-wifi-rx-20261210`。
-- 平台 #453：重钉到 fork merge SHA 后合并，merge commit `TBD`。
+- 平台 #453：重钉到 fork merge SHA 后合并，merge commit `6857cd75`。CI `platform-contracts` 与 `network-namespace-policy` 均通过。
 - 合并顺序：#57（C6 reset）、#58（CoreS3 USB CDC）先合并；本 PR rebase 两次并重跑受影响检查。
 
 ## 7. 边界与 NOT RUN
