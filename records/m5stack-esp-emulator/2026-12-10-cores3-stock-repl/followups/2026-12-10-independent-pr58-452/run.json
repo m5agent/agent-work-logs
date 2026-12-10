@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-10",
+  "kind": "pr_review",
+  "overall_status": "PARTIAL",
+  "title": "CoreS3 原厂菜单 USB REPL 独立复审",
+  "source": {
+    "repository": "https://github.com/m5agent/m5stack-esp-emulator",
+    "base_commit": "762f863c2da9ab41ba0fedeb65a7613443630d23",
+    "fork_base_commit": "7d29ed945cec3066def4c1d7b05c6375e34c40d4",
+    "pull_request": "https://github.com/m5agent/m5stack-esp-emulator/pull/452",
+    "fork_pull_request": "https://github.com/m5agent/esp32sim/pull/58",
+    "review_platform_head": "c4f500d20133649b435d552695e46b72b059eb7c",
+    "review_fork_head": "749cf177e5aa29dfed4850b74ac1aada5bff910b"
+  },
+  "hardware": {
+    "validation": "virtual-device validation",
+    "models": [
+      "CoreS3",
+      "Core2"
+    ]
+  },
+  "firmware": {
+    "version": "UIFlow2 v2.5.5",
+    "cores3_stock_sha256": "60441fe0dc16ab08865ad3cb4f83bd246a6efae61536103bd915109786bd3833",
+    "cores3_offline_flash_sha256": "9867ac7fc10f1a419a932c8369c80dbae2aa88faa2d53f22e66dfb2c9620f091",
+    "core2_stock_sha256": "262ec17a3eb843b543a6763941d8945584763390b12cb7075ebfa28f88ab4105",
+    "core2_live_flash_sha256": "8dab59ae01c2d269dbbd3662c67382e27449b38c0caff82d28ea29553dbb1a55"
+  },
+  "execution": {
+    "environment": "macOS arm64 isolated native Device Service",
+    "python": "3.12.14",
+    "node": "20.20.2",
+    "rust": "1.100.1",
+    "runtime_sha256": "94495607ae5ea99cb83e2d4311bce0e43946745c1b7bebef7e7fadfc2719e9e0"
+  },
+  "checks": [
+    {
+      "name": "Original PR CDC payload integrity",
+      "status": "FAIL",
+      "observed_payload_tail_bytes": 39,
+      "expected_payload_bytes": 4096
+    },
+    {
+      "name": "Original model full packet before NAK",
+      "status": "FAIL",
+      "observed_bytes": 0,
+      "expected_bytes": 64
+    },
+    {
+      "name": "Candidate model full packet before NAK",
+      "status": "PASS",
+      "observed_bytes": 64
+    },
+    {
+      "name": "CoreS3 stock menu to CDC REPL",
+      "status": "PASS",
+      "independent_cold_boots": 3,
+      "marker": "CORE_S3_MENU_REPL 42"
+    },
+    {
+      "name": "CoreS3 4 KiB and multi-line CDC transfer",
+      "status": "PASS",
+      "payload_bytes": 4096,
+      "paste_marker": "CDC_PASTE 42"
+    },
+    {
+      "name": "CoreS3 traceback with polling paused",
+      "status": "PARTIAL",
+      "reason": "case with a one-second delay still shows missing bytes in a traceback path"
+    },
+    {
+      "name": "CoreS3 default IPv4 and cloud grant",
+      "status": "PASS",
+      "dhcp_acks": 1,
+      "guest": "CORE_S3_IPV4 True True",
+      "cloud": "granted"
+    },
+    {
+      "name": "Core2 UART live program",
+      "status": "PASS",
+      "marker": "CORE2_UART_REVIEW 42"
+    },
+    {
+      "name": "CDC runtime ACL and listener scope",
+      "status": "PASS",
+      "serial_write_denied_http_status": 403,
+      "listening_sockets": 1
+    },
+    {
+      "name": "Fork release workspace",
+      "status": "PASS",
+      "passed": 2324,
+      "filtered": 37
+    },
+    {
+      "name": "Clippy native and WASM",
+      "status": "PASS",
+      "native_manifest_warning": "existing Cargo unused_dependencies warning"
+    },
+    {
+      "name": "Platform suite and Node contracts",
+      "status": "PASS",
+      "passed": 2674,
+      "skipped": 11
+    },
+    {
+      "name": "Runtime coverage, peripherals, profiles, project snapshot, diff and PR scope",
+      "status": "PASS"
+    },
+    {
+      "name": "Physical hardware, browser-WASM guest, full factory app and live deployment",
+      "status": "NOT RUN",
+      "reason": "native review scope"
+    },
+    {
+      "name": "Platform review head GitHub CI",
+      "status": "PASS",
+      "passed": 4
+    },
+    {
+      "name": "Runtime/platform merge and tag",
+      "status": "NOT RUN",
+      "reason": "waiting for preceding C6 review pair"
+    }
+  ],
+  "evidence": [
+    "evidence/summary.json"
+  ],
+  "notes": [
+    "Public evidence omits private endpoints, raw logs and session identifiers."
+  ]
+}
