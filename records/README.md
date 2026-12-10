@@ -490,3 +490,5 @@
 - [UIFlow2 v2.5.5 independent triage](uiflow-micropython/2026-12-03-v255-independent-triage/)
 
 - [UIFlow2 LCD missing image path](uiflow-micropython/2026-12-03-lcd-missing-image/)
+
+- [Tab5 SC2356 CSI 数字采集](m5stack-esp-emulator/2026-12-11-tab5-csi/README.md)
