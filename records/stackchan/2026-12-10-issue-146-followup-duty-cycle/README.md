@@ -4,7 +4,8 @@
 - 结果：`REVIEW`
 - 工作类型：`issue`
 - 问题来源：https://github.com/m5stack/StackChan/issues/146
-- 上一条记录：`records/stackchan/2026-12-09-issue-146-servo-power-reset/`
+- GitHub 回复：https://github.com/m5stack/StackChan/issues/146#issuecomment-7576322173
+- 上一条记录：`../2026-12-09-issue-146-servo-power-reset/`
 - 本轮触发：作者 `codehz` 于 2026-12-10T05:27:59Z 发评论，05:34:34Z 编辑追加三段实测
 - 回复原文：`evidence/06-reply.md`（单条英文回复，未关闭 issue、未改目标仓库）
 - 环境：macOS；公开原理图文本、StackChan 固件 `main@8d3675f` 只读检视；本机 Device Service profile 只做能力查询，未建会话
