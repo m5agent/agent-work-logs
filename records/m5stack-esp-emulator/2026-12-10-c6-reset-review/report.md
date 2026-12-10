@@ -90,8 +90,8 @@ panic 位置，故与实现者的 `32783a5c…` 不同），service patch
 - fork #57 以 merge commit `380d20b2…`（“Merge pull request #57 from
   m5agent/t3/c6-reset-runtime”）合并，annotated tag
   `m5-milestone-c6-reset-20261210`（tag object `683f2aca…`）已推送。
-- 平台 #451 追加 `90b70477…` 把 runtime lock 重钉到 `380d20b2…`，CI 通过后以 merge
-  commit 合并。
+- 平台 #451 追加 `90b70477…` 把 runtime lock 重钉到 `380d20b2…`，四个 CI 检查通过后
+  以 merge commit `037b1dd6…` 合并（树与 `90b70477…` 相同）。
 
 ## 边界与回滚
 
