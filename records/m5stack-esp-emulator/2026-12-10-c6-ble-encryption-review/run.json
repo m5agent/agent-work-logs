@@ -1,0 +1,79 @@
+{
+  "date": "2026-12-10",
+  "kind": "pr_review",
+  "result": "PASS",
+  "workstream": "RUNTIME-11 C6 native BLE encryption",
+  "sources": {
+    "esp32sim_pr": 54,
+    "esp32sim_head": "922b50e0df2d149fd010e7c66aa5c53f8a50d205",
+    "esp32sim_merge": "8c0f0431ec81017cfc0cfaf62835856c13fbe2e9",
+    "esp32sim_tag": "m5-milestone-c6-ble-encryption-20261210",
+    "platform_pr": 448,
+    "platform_head": "b3bd5125f83e8564573392d1292cf4434dd45a80",
+    "platform_repin": "073812da14640f9fbf55bbe27234662b2e3169f7",
+    "platform_merge": "a78b4ed1f1bf7d33456c01c33f665a47d4f3cb5a",
+    "platform_base": "f3f88f2e907ffdaf0b03000e45dc894999fb9a53"
+  },
+  "environment": {
+    "host": "macOS shared 10-core agent node",
+    "device": "NanoC6 native esp32sim, ROM boot",
+    "esp_idf": "b774170ff46c393eeb5e495ea37936038d3f4f4f",
+    "gcc": "esp-14.2.0_20260121",
+    "rustc": "1.100.1 (comparison 1.99.1)",
+    "node": "20.20.2",
+    "python": "3.13.15",
+    "service": "agent-owned Device Service instance"
+  },
+  "artifacts": {
+    "firmware_sha256": "f862f4a370b9a71d9e329ca64efc568aef9ea075908a0e9137cae44d259cdeb5",
+    "runtime_commit": "922b50e0df2d149fd010e7c66aa5c53f8a50d205",
+    "runtime_binary_sha256_rust_1_100_1": "cd891dfde3bae7bc76558249e56312b0516ab4a5ad533c6c1ef791f238cc52ee",
+    "runtime_binary_sha256_rust_1_99_1": "3494e2942e77b87ea1e7c1fff3f0c47539aebed54d24763a685fbee650f6596e",
+    "author_runtime_binary_sha256": "39ea1000bb6ca620445b52ed94303a7fdb9e8958b73b55d6407563a6b5ce19a3",
+    "rom_sha256": "788e1d38724aeb8fd974fa10c4a7b089c02627d35342ce84b9e0b12b239f3551",
+    "service_patch_sha256": "61b52cbb5f44e96c5c2f48bd98604ccd788772c754342b9046899565e59cabc7"
+  },
+  "checks": [
+    {"layer": "build", "name": "esp32sim cargo test release workspace", "result": "PASS", "detail": "2309 passed, 0 failed"},
+    {"layer": "build", "name": "esp32sim clippy native", "result": "PASS"},
+    {"layer": "build", "name": "esp32sim clippy wasm jit-tests", "result": "PASS"},
+    {"layer": "review", "name": "Bluetooth Core Vol 6 Part C sample vectors", "result": "PASS", "detail": "session key and both directions reproduced with OpenSSL AES-CCM"},
+    {"layer": "build", "name": "platform full suite", "result": "PASS", "detail": "2664 tests OK, 11 conditional skips"},
+    {"layer": "build", "name": "platform validators + test_prepare + compileall", "result": "PASS"},
+    {"layer": "build", "name": "node contracts (Node 20)", "result": "PASS"},
+    {"layer": "build", "name": "check_pr_scope + git diff --check", "result": "PASS"},
+    {"layer": "device_response", "name": "NanoC6 matching LTK encrypted ATT", "result": "PASS", "detail": "LL_START_ENC_REQ, both RSP MIC counter 0, encrypted ATT counter 3, value"},
+    {"layer": "device_response", "name": "NanoC6 mismatched LTK", "result": "PASS", "detail": "guest CCM MIC failure counter 0, disconnect reason 573 (0x3D), re-advertise"},
+    {"layer": "device_response", "name": "NanoC6 clear ATT regression", "result": "PASS", "detail": "gatt read, reason 531, re-advertise"},
+    {"layer": "device_response", "name": "NanoC6 default UIFlow2 Wi-Fi", "result": "PASS", "detail": "DHCP ACK 1, network CONFIGURED, default session rejects encrypt-test-bond with 409"},
+    {"layer": "device_response", "name": "NanoC6 Zigbee 802.15.4 regression", "result": "PASS", "detail": "join/off/on/leave/reboot, IEEE stable"},
+    {"layer": "delivery", "name": "fork PR merge + tag", "result": "PASS", "detail": "8c0f0431, tag pushed"},
+    {"layer": "delivery", "name": "platform re-pin + CI + merge", "result": "PASS", "detail": "073812da, hosted checks green, merged as a78b4ed1"}
+  ],
+  "findings": [
+    {"file": "esp32c6/src/ble_air.rs:349", "severity": "note", "detail": "peer MIC failure stops the link without sending LL_TERMINATE_IND 0x3D; not reachable in the covered cases"},
+    {"file": "esp32c6/src/ble_mac.rs:448", "severity": "note", "detail": "TX descriptor-tail heuristics rely on IDF internals and are covered only by guest runs"},
+    {"file": "esp32c6/src/ble_mac.rs:476", "severity": "note", "detail": "acknowledge_tx tail/sentinel inference has no unit test"},
+    {"file": "cli/src/lib.rs:411", "severity": "note", "detail": "encrypt-test-bond reports the encrypt-ltk wording"},
+    {"file": "docs/cli.md:73", "severity": "note", "detail": "option table still says C6 central/encryption unverified; left for a follow-up to keep the evidence commit binding"}
+  ],
+  "not_run": [
+    "baseband/PHY events and BT_BB, BT_BB_NMI, BLE_TIMER, BLE_SEC sources 5/6/9/10",
+    "physical RF, electrical, timing and real hardware",
+    "browser WASM BLE",
+    "SMP pairing, encryption pause, concurrent Wi-Fi/BLE",
+    "esp32sim fork GitHub Actions (repository has no check runs); local rerun used",
+    "cargo fmt (fork CI has no fmt step; CONTRIBUTING forbids rustfmt)"
+  ],
+  "cleanup": {
+    "worktrees_removed": [
+      "p0-runtime11-c6-encryption-fork",
+      "p0-runtime11-c6-encryption-platform",
+      "review-c6-encryption-fork",
+      "review-c6-encryption-platform"
+    ],
+    "branches_deleted": ["t3/c6-ble-encryption", "t3/c6-ble-encryption-platform"],
+    "services_stopped": true,
+    "local_archive": "agent-work-logs-local-archive/2026-12-10-c6-ble-encryption-review"
+  }
+}
