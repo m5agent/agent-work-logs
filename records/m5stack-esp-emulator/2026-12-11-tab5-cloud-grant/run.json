@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "kind": "fix-and-validation",
+  "source": {
+    "platform_repository": "m5agent/m5stack-esp-emulator",
+    "platform_base_commit": "b3799f0261e54890d58b2ac3cb4e88dc23d6f536",
+    "platform_pr": "https://github.com/m5agent/m5stack-esp-emulator/pull/454",
+    "platform_head": "e9e6ee30f8d4da7cd85d734b7f84e068e020dd72",
+    "runtime_repository": "m5agent/esp32sim",
+    "runtime_commit": "02de5f9eadf06ff3736b3e6c58ca2bed14c8214b",
+    "runtime_pr": "https://github.com/m5agent/esp32sim/pull/60",
+    "issue": null
+  },
+  "hardware": {},
+  "firmware": {
+    "tab5_uiflow2_v2.5.5_input_sha256": "979fb10cf27af7f3211e416531c255ffeaaa3415f22c35f41fa06811149733a8",
+    "tab5_uiflow2_v2.5.5_padded_sha256": "ac0e5824cd21c7b457faab0b70b7e0a08495ba222b4a2c39b92017f2dd99192e",
+    "cores3_uiflow2_v2.5.5_input_sha256": "60441fe0dc16ab08865ad3cb4f83bd246a6efae61536103bd915109786bd3833",
+    "nanoc6_uiflow2_v2.5.5_input_sha256": "7f7026279984787095c5a9d5a0d8dc77bcc8fa18f2c3919ef173ca7e825219b9",
+    "test_only_slot_image_sha256": "81ede1fabeae4fb8ee818e6063758cb8eb640d574198517413b0a96a010afa71",
+    "physical_hardware": "NOT RUN"
+  },
+  "execution": {
+    "date": "2026-12-10",
+    "backend": "esp32sim native Device Service",
+    "runtime_binary_sha256": "88ab694ec0f62b56b67b190b0c14febfd212b3facea5c15c155aa3b446872858",
+    "runtime_p4_binary_sha256": "5251bbfdfcb6db7c99fd1b1dcd7ec63944fc7800e5fb987c0ac68b057f21a545",
+    "root_cause": "ESP-Hosted C6 bootloader writes its erased OTA selection sector at 0xd000; hosted_radio measured it as executable Flash and the P4/C6 shared grant was revoked",
+    "ab_pre_fix_runtime": {"commit": "7d29ed94", "p4_binary_sha256": "4898c6f20f6853a38b6f9500b7ac2f3ebf5ef8e555426bdfc1ae0d9b2aa4ebeb", "erased_otadata": "revoked", "initialized_otadata": "granted"},
+    "cases": {
+      "tab5_default": "granted; TAB5_MQTT_REPLY 20020005",
+      "tab5_empty_ota_slot_write": "granted -> revoked: executable_flash_modified",
+      "cores3_default": "granted; 20020005",
+      "nanoc6_default": "granted; 20020005"
+    }
+  },
+  "checks": {
+    "rust_unit": "PASS (esp-soc 3, esp32p4 1)",
+    "clippy_native": "PASS",
+    "clippy_wasm": "PASS",
+    "cargo_workspace_tests": "PASS 2328/0",
+    "platform_suite": "PASS 2685 tests, 11 skipped (Node 22)",
+    "validators": "PASS",
+    "node_contracts": "PASS",
+    "check_pr_scope": "PASS",
+    "physical_hardware": "NOT RUN",
+    "real_cloud_pairing": "NOT RUN",
+    "webrepl": "NOT RUN",
+    "tab5_reset_regrant": "NOT RUN"
+  }
+}
