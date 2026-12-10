@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-11",
+  "kind": "code_change",
+  "overall_status": "PASS",
+  "title": "Native Device Service UIFlow2 cloud DoH resolver fallback",
+  "source": {
+    "repository": "https://github.com/m5agent/m5stack-esp-emulator",
+    "base_commit": "b389de28bfd143d421a01e081a4f787a4fd2322b",
+    "tested_commit": "f3c379f6768c516a7642663e7c08d98f97615d8f"
+  },
+  "hardware": {},
+  "firmware": {
+    "device": "cores3",
+    "version": "2.5.5",
+    "original_sha256": "60441fe0dc16ab08865ad3cb4f83bd246a6efae61536103bd915109786bd3833",
+    "session_sha256": "e6dbb1cf5c027462c83398c3f69ceabf71c73a1708c629c1eac50e849c3b1a2c"
+  },
+  "execution": {
+    "environment": "macOS arm64, isolated native Device Service",
+    "validation": "virtual-device validation",
+    "runtime_identity": {
+      "board": "m5stack-cores3",
+      "commit": "7dfcf70e49b823fc0df33ba2ea5f3861b94b54bf",
+      "binary_sha256": "5c3d56f00fbde26c839a71464c3677d187e1b8bb610809a4085f8dac7081008e",
+      "rom_sha256": "c0ce0f338d1de1bdc6efbef1591779a2a42c1ab7d759d3c6ae8ae63a7dd34cfd"
+    },
+    "recorded_at": "2026-12-11T03:24:20+08:00"
+  },
+  "checks": [
+    {
+      "layer": "transport",
+      "status": "PASS",
+      "detail": "CoreS3 Wi-Fi, DNS and vendor MQTT reply after the first resolver timed out."
+    },
+    {
+      "layer": "device_response",
+      "status": "PASS",
+      "detail": "All resolvers timed out, vendor DNS failed in the same guest and outbound grants were empty."
+    },
+    {
+      "layer": "regression",
+      "status": "PASS",
+      "detail": "Platform 2687 cases including 11 skips, Node 38 contracts, four repository validators and PR scope."
+    },
+    {
+      "layer": "physical",
+      "status": "NOT RUN",
+      "detail": "Same-path CoreS3 virtual-device validation for a host-side DoH change."
+    },
+    {
+      "layer": "cloud_pairing",
+      "status": "NOT RUN",
+      "detail": "The vendor MQTT probe uses an anonymous CONNECT."
+    }
+  ],
+  "evidence": [
+    "evidence/virtual-device-summary.json",
+    "code/mqtt_probe.py"
+  ],
+  "prior_executions": [
+    {
+      "scope": "first service pair",
+      "status": "FAIL",
+      "error": "uiflow_base_not_admitted",
+      "guest": "NOT RUN"
+    },
+    {
+      "scope": "first full platform suite",
+      "status": "FAIL",
+      "error": "OpenAPI inventory SHA mismatch",
+      "tests": 2687,
+      "failed": 1,
+      "skipped": 11
+    },
+    {
+      "scope": "second service pair evidence reader",
+      "status": "FAIL",
+      "error": "Reader used the manifest top level instead of manifest.session; original ZIPs were verified separately"
+    }
+  ]
+}
