@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-10",
+  "kind": "deployment",
+  "overall_status": "PASS",
+  "title": "StopWatch stock-firmware provisioning and save-and-reboot fix live cutover",
+  "source": {
+    "repository": "m5agent/m5stack-esp-emulator",
+    "pull_request": "https://github.com/m5agent/m5stack-esp-emulator/pull/450",
+    "platform_commit": "762f863c2da9ab41ba0fedeb65a7613443630d23",
+    "fork_pull_request": "https://github.com/m5agent/esp32sim/pull/56",
+    "fork_commit": "7d29ed945cec3066def4c1d7b05c6375e34c40d4",
+    "fork_tag": "m5-milestone-stopwatch-reset-20261210"
+  },
+  "release": {
+    "rollout": "762f863c2da9ab41ba0fedeb65a7613443630d23-native-20261210-stopwatch-reset",
+    "previous": "241cb863339f0b4d42d83ce81bcd3ddaa21db4f4-native-20261210-uiflow-cloud",
+    "runtime_binary_sha256": "5bb9be98a923494385ab6bbfb7e6ce7889df20898ed7a94482c43259a91c32ba",
+    "runtime_p4_binary_sha256": "4898c6f20f6853a38b6f9500b7ac2f3ebf5ef8e555426bdfc1ae0d9b2aa4ebeb",
+    "service_patch_sha256": "61b52cbb5f44e96c5c2f48bd98604ccd788772c754342b9046899565e59cabc7",
+    "browser_site_manifest_sha256": "636b67205cb979b2ee99a688cbd2b65f1aaa456f4d2e97667bdca02a0938c1d2",
+    "browser_wasm_sha256": "9919dda3b6ddbfec44643723596487755dd2a71cd28573e675abd34b4ba2cb14",
+    "runtime_asset_files": 561,
+    "browser_site_assets": 2294,
+    "cloud_policy_sha256": "803441ced399d07b5464e196e544bdf51205e85f3f56dfd4388b747e818afdbc",
+    "cloud_official_image_hashes": 136
+  },
+  "hardware": {
+    "kind": "virtual-device",
+    "boards": ["StopWatch", "CoreS3", "NanoC6", "CoreMatrix"],
+    "physical": "NOT RUN"
+  },
+  "firmware": {
+    "stopwatch_demo_plus_v06_opt": "606aac7831cb4ca2bd45fdac40f0755fc918d1c7772caeaafa7965ef72c64bac",
+    "cores3_uiflow2_v2_5_5": "60441fe0dc16ab08865ad3cb4f83bd246a6efae61536103bd915109786bd3833",
+    "nanoc6_uiflow2_v2_5_5": "7f7026279984787095c5a9d5a0d8dc77bcc8fa18f2c3919ef173ca7e825219b9",
+    "corematrix_uiflow2_v2_5_5": "5771534cb16108d9333f62c2e249830f9b6e13811ece472a9f639e9371e3cf38",
+    "cores3_arduino_display": "44c7912db911b32efb994e43bbb4ff7164265111e6c5efcfa8867bd86e2ff4c8"
+  },
+  "checks": [
+    {"name": "rollout assembly and asset verification", "status": "PASS"},
+    {"name": "StopWatch stock-firmware cold-boot provisioning", "status": "PASS"},
+    {"name": "CoreS3 official UIFlow2 default cloud egress", "status": "PASS"},
+    {"name": "NanoC6 official UIFlow2 default cloud egress", "status": "PASS"},
+    {"name": "CoreS3 network:null opt-out", "status": "PASS"},
+    {"name": "CoreS3 Arduino negative control", "status": "PASS"},
+    {"name": "CoreMatrix boot without wireless default", "status": "PASS"},
+    {"name": "catalog 45/44/42/39 contract", "status": "PASS"},
+    {"name": "resident cutover on first apply", "status": "PASS"},
+    {"name": "post-cutover read-only verification", "status": "PASS"},
+    {"name": "StopWatch save-and-reboot reset path on the candidate", "status": "NOT RUN"},
+    {"name": "physical hardware, RF, power, electrical behaviour", "status": "NOT RUN"},
+    {"name": "browser/WASM guest execution on the LAN gateway", "status": "NOT RUN"},
+    {"name": "M5_ESP32SIM_UIFLOW_CLOUD=0 operator opt-out on a live resident", "status": "NOT RUN"},
+    {"name": "full 45-device matrix after cutover", "status": "NOT RUN"}
+  ],
+  "cutover": {
+    "started_at": "2026-12-10T20:12:28+08:00",
+    "finished_at": "2026-12-10T20:12:46+08:00",
+    "status": "APPLIED",
+    "review_control_pid_unchanged": 73288,
+    "listeners": {
+      "18853": {"before_pid": 8763, "after_pid": 47006},
+      "gateway": {"before_pid": 8789, "after_pid": 47097},
+      "8787": {"before_pid": 8809, "after_pid": 47132}
+    },
+    "final_idle": {
+      "18853": {"active_sessions": 0, "leases": 0},
+      "8787": {"active_sessions": 0, "leases": 0}
+    }
+  },
+  "cleanup": {
+    "worktrees_removed": ["stopwatch-review-450", "stopwatch-review-56", "stopwatch-review-base", "stopwatch-reset-runtime"],
+    "branches_deleted": [],
+    "build_scratch_removed": true,
+    "rollouts_unreferenced": 0
+  },
+  "evidence": {
+    "summary": "evidence/summary.json",
+    "candidate_check_sha256": "d9076c79689acbd48d3c4fd2696f491ca84e1368a8803b0b3e391a22d5115925",
+    "cutover_summary_sha256": "4deb0571f161dae9749b83ec606dd4d58081d06748c577ec505379b82fcc1f79"
+  }
+}
