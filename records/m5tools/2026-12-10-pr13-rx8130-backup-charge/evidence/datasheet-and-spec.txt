@@ -1,0 +1,88 @@
+RX8130CE / ToughC5 register and battery facts used in this review
+Collected 2026-12-10. Quotes are excerpts from the cited public sources.
+
+===============================================================================
+1. RX8130CE Control Register 1 (address 0x1F) bit layout
+===============================================================================
+Source: Epson RX8130CE application manual, "13.2.1 Register table" / "Related
+register of Battery backup switchover function", e.g.
+  https://onecall.farnell.com/wcsstore/ExtendedSitesCatalogAssetStore/cms/asset/pdf/common/epson/RX8130CE_en.pdf
+  https://www.manualslib.com/manual/2378576/Epson-Rx8130ce.html?page=41
+
+Address 0x1F "Control Register1":
+  bit7 SMP_TSEL1 | bit6 SMP_TSEL0 | bit5 CHGEN | bit4 INIEN |
+  bit3 (reserved, write 0) | bit2 RSVSEL | bit1 BFVSEL1 | bit0 BFVSEL0
+
+CHGEN description (excerpt):
+  "This bit has to be set to allow charging of a Re-chargeable battery connected
+   to V[BAT]. For non-re-chargeable battery use (default setting): 0.
+   For re-chargeable battery use: 1. In case of re-chargeable battery use, INIEN
+   should be set to 1 to enable SW1, SW2 automatic control.
+   To stop battery charging CHGEN should be reset to 0."
+
+Battery-switchover configuration table (excerpt):
+  INIEN=1, CHGEN=0 -> backup power switchover active, backup battery NOT charged
+                      (non-rechargeable / primary cell)
+  INIEN=1, CHGEN=1 -> backup power switchover active, backup battery charged
+                      (rechargeable / secondary cell)
+  INIEN=0, CHGEN=0 -> no power switchover (power-on reset default)
+
+In short: for a primary cell the correct setting is 0x1F = 0x10 (INIEN only);
+0x1F = 0x30 (INIEN + CHGEN) charges the backup cell.
+
+===============================================================================
+2. M5Tough C5 RTC backup cell
+===============================================================================
+M5Stack official product documentation (en/zh_CN/ja), ToughC5, "Features /
+Clock and Power" and "Specifications":
+  "RTC Clock Battery (CR2032 Coin Cell Battery DC 3V@220mAh)"
+  "RTC Battery Spec: DC 3V@220mAh, Size 20 x 3.2mm"
+  "Battery Socket Spec: SH1.0-2P"
+  https://docs.m5stack.com/en/core/ToughC5
+
+A CR2032 is a primary (non-rechargeable) cell, so CHGEN must be 0.
+
+Schematic/BOM extraction in the documentation source (ToughC5, RTC area):
+  BAT1 = C80909/MS621FE-FL11E  (LCSC C80909 is the rechargeable Seiko MS621FE,
+  3 V / 5.5 mAh)
+  U8 RX8130CE VBAT(10) -> R64 (0R) -> RTC_BAT and BAT1; JP7 = 2-pin RTC backup
+  battery connector on RTC_BAT; C16 1nF.
+  Discrepancy: the BOM symbol names a rechargeable 5.5 mAh cell, while the
+  product spec and M5Unified PR #418 describe a 20 mm CR2032. The populated part
+  was not verified on hardware in this review.
+
+===============================================================================
+3. M5Unified code paths
+===============================================================================
+Pinned by M5Tools platformio.ini: 97d5fa09d6b2713c1cd2fec6be8d697353cc363b
+(2026-08-18, merge of PR #322), src/utility/rtc/RX8130_Class.cpp begin():
+    bool res = bitOn(0x1F, 0x30);
+    res &= writeRegister8(0x30, 0x00);
+    res &= writeRegister8(0x1E, 0x00);
+=> every M5.begin() sets INIEN=1 and CHGEN=1.
+
+M5Unified 0.2.28 (tag 2026-10-25), src/utility/rtc/RX8130_Class.inl begin():
+    std::uint8_t ctrl1 = 0;
+    bool res = readRegister(0x1F, &ctrl1, 1);
+    ctrl1 = (ctrl1 & ~0x20) | 0x10 | (_backup_charge ? 0x20 : 0x00);
+    res = res && writeRegister8(0x1F, ctrl1);
+=> CHGEN follows the constructor option, default false.
+
+M5Unified 0.2.28, src/utility/RTC_Class.inl:
+    case board_t::board_M5ToughC5:  // VBAT: CR2032 primary cell, never charged
+      instance.reset(new RX8130_Class(RX8130_Class::DEFAULT_ADDRESS, 400000, i2c));
+    case board_t::board_M5Tab5:  // VBAT: supercapacitor through 1 kOhm
+      instance.reset(new RX8130_Class(..., i2c, true, false));
+    case board_t::board_M5StampPLC:   // VBAT: rechargeable backup cell
+    case board_t::board_M5StopWatch:  // VBAT: 10 uF capacitor
+    case board_t::board_M5PaperMono:  // VBAT: 1 uF capacitor
+      instance.reset(new RX8130_Class(..., i2c, true));
+
+M5Unified PR #418 "RX8130: do not charge the RTC backup on boards with a
+primary cell" (ainyan03), merged 2026-10-23:
+  https://github.com/m5stack/M5Unified/pull/418
+  Author-reported register readback after boot (their hardware, not this review):
+    ToughC5  0x30 (before) -> 0x10 (after)
+    StopWatch / StamPLC / Tab5 stay 0x30 (rechargeable backups keep charging)
+  Author also notes the bit is stored on VBAT, so an earlier firmware that set
+  it leaves it set until explicitly written.

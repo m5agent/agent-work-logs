@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [M5Tools #13 ToughC5 RX8130 备份充电：上游 M5Unified 已修复](records/m5tools/2026-12-10-pr13-rx8130-backup-charge/README.md)
 - [StopWatch 原版首次配网与保存重启](records/m5stack-esp-emulator/2026-12-10-stopwatch-provisioning/README.md)
 - [NanoC6 BLE 加密 ATT 与错 LTK 负控](records/m5stack-esp-emulator/2026-12-10-c6-ble-encryption/README.md)
 - [原生 UIFlow2 云端出站白名单与复审修复](records/m5stack-esp-emulator/2026-12-10-native-uiflow-cloud/README.md)

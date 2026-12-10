@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-10",
+  "timezone": "Asia/Shanghai",
+  "kind": "pr",
+  "overall_status": "REVIEW",
+  "title": "M5Tools #13: RX8130 backup-charge default on ToughC5 - code-level review, upstream M5Unified #418 already fixes it",
+  "source": {
+    "repository": "m5stack/M5Tools",
+    "pr": "https://github.com/m5stack/M5Tools/pull/13",
+    "pr_author": "weekroom",
+    "state": "OPEN",
+    "language": "en",
+    "head_sha": "d93990d8aa4c2ba09716ad03348347bfc4d6c382",
+    "base_branch": "master",
+    "base_sha": "2d9b8b2edcfe554c36b930f682140fe2c033c468",
+    "created_at": "2026-12-10T08:32:45Z",
+    "comments_before": 0,
+    "reviews_before": 0,
+    "mergeable": "MERGEABLE",
+    "merge_state": "CLEAN",
+    "reply_comment": "PENDING"
+  },
+  "hardware": {
+    "status": "NOT RUN",
+    "reason": "No M5ToughC5 unit is available: the device test center currently exposes matrix, corep4, sticks3, stopwatch and one offline node. The LED flashing and the 0x1F register value could not be observed on a physical ToughC5."
+  },
+  "firmware": {
+    "build": "PASS",
+    "build_detail": "PR head built for m5tools_tough_c5 with the pinned M5Unified 97d5fa09 (0.2.20+sha.97d5fa0), and both m5tools_tough_c5 and m5tools_core2_tough built with m5stack/M5Unified@^0.2.28 (resolved 0.2.29). master without the patch also built for m5tools_tough_c5 with 0.2.29.",
+    "flash": "NOT RUN",
+    "flash_reason": "No ToughC5 target available."
+  },
+  "execution": {
+    "virtual_device": "NOT USED",
+    "virtual_device_reason": "The local Device Service exposes 45 profiles but none for ToughC5/ESP32-C5, and the esp32sim device catalog has no ESP32-C5 machine or ToughC5 board model, so the firmware cannot be booted on a virtual device.",
+    "commands": [
+      "gh pr view 13 --repo m5stack/M5Tools --json number,title,body,state,author,comments,reviews,files,mergeable",
+      "gh pr diff 13 --repo m5stack/M5Tools",
+      "git clone https://github.com/m5stack/M5Unified; git show 97d5fa09:src/utility/rtc/RX8130_Class.cpp",
+      "git show 0.2.28:src/utility/rtc/RX8130_Class.inl; git show 0.2.28:src/utility/RTC_Class.inl",
+      "gh pr view 418 --repo m5stack/M5Unified",
+      "pio run -e m5tools_tough_c5  (PR head, pinned M5Unified 97d5fa09)",
+      "pio run -e m5tools_tough_c5  (PR head, M5Unified ^0.2.28 -> 0.2.29)",
+      "pio run -e m5tools_core2_tough  (PR head, M5Unified ^0.2.28 -> 0.2.29)",
+      "pio run -e m5tools_tough_c5  (master base, M5Unified ^0.2.28 -> 0.2.29, patch removed)",
+      "git apply --check patches/0001-pr13.patch  (on base 2d9b8b2)"
+    ]
+  },
+  "checks": [
+    {
+      "id": "scope-matches-body",
+      "status": "PASS",
+      "detail": "Single file src/src.ino, +40/-0, all inside #if M5TOOLS_TARGET_ESP32C5; adds disableRtcBackupCharge() and calls it right after M5.begin(cfg). No other files touched."
+    },
+    {
+      "id": "root-cause-in-pinned-library",
+      "status": "PASS",
+      "detail": "M5Tools pins M5Unified 97d5fa09 (2026-08-18). Its RX8130_Class::begin() runs bitOn(0x1F, 0x30), setting INIEN (bit4) and CHGEN (bit5) on every M5.begin(); ToughC5 initialises the internal RTC by default."
+    },
+    {
+      "id": "register-semantics",
+      "status": "PASS",
+      "detail": "RX8130CE 0x1F bit5=CHGEN, bit4=INIEN; CHGEN=1 is the rechargeable-backup setting and CHGEN=0 (with INIEN=1) is the primary-cell/switchover setting. Patch computes (ctrl1 | 0x10) & ~0x20 and read-back-verifies CHGEN=0, preserving SMP_TSEL/RSVSEL/BFVSEL."
+    },
+    {
+      "id": "battery-type-source",
+      "status": "PASS",
+      "detail": "Official ToughC5 documentation lists RTC Clock Battery CR2032 3V 220mAh, 20 x 3.2mm (en/zh_CN/ja), i.e. a primary cell. PR body photo and M5Unified #418 describe the same."
+    },
+    {
+      "id": "schematic-bom-discrepancy",
+      "status": "REVIEW",
+      "detail": "The public schematic/BOM extract lists BAT1 = C80909/MS621FE-FL11E, a rechargeable 3V/5.5mAh cell, on RTC_BAT via R64 0R, while the product spec and #418 describe a CR2032. The populated part was not verified on hardware."
+    },
+    {
+      "id": "patch-effect",
+      "status": "PASS",
+      "detail": "Read-modify-write turns 0x1F from 0x30 into 0x10 and does not touch the other Control Register 1 bits; the call runs after M5.begin() and before any other RTC use, so it overrides the library write for the rest of the boot."
+    },
+    {
+      "id": "build-pr-pinned-deps",
+      "status": "PASS",
+      "detail": "pio run -e m5tools_tough_c5 on PR head with M5Unified 0.2.20+sha.97d5fa0: SUCCESS, 2674746 bytes flash (63.8%), RAM 17.4%."
+    },
+    {
+      "id": "upstream-fix-exists",
+      "status": "PASS",
+      "detail": "M5Unified PR #418 (merged 2026-10-23) adds a backup_charge constructor option (default false) and clears CHGEN explicitly in begin(); RTC_Class constructs ToughC5 with the default and comments 'VBAT: CR2032 primary cell, never charged'. Included in tag 0.2.28 (2026-10-25) and later."
+    },
+    {
+      "id": "milestone-tag-date",
+      "status": "PASS",
+      "detail": "M5Unified 0.2.28 tag commit 368ad608, tag date 2026-10-25; the pinned commit 97d5fa09 is 2026-08-18, i.e. before both the fix and the release."
+    },
+    {
+      "id": "build-after-bump",
+      "status": "PASS",
+      "detail": "With lib_deps m5stack/M5Unified@^0.2.28 (resolved 0.2.29), PR head builds m5tools_tough_c5 and m5tools_core2_tough; master base without the patch also builds m5tools_tough_c5. Logs in evidence/build-bump-*.log."
+    },
+    {
+      "id": "patch-apply",
+      "status": "PASS",
+      "detail": "patches/0001-pr13.patch applies cleanly on base 2d9b8b2."
+    },
+    {
+      "id": "hardware-validation",
+      "status": "NOT RUN",
+      "detail": "No ToughC5 unit in the device test center; 0x1F could not be read and the LED symptom could not be reproduced."
+    },
+    {
+      "id": "virtual-device-validation",
+      "status": "NOT RUN",
+      "detail": "No C5/ToughC5 profile in the local Device Service (45 profiles) and no C5 machine or ToughC5 board in esp32sim."
+    },
+    {
+      "id": "post-bump-runtime",
+      "status": "NOT RUN",
+      "detail": "Only build verification; no flash or boot on Core2/Tough/ToughC5 with 0.2.29."
+    }
+  ],
+  "artifacts": [
+    "report.md",
+    "evidence/pr-meta.json",
+    "evidence/commits.txt",
+    "evidence/register-facts.txt",
+    "evidence/datasheet-and-spec.txt",
+    "evidence/build-pr-pinned-c5.log",
+    "evidence/build-bump-pr-c5.log",
+    "evidence/build-bump-pr-core2.log",
+    "evidence/build-bump-base-c5.log",
+    "patches/0001-pr13.patch",
+    "evidence/reply.md"
+  ]
+}
