@@ -1,0 +1,41 @@
+# source: m5stack-schematics-text extraction for Unit CamS3-5MP (U174-B)
+# product_id: unit-cams3-5mp-7f472b7f6963
+# schematic asset sha256: 6d038a57421555617a6e921e34227f68dbaae10a8a25f5e04b8335089d89a9ef
+# Only the camera control / rail facts are reproduced here.
+
+## component.esp32s3-gpio-map (confirmed)
+U5 左侧 pins 4-14 为 GPIO4、5、6、7、15、16、17、18、8、19、20；底部 pins 15-26 为 GPIO3、46、9、10、11、12、13、14、21、47、48、45；右侧 pins 27、31-39 为 GPIO0、38、39、40、41、42、RXD0、TXD0、GPIO2、GPIO1，pins 28-30 GPIO35/36/37 标记未连接。
+attributes: {"left_pins": "4 GPIO4;5 GPIO5;6 GPIO6;7 GPIO7;8 GPIO15;9 GPIO16;10 GPIO17;11 GPIO18;12 GPIO8;13 GPIO19;14 GPIO20", "bottom_pins": "15 GPIO3;16 GPIO46;17 GPIO9;18 GPIO10;19 GPIO11;20 GPIO12;21 GPIO13;22 GPIO14;23 GPIO21;24 GPIO47;25 GPIO48;26 GPIO45", "right_pins": "27 GPIO0;31 GPIO38;32 GPIO39;33 GPIO40;34 GPIO41;35 GPIO42;36 RXD0;37 TXD0;38 GPIO2;39 GPIO1", "nc_pins": "28 GPIO35,29 GPIO36,30 GPIO37"}
+
+## power.camera-one2 (confirmed)
+U3 HX6306P122MR 从 +3V 生成 +1.2V，标称 300mA；输入 C4 22uF、输出 C5 47uF 均接地，+1.2V 连接 U2 DVDD pin 10。
+attributes: {"regulator": "U3 HX6306P122MR", "input": "+3V", "output": "+1.2V", "rated_current_ma": 300, "input_capacitor": "C4 22uF", "output_capacitor": "C5 47uF", "camera_pin": "U2 pin 10 DVDD"}
+
+## power.camera-two8 (confirmed)
+U4 XC6206P282MR 从 +3V 生成 +2.8V，标称 150mA；输入 C6 47uF，输出 C7 100nF、C8 47uF 接地，+2.8V 连接 U2 DOVDD pin 11 与 AVDD pin 4。
+attributes: {"regulator": "U4 XC6206P282MR", "input": "+3V", "output": "+2.8V", "rated_current_ma": 150, "input_capacitor": "C6 47uF", "output_capacitors": "C7 100nF,C8 47uF", "camera_pins": "U2 pin 11 DOVDD,pin 4 AVDD"}
+
+## bus.camera-clock-sync (confirmed)
+U2 PCLK pin 17 经 R3 47Ω 连接 GPIO12，XCLK pin 13 经 R4 47Ω 连接 GPIO11，HREF pin 9 连接 GPIO18，VSYNC pin 7 连接 GPIO42。
+attributes: {"pclk": "U2 pin 17 -> R3 47R -> GPIO12", "xclk": "GPIO11 -> R4 47R -> U2 pin 13", "href": "U2 pin 9 -> GPIO18", "vsync": "U2 pin 7 -> GPIO42"}
+
+## bus.camera-sccb-control (confirmed)
+U2 SIO_C pin 5 连接 GPIO41，SIO_D pin 3 连接 GPIO17，RESET pin 6 连接 GPIO21；PWDN pin 8 通过 R5 10KΩ 接 GND。
+attributes: {"sccb_clock": "U2 pin 5 SIO_C -> GPIO41", "sccb_data": "U2 pin 3 SIO_D -> GPIO17", "reset": "U2 pin 6 RESET -> GPIO21", "power_down": "U2 pin 8 PWDN -> R5 10K -> GND", "address": null}
+
+## power.camera-connector (confirmed)
+U2 AVDD pin 4 与 DOVDD pin 11 接 +2.8V，DVDD pin 10 接 +1.2V，AGND pin 2 与 DGND pin 15 接 GND；pin 1 标 NC。
+attributes: {"avdd": "pin 4 +2.8V", "dovdd": "pin 11 +2.8V", "dvdd": "pin 10 +1.2V", "grounds": "pin 2 AGND,pin 15 DGND", "nc": "pin 1"}
+
+## clock.no-external-crystal (confirmed)
+本页未绘制 ESP32-S3 外部晶振；摄像头 XCLK 由 U5 GPIO11 经 R4 47Ω 输出，PCLK 由摄像头经 R3 47Ω 输入 GPIO12。
+attributes: {"external_mcu_crystal": false, "camera_xclk": "GPIO11 -> R4 47R -> U2 pin 13", "camera_pclk": "U2 pin 17 -> R3 47R -> GPIO12", "frequencies": null}
+
+## protection.none-visible (confirmed)
+本页未显示 J1、P1/P2、TF 卡或摄像头接口的 TVS/ESD、保险丝、反接保护或负载开关；仅显示信号串阻、上拉、滤波和电源去耦。
+attributes: {"tvs_esd_visible": false, "fuse_visible": false, "reverse_protection_visible": false, "load_switch_visible": false, "camera_series_resistors": "R3,R4 47R", "tf_pullups": "R8-R11 10K"}
+
+## sensor.documented-camera (uncertain)
+产品正文称摄像头为 PY260、5MP、最高 2592x1944、88° DFoV、0.6m 固定焦距并支持 JPEG；原理图只显示 U2 FPC-0.5-24P 接口和电气信号，没有传感器型号、分辨率、镜头或输出格式。
+attributes: {"documented_sensor": "PY260", "documented_megapixels": 5, "documented_max_resolution": "2592x1944", "documented_dfov_deg": 88, "documented_fixed_focus_m": 0.6, "documented_output": "JPEG", "schematic_sensor_model": null}
+

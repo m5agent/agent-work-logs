@@ -1,0 +1,192 @@
+# source: https://github.com/espressif/esp32-camera/blob/v2.1.7/sensors/mega_ccm.c
+# reset(), set_framesize(), set_quality(), init(); no register init table is used
+
+static int reset(sensor_t *sensor)
+{
+    int ret;
+    ret = write_reg(sensor->slv_addr, CAMERA_RST_REG, 0x00);
+    ret += write_reg(sensor->slv_addr, CAMERA_RST_REG, 0x01);
+    vTaskDelay(1000 / portTICK_PERIOD_MS);
+    return ret;
+}
+
+...
+static int set_framesize(sensor_t *sensor, framesize_t framesize)
+{
+    ESP_LOGI(TAG, "set_framesize");
+    int ret = 0;
+    if (framesize > FRAMESIZE_5MP) {
+        ESP_LOGW(TAG, "Invalid framesize: %u", framesize);
+        framesize = FRAMESIZE_5MP;
+    }
+    sensor->status.framesize = framesize;
+    uint16_t w = resolution[framesize].width;
+    uint16_t h = resolution[framesize].height;
+    switch (framesize){
+        case FRAMESIZE_QVGA:
+             ret = write_reg(sensor->slv_addr, RESOLUTION_REG, 0x01); //320x240
+             ret += write_reg(sensor->slv_addr, SYSTEM_CLK_DIV_REG, 0x02); // set system clk 
+             ret += write_reg(sensor->slv_addr, SYSTEM_PLL_DIV_REG, 0x01); // set system pll
+        break;
+        case FRAMESIZE_VGA:
+             ret = write_reg(sensor->slv_addr, RESOLUTION_REG, 0x02); //640x480
+             ret += write_reg(sensor->slv_addr, SYSTEM_CLK_DIV_REG, 0x02); // set system clk 
+             ret += write_reg(sensor->slv_addr, SYSTEM_PLL_DIV_REG, 0x01); // set system pll
+        break;
+        case FRAMESIZE_HD:
+            ret = write_reg(sensor->slv_addr, RESOLUTION_REG, 0x03); //1280x720
+            ret += write_reg(sensor->slv_addr, SYSTEM_CLK_DIV_REG, 0x02); // set system clk 
+            ret += write_reg(sensor->slv_addr, SYSTEM_PLL_DIV_REG, 0x01); // set system pll
+        break;
+        case FRAMESIZE_UXGA:
+            ret = write_reg(sensor->slv_addr, RESOLUTION_REG, 0x04); //1600x1200
+            ret += write_reg(sensor->slv_addr, SYSTEM_CLK_DIV_REG, 0x02); // set system clk 
+             ret += write_reg(sensor->slv_addr, SYSTEM_PLL_DIV_REG, 0x01); // set system pll
+        break;
+        case FRAMESIZE_FHD:
+            ret = write_reg(sensor->slv_addr, RESOLUTION_REG, 0x05); //1920x1080
+            ret += write_reg(sensor->slv_addr, SYSTEM_CLK_DIV_REG, 0x02); // set system clk 
+            ret += write_reg(sensor->slv_addr, SYSTEM_PLL_DIV_REG, 0x01); // set system pll
+        break;
+        case FRAMESIZE_5MP:
+            ret = write_reg(sensor->slv_addr, RESOLUTION_REG, 0x06); //2592x1944
+        break;
+        case FRAMESIZE_96X96:
+            ret = write_reg(sensor->slv_addr, RESOLUTION_REG, 0x07); //96x96
+        break;
+        case FRAMESIZE_128X128:
+            ret = write_reg(sensor->slv_addr, RESOLUTION_REG, 0x08); //128x128
+        break;
+        case FRAMESIZE_320X320:
+            ret = write_reg(sensor->slv_addr, RESOLUTION_REG, 0x09); //320x320
+        break;
+         default:
+        ESP_LOGW(TAG, "unsupported framesize");
+        ret = -1;
+        break;
+    }
+    if (ret == 0) {
+        ESP_LOGD(TAG, "Set framesize to: %ux%u", w, h);
+    }
+    return ret;
+}
+
+...
+static int set_quality(sensor_t *sensor, int qs)
+{
+    int ret = 0;
+    ret = write_reg(sensor->slv_addr, IMAGE_QUALITY_REG, qs);
+    if (ret == 0) {
+        sensor->status.quality = qs;
+        ESP_LOGD(TAG, "Set quality to: %d", qs);
+    }
+    return ret;
+}
+
+...
+int esp32_camera_mega_ccm_init(sensor_t *sensor)
+{
+    sensor->init_status = init_status;
+    sensor->reset = reset;
+    sensor->set_pixformat = set_pixformat;
+    sensor->set_framesize = set_framesize;
+    sensor->set_contrast = set_contrast;
+    sensor->set_brightness = set_brightness;
+    sensor->set_saturation = set_saturation;
+    sensor->set_sharpness = set_dummy;
+    sensor->set_denoise = set_dummy;
+    sensor->set_gainceiling = set_gainceiling_dummy;
+    sensor->set_quality = set_quality;
+    sensor->set_colorbar = set_dummy;
+    sensor->set_whitebal = set_dummy;
+    sensor->set_gain_ctrl = set_dummy;
+    sensor->set_exposure_ctrl = set_dummy;
+    sensor->set_hmirror = set_hmirror;
+    sensor->set_vflip = set_vflip;
+
+    sensor->set_aec2 = set_agc_mode;
+    sensor->set_awb_gain = set_dummy;
+    sensor->set_agc_gain = analog_gain;
+    sensor->set_aec_value = exposure_line;
+
+    sensor->set_special_effect = set_special_effect;
+    sensor->set_wb_mode = set_wb_mode;
+    sensor->set_ae_level = set_dummy;
+
+    sensor->set_dcw = set_dummy;
+    sensor->set_bpc = set_dummy;
+    sensor->set_wpc = set_dummy;
+
+    sensor->set_raw_gma = set_dummy;
+    sensor->set_lenc = set_dummy;
+
+    sensor->get_reg = NULL;
+    sensor->set_reg = NULL;
+    sensor->set_res_raw = NULL;
+    sensor->set_pll = NULL;
+    sensor->set_xclk = NULL;
+
+    // No autofocus support
+    sensor->af_is_supported = NULL;
+    sensor->af_init = NULL;
+    sensor->af_set_mode = NULL;
+    sensor->af_trigger = NULL;
+    sensor->af_get_status = NULL;
+    sensor->af_set_manual_position = NULL;
+
+    ESP_LOGD(TAG, "MEGA_CCM Attached");
+    return 0;
+}
+
+# mega_ccm_settings.h:13-17 -- defined and never referenced from mega_ccm.c
+#define REG_DLY 0xffff
+#define REGLIST_TAIL 0x0000
+
+static const uint16_t mega_ccm_default_regs[][2] = {
+    {0x0120,      0x01 }, // JPEG 
+    {0x0121,      0x01 }, // 320X240
+    {REGLIST_TAIL, 0x00},
+};
+
+
+# mega_ccm_regs.h: register map
+/*
+ * MEGA_CCM register definitions.
+ */
+#ifndef __MEGA_CCM_REG_REGS_H__
+#define __MEGA_CCM_REG_REGS_H__
+                
+#define ID_BASE                 	        0x0000
+#define SENSOR_BASE                         0x0100
+#define SYS_CLK_BASE				        0x0200
+#define BYPASS_BASE                         0XFFF0
+
+#define SENSOR_ID_HIGH              ID_BASE | 0x00
+#define SENSOR_ID_LOW               ID_BASE | 0x01
+#define FIRMWARE_VER                ID_BASE | 0x02
+
+#define CAMERA_RST_REG              SENSOR_BASE|0x02
+
+
+#define PIXEL_FMT_REG               SENSOR_BASE|0x20
+#define RESOLUTION_REG              SENSOR_BASE|0x21
+#define BRIGHTNESS_REG              SENSOR_BASE|0x22
+#define CONTRAST_REG              	SENSOR_BASE|0x23
+#define SATURATION_REG              SENSOR_BASE|0x24
+#define EXP_COMPENSATE_REG          SENSOR_BASE|0x25
+#define AWB_MODE_REG                SENSOR_BASE|0x26
+#define SPECIAL_REG                 SENSOR_BASE|0x27
+#define SHARPNESS_REG               SENSOR_BASE|0x28
+#define FOCUS_REG                   SENSOR_BASE|0x29
+#define IMAGE_QUALITY_REG           SENSOR_BASE|0x2A
+#define IMAGE_FLIP_REG           	SENSOR_BASE|0x2B
+#define IMAGE_MIRROR_REG            SENSOR_BASE|0x2C
+
+
+#define AGC_MODE_REG				SENSOR_BASE|0x30
+#define MANUAL_AGC_REG          	SENSOR_BASE|0x31
+#define MANUAL_EXP_H_REG            SENSOR_BASE|0x33
+#define MANUAL_EXP_L_REG            SENSOR_BASE|0x34
+
+
+#define SYSTEM_CLK_DIV_REG 		    SYS_CLK_BASE|0x00

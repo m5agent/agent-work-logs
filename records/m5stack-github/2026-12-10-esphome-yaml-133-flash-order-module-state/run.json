@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-10",
+  "kind": "report",
+  "overall_status": "REVIEW",
+  "title": "esphome-yaml #133: flash-order dependence points at camera-module state, not the YAML",
+  "source": {
+    "issue": "https://github.com/m5stack/esphome-yaml/issues/133",
+    "repository": "m5stack/esphome-yaml",
+    "author": "p0macs",
+    "author_comment_time": "2026-12-10T12:59:32Z",
+    "previous_record": "records/m5stack-github/2026-12-10-esphome-yaml-133-no-soi-decode"
+  },
+  "hardware": {},
+  "firmware": {
+    "board": "unit-cams3-5mp (U174-B)",
+    "soc": "ESP32-S3 (ESP32-S3-WROOM-1-N16R8)",
+    "sensor": "PY260 / PID 0x039e (mega_ccm)",
+    "esphome_version": "2026.11.2",
+    "esp32_camera_driver": "espressif/esp32-camera v2.1.7",
+    "vendor_reference": "m5stack/UnitCamS3-UserDemo main (camera_pins.h, hal_cam.cpp)",
+    "author_runs": [
+      {"config": "QVGA, JPEG, sdkconfig FRAME_SIZE 76800", "observed": "total_cnt 75, Allocating 76800, frames delivered"},
+      {"config": "VGA, JPEG, sdkconfig FRAME_SIZE 307200, fb_count 2", "observed": "total_cnt 300, two Allocating 307200, invalid frame"},
+      {"config": "same image reflashed after a working boot", "observed": "invalid frame"},
+      {"config": "power cycle after a working boot", "observed": "invalid frame"},
+      {"config": "vendor Easyloader image then ESPHome image", "observed": "frames delivered"}
+    ]
+  },
+  "execution": {
+    "environment": "macOS host, read-only source and schematic review; no build, no flash, no device; Device Service /api/v1/devices has 45 profiles, none for unit-cams3-5mp",
+    "task_id": "esphome-yaml-133-flash-order-module-state"
+  },
+  "checks": [
+    {
+      "name": "the JPEG frame-buffer override is really in the running image",
+      "layer": "code",
+      "status": "PASS",
+      "detail": "total_cnt is frame_copy_cnt = recv_size / dma_half_buffer_size (cam_hal.c:466-472) and dma_half_buffer_size is 1024 in JPEG mode, so 75*1024=76800 and 300*1024=307200 match the two Allocating lines; both overrides landed."
+    },
+    {
+      "name": "VGA failure is not a capacity problem",
+      "layer": "code",
+      "status": "PASS",
+      "detail": "the NO-SOI check runs on the first 1024-byte chunk (cam_hal.c:141-166,346-362) before any buffer accounting, and 307200 == 640*480 was honoured; the two Allocating lines are just fb_count=2 (cam_hal.c:497-511), while ESPHome defaults to 1 (esp32_camera.cpp:338)."
+    },
+    {
+      "name": "the working state is carried by the camera module, not by the ESP32",
+      "layer": "code",
+      "status": "REVIEW",
+      "detail": "same image gives both outcomes, so flash/NVS are excluded; a power cycle clears the good state, so PSRAM and RTC memory are excluded, and ESPHome keeps no camera state in RTC memory; the schematic shows the camera rails (+1.2V/+2.8V from +3V via U3/U4) have no load switch and PWDN is tied to GND through R5, so the module is the only remaining carrier."
+    },
+    {
+      "name": "GPIO21 is the module RESET line and only the ESPHome build drives it",
+      "layer": "code",
+      "status": "PASS",
+      "detail": "schematic fact bus.camera-sccb-control: U2 pin 6 RESET -> GPIO21, U2 pin 8 PWDN -> R5 10K -> GND; M5 demo camera_pins.h:42-43 defines PWDN_GPIO_NUM/RESET_GPIO_NUM as -1, so the vendor build never touches GPIO21; ESPHome example sets reset_pin: GPIO21 and esp_camera.c:212-224 pulses it 10 ms low / 10 ms high at every init."
+    },
+    {
+      "name": "mega_ccm has no register init table, so it cannot rebuild the module after a cold reset",
+      "layer": "code",
+      "status": "PASS",
+      "detail": "the driver writes only 0x0102, 0x0120, 0x0121, 0x0200/0x0201, 0x012A and a few image controls (mega_ccm.c:56-63,65-89,91-149,172-181,151-303); mega_ccm_settings.h defines mega_ccm_default_regs but mega_ccm.c never references it; upstream master is byte-identical to v2.1.7 and unchanged since 2024-11-12."
+    },
+    {
+      "name": "is the 10 ms GPIO21 pulse the trigger?",
+      "layer": "code",
+      "status": "NOT RUN",
+      "detail": "needs the author's flash without reset_pin, plus the vendor-image cold-power-cycle control"
+    },
+    {
+      "name": "does the working stream actually apply the author's YAML",
+      "layer": "code",
+      "status": "NOT RUN",
+      "detail": "needs a visible-setting test (e.g. vertical_flip) in the working sequence"
+    },
+    {
+      "name": "hardware reproduction",
+      "layer": "hardware",
+      "status": "NOT RUN",
+      "detail": "no Unit CamS3-5MP on the bench"
+    },
+    {
+      "name": "virtual-device reproduction",
+      "layer": "virtual_device",
+      "status": "NOT RUN",
+      "detail": "no unit-cams3-5mp profile in Device Service (45 profiles; camera boards are only atoms3r-cam and timercamera); the emulator does not model DVP capture"
+    }
+  ],
+  "references": {
+    "upstream": {
+      "esp_camera_c": "https://github.com/espressif/esp32-camera/blob/v2.1.7/driver/esp_camera.c",
+      "cam_hal_c": "https://github.com/espressif/esp32-camera/blob/v2.1.7/driver/cam_hal.c",
+      "mega_ccm_c": "https://github.com/espressif/esp32-camera/blob/v2.1.7/sensors/mega_ccm.c",
+      "mega_ccm_settings_h": "https://github.com/espressif/esp32-camera/blob/v2.1.7/sensors/private_include/mega_ccm_settings.h",
+      "mega_ccm_regs_h": "https://github.com/espressif/esp32-camera/blob/v2.1.7/sensors/private_include/mega_ccm_regs.h",
+      "esphome_esp32_camera": "https://github.com/esphome/esphome/blob/dev/esphome/components/esp32_camera/esp32_camera.cpp",
+      "m5_demo_pins": "https://github.com/m5stack/UnitCamS3-UserDemo/blob/main/firmware/src/hal/cam/camera_pins.h",
+      "m5_demo_hal_cam": "https://github.com/m5stack/UnitCamS3-UserDemo/blob/main/firmware/src/hal/cam/hal_cam.cpp"
+    },
+    "schematic_extract": "m5stack-schematics-text artifacts/facts/unit-cams3-5mp-7f472b7f6963.json (U174-B)"
+  }
+}
