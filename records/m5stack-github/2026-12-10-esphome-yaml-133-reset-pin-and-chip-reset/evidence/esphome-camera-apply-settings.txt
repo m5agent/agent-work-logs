@@ -1,0 +1,17 @@
+esphome/components/esp32_camera/esp32_camera.cpp (2026.11.x) — after
+esp_camera_init() the component applies the YAML image settings through the
+driver's setters:
+
+  :522  s->set_vflip(s, this->vertical_flip_);
+  :523  s->set_hmirror(s, this->horizontal_mirror_);
+  :524  s->set_contrast(s, ...);
+  :526  s->set_saturation(s, ...);
+
+For mega_ccm set_vflip/set_hmirror are real SCCB writes (mega_ccm.c:151-181);
+the dummy setters print "mega_ccm: Unsupported" and return -1 (mega_ccm.c:335-346),
+which is what the author's six "Unsupported" lines are.
+
+Consequence: the author's observation that vertical_flip ON/OFF produce an
+identical picture means at least one of these writes is silently ineffective on
+this module; it cannot be used as proof that the earlier format/size writes
+landed on a cold module.

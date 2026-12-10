@@ -1,0 +1,168 @@
+{
+  "date": "2026-12-10",
+  "validation": "virtual-device validation",
+  "fork": {
+    "repository": "https://github.com/m5agent/esp32sim",
+    "reviewed_head": "0d4c09a983eb3737a9d4431f6806921b6445f481",
+    "merge_commit": "380d20b2f7be3b78f7cd0f404779c021e4029cd3",
+    "merge_tree": "a2cf822660b424076764d136157fd8de932c3865",
+    "head_tree": "a2cf822660b424076764d136157fd8de932c3865",
+    "tag": "m5-milestone-c6-reset-20261210",
+    "tag_object": "683f2aca28cfed9f7279275230a4551b7aca7240"
+  },
+  "platform": {
+    "repository": "https://github.com/m5agent/m5stack-esp-emulator",
+    "base_commit": "762f863c2da9ab41ba0fedeb65a7613443630d23",
+    "reviewed_head": "6a049e0948b31e278485c85f6165c7b4939c7d4a",
+    "repin_commit": "90b7047743421744fa68fbb6eb9a5919f6910cc3"
+  },
+  "runtime": {
+    "built_from": "380d20b2f7be3b78f7cd0f404779c021e4029cd3",
+    "binary_sha256": "736bc17d48bfcd4fd7e05ddadabee450ed17cf0e3ae704deb9093b1d91516d92",
+    "p4_binary_sha256": "b0f7093a636db508a8dd8cdf6027b3664ea36f240fc1d808324412d601e308fd",
+    "service_patch_sha256": "61b52cbb5f44e96c5c2f48bd98604ccd788772c754342b9046899565e59cabc7",
+    "rom_sha256": {
+      "esp32s3_rev0": "c0ce0f338d1de1bdc6efbef1591779a2a42c1ab7d759d3c6ae8ae63a7dd34cfd",
+      "esp32c6_rev0": "788e1d38724aeb8fd974fa10c4a7b089c02627d35342ce84b9e0b12b239f3551",
+      "esp32p4_rev0": "948f2c7d108d04a9c3a982f9c1c498fb17f2c4a68abc51f87782592034d7ce44"
+    },
+    "note": "Bootstrap build in a temporary directory embeds that directory in panic locations, so the binary hash differs from the implementer's 32783a5c for identical source bytes."
+  },
+  "gates": {
+    "cargo_test_release_workspace": {
+      "result": "PASS",
+      "targets": 162,
+      "passed": 2325,
+      "failed": 0,
+      "command": "ESP32SIM_ROM_DIR=<synthetic rom dir> cargo test --locked --release --workspace --no-fail-fast -- --include-ignored --skip external_"
+    },
+    "clippy_native": {
+      "result": "PASS",
+      "command": "cargo clippy --locked --workspace --all-targets -- -D warnings"
+    },
+    "clippy_wasm": {
+      "result": "PASS",
+      "command": "cargo clippy --locked --release --target wasm32-unknown-unknown -p esp32sim-wasm --features jit-tests -- -D warnings"
+    },
+    "platform_unittest": {
+      "result": "PASS",
+      "run": 2682,
+      "skipped": 11,
+      "node": "20.20.2",
+      "python": "3.12.14",
+      "command": "PYTHONPATH=platform/tools python3 -m unittest discover -s platform/tests -p 'test_*.py'"
+    },
+    "node_contracts": {
+      "result": "PASS",
+      "command": "npm run --prefix platform/tests test:contracts"
+    },
+    "validators": {
+      "runtime_coverage": "PASS",
+      "peripheral_catalog": "PASS",
+      "qemu_profiles": "PASS",
+      "project_snapshot": "PASS",
+      "docs_contracts": {
+        "run": 51,
+        "result": "PASS"
+      }
+    },
+    "diff_and_scope": {
+      "git_diff_check": "PASS",
+      "check_pr_scope": {
+        "status": "PASS",
+        "new_evidence_bytes": 12327
+      }
+    }
+  },
+  "guest": [
+    {
+      "case": "nanoc6 RUNTIME-12",
+      "verdict": "PASS",
+      "firmware_input_sha256": "7f7026279984787095c5a9d5a0d8dc77bcc8fa18f2c3919ef173ca7e825219b9",
+      "firmware_effective_sha256": "48071928567eed0d067d5d2cca3c95b652811a332f9d81fe681505099b68f43d",
+      "rom_reset_codes": [1, 12],
+      "serial": [
+        "rst:0x1 (POWERON) -> REVIEW_BEFORE_WIFI True 10.0.2.15",
+        "REVIEW_BEFORE_MQTT 20020005",
+        "rst:0xc (SW_CPU) -> REVIEW_AFTER_WIFI True 10.0.2.15",
+        "REVIEW_AFTER_MQTT 20020005"
+      ],
+      "cloud_egress": ["granted", "granted"],
+      "reset_count": 1,
+      "zip_sha256": "99bf054b6fc1aa70ff2d67c0e02f6f3db83bef33796df4a58d5d1506d9edc598"
+    },
+    {
+      "case": "nesso-n1 default network",
+      "verdict": "PASS",
+      "firmware_input_sha256": "2c97d2af05e487f2c2840edee27d08f779103b5edfbece0ef48b86ddebe58336",
+      "serial": ["REVIEW_BEFORE_WIFI True 10.0.2.15", "REVIEW_BEFORE_MQTT 20020005"],
+      "cloud_egress": "granted",
+      "zip_sha256": "1448930dbef55134d88de71affe3771ea3933a980074461141b7c0bc16090e35"
+    },
+    {
+      "case": "tab5 C6 sidecar default network",
+      "verdict": "PASS",
+      "firmware_input_sha256": "979fb10cf27af7f3211e416531c255ffeaaa3415f22c35f41fa06811149733a8",
+      "serial": ["REVIEW_BEFORE_WIFI True 10.0.2.15"],
+      "cloud_egress": "revoked at boot (executable_flash_modified) in the P4 process; not on the C6 reset path",
+      "zip_sha256": "3e4739cab9a9bfaf1b0ee006b93cd45b14ef1622933e3089ae558026914ffd94"
+    },
+    {
+      "case": "nesso-n1 warm matrix and host power-on",
+      "verdict": "PASS",
+      "firmware_sha256": "7a2295b3d4e23f2591bf20207860275a4269879def774a9299150b3a0d974162",
+      "warm_reboots": 14,
+      "rom_reset_codes": [1, 12, 12, 3, 3, 7, 7, 12, 12, 12, 12, 9, 9, 16, 16],
+      "first_post_reset_boot": "WARM_BOOT count=0 raw=1 idf=1 store=00000000",
+      "zip_sha256": "82009e852d124c073820195322213ffac3434cdb610e5bf2a24b20cabe316683"
+    },
+    {
+      "case": "cores3 warm matrix and host power-on",
+      "verdict": "PASS",
+      "firmware_sha256": "313390c6568eeafaa70a21bf3b05eeaf5fd5a0c8b8e0c44ca98a663404c0b6e5",
+      "warm_reboots": 14,
+      "rom_reset_codes": [1, 12, 12, 3, 3, 7, 7, 12, 12, 12, 12, 9, 9, 16, 16],
+      "first_post_reset_boot": "WARM_BOOT count=0 raw=1 idf=1 store=00000000",
+      "zip_sha256": "02fb041ce2512212ccaf316eca3280b3b8adabb0edb1b57b7f3c579746a2b0eb"
+    },
+    {
+      "case": "nanoc6 zigbee pair",
+      "verdict": "PASS",
+      "coordinator_sha256": "fb98b1a9807d0ef84ba42cabe188eb2cf27ed4ebd144defa5a081f016219b741",
+      "light_sha256": "a736daf26ca51983bf6a9bd30dd79c3148631291edf50acea1b8f29600183504",
+      "notes": "light rebooted at 9.475 s and rejoined; IEEE address matched before and after",
+      "pair_zip_sha256": "c39cc78f38f6f0c2d013475c3829b339e0c6287f57c7177608dfd15db99751db"
+    },
+    {
+      "case": "nanoc6 BLE encrypted ATT",
+      "verdict": "PASS",
+      "firmware_sha256": "f862f4a370b9a71d9e329ca64efc568aef9ea075908a0e9137cae44d259cdeb5",
+      "status": "encrypted_gatt_read",
+      "guest": "server: test bond matched / encryption status=0 / characteristic read",
+      "zip_sha256": "1ef29f83b94d203cc9b78692d0eb1f733a080de011072fc023f69683cdd8132d"
+    },
+    {
+      "case": "nanoc6 BLE mismatched key",
+      "verdict": "PASS",
+      "status": "mismatched_key_rejected",
+      "guest": "server: disconnected reason=573",
+      "zip_sha256": "1e5b0dc821b5e006dae8e079f3460060015fbe1f5e7fc66dff7129796d5b703b"
+    },
+    {
+      "case": "stopwatch saved Wi-Fi reset (S3 cross-family)",
+      "verdict": "PASS",
+      "firmware_sha256": "606aac7831cb4ca2bd45fdac40f0755fc918d1c7772caeaafa7965ef72c64bac",
+      "verifier": "tests/network/stopwatch_provisioning/verify_reconnect.py PASS: one Device Service reset, one guest POWERON, saved STA IP and no guest fault",
+      "cold_zip_sha256": "a2add2ff59e4666b8d113fd6ecc3e44bc757eb202206f5ecef3fd54f918cdfba",
+      "zip_sha256": "81399390fc48c3c2f4b8ca101f27c1d6e5f18f6abac4ec4cd32da3b8416ca282"
+    }
+  ],
+  "redactions": "No host addresses, real MAC addresses, session identifiers or device serial numbers retained. The virtual guest address 10.0.2.15 is the emulator's own fixed address.",
+  "not_run": [
+    "physical hardware and RF",
+    "authenticated UIFlow cloud application session",
+    "P4 and classic ESP32 host power-on domains",
+    "Tab5 executable-flash revocation A/B on the base runtime",
+    "fork wasm build/smoke suite"
+  ]
+}

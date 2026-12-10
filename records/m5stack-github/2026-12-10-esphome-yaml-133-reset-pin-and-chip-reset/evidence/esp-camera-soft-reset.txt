@@ -1,0 +1,28 @@
+esp_camera.c (espressif/esp32-camera v2.1.7) — every esp_camera_init() ends camera_probe()
+with the sensor driver's own reset, independently of config->pin_reset:
+
+  esp_camera.c:273  ESP_LOGD(TAG, "Doing SW reset of sensor");
+  esp_camera.c:274  vTaskDelay(10 / portTICK_PERIOD_MS);
+  esp_camera.c:276  return s_state->sensor.reset(&s_state->sensor);
+
+mega_ccm.c:56-63 — the reset for PID 0x039e is an SCCB write, not a GPIO:
+
+  static int reset(sensor_t *sensor)
+  {
+      int ret;
+      ret = write_reg(sensor->slv_addr, CAMERA_RST_REG, 0x00);
+      ret += write_reg(sensor->slv_addr, CAMERA_RST_REG, 0x01);
+      vTaskDelay(1000 / portTICK_PERIOD_MS);
+      return ret;
+  }
+
+CAMERA_RST_REG = SENSOR_BASE|0x02 = 0x0102 (mega_ccm_regs.h).
+
+Consequence: removing `reset_pin: GPIO21` removes the 10 ms GPIO pulse
+(esp_camera.c:219-222) but not this SCCB 0x0102 0x00/0x01 write, which still runs
+on every boot. Because the author's "Easyloader then ESPHome" boot streams after
+this write, the write demonstrably does not wipe the state that makes the stream
+work.
+
+Source: https://github.com/espressif/esp32-camera/blob/v2.1.7/driver/esp_camera.c
+        https://github.com/espressif/esp32-camera/blob/v2.1.7/sensors/mega_ccm.c

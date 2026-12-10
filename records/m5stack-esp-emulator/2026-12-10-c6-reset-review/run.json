@@ -1,0 +1,140 @@
+{
+  "schema_version": 1,
+  "kind": "report",
+  "date": "2026-12-10",
+  "overall_status": "PASS",
+  "title": "Independent review and merge of the ESP32-C6 reset-domain fix",
+  "source": {
+    "fork_pull_request": "https://github.com/m5agent/esp32sim/pull/57",
+    "fork_reviewed_head": "0d4c09a983eb3737a9d4431f6806921b6445f481",
+    "fork_base": "7d29ed945cec3066def4c1d7b05c6375e34c40d4",
+    "fork_merge_commit": "380d20b2f7be3b78f7cd0f404779c021e4029cd3",
+    "fork_tag": "m5-milestone-c6-reset-20261210",
+    "platform_pull_request": "https://github.com/m5agent/m5stack-esp-emulator/pull/451",
+    "platform_base": "762f863c2da9ab41ba0fedeb65a7613443630d23",
+    "platform_reviewed_head": "6a049e0948b31e278485c85f6165c7b4939c7d4a",
+    "platform_repin_commit": "90b7047743421744fa68fbb6eb9a5919f6910cc3"
+  },
+  "hardware": {
+    "validation": "NOT RUN",
+    "reason": "Virtual-device validation only; no physical board or RF."
+  },
+  "firmware": {
+    "nanoc6_uiflow2": "7f7026279984787095c5a9d5a0d8dc77bcc8fa18f2c3919ef173ca7e825219b9",
+    "nesso_n1_uiflow2": "2c97d2af05e487f2c2840edee27d08f779103b5edfbece0ef48b86ddebe58336",
+    "tab5_uiflow2": "979fb10cf27af7f3211e416531c255ffeaaa3415f22c35f41fa06811149733a8",
+    "warm_reboot_nesso_n1": "7a2295b3d4e23f2591bf20207860275a4269879def774a9299150b3a0d974162",
+    "warm_reboot_cores3": "313390c6568eeafaa70a21bf3b05eeaf5fd5a0c8b8e0c44ca98a663404c0b6e5",
+    "zigbee_coordinator": "fb98b1a9807d0ef84ba42cabe188eb2cf27ed4ebd144defa5a081f016219b741",
+    "zigbee_light": "a736daf26ca51983bf6a9bd30dd79c3148631291edf50acea1b8f29600183504",
+    "ble_server": "f862f4a370b9a71d9e329ca64efc568aef9ea075908a0e9137cae44d259cdeb5",
+    "stopwatch": "606aac7831cb4ca2bd45fdac40f0755fc918d1c7772caeaafa7965ef72c64bac",
+    "report": "evidence/summary.json"
+  },
+  "execution": {
+    "environment": "macOS arm64, Rust 1.100.1, Python 3.12.14, Node 20.20.2, isolated Device Service on ports 19261/19262",
+    "runtime_commit": "380d20b2f7be3b78f7cd0f404779c021e4029cd3",
+    "runtime_binary_sha256": "736bc17d48bfcd4fd7e05ddadabee450ed17cf0e3ae704deb9093b1d91516d92",
+    "p4_binary_sha256": "b0f7093a636db508a8dd8cdf6027b3664ea36f240fc1d808324412d601e308fd",
+    "service_patch_sha256": "61b52cbb5f44e96c5c2f48bd98604ccd788772c754342b9046899565e59cabc7",
+    "validation": "virtual-device validation"
+  },
+  "checks": [
+    {
+      "name": "cargo workspace tests",
+      "result": "PASS",
+      "targets": 162,
+      "passed": 2325,
+      "failed": 0
+    },
+    {
+      "name": "clippy native",
+      "result": "PASS"
+    },
+    {
+      "name": "clippy wasm32",
+      "result": "PASS"
+    },
+    {
+      "name": "platform unittest",
+      "result": "PASS",
+      "run": 2682,
+      "skipped": 11
+    },
+    {
+      "name": "node contracts",
+      "result": "PASS"
+    },
+    {
+      "name": "runtime coverage / peripheral catalog / qemu profiles / project snapshot",
+      "result": "PASS"
+    },
+    {
+      "name": "docs contracts",
+      "result": "PASS",
+      "run": 51
+    },
+    {
+      "name": "git diff --check",
+      "result": "PASS"
+    },
+    {
+      "name": "check_pr_scope",
+      "result": "PASS",
+      "new_evidence_bytes": 12327
+    },
+    {
+      "name": "NanoC6 reassociation after machine.reset",
+      "result": "PASS",
+      "baseline": "FAIL retained in #451"
+    },
+    {
+      "name": "Nesso N1 and CoreS3 warm matrix plus host power-on first boot",
+      "result": "PASS"
+    },
+    {
+      "name": "NanoC6 Zigbee pair and BLE encryption",
+      "result": "PASS"
+    },
+    {
+      "name": "Tab5 C6 sidecar default Wi-Fi",
+      "result": "PASS",
+      "note": "cloud egress revoked at boot by an executable P4 flash write; not on the C6 reset path"
+    },
+    {
+      "name": "StopWatch saved Wi-Fi reset on S3",
+      "result": "PASS"
+    },
+    {
+      "name": "authenticated UIFlow cloud session",
+      "result": "NOT RUN",
+      "reason": "no authorized credentials"
+    },
+    {
+      "name": "P4 and classic power-on domains",
+      "result": "NOT RUN",
+      "reason": "outside this PR"
+    },
+    {
+      "name": "fork wasm build and smoke",
+      "result": "NOT RUN",
+      "reason": "the requested fork gate is cargo test plus native/wasm clippy"
+    },
+    {
+      "name": "Tab5 revocation A/B on the base runtime",
+      "result": "NOT RUN",
+      "reason": "P4-side flash write during boot; the C6 reset path is not involved"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "evidence/summary.json",
+      "sha256": "d66fd77fa4593751ef90c4e814e48db1a425591380719df02a81b0dfa9535322"
+    }
+  ],
+  "notes": [
+    "The reviewed and merged trees are identical (a2cf8226), so the merge changes no bytes.",
+    "RST_ZBMAC/RST_FE/RST_BTBB/RST_ETM from the same MODEM_RST_CONF write remain unmodelled and are recorded as a residual gap.",
+    "The C6 model resets on the set write; the C3 model resets on the clear write. IDF pulses both back to back, so no guest-visible difference."
+  ]
+}

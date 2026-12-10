@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-10",
+  "kind": "report",
+  "overall_status": "REVIEW",
+  "title": "esphome-yaml #133: reset_pin ruled out, cold-boot gap is the module init sequence",
+  "source": {
+    "issue": "https://github.com/m5stack/esphome-yaml/issues/133",
+    "repository": "m5stack/esphome-yaml",
+    "author": "p0macs",
+    "author_comment_time": "2026-12-10T14:34:10Z",
+    "comment_url": "https://github.com/m5stack/esphome-yaml/issues/133#issuecomment-7589433657",
+    "previous_record": "records/m5stack-github/2026-12-10-esphome-yaml-133-flash-order-module-state"
+  },
+  "hardware": {},
+  "firmware": {
+    "board": "unit-cams3-5mp (U174-B)",
+    "soc": "ESP32-S3",
+    "sensor": "PY260 / PID 0x039e (mega_ccm)",
+    "esphome_version": "2026.11.2",
+    "esp32_camera_driver": "espressif/esp32-camera v2.1.7",
+    "author_runs": [
+      {"config": "vendor Easyloader image, power cycle", "observed": "still streams"},
+      {"config": "reset_pin removed, Easyloader then ESPHome", "observed": "streams"},
+      {"config": "reset_pin removed, power cycle", "observed": "invalid frame / NO-SOI"},
+      {"config": "working boot, then 'Reset device' in ESPHome log window", "observed": "invalid frame again"},
+      {"config": "vertical_flip ON vs OFF", "observed": "identical picture position"}
+    ]
+  },
+  "execution": {
+    "environment": "macOS host, read-only source review; no build, no flash, no device; Device Service /api/v1/devices returns 45 profiles, none for unit-cams3-5mp",
+    "task_id": "esphome-yaml-133-reset-pin-and-chip-reset"
+  },
+  "checks": [
+    {
+      "name": "removing reset_pin does not remove the sensor reset path",
+      "layer": "code",
+      "status": "PASS",
+      "detail": "camera_probe() ends with return s_state->sensor.reset(...) (esp_camera.c:276); mega_ccm reset() writes 0x0102 0x00 then 0x01 and waits 1 s (mega_ccm.c:56-63); reset_pin only adds the GPIO pulse at esp_camera.c:219-222."
+    },
+    {
+      "name": "the SCCB 0x0102 write does not erase the state that makes the stream work",
+      "layer": "code",
+      "status": "PASS",
+      "detail": "the successful Easyloader-then-ESPHome boot runs the same write and still streams, so the write cannot be the eraser; power removal is, plus the still-undetermined reset path in the author's item 3."
+    },
+    {
+      "name": "mega_ccm cannot rebuild the module from its power-on state",
+      "layer": "code",
+      "status": "PASS",
+      "detail": "driver writes only 0x0102, 0x0120, 0x0121, 0x0200/0x0201, 0x012A and a few image controls; mega_ccm_default_regs (2 entries) is never referenced; get_reg is NULL, so the module state cannot be read back."
+    },
+    {
+      "name": "vflip ON/OFF proves ESPHome register writes can be ineffective on this module",
+      "layer": "code",
+      "status": "PASS",
+      "detail": "esp32_camera.cpp:522-523 calls set_vflip/set_hmirror, mega_ccm writes 0x012B/0x012C; identical pictures in both settings mean at least one post-init write has no effect, so format/size writes cannot be assumed to have landed on a cold module."
+    },
+    {
+      "name": "was reset_pin still present in the author's item 3",
+      "layer": "code",
+      "status": "NOT RUN",
+      "detail": "needs the author's answer; it decides whether a plain chip reset also loses the state or only the GPIO21 pulse does."
+    },
+    {
+      "name": "does an ESPHome API/OTA restart behave like the dashboard Reset device button",
+      "layer": "hardware",
+      "status": "NOT RUN",
+      "detail": "needs the author's device"
+    },
+    {
+      "name": "hardware reproduction",
+      "layer": "hardware",
+      "status": "NOT RUN",
+      "detail": "no Unit CamS3-5MP on the bench"
+    },
+    {
+      "name": "virtual-device reproduction",
+      "layer": "virtual_device",
+      "status": "NOT RUN",
+      "detail": "no unit-cams3-5mp profile in Device Service (45 profiles; camera boards are only atoms3r-cam and timercamera); the emulator does not model DVP capture"
+    }
+  ],
+  "references": {
+    "upstream": {
+      "esp_camera_c": "https://github.com/espressif/esp32-camera/blob/v2.1.7/driver/esp_camera.c",
+      "mega_ccm_c": "https://github.com/espressif/esp32-camera/blob/v2.1.7/sensors/mega_ccm.c",
+      "mega_ccm_settings_h": "https://github.com/espressif/esp32-camera/blob/v2.1.7/sensors/private_include/mega_ccm_settings.h",
+      "esphome_esp32_camera": "https://github.com/esphome/esphome/blob/dev/esphome/components/esp32_camera/esp32_camera.cpp"
+    }
+  }
+}
