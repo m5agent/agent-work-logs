@@ -83,7 +83,7 @@ ESPHome 缓存中的 7 个 external component 仓库 remote 都是 `m5stack/esph
 
 ## 4. 其它观察（不阻塞）
 
-- 仍有 6 个已登记示例沿用 2026.11 不再接受的旧写法
+- 仍有 7 个已登记示例沿用 2026.11 不再接受的旧写法
   `github://m5stack/esphome-yaml/components`（部分带 `@main`）并保持 `build = false`：
   `atoms3r-cam-example`、`stamp-addon-cam0308`、`stamp-addon-cam3660`、`station-bat-example`、
   `atomic-audio35`、`chain-series`、`switchc6`。同类改写可另开 PR。
