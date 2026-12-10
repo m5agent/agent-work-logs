@@ -1,0 +1,77 @@
+# ESPHome 2026.11.2 + esp32-camera v2.1.7 — how sdkconfig_options and the invalid-frame path work
+# esphome: https://github.com/esphome/esphome/blob/2026.11.2/esphome/components/esp32/__init__.py
+# esphome: https://github.com/esphome/esphome/blob/2026.11.2/esphome/components/esp32_camera/esp32_camera.cpp
+# esp32-camera: https://github.com/espressif/esp32-camera/blob/v2.1.7/driver/esp_camera.c
+# fetched: 2026-12-10 (UTC)
+
+--- esp32/__init__.py:3617-3619 user sdkconfig_options are emitted verbatim (RawSdkconfigValue) ---
+
+    for name, value in conf[CONF_SDKCONFIG_OPTIONS].items():
+        add_idf_sdkconfig_option(name, RawSdkconfigValue(value))
+
+--- esp32/__init__.py:3826-3857 sdkconfig.<name> is rewritten when the option set changes ---
+def _write_sdkconfig():
+    # sdkconfig.{name} stores the real sdkconfig (modified by esp-idf with default)
+    # sdkconfig.{name}.esphomeinternal stores what esphome last wrote
+    # we use the internal one to detect if there were any changes, and if so write them to the
+    # real sdkconfig
+    sdk_path = Path(CORE.relative_build_path(f"sdkconfig.{CORE.name}"))
+    internal_path = Path(
+        CORE.relative_build_path(f"sdkconfig.{CORE.name}.esphomeinternal")
+    )
+
+    want_opts = CORE.data[KEY_ESP32][KEY_SDKCONFIG_OPTIONS]
+    # Include the resolved framework version as a Kconfig comment so a
+    # version switch that happens to leave the option set unchanged still
+    # bumps this file's content -- which is what has_outdated_files()
+    # uses to decide whether to reconfigure.
+    framework_version = CORE.data[KEY_CORE][KEY_FRAMEWORK_VERSION]
+    contents = (
+        f"# ESPHOME_IDF_VERSION={framework_version}\n"
+        + "\n".join(
+            f"{name}={_format_sdkconfig_val(value)}"
+            for name, value in sorted(want_opts.items())
+        )
+        + "\n"
+    )
+
+    if write_file_if_changed(internal_path, contents):
+        # internal changed, update real one
+        write_file_if_changed(sdk_path, contents)
+        if not CORE.using_toolchain_esp_idf:
+            # PIO's dependency tracking under-declares sdkconfig inputs
+            # (ldgen, linker scripts); without a clean the image can be
+            # unbootable (esphome#15336). The esp-idf toolchain tracks
+
+--- esp32_camera.cpp:250-256 invalid frame warning ---
+    return;
+  }
+
+  if (fb == nullptr) {
+    ESP_LOGW(TAG, "Got invalid frame from camera!");
+    xQueueSend(this->framebuffer_return_queue_, &fb, portMAX_DELAY);
+    return;
+
+--- esp_camera.c:338-344 set_framesize failure aborts init ---
+
+    ESP_LOGD(TAG, "Setting frame size to %dx%d", resolution[frame_size].width, resolution[frame_size].height);
+    if (s_state->sensor.set_framesize(&s_state->sensor, frame_size) != 0) {
+        ESP_LOGE(TAG, "Failed to set frame size");
+        err = ESP_ERR_CAMERA_FAILED_TO_SET_FRAME_SIZE;
+        goto fail;
+    }
+
+--- esp_camera.c:360-362 quality applied, then init_status() zeroes status.quality ---
+        s_state->sensor.set_quality(&s_state->sensor, config->jpeg_quality);
+    }
+    s_state->sensor.init_status(&s_state->sensor);
+
+--- esp_camera.c:387-394 4 s frame timeout ---
+#define FB_GET_TIMEOUT (4000 / portTICK_PERIOD_MS)
+
+camera_fb_t *esp_camera_fb_get()
+{
+    if (s_state == NULL) {
+        return NULL;
+    }
+    camera_fb_t *fb = cam_take(FB_GET_TIMEOUT);

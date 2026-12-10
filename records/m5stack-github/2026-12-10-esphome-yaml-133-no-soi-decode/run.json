@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-10",
+  "kind": "report",
+  "overall_status": "REVIEW",
+  "title": "esphome-yaml #133: INFO log pins the frame drop to NO-SOI on the first DMA chunk",
+  "source": {
+    "issue": "https://github.com/m5stack/esphome-yaml/issues/133",
+    "repository": "m5stack/esphome-yaml",
+    "comments": [
+      "https://github.com/m5stack/esphome-yaml/issues/133#issuecomment-7582679185",
+      "https://github.com/m5stack/esphome-yaml/issues/133#issuecomment-7582840670"
+    ],
+    "related_issue": "https://github.com/m5stack/esphome-yaml/issues/91"
+  },
+  "hardware": {},
+  "firmware": {
+    "board": "unit-cams3-5mp (U174-B)",
+    "soc": "ESP32-S3 (chip revision v0.2)",
+    "framework": "esp-idf v5.5.6",
+    "esphome_version": "2026.11.2",
+    "esp32_camera_driver": "espressif/esp32-camera v2.1.7",
+    "idf_console": "USB_SERIAL_JTAG",
+    "configured": {
+      "resolution": "320X240",
+      "pixel_format": "JPEG",
+      "jpeg_quality": 12,
+      "xclk": "20MHz",
+      "log_level": "INFO",
+      "sdkconfig_options": {
+        "CONFIG_CAMERA_JPEG_MODE_FRAME_SIZE_CUSTOM": "y",
+        "CONFIG_CAMERA_JPEG_MODE_FRAME_SIZE": "76800"
+      }
+    },
+    "observed": {
+      "frame_buffer_bytes": 15360,
+      "psram_dma_mode": "disabled",
+      "dma_buffer_size": 16384,
+      "dma_half_buffer_size": 1024,
+      "dma_node_cnt": 16,
+      "frame_copy_cnt": 15
+    }
+  },
+  "execution": {
+    "environment": "macOS host; no build or flash; Device Service /api/v1/devices has 45 profiles, none for unit-cams3-5mp; emulator has no DVP frame model",
+    "task_id": "esphome-yaml-133-no-soi-decode"
+  },
+  "checks": [
+    {
+      "name": "drop reason is NO-SOI, not frame-buffer overflow",
+      "layer": "code",
+      "status": "PASS",
+      "detail": "cam_hal.c:141-166 cam_verify_jpeg_soi() scans the first 1024-byte chunk in the non-PSRAM-DMA path (cam_hal.c:346-362); failure calls ll_cam_stop() and drops the frame. FB-OVF / DMA overflow / GDMA give-up are unconditional ets_printf and absent from the author's INFO log, so overflow and GDMA hang are excluded."
+    },
+    {
+      "name": "author's two '100 additional misses' lines mean ~200 consecutive drops",
+      "layer": "code",
+      "status": "PASS",
+      "detail": "CAM_WARN_THROTTLE prints the first miss and then every 100th (cam_hal.c:117-125); two summaries = counter reached 200."
+    },
+    {
+      "name": "JPEG frame buffer is the QVGA AUTO default, so the sdkconfig override is not in the running image",
+      "layer": "code",
+      "status": "PASS",
+      "detail": "Allocating 15360 = 320*240/5 (cam_hal.c:584-588) and total_cnt 15 = 15360/1024 (cam_hal.c:464); buffer_size 16384 / half 1024 / node_cnt 16 are fixed constants (target/esp32s3/ll_cam.c:546-549)."
+    },
+    {
+      "name": "why the sdkconfig override did not take effect",
+      "layer": "code",
+      "status": "NOT RUN",
+      "detail": "ESPHome 2026.11.2 writes user sdkconfig_options verbatim into sdkconfig.<name> (esp32/__init__.py:3617-3619,3826-3857), so the mechanism should work; distinguishing a stale image from an unresolved Kconfig choice needs the author's sdkconfig.<name>."
+    },
+    {
+      "name": "boot block lines are all normal",
+      "layer": "code",
+      "status": "PASS",
+      "detail": "PID 0x39e MEGA_CCM detected at 0x1f; PSRAM DMA off is the Kconfig default n; the six 'Unsupported' lines are set_dummy/set_gainceiling_dummy no-ops (mega_ccm.c:331-346), not a framesize rejection (which would print 'unsupported framesize' and fail init, esp_camera.c:340-344); the ~1 s gap is reset()'s vTaskDelay(1000) (mega_ccm.c:55-64)."
+    },
+    {
+      "name": "separate H1 (capture starts mid-frame) from H2 (non-JPEG output)",
+      "layer": "code",
+      "status": "NOT RUN",
+      "detail": "needs the author's VGA/q16, XCLK 10MHz and RGB565 runs, plus the corrected Allocating value"
+    },
+    {
+      "name": "hardware reproduction",
+      "layer": "hardware",
+      "status": "NOT RUN",
+      "detail": "no Unit CamS3-5MP on the bench"
+    },
+    {
+      "name": "virtual-device reproduction",
+      "layer": "virtual_device",
+      "status": "NOT RUN",
+      "detail": "no unit-cams3-5mp profile in Device Service (45 profiles); emulator does not model DVP capture"
+    }
+  ],
+  "references": {
+    "previous_record": "records/m5stack-github/2026-12-10-esphome-yaml-133-rom-banner-uart0-console",
+    "earlier_records": [
+      "records/m5stack-github/2026-12-10-esphome-yaml-133-uart0-header",
+      "records/m5stack-github/2026-12-09-esphome-yaml-133-cams3-5mp-invalid-frame"
+    ],
+    "upstream": {
+      "esp32_camera_cam_hal": "https://github.com/espressif/esp32-camera/blob/v2.1.7/driver/cam_hal.c",
+      "esp32_camera_ll_cam_s3": "https://github.com/espressif/esp32-camera/blob/v2.1.7/target/esp32s3/ll_cam.c",
+      "esp32_camera_kconfig": "https://github.com/espressif/esp32-camera/blob/v2.1.7/Kconfig",
+      "esp32_camera_mega_ccm": "https://github.com/espressif/esp32-camera/blob/v2.1.7/sensors/mega_ccm.c",
+      "m5_demo_hal_cam": "https://github.com/m5stack/UnitCamS3-UserDemo/blob/main/firmware/src/hal/cam/hal_cam.cpp",
+      "esphome_esp32": "https://github.com/esphome/esphome/blob/2026.11.2/esphome/components/esp32/__init__.py"
+    }
+  }
+}

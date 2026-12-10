@@ -1,0 +1,45 @@
+# M5 UnitCamS3-UserDemo — camera_config used by the working demo firmware
+# source: https://github.com/m5stack/UnitCamS3-UserDemo/blob/main/firmware/src/hal/cam/hal_cam.cpp
+# source: https://github.com/m5stack/UnitCamS3-UserDemo/blob/main/firmware/src/hal/cam/camera_pins.h
+# fetched: 2026-12-10 (UTC)
+
+--- hal_cam.cpp:56-70 (VGA, JPEG q16, fb_count 2, GRAB_LATEST, reset pin = -1) ---
+    config.pin_pwdn = PWDN_GPIO_NUM;
+    config.pin_reset = RESET_GPIO_NUM;
+    config.xclk_freq_hz = 20000000;
+
+    // config.frame_size = FRAMESIZE_UXGA;
+    config.frame_size = FRAMESIZE_VGA;
+    // config.frame_size = FRAMESIZE_QVGA;
+
+    config.pixel_format = PIXFORMAT_JPEG; // for streaming
+    // config.pixel_format = PIXFORMAT_RGB565; // for face detection/recognition
+    config.grab_mode = CAMERA_GRAB_LATEST;
+    config.fb_location = CAMERA_FB_IN_PSRAM;
+    config.jpeg_quality = 16;
+    config.fb_count = 2;
+
+
+--- camera_pins.h:40-59 (active pin block; the repo reuses CAMERA_MODEL_ESP_EYE for this board).
+    Data lines Y2..Y9 = 6,15,16,7,5,10,4,13 are identical to the ESPHome example;
+    PWDN and RESET are both -1 (the demo does not drive GPIO21). ---
+// #define LED_GPIO_NUM     22
+
+#define PWDN_GPIO_NUM -1
+#define RESET_GPIO_NUM -1
+#define XCLK_GPIO_NUM 11
+#define SIOD_GPIO_NUM 17
+#define SIOC_GPIO_NUM 41
+#define Y9_GPIO_NUM 13
+#define Y8_GPIO_NUM 4
+#define Y7_GPIO_NUM 10
+#define Y6_GPIO_NUM 5
+#define Y5_GPIO_NUM 7
+#define Y4_GPIO_NUM 16
+#define Y3_GPIO_NUM 15
+#define Y2_GPIO_NUM 6
+#define VSYNC_GPIO_NUM 42
+#define HREF_GPIO_NUM 18
+#define PCLK_GPIO_NUM 12
+#define LED_GPIO_NUM 14
+

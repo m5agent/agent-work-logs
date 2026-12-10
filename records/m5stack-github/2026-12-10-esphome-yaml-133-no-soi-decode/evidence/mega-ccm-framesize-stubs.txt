@@ -1,0 +1,85 @@
+# esp32-camera v2.1.7 — MEGA_CCM set_framesize / stubs / init_status
+# source: https://github.com/espressif/esp32-camera/blob/v2.1.7/sensors/mega_ccm.c
+# fetched: 2026-12-10 (UTC)
+
+--- set_framesize, QVGA branch (91-107) ---
+static int set_framesize(sensor_t *sensor, framesize_t framesize)
+{
+    ESP_LOGI(TAG, "set_framesize");
+    int ret = 0;
+    if (framesize > FRAMESIZE_5MP) {
+        ESP_LOGW(TAG, "Invalid framesize: %u", framesize);
+        framesize = FRAMESIZE_5MP;
+    }
+    sensor->status.framesize = framesize;
+    uint16_t w = resolution[framesize].width;
+    uint16_t h = resolution[framesize].height;
+    switch (framesize){
+        case FRAMESIZE_QVGA:
+             ret = write_reg(sensor->slv_addr, RESOLUTION_REG, 0x01); //320x240
+             ret += write_reg(sensor->slv_addr, SYSTEM_CLK_DIV_REG, 0x02); // set system clk 
+             ret += write_reg(sensor->slv_addr, SYSTEM_PLL_DIV_REG, 0x01); // set system pll
+        break;
+--- unsupported branch (139-147) ---
+        break;
+         default:
+        ESP_LOGW(TAG, "unsupported framesize");
+        ret = -1;
+        break;
+    }
+    if (ret == 0) {
+        ESP_LOGD(TAG, "Set framesize to: %ux%u", w, h);
+    }
+--- init_status zeroes status block (306-329) ---
+static int init_status(sensor_t *sensor)
+{
+    sensor->status.brightness = 0;
+    sensor->status.contrast = 0;
+    sensor->status.saturation = 0;
+    sensor->status.sharpness = 0;
+    sensor->status.denoise = 0;
+    sensor->status.ae_level = 0;
+    sensor->status.gainceiling = 0;
+    sensor->status.awb = 0;
+    sensor->status.dcw = 0;
+    sensor->status.agc = 0;
+    sensor->status.aec = 0;
+    sensor->status.hmirror = 0;
+    sensor->status.vflip = 0;
+    sensor->status.colorbar = 0;
+    sensor->status.bpc = 0;
+    sensor->status.wpc = 0;
+    sensor->status.raw_gma = 0;
+    sensor->status.lenc = 0;
+    sensor->status.quality = 0;
+    sensor->status.special_effect = 0;
+    sensor->status.wb_mode = 0;
+    sensor->status.awb_gain = 0;
+--- no-op setters (331-346) ---
+    sensor->status.aec_value = 0;
+    sensor->status.aec2 = 0;
+    return 0;
+}
+
+static int set_dummy(sensor_t *sensor, int val)
+{
+    ESP_LOGW(TAG, "Unsupported");
+    return -1;
+}
+static int set_gainceiling_dummy(sensor_t *sensor, gainceiling_t val)
+{
+    ESP_LOGW(TAG, "Unsupported");
+    return -1;
+}
+
+--- reset(): 1 s delay after register reset (55-64) ---
+
+static int reset(sensor_t *sensor)
+{
+    int ret;
+    ret = write_reg(sensor->slv_addr, CAMERA_RST_REG, 0x00);
+    ret += write_reg(sensor->slv_addr, CAMERA_RST_REG, 0x01);
+    vTaskDelay(1000 / portTICK_PERIOD_MS);
+    return ret;
+}
+
