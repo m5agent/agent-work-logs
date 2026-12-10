@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-11",
+  "kind": "deployment",
+  "overall_status": "PARTIAL",
+  "title": "C6 reset, CoreS3 USB CDC and Tab5 cloud-grant milestone live cutover",
+  "source": {
+    "repository": "m5agent/m5stack-esp-emulator",
+    "platform_commit": "b389de28bfd143d421a01e081a4f787a4fd2322b",
+    "pull_requests": [
+      "https://github.com/m5agent/m5stack-esp-emulator/pull/451",
+      "https://github.com/m5agent/m5stack-esp-emulator/pull/452",
+      "https://github.com/m5agent/m5stack-esp-emulator/pull/453",
+      "https://github.com/m5agent/m5stack-esp-emulator/pull/454"
+    ],
+    "fork_commit": "7dfcf70e49b823fc0df33ba2ea5f3861b94b54bf"
+  },
+  "release": {
+    "rollout": "b389de28bfd143d421a01e081a4f787a4fd2322b-native-20261211-c6reset-cdc-tab5",
+    "previous": "762f863c2da9ab41ba0fedeb65a7613443630d23-native-20261210-stopwatch-reset",
+    "runtime_binary_sha256": "5c3d56f00fbde26c839a71464c3677d187e1b8bb610809a4085f8dac7081008e",
+    "runtime_p4_binary_sha256": "970e9ec49e1595ee7d80b9d429451de6d4d888f3d76a3a5f8b0b7f8195d1ffd8",
+    "service_patch_sha256": "61b52cbb5f44e96c5c2f48bd98604ccd788772c754342b9046899565e59cabc7",
+    "browser_site_manifest_sha256": "3d319a9a531dd4a5a5c731ea6ddbf1040e9385e669408781c8e982aea9a94d34",
+    "browser_wasm_sha256": "e99e0ba66bca01eca1a387ce560139816811f8cb6ebe8547af73ac82462a9cfe",
+    "runtime_asset_files": 561,
+    "runtime_assets_sha256": "4a6b71b06c9f6548c42babd87a4ac6a12d72a43ed6d378aa6fd82176f011c2ae",
+    "browser_site_assets": 2294,
+    "cloud_policy_sha256": "803441ced399d07b5464e196e544bdf51205e85f3f56dfd4388b747e818afdbc",
+    "cloud_official_image_hashes": 136
+  },
+  "hardware": {
+    "kind": "virtual-device",
+    "boards": ["CoreS3", "NanoC6", "Tab5", "CoreMatrix", "StopWatch"],
+    "physical": "NOT RUN"
+  },
+  "firmware": {
+    "stopwatch_demo_plus_v06_opt": "606aac7831cb4ca2bd45fdac40f0755fc918d1c7772caeaafa7965ef72c64bac",
+    "cores3_uiflow2_v2_5_5": "60441fe0dc16ab08865ad3cb4f83bd246a6efae61536103bd915109786bd3833",
+    "nanoc6_uiflow2_v2_5_5": "7f7026279984787095c5a9d5a0d8dc77bcc8fa18f2c3919ef173ca7e825219b9",
+    "tab5_uiflow2_v2_5_5": "979fb10cf27af7f3211e416531c255ffeaaa3415f22c35f41fa06811149733a8",
+    "corematrix_uiflow2_v2_5_5": "5771534cb16108d9333f62c2e249830f9b6e13811ece472a9f639e9371e3cf38",
+    "cores3_arduino_button": "3dfbaaaa1ea168074d284b40b14fc489821162fb211f568a6a52181e54dab69c"
+  },
+  "checks": [
+    {"name": "rollout assembly and asset verification", "status": "PASS"},
+    {"name": "catalog 45/44/42/39 contract", "status": "PASS"},
+    {"name": "CoreS3 official UIFlow2 default cloud egress", "status": "PASS"},
+    {"name": "NanoC6 official UIFlow2 default cloud egress", "status": "PASS"},
+    {"name": "Tab5 official UIFlow2 default cloud egress at boot", "status": "PASS"},
+    {"name": "CoreS3 network:null opt-out", "status": "PASS"},
+    {"name": "CoreS3 Arduino negative control", "status": "PASS"},
+    {"name": "CoreMatrix boot without wireless default", "status": "PASS"},
+    {"name": "NanoC6 guest machine.reset re-association and MQTT", "status": "PASS"},
+    {"name": "CoreS3 stock menu to USB CDC REPL computed value", "status": "PASS"},
+    {"name": "StopWatch stock cold-boot provisioning", "status": "PASS"},
+    {"name": "site network checkbox", "status": "PASS"},
+    {"name": "resident cutover on the second apply", "status": "PASS"},
+    {"name": "post-cutover read-only verification", "status": "PASS"},
+    {"name": "first cutover apply (LAN gateway launchd bootstrap EIO, automatic rollback)", "status": "FAIL"},
+    {"name": "live cloud session on residents with the checked-in dns.google resolver", "status": "NOT RUN"},
+    {"name": "physical hardware, RF, power, electrical behaviour", "status": "NOT RUN"},
+    {"name": "browser/WASM guest execution on the LAN gateway", "status": "NOT RUN"},
+    {"name": "M5_ESP32SIM_UIFLOW_CLOUD=0 operator opt-out on a live resident", "status": "NOT RUN"},
+    {"name": "full 45-device matrix after cutover", "status": "NOT RUN"}
+  ],
+  "candidate_resolver_override": {
+    "variable": "M5_ESP32SIM_UIFLOW_DNS_HTTPS",
+    "value": "https://dns.alidns.com/resolve",
+    "reason": "the host network could not reach the checked-in dns.google resolver during the run; TLS handshakes timed out",
+    "scope": "candidate process environment only; deployed launchers keep the checked-in default"
+  },
+  "cutover": {
+    "started_at": "2026-12-11T02:14:22+08:00",
+    "finished_at": "2026-12-11T02:15:15+08:00",
+    "status": "APPLIED",
+    "attempts": 2,
+    "first_attempt_result": "ROLLED BACK (gateway bootstrap EIO)",
+    "review_control_pid_unchanged": 73288,
+    "listeners": {
+      "18853": {"before_pid": 47006, "after_pid": 4839},
+      "gateway": {"before_pid": 47097, "after_pid": 4867},
+      "8787": {"before_pid": 47132, "after_pid": 4887}
+    },
+    "final_idle": {
+      "18853": {"active_sessions": 0, "leases": 0},
+      "8787": {"active_sessions": 0, "leases": 0}
+    }
+  },
+  "cleanup": {
+    "worktrees_removed": ["runtime-7dfcf70e"],
+    "branches_deleted": [],
+    "build_scratch_removed": true,
+    "rollouts_unreferenced": 0
+  },
+  "evidence": {
+    "summary": "evidence/summary.json",
+    "candidate_check_sha256": "245a1d1901f1c412bc2260e2f7009848254d416e1d268452c05d06c3e998afe7"
+  }
+}
