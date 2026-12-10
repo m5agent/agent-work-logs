@@ -1,0 +1,144 @@
+{
+ "schema_version": 1,
+ "date": "2026-12-11",
+ "kind": "review",
+ "overall_status": "PASS",
+ "title": "Tab5 SC2356 / P4 CSI independent review and merge",
+ "source": {
+  "task": "TAB5-01 independent review and merge",
+  "runtime": {
+   "repository": "m5agent/esp32sim",
+   "pull_request": 62,
+   "base": "10f35f2964bc9ded6345f97a7b117c4c28976f4d",
+   "candidate_head": "6becb4855e32016c284f9ee695c1f9f27b9b21b7",
+   "rebased_head": "cd7478ce33d31a1a529af4883d047b301a12818d",
+   "merge": "505246cfd0cc42090f537bedc526004b29769efb",
+   "tag": "m5-milestone-tab5-csi-20261211"
+  },
+  "platform": {
+   "repository": "m5agent/m5stack-esp-emulator",
+   "pull_request": 460,
+   "base": "b389de28bfd143d421a01e081a4f787a4fd2322b",
+   "candidate_head": "06f08c8c817de6cd837155f18c01904886efab66",
+   "rebased_head": "783a5e9c06918ddb56a895d6f7464a84e2454b96",
+   "merge": "f8419d1c2e0ee3df6df8d4ee6d514321b43c9692",
+   "merged_base": "92f5e0d2286dc9714bb22ecbb60c95faeba4f6fc"
+  }
+ },
+ "hardware": {
+  "validation": "virtual-device validation",
+  "physical_board": "NOT RUN"
+ },
+ "runtime": {
+  "commit": "505246cfd0cc42090f537bedc526004b29769efb",
+  "p4_binary_sha256": "9b6ad2c4ea4cc0d68f375af93ed93e6d1ccf8d718311b55a3159bfc7fa038927",
+  "rom_sha256": "948f2c7d108d04a9c3a982f9c1c498fb17f2c4a68abc51f87782592034d7ce44",
+  "board": "m5stack-tab5-auto"
+ },
+ "firmware": {
+  "idf_commit": "b774170ff46c393eeb5e495ea37936038d3f4f4f",
+  "toolchain": "esp-14.2.0_20260121",
+  "merged_sha256": "3720fe7d864464c157787ee3f0ea37147ab9e19aa5288db872afb42d1348093d",
+  "reproduced_byte_identical": true
+ },
+ "checks": [
+  {
+   "name": "CSI fixture pattern A",
+   "status": "PASS",
+   "crc32": "6ef5091c",
+   "frame_sha256": "668b0a4136236031ec958bd98f9066294fb09fb9fe0e3d2ef06a0de5f6aa7ca5",
+   "zip_sha256": "8d3572d1854d99f73458da1aa974373a577c31f2cdc224f7ded94e1645a1b199"
+  },
+  {
+   "name": "CSI fixture pattern B",
+   "status": "PASS",
+   "crc32": "7c9f530f",
+   "frame_sha256": "38d19b3b39c3e0885b14257b396a653e060146f340499c069499d65f4a877477",
+   "zip_sha256": "1103e8ebc6671c788854a306d6e63229db412112b3098bf6a785d3f7ca3397a7"
+  },
+  {
+   "name": "Tab5 default UIFlow2 boot",
+   "status": "PASS",
+   "cloud_egress": "granted",
+   "frame_sha256": "449ef0a9f9087d2ee872176fc50cd4d97b5a9b8446d2c82e0e667b02ece59e59"
+  },
+  {
+   "name": "M5TabOS 0.9.2 Camera",
+   "status": "PARTIAL",
+   "completed_frames": 0
+  },
+  {
+   "name": "P4 SHA DMA",
+   "status": "NOT RUN",
+   "reason": "SHA DMA input not modelled"
+  },
+  {
+   "name": "Fork workspace tests",
+   "status": "PASS",
+   "passed": 2338,
+   "failed": 0
+  },
+  {
+   "name": "Fork native clippy -D warnings",
+   "status": "PASS"
+  },
+  {
+   "name": "Fork wasm clippy -D warnings",
+   "status": "PASS"
+  },
+  {
+   "name": "External Tab5 CSI golden",
+   "status": "PASS",
+   "passed": 1
+  },
+  {
+   "name": "Platform suite (Node 22)",
+   "status": "PASS",
+   "passed": 2694,
+   "skipped": 11
+  },
+  {
+   "name": "Validators and PR scope",
+   "status": "PASS"
+  },
+  {
+   "name": "Node contracts",
+   "status": "PASS"
+  }
+ ],
+ "findings": [
+  {
+   "area": "runtime",
+   "location": "esp32p4/src/dw_dma.rs:34",
+   "note": "capture ignores BLOCK_TS; a frame longer than the programmed block would overrun the guest buffer. Validated guests program an exact match."
+  },
+  {
+   "area": "runtime",
+   "location": "esp32p4/src/csi.rs:88",
+   "note": "frame delivery accepts one-lane VC0 only; matches Tab5 SC2356."
+  },
+  {
+   "area": "harness",
+   "location": "tests/firmware/tab5_csi/pattern.py:24",
+   "note": "oracle repeats the model's Bayer phase convention; CRC proves the DMA byte path, not the colour phase."
+  },
+  {
+   "area": "runtime",
+   "location": "esp-periph/src/sha.rs:103",
+   "note": "P4 has no SHA DMA service, so SHA_DMA_START leaves SHA_BUSY set; recorded as P4-SHA-DMA."
+  },
+  {
+   "area": "runtime",
+   "location": "esp32p4/src/isp.rs:39",
+   "note": "ISP model has no interrupt source or AE/AWB statistics; M5TabOS Camera stops in the esp_video stream-on sequence; recorded as TAB5-01-ISP."
+  }
+ ],
+ "limits": {
+  "physical": "NOT RUN",
+  "dphy": "NOT RUN",
+  "optics": "NOT RUN",
+  "isp_quality": "NOT RUN",
+  "jpeg": "NOT RUN",
+  "browser_wasm": "NOT RUN"
+ }
+}
