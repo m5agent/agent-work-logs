@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-10",
+  "kind": "pr_review",
+  "overall_status": "PARTIAL",
+  "title": "StackChan #143 break-end pause and speaker-ownership re-verification",
+  "source": {
+    "issue": "",
+    "pull_request": "https://github.com/m5stack/StackChan/pull/143",
+    "repository": "m5stack/StackChan",
+    "base_commit": "28b9f0c8bd6acd81cb3c70f1a93c3e373b39d400"
+  },
+  "hardware": {},
+  "firmware": {
+    "commit": "79330a15f8e1434ac1027951e138cdecc840f40f",
+    "includes": [
+      "0bb9023 fix: end an expired Pomodoro phase before input",
+      "79330a1 fix: share speaker ownership between chime and mic test",
+      "a2ccc37 feat: wait for a nod before focus after a break"
+    ],
+    "soc": "ESP32-S3",
+    "flash_size": 16777216,
+    "app_bytes": 3791280,
+    "assets_bytes": 2455981,
+    "merged_bytes": 12941741,
+    "merged_sha256": "b1e5945ae1a49cca785183a14e45fa66698b48283647d86db13b6ead593d2841",
+    "firmware_id": "dfaca586acc7904dad8bbebb3c4e5b0876ef99ceb33c42aba429411d873f937f",
+    "toolchain": "ESP-IDF v6.1"
+  },
+  "execution": {
+    "environment": "macOS arm64; local Device Service stackchan profile (esp32sim, ILI9342 320x240, BMI270 modelled)",
+    "task_id": "",
+    "session_id": ""
+  },
+  "checks": [
+    {
+      "name": "firmware build",
+      "status": "PASS",
+      "detail": "idf.py build; app 3,791,280 B (0x39d9b0), assets 2,455,981 B, no new warnings"
+    },
+    {
+      "name": "host tests",
+      "status": "PASS",
+      "detail": "ctest build-host-tests: 2/2 (motion_math_test, pomodoro_test), including the tap-at-expiry order case"
+    },
+    {
+      "name": "break end pauses the next work phase",
+      "status": "PASS",
+      "detail": "short break to zero -> 25:00 'Nod to focus' paused on reopen; tap resumes at 24:59 Focus"
+    },
+    {
+      "name": "phase-end chime during break end",
+      "status": "PASS",
+      "detail": "guest 1704067533433 phase chime; I2S TX 24 kHz mono; output enabled 720 ms; no panic; crash.json panic_count 0"
+    },
+    {
+      "name": "tap at the expiry frame",
+      "status": "REVIEW",
+      "detail": "tick-before-input verified in source; exact same-frame tap not forced over HTTP; host test covers the order"
+    },
+    {
+      "name": "speaker ownership between chime and mic test",
+      "status": "REVIEW",
+      "detail": "code-level only: single atomic owner, mic test waits, chime dropped while mic test owns, cleanup skips output disable while chime owns; runtime not run"
+    },
+    {
+      "name": "virtual-device mic test path",
+      "status": "NOT RUN",
+      "detail": "stackchan profile has no microphone model; waveform reads fail with ESP_FAIL and the screen stops accepting Back taps; no speaker PCM capture"
+    },
+    {
+      "name": "physical StackChan/CoreS3",
+      "status": "NOT RUN",
+      "detail": "no physical unit this round"
+    },
+    {
+      "name": "audible chime and acoustic behaviour",
+      "status": "NOT RUN",
+      "detail": "profile has no speaker PCM capture"
+    },
+    {
+      "name": "full 25/5/15 cycle and long-break chime",
+      "status": "NOT RUN",
+      "detail": "only one 5-minute short break observed"
+    }
+  ],
+  "evidence": [
+    "evidence/01-break-04-59.png",
+    "evidence/02-launcher-background.png",
+    "evidence/03-paused-nod-to-focus.png",
+    "evidence/04-focus-after-tap.png",
+    "evidence/serial-breakend-summary.txt",
+    "evidence/crash.json",
+    "evidence/build-summary.txt",
+    "evidence/host-ctest.txt",
+    "evidence/mic-screen-read-failures-summary.txt"
+  ],
+  "notes": [
+    "Evidence class: build + virtual-device validation for the break-end behaviour; code-level verification for the same-frame tap and speaker ownership.",
+    "The 720 ms output-enable window matches the 0.726 s BreakDone PCM rendered at 24 kHz.",
+    "The skipped work round earned no dot, consistent with the earlier 5fe6777 behaviour; the finished-round count is covered by the host test.",
+    "The microphone screen's failed reads are a virtual-profile capability gap, not a change in this PR."
+  ]
+}
