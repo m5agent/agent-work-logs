@@ -18,6 +18,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
+| 2026-12-10 | StackChan | #146 取电口差异：仅底座 USB 口复现，归因转向底座 USB 输入/旋转触点 | `REVIEW`（code-level verification：撤回 FH9261 电芯保护假设；实机/虚拟设备 `NOT RUN`） | [记录](stackchan/2026-12-10-issue-146-followup-duty-cycle/README.md) |
 | 2026-12-10 | ESP Emulator | StopWatch 原版首次配网与保存重启 | PASS（virtual-device validation） | [记录](m5stack-esp-emulator/2026-12-10-stopwatch-provisioning/README.md) |
 | 2026-12-10 | ESP Emulator | NanoC6 BLE 加密 ATT 与错 LTK 负控 | PASS（虚拟设备） | [记录](m5stack-esp-emulator/2026-12-10-c6-ble-encryption/README.md) |
 | 2026-12-10 | ESP Emulator | 原生 UIFlow2 云端出站白名单 | PASS（虚拟设备传输） | [记录](m5stack-esp-emulator/2026-12-10-native-uiflow-cloud/README.md) |

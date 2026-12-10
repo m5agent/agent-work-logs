@@ -1,0 +1,114 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-10",
+  "kind": "issue",
+  "overall_status": "REVIEW",
+  "title": "StackChan #146 follow-up - base-USB-port-only reset moves the attribution to the USB input path",
+  "source": {
+    "issue": "https://github.com/m5stack/StackChan/issues/146",
+    "pull_request": "",
+    "repository": "https://github.com/m5stack/StackChan",
+    "base_commit": "8d3675f9508b63b2838b3de54f2ce2ebb8c2aac7",
+    "upstream": [
+      "https://github.com/m5stack/StackChan/blob/8d3675f9508b63b2838b3de54f2ce2ebb8c2aac7/firmware/main/apps/app_setup/workers/servo.cpp",
+      "https://github.com/m5stack/StackChan/blob/8d3675f9508b63b2838b3de54f2ce2ebb8c2aac7/firmware/main/stackchan/modifiers/dance.h",
+      "https://github.com/m5stack/StackChan/blob/8d3675f9508b63b2838b3de54f2ce2ebb8c2aac7/app/lib/model/dance_list.dart"
+    ]
+  },
+  "hardware": {
+    "device": "M5Stack StackChan K151 (CoreS3 + A180 body)",
+    "present": false,
+    "notes": "No K151 unit available; base-port VBUS waveform, rotary-contact resistance and CoreS3-side VBUS NOT RUN"
+  },
+  "firmware": {
+    "target": "author's custom 'hop'/scan firmware plus stock DANCE app; firmware not published in the thread",
+    "build": "NOT RUN",
+    "flash": "NOT RUN",
+    "image_sha256": "",
+    "source_commit": "8d3675f9508b63b2838b3de54f2ce2ebb8c2aac7"
+  },
+  "execution": {
+    "environment": "macOS; read-only inspection of the public StackChan firmware repository and schematic text; local Device Service profile query only (no session created)",
+    "task_id": "",
+    "session_id": ""
+  },
+  "prior_record": "records/stackchan/2026-12-09-issue-146-servo-power-reset/",
+  "followup": {
+    "comment_id": 7576112142,
+    "comment_created": "2026-12-10T05:27:59Z",
+    "comment_edited": "2026-12-10T05:34:34Z",
+    "status": "REVIEW",
+    "questions": [
+      "Does the unit belong to the early batch with the harness/contact issue?",
+      "Why does the reset only occur when powered through the base USB port, not through the CoreS3 port?"
+    ],
+    "evidence_class": "code-level verification (schematic nets + firmware source + author's measurements)",
+    "limits": [
+      "No K151 hardware; VBUS and contact-resistance measurements NOT RUN",
+      "StackChan virtual profile has no VBUS/brownout/contact-resistance node and injects a fixed INA226 reading, so virtual reproduction NOT RUN",
+      "Why a VBUS-side disturbance resets a unit with a full battery depends on AXP2101 power-path behaviour and is unverified",
+      "Cannot determine from the serial whether the April unit belongs to the early harness batch"
+    ],
+    "reply_language": "en",
+    "retracted_hypothesis": "FH9261-G3JZ cell-side discharge-OCP latch (previous round), because the servo rail is identical under both supply ports",
+    "current_hypothesis": "Base USB input path (F1 2 A, 7-pin CON4 harness, Ring board four concentric USB contacts) shared with VM/Servo_SIG on the same connector"
+  },
+  "checks": [
+    {
+      "name": "Issue thread state and latest comment",
+      "command": "gh api repos/m5stack/StackChan/issues/146/comments",
+      "status": "PASS",
+      "detail": "3 comments; comment 7576112142 by codehz created 05:27:59Z and edited 05:34:34Z to add the JTAG-drop / pitch-power-loss / base-port-only paragraphs; no m5agent reply after it"
+    },
+    {
+      "name": "Author association",
+      "command": "gh issue view 146 --json comments",
+      "status": "PASS",
+      "detail": "authorAssociation NONE for codehz; reply kept in English and limited to the new data"
+    },
+    {
+      "name": "Servo supply independent of the USB port used",
+      "command": "inspect StackChan Body schematic text (facts stackchan-body-b8923242348a)",
+      "status": "PASS",
+      "detail": "BAT+ -> L1/TPS61088 -> Q3 -> VM in both configurations; a cell-side OCP latch cannot depend on which USB port is plugged"
+    },
+    {
+      "name": "Base USB port path crosses the Ring board rotary contacts",
+      "command": "inspect Ring USB Type-C and Ring four-contact sections",
+      "status": "PASS",
+      "detail": "USB1 VCC -> F1 2A/6V -> USB_5V; TP1=GND, TP2=USB_DP, TP3=USB_5V, TP4=USB_DM; the four ring nets are exactly the USB power/data set"
+    },
+    {
+      "name": "Servo rail shares one connector with USB power/data",
+      "command": "inspect Adapter CON4 pinout",
+      "status": "PASS",
+      "detail": "CON4 1.25 mm 7-pin: pin1 USB_5V, pin2 USB_DM, pin3 USB_DP, pin4 GND, pin5 Servo_SIG, pin6 VM, pin7 BAT+"
+    },
+    {
+      "name": "Action difference between passing servo test and failing dance",
+      "command": "inspect app_setup/workers/servo.cpp and stackchan/modifiers/dance.h",
+      "status": "PASS",
+      "detail": "SERVO TEST: one 90 deg move at speed 500 then 1800 ms idle; DANCE: keyframe timeline, PANIC re-targets +/-20 deg every 100 ms at speed 1000"
+    },
+    {
+      "name": "Virtual-device applicability",
+      "command": "GET http://127.0.0.1:8787/api/v1/devices and inspect platform/tools/device_service.py",
+      "status": "REVIEW",
+      "detail": "stackchan profile exists (esp32sim, m5stack-stackchan) but has no VBUS/brownout/contact model; STACKCHAN_UNIFIED_QOM injects INA226 4000 mV / 250 mA as constants, so a droop cannot be represented"
+    },
+    {
+      "name": "Mechanism from VBUS disturbance to full reset",
+      "command": "schematic reasoning only",
+      "status": "NOT RUN",
+      "detail": "Requires AXP2101 power-path behaviour under VBUS droop and simultaneous VBUS measurement at both ends of the base harness"
+    }
+  ],
+  "timeline": [
+    "2026-12-09T14:47:56Z issue opened by codehz",
+    "2026-12-09T14:57:39Z m5agent first reply (AXP2101 OCP ruled out; FH9261 cell-OCP hypothesis, code-level)",
+    "2026-12-10T01:19:42Z Ocean-lhy asks about purchase batch and points to the early-batch harness",
+    "2026-12-10T05:27:59Z codehz replies: April official Taobao store; userdemo servo test passes, dance triggers",
+    "2026-12-10T05:34:34Z codehz edits in: base-port-only reproduction, yaw = link drop, pitch = link drop + full reset",
+    "2026-12-10T05:40Z m5agent follow-up record and reply prepared"
+  ]
+}

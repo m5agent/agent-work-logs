@@ -1,0 +1,81 @@
+# StackChan firmware main @ 8d3675f9508b63b2838b3de54f2ce2ebb8c2aac7 (2026-12-10T10:39:43+08:00)
+# file: firmware/main/apps/app_setup/workers/servo.cpp (excerpt, line numbers preserved)
+
+   283	        _info->setTextAlign(LV_TEXT_ALIGN_CENTER);
+   284	        _info->setText("Preparing...");
+   285
+   286	        auto& motion = GetStackChan().motion();
+   287	        motion.setAutoAngleSyncEnabled(true);
+   288	    }
+   289
+   290	    void update() override
+   291	    {
+   292	        if (_current_step >= _steps.size()) {
+   293	            _is_done = true;
+   294	            return;
+   295	        }
+   296
+   297	        const auto now = GetHAL().millis();
+   298	        if (!_step_started) {
+   299	            run_step(_steps[_current_step]);
+   300	            _step_started    = true;
+   301	            _step_start_tick = now;
+   302	            return;
+   303	        }
+   304
+   305	        if (now - _step_start_tick >= _step_delay_ms) {
+   306	            _current_step++;
+   307	            _step_started = false;
+   308	        }
+   309	    }
+   310
+   311	private:
+   312	    enum class Step {
+   313	        GoHome1,
+   314	        Left90,
+   315	        GoHome2,
+   316	        Right90,
+   317	        GoHome3,
+   318	        Up90,
+   319	        GoHome4,
+   320	    };
+   321
+   322	    void run_step(Step step)
+   323	    {
+   324	        auto& motion = GetStackChan().motion();
+   325	        switch (step) {
+   326	            case Step::GoHome1:
+   327	            case Step::GoHome2:
+   328	            case Step::GoHome3:
+   329	            case Step::GoHome4:
+   330	                _info->setText("Returning to\nthe home position...");
+   331	                motion.goHome(_move_speed);
+   332	                break;
+   333	            case Step::Left90:
+   334	                _info->setText("Moving left...");
+   335	                motion.moveWithSpeed(900, 0, _move_speed);
+   336	                break;
+   337	            case Step::Right90:
+   338	                _info->setText("Moving right...");
+   339	                motion.moveWithSpeed(-900, 0, _move_speed);
+   340	                break;
+   341	            case Step::Up90:
+   342	                _info->setText("Moving up...");
+   343	                motion.moveWithSpeed(0, 900, _move_speed);
+   344	                break;
+   345	        }
+   346	    }
+   347
+   348	    std::unique_ptr<uitk::lvgl_cpp::Container> _panel;
+   349	    std::unique_ptr<uitk::lvgl_cpp::Label> _title;
+   350	    std::unique_ptr<uitk::lvgl_cpp::Label> _info;
+   351	    static constexpr uint32_t _step_delay_ms = 1800;
+   352	    static constexpr int _move_speed         = 500;
+   353	    const std::array<Step, 7> _steps         = {
+   354	        Step::GoHome1, Step::Left90, Step::GoHome2, Step::Right90, Step::GoHome3, Step::Up90, Step::GoHome4,
+   355	    };
+   356	    size_t _current_step      = 0;
+   357	    uint32_t _step_start_tick = 0;
+   358	    bool _step_started        = false;
+   359	};
+   360
