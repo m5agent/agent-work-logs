@@ -13,3 +13,7 @@
 [执行报告](report.md) · [机器记录](run.json) ·
 [会话与哈希](evidence/summary.json) · [MMIO 探针](evidence/probe-summary.json) ·
 [夹具补丁](patches/0001-nanoc6-coex-fixture.patch)
+
+## 校正轮
+
+[以 DHCP ACK 与网关为准的三会话复验](followups/2026-12-11-dhcp-ack-gateway/README.md) · PASS
