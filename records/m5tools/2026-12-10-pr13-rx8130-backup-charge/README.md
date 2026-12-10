@@ -37,6 +37,8 @@
 5. **未复现 LED 闪烁**，也没有在实机上读 0x1F；`0x30 → 0x10` 的实机测量来自 #418 作者，
    不是本次结论。
 
+- 已发布回复：<https://github.com/m5stack/M5Tools/pull/13#issuecomment-7580653797>（1 条，英文；PR 仍 OPEN，未 close、未 push、未改他人代码）。
+
 ## 关键证据
 
 - `evidence/pr-meta.json`：PR 状态、作者、diff 范围、0 评论 0 review、`MERGEABLE/CLEAN`。
