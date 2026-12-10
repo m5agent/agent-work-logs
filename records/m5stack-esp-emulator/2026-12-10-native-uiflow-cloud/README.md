@@ -14,6 +14,7 @@ MQTT CONNACK。CoreS3 的镜像另外获准连接 TCP 80。其他公网地址、
 - [执行过程、限制及测试命令](report.md)
 - [结构化执行记录](run.json)
 - [镜像准入与 DNS 复审修复](followups/2026-12-10-egress-review-fixes/README.md)
+- [第二次独立复审](followups/2026-12-10-second-independent-review/README.md)
 - [脱敏串口与固件、ROM、运行时、证据包哈希](evidence/summary.json)
 
 完整云端配对、云端触发执行、WebREPL 交互、其他机型、线上部署及物理硬件为
