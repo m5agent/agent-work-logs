@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-11",
+  "kind": "pr_review",
+  "overall_status": "PASS",
+  "title": "UIFlow2 云端 DoH 解析器回退独立评审、虚拟设备复测与合并",
+  "source": {
+    "pull_request": "https://github.com/m5agent/m5stack-esp-emulator/pull/456",
+    "repository": "https://github.com/m5agent/m5stack-esp-emulator",
+    "base_commit": "b389de28bfd143d421a01e081a4f787a4fd2322b",
+    "tested_commit": "f3c379f6768c516a7642663e7c08d98f97615d8f",
+    "merge_commit": "d8e29711aeb35050152cd6969711191523a6c081"
+  },
+  "hardware": {},
+  "firmware": {
+    "device": "cores3",
+    "version": "2.5.5",
+    "original_sha256": "60441fe0dc16ab08865ad3cb4f83bd246a6efae61536103bd915109786bd3833",
+    "imported_sha256": "9867ac7fc10f1a419a932c8369c80dbae2aa88faa2d53f22e66dfb2c9620f091"
+  },
+  "execution": {
+    "environment": "macOS arm64；独立本机 Device Service（回环端口未公开）；虚拟设备验证",
+    "validation": "virtual-device validation",
+    "runtime_identity": {
+      "board": "m5stack-cores3",
+      "commit": "7dfcf70e49b823fc0df33ba2ea5f3861b94b54bf",
+      "binary_sha256": "5c3d56f00fbde26c839a71464c3677d187e1b8bb610809a4085f8dac7081008e",
+      "rom_sha256": "c0ce0f338d1de1bdc6efbef1591779a2a42c1ab7d759d3c6ae8ae63a7dd34cfd"
+    }
+  },
+  "checks": [
+    {
+      "layer": "review",
+      "status": "PASS",
+      "detail": "有序解析器、五秒切片、CNAME/公共地址/网关校验、按会话固定、证据序号与单 URL 兼容均符合文档；未发现阻断问题。"
+    },
+    {
+      "layer": "deadline",
+      "status": "PASS",
+      "detail": "三个挂起端点 5.005 s 后无授权；首项挂起 1.877 s 命中第 2 项；前两项挂起 3.437 s 命中第 3 项。"
+    },
+    {
+      "layer": "default_order",
+      "status": "PASS",
+      "detail": "本机默认列表 5 次均 0.228–0.247 s 命中第 1 项；保持 Google、Cloudflare、Alibaba 顺序，切片使顺序只影响启动延迟。"
+    },
+    {
+      "layer": "transport",
+      "status": "PASS",
+      "detail": "默认列表会话 granted、序号 1，来宾 MQTT 回复 20020005。"
+    },
+    {
+      "layer": "device_response",
+      "status": "PASS",
+      "detail": "首项黑洞与三项默认顺序用例均由后续解析器授权（序号 2），来宾回复 20020005。"
+    },
+    {
+      "layer": "negative",
+      "status": "PASS",
+      "detail": "全部黑洞时 denied/dns_unavailable、0 授权，来宾 DOH_DNS_ERROR -202，Wi-Fi 仍关联。"
+    },
+    {
+      "layer": "regression",
+      "status": "PASS",
+      "detail": "平台 2,687 项通过、10 跳过；Node 契约 38 项；四个校验器；diff check 与 PR scope。"
+    },
+    {
+      "layer": "delivery",
+      "status": "PASS",
+      "detail": "PR #456 以 merge commit d8e29711 合并；无需变基；未执行线上部署。"
+    },
+    {
+      "layer": "physical",
+      "status": "NOT RUN",
+      "detail": "主机侧 DoH 查询改动，未做物理设备/RF/功耗验证。"
+    },
+    {
+      "layer": "cloud_pairing",
+      "status": "NOT RUN",
+      "detail": "MQTT 探针使用匿名 CONNECT（0x05 拒绝回包），未验证账号配对与云端下发。"
+    }
+  ],
+  "evidence": [
+    "evidence/summary.json"
+  ],
+  "notes": [
+    "不可用答案（含私有地址）从该解析器整份丢弃并继续下一个候选；固定结果仍失败关闭。",
+    "会话记录在 granted/revoked 时保留 dns_resolver_indices；字段只含一基序号，不含解析器 URL。",
+    "证据 ZIP 只保留在本机缓存，摘要记录字节数与 SHA-256。"
+  ]
+}

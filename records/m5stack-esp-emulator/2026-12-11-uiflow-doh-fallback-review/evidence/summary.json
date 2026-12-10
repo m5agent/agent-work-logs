@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "measurement_date": "2026-12-11",
+  "host": "macOS arm64",
+  "validation": "virtual-device validation (host-side DoH change)",
+  "resolver_latency_seconds": {
+    "service_path_5_tries": {
+      "https://dns.google/resolve": [0.232, 0.218, 0.233, 0.286, 0.237],
+      "https://cloudflare-dns.com/dns-query": [0.215, 0.225, 0.232, 0.223, 0.232],
+      "https://dns.alidns.com/resolve": [0.108, 0.118, 0.121, 0.1, 0.106]
+    },
+    "curl_5_tries": {
+      "https://dns.google/resolve": [0.19, 0.143, 0.134, 0.146, 0.145],
+      "https://cloudflare-dns.com/dns-query": [0.373, 0.163, 0.201, 0.195, 0.201],
+      "https://dns.alidns.com/resolve": [0.036, 0.05, 0.047, 0.051, 0.024]
+    },
+    "dns_google_extra_probes": {"tries": 40, "failures": 0, "range_seconds": [0.134, 0.283]},
+    "answer": "104.208.113.224"
+  },
+  "default_list_runs_seconds": [0.243, 0.228, 0.231, 0.228, 0.247],
+  "default_list_answered_index": 1,
+  "deadline_experiments": [
+    {"resolvers": "3x hanging TLS", "total_seconds": 5.005, "granted": false, "winning_index": null},
+    {"resolvers": "hanging, Cloudflare, Alibaba", "total_seconds": 1.877, "granted": true, "winning_index": 2},
+    {"resolvers": "hanging, hanging, Alibaba", "total_seconds": 3.437, "granted": true, "winning_index": 3}
+  ],
+  "default_order_decision": "keep Google, Cloudflare, Alibaba; per-resolver slices bound a hanging first entry to 1.61 s in the three-entry case and the next resolver still answered within the 5 s cap",
+  "live_cases": [
+    {
+      "case": "default",
+      "resolvers": "policy list (3)",
+      "cloud_egress": {"state": "granted", "dns_resolver_indices": {"uiflow2.m5stack.com": 1}},
+      "network": {"mode": "allowlist", "status": "CONFIGURED"},
+      "grants": [["uiflow2.m5stack.com", 80], ["uiflow2.m5stack.com", 1883]],
+      "serial": ["DOH_WIFI True", "DOH_DNS_A 1", "DOH_MQTT_REPLY 20020005", "DOH_PROBE_DONE"],
+      "evidence_export": {"bytes": 17314, "sha256": "0cd8119ec175df8d9bb1e8887bd39e8357e6e1f6c955d1588ddb7fb18475c014"}
+    },
+    {
+      "case": "unreachable-first",
+      "resolvers": "hanging TLS, Alibaba",
+      "cloud_egress": {"state": "granted", "dns_resolver_indices": {"uiflow2.m5stack.com": 2}},
+      "network": {"mode": "allowlist", "status": "CONFIGURED"},
+      "grants": [["uiflow2.m5stack.com", 80], ["uiflow2.m5stack.com", 1883]],
+      "serial": ["DOH_WIFI True", "DOH_DNS_A 1", "DOH_MQTT_REPLY 20020005", "DOH_PROBE_DONE"],
+      "hanging_endpoint": {"received_tls": true, "closed_seconds": 2.449},
+      "evidence_export": {"bytes": 17300, "sha256": "cc43019c2aff051c33d7e84a2e3accde0b4902ec8879d3cd006037cf059c2922"}
+    },
+    {
+      "case": "all-unreachable",
+      "resolvers": "hanging TLS, hanging TLS",
+      "cloud_egress": {"state": "denied", "reason": "dns_unavailable"},
+      "network": {"mode": "allowlist", "status": "CONFIGURED"},
+      "grants": [],
+      "serial": ["DOH_WIFI True", "DOH_DNS_ERROR -202", "DOH_PROBE_DONE"],
+      "hanging_endpoints": [
+        {"received_tls": true, "closed_seconds": 2.448},
+        {"received_tls": true, "closed_seconds": 2.444}
+      ],
+      "evidence_export": {"bytes": 17230, "sha256": "a5a9c617dc78c6095d5c6c089bca1cabfdbe828e29fa18fb809b2416a8b0b744"}
+    },
+    {
+      "case": "three-entry-default-order-with-hanging-first",
+      "resolvers": "hanging TLS, Cloudflare, Alibaba",
+      "cloud_egress": {"state": "granted", "dns_resolver_indices": {"uiflow2.m5stack.com": 2}},
+      "network": {"mode": "allowlist", "status": "CONFIGURED"},
+      "grants": [["uiflow2.m5stack.com", 80], ["uiflow2.m5stack.com", 1883]],
+      "serial": ["DOH_WIFI True", "DOH_DNS_A 1", "DOH_MQTT_REPLY 20020005", "DOH_PROBE_DONE"],
+      "hanging_endpoint": {"received_tls": true, "closed_seconds": 1.612},
+      "evidence_export": {"bytes": 17312, "sha256": "d567f8b4fa1c5f1110026f838bec943b89ba66772ddb2f38bb6ee3fb0de77b20"}
+    }
+  ],
+  "regression": {
+    "platform_unittest": {"tests": 2687, "status": "OK", "skipped": 10, "seconds": 234.9, "python": "3.13.15"},
+    "node_contracts": {"tests": 38, "status": "PASS", "node": "22.23.5"},
+    "validators": ["RUNTIME_COVERAGE_OK", "PERIPHERAL_CATALOG_OK", "QEMU_PROFILES_OK", "PROJECT_SNAPSHOT_OK"],
+    "git_diff_check": "clean",
+    "check_pr_scope": "PASS (9 blobs)",
+    "pr_checks": "platform-contracts and network-namespace-policy pass (two runs)"
+  },
+  "not_run": [
+    "physical hardware, RF, power, timing",
+    "account pairing and cloud delivery (anonymous MQTT CONNECT only)",
+    "browser-WASM lane",
+    "live deployment or cutover"
+  ]
+}
