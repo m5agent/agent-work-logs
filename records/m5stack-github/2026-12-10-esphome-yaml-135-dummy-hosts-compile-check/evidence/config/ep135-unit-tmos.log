@@ -1,0 +1,120 @@
+INFO ESPHome 2026.11.2
+INFO Reading configuration examples/sensor/unit-tmos.yaml...
+INFO Cloning https://github.com/m5stack/esphome.git@feat-m5stack-unit-tmos
+INFO Fetching feat-m5stack-unit-tmos
+esphome:
+  name: unit-tmos
+  friendly_name: Unit TMOS
+  min_version: 2026.11.0
+  build_path: build/unit-tmos
+  platformio_options: {}
+  build_flags: []
+  environment_variables: {}
+  includes: []
+  includes_c: []
+  libraries: []
+  name_add_mac_suffix: false
+  merge_warnings: true
+  debug_scheduler: false
+  suspend_loop: false
+  areas: []
+  devices: []
+esp32:
+  variant: ESP32S3
+  framework:
+    type: esp-idf
+    version: 5.5.6
+    sdkconfig_options: {}
+    log_level: ERROR
+    advanced:
+      compiler_optimization: SIZE
+      enable_idf_experimental_features: false
+      enable_lwip_assert: true
+      ignore_efuse_custom_mac: false
+      ignore_efuse_mac_crc: false
+      sram1_as_iram: false
+      enable_lwip_dhcp_server: false
+      enable_lwip_mdns_queries: true
+      enable_lwip_bridge_interface: false
+      enable_lwip_tcpip_core_locking: true
+      enable_lwip_check_thread_safety: true
+      disable_libc_locks_in_iram: true
+      disable_vfs_support_termios: true
+      disable_vfs_support_select: true
+      disable_vfs_support_dir: true
+      freertos_in_iram: false
+      ringbuf_in_iram: false
+      heap_in_iram: false
+      execute_from_psram: false
+      loop_task_stack_size: 8192
+      enable_ota_rollback: false
+      enable_ota_downgrade_protection: false
+      use_full_certificate_bundle: false
+      include_builtin_idf_components: []
+      enable_full_printf: false
+      disable_debug_stubs: true
+      disable_ocd_aware: true
+      disable_usb_serial_jtag_secondary: true
+      disable_dev_null_vfs: true
+      disable_mbedtls_peer_cert: true
+      disable_mbedtls_pkcs7: true
+      disable_mbedtls_tls: true
+      disable_mbedtls_tls_server: true
+      disable_mbedtls_tls_extras: true
+      disable_regi2c_in_iram: true
+      adc_oneshot_in_iram: false
+      disable_fatfs: true
+    components: []
+  flash_size: 4MB
+  watchdog_timeout: 5s
+  board: esp32-s3
+  cpu_frequency: 240MHZ
+logger:
+  baud_rate: 115200
+  tx_buffer_size: 512
+  deassert_rts_dtr: false
+  boot_log_buffer_size: 0
+  boot_logs: {}
+  task_log_buffer_size: 768
+  hardware_uart: USB_SERIAL_JTAG
+  level: DEBUG
+  logs: {}
+  runtime_tag_levels: false
+  boot_log_level: WARN
+i2c:
+  - id: i2c_bus
+    sda: 2
+    scl: 1
+    sda_pullup_enabled: true
+    scl_pullup_enabled: true
+    frequency: 50000.0
+    scan: true
+external_components:
+  - source:
+      url: https://github.com/m5stack/esphome.git
+      ref: feat-m5stack-unit-tmos
+      type: git
+    components:
+      - sths34pf80
+    refresh: 1d
+sths34pf80:
+  - i2c_id: i2c_bus
+    pres_flag:
+      name: TMOS Presence Detected
+      disabled_by_default: false
+      icon: mdi:account-check
+    mot_flag:
+      name: TMOS Motion Detected
+      disabled_by_default: false
+      icon: mdi:run-fast
+    presence_threshold: 200
+    motion_threshold: 200
+    presence_hysteresis: 50
+    motion_hysteresis: 50
+    odr: 8
+    update_interval: 1s
+    address: 0x5A
+binary_sensor: []
+sensor: []
+
+INFO Configuration is valid!

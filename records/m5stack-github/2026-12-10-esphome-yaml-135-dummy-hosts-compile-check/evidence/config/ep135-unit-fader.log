@@ -1,0 +1,145 @@
+INFO ESPHome 2026.11.2
+INFO Reading configuration examples/sensor/unit-fader.yaml...
+esphome:
+  name: unit-fader
+  friendly_name: Unit Fader
+  min_version: 2026.11.0
+  build_path: build/unit-fader
+  platformio_options: {}
+  build_flags: []
+  environment_variables: {}
+  includes: []
+  includes_c: []
+  libraries: []
+  name_add_mac_suffix: false
+  merge_warnings: true
+  debug_scheduler: false
+  suspend_loop: false
+  areas: []
+  devices: []
+esp32:
+  variant: ESP32S3
+  framework:
+    type: esp-idf
+    version: 5.5.6
+    sdkconfig_options: {}
+    log_level: ERROR
+    advanced:
+      compiler_optimization: SIZE
+      enable_idf_experimental_features: false
+      enable_lwip_assert: true
+      ignore_efuse_custom_mac: false
+      ignore_efuse_mac_crc: false
+      sram1_as_iram: false
+      enable_lwip_dhcp_server: false
+      enable_lwip_mdns_queries: true
+      enable_lwip_bridge_interface: false
+      enable_lwip_tcpip_core_locking: true
+      enable_lwip_check_thread_safety: true
+      disable_libc_locks_in_iram: true
+      disable_vfs_support_termios: true
+      disable_vfs_support_select: true
+      disable_vfs_support_dir: true
+      freertos_in_iram: false
+      ringbuf_in_iram: false
+      heap_in_iram: false
+      execute_from_psram: false
+      loop_task_stack_size: 8192
+      enable_ota_rollback: false
+      enable_ota_downgrade_protection: false
+      use_full_certificate_bundle: false
+      include_builtin_idf_components: []
+      enable_full_printf: false
+      disable_debug_stubs: true
+      disable_ocd_aware: true
+      disable_usb_serial_jtag_secondary: true
+      disable_dev_null_vfs: true
+      disable_mbedtls_peer_cert: true
+      disable_mbedtls_pkcs7: true
+      disable_mbedtls_tls: true
+      disable_mbedtls_tls_server: true
+      disable_mbedtls_tls_extras: true
+      disable_regi2c_in_iram: true
+      adc_oneshot_in_iram: false
+      disable_fatfs: true
+    components: []
+  flash_size: 4MB
+  watchdog_timeout: 5s
+  board: esp32-s3
+  cpu_frequency: 240MHZ
+logger:
+  baud_rate: 115200
+  tx_buffer_size: 512
+  deassert_rts_dtr: false
+  boot_log_buffer_size: 0
+  boot_logs: {}
+  task_log_buffer_size: 768
+  hardware_uart: USB_SERIAL_JTAG
+  level: DEBUG
+  logs: {}
+  runtime_tag_levels: false
+  boot_log_level: WARN
+sensor:
+  - platform: adc
+    pin:
+      number: 1
+      mode:
+        input: true
+        output: false
+        open_drain: false
+        pullup: false
+        pulldown: false
+      inverted: false
+      ignore_pin_validation_error: false
+      ignore_strapping_warning: false
+      drive_strength: 20.0
+      hold_state: false
+    name: Fader ADC
+    id: fader_adc
+    update_interval: 100ms
+    attenuation: 12db
+    filters:
+      - exponential_moving_average:
+          alpha: 0.2
+          send_every: 15
+          send_first_at: 1
+    disabled_by_default: false
+    force_update: false
+    unit_of_measurement: V
+    accuracy_decimals: 2
+    device_class: voltage
+    state_class: measurement
+    raw: false
+    samples: 1
+    sampling_mode: avg
+light:
+  - platform: esp32_rmt_led_strip
+    channel_colors: GRB
+    pin:
+      number: 2
+      mode:
+        output: true
+        input: false
+        open_drain: false
+        pullup: false
+        pulldown: false
+      inverted: false
+      ignore_pin_validation_error: false
+      ignore_strapping_warning: false
+      drive_strength: 20.0
+      hold_state: false
+    num_leds: 14
+    name: Fader LED Strip
+    id: led_strip
+    chipset: WS2812
+    disabled_by_default: false
+    resume_effect: false
+    gamma_correct: 2.8
+    default_transition_length: 1s
+    flash_transition_length: 0s
+    rmt_symbols: 192
+    use_psram: true
+    reset_high: 0us
+    reset_low: 0us
+
+INFO Configuration is valid!

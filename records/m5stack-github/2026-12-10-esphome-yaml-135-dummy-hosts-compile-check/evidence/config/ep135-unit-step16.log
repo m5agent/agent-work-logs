@@ -1,0 +1,199 @@
+INFO ESPHome 2026.11.2
+INFO Reading configuration examples/sensor/unit-step16.yaml...
+INFO Cloning https://github.com/m5stack/esphome.git@feat-m5stack-unit-step16
+INFO Fetching feat-m5stack-unit-step16
+esphome:
+  name: unit-step16
+  friendly_name: M5Stack Unit 16 Step
+  min_version: 2026.11.0
+  build_path: build/unit-step16
+  platformio_options: {}
+  build_flags: []
+  environment_variables: {}
+  includes: []
+  includes_c: []
+  libraries: []
+  name_add_mac_suffix: false
+  merge_warnings: true
+  debug_scheduler: false
+  suspend_loop: false
+  areas: []
+  devices: []
+esp32:
+  variant: ESP32
+  framework:
+    type: esp-idf
+    version: 5.5.6
+    sdkconfig_options: {}
+    log_level: ERROR
+    advanced:
+      compiler_optimization: SIZE
+      enable_idf_experimental_features: false
+      enable_lwip_assert: true
+      ignore_efuse_custom_mac: false
+      ignore_efuse_mac_crc: false
+      sram1_as_iram: false
+      enable_lwip_dhcp_server: false
+      enable_lwip_mdns_queries: true
+      enable_lwip_bridge_interface: false
+      enable_lwip_tcpip_core_locking: true
+      enable_lwip_check_thread_safety: true
+      disable_libc_locks_in_iram: true
+      disable_vfs_support_termios: true
+      disable_vfs_support_select: true
+      disable_vfs_support_dir: true
+      freertos_in_iram: false
+      ringbuf_in_iram: false
+      heap_in_iram: false
+      execute_from_psram: false
+      loop_task_stack_size: 8192
+      enable_ota_rollback: false
+      enable_ota_downgrade_protection: false
+      use_full_certificate_bundle: false
+      include_builtin_idf_components: []
+      enable_full_printf: false
+      disable_debug_stubs: true
+      disable_ocd_aware: true
+      disable_usb_serial_jtag_secondary: true
+      disable_dev_null_vfs: true
+      disable_mbedtls_peer_cert: true
+      disable_mbedtls_pkcs7: true
+      disable_mbedtls_tls: true
+      disable_mbedtls_tls_server: true
+      disable_mbedtls_tls_extras: true
+      disable_regi2c_in_iram: true
+      adc_oneshot_in_iram: false
+      disable_fatfs: true
+    components: []
+  flash_size: 4MB
+  watchdog_timeout: 5s
+  board: esp32
+  cpu_frequency: 240MHZ
+logger:
+  baud_rate: 115200
+  tx_buffer_size: 512
+  deassert_rts_dtr: false
+  boot_log_buffer_size: 0
+  boot_logs: {}
+  task_log_buffer_size: 768
+  hardware_uart: UART0
+  level: DEBUG
+  logs: {}
+  runtime_tag_levels: false
+  boot_log_level: WARN
+i2c:
+  - id: i2c_bus
+    sda: 26
+    scl: 32
+    sda_pullup_enabled: true
+    scl_pullup_enabled: true
+    frequency: 50000.0
+    scan: true
+external_components:
+  - source:
+      url: https://github.com/m5stack/esphome.git
+      ref: feat-m5stack-unit-step16
+      type: git
+    components:
+      - m5stack_unit_step16
+    refresh: 1d
+m5stack_unit_step16:
+  - id: my_step16
+    i2c_id: i2c_bus
+    address: 0x48
+    led_brightness: 50
+    led_enabled: true
+    rgb_brightness: 50
+    rgb_enabled: true
+    rgb_red: 0
+    rgb_green: 255
+    rgb_blue: 0
+sensor:
+  - platform: m5stack_unit_step16
+    m5stack_unit_step16_id: my_step16
+    name: Encoder Value
+    update_interval: 100ms
+    on_value:
+      - then:
+          - logger.log:
+              format: 'Encoder value changed to: %.0f'
+              args:
+                - !lambda |-
+                  x
+              tag: main
+              level: DEBUG
+    disabled_by_default: false
+    force_update: false
+    unit_of_measurement: steps
+    icon: mdi:rotate-right
+    accuracy_decimals: 0
+    device_class: ''
+    state_class: measurement
+output:
+  - platform: m5stack_unit_step16
+    id: led_brightness_output
+    m5stack_unit_step16_id: my_step16
+    channel: led_brightness
+    zero_means_zero: false
+  - platform: m5stack_unit_step16
+    id: rgb_brightness_output
+    m5stack_unit_step16_id: my_step16
+    channel: rgb_brightness
+    zero_means_zero: false
+  - platform: m5stack_unit_step16
+    id: rgb_red_output
+    m5stack_unit_step16_id: my_step16
+    channel: rgb_red
+    zero_means_zero: false
+  - platform: m5stack_unit_step16
+    id: rgb_green_output
+    m5stack_unit_step16_id: my_step16
+    channel: rgb_green
+    zero_means_zero: false
+  - platform: m5stack_unit_step16
+    id: rgb_blue_output
+    m5stack_unit_step16_id: my_step16
+    channel: rgb_blue
+    zero_means_zero: false
+light:
+  - platform: rgb
+    id: step16_rgb_light
+    name: Step16 RGB Light
+    red: rgb_red_output
+    green: rgb_green_output
+    blue: rgb_blue_output
+    restore_mode: ALWAYS_ON
+    default_transition_length: 0s
+    disabled_by_default: false
+    resume_effect: false
+    gamma_correct: 2.8
+    flash_transition_length: 0s
+  - platform: monochromatic
+    id: step16_led_display
+    name: Step16 LED Display
+    output: led_brightness_output
+    restore_mode: ALWAYS_ON
+    default_transition_length: 0s
+    disabled_by_default: false
+    resume_effect: false
+    gamma_correct: 2.8
+    flash_transition_length: 0s
+number:
+  - platform: template
+    name: RGB Brightness
+    min_value: 0.0
+    max_value: 100.0
+    step: 1.0
+    optimistic: true
+    initial_value: 50.0
+    on_value:
+      - then:
+          - output.set_level:
+              id: rgb_brightness_output
+              level: !lambda |-
+                return x / 100.0;
+    disabled_by_default: false
+    mode: AUTO
+    update_interval: 60s
+
+INFO Configuration is valid!

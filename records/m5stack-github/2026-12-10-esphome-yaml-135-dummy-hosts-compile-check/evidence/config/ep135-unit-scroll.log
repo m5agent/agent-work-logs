@@ -1,0 +1,213 @@
+INFO ESPHome 2026.11.2
+INFO Reading configuration examples/sensor/unit-scroll.yaml...
+INFO Skipping update for https://github.com/m5stack/esphome.git@feat-m5stack-unit-scroll, will refresh on the next run after 23h 55min (refresh: 1d); use refresh: always to update now
+esphome:
+  name: unit-scroll
+  friendly_name: Unit Scroll
+  min_version: 2026.11.0
+  build_path: build/unit-scroll
+  platformio_options: {}
+  build_flags: []
+  environment_variables: {}
+  includes: []
+  includes_c: []
+  libraries: []
+  name_add_mac_suffix: false
+  merge_warnings: true
+  debug_scheduler: false
+  suspend_loop: false
+  areas: []
+  devices: []
+esp32:
+  variant: ESP32S3
+  framework:
+    type: esp-idf
+    version: 5.5.6
+    sdkconfig_options: {}
+    log_level: ERROR
+    advanced:
+      compiler_optimization: SIZE
+      enable_idf_experimental_features: false
+      enable_lwip_assert: true
+      ignore_efuse_custom_mac: false
+      ignore_efuse_mac_crc: false
+      sram1_as_iram: false
+      enable_lwip_dhcp_server: false
+      enable_lwip_mdns_queries: true
+      enable_lwip_bridge_interface: false
+      enable_lwip_tcpip_core_locking: true
+      enable_lwip_check_thread_safety: true
+      disable_libc_locks_in_iram: true
+      disable_vfs_support_termios: true
+      disable_vfs_support_select: true
+      disable_vfs_support_dir: true
+      freertos_in_iram: false
+      ringbuf_in_iram: false
+      heap_in_iram: false
+      execute_from_psram: false
+      loop_task_stack_size: 8192
+      enable_ota_rollback: false
+      enable_ota_downgrade_protection: false
+      use_full_certificate_bundle: false
+      include_builtin_idf_components: []
+      enable_full_printf: false
+      disable_debug_stubs: true
+      disable_ocd_aware: true
+      disable_usb_serial_jtag_secondary: true
+      disable_dev_null_vfs: true
+      disable_mbedtls_peer_cert: true
+      disable_mbedtls_pkcs7: true
+      disable_mbedtls_tls: true
+      disable_mbedtls_tls_server: true
+      disable_mbedtls_tls_extras: true
+      disable_regi2c_in_iram: true
+      adc_oneshot_in_iram: false
+      disable_fatfs: true
+    components: []
+  flash_size: 4MB
+  watchdog_timeout: 5s
+  board: esp32-s3
+  cpu_frequency: 240MHZ
+logger:
+  baud_rate: 115200
+  tx_buffer_size: 512
+  deassert_rts_dtr: false
+  boot_log_buffer_size: 0
+  boot_logs: {}
+  task_log_buffer_size: 768
+  hardware_uart: USB_SERIAL_JTAG
+  level: DEBUG
+  logs: {}
+  runtime_tag_levels: false
+  boot_log_level: WARN
+i2c:
+  - id: i2c_bus
+    sda: 2
+    scl: 1
+    sda_pullup_enabled: true
+    scl_pullup_enabled: true
+    frequency: 50000.0
+    scan: true
+external_components:
+  - source:
+      url: https://github.com/m5stack/esphome.git
+      ref: feat-m5stack-unit-scroll
+      type: git
+    components:
+      - m5stack_unit_scroll
+    refresh: 1d
+m5stack_unit_scroll:
+  - id: my_scroll
+    i2c_id: i2c_bus
+    address: 0x40
+    direction: true
+    rgb_red: 0
+    rgb_green: 255
+    rgb_blue: 0
+globals:
+  - id: scroll_led_enabled
+    type: bool
+    restore_value: false
+    initial_value: 'true'
+interval:
+  - interval: 100ms
+    then:
+      - lambda: !lambda |-
+          static bool last_button = false;
+          static uint16_t last_value = 0;
+          static bool has_last_value = false;
+
+          bool button = false;
+          uint16_t value = 0;
+          if (!id(my_scroll).read_button_state(&button) || !id(my_scroll).read_value(&value))
+            return;
+          bool led_toggled = false;
+          if (button && !last_button) {
+            id(scroll_led_enabled) = !id(scroll_led_enabled);
+            led_toggled = true;
+            if (!id(scroll_led_enabled)) {
+              auto call = id(scroll_rgb_led).turn_off();
+              call.perform();
+            }
+            ESP_LOGI("unit_scroll_demo", "RGB LED is now %s", id(scroll_led_enabled) ? "ON" : "OFF");
+          }
+          last_button = button;
+
+          bool value_changed = !has_last_value || value != last_value;
+
+          uint8_t position = static_cast<uint8_t>(value & 0xFF);
+          uint8_t region = position / 43;
+          uint8_t remainder = (position - (region * 43)) * 6;
+          uint8_t p = 0;
+          uint8_t q = 255 - remainder;
+          uint8_t t = remainder;
+          uint8_t r = 0;
+          uint8_t g = 0;
+          uint8_t b = 0;
+
+          switch (region) {
+            case 0: r = 255; g = t; b = p; break;
+            case 1: r = q; g = 255; b = p; break;
+            case 2: r = p; g = 255; b = t; break;
+            case 3: r = p; g = q; b = 255; break;
+            case 4: r = t; g = p; b = 255; break;
+            default: r = 255; g = p; b = q; break;
+          }
+
+          if (id(scroll_led_enabled) && (value_changed || led_toggled)) {
+            auto call = id(scroll_rgb_led).turn_on();
+            call.set_rgb(r / 255.0f, g / 255.0f, b / 255.0f);
+            call.perform();
+          }
+
+          if (value_changed) {
+            ESP_LOGD("unit_scroll_demo", "Encoder %u -> RGB(%u, %u, %u), RGB LED %s", value, r, g, b,
+                     id(scroll_led_enabled) ? "on" : "off");
+            last_value = value;
+            has_last_value = true;
+          }
+    startup_delay: 0s
+sensor:
+  - platform: m5stack_unit_scroll
+    m5stack_unit_scroll_id: my_scroll
+    id: scroll_encoder_value
+    name: Encoder Value
+    update_interval: 100ms
+    disabled_by_default: false
+    force_update: false
+    unit_of_measurement: steps
+    icon: mdi:rotate-right
+    accuracy_decimals: 0
+    device_class: ''
+    state_class: measurement
+output:
+  - platform: m5stack_unit_scroll
+    id: scroll_rgb_red_output
+    m5stack_unit_scroll_id: my_scroll
+    channel: rgb_red
+    zero_means_zero: false
+  - platform: m5stack_unit_scroll
+    id: scroll_rgb_green_output
+    m5stack_unit_scroll_id: my_scroll
+    channel: rgb_green
+    zero_means_zero: false
+  - platform: m5stack_unit_scroll
+    id: scroll_rgb_blue_output
+    m5stack_unit_scroll_id: my_scroll
+    channel: rgb_blue
+    zero_means_zero: false
+light:
+  - platform: rgb
+    id: scroll_rgb_led
+    name: RGB LED
+    red: scroll_rgb_red_output
+    green: scroll_rgb_green_output
+    blue: scroll_rgb_blue_output
+    restore_mode: ALWAYS_OFF
+    default_transition_length: 0s
+    disabled_by_default: false
+    resume_effect: false
+    gamma_correct: 2.8
+    flash_transition_length: 0s
+
+INFO Configuration is valid!

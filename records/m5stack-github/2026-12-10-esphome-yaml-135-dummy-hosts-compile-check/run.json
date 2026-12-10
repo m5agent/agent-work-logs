@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-10",
+  "kind": "pr_review",
+  "overall_status": "PASS",
+  "title": "esphome-yaml #135 unit/module examples on dummy compile hosts",
+  "source": {
+    "pr": "https://github.com/m5stack/esphome-yaml/pull/135",
+    "repository": "m5stack/esphome-yaml",
+    "head_repo": "parker-int64/esphome-yaml",
+    "head_commit": "00b5222",
+    "base": "m5stack/esphome-yaml@main"
+  },
+  "hardware": {},
+  "firmware": {
+    "esphome_version": "2026.11.2",
+    "esphome_image": "ghcr.io/esphome/esphome:2026.11.2@sha256:1898bdecfa289519a5a345178f33a10b9d90fee0600d85349660733098bd1e70",
+    "idf_version": "5.5.6",
+    "targets": ["esp32-idf", "esp32-s3-idf"]
+  },
+  "execution": {
+    "environment": "macOS host; python 3.13 venv; pip esphome 2026.11.2; no LAN services or devices used",
+    "task_id": "esphome-yaml-135-dummy-hosts-compile-check"
+  },
+  "checks": [
+    {
+      "name": "esphome config on all nine examples",
+      "layer": "host",
+      "status": "PASS",
+      "detail": "9/9 'Configuration is valid!', zero WARNING/ERROR lines; logs under evidence/config/"
+    },
+    {
+      "name": "esphome compile unit-encoder (esp32-idf)",
+      "layer": "host",
+      "status": "PASS",
+      "detail": "RAM 22068 B / flash 219635 B, identical to the PR table"
+    },
+    {
+      "name": "esphome compile unit-tmos (esp32-s3-idf, external sths34pf80)",
+      "layer": "host",
+      "status": "PASS",
+      "detail": "RAM 50467 B / flash 238963 B, identical to the PR table"
+    },
+    {
+      "name": "external components resolve to declared branches",
+      "layer": "code",
+      "status": "PASS",
+      "detail": "fece394 encoder, 53eeedb joystick2, 170a9e8 scroll, fcb26d1 step16, 296ace1 tmos, 31a0c21 acmeasure, d022d6e dual-kmeter; each branch has tests/components/<name>/"
+    },
+    {
+      "name": "CI target discovery and change triggers",
+      "layer": "host",
+      "status": "PASS",
+      "detail": "discover --set examples -> 14 targets; common/hosts/ change -> all 14; single example change -> 1"
+    },
+    {
+      "name": "PR CI actually runs for this branch",
+      "layer": "code",
+      "status": "FAIL",
+      "detail": "all jobs skipped: workflow requires pull_request.head.repo.full_name == github.repository, branch is in a fork"
+    },
+    {
+      "name": "hardware run",
+      "layer": "hardware",
+      "status": "NOT RUN",
+      "detail": "these configs are compile tests with no Wi-Fi/API/OTA; they are not meant to be flashed"
+    },
+    {
+      "name": "virtual-device run",
+      "layer": "virtual",
+      "status": "NOT RUN",
+      "detail": "change is YAML/CI only and does not alter the firmware runtime path"
+    },
+    {
+      "name": "dual KMeter channel polling on hardware",
+      "layer": "hardware",
+      "status": "NOT RUN",
+      "detail": "flagged by the PR itself; shared channel-select register needs a real module"
+    }
+  ],
+  "links": {
+    "record": "records/m5stack-github/2026-12-10-esphome-yaml-135-dummy-hosts-compile-check/README.md",
+    "reply": "pending"
+  }
+}
