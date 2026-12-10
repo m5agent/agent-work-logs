@@ -1,0 +1,65 @@
+# espressif/esp32-camera v2.1.7 — log gating in cam_hal.c
+source: https://github.com/espressif/esp32-camera/tree/v2.1.7 (commit 202df95d7b1dc72e9303ad78f47b8dc9f339e6a1)
+sha256(cam_hal.c): d74ee1f64f28dc61bf64e0a43cf0074011686e5b91c1bc9cd8549e143cd63f80
+
+## lines 44-48: ETS printf macro (only disabled by LOG_DEFAULT_LEVEL_NONE)
+#if CONFIG_LOG_DEFAULT_LEVEL_NONE
+#define ESP_CAMERA_ETS_PRINTF(f, ...)
+#else
+#define ESP_CAMERA_ETS_PRINTF(f, ...) ets_printf(f, ##__VA_ARGS__)
+#endif
+
+## lines 118-130: CAM_WARN_THROTTLE compiled out when CONFIG_LOG_DEFAULT_LEVEL < 2
+#if CONFIG_LOG_DEFAULT_LEVEL >= 2
+#define CAM_WARN_THROTTLE(counter, first)                                  \
+    do {                                                                  \
+        if (++(counter) == 1) {                                           \
+            ESP_CAMERA_ETS_PRINTF(DRAM_STR("cam_hal: %s\r\n"), first);        \
+        } else if ((counter) % 100 == 0) {                                \
+            ESP_CAMERA_ETS_PRINTF(DRAM_STR("cam_hal: %s - 100 additional misses\r\n"), first); \
+        }                                                                 \
+        if ((counter) == 10000) (counter) = 1;                            \
+    } while (0)
+#else
+#define CAM_WARN_THROTTLE(counter, first) do { (void)(counter); } while (0)
+#endif
+
+## lines 296-302: FB-OVF (unconditional ETS printf)
+                if (cam_event == CAM_IN_SUC_EOF_EVENT) {
+                    if(!cam_obj->psram_mode){
+                        if (cam_obj->fb_size < (frame_buffer_event->len + pixels_per_dma)) {
+                            ESP_CAMERA_ETS_PRINTF(DRAM_STR("cam_hal: FB-OVF\r\n"));
+                            ll_cam_stop(cam_obj);
+                            continue;
+                        }
+
+## line 314: DMA overflow (PSRAM DMA path)
+                        if (cnt + 1 >= cam_obj->frame_copy_cnt) {
+                            ESP_CAMERA_ETS_PRINTF(DRAM_STR("cam_hal: DMA overflow\r\n"));
+                            ll_cam_stop(cam_obj);
+
+## lines 399-402: FB-SIZE
+                                cam_obj->frames[frame_pos].en = 1;
+                                ESP_CAMERA_ETS_PRINTF(DRAM_STR("cam_hal: FB-SIZE: %u != %u\r\n"), frame_buffer_event->len, (unsigned) cam_obj->fb_size);
+                            }
+                        }
+
+## line 501: Allocating (ESP_LOGI -> filtered at ERROR)
+        ESP_LOGI(TAG, "Allocating %d Byte frame buffer in %s", alloc_size, _caps & MALLOC_CAP_SPIRAM ? "PSRAM" : "OnBoard RAM");
+
+## line 581: PSRAM DMA mode (ESP_LOGI)
+    ESP_LOGI(TAG, "PSRAM DMA mode %s", cam_obj->psram_mode ? "enabled" : "disabled");
+
+## lines 702-706: grab timeout (ESP_LOGW)
+        TickType_t elapsed = xTaskGetTickCount() - start; /* TickType_t is unsigned so rollover is safe */
+        if (elapsed >= timeout) {
+            ESP_LOGW(TAG, "Failed to get frame: timeout");
+            return NULL;
+        }
+
+## lines 721-725: GDMA give-up (unconditional ETS printf)
+            }
+            if (dma_reset_counter == MAX_GDMA_RESETS) {
+                ESP_CAMERA_ETS_PRINTF(DRAM_STR("cam_hal: Giving up GDMA reset after %u tries\r\n"),
+                                     (unsigned) dma_reset_counter);
+                dma_reset_counter++; /* suppress further logs */

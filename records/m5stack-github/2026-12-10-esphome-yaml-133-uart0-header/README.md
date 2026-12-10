@@ -1,5 +1,9 @@
 # m5stack/esphome-yaml #133 — Unit CamS3-5MP 的 GPIO43/UART0 究竟在哪
 
+> **更正（2026-12-10）**：本记录“ROM printf 仍从 UART0 输出”一条是错的——logger 走 `USB_SERIAL_JTAG` 时，二级 bootloader 会把 GPIO43 从 UART0 TX 上摘掉并把 ROM printf 切到 USB，P1 pin 3 只能看到 mask ROM 横幅。作者实测已证实。详见
+> `records/m5stack-github/2026-12-10-esphome-yaml-133-rom-banner-uart0-console/`。
+
+
 - 日期：`2026-12-10`
 - 结果：`REVIEW`（原理图/芯片引脚表级核对；hardware / virtual-device `NOT RUN`）
 - 工作类型：`issue`
@@ -30,9 +34,9 @@ USB D+。这两脚是 ESP32-S3 的 USB PHY 固定引脚，所以作者用 Grove2
   pin 2 `TX/D+` = GPIO20。见 `evidence/sch-uart0-header.png`（10× 裁切）。
 - 芯片引脚：ESP32-S3 `GPIO43 = U0TXD`、`GPIO44 = U0RXD`（数据手册 Table 2-4），
   与模组 datasheet 的 pin 37 `TXD0` / pin 36 `RXD0` 对应。
-- ROM printf 仍走 UART0：ESP-IDF 在 `cpu_start.c:228-233` 里，只要 console 不是
-  USB-CDC 就调用 `esp_rom_install_uart_printf()`，因此 `cam_hal` 的 `ets_printf`
-  在 `hardware_uart: USB_SERIAL_JTAG` 的构建里也只从 G43 出来。
+- ~~ROM printf 仍走 UART0~~（错误，见页首更正）：USB-JTAG console 下
+  `esp_rom_output_set_as_console(ESP_ROM_USB_SERIAL_DEVICE_NUM)` 把 ROM printf 留在 USB，
+  且 bootloader 已把 G43 从 UART0 TX 摘掉。
 - 打印点：`cam_hal.c:44-48`（`:47` 把 `ESP_CAMERA_ETS_PRINTF` 定义为 `ets_printf`）、`:299`/`:377`
   （`FB-OVF`，非 PSRAM-DMA 路径）、`:314`（`DMA overflow`，`CAMERA_PSRAM_DMA=y` 时）、
   `:340-358`（`NO-SOI`，首条 + 每 100 条节流）。

@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-10",
+  "kind": "report",
+  "overall_status": "REVIEW",
+  "title": "esphome-yaml #133: ESP32-S3 mask ROM banner and UART0 silence under a USB-Serial-JTAG console",
+  "source": {
+    "issue": "https://github.com/m5stack/esphome-yaml/issues/133",
+    "repository": "m5stack/esphome-yaml",
+    "comment": "posted 2026-12-10 (English reply to p0macs' third follow-up)",
+    "related_issue": "https://github.com/m5stack/esphome-yaml/issues/91"
+  },
+  "hardware": {},
+  "firmware": {
+    "board": "unit-cams3-5mp (U174-B)",
+    "soc": "ESP32-S3 (chip revision v0.2)",
+    "framework": "esp-idf v5.5.6",
+    "esphome_version": "2026.11.2",
+    "esp32_camera_driver": "espressif/esp32-camera v2.1.7",
+    "idf_console": "USB_SERIAL_JTAG (hardware_uart: USB_SERIAL_JTAG)",
+    "idf_log_default_level": "ERROR (CONFIG_LOG_DEFAULT_LEVEL=1, ESPHome default)"
+  },
+  "execution": {
+    "environment": "macOS host; no build or flash performed here; Device Service /api/v1/devices has 45 profiles, none for unit-cams3-5mp",
+    "task_id": "esphome-yaml-133-rom-banner-uart0-console"
+  },
+  "checks": [
+    {
+      "name": "ESP-ROM banner origin",
+      "layer": "document",
+      "status": "PASS",
+      "detail": "esp32s3-20210327 / Mar 27 2021 is the on-die mask ROM build stamp, printed before load/entry and before the ESP-IDF v5.5.6 second-stage bootloader line; not part of the flashed image and not updateable"
+    },
+    {
+      "name": "UART0 is detached in a USB-Serial-JTAG console build",
+      "layer": "code",
+      "status": "PASS",
+      "detail": "esp-idf v5.5.6 bootloader_console.c:28-34 release_default_console_io() disables GPIO43/U0TXD output; :134-148 switches ROM printf buffer+console to ESP_ROM_USB_SERIAL_DEVICE_NUM; cpu_start.c:254-259 plus esp_system/Kconfig:355-363 keep it there for the app"
+    },
+    {
+      "name": "previous record's UART0 claim",
+      "layer": "code",
+      "status": "FAIL",
+      "detail": "record 2026-12-10-esphome-yaml-133-uart0-header claimed ROM printf stays on UART0 whenever the console is not USB-CDC; false for USB_SERIAL_JTAG and disproved by the author's capture (banner only, then silence). Corrected by this record."
+    },
+    {
+      "name": "NO-SOI warnings are compiled out at ESPHome's default log level",
+      "layer": "code",
+      "status": "PASS",
+      "detail": "esp32-camera 2.1.7 cam_hal.c:118-130 guards CAM_WARN_THROTTLE with #if CONFIG_LOG_DEFAULT_LEVEL >= 2; ESPHome 2026.11.2 esp32/__init__.py:2288 defaults log_level to ERROR and :3550 writes CONFIG_LOG_DEFAULT_LEVEL_ERROR"
+    },
+    {
+      "name": "unconditional cam_hal prints survive",
+      "layer": "code",
+      "status": "PASS",
+      "detail": "cam_hal.c:44-48 ESP_CAMERA_ETS_PRINTF (ets_printf) is only removed under CONFIG_LOG_DEFAULT_LEVEL_NONE; FB-OVF :299/:377, DMA overflow :314, FB-SIZE :400, FBQ-SND/RCV :411/:418, GDMA give-up :723"
+    },
+    {
+      "name": "identify the actual drop branch (NO-SOI vs no VSYNC)",
+      "layer": "code",
+      "status": "NOT RUN",
+      "detail": "needs the author's rebuild with esp32: framework: log_level: INFO"
+    },
+    {
+      "name": "hardware reproduction",
+      "layer": "hardware",
+      "status": "NOT RUN",
+      "detail": "no Unit CamS3-5MP on the bench"
+    },
+    {
+      "name": "virtual-device reproduction",
+      "layer": "virtual_device",
+      "status": "NOT RUN",
+      "detail": "no unit-cams3-5mp profile in Device Service (45 profiles); emulator has no DVP camera frame model"
+    }
+  ],
+  "references": {
+    "previous_record": "records/m5stack-github/2026-12-10-esphome-yaml-133-uart0-header",
+    "earlier_record": "records/m5stack-github/2026-12-09-esphome-yaml-133-cams3-5mp-invalid-frame"
+  }
+}

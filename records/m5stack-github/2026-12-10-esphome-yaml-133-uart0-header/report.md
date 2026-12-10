@@ -19,17 +19,22 @@ GPIO43；原理图 `SCH_UNIT_CAMS3_V1.0.pdf` 里唯一的 UART 是 J1 `HY-2.0_UA
 3. 引脚编号对应关系：ESP32-S3 数据手册 Table 2-4，`GPIO43 = U0TXD`、`GPIO44 = U0RXD`；
    ESP32-S3-WROOM-1 模组 datasheet 的 pin 37 = `TXD0`、pin 36 = `RXD0`。故原理图的
    `TXD0` = GPIO43、`RXD0` = GPIO44，外壳 G43/G44 即此二脚。
-4. 为什么 `cam_hal` 输出只在 G43：esp32-camera 2.1.7 `cam_hal.c:45-47` 把
-   `ESP_CAMERA_ETS_PRINTF` 定义为 `ets_printf`；ESP-IDF 在 `cpu_start.c:228-233`，
-   console 不是 USB-CDC 时执行 `esp_rom_install_uart_printf()`，所以
-   `hardware_uart: USB_SERIAL_JTAG` 的构建里 ROM printf 仍然从 UART0 TX 输出，
-   而 UART0 只到 P1 pin 3。
+4. ~~为什么 `cam_hal` 输出只在 G43~~（**2026-12-10 更正，此条错误**）：esp32-camera 2.1.7
+   `cam_hal.c:45-47` 把 `ESP_CAMERA_ETS_PRINTF` 定义为 `ets_printf` 是对的，但
+   `cpu_start.c:228-233` 的 `esp_rom_install_uart_printf()` 之后还有
+   `esp_rom_output_set_as_console(CONFIG_ESP_CONSOLE_ROM_SERIAL_PORT_NUM)`，而 USB-JTAG
+   console 下该值等于 `ESP_ROM_USB_SERIAL_DEVICE_NUM`（`esp_system/Kconfig:355-363`），
+   且二级 bootloader 已经先 `release_default_console_io()` 把 GPIO43 从 UART0 TX 摘掉
+   （v5.5.6 `bootloader_console.c:28-34,134-148`）。因此 `hardware_uart: USB_SERIAL_JTAG`
+   的构建里，P1 pin 3 只有 mask ROM 横幅，`cam_hal` 走 USB。作者实测已证实。
+   见 `records/m5stack-github/2026-12-10-esphome-yaml-133-rom-banner-uart0-console/`。
 
 ## 抓取步骤
 
 - P1 pin 3（G43/TXD0）→ 3.3 V USB-TTL 的 RX；GND 取 P2 pin 4 或 J1 pin 4；
   不要接 P1 pin 4（+5 V）。115200 8N1。
-- 从冷启动开始录：先出现 `ESP-ROM:esp32s3-…`，说明焊盘/探点有效；随后才是应用输出。
+- 从冷启动开始录：先出现 `ESP-ROM:esp32s3-…`，说明焊盘/探点有效。
+  （更正：`USB_SERIAL_JTAG` 构建下随后**不会**再有应用输出，见第 4 条。）
 - 关注行：`cam_hal: FB-OVF`（缓冲不足，非 PSRAM-DMA 路径）、
   `cam_hal: DMA overflow`（`CONFIG_CAMERA_PSRAM_DMA=y` 时的同类事件）、
   `NO-SOI - JPEG start marker …`（首条 + 每 100 条节流）、

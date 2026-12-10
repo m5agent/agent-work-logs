@@ -1,0 +1,32 @@
+# ESPHome 2026.11.2 — IDF log level default and forwarding
+source: https://github.com/esphome/esphome/blob/2026.11.2/esphome/components/esp32/__init__.py
+sha256: 4216e52a5b6c4d3828090543fcda30cfec4ded6d5826f088e1b4b1ff706e031b
+
+## lines 2286-2290: FRAMEWORK_SCHEMA default log level
+            CONF_SDKCONFIG_OPTIONS, default={}, visibility=cv.Visibility.YAML_ONLY
+        ): {cv.string_strict: cv.string_strict},
+        cv.Optional(CONF_LOG_LEVEL, default="ERROR"): cv.one_of(
+            *LOG_LEVELS_IDF, upper=True
+        ),
+
+## line 3550: written to sdkconfig
+    add_idf_sdkconfig_option(f"CONFIG_LOG_DEFAULT_LEVEL_{conf[CONF_LOG_LEVEL]}", True)
+
+
+# ESPHome 2026.11.2 — IDF logs are forwarded to the ESPHome logger as tag esp-idf
+source: https://github.com/esphome/esphome/blob/2026.11.2/esphome/core/log.cpp
+sha256: 1fac19475722c17dc31479a18674ccec264da7597db7baf7cb559b54a47f7377
+
+#ifdef USE_ESP32
+int HOT esp_idf_log_vprintf_(const char *format, va_list args) {  // NOLINT
+#ifdef USE_LOGGER
+#ifdef ESPHOME_DEBUG
+  if (logger::global_logger == nullptr) {
+    early_log_printf_("esp-idf", 0, format, args);
+    return 0;
+  }
+#endif
+  logger::global_logger->log_vprintf_(ESPHOME_LOG_LEVEL, "esp-idf", 0, format, args);
+#endif
+  return 0;
+}
