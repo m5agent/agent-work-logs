@@ -7,3 +7,4 @@
 - [报告](report.md)
 - [运行索引](run.json)
 - [脱敏证据](evidence/admission-summary.json)
+- [独立复验与合并](followups/2026-12-11-independent-review/README.md)
