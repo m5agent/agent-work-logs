@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-11",
+  "kind": "review",
+  "overall_status": "PASS",
+  "title": "SVC-04 独立评审：新 Device Service 会话仅准入 esp32sim（PR #462）",
+  "source": {
+    "issue": "",
+    "pull_request": "https://github.com/m5agent/m5stack-esp-emulator/pull/462",
+    "repository": "m5stack-esp-emulator",
+    "base_commit": "f8419d1c2e0ee3df6df8d4ee6d514321b43c9692"
+  },
+  "hardware": {},
+  "firmware": {
+    "cores3_uiflow2": "60441fe0dc16ab08865ad3cb4f83bd246a6efae61536103bd915109786bd3833",
+    "cores3_normalized": "9867ac7fc10f1a419a932c8369c80dbae2aa88faa2d53f22e66dfb2c9620f091",
+    "sticks3_original_composed": "9627c7bc4a313841b5e30477030af7c68d0b76c1172b7a46072938322ba3ec70",
+    "nanoc6_coex_rebuilt": "99d980e58c49cdf5c807f75e92e3488d580b4284a636ddd40e7fb901539d3cd6",
+    "nanoc6_coex_elf": "c43736bb9c9f9175f033737b3f4c520db1ba15f022e406405cd55d205096c93f"
+  },
+  "execution": {
+    "environment": "isolated Device Service on 127.0.0.1:19173 from the PR head, esp32sim 505246cf rollouts (binary b1ca9eef), virtual-device validation",
+    "task_id": "svc-04-review",
+    "session_id": "53814eae7ace406e89aad6f9fa2cef97, 98a5665333f149459d59c2650174becb, 451fe8388f864fc49ddec0fb0093338a"
+  },
+  "checks": [
+    {
+      "layer": "review",
+      "status": "PASS",
+      "detail": "session_runtime() rejects qemu*/esp-emu/network with 409 retired_runtime before device lookup, idempotency and allocation; catalog only advertises esp32sim"
+    },
+    {
+      "layer": "transport",
+      "status": "PASS",
+      "detail": "CoreS3 stock UIFlow2 v2.5.5 cloud startup granted cloud egress and displayed a six-digit Access Code; two sessions had different MAC/code"
+    },
+    {
+      "layer": "transport",
+      "status": "PASS",
+      "detail": "StickS3 sticks3-open-softap-provisioning: 10/10 checks, 2 DORA, 2 bidirectional TCP, pcap PASS, cleanup_completed true after stop"
+    },
+    {
+      "layer": "device_response",
+      "status": "PASS",
+      "detail": "NanoC6 native BLE coex: 16/16 checks including ATT 00 read, connection, disconnect and BLE/ICMP interleaving"
+    },
+    {
+      "layer": "transport",
+      "status": "PASS",
+      "detail": "reviewer default session body (runtime esp32sim, network null, ready_marker empty) reached running and stopped"
+    },
+    {
+      "layer": "review",
+      "status": "PASS",
+      "detail": "three rejection cases returned 409 with named fields and left zero leases and zero sessions"
+    },
+    {
+      "layer": "delivery",
+      "status": "PASS",
+      "detail": "platform suite 2692 tests OK (10 skips) on Node 22.23.5, four validators, node contracts, compileall, diff check and PR scope check pass; CI green"
+    },
+    {
+      "layer": "delivery",
+      "status": "PASS",
+      "detail": "merged as f53417c189091cc418234380c78f4c08e02d4b9d"
+    }
+  ],
+  "evidence": [
+    "local archive: 2026-12-11-svc-04-independent-review/report.json",
+    "local archive: 2026-12-11-svc-04-independent-review/cores3-cloud.png (session MAC and Access Code, private)",
+    "local archive: 2026-12-11-svc-04-independent-review/sticks3-provision-final.zip",
+    "local archive: 2026-12-11-svc-04-independent-review/c6-coex/summary.json"
+  ],
+  "notes": [
+    "Deployed reviewer normal whole-device jobs use esp32sim; explicit unit/audio/diagnostic/softap/provisioning/sta-time/unified lanes still hardcode retired runtime constants and fail closed until a companion patch profile updates them.",
+    "Resident reviewer and Device Service were not cut over in this task.",
+    "Physical hardware, browser WASM, account binding and the 131-case HTTP audit were NOT RUN."
+  ]
+}
