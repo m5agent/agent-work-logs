@@ -25,6 +25,7 @@ SHA-256，并从 V4L2 读回匹配参考值的 AE、AWB、AF 和直方图。
 - [完整报告](report.md)
 - [执行记录](run.json)
 - [证据摘要](evidence/summary.json)
+- [独立复核](followups/2026-12-11-independent-isp-review/README.md)，Camera 预览通过，ISP 统计保真门禁未通过。
 - [可重建夹具](https://github.com/m5agent/m5stack-esp-emulator/tree/a8f09fa8c7ed56590eadb6d33ee31f99404bf2ea/tests/firmware/tab5_isp)
 - [运行时改动](https://github.com/m5agent/esp32sim/commit/3f84855b0156b0f8b12d542885b71952d1b313fd)以提交提供，未制作独立 patch 文件。
 
