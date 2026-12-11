@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [Tab5 ISP 与 M5TabOS Camera](records/m5stack-esp-emulator/2026-12-11-tab5-isp/README.md)
 - [Tab5 BLE / P4 合并版本验收](records/m5stack-esp-emulator/2026-12-11-tab5-ble-p4-release-validation/README.md)
 - [Tab5 官方 2.12.6 BLE modem sleep 持续连接](records/m5stack-esp-emulator/2026-12-11-c6-ble-modem-sleep/README.md) · [独立复核](records/m5stack-esp-emulator/2026-12-11-c6-ble-modem-sleep/independent-review.md)
 - [Tab5 ESP-Hosted BLE](records/m5stack-esp-emulator/2026-12-11-tab5-hosted-ble/README.md)
