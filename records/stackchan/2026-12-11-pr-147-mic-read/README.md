@@ -4,7 +4,7 @@
 - 结果：`PASS`（virtual-device validation + host-level test）；物理硬件 `NOT RUN`
 - 工作类型：`pr_review`
 - 问题来源：https://github.com/m5stack/StackChan/pull/147
-- GitHub 回复：待发布（发布后在本文件与 `run.json` 回填）
+- GitHub 回复：https://github.com/m5stack/StackChan/pull/147#issuecomment-7627298099
 - 源码版本：`m5stack/StackChan @ 287c8e19ee736459c43d3bfdd73dc0c8b5638964`（PR head；base `8d3675f9508b63b2838b3de54f2ce2ebb8c2aac7`，v1.6.2）
 - 上游依赖：`78/xiaozhi-esp32 @ v2.5.2`（`49b4380b3faa0ceadd28a3e78aaf0f311c46c57e`）
 - 环境：macOS arm64；ESP-IDF v6.1；本机 Device Service `stackchan` profile（esp32sim、`m5stack-stackchan`、ESP32-S3、16 MiB Flash / 8 MiB PSRAM）
