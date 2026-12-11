@@ -11,7 +11,9 @@
 
 ## 结论
 
-- 状态：`PASS`（virtual-device validation + code review）。
+- 状态：`PASS`（virtual-device validation + code review）。esp32sim #64 合并为
+  `67156ebf`（标签 `m5-milestone-tab5-ppa-fill-20261211`），平台 #461 合并为 `70b8f574`，
+  平台锁 `ref`/`commit` 均指向 `67156ebf`。
 - 根因判断：旧模型把 `BLEND_FIX_PIXEL` 当已打包的像素，按输出字节数截取低位。
   正确行为是把寄存器当作 `0xAARRGGBB`，按 `BLEND_TX_CM` 打包一次后重复。
 - 改动范围：`esp-periph/src/ppa.rs` 的填充分支与 ECO5 门控、`esp32p4` 的构造路径，

@@ -14,7 +14,8 @@
     "tag": "m5-milestone-tab5-ppa-fill-20261211",
     "platform_base_commit": "f8419d1c2e0ee3df6df8d4ee6d514321b43c9692",
     "platform_reviewed_head": "7f536b4cc94b1349c153d0247a7c31c1c7add795",
-    "platform_replay_commit": "5b53e9dde58ec164aa5d9174fcc3d787d7b4edf2"
+    "platform_replay_commit": "5b53e9dde58ec164aa5d9174fcc3d787d7b4edf2",
+    "platform_merge_commit": "70b8f57492b1af437870ecf6470ad1a07c2c43a3"
   },
   "hardware": {
     "device": "M5Stack Tab5",
@@ -41,33 +42,119 @@
   "execution": {
     "environment": "macOS ARM64, Rust 1.100.1, Node 22.23.5, ESP-IDF v5.5.5, isolated Device Service with its own state dir and control token",
     "runtimes": [
-      {"commit": "505246cf", "role": "pre-fix baseline control", "p4_binary_sha256": "d369d0dabbb944d3eb479ea8321e308871082c2ac56e9f07732d40ded84524c2"},
-      {"commit": "ad47a529", "role": "reviewed head", "p4_binary_sha256": "f4e2276e70b433e41b54957e65e658808319a1a85dd8c9c666813e285fb173d9"},
-      {"commit": "67156ebf", "role": "merged runtime replay", "p4_binary_sha256": "dddfffa13d09784172b19f54009d8dbee5b51e4c93399bde2eb125ac2fe232fe"}
+      {
+        "commit": "505246cf",
+        "role": "pre-fix baseline control",
+        "p4_binary_sha256": "d369d0dabbb944d3eb479ea8321e308871082c2ac56e9f07732d40ded84524c2"
+      },
+      {
+        "commit": "ad47a529",
+        "role": "reviewed head",
+        "p4_binary_sha256": "f4e2276e70b433e41b54957e65e658808319a1a85dd8c9c666813e285fb173d9"
+      },
+      {
+        "commit": "67156ebf",
+        "role": "merged runtime replay",
+        "p4_binary_sha256": "dddfffa13d09784172b19f54009d8dbee5b51e4c93399bde2eb125ac2fe232fe"
+      }
     ],
     "heavy_lock": "every build, test suite and guest run serialized on ~/.cache/m5agent/heavy.lock",
     "ports": "agent-owned 19100-19299 only"
   },
   "checks": [
-    {"name": "fork cargo test --release --workspace", "status": "PASS", "detail": "2258 passed, 0 failed, 119 ignored"},
-    {"name": "fork clippy native", "status": "PASS", "detail": "cargo clippy --workspace --all-targets -- -D warnings"},
-    {"name": "fork clippy wasm", "status": "PASS", "detail": "cargo clippy --release -p esp32sim-wasm --features jit-tests"},
-    {"name": "fork ignored firmware goldens and wasm demo smoke", "status": "NOT RUN", "detail": "web/wasm/fw demo assets absent; needs tools/fetch-demo-assets.sh"},
-    {"name": "platform unittest suite (Node 22)", "status": "PASS", "detail": "2694 tests, 11 skipped, OK; pre-rebase and post-rebase"},
-    {"name": "platform node contracts", "status": "PASS", "detail": "npm run --prefix platform/tests test:contracts"},
-    {"name": "platform validators", "status": "PASS", "detail": "runtime_coverage, peripheral_catalog, qemu_profiles, project_snapshot"},
-    {"name": "docs contracts", "status": "PASS", "detail": "51 test_docs_* tests"},
-    {"name": "check_pr_scope", "status": "PASS", "detail": "7 files, 52490 evidence bytes"},
-    {"name": "git diff --check", "status": "PASS"},
-    {"name": "M5TabOS 0.9.2 baseline control", "status": "FAIL(expected)", "detail": "0c18 em vez de 0863 on 505246cf; CPU fallback reproduced"},
-    {"name": "M5TabOS 0.9.2 on reviewed head", "status": "PASS", "detail": "PPA self-test ok, home 15.860 s, settings round trip same pixels"},
-    {"name": "UIFlow2 v2.5.5 on reviewed head", "status": "PASS", "detail": "boot menu PNG 10513bfc identical to baseline"},
-    {"name": "M5TabOS 0.9.2 on merged runtime", "status": "PASS", "detail": "home 16.236 s, settings round trip same pixels, zip a6cd09dd"},
-    {"name": "UIFlow2 v2.5.5 on merged runtime", "status": "PASS", "detail": "boot menu PNG 10513bfc identical, zip 5aa917ec"},
-    {"name": "ESP-IDF v5.5.5 ECO5 probe", "status": "PASS", "detail": "PPA_PROBE_PASS, 7 vectors: 6308, 80fe, 33221180, 332211, a1, a1, 55ffaaff"},
-    {"name": "physical Tab5 / browser WASM / full peripheral matrix", "status": "NOT RUN"},
-    {"name": "platform PR CI", "status": "PASS", "detail": "network-namespace-policy + platform-contracts green"},
-    {"name": "esp32sim fork PR CI", "status": "NOT RUN", "detail": "the fork workflow does not run on pull requests; gates re-run locally"}
+    {
+      "name": "fork cargo test --release --workspace",
+      "status": "PASS",
+      "detail": "2258 passed, 0 failed, 119 ignored"
+    },
+    {
+      "name": "fork clippy native",
+      "status": "PASS",
+      "detail": "cargo clippy --workspace --all-targets -- -D warnings"
+    },
+    {
+      "name": "fork clippy wasm",
+      "status": "PASS",
+      "detail": "cargo clippy --release -p esp32sim-wasm --features jit-tests"
+    },
+    {
+      "name": "fork ignored firmware goldens and wasm demo smoke",
+      "status": "NOT RUN",
+      "detail": "web/wasm/fw demo assets absent; needs tools/fetch-demo-assets.sh"
+    },
+    {
+      "name": "platform unittest suite (Node 22)",
+      "status": "PASS",
+      "detail": "2694 tests, 11 skipped, OK; pre-rebase and post-rebase"
+    },
+    {
+      "name": "platform node contracts",
+      "status": "PASS",
+      "detail": "npm run --prefix platform/tests test:contracts"
+    },
+    {
+      "name": "platform validators",
+      "status": "PASS",
+      "detail": "runtime_coverage, peripheral_catalog, qemu_profiles, project_snapshot"
+    },
+    {
+      "name": "docs contracts",
+      "status": "PASS",
+      "detail": "51 test_docs_* tests"
+    },
+    {
+      "name": "check_pr_scope",
+      "status": "PASS",
+      "detail": "7 files, 52490 evidence bytes"
+    },
+    {
+      "name": "git diff --check",
+      "status": "PASS"
+    },
+    {
+      "name": "M5TabOS 0.9.2 baseline control",
+      "status": "FAIL(expected)",
+      "detail": "0c18 em vez de 0863 on 505246cf; CPU fallback reproduced"
+    },
+    {
+      "name": "M5TabOS 0.9.2 on reviewed head",
+      "status": "PASS",
+      "detail": "PPA self-test ok, home 15.860 s, settings round trip same pixels"
+    },
+    {
+      "name": "UIFlow2 v2.5.5 on reviewed head",
+      "status": "PASS",
+      "detail": "boot menu PNG 10513bfc identical to baseline"
+    },
+    {
+      "name": "M5TabOS 0.9.2 on merged runtime",
+      "status": "PASS",
+      "detail": "home 16.236 s, settings round trip same pixels, zip a6cd09dd"
+    },
+    {
+      "name": "UIFlow2 v2.5.5 on merged runtime",
+      "status": "PASS",
+      "detail": "boot menu PNG 10513bfc identical, zip 5aa917ec"
+    },
+    {
+      "name": "ESP-IDF v5.5.5 ECO5 probe",
+      "status": "PASS",
+      "detail": "PPA_PROBE_PASS, 7 vectors: 6308, 80fe, 33221180, 332211, a1, a1, 55ffaaff"
+    },
+    {
+      "name": "physical Tab5 / browser WASM / full peripheral matrix",
+      "status": "NOT RUN"
+    },
+    {
+      "name": "platform PR CI",
+      "status": "PASS",
+      "detail": "platform-contracts + network-namespace-policy green after a transient playwright apt failure was re-run"
+    },
+    {
+      "name": "esp32sim fork PR CI",
+      "status": "NOT RUN",
+      "detail": "the fork workflow does not run on pull requests; gates re-run locally"
+    }
   ],
   "evidence": [
     "evidence/guest-receipts.json"

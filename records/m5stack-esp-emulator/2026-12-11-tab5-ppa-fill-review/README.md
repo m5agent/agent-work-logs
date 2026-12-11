@@ -4,7 +4,7 @@
 - 结果：`PASS`
 - 工作类型：`pr_review`
 - 问题来源：https://github.com/m5agent/esp32sim/pull/64 · https://github.com/m5agent/m5stack-esp-emulator/pull/461
-- 源码版本：`m5agent/esp32sim @ 67156ebf`（评审头 `ad47a529`）、`m5agent/m5stack-esp-emulator @ <平台合并 SHA>`（评审头 `7f536b4c`，复钉提交 `5b53e9dd`）
+- 源码版本：`m5agent/esp32sim @ 67156ebf`（评审头 `ad47a529`）、`m5agent/m5stack-esp-emulator @ 70b8f574`（评审头 `7f536b4c`，复钉提交 `5b53e9dd`）
 - 环境：macOS ARM64、Rust 1.100.1、Node 22、ESP-IDF v5.5.5；独立 Device Service 实例（自有状态目录、控制令牌、端口）；`m5stack-tab5-auto`
 
 ## 结论
