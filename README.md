@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [NanoC6 COEX R2 定时器分析与回放复验](records/m5stack-esp-emulator/2026-12-12-c6-coex-r2-timer-recheck/README.md)
 - [NanoC6 COEX R2 独立复核](records/m5stack-esp-emulator/2026-12-12-c6-coex-r2-independent-review/README.md)
 - [NanoC6 COEX R2 定时器与固定负载](records/m5stack-esp-emulator/2026-12-12-c6-coex-r2/README.md)
 - [Cardputer-ADV CUSTOM Units 与 StopWatch BLE 发布构建复验](records/m5stack-esp-emulator/2026-12-12-adv-units-release-validation/README.md)
