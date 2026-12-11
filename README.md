@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [StackChan PR #147 CoreS3 麦克风读取失败上报](records/stackchan/2026-12-11-pr-147-mic-read/README.md)
 - [Tab5 ISP、C6 RFPLL 与 CoreMatrix Wi-Fi发布构建复验](records/m5stack-esp-emulator/2026-12-11-isp-rfpll-c61-release-validation/README.md)
 - [CoreMatrix C61 Wi-Fi STA 独立复核](records/m5stack-esp-emulator/2026-12-11-corematrix-c61-wifi/followups/2026-12-11-independent-review/README.md)
 - [UIFlow2 v2.5.5 原版 SDK 逐项复验](records/m5stack-esp-emulator/2026-12-11-uiflow2-v255-sdk/README.md)
@@ -125,6 +126,7 @@
 | 2026-12-11 | nuxt-m5-docs | 文档 Skill 自动刷新 | PASS（虚拟机与 Hub 回读） | [查看](records/nuxt-m5-docs/2026-11-18-documentation-skill-refresh/followups/2026-12-11-assistant-local-refresh/) |
 | 2026-12-11 | ESP Emulator | NanoC6 R1 DHCP ACK 与网关校正 | 三会话 PASS（virtual-device validation） | [记录](records/m5stack-esp-emulator/2026-12-11-c6-wifi-ble-coex/followups/2026-12-11-dhcp-ack-gateway/README.md) |
 | 2026-12-11 | ESP Emulator | NanoC6 Wi-Fi/BLE 共存 R1 | 协议数据面 PASS，精确 DHCP 租约 FAIL（virtual-device validation） | [记录](records/m5stack-esp-emulator/2026-12-11-c6-wifi-ble-coex/README.md) |
+| 2026-12-11 | StackChan | #147 CoreS3 麦克风读取失败上报 | `PASS`（virtual-device validation + host-level test：错误路径上报与 base A/B；物理硬件 `NOT RUN`） | [报告](records/stackchan/2026-12-11-pr-147-mic-read/README.md) |
 | 2026-12-10 | ESP Emulator | StickS3 原版 Probe Sniffing 迁移至 esp32sim | 原版 Probe Sniffing PASS（virtual-device validation），BLE HID 准入仍阻断 | [记录](records/m5stack-esp-emulator/2026-12-10-sticks3-esp32sim-monitor/README.md) |
 | 2026-12-10 | StackChan | #146 取电口差异：仅底座 USB 口复现，归因转向底座 USB 输入/旋转触点 | `REVIEW`（code-level verification：撤回 FH9261 电芯保护假设；实机/虚拟设备 `NOT RUN`） | [报告](records/stackchan/2026-12-10-issue-146-followup-duty-cycle/README.md) |
 | 2026-12-07 | ESP Emulator | Core P4X Port A Joystick2 | PASS (virtual-device validation) | [Report](records/m5stack-esp-emulator/2026-12-07-corep4x-port-a/README.md) |

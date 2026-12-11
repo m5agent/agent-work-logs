@@ -1,0 +1,36 @@
+Firmware build and image identity
+=================================
+
+Environment: macOS arm64; ESP-IDF v6.1; target esp32s3; 16 MiB flash; 8 MiB PSRAM.
+Source: m5stack/StackChan PR #147 head 287c8e19ee736459c43d3bfdd73dc0c8b5638964
+        (base 8d3675f9508b63b2838b3de54f2ce2ebb8c2aac7, v1.6.2).
+Dependencies: 78/xiaozhi-esp32 v2.5.2 49b4380b, fetched StackChan components
+and managed_components matching firmware/dependencies.lock.
+
+PR image:
+  app      build/stack-chan.bin        3,777,760 B
+  assets   build/generated_assets.bin  2,371,294 B
+  merged   build/merged.bin           12,857,054 B
+  sha256   7c46ae5a4ecf805d293206d98cd323b56ad7d8e27ecee9a01b0f36cf7295b528
+  imported firmware_id:
+           6c00858f5b644a6c0ee877ff7ad255af8f03377f3ddc0d575f00f840735cd40a
+
+Base image (only Read() reverted to the pre-PR body, local test build):
+  app      build/stack-chan.bin        3,777,792 B
+  merged   build/merged-base.bin      12,857,054 B
+  sha256   c885d63eafbc62abab104a6ec63f3e026b7000e491112bcf6c38c0de49a66b2e
+  imported firmware_id:
+           6159850aac8868f78b9a73f785a4cfb777981ebbb4697ee4c50c31fe6315cdc0
+
+Build result: PASS; the patched cores3_audio_codec.cc compiles and links
+([2483/2501] Building CXX object ... cores3_audio_codec.cc.obj).
+
+Runtime (both sessions):
+  backend esp32sim, board m5stack-stackchan
+  runtime commit b34c768a488760c6a06333d8b2709810839f8e35
+  runtime binary sha256 99ace8511ee0589b6f2a7509fadcb70131cbe8713d0e96ea6d2ba68ce1eec879
+  service patch sha256 61b52cbb5f44e96c5c2f48bd98604ccd788772c754342b9046899565e59cabc7
+
+Microphone fixture:
+  16 kHz mono s16le WAV, 3.0 s, 440 Hz, 6,000 amplitude
+  sha256 d7599881a3e28eb9578349a5a17e1ef8553c7be5d4d5521ff452cec6387cdd3b

@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-11",
+  "kind": "pr_review",
+  "overall_status": "PASS",
+  "title": "StackChan PR #147: report failed CoreS3 microphone reads to the audio input loop",
+  "source": {
+    "issue": "",
+    "pull_request": "https://github.com/m5stack/StackChan/pull/147",
+    "repository": "https://github.com/m5stack/StackChan",
+    "base_commit": "8d3675f9508b63b2838b3de54f2ce2ebb8c2aac7",
+    "head_commit": "287c8e19ee736459c43d3bfdd73dc0c8b5638964",
+    "upstream": [
+      "https://github.com/78/xiaozhi-esp32/tree/v2.5.2",
+      "https://github.com/78/xiaozhi-esp32/commit/49b4380b3faa0ceadd28a3e78aaf0f311c46c57e"
+    ],
+    "patch_sha256": "2075d3655213325c8fa0ac3117c02401173c036712537a1ceb444a8fa55692e7"
+  },
+  "hardware": {
+    "device": "M5Stack StackChan CoreS3",
+    "present": false,
+    "notes": "No physical unit. The PR author's earlier closed-codec hardware observation is quoted, not reproduced."
+  },
+  "firmware": {
+    "target": "M5Stack StackChan (ESP32-S3)",
+    "build": "PASS",
+    "flash": "PASS",
+    "image_sha256": "7c46ae5a4ecf805d293206d98cd323b56ad7d8e27ecee9a01b0f36cf7295b528",
+    "source_commit": "287c8e19",
+    "toolchain": "ESP-IDF v6.1",
+    "app_bytes": 3777760,
+    "assets_bytes": 2371294,
+    "merged_bytes": 12857054,
+    "firmware_id": "6c00858f5b644a6c0ee877ff7ad255af8f03377f3ddc0d575f00f840735cd40a",
+    "notes": "Built with the pinned xiaozhi-esp32 v2.5.2 and StackChan dependencies.lock. A second local build reverted only Read() to the pre-PR body for A/B (merged sha256 c885d63eafbc62abab104a6ec63f3e026b7000e491112bcf6c38c0de49a66b2e, firmware id 6159850aac8868f78b9a73f785a4cfb777981ebbb4697ee4c50c31fe6315cdc0)."
+  },
+  "execution": {
+    "environment": "macOS arm64; ESP-IDF v6.1; local Device Service stackchan profile (esp32sim, m5stack-stackchan, ESP32-S3, 16 MiB flash, 8 MiB PSRAM); offline guest; 16 kHz mono WAV microphone fixture",
+    "task_id": "",
+    "session_id": "d53656f29cae4209bb9e815a198318f5 (PR); 9f3153e37e4f405c82b9363c21024476 (base)"
+  },
+  "change": {
+    "file": "firmware/patches/xiaozhi-esp32.patch",
+    "additions": 16,
+    "deletions": 2,
+    "inner_changes": [
+      "main/boards/m5stack/core-s3/cores3_audio_codec.cc: Read() returns 0 when input is disabled or samples <= 0",
+      "main/boards/m5stack/core-s3/cores3_audio_codec.cc: Read() returns 0 on a non-ESP_CODEC_DEV_OK esp_codec_dev_read() result and logs the error",
+      "Read() still returns samples on success"
+    ],
+    "unchanged": [
+      "successful read path and buffer length",
+      "EnableInput()/EnableOutput() open/close logic",
+      "all other StackChan patch sections"
+    ]
+  },
+  "checks": [
+    {
+      "name": "PR state and existing replies",
+      "status": "PASS",
+      "detail": "OPEN, author pkh31337, 0 comments, 0 reviews, no m5agent reply; MERGEABLE, no CI checks on the branch."
+    },
+    {
+      "name": "Inner patch applies to xiaozhi-esp32 v2.5.2",
+      "status": "PASS",
+      "detail": "git apply --check and git apply both clean on 49b4380b. Applying base patch vs PR patch to the same tree differs only in cores3_audio_codec.cc. Blobs: 84c4af61 -> 97339c30 (base) / 8d46b517 (PR), matching the diff headers."
+    },
+    {
+      "name": "Host-level test of the exact Read() bodies",
+      "status": "PASS",
+      "detail": "Base 1/6, PR 6/6. Cases: disabled, zero-length, negative-length, driver error, success, error-then-success. The PR returns 0 and does not call the driver for the three invalid requests."
+    },
+    {
+      "name": "Firmware build",
+      "status": "PASS",
+      "detail": "ESP-IDF v6.1 build succeeded; patched cores3_audio_codec.cc compiled and linked. app 3,777,760 B; merged 12,857,054 B; image sha256 7c46ae5a...5b528."
+    },
+    {
+      "name": "Virtual-device validation: PR error path",
+      "status": "PASS",
+      "detail": "Stackchan esp32sim: the modeled I2S TDM RX returned ESP_FAIL (0xffffffff) at cores3_audio_codec.cc:244. The PR logged 'mic waveform capture failed' (53 lines) and Record Test ended with 'mic test captured no audio' after ~1.01 s."
+    },
+    {
+      "name": "Virtual-device validation: base A/B",
+      "status": "PASS",
+      "detail": "With only Read() reverted to the pre-PR body, the same ESP_FAIL at line 240 produced 0 'mic waveform capture failed' and 0 'captured no audio' lines; Record Test entered Recording... and had no failure report when stopped after ~90 s. This reproduces the old behavior of treating a failed read as success."
+    },
+    {
+      "name": "Caller path",
+      "status": "PASS",
+      "detail": "AudioCodec::InputData() returns false for samples <= 0 (audio_codec.cc:21-27); AudioService::ReadAudioData() returns before refreshing last_input_time_ (audio_service.cc:195-230); AudioInputTask() has the existing 10 ms vTaskDelay (audio_service.cc:329) and ReadAudioData re-enables input at entry, so a 0 return does not wedge the task."
+    },
+    {
+      "name": "Physical hardware",
+      "status": "NOT RUN",
+      "detail": "No CoreS3/StackChan DUT or audio capture; the author's closed-codec hardware observation is quoted only."
+    },
+    {
+      "name": "Live AI.AGENT audio path",
+      "status": "NOT RUN",
+      "detail": "No MQTT/WebSocket agent session; the virtual run used the device-local Hardware Test path."
+    },
+    {
+      "name": "Root cause of the virtual TDM RX rejection",
+      "status": "NOT REVIEWED",
+      "detail": "The stackchan model returns ESP_FAIL for this read on both images; whether this is a fixture-format or TDM-model limitation was not investigated. It is used only as a non-OK esp_codec_dev_read() return."
+    },
+    {
+      "name": "Short read that returns ESP_CODEC_DEV_OK",
+      "status": "NOT RUN",
+      "detail": "esp_codec_dev_read() exposes no byte count, so neither the old nor the new Read() can detect a short read that still returns OK."
+    }
+  ],
+  "limits": [
+    "virtual-device validation + host-level test; physical hardware NOT RUN",
+    "the virtual model rejects the TDM RX read; this is not a physical microphone failure claim",
+    "the base UI stayed in Recording... after the read loop; the later TX-open stage was not root-caused and is not used as evidence",
+    "no live AI.AGENT MQTT/WS stream",
+    "success path was exercised by the host test and the virtual boot/mic page, but no audible capture was measured"
+  ],
+  "reply": {
+    "comment_url": "",
+    "language": "en",
+    "status": "PENDING"
+  }
+}

@@ -1,0 +1,45 @@
+Host-level test of the exact Read() bodies
+==========================================
+
+Sources:
+- base:  78/xiaozhi-esp32 v2.5.2 49b4380b, main/boards/m5stack/core-s3/cores3_audio_codec.cc
+- PR:    same file after applying m5stack/StackChan PR #147 (head 287c8e19) at the Read() hunk
+
+The function body was extracted verbatim into a host harness:
+
+    sed -n '/^int CoreS3AudioCodec::Read/,/^}/p' <file>
+
+The harness supplies:
+- esp_codec_dev_read() stub: records call count/length, returns 0 (OK) or 0x10E (READ_FAIL)
+- ESP_ERROR_CHECK_WITHOUT_ABORT stub: counts non-zero reports, never aborts
+- a CoreS3AudioCodec object with input_enabled_ and input_dev_
+
+Pass criteria per case: exact return value, driver call count, and driver length
+(no driver call for disabled/zero/negative input).
+
+Commands:
+    g++ -std=c++17 -Wall -Wextra -O0 -o test_base test_base.cc
+    g++ -std=c++17 -Wall -Wextra -O0 -o test_pr   test_pr.cc
+    ./test_base ; ./test_pr
+
+Base (xiaozhi-esp32 v2.5.2, no PR):
+    disabled               ret=160  calls=0 len=-1  err_checks=0  FAIL
+    zero-length            ret=0    calls=1 len=0   err_checks=0  FAIL
+    negative-length        ret=-5   calls=1 len=-10 err_checks=0  FAIL
+    driver-error           ret=160  calls=1 len=320 err_checks=1  FAIL
+    success-160            ret=160  calls=1 len=320 err_checks=0  PASS
+    error-then-success     first=160 second=160 calls=2  FAIL
+    RESULT 1/6
+
+PR head:
+    disabled               ret=0    calls=0 len=-1  err_checks=0  PASS
+    zero-length            ret=0    calls=0 len=-1  err_checks=0  PASS
+    negative-length        ret=0    calls=0 len=-1  err_checks=0  PASS
+    driver-error           ret=0    calls=1 len=320 err_checks=1  PASS
+    success-160            ret=160  calls=1 len=320 err_checks=0  PASS
+    error-then-success     first=0 second=160 calls=2  PASS
+    RESULT 6/6
+
+Note: the PR body reports "main passed one of five cases"; this harness has five
+single-call cases plus the error-then-success sequence, so the base result is
+1/5 on the five single-call cases and 1/6 with the sequence included.

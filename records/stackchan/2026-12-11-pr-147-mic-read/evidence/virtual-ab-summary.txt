@@ -1,0 +1,45 @@
+Virtual-device A/B: CoreS3 microphone read failure
+==================================================
+
+Both sessions: stackchan profile (esp32sim, m5stack-stackchan, ESP32-S3,
+16 MiB flash, 8 MiB PSRAM), no network, same 16 kHz mono WAV fixture.
+
+Path under test:
+  SETUP -> Hardware Test -> Microphone
+  -> Hal::getMicWaveformFrame() calls AudioCodec::InputData() once per update
+  -> Hal::startMicTest() (Record Test) reads 3 s at 512-frame chunks
+
+Observed, PR head (firmware 6c00858f...):
+- After "Set input enable to true", the model's I2S TDM RX read returns
+  ESP_FAIL (0xffffffff); the patched Read() reports it at
+  cores3_audio_codec.cc:244 and returns 0.
+- 53 "mic waveform capture failed" log lines; the waveform stays flat.
+- Record Test: "start mic test" at guest 319964 ms; after one failed read the
+  loop breaks and "mic test captured no audio" appears at 320976 ms (~1.01 s).
+  The button turns red with "mic test captured no audio" (screenshot 04).
+
+Observed, base firmware (Read() without the guard; firmware 6159850a...):
+- The same I2S TDM RX read returns ESP_FAIL at cores3_audio_codec.cc:240,
+  but Read() returns the requested count; InputData() returns true.
+- 0 "mic waveform capture failed" lines and 0 "captured no audio" lines.
+- Record Test: "start mic test" at guest 252444 ms; 142 line-240 occurrences
+  (the 3 s / 512-frame loop plus waveform updates); the UI remained
+  "Recording..." and the session was stopped after ~90 s. There is no
+  failure report in the log (screenshot 02/03).
+
+Interpretation:
+- The virtual model rejects this TDM RX read on both images, which makes the
+  error path directly observable. This is a virtual-driver error, not a
+  physical measurement and not a claim that physical StackChan microphones
+  fail.
+- Base treats the failed read as success (stale/zero buffer reaches the
+  caller); the PR returns 0, so both the waveform capture and the Record Test
+  surface the failure. This is exactly the behavior described in the PR.
+
+Limits:
+- The base UI stall after the read loop may also involve the separate codec
+  TX-open path in the model; only the absence of any read-failure report is
+  used as evidence.
+- No physical CoreS3/StackChan audio capture; no live AI.AGENT MQTT/WS stream.
+- The virtual model's TDM RX rejection was not root-caused (fixture format vs
+  TDM support); it is used as a non-OK esp_codec_dev_read return.
