@@ -6,6 +6,7 @@
 - 问题来源：[Tab5 ESP-Hosted BLE 独立复核](https://github.com/m5agent/agent-work-logs/blob/c603c445524bea7a97d748c2f01c37bef26c6f42/records/m5stack-esp-emulator/2026-12-11-tab5-hosted-ble/independent-review.md)
 - 源码版本：[esp32sim 7ce3034a](https://github.com/m5agent/esp32sim/commit/7ce3034a48c4a5b9237101fe6269338cbd218398)
 - 环境：macOS arm64，独立原生 Device Service，Tab5 P4 经 SDIO 驱动 C6，NanoC6 用单芯片模式
+- 交付：[运行时 PR #67](https://github.com/m5agent/esp32sim/pull/67) · [平台 PR #467](https://github.com/m5agent/m5stack-esp-emulator/pull/467)
 
 ## 结论
 
