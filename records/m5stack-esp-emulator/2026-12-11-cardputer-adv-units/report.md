@@ -13,8 +13,8 @@ CardKB v1.1。验收含真实控制器读写、注入状态变化在串口与帧
 固定输入：固件下载 SHA-256
 `4aec480e7253d11447dec99df56e60e1d79133cf7fc5ca3424357a67e738a0e7`
 （镜像描述符 `v5.5.5-dirty`，官方驱动源码提交 `bc51a63d`）；运行时
-fork `6899e970d006ba9fe778c554dfbc665719c8ebc3`，二进制
-`6949f99f8c1495f68c9515c0094e1e25ce984106b061503922ea4c58ddb289fe`；
+fork `ec58826c8330997f28b0d880a8f8d42f4a928659`（重排到 `m5/main` `b34c768a`），
+二进制 `77778eb238364956bdc700a7c9e55c9bb7218ba7248bb99570ea6df1971765eb`；
 S3 ROM `c0ce0f338d1de1bdc6efbef1591779a2a42c1ab7d759d3c6ae8ae63a7dd34cfd`。
 
 ## 接线与驱动路径
