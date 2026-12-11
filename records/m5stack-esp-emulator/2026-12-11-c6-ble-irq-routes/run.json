@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-11",
+  "kind": "code_change",
+  "overall_status": "PARTIAL",
+  "title": "ESP32-C6 BLE IRQ 路由与 RFPLL 电荷泵",
+  "source": {
+    "issue": "https://github.com/m5agent/m5stack-esp-emulator/issues/415",
+    "repository": "https://github.com/m5agent/esp32sim",
+    "base_commit": "0a4a25b7161719c38fbcd5bd8e289bd8c8b24928",
+    "head_commit": "693a47184b964e2fcb4b941ff21cd8d47690aa1e"
+  },
+  "hardware": {},
+  "firmware": {
+    "device_service": {
+      "nano-scan": {
+        "firmware_sha256": "f862f4a370b9a71d9e329ca64efc568aef9ea075908a0e9137cae44d259cdeb5"
+      },
+      "nano-plaintext": {
+        "firmware_sha256": "f862f4a370b9a71d9e329ca64efc568aef9ea075908a0e9137cae44d259cdeb5"
+      },
+      "nano-encrypted": {
+        "firmware_sha256": "f862f4a370b9a71d9e329ca64efc568aef9ea075908a0e9137cae44d259cdeb5"
+      },
+      "nano-mismatch": {
+        "firmware_sha256": "f862f4a370b9a71d9e329ca64efc568aef9ea075908a0e9137cae44d259cdeb5"
+      },
+      "meshcore": {
+        "firmware_sha256": "6570eb6f3953d96b6510e531a219fd610aebe655e360c888a139bf56343585a2"
+      },
+      "coex": {
+        "firmware_sha256": "eefdd3d44e238f3c95d776a7a4b4af94ac6cf573cc041184e0c99fc811d705ff"
+      },
+      "no-ble": {
+        "firmware_sha256": "eefdd3d44e238f3c95d776a7a4b4af94ac6cf573cc041184e0c99fc811d705ff"
+      },
+      "no-wifi": {
+        "firmware_sha256": "eefdd3d44e238f3c95d776a7a4b4af94ac6cf573cc041184e0c99fc811d705ff"
+      },
+      "tab5": {
+        "firmware_sha256": "5a4f97eb19682d636a80b2281de28174bc3ac01d3b613c17f111da4c89350d7e",
+        "firmware_artifact_sha256": "011e18e8b3a34d887d87c9d47357fc451c9ebc4e3d038912db7d5785801ecc20"
+      }
+    }
+  },
+  "execution": {
+    "environment": "arm64 macOS native esp32sim CLI and isolated Device Service",
+    "validation": "virtual-device validation",
+    "platform_base": "daba1b3d1943734fb2a05c1dbfa50601916bd538",
+    "runtime_commit": "693a47184b964e2fcb4b941ff21cd8d47690aa1e"
+  },
+  "checks": [
+    {
+      "id": "coex_rfpll_baseline",
+      "layer": "data_behavior",
+      "status": "FAIL",
+      "polls": 100
+    },
+    {
+      "id": "coex_rfpll_candidate",
+      "layer": "data_behavior",
+      "status": "PASS",
+      "polls": 1
+    },
+    {
+      "id": "initial_ble_off_hosted_timing",
+      "layer": "data_behavior",
+      "status": "FAIL",
+      "source": "1f94c2b9e9b5076bc4a45240182c8ce589b6cbf3"
+    },
+    {
+      "id": "final_ble_off_hosted_timing",
+      "layer": "data_behavior",
+      "status": "PASS"
+    },
+    {
+      "id": "device_service_regressions",
+      "layer": "data_behavior",
+      "status": "PASS",
+      "cases": 9
+    },
+    {
+      "id": "runtime_release_suite",
+      "layer": "build",
+      "status": "PASS",
+      "passed": 2353,
+      "external_filtered": 38
+    },
+    {
+      "id": "runtime_native_and_wasm_clippy",
+      "layer": "build",
+      "status": "PASS"
+    },
+    {
+      "id": "ble_off_paired_hello",
+      "layer": "data_behavior",
+      "status": "PASS",
+      "same_guest_work": true,
+      "pairs_per_demo": 7
+    },
+    {
+      "id": "irq_5_6_9_10_handlers_and_mask_controls",
+      "layer": "device_response",
+      "status": "NOT RUN",
+      "reason": "The fixed guests only disabled the four routes."
+    },
+    {
+      "id": "physical_hardware_rf_and_browser_ble_guest",
+      "layer": "visual_or_physical",
+      "status": "NOT RUN"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "evidence/summary.json",
+      "redacted": true
+    }
+  ],
+  "notes": [
+    "The platform PR gate and rebased service replay were still queued at archive time."
+  ]
+}

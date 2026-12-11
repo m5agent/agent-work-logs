@@ -18,6 +18,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
+| 2026-12-11 | ESP Emulator | ESP32-C6 BLE IRQ 与 RFPLL 电荷泵 | PARTIAL（校准通过，四个 IRQ 源保持 OPEN） | [记录](m5stack-esp-emulator/2026-12-11-c6-ble-irq-routes/README.md) |
 | 2026-12-11 | ESP Emulator | C6 modem-sleep 发布构建复验 | PASS（virtual-device validation） | [记录](m5stack-esp-emulator/2026-12-11-c6-modem-sleep-release-validation/README.md) |
 | 2026-12-11 | ESP Emulator | CoreS3 原生 GATT 与 StickS3 原版 HID | PASS（virtual-device validation） | [记录](m5stack-esp-emulator/2026-12-11-s3-ble-link/README.md) |
 | 2026-12-11 | ESP Emulator | Tab5 ISP 与 M5TabOS Camera | 原版启流和两张注入图案预览通过（virtual-device validation） | [记录](m5stack-esp-emulator/2026-12-11-tab5-isp/README.md) |
