@@ -23,6 +23,7 @@ StickS3 的 AirMouseS3 v1.0 原版广播 HID 服务，中心订阅，BtnA 按下
 ## 文件
 
 - [完整报告](report.md)
+- [独立复核、合并和运行时标签](followups/2026-12-11-independent-review/README.md)
 - [运行和检查记录](run.json)
 - [CoreS3 ATT 摘要](evidence/cores3-summary.json)
 - [StickS3 HID 摘要](evidence/sticks3-summary.json)
