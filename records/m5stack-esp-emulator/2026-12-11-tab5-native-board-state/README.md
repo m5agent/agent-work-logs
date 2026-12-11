@@ -17,3 +17,5 @@ SPI/SDMMC、USB HID/只读 MSC 和 SC2356 CSI 旁路证据。Hosted Bluetooth、
 - [会话与总线摘要](evidence/summary.json)
 
 真机、浏览器来宾、电气和模拟精度、完整矩阵、外设 IRQ 与 RTC 唤醒为 NOT RUN。
+
+[PR #465 独立复跑与合并记录](followups/2026-12-11-pr-465-review/README.md)。
