@@ -17,4 +17,4 @@
 真机、物理 RF、浏览器 BLE guest，以及四个待查源的正向投递和屏蔽对照
 均为 `NOT RUN`。
 
-[平台重排后的复跑和门禁](followups/2026-12-11-platform-rebase/README.md)
+[平台重排后的复跑和门禁](followups/2026-12-11-platform-rebase/README.md) · [独立复审](followups/2026-12-11-independent-review/README.md)

@@ -47,7 +47,7 @@
 ## 对外记录索引
 
 - [UIFlow2 v2.5.5 原版 SDK 逐项复验](records/m5stack-esp-emulator/2026-12-11-uiflow2-v255-sdk/README.md)
-- [ESP32-C6 BLE 中断路由与 RFPLL 电荷泵](records/m5stack-esp-emulator/2026-12-11-c6-ble-irq-routes/README.md)
+- [ESP32-C6 BLE 中断路由与 RFPLL 电荷泵](records/m5stack-esp-emulator/2026-12-11-c6-ble-irq-routes/README.md) · [独立复审](records/m5stack-esp-emulator/2026-12-11-c6-ble-irq-routes/followups/2026-12-11-independent-review/README.md)
 - [CoreS3 原生 GATT 与 StickS3 原版 HID](records/m5stack-esp-emulator/2026-12-11-s3-ble-link/README.md) · [独立复核](records/m5stack-esp-emulator/2026-12-11-s3-ble-link/followups/2026-12-11-independent-review/README.md)
 - [Tab5 ISP 与 M5TabOS Camera（含 ISP 统计复审）](records/m5stack-esp-emulator/2026-12-11-tab5-isp/README.md)
 - [Tab5 BLE / P4 合并版本验收](records/m5stack-esp-emulator/2026-12-11-tab5-ble-p4-release-validation/README.md)
