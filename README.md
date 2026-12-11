@@ -47,7 +47,7 @@
 ## 对外记录索引
 
 - [Tab5 原生动态 I²C 与组件目录](records/m5stack-esp-emulator/2026-12-11-tab5-native-board-state/README.md)
-- [CoreS3 UIFlow2 v2.5.5 Access Code](records/m5stack-esp-emulator/2026-12-11-cores3-uiflow2-access-code/README.md) · [独立复核](records/m5stack-esp-emulator/2026-12-11-cores3-uiflow2-access-code/followups/2026-12-11-independent-review/README.md)
+- [CoreS3 UIFlow2 v2.5.5 Access Code](records/m5stack-esp-emulator/2026-12-11-cores3-uiflow2-access-code/README.md) · [独立复核](records/m5stack-esp-emulator/2026-12-11-cores3-uiflow2-access-code/followups/2026-12-11-independent-review/README.md) · [WebREPL 身份诊断](records/m5stack-esp-emulator/2026-12-11-cores3-uiflow2-access-code/followups/2026-12-11-webrepl-identity/README.md)
 - [Device Service SVC-04 固件审查通道迁移](records/m5stack-esp-emulator/2026-12-11-reviewer-native-lanes/README.md)
 - [固件审查原生通道独立复验与合并](records/m5stack-esp-emulator/2026-12-11-reviewer-native-lanes/followups/2026-12-11-independent-review/README.md)
 - [Device Service SVC-04 退役路由收口](records/m5stack-esp-emulator/2026-12-11-svc-04-routing/README.md)
