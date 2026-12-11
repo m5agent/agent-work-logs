@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-11",
+  "kind": "review",
+  "overall_status": "PASS",
+  "title": "Second review and merge of the Tab5 SHA DMA write-one, CSI flow-control and MSC write-protect fixes",
+  "source": {
+    "issue": "",
+    "pull_request": "https://github.com/m5agent/esp32sim/pull/65 https://github.com/m5agent/m5stack-esp-emulator/pull/464",
+    "repository": "m5agent/esp32sim, m5agent/m5stack-esp-emulator",
+    "base_commit": "esp32sim m5/main 93a1dac1066ae2081e9b3a5e3aa62d341d02ffa0, platform main 061d24352d6eb7b3e7aef933df8181db15a8dd7a"
+  },
+  "hardware": {
+    "device": "Tab5 (virtual)",
+    "board_profile": "m5stack-tab5-auto",
+    "physical_hardware": "NOT RUN"
+  },
+  "firmware": {
+    "csi_normal": "3720fe7d864464c157787ee3f0ea37147ab9e19aa5288db872afb42d1348093d",
+    "csi_zero_block_sha_irq": "4e5697c87959eec01ea74cb988bf77650a026c88f990ba902f9388ea6b59b4cb",
+    "csi_zero_start_strobes": "dfa26d904e03efeaf77c3397eebf82c90b3365d520bacace4a5c12fb50e8b703",
+    "msc_write_protect": "a51d621e520f8dce4e3a4d0342048fa03140b7c61fe8d6e71c688b24fd853d4a",
+    "msc_mode_sense": "3d6a893c3d7b875df3ce3965906c5a35eece724a1ca134052f3e4c73654c515b",
+    "stock_uiflow2_2_5_5": "979fb10cf27af7f3211e416531c255ffeaaa3415f22c35f41fa06811149733a8",
+    "tab5_nimble_probe": "011e18e8b3a34d887d87c9d47357fc451c9ebc4e3d038912db7d5785801ecc20"
+  },
+  "execution": {
+    "environment": "macOS arm64, rustc 1.100.1, Node 22.23.5, Python 3.13 with Pillow, isolated Device Service on an agent-owned port",
+    "task_id": "",
+    "session_id": ""
+  },
+  "checks": [
+    {
+      "name": "fork clippy native and wasm",
+      "status": "PASS",
+      "detail": "cargo clippy --workspace --all-targets -D warnings and wasm32 clippy -p esp32sim-wasm --features jit-tests -D warnings at a81ba40e; fork has no CI runs"
+    },
+    {
+      "name": "fork release tests",
+      "status": "PASS",
+      "detail": "cargo test --release --workspace --include-ignored --skip external_: 2345 passed, 0 failed, 162 binaries"
+    },
+    {
+      "name": "platform python suite",
+      "status": "PASS",
+      "detail": "2697 tests, 11 skipped, 0 failures on head 8e1d5799 with Node 22.23.5"
+    },
+    {
+      "name": "platform node contracts and validators",
+      "status": "PASS",
+      "detail": "npm run test:contracts; runtime_coverage, peripheral_catalog, qemu_profiles, project_snapshot; check_pr_scope PASS; git diff --check clean"
+    },
+    {
+      "name": "Tab5 CSI normal and zero BLOCK_TS",
+      "status": "PASS",
+      "detail": "two patterns x three 921600-byte frames, CRC32 6ef5091c / 7c9f530f"
+    },
+    {
+      "name": "Tab5 SHA DMA write-one probe",
+      "status": "PASS",
+      "detail": "zero writes leave SHA idle with no callback; write of one completes and matches software digest; negative control on f6f95e2b fails with ESP_ERR_INVALID_RESPONSE"
+    },
+    {
+      "name": "Tab5 MSC write protection",
+      "status": "PASS",
+      "detail": "csw=1 residue=512 sense=07/27/00, unchanged LBA 4 and image hash, MODE SENSE WP=1"
+    },
+    {
+      "name": "Tab5 Hosted BLE recheck",
+      "status": "PASS",
+      "detail": "P4 NimBLE advertisement, connection and characteristic read 00 after the rebase onto the merged Hosted BLE runtime"
+    },
+    {
+      "name": "fork merge and tag",
+      "status": "PASS",
+      "detail": "8ddc8860 Merge pull request #65; tag m5-milestone-p4-accuracy-20261211; tree identical to a81ba40e"
+    }
+  ],
+  "evidence": [
+    "evidence/second-review-summary.json",
+    "evidence/gates.txt",
+    "https://github.com/m5agent/m5stack-esp-emulator/blob/main/docs/evidence/2026-12-11-tab5-accuracy/review-fix-summary.json"
+  ],
+  "notes": [
+    "Earlier failures remain recorded: CSI first-frame 8 bytes and CRC32 5f32653d at 28264c1f; zero write starting DMA at f6f95e2b.",
+    "The shared SHA engine still starts DMA on any write for C3/C6; those registers are also write-only bit 0 but no firmware writes zero there.",
+    "A platform suite run on Node 26.14.0 failed four browser contract tests because the flag --experimental-default-type=module was removed; the Node 22.23.5 run passed.",
+    "Physical hardware, browser-WASM guests, CSI linked-list mode, stock M5TabOS Camera preview and resident deployment are NOT RUN."
+  ]
+}
