@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-11",
+  "kind": "code_change",
+  "overall_status": "PASS",
+  "title": "Tab5 ISP 统计复审修订",
+  "source": {
+    "task": "TAB5-01-ISP",
+    "runtime_pr": "https://github.com/m5agent/esp32sim/pull/69",
+    "runtime_head": "4857c1361cd48bc3a4abb4e94a3c8592b4b3172e",
+    "runtime_base": "0a4a25b7161719c38fbcd5bd8e289bd8c8b24928",
+    "platform_pr": "https://github.com/m5agent/m5stack-esp-emulator/pull/469",
+    "platform_head": "fcd9080176d6dac0db497d2bd64912348867c6c4",
+    "platform_base": "bba5fab3229269fce53ef368759bfcb3a7148b42",
+    "platform_execution_commit": "40b0d66443cd30df539561998220a353bdbede68"
+  },
+  "hardware": {
+    "device": "Tab5 auto",
+    "validation": "virtual-device validation",
+    "physical": "NOT RUN"
+  },
+  "firmware": {
+    "ble": "011e18e8b3a34d887d87c9d47357fc451c9ebc4e3d038912db7d5785801ecc20",
+    "csi/pattern-0": "3720fe7d864464c157787ee3f0ea37147ab9e19aa5288db872afb42d1348093d",
+    "csi/pattern-1": "3720fe7d864464c157787ee3f0ea37147ab9e19aa5288db872afb42d1348093d",
+    "isp/pattern-0": "a8cb1eaafb38d56cbd04c85b532b8e90bb3c9d2110d7bafbcaab702a64d5e2da",
+    "isp/pattern-1": "a8cb1eaafb38d56cbd04c85b532b8e90bb3c9d2110d7bafbcaab702a64d5e2da",
+    "stock/pattern-0": "f880f4cfa22242ce5e9dcce486666c4fd458b751ad94d071151dbb32c432b99b",
+    "stock/pattern-1": "f880f4cfa22242ce5e9dcce486666c4fd458b751ad94d071151dbb32c432b99b",
+    "uiflow": "979fb10cf27af7f3211e416531c255ffeaaa3415f22c35f41fa06811149733a8"
+  },
+  "execution": {
+    "recorded_at": "2026-12-11T19:13:22+08:00",
+    "environment": "macOS arm64, isolated Device Service, ESP-IDF 5.5.5, Rust 1.100.1, Python 3.12.14, Node 22.23.5",
+    "runtime_p4_binary_sha256": "d7995d3380fba4c9177325c942177c60fcc08d312e1217266ff1331e730020f9",
+    "leases_released": 8
+  },
+  "checks": {
+    "awb_negative_no_edge": "PASS",
+    "af_bypass_gamma_and_window_limits": "PASS",
+    "cargo_isp_mmio": {
+      "status": "PASS",
+      "passed": 4
+    },
+    "clippy_native": "PASS",
+    "clippy_wasm": "PASS",
+    "cargo_release_workspace": {
+      "status": "PASS",
+      "passed": 2355,
+      "filtered": 38
+    },
+    "platform_python": {
+      "status": "PASS",
+      "passed": 2688,
+      "skipped": 11
+    },
+    "platform_node_contracts": {
+      "status": "PASS",
+      "scripts": 38
+    },
+    "platform_validators": "PASS",
+    "diff_and_pr_scope": "PASS",
+    "camera_hardware": "NOT RUN",
+    "browser_camera_guest": "NOT RUN",
+    "jpeg_capture": "NOT RUN",
+    "long_capture": "NOT RUN"
+  },
+  "evidence": [
+    "evidence/summary.json"
+  ],
+  "notes": [
+    "初次窄范围文档门禁发现生成快照过期，重生成后 51 项通过。",
+    "首轮 Rust 门禁脚本指向了评审工作树的临时目录。停止自有进程，将临时文件迁回自有目录并全量复跑，评审工作树未留下改动。",
+    "迁移后的首轮 Rust release 测试在 classic_psram_option 两项用例以 ENOENT 失败。测试二进制使用了迁移前的 CARGO_BIN_EXE 路径，清理 CLI 构建产物后在固定目录复跑完整门禁。",
+    "首轮平台 Python 套件缺少 CI 固定的 littlefs-python 0.19.0，出现 2 项断言失败、7 项错误及 58 项跳过。安装锁定依赖后复跑完整门禁。",
+    "锐化开启的 AF 数据面仍开放，计数器保留上次值，完成中断照常送达。",
+    "原版 Camera 首次 gamma 卡点与独立复核两项统计 FAIL 保留在此前记录。"
+  ]
+}
