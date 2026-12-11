@@ -21,7 +21,7 @@ ESP-IDF v5.5.5 `i2c_master` 的残留读状态，上游已在 `83b6b876`
 修复；不是运行时模型缺口。该 FAIL 保留，带修复固件的复跑和真机
 重现为 `NOT RUN`，因此整条记录为 `PARTIAL`。
 
-[报告](report.md) · [逐会话摘要](evidence/summary.json)
+[报告](report.md) · [逐会话摘要](evidence/summary.json) · [运行时 PR #72](https://github.com/m5agent/esp32sim/pull/72) · [平台 PR #475](https://github.com/m5agent/m5stack-esp-emulator/pull/475)
 
 ## 关键证据
 
