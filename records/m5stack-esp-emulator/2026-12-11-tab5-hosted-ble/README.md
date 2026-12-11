@@ -13,5 +13,6 @@
 - [完整报告](report.md)
 - [结构化执行记录](run.json)
 - [会话和镜像摘要](evidence/summary.json)
+- [独立复核与对照](independent-review.md)
 
 BLE HID 键鼠配对与事件、M5TabOS 和 UIFlow2 蓝牙、浏览器 BLE 和实体硬件为 NOT RUN。

@@ -73,5 +73,50 @@
   "notes": [
     "Stock 2.12.6 with modem sleep can advertise but misses LE connection windows.",
     "98TAB5 uses the official 1.4.1 Bluetooth controller startup path."
+  ],
+  "follow_up": [
+    {
+      "kind": "independent_review",
+      "validation": "virtual-device validation",
+      "source": {
+        "runtime_pr": "https://github.com/m5agent/esp32sim/pull/66",
+        "runtime_tested_head": "dce1af8609f2f9fd0101363146d7c5ab014a4dee",
+        "runtime_merge": "93a1dac1066ae2081e9b3a5e3aa62d341d02ffa0",
+        "runtime_tag": "m5-milestone-tab5-hosted-ble-20261211",
+        "platform_pr": "https://github.com/m5agent/m5stack-esp-emulator/pull/466",
+        "platform_tested_head": "ae0ff5fae81228ff5a86879807194a2041bacd7c",
+        "platform_merged_head": "c0161995bc8fdcb80fe09b8c9be0864c2ecad9b7",
+        "platform_merge": "061d24352d6eb7b3e7aef933df8181db15a8dd7a"
+      },
+      "checks": [
+        {
+          "layer": "data_behavior",
+          "status": "PASS",
+          "detail": "NimBLE GATT, default Tab5 Wi-Fi/MQTT, NanoC6 encrypted ATT, mismatch control and Wi-Fi/BLE coexistence"
+        },
+        {
+          "layer": "device_response",
+          "status": "PARTIAL",
+          "detail": "98TAB5 HCI Reset and LE Scan Enable passed; BLE HID pairing and input NOT RUN"
+        },
+        {
+          "layer": "data_behavior",
+          "status": "FAIL",
+          "detail": "Official 2.12.6 modem-sleep control missed 67 receive windows and returned no GATT value"
+        },
+        {
+          "layer": "build",
+          "status": "PASS",
+          "detail": "Sidecar rebuild byte-identical; 2342 Rust tests, both Clippy gates, 2697 Python tests including 11 skipped, 38 Node contracts, four validators and scope checks"
+        },
+        {
+          "layer": "delivery",
+          "status": "PASS",
+          "detail": "Both merge commits verified; runtime tag read back; final platform CI green"
+        }
+      ],
+      "evidence": "evidence/independent-review-summary.json",
+      "report": "independent-review.md"
+    }
   ]
 }
