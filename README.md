@@ -51,7 +51,7 @@
 - [Device Service SVC-04 固件审查通道迁移](records/m5stack-esp-emulator/2026-12-11-reviewer-native-lanes/README.md)
 - [固件审查原生通道独立复验与合并](records/m5stack-esp-emulator/2026-12-11-reviewer-native-lanes/followups/2026-12-11-independent-review/README.md)
 - [Device Service SVC-04 退役路由收口](records/m5stack-esp-emulator/2026-12-11-svc-04-routing/README.md)
-- [Tab5 SHA DMA、CSI 块长与 USB MSC 写保护](records/m5stack-esp-emulator/2026-12-11-tab5-accuracy/README.md)
+- [Tab5 SHA DMA、CSI 块长与 USB MSC 写保护](records/m5stack-esp-emulator/2026-12-11-tab5-accuracy/README.md) · [独立复审 · 合并阻断](records/m5stack-esp-emulator/2026-12-11-tab5-accuracy/followups/2026-12-11-independent-review/README.md)
 - [Tab5 PPA 填充输出格式修复](records/m5stack-esp-emulator/2026-12-11-tab5-ppa-fill/README.md)
 - [Tab5 默认运行时、I2S 和 SDMMC 复验](records/m5stack-esp-emulator/2026-12-11-tab5-native-audio-sd/README.md)
 - [Tab5 SC2356 CSI 数字采集](records/m5stack-esp-emulator/2026-12-11-tab5-csi/README.md)

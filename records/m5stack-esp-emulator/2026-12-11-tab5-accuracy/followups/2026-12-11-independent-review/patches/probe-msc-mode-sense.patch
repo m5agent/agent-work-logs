@@ -1,0 +1,28 @@
+--- a/tools/tab5-msc-probe/msc_sector/msc_sector.ino
++++ b/tools/tab5-msc-probe/msc_sector/msc_sector.ino
+@@ -49,6 +49,16 @@
+            memcmp(csw, "USBS\1\2\3\4\0\0\0\0\0", sizeof(csw)) == 0;
+ }
+
++static bool mode_sense_write_protected() {
++    uint8_t command[31] = {'U','S','B','C',1,2,3,7,4,0,0,0,0x80,0,6,0x1a,0,0x3f,0,4};
++    uint8_t data[4], status[13];
++    if (!bulk(2, command, sizeof(command)) || !bulk(0x81, data, sizeof(data)) ||
++        !bulk(0x81, status, sizeof(status)) ||
++        memcmp(status, "USBS\1\2\3\7\0\0\0\0\0", sizeof(status)) != 0 || (data[2] & 0x80) == 0) return false;
++    Serial0.printf("REVIEW_MSC_MODE_SENSE_WP=1 header=%02x%02x%02x%02x\n", data[0], data[1], data[2], data[3]);
++    return true;
++}
++
+ static bool check_write_protect(const uint8_t *original) {
+     uint8_t write[31] = {'U','S','B','C',1,2,3,5,0,2,0,0,0,0,10,0x2a,0,0,0,0,4,0,0,1};
+     uint8_t sense[31] = {'U','S','B','C',1,2,3,6,18,0,0,0,0x80,0,6,0x03,0,0,0,18};
+@@ -98,7 +108,7 @@
+         Serial0.print("MSC_SECTOR_4 ");
+         for (uint8_t byte : sector) Serial0.printf("%02x", byte);
+         Serial0.println();
+-        if (!check_write_protect(sector)) Serial0.println("MSC_WRITE_PROTECT_FAILED");
++        if (!mode_sense_write_protected() || !check_write_protect(sector)) Serial0.println("MSC_WRITE_PROTECT_FAILED");
+     } else {
+         Serial0.println("MSC_READ_FAILED");
+     }

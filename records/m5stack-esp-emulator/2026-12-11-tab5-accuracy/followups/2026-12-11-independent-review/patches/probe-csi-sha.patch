@@ -1,0 +1,153 @@
+--- a/tests/firmware/tab5_csi/main/CMakeLists.txt
++++ b/tests/firmware/tab5_csi/main/CMakeLists.txt
+@@ -1,2 +1,4 @@
+ idf_component_register(SRCS "main.c" INCLUDE_DIRS "."
+-                       REQUIRES esp_driver_cam esp_driver_i2c mbedtls)
++                       REQUIRES esp_driver_cam esp_driver_i2c esp_hw_support esp_mm mbedtls)
++
++target_link_libraries(${COMPONENT_LIB} INTERFACE "-Wl,--wrap=dw_gdma_channel_config_transfer")
+--- a/tests/firmware/tab5_csi/main/main.c
++++ b/tests/firmware/tab5_csi/main/main.c
+@@ -1,6 +1,13 @@
+ /* SPDX-License-Identifier: Apache-2.0 */
+ #include <inttypes.h>
+ #include <stdio.h>
++#include <string.h>
++#include "esp_cache.h"
++#include "esp_intr_alloc.h"
++#include "esp_private/dw_gdma.h"
++#include "soc/interrupts.h"
++#include "soc/sha_reg.h"
++#include "soc/soc.h"
+ 
+ #include "driver/i2c_master.h"
+ #include "esp_cam_ctlr.h"
+@@ -14,12 +21,46 @@
+ #include "freertos/task.h"
+ #include "mbedtls/sha256.h"
+ #include "sc202cs.h"
++#include "sha/sha_core.h"
+ 
+ enum { WIDTH = 1280, HEIGHT = 720, FRAME_SIZE = WIDTH * HEIGHT, FRAME_COUNT = 3 };
+ 
+ static void *buffers[FRAME_COUNT + 1];
+ static unsigned current_buffer;
+ static QueueHandle_t frames;
++static volatile unsigned sha_done_interrupts;
++
++static void sha_done(void *arg)
++{
++    (void)arg;
++    REG_WRITE(SHA_CLEAR_IRQ_REG, 1);
++    ++sha_done_interrupts;
++}
++
++esp_err_t __real_dw_gdma_channel_config_transfer(
++    dw_gdma_channel_handle_t chan, const dw_gdma_block_transfer_config_t *config);
++
++esp_err_t __wrap_dw_gdma_channel_config_transfer(
++    dw_gdma_channel_handle_t chan, const dw_gdma_block_transfer_config_t *config)
++{
++    static bool first = true;
++    if (!first) {
++        return __real_dw_gdma_channel_config_transfer(chan, config);
++    }
++    first = false;
++    dw_gdma_block_transfer_config_t short_block = *config;
++    short_block.size = 1;
++    esp_err_t result = __real_dw_gdma_channel_config_transfer(chan, &short_block);
++    const uint32_t vdma = 0x50081000;
++    for (unsigned ch = 0; ch < 4; ++ch) {
++        const uint32_t off = vdma + (ch + 1) * 0x100;
++        if ((REG_READ(off + 0x24) & 7) == 4) {
++            printf("REVIEW_CSI_TT_FC=4 BLOCK_TS=%zu->%" PRIu32 " CH_EN=%" PRIu32 "\n",
++                   config->size - 1, REG_READ(off + 0x10), REG_READ(vdma + 0x18));
++        }
++    }
++    return result;
++}
+ 
+ static bool next_buffer(esp_cam_ctlr_handle_t camera, esp_cam_ctlr_trans_t *trans, void *arg)
+ {
+@@ -71,15 +112,38 @@
+ #if CONFIG_MBEDTLS_HARDWARE_SHA
+ static void check_sha_psram_lengths(uint8_t *bytes)
+ {
+-    const size_t lengths[] = {0, 1, 63, 64, 65, 4097};
+-    for (size_t i = 0; i < lengths[5]; ++i) {
+-        bytes[i] = (uint8_t)(i * 29 + 7);
+-    }
++    const size_t lengths[] = {0, 1, 55, 56, 63, 64, 65, 119, 120, 4097};
++    esp_sha_acquire_hardware();
++    esp_sha_set_mode(SHA2_256);
++    REG_WRITE(SHA_CLEAR_IRQ_REG, 1);
++    REG_WRITE(SHA_IRQ_ENA_REG, 1);
+     for (size_t i = 0; i < sizeof(lengths) / sizeof(lengths[0]); ++i) {
++        const size_t length = lengths[i];
++        const size_t padded = ((length + 9 + 63) / 64) * 64;
+         char hex[65];
+-        sha256_hex(bytes, lengths[i], hex);
+-        printf("TAB5_CSI_SHA_PSRAM bytes=%zu sha256=%s\n", lengths[i], hex);
+-    }
++        uint32_t digest[8];
++        memset(bytes, 0, padded);
++        for (size_t j = 0; j < length; ++j) {
++            bytes[j] = (uint8_t)(j * 29 + 7);
++        }
++        bytes[length] = 0x80;
++        const uint64_t bits = length * 8;
++        for (unsigned j = 0; j < 8; ++j) {
++            bytes[padded - 1 - j] = (uint8_t)(bits >> (j * 8));
++        }
++        /* Pass a 64-byte prefix and the remainder to force a chain when padded > 64. */
++        ESP_ERROR_CHECK(esp_sha_dma(SHA2_256, bytes + 64, padded - 64, bytes, 64, true));
++        esp_sha_read_digest_state(SHA2_256, digest);
++        const uint8_t *digest_bytes = (const uint8_t *)digest;
++        for (unsigned j = 0; j < sizeof(digest); ++j) {
++            snprintf(hex + j * 2, 3, "%02x", digest_bytes[j]);
++        }
++        printf("TAB5_CSI_SHA_PSRAM bytes=%zu sha256=%s\n", length, hex);
++    }
++    vTaskDelay(pdMS_TO_TICKS(25));
++    printf("REVIEW_SHA_IRQS=%u enable=%" PRIu32 "\n", sha_done_interrupts, REG_READ(SHA_IRQ_ENA_REG));
++    REG_WRITE(SHA_IRQ_ENA_REG, 0);
++    esp_sha_release_hardware();
+ }
+ #endif
+ 
+@@ -136,6 +200,8 @@
+     for (unsigned i = 0; i < FRAME_COUNT + 1; ++i) {
+         buffers[i] = esp_cam_ctlr_alloc_buffer(camera, FRAME_SIZE, MALLOC_CAP_SPIRAM | MALLOC_CAP_DMA);
+         ESP_ERROR_CHECK(buffers[i] ? ESP_OK : ESP_ERR_NO_MEM);
++        memset(buffers[i], 0xa5, FRAME_SIZE);
++        ESP_ERROR_CHECK(esp_cache_msync(buffers[i], FRAME_SIZE, ESP_CACHE_MSYNC_FLAG_DIR_C2M));
+     }
+     frames = xQueueCreate(FRAME_COUNT, sizeof(esp_cam_ctlr_trans_t));
+     ESP_ERROR_CHECK(frames ? ESP_OK : ESP_ERR_NO_MEM);
+@@ -160,10 +226,18 @@
+     ESP_ERROR_CHECK(esp_cam_ctlr_stop(camera));
+     ESP_ERROR_CHECK(esp_cam_ctlr_disable(camera));
+     for (unsigned i = 0; i < FRAME_COUNT; ++i) {
++        const uint8_t *bytes = received[i].buffer;
++        printf("REVIEW_CSI_RAW_FRAME %u bytes=%zu sentinel=%02x crc32=%08" PRIx32 "\n",
++               i + 1, received[i].received_size, bytes[8], esp_rom_crc32_le(0, bytes, received[i].received_size));
++    }
++    for (unsigned i = 0; i < FRAME_COUNT; ++i) {
+         print_frame(i, &received[i]);
+     }
+ #if CONFIG_MBEDTLS_HARDWARE_SHA
++    intr_handle_t sha_interrupt;
++    ESP_ERROR_CHECK(esp_intr_alloc(ETS_SHA_INTR_SOURCE, 0, sha_done, NULL, &sha_interrupt));
+     check_sha_psram_lengths(buffers[FRAME_COUNT]);
++    esp_intr_free(sha_interrupt);
+ #endif
+     puts("TAB5_CSI_DONE");
+ }
+--- a/tests/firmware/tab5_csi/sdkconfig.defaults
++++ b/tests/firmware/tab5_csi/sdkconfig.defaults
+@@ -8,4 +8,4 @@
+ CONFIG_CAMERA_SC202CS_MIPI_DEFAULT_FMT_RAW8_1280X720_30FPS=y
+ 
+ CONFIG_APP_REPRODUCIBLE_BUILD=y
+-# CONFIG_MBEDTLS_HARDWARE_SHA is not set
++CONFIG_MBEDTLS_HARDWARE_SHA=y
