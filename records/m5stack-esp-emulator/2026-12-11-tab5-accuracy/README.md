@@ -11,5 +11,6 @@ Tab5 复跑历史硬件 SHA 镜像成功。CSI 两个图案的完整帧校验匹
 ## 证据与复现
 
 - [完整报告和复现命令](report.md)
+- [独立评审修复和复跑](followups/2026-12-11-review-fixes/report.md)
 - [结构化记录](run.json)
 - [固件、运行时、来宾输出、控制器传输和停机摘要](evidence/summary.json)

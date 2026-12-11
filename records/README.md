@@ -24,6 +24,7 @@
 | 2026-12-11 | ESP Emulator | 固件审查原生通道独立复验 | 合并及虚拟设备复验 | [记录](m5stack-esp-emulator/2026-12-11-reviewer-native-lanes/followups/2026-12-11-independent-review/README.md) |
 | 2026-12-11 | ESP Emulator | Device Service SVC-04 退役路由收口 | 虚拟设备及 HTTP 验证 | [记录](m5stack-esp-emulator/2026-12-11-svc-04-routing/README.md) |
 | 2026-12-11 | ESP Emulator | Tab5 SHA DMA、CSI 块长与 USB MSC 写保护 | PASS（virtual-device validation） | [记录](m5stack-esp-emulator/2026-12-11-tab5-accuracy/README.md) · [独立复审 · 合并阻断](m5stack-esp-emulator/2026-12-11-tab5-accuracy/followups/2026-12-11-independent-review/README.md) |
+| 2026-12-11 | ESP Emulator | Tab5 CSI 流控和 SHA 中断评审修复 | PASS（virtual-device validation） | [记录](m5stack-esp-emulator/2026-12-11-tab5-accuracy/followups/2026-12-11-review-fixes/README.md) |
 | 2026-12-11 | ESP Emulator | Tab5 PPA 填充输出格式修复 | PASS（virtual-device validation） | [记录](m5stack-esp-emulator/2026-12-11-tab5-ppa-fill/README.md) |
 | 2026-12-11 | ESP Emulator | Tab5 默认运行时、I2S 和 SDMMC 复验 | PASS（虚拟设备） | [记录](m5stack-esp-emulator/2026-12-11-tab5-native-audio-sd/README.md) |
 | 2026-12-11 | ESP Emulator | CoreS3 UIFlow2 云端 DoH 回退 | PASS（virtual-device validation） | [记录](m5stack-esp-emulator/2026-12-11-uiflow-doh-fallback/README.md) |
