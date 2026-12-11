@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-11",
+  "kind": "code_change",
+  "overall_status": "PARTIAL",
+  "title": "Cardputer-ADV PORT.CUSTOM 首批 Unit",
+  "source": {
+    "issue": "https://github.com/m5agent/m5stack-esp-emulator/blob/main/docs/project-backlog.md (API-01-ADV-UNIT)",
+    "repository": "https://github.com/m5agent/m5stack-esp-emulator",
+    "base_commit": "d9e17efa",
+    "head_commit": "TODO-PLATFORM-HEAD",
+    "runtime_repository": "https://github.com/m5agent/esp32sim",
+    "runtime_base_commit": "39fa30b1006f0455b6196576f309661dddc67677",
+    "runtime_head_commit": "6899e970d006ba9fe778c554dfbc665719c8ebc3",
+    "pull_requests": ["TODO-PRS"]
+  },
+  "hardware": {},
+  "firmware": {
+    "device_service": {
+      "cardputer-adv-units": {
+        "release": "official UIFlow2 v2.5.5",
+        "firmware_sha256": "4aec480e7253d11447dec99df56e60e1d79133cf7fc5ca3424357a67e738a0e7",
+        "normalized_flash_sha256": "c3802c073f0549606bf7f4610cbfbb0c86d0effa4311477923d9ccf2d7baa81c",
+        "live_program_bootstrap_flash_sha256": "5dd3dd2128f7d60a5a9191f5237fdf13e82ae8ba7d1165c1c5c01ce70b89f055",
+        "idf_version": "v5.5.5-dirty",
+        "official_driver_source_commit": "bc51a63d03ec50b9e0df1ecc4fdc509a218f6e92"
+      }
+    }
+  },
+  "execution": {
+    "environment": "arm64 macOS native esp32sim and isolated Device Service",
+    "validation": "virtual-device validation",
+    "platform_base": "d9e17efa",
+    "runtime_commit": "6899e970d006ba9fe778c554dfbc665719c8ebc3",
+    "runtime_binary_sha256": "6949f99f8c1495f68c9515c0094e1e25ce984106b061503922ea4c58ddb289fe",
+    "rom_sha256": "c0ce0f338d1de1bdc6efbef1591779a2a42c1ab7d759d3c6ae8ae63a7dd34cfd",
+    "service_patch_sha256": "61b52cbb5f44e96c5c2f48bd98604ccd788772c754342b9046899565e59cabc7",
+    "port": {"id": "custom", "sda": 2, "scl": 1, "controller": "I2C0", "frequency_hz": 100000}
+  },
+  "checks": [
+    {"id": "joystick2", "layer": "data_behavior", "address": "0x63", "status": "PASS", "results": ["(1234, -2345, True)", "(0, 2048, False)"], "wrong_address_nack": "0x64"},
+    {"id": "env-iii", "layer": "data_behavior", "address": "0x44, 0x70", "status": "PASS", "results": ["27.25/63.4/997.0", "19.5/42.0/1024.0"], "wrong_address_nack": "0x45, 0x71"},
+    {"id": "tof4m", "layer": "data_behavior", "address": "0x29", "status": "PASS", "results": ["850 mm", "2800 mm"], "wrong_address_nack": "0x2a, then 0x29 after the address change"},
+    {"id": "cardkb", "layer": "data_behavior", "address": "0x5f", "status": "PASS", "results": ["key 65", "key 122"], "wrong_address_nack": "0x60"},
+    {"id": "detached", "layer": "device_response", "status": "PASS", "results": ["NACK at 0x29, 0x44, 0x5f, 0x63, 0x70"]},
+    {"id": "cardkb-read-nack-then-scan", "layer": "data_behavior", "status": "FAIL", "root_cause": "stock ESP-IDF v5.5.5 i2c_master stale read state after an address NACK; i2c_master_probe's two-entry stack ops array indexed out of bounds", "upstream_fix": "83b6b87669e4caf54dde9f641d64f9afebc563c2", "pc": "0x4214edeb", "exception_address": "0x00200002"},
+    {"id": "fork-clippy", "layer": "build", "status": "PASS", "detail": "native and wasm32 -D warnings, rustc 1.100.1"},
+    {"id": "fork-tests", "layer": "build", "status": "PASS", "detail": "cargo test --release --workspace --include-ignored --skip external_: 2405 passed, 0 failed"},
+    {"id": "platform-suite", "layer": "build", "status": "TODO-PLATFORM-SUITE"},
+    {"id": "platform-contracts", "layer": "build", "status": "TODO-PLATFORM-CONTRACTS"},
+    {"id": "platform-validators", "layer": "build", "status": "TODO-PLATFORM-VALIDATORS"}
+  ],
+  "not_run": [
+    "physical hardware, electrical and optical behavior",
+    "browser WASM guest",
+    "live Unit input and physical hot-plug",
+    "the same sequence on a firmware that carries upstream i2c_master fix 83b6b876"
+  ]
+}
