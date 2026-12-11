@@ -18,8 +18,9 @@
 1. **新增日志确认这是旧批次硬件。** `cam_ver: PY260 0x0200 = 0xFF (old hardware)`
    与 M5Stack 官方 Arduino 文档的判定一致（`0x01` = new，`0xFF` = old）。因此
    `@parker-int64` 的版本探测逻辑生效，本次运行走的是旧批次路径。
-2. **补丁固件仍然没有帧，且不是 HA 显示问题。** 日志只有每约 4 秒一次的
-   `Got invalid frame from camera!`，没有任何 `Received N images in last 60s`；
+2. **补丁固件仍然没有帧，且不是 HA 显示问题。** 日志只覆盖启动后约 18 秒，
+   60 秒统计行本来就不会出现；判据是启动后每约 4 秒一次的
+   `Got invalid frame from camera!`，且没有任何一帧成功；
    相机组件 `setup()` 成功、I2C `0x1F` 可访问、8 MB PSRAM 正常。HA 端“只有图像没有”
    是结果，不是原因。
 3. **FHD 缓冲溢出已被排除。** patched 配置把 JPEG 缓冲固定为 `1,048,576 B`，FHD
@@ -51,7 +52,7 @@
 ## 关键证据
 
 - 作者第九轮原文：`evidence/author-comment-25.txt`
-- 日志脱敏摘录（`0x0200 = 0xFF`、FHD、无 `Received N images`、无 `FB-OVF`）：
+- 日志脱敏摘录（`0x0200 = 0xFF`、FHD、启动后无成功帧、无 `FB-OVF`）：
   `evidence/author-log-patched-redacted.txt`
 - patched YAML 的 SCCB 过滤与 1 MB 缓冲：`evidence/patched-yaml-old-hw.txt`
 - patched 二进制字符串（`NO-SOI`/`Allocating` 缺失、`FB-OVF` 存在）：

@@ -53,8 +53,10 @@ M5Stack 官方 Arduino 文档对 Unit CamS3-5MP 的判定是：`0x0200` 读 `0x0
 [12:43:28][W][esp32_camera:254]: Got invalid frame from camera!
 ```
 
-全文 237 行没有一条 `Received N images in last 60s`。`Got invalid frame` 是
-`esp32_camera` 在驱动 4 秒取帧超时、拿到 `NULL` 时打印的，不是 HA API 或前端丢图。
+日志只覆盖启动后约 18 秒（`12:43:10` 启动，`12:43:28` 结束），60 秒统计行
+`Received N images in last 60s` 本来就不会出现；这里的判据是启动后每约 4 秒一次
+`Got invalid frame`，没有任何一帧成功。`Got invalid frame` 是 `esp32_camera` 在驱动
+4 秒取帧超时、拿到 `NULL` 时打印的，不是 HA API 或前端丢图。
 因此“HA 里其他控件正常、只有图像没有”是结果：实体状态和 GPIO/LED 可以工作，
 但没有帧可供显示。
 
@@ -71,7 +73,7 @@ CONFIG_CAMERA_JPEG_MODE_FRAME_SIZE: "${cam_jpeg_recv_bytes}"
 ```
 
 `FB-OVF` 在 `cam_hal.c:299/377` 是无条件 `ets_printf`，并且 patched 二进制里存在
-`FB-OVF` 字符串；本次日志一次都没有出现。结合“没有 `Received N images`”，可以判断：
+`FB-OVF` 字符串；本次日志一次都没有出现。结合启动后没有任何一帧成功，可以判断：
 这一启动不是“帧到了但大于缓冲”，而是“模组没有交出有效 JPEG”。
 
 ### 2.4 补丁的旧硬件处理只是 SCCB 写过滤
