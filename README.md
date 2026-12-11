@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [Tab5 BLE / P4 合并版本验收](records/m5stack-esp-emulator/2026-12-11-tab5-ble-p4-release-validation/README.md)
 - [Tab5 ESP-Hosted BLE](records/m5stack-esp-emulator/2026-12-11-tab5-hosted-ble/README.md)
 - [Tab5 原生动态 I²C 与组件目录](records/m5stack-esp-emulator/2026-12-11-tab5-native-board-state/README.md) · [PR #465 独立评审](records/m5stack-esp-emulator/2026-12-11-tab5-native-board-state/followups/2026-12-11-pr-465-review/README.md)
 - [CoreS3 UIFlow2 v2.5.5 Access Code](records/m5stack-esp-emulator/2026-12-11-cores3-uiflow2-access-code/README.md) · [独立复核](records/m5stack-esp-emulator/2026-12-11-cores3-uiflow2-access-code/followups/2026-12-11-independent-review/README.md) · [WebREPL 身份诊断](records/m5stack-esp-emulator/2026-12-11-cores3-uiflow2-access-code/followups/2026-12-11-webrepl-identity/README.md)
