@@ -18,7 +18,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
-| 2026-12-11 | ESP Emulator | Tab5 官方 2.12.6 BLE modem sleep | 同一连接 60.300 秒两次读回（virtual-device validation） | [记录](m5stack-esp-emulator/2026-12-11-c6-ble-modem-sleep/README.md) |
+| 2026-12-11 | ESP Emulator | Tab5 官方 2.12.6 BLE modem sleep | 同一连接 60.300 秒两次读回（virtual-device validation） | [记录](m5stack-esp-emulator/2026-12-11-c6-ble-modem-sleep/README.md) · [独立复核](m5stack-esp-emulator/2026-12-11-c6-ble-modem-sleep/independent-review.md) |
 | 2026-12-11 | ESP Emulator | Tab5 原生动态 I²C 与组件目录 | 三份夹具两轮验证通过（virtual-device validation） | [记录](m5stack-esp-emulator/2026-12-11-tab5-native-board-state/README.md) · [独立评审](m5stack-esp-emulator/2026-12-11-tab5-native-board-state/followups/2026-12-11-pr-465-review/README.md) |
 | 2026-12-11 | ESP Emulator | CoreS3 UIFlow2 v2.5.5 Access Code | PASS（配对码，virtual-device validation） | [记录](m5stack-esp-emulator/2026-12-11-cores3-uiflow2-access-code/README.md) · [独立复核](m5stack-esp-emulator/2026-12-11-cores3-uiflow2-access-code/followups/2026-12-11-independent-review/README.md) · [WebREPL 身份诊断](m5stack-esp-emulator/2026-12-11-cores3-uiflow2-access-code/followups/2026-12-11-webrepl-identity/README.md) |
 | 2026-12-11 | ESP Emulator | Device Service SVC-04 固件审查通道迁移 | 虚拟设备准入、配网和数字音频验证 | [记录](m5stack-esp-emulator/2026-12-11-reviewer-native-lanes/README.md) |
