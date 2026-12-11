@@ -1,0 +1,42 @@
+Source: M5Stack documentation, Unit CamS3-5MP Arduino Program Compilation & Upload
+https://docs.m5stack.com/en/arduino/m5unitcams3_5mp/program
+
+Verbatim section (page text, fetched 2026-12-11):
+
+  Detect Hardware Version:
+  Unit CamS3-5MP has two hardware versions. We need to run a snippet to detect
+  the version.
+  ...
+  byte version = readRegister(0x1f, 0x0200);
+  if (version == 0x01) {
+    Serial.println("New Version (0x01)");
+  } else if (version == 0xFF) {
+    Serial.println("Old Version (0xFF)");
+  }
+  ...
+  If the output shows New Version (0x01), it is the new hardware version; if
+  Old Version (0xFF) appears, it is the old hardware version.
+
+  2. Old Hardware Compatibility Handling
+  New hardware users can skip this step.
+  Install version 3.1.0 of esp32 by Espressif Systems in the Board Manager
+  sidebar.
+  Download libespressif_esp32-camera.zip, extract it to obtain
+  libespressif__esp32-camera.a, and replace the original file in the following
+  path:
+  ...
+  .../packages/esp32/tools/esp32-arduino-libs/
+  idf-release_v5.3-083aad99-v2/esp32s3/lib/
+
+Download used for inspection:
+https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1050/libespressif__esp32-camera.zip
+libespressif__esp32-camera.a
+  SHA256: 7474abc6793c14cfbb92d3dcf5679071e089e238b835ba9cb26b9fa26cc12adc
+  size: 1,717,386 bytes
+  archive date: 2024-08-18
+
+Also relevant: the vendor CameraWebServer example for this board boots at QVGA:
+  config.frame_size = FRAMESIZE_QVGA;   // CAMERA_MODEL_M5STACK_CAMS3_UNIT
+  config.jpeg_quality = 12;
+https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1050/CameraWebServer.zip
+CameraWebServer.zip SHA256: 96fc9345fd660022531d7dcabdf4c59c9ede945c3ba6ab56df5aa40e2da5971d

@@ -1,0 +1,38 @@
+Source: m5stack/esphome-yaml main after PR #136
+https://github.com/m5stack/esphome-yaml/blob/main/common/unit-cams3-5mp-base.yaml
+https://github.com/m5stack/esphome-yaml/pull/136 (merged 2026-12-11T09:05:19Z)
+
+PR #136 summary says: "Unit CamS3 5MP: base and factory. The PY260 register
+handling is unchanged, and the sdkconfig is byte-identical to the old example."
+
+The published base still boots at FHD with a 1 MB JPEG buffer and contains no
+old-batch SCCB filter:
+
+  substitutions:
+    cam_frame_width: 1920
+    cam_frame_height: 1080
+    cam_jpeg_recv_bytes: "1048576"
+
+  esp32:
+    framework:
+      type: esp-idf
+      sdkconfig_options:
+        CONFIG_CAMERA_JPEG_MODE_FRAME_SIZE_AUTO: "n"
+        CONFIG_CAMERA_JPEG_MODE_FRAME_SIZE_CUSTOM: "y"
+        CONFIG_CAMERA_JPEG_MODE_FRAME_SIZE: "${cam_jpeg_recv_bytes}"
+
+  logger:
+    level: DEBUG
+
+  esp32_camera:
+    external_clock:
+      pin: GPIO11
+      frequency: 20MHz
+    reset_pin: GPIO21
+    resolution: ${cam_frame_width}X${cam_frame_height}
+    pixel_format: JPEG
+    jpeg_quality: 63
+    frame_buffer_count: 2
+    frame_buffer_location: PSRAM
+
+No build_flags/--wrap, no sccb wrapper include, and no cam_ver probe.

@@ -1,0 +1,74 @@
+Source: m5stack/esphome-yaml#133 attachment
+https://github.com/user-attachments/files/36195167/unit-cams3-5mp-patched.zip
+Zip SHA256: 9de3f39a7188c4eb8fc6e69c83ed3de1bc5eb598b00a32bd9d165553b46866c7
+Contents: unit-cams3-5mp-patch.factory.bin, unit-cams3-5mp-patch.yaml,
+unit-cams3-5mp-sccb-wrap.c
+
+Key configuration:
+
+  substitutions:
+    cam_frame_width: 1920
+    cam_frame_height: 1080
+    cam_jpeg_recv_bytes: "1048576"
+    cam_max_fps: "20"
+    cam_idle_fps: "0.1"
+
+  esphome:
+    build_flags:
+      - -Wl,--wrap=SCCB_Write16
+      - -Wl,--undefined=__wrap_SCCB_Write16
+    includes:
+      - unit-cams3-5mp-sccb-wrap.c
+    on_boot:
+      - priority: 800
+        then:
+          - lambda: |-
+              const uint8_t reg[2] = {0x02, 0x00};
+              uint8_t ver = 0;
+              auto err = id(camera_i2c)->write_readv(0x1F, reg, sizeof(reg), &ver, 1);
+              ...
+              ESP_LOGI("cam_ver", "PY260 0x0200 = 0x%02X (%s)", ver,
+                       ver == 0x01 ? "new hardware" : ver == 0xFF ? "old hardware" : "unknown");
+
+  esp32:
+    framework:
+      type: esp-idf
+      sdkconfig_options:
+        CONFIG_CAMERA_JPEG_MODE_FRAME_SIZE_AUTO: "n"
+        CONFIG_CAMERA_JPEG_MODE_FRAME_SIZE_CUSTOM: "y"
+        CONFIG_CAMERA_JPEG_MODE_FRAME_SIZE: "${cam_jpeg_recv_bytes}"
+
+  esp32_camera:
+    external_clock:
+      pin: GPIO11
+      frequency: 20MHz
+    reset_pin: GPIO21
+    resolution: ${cam_frame_width}X${cam_frame_height}
+    pixel_format: JPEG
+    jpeg_quality: 63
+    frame_buffer_count: 2
+    frame_buffer_location: PSRAM
+
+The old-hardware part is only the SCCB write filter:
+
+  #define PY260_SCCB_ADDR 0x1f
+  #define PY260_IMAGE_QUALITY_REG 0x012a
+  #define PY260_SYSTEM_CLK_DIV_REG 0x0200
+  #define PY260_SYSTEM_PLL_DIV_REG 0x0201
+  #define PY260_QUALITY_LOW 0x02
+
+  int __wrap_SCCB_Write16(uint8_t slv_addr, uint16_t reg, uint8_t data) {
+    if (slv_addr == PY260_SCCB_ADDR) {
+      if (reg == PY260_SYSTEM_CLK_DIV_REG || reg == PY260_SYSTEM_PLL_DIV_REG) {
+        return 0;
+      }
+      if (reg == PY260_IMAGE_QUALITY_REG && data > PY260_QUALITY_LOW) {
+        data = PY260_QUALITY_LOW;
+      }
+    }
+    return __real_SCCB_Write16(slv_addr, reg, data);
+  }
+
+The zip contains no .elf or linker map, so the wrapper's actual link result
+cannot be confirmed from the attachment. The YAML itself is valid and was
+compiled into the reported image (`cam_ver`, `old hardware` strings present).

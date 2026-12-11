@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-11",
+  "kind": "report",
+  "overall_status": "REVIEW",
+  "title": "esphome-yaml #133: old-batch patched build still has no frames; the YAML SCCB filter is not the vendor driver",
+  "source": {
+    "issue": "https://github.com/m5stack/esphome-yaml/issues/133",
+    "repository": "m5stack/esphome-yaml",
+    "author": "p0macs",
+    "author_comment_time": "2026-12-11T11:54:34Z",
+    "author_comment_id": 7619572879,
+    "previous_record": "records/m5stack-github/2026-12-11-esphome-yaml-133-factory-ui-resolution"
+  },
+  "hardware": {},
+  "firmware": {
+    "board": "unit-cams3-5mp (U174-B)",
+    "soc": "ESP32-S3",
+    "sensor": "PY260 / PID 0x039e (mega_ccm)",
+    "device_revision": "0x0200 = 0xFF (old hardware, author log)",
+    "patched_asset": {
+      "name": "unit-cams3-5mp-patch.factory.bin",
+      "size": 1417632,
+      "sha256": "2d0a694f91f4f686bceda90fcf3ad1ac15e3ebfc1acc3a89e2b534b5e2985d55",
+      "zip_sha256": "9de3f39a7188c4eb8fc6e69c83ed3de1bc5eb598b00a32bd9d165553b46866c7",
+      "boot_resolution": "1920x1080 (FHD)",
+      "jpeg_buffer_bytes": 1048576,
+      "wrapper": "-Wl,--wrap=SCCB_Write16 + unit-cams3-5mp-sccb-wrap.c"
+    },
+    "esphome_version_reported": "2026.11.0",
+    "esp32_camera_driver": "espressif/esp32-camera v2.1.7",
+    "m5_old_hardware_library": {
+      "name": "libespressif__esp32-camera.a",
+      "sha256": "7474abc6793c14cfbb92d3dcf5679071e089e238b835ba9cb26b9fa26cc12adc",
+      "source": "https://docs.m5stack.com/en/arduino/m5unitcams3_5mp/program"
+    }
+  },
+  "execution": {
+    "environment": "macOS host, read-only review; no build, no flash, no device; Device Service /api/v1/devices returns 45 profiles, none for unit-cams3-5mp",
+    "task_id": "esphome-yaml-133-patched-old-hardware"
+  },
+  "checks": [
+    {
+      "name": "new log confirms old-batch hardware",
+      "layer": "hardware",
+      "status": "PASS",
+      "detail": "author log line `[I][cam_ver:032]: PY260 0x0200 = 0xFF (old hardware)`; M5Stack Arduino docs define 0x01=new, 0xFF=old. Probe runs at on_boot priority 800, before esp32_camera setup (DATA=600), over the ESPHome i2c bus, not through the SCCB wrapper."
+    },
+    {
+      "name": "patched build still produces no frames (author-reported)",
+      "layer": "hardware",
+      "status": "FAIL",
+      "detail": "author-reported, not run by me: 237-line log has repeated `Got invalid frame from camera!` and no `Received N images in last 60s`; camera setup succeeds and the I2C device at 0x1F is found."
+    },
+    {
+      "name": "FHD JPEG buffer overflow is absent in this build",
+      "layer": "binary",
+      "status": "PASS",
+      "detail": "patched YAML sets CONFIG_CAMERA_JPEG_MODE_FRAME_SIZE=1048576 and boot resolution FHD; `FB-OVF` is present in the factory.bin strings (unconditional ets_printf at cam_hal.c:299/377) and does not appear in the log. So the failure is not an oversized frame."
+    },
+    {
+      "name": "YAML SCCB filter reproduces the vendor old-batch initialization",
+      "layer": "code",
+      "status": "FAIL",
+      "detail": "the wrapper returns 0 for writes to 0x0200/0x0201 and clamps 0x012A to 0x02. Upstream v2.1.7 `mega_ccm.c:99-126` writes 0x0200=0x02 and 0x0201=0x01 in the QVGA/VGA/HD/UXGA/FHD branches, including FHD. Skipping the writes is not a vendor init; the log shows no frames. Whether the wrapper actually linked cannot be confirmed from the .bin (no .elf/map)."
+    },
+    {
+      "name": "M5 old-hardware support is a different camera driver, not a YAML filter",
+      "layer": "code",
+      "status": "PASS",
+      "detail": "M5 Arduino docs instruct old-hardware users to replace libespressif__esp32-camera.a. Its mega_ccm.c.obj exposes get_reg/set_reg/set_flip/set_mirror (entry points mega_ccm_detect/mega_ccm_init); upstream v2.1.7 sets sensor->get_reg/set_reg = NULL and never references mega_ccm_default_regs."
+    },
+    {
+      "name": "current build can distinguish NO-SOI from no data",
+      "layer": "binary",
+      "status": "FAIL",
+      "detail": "`NO-SOI` and `Allocating` strings are absent from the patched factory.bin; cam_hal.c:118 compiles NO-SOI only when CONFIG_LOG_DEFAULT_LEVEL >= 2, and ESPHome's esp32.framework.log_level default is ERROR (esp32/__init__.py:2295). `logger: level: DEBUG` only changes the runtime ESPHome logger."
+    },
+    {
+      "name": "published main base has old-batch handling",
+      "layer": "repository",
+      "status": "FAIL",
+      "detail": "PR #136 added common/unit-cams3-5mp-base.yaml and examples/camera/unit-cams3-5mp.factory.yaml, but its description says the PY260 register handling is unchanged. The base still boots FHD with a 1 MB buffer, logger DEBUG, and no SCCB wrapper or cam_ver probe."
+    },
+    {
+      "name": "QVGA cold-boot test",
+      "layer": "hardware",
+      "status": "NOT RUN",
+      "detail": "no Unit CamS3-5MP on the bench; recommended to the author as the cheapest test because the vendor CameraWebServer uses FRAMESIZE_QVGA and issue #91 reports QVGA as the reliable mode."
+    },
+    {
+      "name": "hardware reproduction",
+      "layer": "hardware",
+      "status": "NOT RUN",
+      "detail": "no Unit CamS3-5MP on the bench"
+    },
+    {
+      "name": "virtual-device reproduction",
+      "layer": "virtual_device",
+      "status": "NOT RUN",
+      "detail": "no unit-cams3-5mp profile in Device Service (45 profiles; camera boards are atoms3r-cam and timercamera); the emulator does not model DVP/PY260 capture. Host-side source/binary review is not virtual-device validation."
+    }
+  ],
+  "evidence": [
+    "evidence/author-comment-25.txt",
+    "evidence/author-log-patched-redacted.txt",
+    "evidence/patched-yaml-old-hw.txt",
+    "evidence/patched-binary-strings.txt",
+    "evidence/mega-ccm-frame-size-clock.txt",
+    "evidence/m5-old-hardware-library.txt",
+    "evidence/m5-library-symbols.txt",
+    "evidence/cam-hal-no-soi-gate.txt",
+    "evidence/published-base-still-upstream.txt",
+    "evidence/device-service-camera-profiles.txt"
+  ],
+  "references": {
+    "author_log": "https://github.com/user-attachments/files/36214087/ESP.Device-logs-patched.txt",
+    "patched_zip": "https://github.com/user-attachments/files/36195167/unit-cams3-5mp-patched.zip",
+    "m5_docs": "https://docs.m5stack.com/en/arduino/m5unitcams3_5mp/program",
+    "m5_camera_example": "https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1050/CameraWebServer.zip",
+    "upstream": {
+      "mega_ccm_c": "https://github.com/espressif/esp32-camera/blob/v2.1.7/sensors/mega_ccm.c",
+      "mega_ccm_settings_h": "https://github.com/espressif/esp32-camera/blob/v2.1.7/sensors/private_include/mega_ccm_settings.h",
+      "cam_hal_c": "https://github.com/espressif/esp32-camera/blob/v2.1.7/driver/cam_hal.c",
+      "esphome_esp32_init_py": "https://github.com/esphome/esphome/blob/2026.11.0/esphome/components/esp32/__init__.py"
+    },
+    "related_issue": "https://github.com/m5stack/esphome-yaml/issues/91",
+    "pr_136": "https://github.com/m5stack/esphome-yaml/pull/136"
+  },
+  "notes": [
+    "The zip contains only .factory.bin, .yaml and the wrapper .c; no .elf or map file, so the actual --wrap link result is unverified.",
+    "The log cannot distinguish NO-SOI from no data; add esp32.framework.log_level: DEBUG and rebuild to see cam_hal lines.",
+    "No target-repository changes were made; the issue stays OPEN and no upstream push was done."
+  ]
+}

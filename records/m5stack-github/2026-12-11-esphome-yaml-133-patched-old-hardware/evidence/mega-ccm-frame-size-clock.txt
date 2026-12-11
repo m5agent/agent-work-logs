@@ -1,0 +1,111 @@
+Source: espressif/esp32-camera v2.1.7 sensors/mega_ccm.c
+https://github.com/espressif/esp32-camera/blob/v2.1.7/sensors/mega_ccm.c
+
+=== set_framesize: clock divider and PLL writes (lines 91-130) ===
+    91	static int set_framesize(sensor_t *sensor, framesize_t framesize)
+    92	{
+    93	    ESP_LOGI(TAG, "set_framesize");
+    94	    int ret = 0;
+    95	    if (framesize > FRAMESIZE_5MP) {
+    96	        ESP_LOGW(TAG, "Invalid framesize: %u", framesize);
+    97	        framesize = FRAMESIZE_5MP;
+    98	    }
+    99	    sensor->status.framesize = framesize;
+   100	    uint16_t w = resolution[framesize].width;
+   101	    uint16_t h = resolution[framesize].height;
+   102	    switch (framesize){
+   103	        case FRAMESIZE_QVGA:
+   104	             ret = write_reg(sensor->slv_addr, RESOLUTION_REG, 0x01); //320x240
+   105	             ret += write_reg(sensor->slv_addr, SYSTEM_CLK_DIV_REG, 0x02); // set system clk 
+   106	             ret += write_reg(sensor->slv_addr, SYSTEM_PLL_DIV_REG, 0x01); // set system pll
+   107	        break;
+   108	        case FRAMESIZE_VGA:
+   109	             ret = write_reg(sensor->slv_addr, RESOLUTION_REG, 0x02); //640x480
+   110	             ret += write_reg(sensor->slv_addr, SYSTEM_CLK_DIV_REG, 0x02); // set system clk 
+   111	             ret += write_reg(sensor->slv_addr, SYSTEM_PLL_DIV_REG, 0x01); // set system pll
+   112	        break;
+   113	        case FRAMESIZE_HD:
+   114	            ret = write_reg(sensor->slv_addr, RESOLUTION_REG, 0x03); //1280x720
+   115	            ret += write_reg(sensor->slv_addr, SYSTEM_CLK_DIV_REG, 0x02); // set system clk 
+   116	            ret += write_reg(sensor->slv_addr, SYSTEM_PLL_DIV_REG, 0x01); // set system pll
+   117	        break;
+   118	        case FRAMESIZE_UXGA:
+   119	            ret = write_reg(sensor->slv_addr, RESOLUTION_REG, 0x04); //1600x1200
+   120	            ret += write_reg(sensor->slv_addr, SYSTEM_CLK_DIV_REG, 0x02); // set system clk 
+   121	             ret += write_reg(sensor->slv_addr, SYSTEM_PLL_DIV_REG, 0x01); // set system pll
+   122	        break;
+   123	        case FRAMESIZE_FHD:
+   124	            ret = write_reg(sensor->slv_addr, RESOLUTION_REG, 0x05); //1920x1080
+   125	            ret += write_reg(sensor->slv_addr, SYSTEM_CLK_DIV_REG, 0x02); // set system clk 
+   126	            ret += write_reg(sensor->slv_addr, SYSTEM_PLL_DIV_REG, 0x01); // set system pll
+   127	        break;
+   128	        case FRAMESIZE_5MP:
+   129	            ret = write_reg(sensor->slv_addr, RESOLUTION_REG, 0x06); //2592x1944
+   130	        break;
+
+=== sensor hooks: no register access, no default table applied (lines 365-405) ===
+   365	    sensor->init_status = init_status;
+   366	    sensor->reset = reset;
+   367	    sensor->set_pixformat = set_pixformat;
+   368	    sensor->set_framesize = set_framesize;
+   369	    sensor->set_contrast = set_contrast;
+   370	    sensor->set_brightness = set_brightness;
+   371	    sensor->set_saturation = set_saturation;
+   372	    sensor->set_sharpness = set_dummy;
+   373	    sensor->set_denoise = set_dummy;
+   374	    sensor->set_gainceiling = set_gainceiling_dummy;
+   375	    sensor->set_quality = set_quality;
+   376	    sensor->set_colorbar = set_dummy;
+   377	    sensor->set_whitebal = set_dummy;
+   378	    sensor->set_gain_ctrl = set_dummy;
+   379	    sensor->set_exposure_ctrl = set_dummy;
+   380	    sensor->set_hmirror = set_hmirror;
+   381	    sensor->set_vflip = set_vflip;
+   382	
+   383	    sensor->set_aec2 = set_agc_mode;
+   384	    sensor->set_awb_gain = set_dummy;
+   385	    sensor->set_agc_gain = analog_gain;
+   386	    sensor->set_aec_value = exposure_line;
+   387	
+   388	    sensor->set_special_effect = set_special_effect;
+   389	    sensor->set_wb_mode = set_wb_mode;
+   390	    sensor->set_ae_level = set_dummy;
+   391	
+   392	    sensor->set_dcw = set_dummy;
+   393	    sensor->set_bpc = set_dummy;
+   394	    sensor->set_wpc = set_dummy;
+   395	
+   396	    sensor->set_raw_gma = set_dummy;
+   397	    sensor->set_lenc = set_dummy;
+   398	
+   399	    sensor->get_reg = NULL;
+   400	    sensor->set_reg = NULL;
+   401	    sensor->set_res_raw = NULL;
+   402	    sensor->set_pll = NULL;
+   403	    sensor->set_xclk = NULL;
+   404	
+   405	    // No autofocus support
+
+=== default register table is defined but never referenced ===
+#ifndef _GC032A_SETTINGS_H_
+#define _GC032A_SETTINGS_H_
+
+#include <stdint.h>
+#include <stdbool.h>
+#include "esp_attr.h"
+#include "mega_ccm_regs.h"
+
+
+#define REG_DLY 0xffff
+#define REGLIST_TAIL 0x0000
+
+static const uint16_t mega_ccm_default_regs[][2] = {
+    {0x0120,      0x01 }, // JPEG 
+    {0x0121,      0x01 }, // 320X240
+    {REGLIST_TAIL, 0x00},
+};
+
+#endif
+
+grep for mega_ccm_default_regs in the whole tree:
+esp32-camera-2.1.7/sensors/private_include/mega_ccm_settings.h:13:static const uint16_t mega_ccm_default_regs[][2] = {

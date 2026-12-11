@@ -1,0 +1,73 @@
+Source: espressif/esp32-camera v2.1.7 driver/cam_hal.c
+https://github.com/espressif/esp32-camera/blob/v2.1.7/driver/cam_hal.c
+
+=== NO-SOI output is compiled only when CONFIG_LOG_DEFAULT_LEVEL >= 2 (lines 114-130) ===
+   114	 *
+   115	 * counter – static DRAM/IRAM uint16_t you pass in
+   116	 * first   – literal C string shown on first hit and as prefix of summaries
+   117	 */
+   118	#if CONFIG_LOG_DEFAULT_LEVEL >= 2
+   119	#define CAM_WARN_THROTTLE(counter, first)                                  \
+   120	    do {                                                                  \
+   121	        if (++(counter) == 1) {                                           \
+   122	            ESP_CAMERA_ETS_PRINTF(DRAM_STR("cam_hal: %s\r\n"), first);        \
+   123	        } else if ((counter) % 100 == 0) {                                \
+   124	            ESP_CAMERA_ETS_PRINTF(DRAM_STR("cam_hal: %s - 100 additional misses\r\n"), first); \
+   125	        }                                                                 \
+   126	        if ((counter) == 10000) (counter) = 1;                            \
+   127	    } while (0)
+   128	#else
+   129	#define CAM_WARN_THROTTLE(counter, first) do { (void)(counter); } while (0)
+   130	#endif
+
+=== NO-SOI message sites (lines 145-165) ===
+   145	static int cam_verify_jpeg_soi(const uint8_t *inbuf, uint32_t length)
+   146	{
+   147	    static uint16_t warn_soi_miss_cnt = 0;
+   148	    if (length < JPEG_SOI_MARKER_LEN) {
+   149	        CAM_WARN_THROTTLE(warn_soi_miss_cnt,
+   150	                          "NO-SOI - JPEG start marker missing (len < 3b)");
+   151	        return -1;
+   152	    }
+   153	
+   154	    for (uint32_t i = 0; i <= length - JPEG_SOI_MARKER_LEN; i++) {
+   155	        if (memcmp(&inbuf[i], JPEG_SOI_MARKER, JPEG_SOI_MARKER_LEN) == 0) {
+   156	            //ESP_LOGW(TAG, "SOI: %d", (int) i);
+   157	            return i;
+   158	        }
+   159	    }
+   160	
+   161	    CAM_WARN_THROTTLE(warn_soi_miss_cnt,
+   162	                      "NO-SOI - JPEG start marker missing");
+   163	    return -1;
+   164	}
+   165	
+
+=== Allocating line (501) ===
+   498	        cam_obj->frames[x].dma = NULL;
+   499	        cam_obj->frames[x].fb_offset = 0;
+   500	        cam_obj->frames[x].en = 0;
+   501	        ESP_LOGI(TAG, "Allocating %d Byte frame buffer in %s", alloc_size, _caps & MALLOC_CAP_SPIRAM ? "PSRAM" : "OnBoard RAM");
+   502	#if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(4, 3, 0)
+   503	        // In IDF v4.2 and earlier, memory returned by heap_caps_aligned_alloc must be freed using heap_caps_aligned_free.
+
+=== FB-OVF is unconditional ets_printf (lines 295-301) ===
+   295	
+   296	                if (cam_event == CAM_IN_SUC_EOF_EVENT) {
+   297	                    if(!cam_obj->psram_mode){
+   298	                        if (cam_obj->fb_size < (frame_buffer_event->len + pixels_per_dma)) {
+   299	                            ESP_CAMERA_ETS_PRINTF(DRAM_STR("cam_hal: FB-OVF\r\n"));
+   300	                            ll_cam_stop(cam_obj);
+   301	                            continue;
+
+Source: esphome 2026.11.0 esphome/components/esp32/__init__.py
+https://github.com/esphome/esphome/blob/2026.11.0/esphome/components/esp32/__init__.py
+
+=== framework log_level default is ERROR (line 2295) ===
+  2293	            CONF_SDKCONFIG_OPTIONS, default={}, visibility=cv.Visibility.YAML_ONLY
+  2294	        ): {cv.string_strict: cv.string_strict},
+  2295	        cv.Optional(CONF_LOG_LEVEL, default="ERROR"): cv.one_of(
+  2296	            *LOG_LEVELS_IDF, upper=True
+  2297	        ),
+  2298	        cv.Optional(
+  2299	            CONF_ADVANCED, default={}, visibility=cv.Visibility.YAML_ONLY
