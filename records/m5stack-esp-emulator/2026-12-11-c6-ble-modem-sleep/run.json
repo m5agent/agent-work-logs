@@ -1,0 +1,200 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-11",
+  "kind": "code_change",
+  "overall_status": "PASS",
+  "title": "ESP32-C6 BLE modem sleep RTC capture",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "https://github.com/m5agent/esp32sim",
+    "base_commit": "8ddc8860e7532a93eb1564809084cd59e281ca47",
+    "runtime_commit": "7ce3034a48c4a5b9237101fe6269338cbd218398",
+    "platform_repository": "https://github.com/m5agent/m5stack-esp-emulator",
+    "platform_base_commit": "fa8b7b563f7ff2bf27f0b42907acf8cbfd3a2b60",
+    "platform_commit": "b77b36bc8e3f32922af51965d36f571f79697c53"
+  },
+  "hardware": {},
+  "firmware": {
+    "tab5_probe_artifact_sha256": "011e18e8b3a34d887d87c9d47357fc451c9ebc4e3d038912db7d5785801ecc20",
+    "tab5_probe_flash_sha256": "5a4f97eb19682d636a80b2281de28174bc3ac01d3b613c17f111da4c89350d7e",
+    "official_c6_2_12_6_sha256": "38669a215f8b290ec53bbbaeda154a77c8ab276c5deeb6beb85248e95986d554"
+  },
+  "execution": {
+    "environment": "macOS arm64, native esp32sim and isolated Device Service",
+    "validation": "virtual-device validation",
+    "task_id": "",
+    "session_id": ""
+  },
+  "checks": [
+    {
+      "id": "official_2.12.6_baseline",
+      "status": "FAIL",
+      "missed_receive_windows": 67,
+      "gatt_reads": 0
+    },
+    {
+      "id": "official_2.12.6_held_link",
+      "status": "PASS",
+      "held_us": 60300000,
+      "gatt_values": [
+        "00",
+        "00"
+      ],
+      "missed_receive_windows": 6
+    },
+    {
+      "id": "nanoc6_ltk_match_and_mismatch",
+      "status": "PASS"
+    },
+    {
+      "id": "nanoc6_coex",
+      "status": "PASS",
+      "icmp_replies": 4
+    },
+    {
+      "id": "98tab5_ble_initialization",
+      "status": "PARTIAL",
+      "hci_reset_status": 0,
+      "hci_scan_status": 0
+    },
+    {
+      "id": "rust_release",
+      "status": "PASS",
+      "passed": 2346,
+      "external_cases_filtered": 38
+    },
+    {
+      "id": "rust_clippy_native_wasm",
+      "status": "PASS"
+    },
+    {
+      "id": "wasm_smoke",
+      "status": "PASS",
+      "demo_cases": 13,
+      "jit_handoff": true
+    },
+    {
+      "id": "platform_python",
+      "status": "PASS",
+      "executed": 2697,
+      "skipped": 11
+    },
+    {
+      "id": "platform_validators",
+      "status": "PASS",
+      "checks": [
+        "runtime_coverage",
+        "peripheral_catalog",
+        "qemu_profiles",
+        "project_snapshot"
+      ]
+    },
+    {
+      "id": "c6_idf_light_deep_sleep",
+      "status": "NOT RUN",
+      "reason": "No applicable checked-in ESP32-C6 light/deep sleep fixture"
+    },
+    {
+      "id": "physical_hardware",
+      "status": "NOT RUN"
+    },
+    {
+      "id": "ble_off_five_pair_native_perf",
+      "status": "PASS",
+      "user_cpu_seconds": {
+        "hello": {
+          "baseline_seconds": [
+            0.33,
+            0.33,
+            0.33,
+            0.33,
+            0.33
+          ],
+          "candidate_seconds": [
+            0.33,
+            0.33,
+            0.33,
+            0.33,
+            0.34
+          ],
+          "instructions_console_sha256": [
+            "11934005",
+            "9803092",
+            "b79e809aee36472aee9b9b029126fd1cdba3c049905a64fc5940f64b8b2f5d3a"
+          ],
+          "baseline_median": 0.33,
+          "candidate_median": 0.33
+        },
+        "c3-hello": {
+          "baseline_seconds": [
+            3.42,
+            3.38,
+            3.4,
+            3.39,
+            3.41
+          ],
+          "candidate_seconds": [
+            3.4,
+            3.4,
+            3.4,
+            3.41,
+            3.41
+          ],
+          "instructions_console_sha256": [
+            "4800000000",
+            null,
+            "3b9d8d3eb053a97670f11896674e70ffc968fd7a803cb2cdc5c051414af94efd"
+          ],
+          "baseline_median": 3.4,
+          "candidate_median": 3.4
+        },
+        "c6-hello": {
+          "baseline_seconds": [
+            1.97,
+            1.99,
+            1.99,
+            1.95,
+            1.96
+          ],
+          "candidate_seconds": [
+            1.97,
+            1.97,
+            2.0,
+            1.97,
+            1.97
+          ],
+          "instructions_console_sha256": [
+            "4800000000",
+            null,
+            "bd69fbb9ac5c677337a293c1ec0ff7941306eec82c499290917a7c42360f86ad"
+          ],
+          "baseline_median": 1.97,
+          "candidate_median": 1.97
+        }
+      }
+    },
+    {
+      "id": "platform_node_contracts",
+      "status": "PASS",
+      "node": "22.23.5",
+      "passed": 38
+    },
+    {
+      "id": "git_diff_and_platform_scope",
+      "status": "PASS"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "evidence/modem-sleep-summary.json",
+      "role": "redacted virtual-device evidence"
+    }
+  ],
+  "notes": [
+    "The initial CLI setup used the wrong P4 ROM revision and stopped before Hosted initialization.",
+    "The first NanoC6 encryption runner invocation was rejected before session creation due to mutually exclusive arguments.",
+    "The initial C3 benchmark supplied a PSRAM option to a chip without PSRAM. Five paired runs for all three boards passed after removing the option.",
+    "Both source repositories are delivered for independent review and no resident service was deployed in this task."
+  ]
+}
