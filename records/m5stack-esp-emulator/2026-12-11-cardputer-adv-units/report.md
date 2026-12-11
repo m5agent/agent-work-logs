@@ -53,7 +53,14 @@ PORT.CUSTOM。探针在来宾内直接 `I2C(0, sda=Pin(2), scl=Pin(1), freq=1000
 PC `0x4214edeb`（`s8i a10, a8, 0`），EXCVADDR `0x00200002`，
 A11 为 I2C0 基址 `0x60013000`。
 
-这是 stock ESP-IDF v5.5.5 驱动缺陷。上游
+这是 stock ESP-IDF v5.5.5 驱动缺陷。反汇编（`--disasm`，同一镜像）
+显示崩溃点位于内联的 FIFO 拷贝循环：
+`4214eddf l32i.n a10, a11, 28`（a11=I2C0 基址，偏移 `0x1c` 即 RR）
+→ `4214edeb s8i a10, a8, 0` → `addi.n a8, a8, 1` → `bnez a9`。
+循环前段以 16 字节步长取 `ops[read_buf_pos + 1]`，与
+`i2c_operation_t` 大小和接收 ISR 的 `else` 分支一致。
+
+上游
 `83b6b87669e4caf54dde9f641d64f9afebc563c2`
 （`fix(i2c_master): clear stale raw interrupts before starting a transaction`，
 2026-10-09）在事务开始清 `contains_read` 与残留 raw 中断位，提交说明
