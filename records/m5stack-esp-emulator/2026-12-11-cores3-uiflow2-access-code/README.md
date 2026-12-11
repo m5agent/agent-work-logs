@@ -13,5 +13,6 @@
 - [报告](report.md)
 - [结构化执行记录](run.json)
 - [脱敏证据](evidence/session-summary.json)
+- [PR #463 独立复核](followups/2026-12-11-independent-review/README.md)
 
 账号绑定、云端程序执行、已绑定 WebREPL、浏览器来宾和物理硬件为 `NOT RUN`。
