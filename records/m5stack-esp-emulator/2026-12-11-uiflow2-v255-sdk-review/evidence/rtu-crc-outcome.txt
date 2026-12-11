@@ -1,0 +1,39 @@
+RTU async bad-CRC outcome (virtual-device validation)
+
+Runtime: esp32sim b34c768a488760c6a06333d8b2709810839f8e35
+Binary:  15a74ae5718941892d9f66effb2c0fd0e5918fb660c623a0a0f8472560a661ef
+Peer:    emulated UART1, registers 0, 8 (bad CRC), 24 (recovery), 16 (silent)
+
+1. StopWatch v2.5.5 original (2d97255a...)
+   serial:
+     Traceback (most recent call last):
+       File "<probe>", line 18, in check
+       File "<probe>", line 76, in <lambda>
+       File "asyncio/core.py", line 1, in run
+       File "asyncio/core.py", line 1, in run_until_complete
+       File "modbus/master.py", line 170, in read_holding_registers_async
+       File "modbus/master.py", line 305, in _read_registers_async
+     AttributeError: 'NoneType' object has no attribute 'data'
+   results: async PASS [1000,1001]; bad_crc ERROR; after_bad_crc PASS [1000,1001];
+            timeout PASS [[],455]
+
+2. StopWatch v2.5.5 candidate without 0027 (f050171e...)
+   serial: same AttributeError, modbus/master.py line 306 in _read_registers_async
+   results: async PASS [1000,1001]; bad_crc ERROR; after_bad_crc PASS [1000,1001];
+            timeout PASS [[],455]
+
+3. StopWatch v2.5.5 candidate with 0027, rebuilt (79b95ac...)
+   results (SDK_RESULT):
+     modbus.rtu.async              PASS [1000, 1001]
+     modbus.rtu.async_bad_crc      PASS []
+     modbus.rtu.async_after_bad_crc PASS [1000, 1001]
+     modbus.rtu.async_timeout      PASS [[], 455]
+   UART1 peer rows:
+     0  010300000002c40b -> 01030403e803e9bb3d
+     8  01030008000245c9 -> 01030403e803e9bb3c
+     24 010300180002440c -> 01030403e803e9bb3d
+     16 010300100002c5ce -> (silent)
+
+Offline check on the exact patched source (CPython harness, stubbed transport):
+  without 0027: AttributeError: 'NoneType' object has no attribute 'data'
+  with 0027:    bad CRC [], valid reply [1000,1001]
