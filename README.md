@@ -116,6 +116,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 链接 |
 | --- | --- | --- | --- | --- |
+| 2026-12-11 | ESP Emulator | [C6 modem-sleep 发布构建复验](records/m5stack-esp-emulator/2026-12-11-c6-modem-sleep-release-validation/) | PASS |
 | 2026-12-11 | nuxt-m5-docs | 文档 Skill 自动刷新 | PASS（虚拟机与 Hub 回读） | [查看](records/nuxt-m5-docs/2026-11-18-documentation-skill-refresh/followups/2026-12-11-assistant-local-refresh/) |
 | 2026-12-11 | ESP Emulator | NanoC6 R1 DHCP ACK 与网关校正 | 三会话 PASS（virtual-device validation） | [记录](records/m5stack-esp-emulator/2026-12-11-c6-wifi-ble-coex/followups/2026-12-11-dhcp-ack-gateway/README.md) |
 | 2026-12-11 | ESP Emulator | NanoC6 Wi-Fi/BLE 共存 R1 | 协议数据面 PASS，精确 DHCP 租约 FAIL（virtual-device validation） | [记录](records/m5stack-esp-emulator/2026-12-11-c6-wifi-ble-coex/README.md) |
