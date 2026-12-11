@@ -20,3 +20,8 @@ Tab5 官方 ESP-Hosted 2.12.6 在同一连接间隔 60.300 来宾秒
 
 硬件、物理 RF、浏览器 BLE 来宾与源 5/6/9/10 的正向 ISR/屏蔽负控
 为 `NOT RUN`。
+
+合并
+
+- Fork [`39fa30b1`](https://github.com/m5agent/esp32sim/commit/39fa30b1006f0455b6196576f309661dddc67677)，里程碑标签已回读。
+- 平台 [`d9e17efa`](https://github.com/m5agent/m5stack-esp-emulator/commit/d9e17efa3566e175698b519e381a00a9f0b58c2b)，合并锁定 fork merge SHA。

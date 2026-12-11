@@ -101,3 +101,20 @@ Fork release 全量 2,356 项通过，按命令排除 38 个 external 测试。
 原生与 WASM Clippy、隐私扫描和 diff 检查通过。
 平台 Python 共 2,699 项，11 项跳过，其余通过。
 Node 22 的 38 项契约、四项生成校验、diff 与 PR 范围检查均通过。
+
+Fork #70 的 merge commit 为 `39fa30b1006f0455b6196576f309661dddc67677`。
+双亲分别是基线 `08dfde83` 与已测试的候选 `14db11cb`，合并树和
+候选树相同。已从远端回读里程碑标签
+[`m5-milestone-c6-rfpll-cal-20261211`](https://github.com/m5agent/esp32sim/tree/m5-milestone-c6-rfpll-cal-20261211)。
+平台 `ref` 和 `commit` 都钉在该 merge commit。重新钉住后的
+67 项原生 Device Service 契约、四项校验、diff 和 PR 范围检查通过。
+重新检出的合并源通过服务控制补丁的 `git apply --check`。
+
+重排后 NanoC6 coex 的同一 Device Service ZIP 也逐项复算了映射。
+源 4 写入 0、13，源 7 写入 0、12，源 5/6/9/10 各只写入 0。
+该读回与校准、ICMP 和 ATT 证据使用同一个 ZIP 摘要。
+
+## 平台合并
+
+平台 merge commit 为 `d9e17efa3566e175698b519e381a00a9f0b58c2b`，双亲为 `2ad258b0` 和 `418bec95`。合并树与 CI 通过的最终平台提交一致，合并树中的 runtime lock 已回读。生产部署为 `NOT RUN`。
+[network-namespace-policy 49s](https://github.com/m5agent/m5stack-esp-emulator/actions/runs/48790152630/job/150000765064) · [network-namespace-policy 48s](https://github.com/m5agent/m5stack-esp-emulator/actions/runs/48790162473/job/150000796033) · [platform-contracts 4m56s](https://github.com/m5agent/m5stack-esp-emulator/actions/runs/48790152630/job/150000764481) · [platform-contracts 4m51s](https://github.com/m5agent/m5stack-esp-emulator/actions/runs/48790162473/job/150000796629)
