@@ -8,14 +8,19 @@
     "issue": "https://github.com/m5agent/m5stack-esp-emulator/blob/main/docs/project-backlog.md (API-01-ADV-UNIT)",
     "repository": "https://github.com/m5agent/m5stack-esp-emulator",
     "base_commit": "b34cacfa",
-    "head_commit": "6188de87",
+    "head_commit": "04386b75",
     "runtime_repository": "https://github.com/m5agent/esp32sim",
     "runtime_base_commit": "39fa30b1006f0455b6196576f309661dddc67677",
-    "runtime_head_commit": "ec58826c8330997f28b0d880a8f8d42f4a928659",
+    "runtime_head_commit": "34b906aac13746f58440e2ad27d3a2b67a12da5c",
     "pull_requests": [
       "https://github.com/m5agent/esp32sim/pull/72",
       "https://github.com/m5agent/m5stack-esp-emulator/pull/475"
-    ]
+    ],
+    "merge_commits": {
+      "esp32sim": "34b906aac13746f58440e2ad27d3a2b67a12da5c",
+      "tag": "m5-milestone-adv-units-20261211",
+      "platform": "c3e3587f08ea794251cddf5aba9377279596ebd9"
+    }
   },
   "hardware": {},
   "firmware": {
@@ -34,8 +39,8 @@
     "environment": "arm64 macOS native esp32sim and isolated Device Service",
     "validation": "virtual-device validation",
     "platform_base": "b34cacfa",
-    "runtime_commit": "ec58826c8330997f28b0d880a8f8d42f4a928659",
-    "runtime_binary_sha256": "77778eb238364956bdc700a7c9e55c9bb7218ba7248bb99570ea6df1971765eb",
+    "runtime_commit": "34b906aac13746f58440e2ad27d3a2b67a12da5c",
+    "runtime_binary_sha256": "73e4d539f14bfb5aa8bf14498a9d0f5b609f033dc06f3db2b4a64913deb7c9c6",
     "rom_sha256": "c0ce0f338d1de1bdc6efbef1591779a2a42c1ab7d759d3c6ae8ae63a7dd34cfd",
     "service_patch_sha256": "61b52cbb5f44e96c5c2f48bd98604ccd788772c754342b9046899565e59cabc7",
     "port": {
@@ -137,12 +142,43 @@
       "layer": "build",
       "status": "PASS",
       "detail": "runtime coverage, peripheral catalog, QEMU profiles, project snapshot, diff and PR scope"
+    },
+    {
+      "id": "cardkb-read-nack-then-scan",
+      "layer": "device_response",
+      "status": "PASS",
+      "detail": "readfrom(0x60, 1) returns OSError(259), then the stock CardKBUnit scan reaches 0x5f; key 65, firmware 1, no guest panic or reset",
+      "resolution": "the earlier StoreProhibited was enabled by the missing I2C NACK STOP completion, fixed in esp32sim 1f556777"
     }
   ],
   "not_run": [
     "physical hardware, electrical and optical behavior",
     "browser WASM guest",
     "live Unit input and physical hot-plug",
-    "the same sequence on a firmware that carries upstream i2c_master fix 83b6b876"
-  ]
+    "the same sequence on a firmware that carries upstream i2c_master fix 83b6b876",
+    "ESP32-S3 silicon reproduction of the late TRANS_COMPLETE cross-core race"
+  ],
+  "follow_up": {
+    "date": "2026-12-11/12",
+    "kind": "review_and_merge",
+    "model_gap": {
+      "id": "I2C-01",
+      "gap": "checked ACK mismatch ended the command list with NACK_INT only; no controller-generated STOP and no TRANS_COMPLETE (TRM 27.4.9, 27.6)",
+      "fix_commit": "1f55677710c4db14baee37b69a99af186e9f122c",
+      "test": "esp-periph/src/i2c.rs checked_ack_mismatch_ends_the_sequence_with_a_stop",
+      "status": "FIXED"
+    },
+    "regressions": [
+      "stock UIFlow2 v2.5.5 cloud_egress.state=granted with M5_ESP32SIM_UIFLOW_CLOUD=1",
+      "Core P4X Port A Joystick2 detached NO_ACK status=2 and attached x=1234 y=-2345 button=0"
+    ],
+    "checks": {
+      "fork_test_passed": 2334,
+      "fork_not_run_asset_tests": 27,
+      "fork_clippy": "native and wasm clean",
+      "platform_tests": 2701,
+      "node_contracts": "PASS",
+      "validators": "runtime_coverage, peripheral_catalog, qemu_profiles, project_snapshot OK"
+    }
+  }
 }

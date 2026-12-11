@@ -44,30 +44,47 @@ PORT.CUSTOM。探针在来宾内直接 `I2C(0, sda=Pin(2), scl=Pin(1), freq=1000
 
 ## 首轮 FAIL 与根因
 
-首轮负控用 `readfrom(0x60, 1)`。读事务在地址阶段 NACK 后 FSM 停止，
+首轮负控用 `readfrom(0x60, 1)`。读事务在地址阶段 NACK 后，
 `i2c_isr_receive_handler()` 未运行，`contains_read`、`read_buf_pos`、
 `read_len_static` 残留。随后 CardKB 驱动扫描，`0x5f` 的写探测 ACK，
 其 STOP 产生 TRANS_COMPLETE，ISR 的 `else` 分支按残留下标 2 访问
 `i2c_master_probe()` 栈上只有两项的 `i2c_ops`，越界取到垃圾 `data`
 指针后用 `i2c_ll_read_rxfifo()` 写一个字节，触发 `StoreProhibited`：
 PC `0x4214edeb`（`s8i a10, a8, 0`），EXCVADDR `0x00200002`，
-A11 为 I2C0 基址 `0x60013000`。
+A11 为 I2C0 基址 `0x60013000`。反汇编（`--disasm`，同一镜像）
+显示崩溃点位于内联的 FIFO 拷贝循环，循环前段以 16 字节步长取
+`ops[read_buf_pos + 1]`，与 `i2c_operation_t` 大小和接收 ISR 的
+`else` 分支一致。
 
-这是 stock ESP-IDF v5.5.5 驱动缺陷。反汇编（`--disasm`，同一镜像）
-显示崩溃点位于内联的 FIFO 拷贝循环：
-`4214eddf l32i.n a10, a11, 28`（a11=I2C0 基址，偏移 `0x1c` 即 RR）
-→ `4214edeb s8i a10, a8, 0` → `addi.n a8, a8, 1` → `bnez a9`。
-循环前段以 16 字节步长取 `ops[read_buf_pos + 1]`，与
-`i2c_operation_t` 大小和接收 ISR 的 `else` 分支一致。
+评审复核把它拆成两层：
 
-上游
-`83b6b87669e4caf54dde9f641d64f9afebc563c2`
-（`fix(i2c_master): clear stale raw interrupts before starting a transaction`，
-2026-10-09）在事务开始清 `contains_read` 与残留 raw 中断位，提交说明
-描述了同一 store access fault。v5.5.5 标签不含该修复，`release/v5.5`
-分支已含。模拟 I2C0 只按驱动请求返回 NACK、ACK 和 TRANS_COMPLETE，
-没有伪造接收字节、RXFIFO 计数或完成状态，因此不做运行时改动，也
-不记运行时模型缺口；复验改走 `i2c_master_probe` 路径后不再触发。
+- 原版 ESP-IDF v5.5.5 `i2c_master` 缺陷。上游
+  `83b6b87669e4caf54dde9f641d64f9afebc563c2`
+  （`fix(i2c_master): clear stale raw interrupts before starting a transaction`，
+  2026-10-09）在事务开始清 `contains_read` 与残留 raw 中断位，提交说明
+  描述了同一 store access fault。v5.5.5 标签不含该修复，`release/v5.5`
+  分支已含。
+- esp32sim 模型缺口。ESP32-S3 TRM §27.4.9 的 `ack_check_en` 规定
+  ACK 不匹配时“产生 I2C_NACK_INT 中断和一次 STOP”，§27.6 规定
+  `TRANS_COMPLETE` 在检测到 STOP 时置位；首轮运行时只置 NACK 并中止
+  命令队列，没有该 STOP 与完成事件，残留读状态才会留到下一次探测。
+
+修正（fork `1f556777`）：NACK 后按 `SCL_STOP_SETUP`/`SCL_STOP_HOLD`
+时延完成控制器自发的 STOP，期间 `BUS_BUSY` 保持，完成时释放已寻址
+设备并置 `TRANS_COMPLETE`，错误之后的数据命令不再执行；新增
+`esp-periph` 单测 `checked_ack_mismatch_ends_the_sequence_with_a_stop`。
+同一原版固件在新运行时重放“错地址读 → `CardKBUnit` 扫描”通过
+（键码 65、版本 1，无 panic、无复位）。因此首轮 FAIL 记为已关闭的
+运行时模型缺口，不再作为原版固件必然失败的证据；带上游修复的固件
+和真机竞态复现仍为 `NOT RUN`。
+
+## 合并与发布
+
+- 运行时 PR #72 以 merge commit `34b906aac13746f58440e2ad27d3a2b67a12da5c`
+  合并到 `m5/main`，并打标签 `m5-milestone-adv-units-20261211`。
+- 平台 PR #475 以 merge commit `c3e3587f08ea794251cddf5aba9377279596ebd9`
+  合并到 `main`；运行时 lock 指向运行时合并提交，CI 两项检查通过。
+- 不做线上部署。
 
 ## 改动范围
 
@@ -81,14 +98,23 @@ A11 为 I2C0 基址 `0x60013000`。
 
 ## 检查
 
-- TODO-CHECKS
-- 平台与 fork 的 `git diff --check`、scope/privacy 检查通过。
+- fork（`0a646ed2`）：`cargo test --release --workspace --no-fail-fast --
+  --include-ignored --skip external_` 2334 passed；4 个测试二进制共 27 项因
+  缺少 `tools/fetch-p4-firmware.sh` 取的 P4/C6 镜像与 S31 ROM 而
+  `NOT RUN`（`No such file`），与本改动无关。`cargo clippy --workspace
+  --all-targets -- -D warnings` 与 wasm clippy 通过。
+- 平台（head `04386b75`）：`python3 -m unittest discover -s platform/tests
+  -p 'test_*.py'` 2701 tests OK；四份 validator 通过；`npm run
+  platform/tests test:contracts` 通过（首轮 browser audio graph 在整批
+  负载下有一次 flake，单跑与复跑均 PASS）；`git diff --check` 与
+  `check_pr_scope.py` PASS。
 
 ## 未覆盖项与风险
 
 - 真机、电气/光学、实时输入、物理热插拔：`NOT RUN`。
 - 浏览器 WASM 来宾：`NOT RUN`。
-- 带上游 `83b6b876` 的正式固件复跑：`NOT RUN`；在拿到该版本前，
-  任何“读 NACK 后再探测/扫描”的来宾序列都可能复现同一崩溃。
+- 带上游 `83b6b876` 的正式固件复跑：`NOT RUN`。
+- ESP32-S3 实机上“迟到的 TRANS_COMPLETE 落在禁用中断之后”的跨核竞态：
+  `NOT RUN`；模拟器单核、中断即时服务，不能覆盖该窗口。
 - Unit 状态来自会话创建时的 `initial`，不含运行中实时变化。
 - 回滚：平台回退本 PR，fork 回退该 commit；不涉及 Flash 或持久状态。
