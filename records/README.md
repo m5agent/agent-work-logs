@@ -18,6 +18,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
+| 2026-12-11 | ESP Emulator | UIFlow2 v2.5.5 原版 SDK 逐项复验 | PARTIAL（virtual-device validation） | [记录](m5stack-esp-emulator/2026-12-11-uiflow2-v255-sdk/README.md) |
 | 2026-12-11 | ESP Emulator | CoreMatrix C61 原生 Wi-Fi STA | PASS（virtual-device validation） | [记录](m5stack-esp-emulator/2026-12-11-corematrix-c61-wifi/README.md) |
 | 2026-12-11 | ESP Emulator | ESP32-C6 BLE IRQ 与 RFPLL 电荷泵 | PARTIAL（校准通过，四个 IRQ 源保持 OPEN） | [记录](m5stack-esp-emulator/2026-12-11-c6-ble-irq-routes/README.md) |
 | 2026-12-11 | ESP Emulator | C6 modem-sleep 发布构建复验 | PASS（virtual-device validation） | [记录](m5stack-esp-emulator/2026-12-11-c6-modem-sleep-release-validation/README.md) |
