@@ -25,3 +25,9 @@ Core P4X 走 SDMMC 槽位 1 和其自身的 GPIO 矩阵。CLK/CMD 用 G43/G44，
 ## Fork 交付门禁
 
 `cargo clippy --workspace --all-targets -- -D warnings` 和 wasm32 JIT Clippy 通过。`cargo test --release --workspace -- --include-ignored --skip external_` 通过 2,361 项，过滤 38 个外部样本。WASM 构建、Node 的 P4+C6 Hosted 来宾用例以及证据隐私检查通过。平台候选通过 PR scope 检查。[Fork PR #73](https://github.com/m5agent/esp32sim/pull/73)
+
+## 平台交付门禁
+
+平台 PR 的提交为 `4ecc16523fbc976b2b5d03970dfaf279238a4e24`。首轮全量 Python 有一项失败。A172 的 OpenAPI 说明更新后，审计清单还记录旧摘要。核对接口操作集合后更新摘要，最终全量复跑 2,702 项，2,691 项通过，11 项因可选 Bumble、LittleFS、固定编译器或 UIFlow 源码条件缺失而跳过。这次修复仅更新审计清单，来宾和 Device Service 运行路径与归档的原生会话一致。[平台 PR #476](https://github.com/m5agent/m5stack-esp-emulator/pull/476)
+
+Node v22.23.5 接口契约、`runtime_coverage`、`peripheral_catalog`、`qemu_profiles`、`project_snapshot`、`git diff --check` 和 `check_pr_scope` 均通过。两次独立构建的 A172 镜像逐字节一致。平台 lock 当前固定到 fork PR 的已验证提交，等待 fork 合并后再按流程更新。
