@@ -18,6 +18,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
+| 2026-12-12 | ESP Emulator | NanoC6 COEX R2 独立复核 | PARTIAL（virtual-device validation） | [记录](m5stack-esp-emulator/2026-12-12-c6-coex-r2-independent-review/README.md) |
 | 2026-12-12 | ESP Emulator | NanoC6 COEX R2 定时器与固定负载 | PARTIAL（virtual-device validation） | [记录](m5stack-esp-emulator/2026-12-12-c6-coex-r2/README.md) |
 | 2026-12-12 | ESP Emulator | NET-08 Core P4X A172 与经典 STA | PARTIAL（virtual-device validation） | [记录](m5stack-esp-emulator/2026-12-12-net08-a172-classic/README.md) |
 | 2026-12-12 | ESP Emulator | Cardputer-ADV CUSTOM Units 与 StopWatch BLE 发布构建复验 | PASS（virtual-device validation） | [记录](m5stack-esp-emulator/2026-12-12-adv-units-release-validation/README.md) |
