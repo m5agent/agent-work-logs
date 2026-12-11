@@ -54,7 +54,9 @@ CSI FIFO 通过现用 DW-GDMA 写入来宾缓冲区。AE、AWB、AF、直方图�
 - `ESP32SIM_VQ_NATIVE=1 cargo test --release -p esp32s3 --test machine --test virtual_stops` 通过 48 项。
 - 原生与 WASM 构建目标的 Clippy 均通过 `-D warnings`，fork 证据隐私检查和 `git diff --check` 通过。
 - 平台首次全量执行 2,697 项，3 项失败、11 项跳过。失败来自两处旧的相机覆盖断言和过期生成快照。更新断言及快照后，3 项定向复跑全部通过。
-- 最终平台提交的全量 Python 和 Node 门禁已排队。首轮 Node 22 合约、覆盖及目录校验、QEMU 配置校验和 diff／范围检查已通过。
+- Python 3.12 全量 `PYTHONPATH=platform/tools python3 -m unittest discover -s platform/tests -p 'test_*.py'` 共 2697 项，11 项跳过。
+- Node 22 `npm run --prefix platform/tests test:contracts` 的 38 个合约脚本通过。
+- `runtime_coverage.py --check`、`peripheral_catalog.py --check`、`qemu_profiles.py --check`、`project_snapshot.py --check`、`git diff --check` 和 `check_pr_scope.py --base origin/main --head HEAD` 通过。
 - 额外的 `rustfmt --check` 报告了 ISP 文件的排版差异。fork 的 CI 工作流没有 rustfmt 步骤。
 
 四款芯片各完成 7 组交替 Hello 回放。每款芯片的指令数和来宾串口 SHA-256 全部一致。P4 Hello 未开启 Camera。下表为主机用户态 CPU 时间，单位为秒。
