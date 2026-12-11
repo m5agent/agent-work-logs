@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [Tab5 ISP、C6 RFPLL 与 CoreMatrix Wi-Fi发布构建复验](records/m5stack-esp-emulator/2026-12-11-isp-rfpll-c61-release-validation/README.md)
 - [CoreMatrix C61 Wi-Fi STA 独立复核](records/m5stack-esp-emulator/2026-12-11-corematrix-c61-wifi/followups/2026-12-11-independent-review/README.md)
 - [UIFlow2 v2.5.5 原版 SDK 逐项复验](records/m5stack-esp-emulator/2026-12-11-uiflow2-v255-sdk/README.md)
 - [ESP32-C6 BLE 中断路由与 RFPLL 电荷泵](records/m5stack-esp-emulator/2026-12-11-c6-ble-irq-routes/README.md) · [独立复审](records/m5stack-esp-emulator/2026-12-11-c6-ble-irq-routes/followups/2026-12-11-independent-review/README.md)
