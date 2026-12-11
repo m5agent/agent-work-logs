@@ -1,0 +1,185 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-12",
+  "kind": "code_change",
+  "overall_status": "PARTIAL",
+  "title": "NanoC6 COEX R2 定时器与固定负载取证",
+  "source": {
+    "repository": "m5agent/m5stack-esp-emulator",
+    "base_commit": "c3e3587f08ea794251cddf5aba9377279596ebd9",
+    "platform_commit": "93da0937a0d4f079c01d1436ebe19085aef85a20",
+    "runtime_commit": "e456a479400dc5b8441513c2310e389381655cc8",
+    "fixture": "https://github.com/m5agent/m5stack-esp-emulator/tree/93da0937a0d4f079c01d1436ebe19085aef85a20/tests/firmware/c6_coex/r2"
+  },
+  "hardware": {
+    "virtual_device": "m5stack-nanoc6",
+    "physical": "NOT RUN"
+  },
+  "firmware": {
+    "image_sha256": "ecb06663f0e24b9cee8b139a579207ad253bd54ae87f042412c112d664f6e868",
+    "elf_sha256": "bacb997bc982bf27e7b6268b3694d733abeb1572e5187e4aa6c4917bbc708ebf",
+    "esp_idf_commit": "b774170ff46c393eeb5e495ea37936038d3f4f4f",
+    "libcoexist_sha256": "e194a500726fdb14307d03a6bc9d77e6b1cc1682e2e304c7c445bd7d3c5a0c40"
+  },
+  "execution": {
+    "environment": "esp32sim native CLI and Device Service, virtual-device validation",
+    "runtime_binary_sha256": "b4a9f0060969242f80a37879dc6d6585a6bb18311c919d34057d170902948142",
+    "c6_rom_sha256": "788e1d38724aeb8fd974fa10c4a7b089c02627d35342ce84b9e0b12b239f3551"
+  },
+  "checks": [
+    {
+      "name": "Firmware build and ELF binding",
+      "status": "PASS"
+    },
+    {
+      "name": "Unchanged R1 on baseline and candidate",
+      "status": "PASS"
+    },
+    {
+      "name": "Fixed-load dual traffic",
+      "status": "PARTIAL",
+      "note": "Two UDP submissions absent in Ethernet pcap. Steady BLE reads and notifications complete."
+    },
+    {
+      "name": "Timer programming and early disable readback",
+      "status": "PASS"
+    },
+    {
+      "name": "Timer expiry and COEX arbitration",
+      "status": "PARTIAL",
+      "note": "No expiry action or measurable Wi-Fi occupancy window."
+    },
+    {
+      "name": "COEX source 8 pending/IRQ/ack",
+      "status": "NOT RUN",
+      "note": "Firmware mapping writes only cleared the source."
+    },
+    {
+      "name": "Native regressions",
+      "status": "PASS"
+    },
+    {
+      "name": "Paired BLE-off hello benchmarks",
+      "status": "PASS"
+    },
+    {
+      "name": "Physical RF and R2 browser guest",
+      "status": "NOT RUN"
+    },
+    {
+      "name": "fork roms",
+      "status": "PASS"
+    },
+    {
+      "name": "fork micropython",
+      "status": "PASS"
+    },
+    {
+      "name": "fork p4-assets",
+      "status": "PASS"
+    },
+    {
+      "name": "fork narrow",
+      "status": "PASS"
+    },
+    {
+      "name": "fork clippy-native",
+      "status": "PASS"
+    },
+    {
+      "name": "fork clippy-wasm",
+      "status": "PASS"
+    },
+    {
+      "name": "fork rust-full",
+      "status": "PASS"
+    },
+    {
+      "name": "fork wasm-build",
+      "status": "PASS"
+    },
+    {
+      "name": "fork wasm-sections",
+      "status": "PASS"
+    },
+    {
+      "name": "fork wasm-smoke",
+      "status": "PASS"
+    },
+    {
+      "name": "fork privacy",
+      "status": "PASS"
+    },
+    {
+      "name": "fork diff",
+      "status": "PASS"
+    },
+    {
+      "name": "platform docs-directed",
+      "status": "PASS"
+    },
+    {
+      "name": "platform full",
+      "status": "PASS"
+    },
+    {
+      "name": "platform runtime_coverage",
+      "status": "PASS"
+    },
+    {
+      "name": "platform peripheral_catalog",
+      "status": "PASS"
+    },
+    {
+      "name": "platform qemu_profiles",
+      "status": "PASS"
+    },
+    {
+      "name": "platform project_snapshot",
+      "status": "PASS"
+    },
+    {
+      "name": "platform node-contracts",
+      "status": "FAIL"
+    },
+    {
+      "name": "platform diff",
+      "status": "PASS"
+    },
+    {
+      "name": "platform scope",
+      "status": "PASS"
+    },
+    {
+      "name": "platform node-contracts-retry",
+      "status": "PASS"
+    }
+  ],
+  "commands": [
+    "cargo clippy --locked --workspace --all-targets -- -D warnings",
+    "cargo clippy --locked --release --target wasm32-unknown-unknown -p esp32sim-wasm --features jit-tests -- -D warnings",
+    "cargo test --locked --release --workspace -- --include-ignored --skip external_",
+    "tools/wasm-build.sh",
+    "node tools/check-wasm-sections.mjs web/wasm/esp32sim.wasm",
+    "node tools/wasm-test.mjs hello c3-hello c6-hello c6-xiao c6-wifi p4-hello p4-c6-hosted p4-lcd35-synth s31-mosaico c6-energy-scan c6-contiki c6-contiki-net c6-rpl-net panel tdisplay-prices tdisplay-schematik",
+    "node tools/check-evidence-privacy.mjs",
+    "PYTHONPATH=platform/tools python3 -m unittest discover -s platform/tests -p 'test_*.py'",
+    "python3 platform/tools/runtime_coverage.py --check",
+    "python3 platform/tools/peripheral_catalog.py --check",
+    "python3 platform/tools/qemu_profiles.py --check",
+    "python3 platform/tools/project_snapshot.py --check",
+    "npm run --prefix platform/tests test:contracts",
+    "git diff --check",
+    "python3 platform/tools/check_pr_scope.py --base origin/main --head HEAD"
+  ],
+  "evidence": [
+    {
+      "path": "evidence/measurement-summary.json",
+      "sha256": "311717ce1946b73e07c9f215029b98166760d66d0069f2701ac2cfe9ce63bd7b"
+    }
+  ],
+  "notes": [
+    "R2 remains OPEN",
+    "Aligned UDP TX points inside a BLE PDU: 33"
+  ]
+}
