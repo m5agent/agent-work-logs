@@ -177,6 +177,23 @@ unchanged, and the sdkconfig is byte-identical to the old example.”
 所以仓库里公开的 factory 配置不会修复 `0x0200 = 0xFF` 的旧批次；作者手里 zip 的
 wrapper 是仓库外的临时补丁。
 
+### 2.8 维护者回复（2026-12-11T12:04:32Z）
+
+`parker-int64` 在作者回执后 10 分钟回复（comment `7619842074`）：
+
+```text
+The log confirmed what I thought previously, suggesting that this is a old hardware:
+[12:43:10][I][cam_ver:032]: PY260 0x0200 = 0xFF (old hardware)
+
+Well, we might need to locate exact old model to perform compatibility tests.
+The new esp-camera library is not compatible with this old hardware's register layout.
+```
+
+这与本记录的判读一致：旧批次硬件 + 新 esp-camera 驱动不兼容，缺口在驱动/寄存器布局，
+不在 YAML。维护者已经明确接手“找同款旧硬件做兼容性测试”，并确认需要兼容性测试而不是
+让作者继续换配置。因此本轮不再向 issue 追加 m5agent 评论；本记录保留可复用的证据和
+建议，供后续实现或复核使用。
+
 ## 3. 判断与建议
 
 ### 3.1 结论

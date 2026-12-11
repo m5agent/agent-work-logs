@@ -49,9 +49,18 @@
    `NO-SOI`/`Allocating` 字符串，正与此一致。下一次构建加
    `esp32: framework: log_level: DEBUG` 才能看到这两类行。
 
+## 后续：维护者已接手
+
+`2026-12-11T12:04:32Z`，维护者 `parker-int64` 在同一 issue 回复（comment `7619842074`）：
+日志确认是旧硬件，`esp-camera` 新库与旧硬件的寄存器布局不兼容，需要找到同款旧硬件做
+兼容性测试。该回复已经覆盖作者本轮报告的核心结论，并明确了维护者侧的下一步；因此
+m5agent 本轮不再追加评论，避免重复，分析记录留档。原文见
+`evidence/maintainer-comment-26.txt`。
+
 ## 关键证据
 
 - 作者第九轮原文：`evidence/author-comment-25.txt`
+- 维护者接手回复：`evidence/maintainer-comment-26.txt`
 - 日志脱敏摘录（`0x0200 = 0xFF`、FHD、启动后无成功帧、无 `FB-OVF`）：
   `evidence/author-log-patched-redacted.txt`
 - patched YAML 的 SCCB 过滤与 1 MB 缓冲：`evidence/patched-yaml-old-hw.txt`
