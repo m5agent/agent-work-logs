@@ -18,6 +18,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
+| 2026-12-11 | ESP Emulator | CoreS3 原生 GATT 与 StickS3 原版 HID | PASS（virtual-device validation） | [记录](m5stack-esp-emulator/2026-12-11-s3-ble-link/README.md) |
 | 2026-12-11 | ESP Emulator | Tab5 ISP 与 M5TabOS Camera | 原版启流和两张注入图案预览通过（virtual-device validation） | [记录](m5stack-esp-emulator/2026-12-11-tab5-isp/README.md) |
 | 2026-12-11 | ESP Emulator | Tab5 官方 2.12.6 BLE modem sleep | 同一连接 60.300 秒两次读回（virtual-device validation） | [记录](m5stack-esp-emulator/2026-12-11-c6-ble-modem-sleep/README.md) · [独立复核](m5stack-esp-emulator/2026-12-11-c6-ble-modem-sleep/independent-review.md) |
 | 2026-12-11 | ESP Emulator | Tab5 原生动态 I²C 与组件目录 | 三份夹具两轮验证通过（virtual-device validation） | [记录](m5stack-esp-emulator/2026-12-11-tab5-native-board-state/README.md) · [独立评审](m5stack-esp-emulator/2026-12-11-tab5-native-board-state/followups/2026-12-11-pr-465-review/README.md) |

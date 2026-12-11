@@ -1,0 +1,265 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-11",
+  "kind": "code_change",
+  "overall_status": "PASS",
+  "runtime_10_status": "PARTIAL",
+  "source": {
+    "issue": "https://github.com/m5agent/m5stack-esp-emulator/issues/203",
+    "runtime_pull_request": "https://github.com/m5agent/esp32sim/pull/68",
+    "platform_pull_request": "https://github.com/m5agent/m5stack-esp-emulator/pull/468",
+    "runtime_commit": "c727cfd6139aaa5fc4399ad4d56b040844c8629e",
+    "runtime_base": "0117a782376a7e91905c79df710de3fc90282528",
+    "platform_commit": "0b89f812f7de072276369396e44819f9055da3e9",
+    "platform_base": "daba1b3d1943734fb2a05c1dbfa50601916bd538"
+  },
+  "hardware": {},
+  "firmware": {
+    "cores3_nimble_sha256": "ac5f6af8ee460d271e67d830d410dc83e391fb25059c4435c8066ab7a57cbac0",
+    "sticks3_stock_sha256": "bdb567de990ef5c2a0fd113c033b259acd17e49717c9fdb5e9cc9d3776b208d8",
+    "sticks3_flash_sha256": "08d4806570618bc41ab73a481d6a9d7f1e95833af735dc075344427950d8a03a",
+    "airmouse_release": "https://github.com/Teapot174/AirMouseS3/releases/tag/v1.0"
+  },
+  "execution": {
+    "environment": "macOS arm64, isolated native esp32sim Device Service, LE 1M virtual peer",
+    "validation": "virtual-device validation",
+    "binary_sha256": "d69557918d8bfe047709ce467d191ca830cb3bde0a0c46cb79ac9d0f68a27d3a",
+    "s3_rom_sha256": "c0ce0f338d1de1bdc6efbef1591779a2a42c1ab7d759d3c6ae8ae63a7dd34cfd",
+    "service_patch_sha256": "61b52cbb5f44e96c5c2f48bd98604ccd788772c754342b9046899565e59cabc7"
+  },
+  "checks": [
+    {
+      "case": "native_s3_initial_stock",
+      "status": "FAIL",
+      "http": 409
+    },
+    {
+      "case": "cores3_initial_harness",
+      "status": "FAIL",
+      "reason": "The previous runner required a C6-only serial marker after receiving the expected ATT value"
+    },
+    {
+      "case": "initial_platform_workspace",
+      "status": "FAIL",
+      "reason": "The API inventory still bound the previous OpenAPI SHA-256. The re-run also updates the fixture plan for native S3 BLE."
+    },
+    {
+      "case": "cores3_nimble_att_read",
+      "status": "PASS",
+      "evidence": "evidence/cores3-summary.json"
+    },
+    {
+      "case": "sticks3_stock_hid_report",
+      "status": "PASS",
+      "evidence": "evidence/sticks3-summary.json"
+    },
+    {
+      "case": "live_ble_capabilities",
+      "status": "PASS",
+      "devices": {
+        "cores3": {
+          "admission": "eligible",
+          "interface": "native-s3"
+        },
+        "sticks3": {
+          "admission": "eligible",
+          "interface": "native-s3"
+        },
+        "nanoc6": {
+          "admission": "eligible",
+          "interface": "native-c6"
+        }
+      }
+    },
+    {
+      "case": "nanoc6_ccm_and_coexistence",
+      "status": "PASS",
+      "evidence": "evidence/nanoc6-regressions-summary.json"
+    },
+    {
+      "case": "rust_release_workspace",
+      "status": "PASS",
+      "passed": 2350,
+      "filtered": 38
+    },
+    {
+      "case": "fork_exit_codes",
+      "status": "PASS",
+      "commands": {
+        "assets": 0,
+        "focused": 0,
+        "native-clippy": 0,
+        "wasm-clippy": 0,
+        "release-tests": 0,
+        "virtual-quantum": 0,
+        "wasm-build": 0,
+        "wasm-sections": 0,
+        "wasm-ble-abi": 0,
+        "wasm-ble-connection": 0,
+        "privacy": 0
+      }
+    },
+    {
+      "case": "platform_python",
+      "status": "PASS",
+      "executed": 2699,
+      "skipped": 11
+    },
+    {
+      "case": "platform_node_contracts",
+      "status": "PASS",
+      "node": "22.23.5",
+      "passed": 38
+    },
+    {
+      "case": "platform_exit_codes",
+      "status": "PASS",
+      "commands": {
+        "platform-tests": 0,
+        "node-contracts": 0,
+        "runtime_coverage": 0,
+        "peripheral_catalog": 0,
+        "qemu_profiles": 0,
+        "project_snapshot": 0,
+        "diff-check": 0
+      }
+    },
+    {
+      "case": "platform_pr_scope",
+      "status": "PASS",
+      "new_evidence_bytes": 6287
+    },
+    {
+      "case": "s3_smp_encrypted_att_motion",
+      "status": "NOT RUN",
+      "reason": "The two cases exercise unencrypted GATT reads and BtnA press/release"
+    },
+    {
+      "case": "s3_ble_in_browser_and_physical_hardware",
+      "status": "NOT RUN",
+      "reason": "Native Device Service virtual validation"
+    },
+    {
+      "case": "native_ble_off_paired_cpu",
+      "status": "PASS",
+      "baseline_source_tree": "55e925efcb408662d61ed197028ed2b0111be151",
+      "baseline_binary_sha256": "288a755d48b134f387d46d30eedffe33afbd599257d03277e1485f6b223d6691",
+      "samples": {
+        "hello": {
+          "base": [
+            {
+              "user_s": 0.340792,
+              "insns": 9803092,
+              "stdout_sha256": "b79e809aee36472aee9b9b029126fd1cdba3c049905a64fc5940f64b8b2f5d3a"
+            },
+            {
+              "user_s": 0.340244,
+              "insns": 9803092,
+              "stdout_sha256": "b79e809aee36472aee9b9b029126fd1cdba3c049905a64fc5940f64b8b2f5d3a"
+            },
+            {
+              "user_s": 0.340046,
+              "insns": 9803092,
+              "stdout_sha256": "b79e809aee36472aee9b9b029126fd1cdba3c049905a64fc5940f64b8b2f5d3a"
+            }
+          ],
+          "candidate": [
+            {
+              "user_s": 0.343267,
+              "insns": 9803092,
+              "stdout_sha256": "b79e809aee36472aee9b9b029126fd1cdba3c049905a64fc5940f64b8b2f5d3a"
+            },
+            {
+              "user_s": 0.341713,
+              "insns": 9803092,
+              "stdout_sha256": "b79e809aee36472aee9b9b029126fd1cdba3c049905a64fc5940f64b8b2f5d3a"
+            },
+            {
+              "user_s": 0.343697,
+              "insns": 9803092,
+              "stdout_sha256": "b79e809aee36472aee9b9b029126fd1cdba3c049905a64fc5940f64b8b2f5d3a"
+            }
+          ],
+          "base_median": 0.340244,
+          "candidate_median": 0.343267
+        },
+        "c3-hello": {
+          "base": [
+            {
+              "user_s": 3.420765,
+              "insns": 4800000000,
+              "stdout_sha256": "3b9d8d3eb053a97670f11896674e70ffc968fd7a803cb2cdc5c051414af94efd"
+            },
+            {
+              "user_s": 3.414327,
+              "insns": 4800000000,
+              "stdout_sha256": "3b9d8d3eb053a97670f11896674e70ffc968fd7a803cb2cdc5c051414af94efd"
+            },
+            {
+              "user_s": 3.429595,
+              "insns": 4800000000,
+              "stdout_sha256": "3b9d8d3eb053a97670f11896674e70ffc968fd7a803cb2cdc5c051414af94efd"
+            }
+          ],
+          "candidate": [
+            {
+              "user_s": 3.409026,
+              "insns": 4800000000,
+              "stdout_sha256": "3b9d8d3eb053a97670f11896674e70ffc968fd7a803cb2cdc5c051414af94efd"
+            },
+            {
+              "user_s": 3.4372,
+              "insns": 4800000000,
+              "stdout_sha256": "3b9d8d3eb053a97670f11896674e70ffc968fd7a803cb2cdc5c051414af94efd"
+            },
+            {
+              "user_s": 3.395536,
+              "insns": 4800000000,
+              "stdout_sha256": "3b9d8d3eb053a97670f11896674e70ffc968fd7a803cb2cdc5c051414af94efd"
+            }
+          ],
+          "base_median": 3.420765,
+          "candidate_median": 3.409026
+        },
+        "c6-hello": {
+          "base": [
+            {
+              "user_s": 2.006031,
+              "insns": 4800000000,
+              "stdout_sha256": "bd69fbb9ac5c677337a293c1ec0ff7941306eec82c499290917a7c42360f86ad"
+            },
+            {
+              "user_s": 2.0118,
+              "insns": 4800000000,
+              "stdout_sha256": "bd69fbb9ac5c677337a293c1ec0ff7941306eec82c499290917a7c42360f86ad"
+            },
+            {
+              "user_s": 1.990589,
+              "insns": 4800000000,
+              "stdout_sha256": "bd69fbb9ac5c677337a293c1ec0ff7941306eec82c499290917a7c42360f86ad"
+            }
+          ],
+          "candidate": [
+            {
+              "user_s": 1.939435,
+              "insns": 4800000000,
+              "stdout_sha256": "bd69fbb9ac5c677337a293c1ec0ff7941306eec82c499290917a7c42360f86ad"
+            },
+            {
+              "user_s": 1.95371,
+              "insns": 4800000000,
+              "stdout_sha256": "bd69fbb9ac5c677337a293c1ec0ff7941306eec82c499290917a7c42360f86ad"
+            },
+            {
+              "user_s": 1.944871,
+              "insns": 4800000000,
+              "stdout_sha256": "bd69fbb9ac5c677337a293c1ec0ff7941306eec82c499290917a7c42360f86ad"
+            }
+          ],
+          "base_median": 2.006031,
+          "candidate_median": 1.944871
+        }
+      }
+    }
+  ]
+}
