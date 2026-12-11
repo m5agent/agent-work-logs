@@ -85,3 +85,10 @@ S3 0.34/0.33 秒、C3 3.41/3.39 秒、C6 1.92/1.93 秒。
   `061d24352d6eb7b3e7aef933df8181db15a8dd7a`。两组均按合并提交签入。
 - NOT RUN 包括 BLE HID 键鼠配对及输入、M5TabOS 和 UIFlow2 的 BLE 应用功能、
   浏览器 Hosted BLE、Bluetooth Classic、实体硬件及现场部署。
+
+## 从运行时合并提交重新构建
+
+独立 Device Service 从合并提交 `93a1dac1066ae2081e9b3a5e3aa62d341d02ffa0` 构建后再次运行六个会话，各用例判定和镜像选取均复现。P4 运行时 SHA-256 为
+`0757a3dfb29044d27b2532dda4bd60442d7b7dabbca7777477e0de6fbe5e5b9f`，C6 为
+`297438fa2d3c630b3da5da2af0ba00118b09af546ab808a99239ef66cb8578b8`。官方 2.12.6 CLI 对照出现 67 次接收窗错过，重建镜像读回 `00`。所有会话 ZIP 回读一致，最终为 0 个活动租约。
+[合并提交复验证据](evidence/merged-runtime-review-summary.json)
