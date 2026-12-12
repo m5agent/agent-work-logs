@@ -18,3 +18,4 @@
 - [取证与串口拆分复验](followups/2026-12-12-decouple-audit-and-serial/README.md)
 
 - [#481 无换行、重启和在线取证复验](followups/2026-12-12-pr481-serial-fairness/README.md)
+- [#481 在线 MicroPython 提示符复验](followups/2026-12-12-pr481-live-repl-prompt/README.md)
