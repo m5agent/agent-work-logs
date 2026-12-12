@@ -20,6 +20,8 @@
 - [复测尺寸与截图哈希](evidence/closeout-summary.json) · [1440 选择前](evidence/candidate-1440-before-pick.png) · [1280 收起](evidence/candidate-1280-selected.png) · [390 选择器](evidence/candidate-390-before-pick.png)
 - [1440 基线](evidence/baseline-1440.png) · [1440 收起](evidence/candidate-1440-selected.png) · [1440 弹窗](evidence/candidate-1440-overlay.png) · [390 收起](evidence/candidate-390-selected.png)
 
+- [PR #483 三项复核修正](followups/2026-12-12-pr483-review-fixes/README.md)
+
 ## 未覆盖项
 
 实机、全设备运行矩阵及触及选择器的两套独立固件 runner 均为 NOT RUN。首轮宿主测试的失败和修复记录见执行说明。

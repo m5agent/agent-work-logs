@@ -14,3 +14,4 @@
 真实云推送及真实资源 URL、浏览器来宾和物理硬件均为 NOT RUN。
 
 - [TCP 出站决策取证与原版固件复验](followups/2026-12-12-tcp-egress-audit/README.md)
+- [串口与 TCP 审计复审修复](followups/2026-12-12-pr481-482-75-review-fixes/README.md)
