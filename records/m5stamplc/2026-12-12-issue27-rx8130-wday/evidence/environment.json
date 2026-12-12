@@ -1,0 +1,72 @@
+{
+ "captured_at": "2026-12-12T23:05:00Z",
+ "device_service": {
+  "base_url": "http://127.0.0.1:8787",
+  "device_id": "stamplc",
+  "runtime": "esp32sim",
+  "board": "m5stack-stamplc",
+  "soc": "ESP32-S3FN8",
+  "flash_bytes": 8388608,
+  "psram_bytes": 0,
+  "display": {
+   "driver": "ST7789V2",
+   "width": 240,
+   "height": 135
+  },
+  "peripheral_status": "simulated",
+  "i2c": {
+   "bus": "internal",
+   "sda": 13,
+   "scl": 15,
+   "rtc_address": "0x32"
+  },
+  "sessions": [
+   {
+    "role": "before-fix",
+    "session_id": "5ce1632c4a2945a590acf4f673b247ec"
+   },
+   {
+    "role": "after-fix",
+    "session_id": "85220e89811047ffb30bc4b894237586"
+   }
+  ]
+ },
+ "toolchain": {
+  "arduino_cli": "1.6.0",
+  "esp32_core": "3.3.13",
+  "fqbn": "esp32:esp32:esp32s3:FlashSize=8M,PSRAM=disabled,PartitionScheme=default,CDCOnBoot=default",
+  "M5StamPLC": "1.2.1",
+  "M5Unified": "0.3.1",
+  "M5GFX": "0.3.1",
+  "esptool": "5.3.1"
+ },
+ "firmware": {
+  "sketch_sha256": "35c2348929b3a6945cff8362faa7e0362b3800b9e11ccb05d3d39704a63fb9f6",
+  "rx8130_source_sha256": "4edc8f4273919f80da0930577a2958c72bb32a959ad79bcc4b029244a8d13fb9",
+  "before_fix": {
+   "artifact_sha256": "6f8406d309f1052e83ca47eab40a062f2d43ede9c377e9ab06978075f18fdbc0",
+   "firmware_id": "611df7fab554fa988299975dfabfcc4b638390905d044ba524564de5e410d78b",
+   "library_state": "M5StamPLC 1.2.1 unmodified"
+  },
+  "after_fix": {
+   "artifact_sha256": "3d2049fdac3930b5626e3379a4dc4ca86d47f50951bb6e15e7c5ec714bcf0ce2",
+   "firmware_id": "ddc894b6bcbb201c20f97aacfcd7fd784cd4488efd059021fb608547f3cbbc3a",
+   "library_state": "patched by patches/0001-fix-rx8130-wday-onehot.patch"
+  }
+ },
+ "observations": {
+  "i2c_probe": "i2c_begin=1 rtc_present=1 (RX8130 ACK at 0x32 on SDA 13 / SCL 15)",
+  "before_fix": [
+   "A after set(wday=5): WDAY_REG=0x05 tm_wday=5 clock=2026-01-01 23:59:50",
+   "A after midnight: WDAY_REG=0x0A tm_wday=10 clock=2026-01-02 00:00:00",
+   "B after one-hot write(0x20): WDAY_REG=0x20 tm_wday=20",
+   "B after midnight: WDAY_REG=0x40 tm_wday=40"
+  ],
+  "after_fix": [
+   "A after set(wday=5): WDAY_REG=0x20 tm_wday=5 clock=2026-01-01 23:59:50",
+   "A after midnight: WDAY_REG=0x40 tm_wday=6 clock=2026-01-02 00:00:00",
+   "B after one-hot write(0x20): WDAY_REG=0x20 tm_wday=5",
+   "B after midnight: WDAY_REG=0x40 tm_wday=6"
+  ]
+ }
+}
