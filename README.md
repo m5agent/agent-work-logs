@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [PR #479 刷新恢复、上传和网关回退修复](records/m5stack-esp-emulator/2026-12-12-captain-default-network/followups/2026-12-12-pr479-reload-upload-gateway/README.md)
 - [PR #479 服务失联修正版独立复核](records/m5stack-esp-emulator/2026-12-12-captain-default-network/followups/2026-12-12-pr479-fallback-independent-recheck/README.md)
 - [PR #479 Chain Captain 服务失联修复与复验](records/m5stack-esp-emulator/2026-12-12-captain-default-network/followups/2026-12-12-pr479-service-fallback/README.md)
 - [Chain Captain 原版 UIFlow2 默认联网](records/m5stack-esp-emulator/2026-12-12-captain-default-network/README.md) · [PR #479 独立复核](records/m5stack-esp-emulator/2026-12-12-captain-default-network/followups/2026-12-12-pr479-independent-review/README.md)
