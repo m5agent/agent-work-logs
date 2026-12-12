@@ -4,7 +4,7 @@
 - 结果：`REVIEW`
 - 工作类型：`issue`
 - 问题来源：https://github.com/m5stack/StackChan/issues/141
-- GitHub 回复：（提交后补）
+- GitHub 回复：https://github.com/m5stack/StackChan/issues/141#issuecomment-7642057689
 - 上一条记录：`../2026-12-02-issue-141-still-there-checkin/`
 - 本轮触发：作者 `slimysneeze` 于 2026-12-12T02:07:30Z 追问「Agent Settings 里只有 Personality 和
   Memory，是哪一个」，指向前一轮建议修改 Character Description
@@ -55,6 +55,7 @@ Memory 是另一组字段：短期记忆开关（`OFF` / `SHORT_TERM`）加记�
 - `evidence/01-issue-thread.txt`：原帖正文与全部评论（含 2026-12-12 新评论）
 - `evidence/02-app-sections.txt`：设置入口、两个分区、提交 payload、旧页与可达性 grep、文件历史
 - `evidence/03-device-service-stackchan.json`：本机 `stackchan` profile 脱敏摘录（已去除 device codes）
+- `evidence/04-reply.md`：GitHub 回复原文
 
 ## 未覆盖项
 
