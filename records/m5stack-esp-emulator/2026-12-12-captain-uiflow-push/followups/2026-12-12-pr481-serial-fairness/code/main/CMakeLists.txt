@@ -1,0 +1,7 @@
+idf_component_register(SRCS "main.c" INCLUDE_DIRS "." REQUIRES esp_wifi esp_netif esp_event nvs_flash esp_driver_usb_serial_jtag lwip log)
+foreach(setting REVIEW_NETWORK_NAME REVIEW_NETWORK_KEY REVIEW_DENIED_ADDRESS)
+    if(NOT DEFINED ENV{${setting}})
+        message(FATAL_ERROR "Set ${setting} for this isolated fixture.")
+    endif()
+    target_compile_definitions(${COMPONENT_LIB} PRIVATE "${setting}=\"$ENV{${setting}}\"")
+endforeach()
