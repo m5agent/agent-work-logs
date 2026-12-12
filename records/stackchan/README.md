@@ -2,6 +2,7 @@
 
 | 日期 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- |
+| 2026-12-12 | Issue #148：v1.6.2 后 Wi-Fi 报 driver reason 17 | `REVIEW`（code-level verification：IDF 6.1 WPA3-compatible/RSN-override 默认开启；硬件/虚拟设备 `NOT RUN`） | [查看](2026-12-12-issue-148-wifi-reason-17/) |
 | 2026-12-11 | PR #147：CoreS3 麦克风读取失败上报 | `PASS`（virtual-device validation + host-level test；物理硬件 `NOT RUN`） | [查看](2026-12-11-pr-147-mic-read/) |
 | 2026-12-07 | PR #145：AI.AGENT 语音解码与 AFE fetch 任务绑核 | `REVIEW`（code-level verification；补丁可应用到 v2.5.2，IDF 6.1 FPU 机制与 API 契约核对通过；硬件/虚拟设备 `NOT RUN`） | [查看](2026-12-07-pr-145-audio-core-pinning/) |
 | 2026-12-06 | Issue #144：v1.6.2 英文按日语发音 | `REVIEW`（code-level verification；硬件/虚拟设备 `NOT RUN`） | [查看](2026-12-06-issue-144-japanese-english-pronunciation/) |

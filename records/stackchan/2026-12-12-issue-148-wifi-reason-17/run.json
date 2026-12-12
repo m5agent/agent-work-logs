@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-12",
+  "kind": "issue",
+  "overall_status": "REVIEW",
+  "title": "StackChan #148: Wi-Fi driver reason 17 after v1.6.2 (ESP-IDF 6.1 WPA3-compatible / RSN-override path)",
+  "source": {
+    "issue": "https://github.com/m5stack/StackChan/issues/148",
+    "pull_request": "",
+    "repository": "m5stack/StackChan",
+    "base_commit": "8d3675f9508b63b2838b3de54f2ce2ebb8c2aac7",
+    "upstream": [
+      "https://github.com/m5stack/StackChan/blob/8d3675f9508b63b2838b3de54f2ce2ebb8c2aac7/firmware/main/hal/utils/wifi_connect/wifi_failure.h",
+      "https://github.com/m5stack/StackChan/blob/8d3675f9508b63b2838b3de54f2ce2ebb8c2aac7/firmware/main/hal/utils/wifi_connect/wifi_station.cc",
+      "https://github.com/m5stack/StackChan/blob/0808a479697b2ad8ce4d5edc3eba243ada8d39bc/firmware/sdkconfig.defaults",
+      "https://github.com/espressif/esp-idf/blob/release/v6.1/components/esp_wifi/include/esp_wifi_types_generic.h",
+      "https://github.com/espressif/esp-idf/blob/release/v6.1/components/esp_wifi/Kconfig",
+      "https://github.com/espressif/esp-idf/blob/v5.5.4/components/esp_wifi/include/esp_wifi_types_generic.h",
+      "https://github.com/espressif/esp-idf/blob/v5.5.4/components/esp_wifi/Kconfig"
+    ]
+  },
+  "hardware": {
+    "device": "M5Stack StackChan K151 + Freebox Ultra (Wi-Fi 7)",
+    "present": false,
+    "notes": "No StackChan unit and no Freebox Ultra AP in this environment; the AP-side RSN IE mismatch cannot be reproduced"
+  },
+  "firmware": {
+    "version": "1.6.2",
+    "source_commit": "0808a479697b2ad8ce4d5edc3eba243ada8d39bc",
+    "build": "NOT RUN",
+    "flash": "NOT RUN"
+  },
+  "execution": {
+    "environment": "macOS; shallow sparse read-only clone of m5stack/StackChan (firmware only) at 8d3675f; ESP-IDF v6.1 and v5.5.4 headers/Kconfig fetched from GitHub; local Device Service /api/v1/devices/stackchan capability query only (no session); no account credentials used",
+    "task_id": "",
+    "session_id": ""
+  },
+  "checks": [
+    {
+      "name": "Issue state and existing replies",
+      "command": "gh api repos/m5stack/StackChan/issues/148; gh api repos/m5stack/StackChan/issues/148/comments",
+      "status": "PASS",
+      "detail": "OPEN, 0 comments, external author Tegretol33 (2026-12-12T06:32:30Z); no m5agent reply and no org-member reply in this thread, so a reply is due"
+    },
+    {
+      "name": "Predecessor #129 state",
+      "command": "gh api repos/m5stack/StackChan/issues/129; .../comments",
+      "status": "PASS",
+      "detail": "Closed 2026-11-19 by org member yuanzhihong1 after asking for router security mode and a sanitized serial log; same reason 17 on 1.6.2"
+    },
+    {
+      "name": "Reason 17 enum meaning",
+      "command": "grep -n 'IE_IN_4WAY_DIFFERS' esp_wifi_types_generic.h (release/v6.1)",
+      "status": "PASS",
+      "detail": "WIFI_REASON_IE_IN_4WAY_DIFFERS = 17; comment 'IE differs in 4-way handshake'"
+    },
+    {
+      "name": "Firmware error-text origin",
+      "command": "nl -ba firmware/main/hal/utils/wifi_connect/wifi_failure.h | sed -n '42,89p'",
+      "status": "PASS",
+      "detail": "switch has no case for 17; falls to default at lines 85-87, producing 'Wi-Fi connection failed (driver reason 17).'"
+    },
+    {
+      "name": "v1.6.2 is first IDF 6.1 build",
+      "command": "nl -ba firmware/sdkconfig.defaults | sed -n '1,3p'; git diff 94856a7 0808a47 -- firmware/sdkconfig.defaults",
+      "status": "PASS",
+      "detail": "1.6.2 header says ESP-IDF 6.1; 1.6.0/94856a7 header said ESP-IDF 5.5.4"
+    },
+    {
+      "name": "Wi-Fi code unchanged after v1.6.2",
+      "command": "git diff --stat 0808a47..HEAD -- firmware/main/hal/utils/wifi_connect firmware/sdkconfig.defaults",
+      "status": "PASS",
+      "detail": "Empty output; main citations equal v1.6.2 behavior for these files"
+    },
+    {
+      "name": "Station config leaves new WPA3-compatible bit enabled",
+      "command": "nl -ba firmware/main/hal/utils/wifi_connect/wifi_station.cc | sed -n '70,90p'",
+      "status": "PASS",
+      "detail": "wifi_config_t config{} zero-initialised; only ssid/password/scan_method/sort_method set; disable_wpa3_compatible_mode remains 0"
+    },
+    {
+      "name": "IDF 6.1 WPA3-compatible field and default",
+      "command": "grep -n disable_wpa3_compatible_mode esp_wifi_types_generic.h; grep -n -A5 'config ESP_WIFI_WPA3_COMPATIBLE_SUPPORT' Kconfig",
+      "status": "PASS",
+      "detail": "Field at line 592, doc: disabling prevents WPA3-Personal RSN override APs, falls back to WPA2; Kconfig symbol default y (lines 342-347)"
+    },
+    {
+      "name": "IDF 5.5.4 lacks the same field/symbol",
+      "command": "grep -c disable_wpa3_compatible_mode esp_wifi_types_generic.h (v5.5.4); grep -c WPA3_COMPATIBLE Kconfig (v5.5.4)",
+      "status": "PASS",
+      "detail": "Both counts are 0, confirming the station-side RSN-override path did not exist in the 1.6.0 build"
+    },
+    {
+      "name": "Local virtual device capability",
+      "command": "curl -s http://127.0.0.1:8787/api/v1/devices/stackchan; grep -n SECURITIES review_sta_config.py",
+      "status": "PASS",
+      "detail": "stackchan profile exists (esp32sim, 320x240, simulated, net-restricted/review-sta) but review-STA securities are only open and wpa2-psk; no WPA3 transition/RSNXE or 4-way IE comparison model"
+    },
+    {
+      "name": "Hardware reproduction",
+      "command": "not attempted",
+      "status": "NOT RUN",
+      "detail": "No Freebox Ultra AP or StackChan DUT; AP-side IE difference and router security mode are not observable here"
+    },
+    {
+      "name": "Virtual-device reproduction",
+      "command": "not attempted after capability check",
+      "status": "NOT RUN",
+      "detail": "Emulator cannot emit 802.11 reason 17; running 1.6.2 would only prove WPA2 association, which the user already observes on a hotspot"
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+$ curl -s http://127.0.0.1:8787/api/v1/devices/stackchan  (sanitized: device codes omitted)
+{
+  "device_id": "stackchan",
+  "name": "StackChan",
+  "soc": "ESP32-S3",
+  "backend": "esp32sim-esp32s3",
+  "supported": true,
+  "creatable": true,
+  "backend_ready": true,
+  "peripheral_status": "simulated",
+  "display": {
+    "driver": "ILI9342C / ILI9342E",
+    "width": 320,
+    "height": 240,
+    "shape": "rect",
+    "touch": true
+  },
+  "firmware_families": [
+    "uiflow2",
+    "generic-flash"
+  ],
+  "features": {
+    "flash": true,
+    "serial": true,
+    "screenshot": true,
+    "input": true,
+    "qom": true,
+    "device_state": true,
+    "storage": true,
+    "network": true,
+    "network_capture": true
+  },
+  "esp32sim": {
+    "board": "m5stack-stackchan",
+    "frame_size": [
+      320,
+      240
+    ],
+    "service_features": [
+      "net-restricted",
+      "network-fault",
+      "review-sta",
+      "s3-ble-link-layer"
+    ],
+    "variants": []
+  }
+}
+
+$ grep -n "SECURITIES" ~/Documents/ChatGPT/esp-emulator/platform/tools/review_sta_config.py
+48:SECURITIES = ("open", "wpa2-psk")
+264:    if security not in SECURITIES:
+337:        "security": list(SECURITIES), "fixtures": list(FIXTURE_KINDS),
+
+$ grep -rn "4way|eapol|rsn" platform devices  (no 802.11 RSNXE model)
+only WPA2-PSK fixture / auth-failure strings; no RSNXE or 4-way IE comparison model
