@@ -14,5 +14,6 @@ Wi-Fi Offline 和 Service Offline。原生服务已经具备该镜像的配网�
 - [完整报告与逐设备审计](report.md)
 - [结构化执行信息](run.json)
 - [运行时、固件、帧和证据 ZIP 哈希](evidence/summary.json)
+- [PR #479 独立复核](followups/2026-12-12-pr479-independent-review/README.md)
 
 物理硬件、UIFlow 账号绑定、云端代码执行及未抽测设备的新来宾运行均为 NOT RUN。
