@@ -34,6 +34,7 @@
 | 2026-12-12 | ESP Emulator | PR #479 服务失联修正版独立复核 | FAIL（virtual-device validation） | [复核](m5stack-esp-emulator/2026-12-12-captain-default-network/followups/2026-12-12-pr479-fallback-independent-recheck/README.md) |
 | 2026-12-12 | ESP Emulator | PR #479 Chain Captain 服务失联 | PASS（virtual-device validation） | [复验](m5stack-esp-emulator/2026-12-12-captain-default-network/followups/2026-12-12-pr479-service-fallback/README.md) |
 | 2026-12-12 | ESP Emulator | Chain Captain 原版 UIFlow2 默认联网 | PASS（virtual-device validation） | [记录](m5stack-esp-emulator/2026-12-12-captain-default-network/README.md) · [PR #479 独立复核](m5stack-esp-emulator/2026-12-12-captain-default-network/followups/2026-12-12-pr479-independent-review/README.md) |
+| 2026-12-12 | ESP Emulator | PR #478 变基后独立复核 | FAIL（virtual-device validation） | [复核](m5stack-esp-emulator/2026-12-12-device-picker-unit-panel/followups/2026-12-12-pr478-final-independent-review/README.md) |
 | 2026-12-12 | ESP Emulator | Device Service 设备选择与 Unit 接线面板 | PARTIAL（virtual-device validation） | [记录](m5stack-esp-emulator/2026-12-12-device-picker-unit-panel/README.md) |
 | 2026-12-12 | ESP Emulator | NanoC6 COEX R2 第二次独立复核 | PARTIAL（virtual-device validation） | [记录](m5stack-esp-emulator/2026-12-12-c6-coex-r2-second-review/README.md) |
 | 2026-12-12 | ESP Emulator | NanoC6 COEX R2 独立复核 | PARTIAL（virtual-device validation） | [记录](m5stack-esp-emulator/2026-12-12-c6-coex-r2-independent-review/README.md) |
