@@ -19,3 +19,4 @@ Wi-Fi Offline 和 Service Offline。原生服务已经具备该镜像的配网�
 物理硬件、UIFlow 账号绑定、云端代码执行及未抽测设备的新来宾运行均为 NOT RUN。
 
 - [PR #479 服务失联修复与复验](followups/2026-12-12-pr479-service-fallback/README.md)
+- [PR #479 服务失联修正版独立复核](followups/2026-12-12-pr479-fallback-independent-recheck/README.md)
