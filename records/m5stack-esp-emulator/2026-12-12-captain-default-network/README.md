@@ -22,3 +22,4 @@ Wi-Fi Offline 和 Service Offline。原生服务已经具备该镜像的配网�
 - [PR #479 服务失联修正版独立复核](followups/2026-12-12-pr479-fallback-independent-recheck/README.md)
 - [PR #479 第三轮独立复核](followups/2026-12-12-pr479-third-independent-review/README.md)
 - [PR #479 刷新恢复、上传和网关回退修复](followups/2026-12-12-pr479-reload-upload-gateway/README.md)
+- [PR #479 原生会话释放与跨标签页恢复](followups/2026-12-12-pr479-lease-ownership/README.md)
