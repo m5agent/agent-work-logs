@@ -19,6 +19,7 @@
 | 日期 | 对象 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
 | 2026-12-12 | Web 文档 | 搜索弹窗的 Esc 与同页定位 | PASS（virtual-device validation） | [记录](web-docs/2026-12-12-search-dialog/README.md) |
+| 2026-12-12 | ESP Emulator | PR #479 第五轮独立复核 | FAIL（virtual-device validation） | [复核](m5stack-esp-emulator/2026-12-12-captain-default-network/followups/2026-12-12-pr479-fifth-independent-review/README.md) |
 | 2026-12-12 | ESP Emulator | PR #479 原生租约恢复的时钟边界 | PASS（virtual-device validation） | [复验](m5stack-esp-emulator/2026-12-12-captain-default-network/followups/2026-12-12-pr479-clock-recovery/README.md) |
 | 2026-12-12 | ESP Emulator | PR #479 第四轮独立复核 | FAIL（virtual-device validation） | [复核](m5stack-esp-emulator/2026-12-12-captain-default-network/followups/2026-12-12-pr479-fourth-independent-review/README.md) |
 | 2026-12-12 | ESP Emulator | PR #479 原生会话释放与跨标签页恢复 | PASS（virtual-device validation） | [复验](m5stack-esp-emulator/2026-12-12-captain-default-network/followups/2026-12-12-pr479-lease-ownership/README.md) |
