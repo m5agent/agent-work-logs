@@ -46,7 +46,7 @@
 
 ## 对外记录索引
 
-- [Chain Captain 云下发与串口取证](records/m5stack-esp-emulator/2026-12-12-captain-uiflow-push/README.md)
+- [Chain Captain 云下发与串口取证](records/m5stack-esp-emulator/2026-12-12-captain-uiflow-push/README.md) · [TCP 出站决策复验](records/m5stack-esp-emulator/2026-12-12-captain-uiflow-push/followups/2026-12-12-tcp-egress-audit/README.md)
 - [PR #478 工作台布局与合并候选独立复测](records/m5stack-esp-emulator/2026-12-12-pr478-picker-autonet-validation/README.md)
 - [PR #479 保留 Device Service 的状态与锁路径](records/m5stack-esp-emulator/2026-12-12-captain-default-network/followups/2026-12-12-pr479-worker-state-path/README.md)
 - [PR #479 第八轮独立复核](records/m5stack-esp-emulator/2026-12-12-captain-default-network/followups/2026-12-12-pr479-eighth-independent-review/README.md)
