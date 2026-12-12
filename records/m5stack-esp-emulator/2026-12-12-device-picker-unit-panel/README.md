@@ -20,3 +20,5 @@
 ## 未覆盖项
 
 未执行真机、来宾 Unit 采样、全设备矩阵及浏览器 WASM 固件运行。原工作台无深色主题。
+
+- [PR #478 复核后的修正](followups/2026-12-12-pr478-review-fixes/README.md)
