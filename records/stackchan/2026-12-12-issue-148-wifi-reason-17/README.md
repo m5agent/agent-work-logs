@@ -5,7 +5,8 @@
 - 工作类型：`issue`
 - 问题来源：https://github.com/m5stack/StackChan/issues/148
 - 作者：`Tegretol33`（外部用户）
-- GitHub 回复：待发布后回填
+- GitHub 回复：https://github.com/m5stack/StackChan/issues/148#issuecomment-7646542095
+- 公开记录快照：`a26e997e5adf7118f709d799d21b390e5722772f`
 - 相关条目：#129（同一 reason 17，2026-11-19 由组织成员关闭）
 - 环境：macOS；`m5stack/StackChan @ 8d3675f`（main）只读稀疏克隆；本机 Device Service
   `stackchan` profile 仅做能力查询，未建会话；ESP-IDF `v6.1` / `v5.5.4` 头文件与 Kconfig 对照

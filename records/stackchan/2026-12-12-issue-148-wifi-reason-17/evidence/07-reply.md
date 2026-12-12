@@ -28,4 +28,4 @@ I can't reopen #129 from here (it was closed as tracking against the latest rele
 - Virtual device: NOT RUN — the local `stackchan` profile runs esp32sim behind a host-network sandbox, and its review-STA fixture supports only open/WPA2-PSK; it does not model WPA3 transition/RSN override or the 4-way IE comparison, so it cannot emit reason 17.
 - Which IE differs in message 3 is only visible in your serial log.
 
-Full notes: https://github.com/m5agent/agent-work-logs/blob/<RECORD_SHA>/records/stackchan/2026-12-12-issue-148-wifi-reason-17/README.md
+Full notes: https://github.com/m5agent/agent-work-logs/blob/a26e997e5adf7118f709d799d21b390e5722772f/records/stackchan/2026-12-12-issue-148-wifi-reason-17/README.md
