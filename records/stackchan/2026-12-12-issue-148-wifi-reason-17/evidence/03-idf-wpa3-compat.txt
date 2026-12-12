@@ -1,0 +1,35 @@
+# ESP-IDF 6.1 vs 5.5.4 WPA3-compatible / RSN override
+
+## v6.1 esp_wifi_types_generic.h — wifi_sta_config_t
+590-    uint32_t owe_enabled: 1;                       /**< Whether OWE is enabled for the connection */
+591-    uint32_t transition_disable: 1;                /**< Whether to enable transition disable feature */
+592:    uint32_t disable_wpa3_compatible_mode: 1;      /**< Whether to disable wpa3 compatible authmode feature. Disabling this prevents connecting to WPA3-Personal RSN override (compatibility mode) APs; connection falls back to WPA2 only. */
+593-    uint32_t reserved1: 25;                        /**< Reserved for future feature set */
+594-    wifi_sae_pwe_method_t sae_pwe_h2e;             /**< Configuration for SAE PWE derivation method. Default value :2 (WPA3_SAE_PWE_BOTH) */
+
+## v6.1 Kconfig
+342:        config ESP_WIFI_WPA3_COMPATIBLE_SUPPORT
+343-            bool "Enable WPA3 Compatible support"
+344-            default y
+345-            depends on ESP_WIFI_ENABLE_SAE_H2E
+346-            help
+347-                Select this option to support wpa3_compatible mode for station and AP
+348-
+
+## v6.1 esp_wifi.h — PMF disable constraint
+1637:  * @attention  Station: PMF cannot be disabled when `wifi_sta_config_t.threshold.authmode` is `WIFI_AUTH_WPA3_PSK`, `WIFI_AUTH_WPA2_WPA3_PSK`, or `WIFI_AUTH_OWE` (see `wifi_scan_threshold_t`), or when `disable_wpa3_compatible_mode` is false.
+
+## v5.5.4 header: no such field (count)
+disable_wpa3_compatible_mode occurrences: 0
+
+## v5.5.4 Kconfig: no such symbol
+0
+
+## Reason 17 enum
+136-    WIFI_REASON_MIC_FAILURE                        = 14,    /**< MIC failure */
+137-    WIFI_REASON_4WAY_HANDSHAKE_TIMEOUT             = 15,    /**< 4-way handshake timeout */
+138-    WIFI_REASON_GROUP_KEY_UPDATE_TIMEOUT           = 16,    /**< Group key update timeout */
+139:    WIFI_REASON_IE_IN_4WAY_DIFFERS                 = 17,    /**< IE differs in 4-way handshake */
+140-    WIFI_REASON_GROUP_CIPHER_INVALID               = 18,    /**< Invalid group cipher */
+141-    WIFI_REASON_PAIRWISE_CIPHER_INVALID            = 19,    /**< Invalid pairwise cipher */
+142-    WIFI_REASON_AKMP_INVALID                       = 20,    /**< Invalid AKMP */
