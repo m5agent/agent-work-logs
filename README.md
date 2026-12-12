@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [PR #479 第七轮独立复核](records/m5stack-esp-emulator/2026-12-12-captain-default-network/followups/2026-12-12-pr479-seventh-independent-review/README.md)
 - [PR #479 服务别名恢复与实例 ID 首次写入](records/m5stack-esp-emulator/2026-12-12-captain-default-network/followups/2026-12-12-pr479-alias-atomic-id/README.md)
 - [PR #479 由 Device Service 确认原生租约](records/m5stack-esp-emulator/2026-12-12-captain-default-network/followups/2026-12-12-pr479-service-authority/README.md)
 - [文档搜索弹窗的 Esc 与同页定位](records/web-docs/2026-12-12-search-dialog/README.md)
