@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [PR #479 Chain Captain 服务失联修复与复验](records/m5stack-esp-emulator/2026-12-12-captain-default-network/followups/2026-12-12-pr479-service-fallback/README.md)
 - [Chain Captain 原版 UIFlow2 默认联网](records/m5stack-esp-emulator/2026-12-12-captain-default-network/README.md) · [PR #479 独立复核](records/m5stack-esp-emulator/2026-12-12-captain-default-network/followups/2026-12-12-pr479-independent-review/README.md)
 - [Device Service 设备选择与 Unit 接线面板](records/m5stack-esp-emulator/2026-12-12-device-picker-unit-panel/README.md) · [PR #478 独立复核](records/m5stack-esp-emulator/2026-12-12-device-picker-unit-panel/followups/2026-12-12-pr478-independent-review/README.md) · [复核修正](records/m5stack-esp-emulator/2026-12-12-device-picker-unit-panel/followups/2026-12-12-pr478-review-fixes/README.md)
 - [NanoC6 共存追踪发布构建复验](records/m5stack-esp-emulator/2026-12-12-c6-coex-trace-release-validation/README.md)
