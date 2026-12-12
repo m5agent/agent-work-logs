@@ -27,6 +27,7 @@ Wi-Fi Offline 和 Service Offline。原生服务已经具备该镜像的配网�
 - [PR #479 由 Device Service 确认原生租约](followups/2026-12-12-pr479-service-authority/README.md)
 - [PR #479 第五轮独立复核](followups/2026-12-12-pr479-fifth-independent-review/README.md)
 - [PR #479 Device Service 状态目录独占锁](followups/2026-12-12-pr479-state-directory-lock/README.md)
+- [PR #479 第八轮独立复核](followups/2026-12-12-pr479-eighth-independent-review/README.md)
 - [PR #479 第七轮独立复核](followups/2026-12-12-pr479-seventh-independent-review/README.md)
 - [PR #479 服务别名恢复与实例 ID 首次写入](followups/2026-12-12-pr479-alias-atomic-id/README.md)
 - [PR #479 第六轮独立复核](followups/2026-12-12-pr479-sixth-independent-review/README.md)
