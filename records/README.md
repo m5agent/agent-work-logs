@@ -20,6 +20,7 @@
 | --- | --- | --- | --- | --- |
 | 2026-12-12 | Web 文档 | 搜索弹窗的 Esc 与同页定位 | PASS（virtual-device validation） | [记录](web-docs/2026-12-12-search-dialog/README.md) |
 | 2026-12-12 | ESP Emulator | PR #479 由 Device Service 确认原生租约 | PASS（virtual-device validation） | [复验](m5stack-esp-emulator/2026-12-12-captain-default-network/followups/2026-12-12-pr479-service-authority/README.md) |
+| 2026-12-12 | ESP Emulator | PR #479 服务别名恢复与实例 ID 首次写入 | PASS（virtual-device validation） | [复验](m5stack-esp-emulator/2026-12-12-captain-default-network/followups/2026-12-12-pr479-alias-atomic-id/README.md) |
 | 2026-12-12 | ESP Emulator | PR #479 第五轮独立复核 | FAIL（virtual-device validation） | [复核](m5stack-esp-emulator/2026-12-12-captain-default-network/followups/2026-12-12-pr479-fifth-independent-review/README.md) |
 | 2026-12-12 | ESP Emulator | PR #479 原生租约恢复的时钟边界 | PASS（virtual-device validation） | [复验](m5stack-esp-emulator/2026-12-12-captain-default-network/followups/2026-12-12-pr479-clock-recovery/README.md) |
 | 2026-12-12 | ESP Emulator | PR #479 第四轮独立复核 | FAIL（virtual-device validation） | [复核](m5stack-esp-emulator/2026-12-12-captain-default-network/followups/2026-12-12-pr479-fourth-independent-review/README.md) |
