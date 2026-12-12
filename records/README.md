@@ -18,6 +18,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
+| 2026-12-12 | ESP Emulator | Chain Captain TCP 出站和设备选择器发布验证 | PASS（virtual-device validation） | [记录](m5stack-esp-emulator/2026-12-12-egress-audit-release/README.md) |
 | 2026-12-12 | ESP Emulator | PR #483 设备选择器复核修正 | PASS（virtual-device validation） | [记录](m5stack-esp-emulator/2026-12-12-device-picker-collapse-overlay/followups/2026-12-12-pr483-review-fixes/README.md) |
 | 2026-12-12 | ESP Emulator | 桌面设备选择器收起与弹窗 | PASS（virtual-device validation） | [记录](m5stack-esp-emulator/2026-12-12-device-picker-collapse-overlay/README.md) |
 | 2026-12-12 | ESP Emulator | PR #478 工作台布局与合并候选独立复测 | PASS（virtual-device validation） | [记录](m5stack-esp-emulator/2026-12-12-pr478-picker-autonet-validation/README.md) |
