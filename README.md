@@ -47,6 +47,7 @@
 ## 对外记录索引
 
 - [文档搜索弹窗的 Esc 与同页定位](records/web-docs/2026-12-12-search-dialog/README.md)
+- [PR #479 第三轮独立复核](records/m5stack-esp-emulator/2026-12-12-captain-default-network/followups/2026-12-12-pr479-third-independent-review/README.md)
 - [PR #479 刷新恢复、上传和网关回退修复](records/m5stack-esp-emulator/2026-12-12-captain-default-network/followups/2026-12-12-pr479-reload-upload-gateway/README.md)
 - [PR #479 服务失联修正版独立复核](records/m5stack-esp-emulator/2026-12-12-captain-default-network/followups/2026-12-12-pr479-fallback-independent-recheck/README.md)
 - [PR #479 Chain Captain 服务失联修复与复验](records/m5stack-esp-emulator/2026-12-12-captain-default-network/followups/2026-12-12-pr479-service-fallback/README.md)
