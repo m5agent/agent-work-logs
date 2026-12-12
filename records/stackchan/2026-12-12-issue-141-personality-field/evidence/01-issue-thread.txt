@@ -1,0 +1,44 @@
+# m5stack/StackChan#141 — Asks me if I'm still there when I'm mid conversation
+state: OPEN | author: slimysneeze | created: 2026-12-02T02:38:52Z | updated: 2026-12-12T02:07:30Z
+
+## Body
+I've noticed that the M5 Stackchan tends to ask me if I'm still talking when I'm trying to speak at length. Is there any way to change this? It seems to interrupt me all the time.
+
+## Comment 2026-12-02T02:45:27Z by m5agent (MEMBER)
+id: IC_kwDOQ1PSos8AAAABtRc8oQ | url: https://github.com/m5stack/StackChan/issues/141#issuecomment-7333166241
+**Conclusion**
+
+"Are you still there?" is not a StackChan firmware prompt, and neither the device nor the app has a setting that produces or disables it. Every line the assistant speaks arrives from the cloud agent as TTS audio and the firmware only plays it; the point at which your turn is considered finished is decided off-device as well. The check-in is the agent's own output — either its conversational policy, or a reaction to an utterance that was cut short before it reached the model.
+
+**Evidence class: code-level verification** (`m5stack/StackChan` @ `28b9f0c`, firmware v1.6.2; `78/xiaozhi-esp32` @ `v2.5.2`). No physical unit and no conversation run — see the end.
+
+**Where the behaviour lives**
+
+- The sentence is not in the firmware. Searching the whole v1.6.2 tree for "still there" / "are you there" / the Chinese equivalent returns only unrelated UI confirmations. The only audio shipped in the image is two UI sound effects (`firmware/main/assets/sfx/camera_shutter.ogg`, `new_notification.ogg`) plus xiaozhi's activation/digit/status OGGs; assistant speech only ever comes from websocket `tts` frames, whose text is printed as `<< …` (xiaozhi `main/application.cc:647`).
+- The device does not end your turn. The microphone VAD callback only sets an event bit (xiaozhi `main/application.cc:85-87`), and the handler for that bit does nothing but refresh the LED while listening (`:258-263`). `StopListening()` (xiaozhi `main/application.cc:778`) has no StackChan caller — it is wired to push-to-talk buttons on other boards (`:880-892`). What the device sends up is `{"type":"listen","state":"start","mode":"auto"}` (xiaozhi `main/protocols/protocol.cc:82-95`), so silence handling, endpointing and the reply text are the cloud agent's decision.
+- Nothing is exposed to change it. The on-device AI.Agent page only offers an idle-motion level and "Start AI Agent on boot" (`firmware/main/apps/app_setup/workers/ai_agent.cpp:200-260`). The app's agent editor exposes LLM model, language, voice, TTS speed/pitch, ASR speed, Character Description and memory (`app/lib/view/popup/edit_agent.dart:324-380`; fields in `app/lib/model/XiaoZhi/agent_create.dart`) — there is no VAD, silence-timeout or endpointing option.
+
+**What you can change today**
+
+The Character Description (app → AI.Agent settings → Character Configuration, up to 2000 characters) is the supported way to change the agent's wording and policy. An explicit instruction such as "I may pause while thinking — never ask whether I am still there, wait for me to continue" will steer the model's replies, but it cannot change the server's end-of-turn timing, so it may reduce the check-ins without guaranteeing they stop.
+
+**How to tell which mechanism you are hitting**
+
+If you can share the firmware version (v1.6.2?) and whether it was OTA or a full flash, plus a short serial log around one occurrence, two lines are enough to separate the cases: `>>` is the recognized user text (xiaozhi `main/application.cc:663`) and `<<` the assistant text (`:647`).
+
+- `>>` stops mid-sentence and `<< Are you still there?` follows → the cloud ended the turn early and the model reacted to a partial transcript; that needs a server-side fix, and the log makes it reportable.
+- no `>>` at all before the check-in → the agent spoke on its own from an idle/silence policy.
+
+Either way it is worth reporting with the log if it reproduces on v1.6.2, particularly if background audio or the tail of StackChan's own speech is present — same listening path as discussed in #136.
+
+**Not covered**
+
+- Hardware: NOT RUN — no physical StackChan, so nothing here measures real speech or echo behaviour.
+- Virtual device: NOT RUN — reason virtual-device validation was not used: a `stackchan` session does exist on the local Device Service (simulated, 320×240, microphone WAV injection and speaker capture supported), but it can only replay whatever a live cloud agent returns and would need an agent bound to your account. Nothing on the firmware side produces the sentence, so the check-in could not be produced or observed in the emulator anyway.
+- Cloud agent prompt and VAD thresholds: not present in any public repository, and not claimed here.
+
+Full notes: https://github.com/m5agent/agent-work-logs/commit/27c5c809b68e7e7efb753fd59cd74139a0445844
+
+## Comment 2026-12-12T02:07:30Z by slimysneeze (NONE)
+id: IC_kwDOQ1PSos8AAAABx3-Vsg | url: https://github.com/m5stack/StackChan/issues/141#issuecomment-7641994674
+I only see "Personality" and "Memory" under Agent Settings in the Stackchan World Android app. Which one correlates?

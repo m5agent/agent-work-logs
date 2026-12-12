@@ -1,0 +1,169 @@
+# Code excerpts — m5stack/StackChan @ 8d3675f9508b63b2838b3de54f2ce2ebb8c2aac7 (main, 2026-12-10)
+
+## Settings entry point
+$ nl -ba app/lib/view/home/settings.dart | sed -n "428,442p"
+   428	  Widget _buildAgentConfigTile() {
+   429	    return CupertinoListTile(
+   430	      title: const Text("AI Agent Config"),
+   431	      onTap: () {
+   432	        if (_checkDeviceBinding()) {
+   433	          showCustomCupertinoSheet(
+   434	            context: context,
+   435	            useNestedNavigation: false,
+   436	            scrollableBuilder: (context, scrollController) {
+   437	              return const XiaoZhiWelcomePage(isWelCome: false);
+   438	            },
+   439	          );
+   440	        }
+   441	      },
+   442	      leading: _buildSectionIcon(
+
+## Personality section (character field)
+$ nl -ba app/lib/view/popup/xiaozhi_welcome_page.dart | sed -n "833,852p"
+   833	                      CupertinoListSection.insetGrouped(
+   834	                        header: const Text("Personality"),
+   835	                        children: [
+   836	                          CupertinoListTile(
+   837	                            padding: const .all(15),
+   838	                            title: CupertinoTextField(
+   839	                              padding: const .all(15),
+   840	                              enableInlinePrediction: true,
+   841	                              enableSuggestions: true,
+   842	                              controller: model.characterController,
+   843	                              placeholder: "Set agent character",
+   844	                              maxLines: 10,
+   845	                              clearButtonMode: OverlayVisibilityMode.editing,
+   846	                              decoration: BoxDecoration(
+   847	                                color: CupertinoColors.tertiarySystemFill
+   848	                                    .resolveFrom(context),
+   849	                                borderRadius: .circular(10),
+   850	                              ),
+   851	                            ),
+   852	                          ),
+
+## Memory section (status + content text)
+$ nl -ba app/lib/view/popup/xiaozhi_welcome_page.dart | sed -n "879,926p"
+   879	                      CupertinoListSection.insetGrouped(
+   880	                        header: const Text("Memory"),
+   881	                        children: [
+   882	                          Obx(
+   883	                            () => buildSelectItem(
+   884	                              context,
+   885	                              title: "Status :",
+   886	                              value: Row(
+   887	                                mainAxisSize: .min,
+   888	                                spacing: 15,
+   889	                                children: [
+   890	                                  Text(getMemoryText(model.memoryType.value)),
+   891	                                  const Icon(
+   892	                                    CupertinoIcons.right_chevron,
+   893	                                    size: 16,
+   894	                                  ),
+   895	                                ],
+   896	                              ),
+   897	                              items: model.memoryTypeList
+   898	                                  .map((e) => getMemoryText(e))
+   899	                                  .toList(),
+   900	                              onTapIndex: (index) {
+   901	                                model.memoryType.value =
+   902	                                    model.memoryTypeList[index];
+   903	                              },
+   904	                              selectedValue: getMemoryText(
+   905	                                model.memoryType.value,
+   906	                              ),
+   907	                            ),
+   908	                          ),
+   909	                          CupertinoListTile(
+   910	                            padding: const .all(15),
+   911	                            title: CupertinoTextField(
+   912	                              controller: model.memoryController,
+   913	                              placeholder: "Set memory content",
+   914	                              enableInlinePrediction: true,
+   915	                              maxLines: 10,
+   916	                              padding: const .all(15),
+   917	                              decoration: BoxDecoration(
+   918	                                color: CupertinoColors.tertiarySystemFill
+   919	                                    .resolveFrom(context),
+   920	                                borderRadius: .circular(10),
+   921	                              ),
+   922	                              clearButtonMode: OverlayVisibilityMode.editing,
+   923	                            ),
+   924	                          ),
+   925	                        ],
+   926	                      ),
+
+## Submit payload
+$ nl -ba app/lib/view/popup/xiaozhi_welcome_page.dart | sed -n "396,414p"
+   396	    isLoading.value = true;
+   397	    try {
+   398	      final agentParams = AgentCreate(
+   399	        agentName: agent?.agentName ?? _defaultAgentName,
+   400	        llmModel: selectedModel.value!.name!,
+   401	        ttsVoice: selectedTtsVoice.value!.voiceId!,
+   402	        ttsSpeechSpeed: ttsSpeed.value,
+   403	        ttsPitch: ttsPitch.value,
+   404	        asrSpeed: asrSpeed.value,
+   405	        language: selectedLanguage.value,
+   406	        character: characterController.text.trim(),
+   407	        memory: memoryController.text.trim(),
+   408	        memoryType: memoryType.value,
+   409	        mcpEndpoints: null,
+   410	        productMcpEndpoints: null,
+   411	      );
+   412	      bool result = false;
+   413	      if (agent != null) {
+   414	        result = await XiaoZhiUtil.shared.updateAgent(agent!.id!, agentParams);
+
+## Payload mapping
+$ nl -ba app/lib/model/XiaoZhi/agent_create.dart | sed -n "60,72p"
+    60	    if (agentName != null) data['agent_name'] = agentName;
+    61	    if (llmModel != null) data['llm_model'] = llmModel;
+    62	    if (ttsVoice != null) data['tts_voice'] = ttsVoice;
+    63	    if (ttsSpeechSpeed != null) data['tts_speech_speed'] = ttsSpeechSpeed;
+    64	    if (ttsPitch != null) data['tts_pitch'] = ttsPitch;
+    65	    if (asrSpeed != null) data['asr_speed'] = asrSpeed;
+    66	    if (language != null) data['language'] = language;
+    67	    if (character != null) data['character'] = character;
+    68	    if (memory != null) data['memory'] = memory;
+    69	    if (memoryType != null) data['memory_type'] = memoryType;
+    70	    data['mcp_endpoints'] = mcpEndpoints;
+    71	    data['product_mcp_endpoints'] = productMcpEndpoints;
+    72	    return data;
+
+## Old page still in tree
+$ nl -ba app/lib/view/popup/edit_agent.dart | sed -n "359,377p"
+   359	                    // Character configuration
+   360	                    _buildSectionTitle("Character Configuration"),
+   361	                    _buildInputItem(
+   362	                      title: "Character Description",
+   363	                      controller: model.characterController,
+   364	                      placeholder: "Please provide the character description (max 2000 characters).",
+   365	                      // The 2000-character limit counts characters, not words.
+   366	                      maxLines: 4,
+   367	                    ),
+   368	                    _buildInputItem(
+   369	                      title: "Short-term Memory Content",
+   370	                      controller: model.memoryController,
+   371	                      placeholder:
+   372	                          "Please enter the short-term memory content.",
+   373	                      maxLines: 3,
+   374	                    ),
+   375	                    _buildSelectItem(
+   376	                      title: "Memory Type",
+   377	                      value: model.memoryType.value == "SHORT_TERM"
+
+## Reachability checks (repo-wide grep at 8d3675f)
+$ grep -rn "AgentConfiguration(" app/lib --include=*.dart
+app/lib/view/popup/agent_configuration.dart:29:  const AgentConfiguration({super.key});
+$ grep -rn "EditAgent(" app/lib --include=*.dart
+app/lib/view/popup/agent_configuration.dart:188:              return EditAgent(agent: editAgent);
+app/lib/view/popup/edit_agent.dart:22:  const EditAgent({super.key, this.agent});
+
+# Only the const constructor declaration of AgentConfiguration exists (agent_configuration.dart:29);
+# nothing instantiates it, so EditAgent (created only at agent_configuration.dart:188) is unreachable
+# from the live Settings path, which opens XiaoZhiWelcomePage (settings.dart:437).
+
+## File history (GitHub API, not shallow clone)
+$ gh api "repos/m5stack/StackChan/commits?path=app/lib/view/popup/xiaozhi_welcome_page.dart&per_page=10"
+eff0d6b5 2026-10-22T01:40:01Z feat(app): prepare 1.2.8 release for open source
+e8b99735 2026-04-29T10:50:10Z prepare v1.1.4 release with native bridge and stability cleanups (#38)

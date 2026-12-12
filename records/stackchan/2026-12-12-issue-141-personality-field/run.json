@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-12",
+  "kind": "issue",
+  "overall_status": "REVIEW",
+  "title": "StackChan #141 follow-up: which Agent Settings section (Personality vs Memory) maps to the character field",
+  "source": {
+    "issue": "https://github.com/m5stack/StackChan/issues/141",
+    "pull_request": "",
+    "repository": "m5stack/StackChan",
+    "base_commit": "8d3675f9508b63b2838b3de54f2ce2ebb8c2aac7",
+    "upstream": [
+      "https://github.com/m5stack/StackChan/blob/8d3675f9508b63b2838b3de54f2ce2ebb8c2aac7/app/lib/view/popup/xiaozhi_welcome_page.dart"
+    ]
+  },
+  "hardware": {
+    "device": "M5Stack StackChan K151",
+    "present": false,
+    "notes": "No physical unit; the question is about Android app settings wiring, not a device output"
+  },
+  "firmware": {
+    "version": "",
+    "source_commit": "",
+    "build": "NOT RUN",
+    "flash": "NOT RUN"
+  },
+  "execution": {
+    "environment": "macOS; shallow read-only clone of m5stack/StackChan at 8d3675f; GitHub API for file history; local Device Service device-list query only (no session); no account credentials used",
+    "task_id": "",
+    "session_id": ""
+  },
+  "checks": [
+    {
+      "name": "Issue state and existing replies",
+      "command": "gh issue view 141 --repo m5stack/StackChan --json state,comments",
+      "status": "PASS",
+      "detail": "OPEN (issue 141); 2 comments: m5agent 2026-12-02, reporter 2026-12-12T02:07:30Z; no m5agent reply to the new comment"
+    },
+    {
+      "name": "Settings entry opens the new page",
+      "command": "nl -ba app/lib/view/home/settings.dart | sed -n '428,437p'",
+      "status": "PASS",
+      "detail": "AI Agent Config tile opens XiaoZhiWelcomePage(isWelCome: false)"
+    },
+    {
+      "name": "Personality section binds the character field",
+      "command": "nl -ba app/lib/view/popup/xiaozhi_welcome_page.dart | sed -n '833,846p;406p'",
+      "status": "PASS",
+      "detail": "Header 'Personality' -> CupertinoTextField(controller: characterController, placeholder: 'Set agent character'); submitted as character"
+    },
+    {
+      "name": "Memory section binds memory type and content",
+      "command": "nl -ba app/lib/view/popup/xiaozhi_welcome_page.dart | sed -n '879,925p;407,408p'",
+      "status": "PASS",
+      "detail": "Header 'Memory' -> Status selector (OFF/SHORT_TERM) + 'Set memory content' field; submitted as memory_type and memory"
+    },
+    {
+      "name": "Payload field mapping",
+      "command": "nl -ba app/lib/model/XiaoZhi/agent_create.dart | sed -n '60,72p'",
+      "status": "PASS",
+      "detail": "character -> data['character']; memory -> data['memory']; memoryType -> data['memory_type']"
+    },
+    {
+      "name": "Old Character Description page is unreachable",
+      "command": "grep -rn 'AgentConfiguration(' app/lib --include=*.dart; grep -rn 'EditAgent(' app/lib --include=*.dart",
+      "status": "PASS",
+      "detail": "AgentConfiguration only matches its own constructor declaration (agent_configuration.dart:29); EditAgent only constructed at agent_configuration.dart:188; no live instantiation"
+    },
+    {
+      "name": "Label introduced with 1.2.8 release",
+      "command": "gh api 'repos/m5stack/StackChan/commits?path=app/lib/view/popup/xiaozhi_welcome_page.dart&per_page=10'",
+      "status": "PASS",
+      "detail": "eff0d6b5 2026-10-22 'feat(app): prepare 1.2.8 release for open source'; next older commit is the v1.1.4 prep"
+    },
+    {
+      "name": "Local Device Service StackChan profile",
+      "command": "curl -s <local-device-service>/api/v1/devices (sanitized in evidence/03)",
+      "status": "PASS",
+      "detail": "stackchan: esp32sim backend ready, 320x240, simulated; firmware-only, cannot render the Android settings UI"
+    },
+    {
+      "name": "Virtual-device validation",
+      "command": "n/a",
+      "status": "NOT RUN",
+      "detail": "The stackchan session runs firmware and cannot exercise the Android app; the check-in is produced by the cloud agent, so neither the settings wiring nor the dialogue behaviour can be reproduced here"
+    },
+    {
+      "name": "Hardware validation",
+      "command": "n/a",
+      "status": "NOT RUN",
+      "detail": "No physical StackChan; cannot verify that the instruction in Personality suppresses the check-in"
+    },
+    {
+      "name": "Platform prompt assembly",
+      "command": "n/a",
+      "status": "NOT RUN",
+      "detail": "How the platform injects character/memory and whether memory text is ignored when memory_type=OFF is not in any public repository"
+    }
+  ],
+  "evidence": [
+    "evidence/01-issue-thread.txt",
+    "evidence/02-app-sections.txt",
+    "evidence/03-device-service-stackchan.json"
+  ],
+  "limits": [
+    "code-level verification only; no hardware or virtual-device run",
+    "reply is based on main at 8d3675f; the reporter's exact app build number was not obtained",
+    "no assertion about cloud prompt assembly or endpointing timing"
+  ],
+  "reply": {
+    "comment_url": "",
+    "language": "en",
+    "status": "PLANNED"
+  }
+}
