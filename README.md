@@ -47,6 +47,7 @@
 ## 对外记录索引
 
 - [文档搜索弹窗的 Esc 与同页定位](records/web-docs/2026-12-12-search-dialog/README.md)
+- [PR #479 原生租约恢复的时钟边界](records/m5stack-esp-emulator/2026-12-12-captain-default-network/followups/2026-12-12-pr479-clock-recovery/README.md)
 - [PR #479 第四轮独立复核](records/m5stack-esp-emulator/2026-12-12-captain-default-network/followups/2026-12-12-pr479-fourth-independent-review/README.md)
 - [PR #479 原生会话释放与跨标签页恢复](records/m5stack-esp-emulator/2026-12-12-captain-default-network/followups/2026-12-12-pr479-lease-ownership/README.md)
 - [PR #479 第三轮独立复核](records/m5stack-esp-emulator/2026-12-12-captain-default-network/followups/2026-12-12-pr479-third-independent-review/README.md)
