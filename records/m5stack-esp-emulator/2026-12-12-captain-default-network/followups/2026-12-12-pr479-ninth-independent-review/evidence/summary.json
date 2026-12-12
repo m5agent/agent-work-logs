@@ -1,0 +1,117 @@
+{
+  "validation": "review",
+  "macos": "26.5.1",
+  "python": "3.13.15",
+  "filesystem": "APFS, case-insensitive (uppercase spelling of an existing lowercase file resolves)",
+  "scope": {
+    "base": "f77149053963e5c50408c8d145d756339d41cc5e",
+    "head": "9c5009475883b31f936ab52ee633b31231e616c2",
+    "files_touched": 5,
+    "insertions": 96,
+    "deletions": 15
+  },
+  "before_after": [
+    {
+      "config": "worker state = service lock, fresh state dir",
+      "baseline": "exit 1: worker state is unreadable",
+      "candidate": "exit 1: worker_state_path_conflict; state dir not created"
+    },
+    {
+      "config": "worker state = service lock, legacy state dir with valid worker JSON",
+      "baseline": "both processes started on the same state dir",
+      "candidate": "exit 1: worker_state_path_conflict"
+    },
+    {
+      "config": "worker state = <state>/.device-service",
+      "baseline": "exit 1: another worker process owns this state directory",
+      "candidate": "exit 1: worker_state_path_conflict (worker lock file)"
+    },
+    {
+      "config": "normal custom worker path outside the state dir",
+      "baseline": "started",
+      "candidate": "started"
+    },
+    {
+      "config": "default worker path",
+      "baseline": "started",
+      "candidate": "started"
+    },
+    {
+      "config": "second process, same state dir, different worker file",
+      "baseline": "rejected",
+      "candidate": "rejected: device_service_state_locked; second worker file not created"
+    }
+  ],
+  "path_matrix": {
+    "cases": 23,
+    "all_match_expectation": true,
+    "rejected": [
+      "absolute service lock",
+      "relative service lock",
+      "dotdot service lock",
+      "upper case",
+      "mixed case relative",
+      "file symlink",
+      "directory symlink",
+      "state dir given as symlink",
+      "both sides symlinked",
+      "nested directory symlink",
+      "hard link as worker state",
+      "hard link as worker lock",
+      "worker state equals state dir",
+      "worker state inside sessions",
+      "worker state equals workbench instance id",
+      "sqlite wal sidecar",
+      "observations sqlite",
+      "worker state inside artifacts",
+      "unrelated directory named like the service lock"
+    ],
+    "accepted": [
+      "valid unrelated custom path",
+      "default worker path",
+      "lock prefix but different name",
+      "same file name in another directory"
+    ]
+  },
+  "launchd": {
+    "agents": 2,
+    "worker_state_argument": "none",
+    "worker_path_environment": "not set in plists, launchd user environment or running process environment",
+    "effective_worker_path": "state dir worker.json",
+    "new_check_result": "accepted for both real state dirs"
+  },
+  "tests": {
+    "test_device_service": "Ran 212 tests, OK (skipped=1)",
+    "test_worker_registry": "Ran 3 tests, OK",
+    "targeted": "2 tests, OK",
+    "ci": "platform-contracts and network-namespace-policy success at head 9c500947"
+  },
+  "findings": [
+    {
+      "severity": "P3",
+      "blocking": false,
+      "location": "platform/tools/device_service.py:418",
+      "observed": "worker state at state/previews: when absent the worker registry replaces it with a JSON file; when present the process exits 1 with IsADirectoryError",
+      "compare": "preview_service.py:724 expects a directory"
+    },
+    {
+      "severity": "P3",
+      "blocking": false,
+      "location": "platform/tools/device_service.py:13086",
+      "observed": "rejects any directory whose worker state or derived lock is named like the service lock"
+    },
+    {
+      "severity": "P3",
+      "blocking": false,
+      "location": "platform/tools/serve.py:1939",
+      "observed": "rejected configuration exits with a ServiceError traceback"
+    }
+  ],
+  "not_run": [
+    "physical hardware",
+    "full guest matrix",
+    "local full platform suite and generated checks (missing Pillow locally; covered by CI)",
+    "node contract scripts (no frontend change)",
+    "resident service restart on the candidate"
+  ]
+}

@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-12",
+  "kind": "pr_review",
+  "overall_status": "PASS",
+  "title": "PR #479 第九轮独立复核（worker 状态路径校验）",
+  "source": {
+    "pull_request": "https://github.com/m5agent/m5stack-esp-emulator/pull/479",
+    "repository": "https://github.com/m5agent/m5stack-esp-emulator",
+    "base_commit": "f77149053963e5c50408c8d145d756339d41cc5e",
+    "head_commit": "9c5009475883b31f936ab52ee633b31231e616c2"
+  },
+  "hardware": {
+    "status": "NOT RUN"
+  },
+  "firmware": {},
+  "execution": {
+    "environment": "macOS 26.5.1, Python 3.13.15, APFS case-insensitive, isolated Device Service state directories",
+    "label": "review"
+  },
+  "checks": [
+    {
+      "name": "worker state equals service lock (fresh state dir)",
+      "status": "PASS",
+      "baseline": "exit 1, worker state is unreadable",
+      "candidate": "exit 1, worker_state_path_conflict, state dir not created"
+    },
+    {
+      "name": "worker state equals service lock (legacy state dir with valid worker JSON)",
+      "status": "PASS",
+      "baseline": "start ok; second process with another worker file also started",
+      "candidate": "rejected before opening the service lock"
+    },
+    {
+      "name": "worker state derives the service lock name",
+      "status": "PASS",
+      "baseline": "exit 1, another worker process owns this state directory",
+      "candidate": "exit 1, worker_state_path_conflict"
+    },
+    {
+      "name": "normal custom and default worker paths",
+      "status": "PASS"
+    },
+    {
+      "name": "second process on the same state dir",
+      "status": "PASS",
+      "candidate": "device_service_state_locked, second worker file not created"
+    },
+    {
+      "name": "path normalisation matrix",
+      "status": "PASS",
+      "cases": 23,
+      "covered": [
+        "relative",
+        "dotdot",
+        "upper and mixed case",
+        "file symlink",
+        "directory symlink",
+        "state dir given as symlink",
+        "nested symlink",
+        "hard link to the lock file",
+        "worker state equals state dir",
+        "reserved subdirectory",
+        "sqlite wal sidecar",
+        "workbench instance id",
+        "valid unrelated path",
+        "default worker path"
+      ]
+    },
+    {
+      "name": "launchd plists and start scripts",
+      "status": "PASS",
+      "detail": "Both agents pass no --worker-state and set no worker path variable; default state-dir worker.json is accepted."
+    },
+    {
+      "name": "local targeted python tests",
+      "status": "PASS",
+      "detail": "test_device_service 212 ok (1 skipped); test_worker_registry 3 ok; two targeted tests ok."
+    },
+    {
+      "name": "ci",
+      "status": "PASS",
+      "detail": "platform-contracts and network-namespace-policy success at the requested head."
+    },
+    {
+      "name": "local full platform suite and generated checks",
+      "status": "NOT RUN",
+      "detail": "Local Python env lacks Pillow; CI covered the same checks at the requested head."
+    },
+    {
+      "name": "physical hardware and guest matrix",
+      "status": "NOT RUN"
+    }
+  ],
+  "findings": [
+    {
+      "severity": "P3",
+      "blocking": false,
+      "location": "platform/tools/device_service.py:418",
+      "summary": "previews is missing from RESERVED_SERVICE_STATE although preview_service.py:724 writes <state>/previews/<id>/.",
+      "observed": "--worker-state <state>/previews turns the directory into a JSON file, or crashes when the directory already exists."
+    },
+    {
+      "severity": "P3",
+      "blocking": false,
+      "location": "platform/tools/device_service.py:13086",
+      "summary": "key.name == SERVICE_STATE_LOCK rejects unrelated directories named .device-service.lock."
+    },
+    {
+      "severity": "P3",
+      "blocking": false,
+      "location": "platform/tools/serve.py:1939",
+      "summary": "A rejected worker state path exits with an uncaught ServiceError traceback instead of a one-line config error."
+    }
+  ],
+  "evidence": [
+    "evidence/summary.json"
+  ],
+  "notes": [
+    "Baseline replay needed a legacy state directory; the earlier round's repro produced that state on the pre-fence baseline.",
+    "No configuration was found that still lets two services share one state directory."
+  ]
+}
