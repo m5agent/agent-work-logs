@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [PR #478 工作台布局与合并候选独立复测](records/m5stack-esp-emulator/2026-12-12-pr478-picker-autonet-validation/README.md)
 - [PR #479 保留 Device Service 的状态与锁路径](records/m5stack-esp-emulator/2026-12-12-captain-default-network/followups/2026-12-12-pr479-worker-state-path/README.md)
 - [PR #479 第八轮独立复核](records/m5stack-esp-emulator/2026-12-12-captain-default-network/followups/2026-12-12-pr479-eighth-independent-review/README.md)
 - [PR #479 Device Service 状态目录独占锁](records/m5stack-esp-emulator/2026-12-12-captain-default-network/followups/2026-12-12-pr479-state-directory-lock/README.md)
