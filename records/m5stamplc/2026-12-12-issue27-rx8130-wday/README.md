@@ -24,7 +24,7 @@
 4. **建议在库内修，而不是让用户自己绕过。** 补丁见 `patches/0001-fix-rx8130-wday-onehot.patch`，
    只动 weekday 的编解码，不影响 BCD 寄存器与月末修正逻辑。
 
-- 已发布回复：见 `evidence/reply.md`（1 条英文评论；issue 保持 OPEN，未 push、未改他人仓库）。
+- 已发布回复：<https://github.com/m5stack/M5StamPLC/issues/27#issuecomment-7661707453>（1 条英文评论，全文见 `evidence/reply.md`；issue 保持 OPEN，未 push、未改他人仓库）。
 
 ## 关键证据
 
