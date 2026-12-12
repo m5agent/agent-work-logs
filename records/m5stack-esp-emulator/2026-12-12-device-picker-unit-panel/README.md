@@ -24,3 +24,5 @@
 - [PR #478 复核后的修正](followups/2026-12-12-pr478-review-fixes/README.md)
 
 - [PR #478 滚动与缩略图复测](followups/2026-12-12-pr478-scroll-thumbnails/README.md)
+
+- [PR #478 变基后复测](followups/2026-12-12-pr478-rebased-on-pr479/README.md)
