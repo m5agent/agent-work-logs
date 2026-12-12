@@ -19,3 +19,4 @@
 
 - [#481 无换行、重启和在线取证复验](followups/2026-12-12-pr481-serial-fairness/README.md)
 - [#481 在线 MicroPython 提示符复验](followups/2026-12-12-pr481-live-repl-prompt/README.md)
+- [#481 的 4,095 字节串口边界复核](followups/2026-12-12-pr481-boundary-conflict/README.md)
