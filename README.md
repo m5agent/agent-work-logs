@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [PR #483 设备选择器复核修正](records/m5stack-esp-emulator/2026-12-12-device-picker-collapse-overlay/followups/2026-12-12-pr483-review-fixes/README.md)
 - [ESP Emulator 桌面设备选择器收起与弹窗](records/m5stack-esp-emulator/2026-12-12-device-picker-collapse-overlay/README.md)
 - [Chain Captain 云下发与串口取证](records/m5stack-esp-emulator/2026-12-12-captain-uiflow-push/README.md) · [TCP 出站决策复验](records/m5stack-esp-emulator/2026-12-12-captain-uiflow-push/followups/2026-12-12-tcp-egress-audit/README.md) · [复审修复](records/m5stack-esp-emulator/2026-12-12-captain-uiflow-push/followups/2026-12-12-pr481-482-75-review-fixes/README.md)
 - [PR #478 工作台布局与合并候选独立复测](records/m5stack-esp-emulator/2026-12-12-pr478-picker-autonet-validation/README.md)
