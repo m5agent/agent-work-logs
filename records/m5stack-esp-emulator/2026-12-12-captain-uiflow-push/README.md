@@ -21,3 +21,4 @@
 - [#481 在线 MicroPython 提示符复验](followups/2026-12-12-pr481-live-repl-prompt/README.md)
 - [#481 的 4,095 字节串口边界复核](followups/2026-12-12-pr481-boundary-conflict/README.md)
 - [#481 串口换源和分路标记验证](followups/2026-12-12-pr481-authoritative-serial/README.md)
+- [#481 网页 ROM 显示去重](followups/2026-12-12-pr481-rom-view-only/README.md)
