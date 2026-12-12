@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [Chain Captain 原版 UIFlow2 默认联网](records/m5stack-esp-emulator/2026-12-12-captain-default-network/README.md)
 - [Device Service 设备选择与 Unit 接线面板](records/m5stack-esp-emulator/2026-12-12-device-picker-unit-panel/README.md)
 - [NanoC6 共存追踪发布构建复验](records/m5stack-esp-emulator/2026-12-12-c6-coex-trace-release-validation/README.md)
 - [NanoC6 COEX R2 第二次独立复核](records/m5stack-esp-emulator/2026-12-12-c6-coex-r2-second-review/README.md)
