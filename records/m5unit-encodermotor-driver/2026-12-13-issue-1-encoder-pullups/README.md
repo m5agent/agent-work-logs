@@ -28,7 +28,7 @@
    5V 上拉在通道 1/2 超绝对最大值，在 3/4 与已启用的内部上拉冲突。接头不引出 3.3V，需要从板上
    `MCU_3V3`（如 C29）取，或外部供 3.3V。
 
-- 已发布回复：待发布后回填（issue 保持 OPEN，未 push、未改他人仓库）。
+- 已发布回复：<https://github.com/m5stack/M5Unit-EncoderMotor-Driver/issues/1#issuecomment-7675250032>（1 条英文评论；issue 保持 OPEN，未 push、未改他人仓库）。
 
 ## 关键证据
 
