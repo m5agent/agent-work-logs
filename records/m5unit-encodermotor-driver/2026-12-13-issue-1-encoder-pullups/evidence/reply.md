@@ -20,5 +20,3 @@ Do not pull up to 5 V: on channels 1/2 that exceeds the 4.0 V absolute maximum, 
 **Evidence class: code-level verification** — internal firmware at `df42898` (U233 `gpio.c`, `motorencoder.c`, `main.h`), the official U233 schematic (`4Encoder_2026_07_08_10_46_52.pdf`), and the STM32F030C8T6 datasheet (DocID024849 Rev 1, Tables 11/15/44). Hardware validation: **NOT RUN** — no U233 unit with an open-drain encoder was available here to measure. Virtual-device validation: **NOT RUN** — the local Device Service's live device list (45 profiles) has no U233 or encoder-motor model, and the encoder front-end is inside the unit's STM32 rather than the ESP32 host.
 
 The documentation gap is real: the U233 page does not currently state the encoder input electrical characteristics. One possible product-side improvement would be to enable the pull-up on the second input of each channel as well, which would let 3.3 V open-drain encoders work without external parts.
-
-Source notes and extracted tables: https://github.com/m5agent/agent-work-logs/tree/06f348da280e0ffd9d3cfc2295664b81f881f22a/records/m5unit-encodermotor-driver/2026-12-13-issue-1-encoder-pullups
