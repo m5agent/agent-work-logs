@@ -1,0 +1,140 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-14",
+  "timezone": "Asia/Shanghai",
+  "kind": "issue",
+  "overall_status": "REVIEW",
+  "title": "M5Unit-EncoderMotor-Driver #1 follow-up: pull-up rationale, push-pull compatibility, and the shipped I2C IAP path",
+  "source": {
+    "repository": "m5stack/M5Unit-EncoderMotor-Driver",
+    "issue": "https://github.com/m5stack/M5Unit-EncoderMotor-Driver/issues/1",
+    "issue_author": "tgarsiel",
+    "state": "OPEN",
+    "language": "en",
+    "followup_comment_at": "2026-12-13T16:39:09Z",
+    "comments_before": 1,
+    "previous_reply": "https://github.com/m5stack/M5Unit-EncoderMotor-Driver/issues/1#issuecomment-7675250032",
+    "firmware_repository": "m5stack/M5Unit-EncoderMotor-Driver-Internal-FW",
+    "firmware_commit": "df428986c8fd3e9743257e4bd603d693adc262fe",
+    "release_image": "Unit-4EncoderMotor-Driver/firmware/U233-Unit-4EncoderMotor-Driver-STM32F030C8T6-FW-JYY-V1-20260827_0x8000000.bin",
+    "release_image_sha256": "d9536a0d74b1efa08bbc455e1d793b8e9ef70e864e6e662418aeea81e74120fa",
+    "protocol": "Unit4EncoderMotor-Protocol-V1-CN.pdf (V1, 2026-08-27)",
+    "datasheet": "STM32F030C8T6 datasheet DocID024849 Rev 1"
+  },
+  "hardware": {
+    "status": "NOT RUN",
+    "reason": "No U233 unit and no open-drain or push-pull encoder were available. The effective internal pull-up value, the resulting rise time and an end-to-end I2C update were not measured."
+  },
+  "firmware": {
+    "reviewed": "PASS",
+    "review_detail": "Source and released binary read at df42898: APP gpio.c user_gpio_init() AB/BA branches, APP main.c 0xFD handler, pt_task.c jump task, power.c Jump_Bootloader(), IAP main.c (CRC gate, Write_Code, iap_i2c), IAP i2c.c (0x54 slave address). The released 64 KB image was inspected: vector tables at 0x0000 and 0x2800, bootloader.h and app_with_flash.h byte-match the image, and the stored app CRC32 at 0x0800F7FC matches the app region.",
+    "runtime_version": "NOT CHECKED",
+    "runtime_version_detail": "Register 0xFE was not read from a unit; the reply points the author at 0xFE instead of asserting a version."
+  },
+  "execution": {
+    "environment": "macOS host, gh CLI read-only, local Device Service (virtual devices only). No internal endpoints recorded.",
+    "virtual_device": "NOT USED",
+    "virtual_device_detail": "The live /api/v1/devices list returned 45 profiles; none is U233 or an encoder-motor unit. The encoder front-end is inside the unit's STM32F030, not the ESP32 host, so no virtual-device run could exercise it.",
+    "commands": [
+      "gh issue view 1 --repo m5stack/M5Unit-EncoderMotor-Driver --json number,title,state,author,body,comments,url",
+      "git clone https://github.com/m5stack/M5Unit-EncoderMotor-Driver-Internal-FW && git checkout df42898",
+      "sed -n '276,445p' Unit-4EncoderMotor-Driver/code/APP/Core/Src/gpio.c",
+      "sed -n '390,420p' Unit-4EncoderMotor-Driver/code/APP/Core/Src/main.c",
+      "sed -n '94,115p'  Unit-4EncoderMotor-Driver/code/APP/Core/myfiles/power.c",
+      "sed -n '44,418p'  Unit-4EncoderMotor-Driver/code/IAP/Core/Src/main.c",
+      "sed -n '140,144p' Unit-4EncoderMotor-Driver/code/IAP/Core/Src/i2c.c",
+      "python3 header-decode + CRC32 recomputation over the release .bin",
+      "pypdf text extraction of Unit4EncoderMotor-Protocol-V1-CN.pdf",
+      "curl https://docs.m5stack.com/en/products/sku/U233 (redirects to /en/unit/Unit_4EncoderMotor_Driver)",
+      "GET /api/v1/devices on the local Device Service (live profile list, no U233)"
+    ]
+  },
+  "checks": [
+    {
+      "id": "pullup-rationale",
+      "status": "PASS",
+      "detail": "No comment, design note or commit message explains the asymmetry; the single import commit b9358fa only says sources were added. The pattern is systematic: pull-up always on the EXTI phase (AB gpio.c:286/307/328/349, BA :371/392/413/434), PULL_NO always on the sampled direction phase (:294/315/336/357, :379/400/421/442). Reply states behaviour and explicitly declines to attribute intent."
+    },
+    {
+      "id": "push-pull-3v3-impact",
+      "status": "PASS",
+      "detail": "RPU 25-55 kOhm typ 40 kOhm behind the 1 kOhm series resistor => ~80 uA extra sink when a push-pull driver pulls low; high level still set by the driver, no level shift. Product page specifies 3-15 PPR, i.e. ~150 edges/s per phase at 15 PPR and 300 rpm, far from any edge-rate limit."
+    },
+    {
+      "id": "5v-note-3-tradeoff",
+      "status": "PASS",
+      "detail": "Datasheet Table 44 note 3 requires the internal pull-up to be disabled to hold a pin above VDD+0.3 V. Enabling all eight inputs extends an already-existing violation on the four interrupt inputs to all eight; 3.3 V logic is unaffected. This is stated as the trade-off in the reply."
+    },
+    {
+      "id": "bootloader-present-in-shipped-image",
+      "status": "PASS",
+      "detail": "Release image: vector table at 0x0000 (SP 0x20002000, reset 0x08000A79) inside 0x08000000-0x080027FF; bootloader.h decodes to exactly bin[0:0x2800] (match=True); app vector table at 0x2800 (reset 0x080053F9); app_with_flash.h matches bin[0x2800:0x10000]."
+    },
+    {
+      "id": "app-crc-valid",
+      "status": "PASS",
+      "detail": "CRC-32 (init/xorout 0xFFFFFFFF, reflected) over bin[0x2800:0xF7FC] = 0x84D92ACC, equal to the little-endian word stored at 0x0800F7FC, which is the bootloader's FW_CRC_ADDR. Therefore the bootloader's compute_fw_crc32() gate passes for the released pairing."
+    },
+    {
+      "id": "iap-entry-over-i2c",
+      "status": "PASS",
+      "detail": "APP main.c:399 handles I2C register 0xFD with payload 1 -> g_events.jump_to_bootloader; pt_task.c:114-127 calls Jump_Bootloader(); power.c:94-115 jumps to 0x08000000 when its vector table looks valid."
+    },
+    {
+      "id": "bootloader-protocol",
+      "status": "PASS",
+      "detail": "IAP main.c: OPC_WREN 0x06 (address in bytes 1-4 big-endian, 1 KB page payload from index 8, page erase then halfword program), OPC_USRCD 0x77 jumps to app; entry window DELAY_TIME=500 ms, each write extends the window by 500 s; writes below 0x08002800 are refused; a failed CRC leaves the unit in the IAP loop."
+    },
+    {
+      "id": "bootloader-slave-address",
+      "status": "PASS",
+      "detail": "IAP i2c.c sets OwnAddress1 = 0x54 << 1 (7-bit 0x54), fixed, whereas the app defaults to 0x24 and is software-changeable 0x08-0x77. An updater must re-address after 0xFD."
+    },
+    {
+      "id": "iap-undocumented",
+      "status": "PASS",
+      "detail": "Protocol V1 documents 0xFE and 0xFF but not 0xFB (error), 0xFC (bootloader version) or 0xFD (IAP); full-text search for 0xFD and for 0x06/0x77 bootloader opcodes returns nothing. The firmware repository ships no host-side updater, so the I2C path is not user-accessible today."
+    },
+    {
+      "id": "swd-fallback",
+      "status": "PASS",
+      "detail": "Schematic shows SWD1, a 5-pin footprint on MCU_3V3 / MCU_SWCLK / MCU_SWDIO / NRST / GND. Population state on production units not confirmed."
+    },
+    {
+      "id": "hardware-validation",
+      "status": "NOT RUN",
+      "detail": "No U233 unit, no encoder; pull-up value, rise time and an end-to-end I2C update were not measured."
+    },
+    {
+      "id": "virtual-device-validation",
+      "status": "NOT RUN",
+      "detail": "Live Device Service list has 45 profiles and no U233/encoder-motor model; the encoder front-end is not in the ESP32 host."
+    }
+  ],
+  "artifacts": [
+    "README.md",
+    "report.md",
+    "evidence/issue-1.json",
+    "evidence/source-gpio-pullup-lines.txt",
+    "evidence/source-iap-entry.txt",
+    "evidence/source-bootloader.txt",
+    "evidence/firmware-image-layout.md",
+    "evidence/protocol-v1-coverage.md",
+    "evidence/u233-docs-spec.md",
+    "evidence/reply.md"
+  ],
+  "evidence_sha256": {
+    "evidence/firmware-image-layout.md": "6de18dadf32e4cbf5f845b1e7523a614dff7f6f9f9d81c74b7e9f94c232a139f",
+    "evidence/issue-1.json": "10973400b7e7d0d138d235d34ff1f9c4f0ced250bc45d05529ff3cb7b2216c4b",
+    "evidence/protocol-v1-coverage.md": "f2747c8bc3192bd93e230c1901bde595f32ca02e9503c5f1c6bd07a7f4734548",
+    "evidence/source-bootloader.txt": "e5f87ed4961fd95000184e86b7b094ef467729618a2869da7f0ab10b3207cf83",
+    "evidence/source-gpio-pullup-lines.txt": "06dc2e1ef336802f28e72bec70fa8ba0c21af396d3235d7ba8711a519433e03c",
+    "evidence/source-iap-entry.txt": "44f38dcc550311fbc0f22e41ef24a3aaef42c8819a436fa5644f16c9197a3bcb",
+    "evidence/u233-docs-spec.md": "08895c955f63a4999d0258472d3ba1715821e53ffdade985bbbdfda165af2960"
+  },
+  "notes": [
+    "Code-level verification only; no hardware or virtual-device run.",
+    "The issue is external, left OPEN, no code pushed to m5stack repositories; one reply comment only.",
+    "Reply is in English, matching the issue language."
+  ]
+}

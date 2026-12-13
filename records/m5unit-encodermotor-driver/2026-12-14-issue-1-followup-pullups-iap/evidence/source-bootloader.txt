@@ -1,0 +1,166 @@
+# Bootloader (0x08000000-0x080027FF) IAP implementation, firmware df42898
+
+## Layout, timeouts and opcodes
+Core/Src/main.c
+44: typedef void (*pFunction)(void);
+45: /*this address is define */
+46: #define APPLICATION_ADDRESS 0x08002800
+47: #define FW_LENGTH           (((uint32_t)0xF800) - ((uint32_t)0x2800))
+48: #define FW_CRC_ADDR         (((uint32_t)0x0800F800) - ((uint32_t)4))
+49: 
+50: /* Error codes used to make the red led blinking */
+51: #define ERROR_ERASE              0x01
+52: #define ERROR_PROG               0x02
+53: #define ERROR_HALF_PROG          0x04
+54: #define ERROR_PROG_FLAG          0x08
+55: #define ERROR_WRITE_PROTECTION   0x10
+56: #define ERROR_FETCH_DURING_ERASE 0x20
+57: #define ERROR_FETCH_DURING_PROG  0x40
+58: #define ERROR_SIZE               0x80
+59: #define ERROR_ALIGNMENT          0x100
+60: #define ERROR_NOT_ZERO           0x200
+61: #define ERROR_UNKNOWN            0x400
+62: #define ERROR_I2C                0x01
+63: #define ERROR_HSI_TIMEOUT        0x55
+64: #define ERROR_PLL_TIMEOUT        0xAA
+65: #define ERROR_CLKSWITCH_TIMEOUT  0xBB
+66: 
+67: #define DELAY_TIME     500
+68: #define LED_FLASH_TIME 200
+69: 
+70: #define OPC_WREN  (uint8_t)(0x06)
+71: #define OPC_USRCD (uint8_t)(0x77)
+72: 
+73: #define I2C_MAX_NUMS 2056
+74: 
+75: #define STM32F0xx_PAGE_SIZE             0x400
+
+## CRC validation before jumping to the app
+155:     }
+156:     temp = (LL_CRC_ReadData32(CRC) ^ 0xffffffff);
+157:     return temp;
+158: }
+159: 
+160: uint8_t compute_fw_crc32(void)
+161: {
+162:     uint32_t crcsum, crc_read, len;
+163:     uint8_t *pdata = (uint8_t *)APPLICATION_ADDRESS;
+164: 
+165:     len      = FW_LENGTH - 4;
+166:     crc_read = *(uint32_t *)FW_CRC_ADDR;
+167: 
+168:     crcsum = My_CRC(pdata, len);
+169:     //    printf("crcread = %08x, crcsum = %08x\r\n", crc_read, crcsum);
+170: 
+171:     if (crc_read == crcsum)
+172:         return 1;
+173:     else
+174:         return 0;
+175: }
+176: 
+177: /**
+178:  * @brief  Gets the page of a given address
+179:  * @param  Addr: Address of the FLASH Memory
+180:  * @retval The page of a given address
+
+## Jump_APP: needs CRC ok + valid stack pointer
+286:     HAL_RCC_DeInit();
+287:     HAL_PWR_DeInit();
+288: }
+289: 
+290: void Jump_APP(void)
+291: {
+292:     if (compute_fw_crc32()) {
+293:         /*check the application address context whether avilible*/
+294:         if (((*(__IO uint32_t *)APPLICATION_ADDRESS) & 0x2FFE0000) == 0x20000000) {
+295:             Reset_AllPeriph();
+296:             /* Jump to user application */
+297:             JumpAddress       = *(__IO uint32_t *)(APPLICATION_ADDRESS + 4);
+298:             JumpToApplication = (pFunction)JumpAddress;
+299:             /* Initialize user application's Stack Pointer */
+300:             __set_MSP(*(__IO uint32_t *)APPLICATION_ADDRESS);
+301:             JumpToApplication();
+302:         }
+303:     }
+304: }
+
+## Write_Code: rejects address < APPLICATION_ADDRESS, erases one page, writes 1 KB
+306: void Write_Code(void)
+307: {
+308:     uint16_t Number_Bytes_Transferred = 0;
+309:     uint32_t Add_Flash, end_add_flash;
+310:     uint64_t Data       = 0;
+311:     uint16_t Data_index = 8;
+312:     uint32_t PageError  = 0;  // 设置PageError,如果出现错误这个变量会被设置为出错的FLASH地址
+313:     FLASH_EraseInitTypeDef My_Flash;
+314:     uint32_t PageNum     = 0;
+315:     uint32_t opt_timeout = 0;
+316: 
+317:     Add_Flash     = Receive_Buffer[1] << 24 | Receive_Buffer[2] << 16 | Receive_Buffer[3] << 8 | Receive_Buffer[4] << 0;
+318:     end_add_flash = Add_Flash + 1024;
+319: 
+320:     // return if address illegal
+321:     if (Add_Flash < APPLICATION_ADDRESS) {
+322:         return;
+323:     }
+324: 
+325:     Number_Bytes_Transferred = (Receive_Buffer[5] << 8) + Receive_Buffer[6];
+326: 
+327:     if (Number_Bytes_Transferred > 0) {
+328:         if (__HAL_FLASH_GET_FLAG(FLASH_FLAG_BSY) != 0x00U) {
+329:             *(uint32_t *)(Add_Flash + 600) = 12323;
+330:             // 清除各种错误标志
+
+## iap_i2c: 500 ms entry window, 500 s after each write, 0x06/0x77 opcodes
+390: 
+391: void iap_i2c(void)
+392: {
+393:     /*this is a endless loop for process the data from Host side*/
+394:     while (1) {
+395:         // Tomas_Li_Test();//Just for Test
+396:         if (iwdg_is_enabled()) IWDG->KR = 0xAAAA;  // 喂狗
+397:         if (HAL_GetTick() > lastTime) {
+398:             Jump_APP();
+399:         }
+400: 
+401:         if (i2c_event == EVENT_OPCOD_NOTYET_READ) {
+402:             NVIC_DisableIRQ(I2C2_IRQn);
+403:             i2c_event = NOEVENT;  // changed the status
+404:             /* Read opcode */
+405:             switch (Receive_Buffer[0]) {
+406:                 case OPC_WREN:
+407:                     lastTime = HAL_GetTick() + DELAY_TIME * 1000;
+408:                     Write_Code();
+409:                     break;
+410: 
+411:                 case OPC_USRCD:
+412:                     Jump_APP();
+413:                     break;
+414: 
+415:                 default:
+416:                     break;
+417:             }
+418:             NVIC_EnableIRQ(I2C2_IRQn);
+
+## main(): initial window = DELAY_TIME (500 ms)
+468:     MX_GPIO_Init();
+469:     MX_I2C2_Init();
+470:     MX_CRC_Init();
+471:     /* USER CODE BEGIN 2 */
+472:     if (iwdg_is_enabled()) IWDG->KR = 0xAAAA;  // 喂狗
+473: 
+474:     __enable_irq();
+475:     lastTime = HAL_GetTick() + DELAY_TIME;
+476:     //  MX_I2C2_Init();
+477:     user_i2c_init();
+478:     LL_I2C_Enable(I2C2);
+479:     LL_I2C_EnableIT_ADDR(I2C2);
+480: 
+
+## Bootloader I2C slave address
+Core/Src/i2c.c
+140:     I2C_InitStruct.AnalogFilter    = LL_I2C_ANALOGFILTER_ENABLE;
+141:     I2C_InitStruct.DigitalFilter   = 0;
+142:     I2C_InitStruct.OwnAddress1     = 0x54 << 1;
+143:     I2C_InitStruct.TypeAcknowledge = LL_I2C_ACK;
+144:     I2C_InitStruct.OwnAddrSize     = LL_I2C_OWNADDRESS1_7BIT;

@@ -1,0 +1,67 @@
+# IAP path in the shipped U233 firmware (firmware df42898)
+
+## APP: I2C command 0xFD -> jump to bootloader
+APP/Core/Src/main.c
+393:                         g_events.flash_config_update    = 1;
+394:                     }
+395:                 }
+396:             }
+397:         }
+398:         // IAP Update(0xFD)
+399:         else if (rx_data[0] == I2C_RX_JUMP_TO_BOOTLOADER_ADDR) {
+400:             if (rx_data[1] == 1) {
+401:                 g_events.jump_to_bootloader = 1;
+402:             }
+403:         }
+404:     }
+405:     // 主机读数据
+406: }
+
+APP/Core/Inc/main.h
+  158:#define FIRMWARE_VERSION 0x01
+  162:#define APPLICATION_ADDRESS ((uint32_t)0x08002800)
+  163:#define BOOTLOADER_ADDRESS  ((uint32_t)0x08000000)
+  196:#define I2C_TX_ERROR_BASE_ADDR         0xFB
+  197:#define I2C_RX_JUMP_TO_BOOTLOADER_ADDR 0xFD
+  198:#define I2C_RX_FIRMWARE_VERSION_ADDR   0xFE
+
+## APP task that performs the jump
+APP/Core/myfiles/pt_task.c
+114: static PT_THREAD(jump_to_bootloader_setter(struct pt *pt))
+115: {
+116:     PT_BEGIN(pt);
+117:     while (1) {
+118:         PT_WAIT_UNTIL(pt, g_events.jump_to_bootloader == 1);  // 等待设置触发信号
+119:         g_events.jump_to_bootloader = 0;                      // 清除标志
+120: 
+121:         Jump_Bootloader();
+122: 
+123:         PT_YIELD(pt);  // 主动让出CPU
+124:     }
+125:     PT_END(pt);
+126: }
+127: 
+
+APP/Core/myfiles/power.c
+94: void Jump_Bootloader(void)
+95: {
+96:     uint32_t jump_bootloader_timeout = 0;
+97: 
+98:     if (((*(__IO uint32_t*)BOOTLOADER_ADDRESS) & 0x2FFE0000) == 0x20000000) {
+99:         while (Reset_AllPeriph() != HAL_OK) {
+100:             jump_bootloader_timeout++;
+101:             if (jump_bootloader_timeout > 20) {
+102:                 jump_bootloader_timeout = 0;
+103:                 HAL_NVIC_SystemReset();
+104:                 HAL_Delay(1000);
+105:             }
+106:         }
+107: 
+108:         /* Jump to user application */
+109:         JumpAddress      = *(__IO uint32_t*)(BOOTLOADER_ADDRESS + 4);
+110:         JumpToBootloader = (pFunction)JumpAddress;
+111:         /* Initialize user application's Stack Pointer */
+112:         __set_MSP(*(__IO uint32_t*)BOOTLOADER_ADDRESS);
+113:         JumpToBootloader();
+114:     }
+115: }
