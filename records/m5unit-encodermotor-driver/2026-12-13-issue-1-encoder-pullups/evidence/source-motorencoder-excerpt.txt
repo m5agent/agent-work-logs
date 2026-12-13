@@ -1,0 +1,81 @@
+# U233 internal firmware, commit df428986c8fd3e9743257e4bd603d693adc262fe
+# file: Unit-4EncoderMotor-Driver/code/APP/Core/myfiles/motorencoder.c
+# lines 84-160: EXTI handler samples the opposite phase as the direction level
+
+    84	    volatile uint32_t gpioa_buf = GPIOA->IDR;
+    85	    volatile uint32_t gpiob_buf = GPIOB->IDR;
+    86	
+    87	    if (!motor_data.encoder_ab_mode) {
+    88	        // Motor 1 encoder interrupt - PA6 (A) + PA7 (B)
+    89	        if (__HAL_GPIO_EXTI_GET_IT(MCU_ENC_M1A_Pin) != RESET) {
+    90	            if ((gpioa_buf & MCU_ENC_M1B_Pin) ^ ((gpioa_buf & MCU_ENC_M1A_Pin) << 1)) {
+    91	                encoder_raw[0].encoder_raw.value += 1;
+    92	            } else {
+    93	                encoder_raw[0].encoder_raw.value -= 1;
+    94	            }
+    95	            __HAL_GPIO_EXTI_CLEAR_IT(MCU_ENC_M1A_Pin);
+    96	        }
+    97	
+    98	        // Motor 2 encoder interrupt - PA4 (A) + PA5 (B)
+    99	        if (__HAL_GPIO_EXTI_GET_IT(MCU_ENC_M2A_Pin) != RESET) {
+   100	            if ((gpioa_buf & MCU_ENC_M2B_Pin) ^ ((gpioa_buf & MCU_ENC_M2A_Pin) << 1)) {
+   101	                encoder_raw[1].encoder_raw.value += 1;
+   102	            } else {
+   103	                encoder_raw[1].encoder_raw.value -= 1;
+   104	            }
+   105	            __HAL_GPIO_EXTI_CLEAR_IT(MCU_ENC_M2A_Pin);
+   106	        }
+   107	
+   108	        // Motor 3 encoder interrupt - PB7 (A) + PB6 (B)
+   109	        if (__HAL_GPIO_EXTI_GET_IT(MCU_ENC_M3A_Pin) != RESET) {
+   110	            if ((gpiob_buf & MCU_ENC_M3B_Pin) ^ ((gpiob_buf & MCU_ENC_M3A_Pin) >> 1)) {
+   111	                encoder_raw[2].encoder_raw.value += 1;
+   112	            } else {
+   113	                encoder_raw[2].encoder_raw.value -= 1;
+   114	            }
+   115	            __HAL_GPIO_EXTI_CLEAR_IT(MCU_ENC_M3A_Pin);
+   116	        }
+   117	
+   118	        // Motor 4 encoder interrupt - PB9 (A) + PB8 (B)
+   119	        if (__HAL_GPIO_EXTI_GET_IT(MCU_ENC_M4A_Pin) != RESET) {
+   120	            if ((gpiob_buf & MCU_ENC_M4B_Pin) ^ ((gpiob_buf & MCU_ENC_M4A_Pin) >> 1)) {
+   121	                encoder_raw[3].encoder_raw.value += 1;
+   122	            } else {
+   123	                encoder_raw[3].encoder_raw.value -= 1;
+   124	            }
+   125	            __HAL_GPIO_EXTI_CLEAR_IT(MCU_ENC_M4A_Pin);
+   126	        }
+   127	    } else {
+   128	        // Alternative mode - interrupt on B pins
+   129	        // Motor 1 encoder interrupt - PA7 (B)
+   130	        if (__HAL_GPIO_EXTI_GET_IT(MCU_ENC_M1B_Pin) != RESET) {
+   131	            if (((gpioa_buf & MCU_ENC_M1A_Pin) << 1) ^ (gpioa_buf & MCU_ENC_M1B_Pin)) {
+   132	                encoder_raw[0].encoder_raw.value += 1;
+   133	            } else {
+   134	                encoder_raw[0].encoder_raw.value -= 1;
+   135	            }
+   136	            __HAL_GPIO_EXTI_CLEAR_IT(MCU_ENC_M1B_Pin);
+   137	        }
+   138	
+   139	        // Motor 2 encoder interrupt - PA5 (B)
+   140	        if (__HAL_GPIO_EXTI_GET_IT(MCU_ENC_M2B_Pin) != RESET) {
+   141	            if (((gpioa_buf & MCU_ENC_M2A_Pin) << 1) ^ (gpioa_buf & MCU_ENC_M2B_Pin)) {
+   142	                encoder_raw[1].encoder_raw.value += 1;
+   143	            } else {
+   144	                encoder_raw[1].encoder_raw.value -= 1;
+   145	            }
+   146	            __HAL_GPIO_EXTI_CLEAR_IT(MCU_ENC_M2B_Pin);
+   147	        }
+   148	
+   149	        // Motor 3 encoder interrupt - PB6 (B)
+   150	        if (__HAL_GPIO_EXTI_GET_IT(MCU_ENC_M3B_Pin) != RESET) {
+   151	            if (((gpiob_buf & MCU_ENC_M3A_Pin) >> 1) ^ (gpiob_buf & MCU_ENC_M3B_Pin)) {
+   152	                encoder_raw[2].encoder_raw.value += 1;
+   153	            } else {
+   154	                encoder_raw[2].encoder_raw.value -= 1;
+   155	            }
+   156	            __HAL_GPIO_EXTI_CLEAR_IT(MCU_ENC_M3B_Pin);
+   157	        }
+   158	
+   159	        // Motor 4 encoder interrupt - PB8 (B)
+   160	        if (__HAL_GPIO_EXTI_GET_IT(MCU_ENC_M4B_Pin) != RESET) {

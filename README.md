@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [U233 编码器输入上拉与 5V 容忍核查](records/m5unit-encodermotor-driver/2026-12-13-issue-1-encoder-pullups/README.md)
 - [Chain Captain TCP 出站和设备选择器发布验证](records/m5stack-esp-emulator/2026-12-12-egress-audit-release/README.md)
 - [PR #483 设备选择器复核修正](records/m5stack-esp-emulator/2026-12-12-device-picker-collapse-overlay/followups/2026-12-12-pr483-review-fixes/README.md)
 - [ESP Emulator 桌面设备选择器收起与弹窗](records/m5stack-esp-emulator/2026-12-12-device-picker-collapse-overlay/README.md)

@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-13",
+  "timezone": "Asia/Shanghai",
+  "kind": "issue",
+  "overall_status": "REVIEW",
+  "title": "M5Unit-EncoderMotor-Driver #1: U233 encoder inputs have only four internal pull-ups; open-drain needs external 3.3 V pull-ups",
+  "source": {
+    "repository": "m5stack/M5Unit-EncoderMotor-Driver",
+    "issue": "https://github.com/m5stack/M5Unit-EncoderMotor-Driver/issues/1",
+    "issue_author": "tgarsiel",
+    "state": "OPEN",
+    "language": "en",
+    "created_at": "2026-12-13T15:33:42Z",
+    "comments_before": 0,
+    "firmware_repository": "m5stack/M5Unit-EncoderMotor-Driver-Internal-FW",
+    "firmware_commit": "df428986c8fd3e9743257e4bd603d693adc262fe",
+    "library_commit": "9f0196675c2e88d206d6bd7fd3d398aba8e5c9fb",
+    "schematic": "Unit 4EncoderMotor Driver schematic, 4Encoder_2026_07_08_10_46_52.pdf (page dated 2026-11-13)",
+    "datasheet": "STM32F030C8T6 datasheet DocID024849 Rev 1",
+    "reply_comment": null
+  },
+  "hardware": {
+    "status": "NOT RUN",
+    "reason": "No U233 unit and no open-drain encoder were available. Internal pull-up resistance, edge behaviour and the 5 V clamp/injection on channels 1/2 were not measured."
+  },
+  "firmware": {
+    "reviewed": "PASS",
+    "review_detail": "Internal firmware main at df42898: gpio.c user_gpio_init() AB branch lines 286-357 and BA branch lines 371-442; motorencoder.c lines 84-160; main.h pin map. Source only, not built or flashed.",
+    "runtime_version": "NOT CHECKED",
+    "runtime_version_detail": "The unit's getFirmwareVersion() was not read, so the binary in a customer unit may not match df42898."
+  },
+  "execution": {
+    "environment": "macOS host, gh CLI read-only, local Device Service (virtual devices only). No internal endpoints recorded.",
+    "virtual_device": "NOT USED",
+    "virtual_device_detail": "The live /api/v1/devices list returned 45 profiles; none is U233 or an encoder-motor unit. The encoder front-end is inside the unit's STM32F030, not the ESP32 host.",
+    "commands": [
+      "gh issue view 1 --repo m5stack/M5Unit-EncoderMotor-Driver --json number,title,state,author,body,comments",
+      "git clone https://github.com/m5stack/M5Unit-EncoderMotor-Driver-Internal-FW && git checkout df42898",
+      "sed -n '280,358p' Unit-4EncoderMotor-Driver/code/APP/Core/Src/gpio.c",
+      "sed -n '365,443p' Unit-4EncoderMotor-Driver/code/APP/Core/Src/gpio.c",
+      "sed -n '84,160p' Unit-4EncoderMotor-Driver/code/APP/Core/myfiles/motorencoder.c",
+      "curl https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1301/4Encoder_2026_07_08_10_46_52.pdf",
+      "curl https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/datasheet/unit/Unit%208Encoder/STM32F030C8T6.pdf",
+      "GET /api/v1/devices on the local Device Service (live profile list, no U233)"
+    ]
+  },
+  "checks": [
+    {
+      "id": "schematic-no-external-pullups",
+      "status": "PASS",
+      "detail": "Eight encoder nets each have one 1 kOhm series resistor (R15, R18-R24) to the MCU; no resistor from any E*_A/E*_B net to MCU_3V3, BUS_5V or GND."
+    },
+    {
+      "id": "gpio-ab-mode",
+      "status": "PASS",
+      "detail": "AB mode: PA6/PA4/PB7/PB9 (A phase) are LL_GPIO_PULL_UP; PA7/PA5/PB6/PB8 (B phase) are LL_GPIO_PULL_NO. 4 of 8 pulled. gpio.c:286-357."
+    },
+    {
+      "id": "gpio-ba-mode",
+      "status": "PASS",
+      "detail": "BA mode: PA7/PA5/PB6/PB8 (B phase) are LL_GPIO_PULL_UP; PA6/PA4/PB7/PB9 (A phase) are LL_GPIO_PULL_NO. 4 of 8 pulled. gpio.c:371-442."
+    },
+    {
+      "id": "direction-input-floating",
+      "status": "PASS",
+      "detail": "The EXTI handler samples the opposite phase from GPIOx->IDR to choose +1/-1 (motorencoder.c:87-123 AB, :130-158 BA). An open-drain encoder with no pull-up leaves that input floating."
+    },
+    {
+      "id": "pin-types",
+      "status": "PASS",
+      "detail": "STM32F030C8T6 Table 11: PA4/PA5/PA6/PA7 = TTa (3.3 V tolerant, ADC-connected); PB6/PB7/PB8/PB9 = FTf (5 V tolerant). Table 15: TTa absolute max VIN 4.0 V; FT/FTf VDD+4.0 V."
+    },
+    {
+      "id": "internal-pullup-5v-condition",
+      "status": "PASS",
+      "detail": "Table 44: RPU 25/40/55 kOhm typ 40 kOhm; note 3 requires the internal pull-up/pull-down to be disabled to hold a pin above VDD+0.3 V. The firmware keeps the pull-up enabled on the interrupt input."
+    },
+    {
+      "id": "connector-rail",
+      "status": "PASS",
+      "detail": "J5-J8 PH2.0-6P expose BUS_5V on pin 4, not 3.3 V; the board 3.3 V rail (MCU_3V3, U5 output, C29) is internal."
+    },
+    {
+      "id": "recommendation",
+      "status": "PASS",
+      "detail": "Open-drain high level is set by the pull-up, so 4.7-10 kOhm to 3.3 V on each encoder line works on all four channels while the encoder itself is powered from 5 V. 5 V pull-ups are out of spec on channels 1/2 and conflict with the enabled internal pull-up on channels 3/4."
+    },
+    {
+      "id": "encoder-board-pullups",
+      "status": "REVIEW",
+      "detail": "Adafruit 4639 encoder-board schematic was not obtained; the reply states the assumption (no onboard pull-ups) and asks the reader to check the rail."
+    },
+    {
+      "id": "hardware-validation",
+      "status": "NOT RUN",
+      "detail": "No U233 unit with an open-drain encoder; no measurement of pull-up resistance, edges or 5 V clamp behaviour."
+    },
+    {
+      "id": "virtual-device-validation",
+      "status": "NOT RUN",
+      "detail": "Live Device Service list has 45 profiles and no U233/encoder-motor model; the encoder front-end is not in the ESP32 host."
+    }
+  ],
+  "artifacts": [
+    "README.md",
+    "report.md",
+    "evidence/issue-1.json",
+    "evidence/source-gpio-excerpt.txt",
+    "evidence/source-motorencoder-excerpt.txt",
+    "evidence/schematic-notes.md",
+    "evidence/schematic-encoder-inputs.png",
+    "evidence/u233-schematic.pdf",
+    "evidence/datasheet-pin-types.md",
+    "evidence/reply.md"
+  ],
+  "evidence_sha256": {
+    "evidence/issue-1.json": "9e250cc85825b9e211235e771ed07b32fed16524df31807dc80b14f70f1aead7",
+    "evidence/u233-schematic.pdf": "d5472ca6561c05048d63fd151d7da0a37f4916c0d554097e219a7475e96f6b7d",
+    "evidence/schematic-encoder-inputs.png": "cfee71aaecb509fd97601efcbe75f6653e0f73c30bf5b9132b6ff60bb54fc262"
+  },
+  "notes": [
+    "Code-level verification only; no hardware or virtual-device run.",
+    "The issue is external, left OPEN, no code pushed to m5stack repositories.",
+    "Reply is in English, matching the issue language."
+  ]
+}
