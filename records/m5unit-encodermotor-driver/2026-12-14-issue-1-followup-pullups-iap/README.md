@@ -28,7 +28,7 @@
    并提示 `0xFE` 可读运行版本。
 5. 建议的八行改动（两分支把 4 个判方向脚改为 `LL_GPIO_PULL_UP`）只在回复里描述，未实施、未提交。
 
-- 已发布回复：<https://github.com/m5stack/M5Unit-EncoderMotor-Driver/issues/1#issuecomment-PLACEHOLDER>
+- 已发布回复：<https://github.com/m5stack/M5Unit-EncoderMotor-Driver/issues/1#issuecomment-7676208337>
   （本轮仅 1 条英文评论；issue 保持 OPEN，未 push、未改他人仓库）。
 
 ## 关键证据
