@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-14",
+  "kind": "pr_review",
+  "overall_status": "FAIL",
+  "title": "m5stack/esphome-yaml #139 TimerCamera minimum_chip_revision 3.1 blocks rev3.0 boot",
+  "source": {
+    "issue": "",
+    "pull_request": "https://github.com/m5stack/esphome-yaml/pull/139",
+    "repository": "m5stack/esphome-yaml",
+    "base_commit": "2ea8359da486e01e4621f965019046ac60932b05",
+    "head_commit": "c05d0da7d201e9ddd9261a87932fbbb25afd0f39",
+    "author": "parker-int64"
+  },
+  "hardware": {},
+  "firmware": {
+    "project": "m5stack.timer-camera",
+    "esphome": "2026.11.3",
+    "idf": "5.5.6",
+    "factory_bin_size": 1430624,
+    "factory_bin_sha256": "67d7c765458c705e4196bdafa6e2891086a12dbff8a160005f90203ad1d4f7ac",
+    "normalized_4m_sha256": "4556ec3eaef5a1e3de73b9c8ee5962b3d65adf5312a52ebe52f690f51031c31d",
+    "static_dram": 70360,
+    "static_iram": 128799,
+    "total_image": 1364971,
+    "iram_load_start": "0x40080000",
+    "iram_load_end": "0x4009f71f",
+    "sram1_iram_start": "0x400a0000",
+    "baseline_main_factory_sha256": "e06b28ad4d00c1f0f603d3d1e026b382df61e6f2fee024dc0c5b17cac6c82a06",
+    "local_no_gate_variant_factory_sha256": "307f4af47f99361f1dfed9b9e2e30c0a097907b99a349c0ba21124eb7b4d5a3d"
+  },
+  "execution": {
+    "environment": "macOS arm64 host; ESPHome 2026.11.3 venv; local Device Service esp32sim timercamera profile (m5stack-timercamera, ESP32-D0WDQ6-V3, chip revision v3.0)",
+    "task_id": "",
+    "session_id": "7c22997cd85448fc8a65fb0916361d98",
+    "baseline_session_id": "8edf6f2d6d0e4144932c91d95553eccb",
+    "no_gate_variant_session_id": "e2b89e147e6449dd9426058a39539f29",
+    "captured_at": "2026-12-14T09:00:00Z/2026-12-14T09:12:00Z"
+  },
+  "checks": [
+    {
+      "name": "esphome config for seven camera factories on 2026.11.3",
+      "status": "PASS",
+      "detail": "7/7 valid; six provisioning AP warnings only, unit-poe-cam has none",
+      "evidence": ["evidence/config-summary.txt"]
+    },
+    {
+      "name": "esphome compile examples/camera/timer-camera.factory.yaml",
+      "status": "PASS",
+      "detail": "no compiler warnings; DRAM 70,360 B and IRAM 128,799 B match the PR table; total image 1,364,971 B (table 1,364,843 B)",
+      "evidence": ["evidence/build-summary.txt", "evidence/firmware-sha256.txt", "evidence/sdkconfig-flags.txt", "evidence/elf-program-headers.txt"]
+    },
+    {
+      "name": "virtual-device boot of PR head firmware on timercamera (rev3.0 profile)",
+      "status": "FAIL",
+      "detail": "bootloader rejects the image: chip revision check failed, required >= v3.1, found v3.0; rst:0x3 reset loop, app never starts",
+      "evidence": ["evidence/pr-serial-bootloop-redacted.txt"]
+    },
+    {
+      "name": "virtual-device boot of main baseline firmware on timercamera",
+      "status": "PASS",
+      "detail": "reaches ESPHome 2026.11.3 app, reports ESP32 rev3.0 and recommends minimum_chip_revision 3.0",
+      "evidence": ["evidence/baseline-main-serial-redacted.txt"]
+    },
+    {
+      "name": "virtual-device boot of local no-gate variant (not pushed)",
+      "status": "PASS",
+      "detail": "with minimum_chip_revision removed and sram1_as_iram kept, setup() finishes; BM8563, camera component, Wi-Fi AP, Improv BLE and deep_sleep initialize",
+      "evidence": ["evidence/norev-variant-serial-redacted.txt"]
+    },
+    {
+      "name": "hardware validation of TimerCamera battery power-off / BM8563 wake / BLE / camera",
+      "status": "NOT RUN",
+      "detail": "no physical TimerCamera available; author also states no device was flashed"
+    },
+    {
+      "name": "camera image and OV3660 AGC / 20 fps behavior",
+      "status": "NOT RUN",
+      "detail": "emulator has no OV3660 model; both baseline and PR variant log 'camera sensor not ready' and hit a task watchdog after ~11 s"
+    }
+  ],
+  "evidence": [
+    "evidence/build-summary.txt",
+    "evidence/config-summary.txt",
+    "evidence/firmware-sha256.txt",
+    "evidence/elf-program-headers.txt",
+    "evidence/sdkconfig-flags.txt",
+    "evidence/pr-serial-bootloop-redacted.txt",
+    "evidence/baseline-main-serial-redacted.txt",
+    "evidence/norev-variant-serial-redacted.txt"
+  ],
+  "notes": [
+    "Serial evidence is capped at 262,144 bytes; MAC addresses, soft-AP IP and local absolute paths were redacted.",
+    "The local no-gate variant changes only minimum_chip_revision/comment lines; it was never pushed to the PR.",
+    "The task_wdt after setup appears on both main and the PR variant, so it is treated as an emulator/peripheral-model limitation, not a regression from this PR.",
+    "IDF 5.5.6 Kconfig has no chip-revision dependency for CONFIG_ESP_SYSTEM_ESP32_SRAM1_REGION_AS_IRAM; its documented constraint is the second-stage bootloader version for OTA app-only updates."
+  ]
+}
