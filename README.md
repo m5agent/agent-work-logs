@@ -157,6 +157,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 链接 |
 | --- | --- | --- | --- | --- |
+| 2026-12-14 | ESP Emulator | UIFlow2 推送下载候选验收 | PASS（virtual-device validation） | [查看](records/m5stack-esp-emulator/2026-12-14-uiflow-push-download-release/README.md) |
 | 2026-12-12 | ESP Emulator | NET-08 Core P4X A172 与经典 STA | PARTIAL（virtual-device validation） | [记录](records/m5stack-esp-emulator/2026-12-12-net08-a172-classic/README.md) |
 | 2026-12-11 | ESP Emulator | [ESP32-S3 BLE 发布构建复验](records/m5stack-esp-emulator/2026-12-11-s3-ble-release-validation/) | PASS |
 | 2026-12-11 | ESP Emulator | [C6 modem-sleep 发布构建复验](records/m5stack-esp-emulator/2026-12-11-c6-modem-sleep-release-validation/) | PASS |
