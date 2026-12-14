@@ -18,6 +18,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
+| 2026-12-14 | ESP Emulator | Chain Captain UIFlow2 推送下载 TLS 域名验证 | PARTIAL（virtual-device transport PASS；真实云推送 NOT RUN） | [记录](m5stack-esp-emulator/2026-12-14-uiflow-push-tls-sni/README.md) |
 | 2026-12-13 | M5Unit-EncoderMotor-Driver | U233 编码器输入上拉与 5V 容忍（issue #1） | REVIEW（code-level verification；hardware/virtual-device NOT RUN） | [记录](m5unit-encodermotor-driver/2026-12-13-issue-1-encoder-pullups/README.md) |
 | 2026-12-12 | ESP Emulator | Chain Captain TCP 出站和设备选择器发布验证 | PASS（virtual-device validation） | [记录](m5stack-esp-emulator/2026-12-12-egress-audit-release/README.md) |
 | 2026-12-12 | ESP Emulator | PR #483 设备选择器复核修正 | PASS（virtual-device validation） | [记录](m5stack-esp-emulator/2026-12-12-device-picker-collapse-overlay/followups/2026-12-12-pr483-review-fixes/README.md) |
