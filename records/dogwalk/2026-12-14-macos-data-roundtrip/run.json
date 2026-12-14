@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-14",
+  "kind": "report",
+  "overall_status": "PARTIAL",
+  "title": "DogWalk 记录归属、备份往返与本地 Agent 验证",
+  "source": {
+    "repository": "https://github.com/yuyun2000/dogwalk",
+    "base_commit": "1bff1bca3f4e77441b2409fdb9dda0945d0f55b6"
+  },
+  "hardware": {
+    "platform": "Apple Silicon Mac",
+    "scope": "hardware validation for native local files and companion MCP stdio only"
+  },
+  "firmware": {},
+  "execution": {
+    "environment": "macOS 26.5.1 arm64, Swift 6.3.3, Python 3.13.15",
+    "start": "2026-12-14T17:27:35+08:00",
+    "end": "2026-12-14T17:27:39+08:00",
+    "commands": [
+      "bash code/test-core.sh dogwalk",
+      "(cd dogwalk/tools/dogwalk-mcp && python3 -m unittest -v test_dogwalk_mcp.py)",
+      "bash code/verify.sh dogwalk",
+      "python3 code/assets.py dogwalk"
+    ]
+  },
+  "checks": [
+    {
+      "name": "macos_swift_15",
+      "status": "PASS"
+    },
+    {
+      "name": "python_6",
+      "status": "PASS"
+    },
+    {
+      "name": "mcp_stdio_restart",
+      "status": "PASS"
+    },
+    {
+      "name": "small_backup_repeat",
+      "status": "PASS"
+    },
+    {
+      "name": "self_import_101_mib",
+      "status": "FAIL"
+    },
+    {
+      "name": "single_remaining_dog_filter",
+      "status": "FAIL"
+    },
+    {
+      "name": "quick_event_default_calm",
+      "status": "PARTIAL"
+    },
+    {
+      "name": "synthetic_fields",
+      "status": "REVIEW"
+    },
+    {
+      "name": "apple_mobile_devices",
+      "status": "NOT RUN"
+    }
+  ],
+  "evidence": [
+    {
+      "file": "evidence/check-final.log",
+      "bytes": 855,
+      "sha256": "905733c11ea35273bd45b2b424194e4936161c0df103589325c9e89b19ebc39f"
+    },
+    {
+      "file": "evidence/python-final.log",
+      "bytes": 788,
+      "sha256": "dfe606010c0c5166aba39067e1489dcf1571c99b5ed0d386e4a8fd9ca606e1ea"
+    },
+    {
+      "file": "evidence/swift-final.log",
+      "bytes": 3739,
+      "sha256": "bdfd8ae7842b0b2a8b99fe3467fbee1e7d28dfcb97ca5e0e33a54248943e3e33"
+    }
+  ],
+  "notes": [
+    "Synthetic data and memory adapter. No SwiftData persistence, real HealthKit or CloudKit execution."
+  ]
+}

@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [DogWalk 记录归属、备份往返与本地 Agent 验证](records/dogwalk/2026-12-14-macos-data-roundtrip/README.md)
 - [Chain Captain UIFlow2 工作台下载拦截提示](records/m5stack-esp-emulator/2026-12-14-uiflow-push-tls-sni/followups/2026-12-14-workbench-denial/README.md)
 - [M5Unified 三种屏幕离线动画的实机与模拟验证](records/m5unified/2026-12-14-three-display-demo/README.md)
 - [Chain Captain UIFlow2 推送下载重启复核](records/m5stack-esp-emulator/2026-12-14-uiflow-push-tls-sni/followups/2026-12-14-reboot-consent/README.md)
