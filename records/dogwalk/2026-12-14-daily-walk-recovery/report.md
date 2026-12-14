@@ -27,7 +27,13 @@
 
 首次尝试由模拟器外部发起三个 URL，停在[系统打开确认框](evidence/system-dialog.png)。[资料库计数](evidence/url-attempt.json)全为零。虽然该作业结束状态为成功，这一步没有执行记录动作，不作为恢复成功的依据。
 
-本轮以未改动的模拟器应用为准。录制和打点的实际 SwiftData 持久化需要单独验证。
+### 追加复测 · 2026-12-14
+
+为排除外部 URL 确认框对恢复测试的干扰，另用独立工作流向临时构建的原有 URL 处理方法[提供三次输入](https://github.com/m5agent/dogwalk/blob/ec1c3a9c5d2d7ca95e145a12b1b627ee58d894aa/.github/feed-inputs.py)。该输入脚本未进入产品分支。[先启动模拟器的作业](https://github.com/m5agent/dogwalk/actions/runs/49263059532)在构建时取消。[先构建再启动的作业](https://github.com/m5agent/dogwalk/actions/runs/49265484129)编译成功，安装步骤从 10:45:50 到 10:56:03 UTC，超过工作流为该步设置的 10 分钟，首次启动和恢复步骤均跳过。详见[工作流步骤摘要](evidence/ios-retry-summary.json)。此处的超时不证明应用发生故障。
+
+**NOT RUN** iOS 实际 SwiftData 故障恢复尚未取得可用计数。建议在空白资料库点击「开始遛狗」，各记录一次尿尿和便便，完全终止应用后连续打开两次。预期两次均为一个档案、一次散步、两次关联事件。另在签名测试环境中核对手表离线回传。
+
+[合并请求 #4](https://github.com/yuyun2000/dogwalk/pull/4) 对应同一修复提交。后续由维护者核对[健康数据的存储边界](https://github.com/yuyun2000/dogwalk/issues/1)、[手表离线重连](https://github.com/yuyun2000/dogwalk/issues/2)以及[低内存设备的分卷恢复](https://github.com/yuyun2000/dogwalk/issues/3)。
 
 ## 复现
 
