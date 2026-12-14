@@ -48,6 +48,7 @@
 
 - [Chain Captain UIFlow2 工作台下载拦截提示](records/m5stack-esp-emulator/2026-12-14-uiflow-push-tls-sni/followups/2026-12-14-workbench-denial/README.md)
 - [M5Unified 三种屏幕离线动画的实机与模拟验证](records/m5unified/2026-12-14-three-display-demo/README.md)
+- [Chain Captain UIFlow2 推送下载会话开关](records/m5stack-esp-emulator/2026-12-14-uiflow-push-tls-sni/followups/2026-12-14-live-opt-in/README.md)
 - [Chain Captain UIFlow2 出站复核修正](records/m5stack-esp-emulator/2026-12-14-uiflow-push-tls-sni/followups/2026-12-14-review-fixes/README.md)
 - [Chain Captain UIFlow2 推送下载 TLS 域名验证](records/m5stack-esp-emulator/2026-12-14-uiflow-push-tls-sni/README.md)
 - [U233 编码器输入上拉与 5V 容忍核查](records/m5unit-encodermotor-driver/2026-12-13-issue-1-encoder-pullups/README.md)
