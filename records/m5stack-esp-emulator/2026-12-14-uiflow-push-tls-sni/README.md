@@ -22,3 +22,5 @@ Account-backed cloud push, downloading and running the pushed user program, and 
 [Workbench follow-up](followups/2026-12-14-workbench-denial/README.md) records the bucket-boundary finding and the virtual-device denial hint.
 
 [Live consent follow-up](followups/2026-12-14-live-opt-in/README.md) records the owner-controlled runtime toggle and same-session HTTPS and denial evidence.
+
+[Reboot consent follow-up](followups/2026-12-14-reboot-consent/README.md) records the boot-generation fence and retained consent replay.
