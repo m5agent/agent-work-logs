@@ -1,0 +1,73 @@
+# ESP-IDF 6.1 build and runtime evidence for M5GFX #465
+# Date: 2026-12-14
+
+## Environment
+IDF tree: <IDF>
+IDF version: v6.1 (fff9895c82d744c7237be8847347bdd1b07c6643)
+App boot log: "I (36) app_init: ESP-IDF:          v6.1"
+Toolchain: xtensa-esp-elf-g++ 15.2.0 (crosstool-NG esp-15.2.0_20251204)
+Target: esp32 (classic ESP32, xtensa)
+M5GFX base: 67464f75f50345516b893a9d064c257acf219731 (develop)
+M5GFX head: 3ad8c56b2d5e4fbc2a7ea3e0777412e360c68a79 (PR #465)
+
+## Probe
+Project: code/idf (CMakeLists.txt, main-CMakeLists.txt, main.cpp,
+check_normal.cpp, check_shadow.cpp)
+check_normal.cpp: static_assert(Bus_SPI::config_t{}.spi_host == EXPECT_NORMAL)
+check_shadow.cpp: includes <driver/spi_master.h>, then #undef VSPI_HOST, then
+                  static_assert(Bus_SPI::config_t{}.spi_host == EXPECT_SHADOW)
+main.cpp:        parses default config_t, sets pins SCLK=14 MOSI=13 MISO=12,
+                  prints host, Bus_SPI::init() result and the three
+                  GPIO_FUNCx_OUT_SEL_CFG_REG values.
+
+## Commands and results
+
+# base (develop), expected host 1 (SPI2)
+idf.py -B build_base -DM5GFX_COMPONENT_DIR=comp_base \
+       -DEXPECT_NORMAL=1 -DEXPECT_SHADOW=1 set-target esp32 build
+-> PASS, gfx465.bin 0x22bd0 bytes
+
+# head (PR), expected host 2 (SPI3)
+idf.py -B build_head -DM5GFX_COMPONENT_DIR=comp_head \
+       -DEXPECT_NORMAL=2 -DEXPECT_SHADOW=2 set-target esp32 build
+-> PASS
+
+# base with EXPECT_NORMAL=2 demonstrates the bug
+... -DEXPECT_NORMAL=2 -DEXPECT_SHADOW=1 build
+-> FAILED:
+   <proj>/main/check_normal.cpp:2:54: error: static assertion failed:
+   unexpected default host with normal IDF 6 headers
+   static_assert(lgfx::v1::Bus_SPI::config_t{}.spi_host == EXPECT_NORMAL, ...
+
+## Include order for esp_hal_gpspi (from build_head/compile_commands.json)
+-I<IDF>/components/esp_hal_gpspi/include
+-I<IDF>/components/esp_hal_gpspi/esp32/include
+
+The generic header comes first, so hal/spi_types.h resolves to the generic one and
+VSPI_HOST/HSPI_HOST from the esp32 wrapper are not defined.
+
+## Image hashes
+app head (gfx465.bin):      f9fbf53359d8cd2042666b6b4fc7eaf8d7492d6ea7292be75d63ed3d57d7b15c
+app base (gfx465.bin):      92685964578c2264eb6878d442c22bb8e15903109498b9ab8031de4ed1e1f6ea
+merged head (4 MB):         8aa3e34289f24423327e224d49d6d308646ffd30c094babb51d2c75117c50061
+merged base (4 MB):         8644d1d9fc87933ddaf16ecc6296ac45869584c5cf089401a99ebf04d7781b02
+merged size:                249024 bytes each
+
+## Virtual device run (esp32sim, atom-echo, ESP32-PICO-D4)
+
+head session 3df27c4de8c34a38b1a30962ada5aec7:
+  M5GFX465 host_normal=2 host_shadow=2
+  M5GFX465 bus_host=2 init=1 sclk14=63 mosi13=65 miso12=64
+  M5GFX465 done
+
+base session a75dc30e6a154db7b7e828aefd426fc8:
+  M5GFX465 host_normal=1 host_shadow=1
+  M5GFX465 bus_host=1 init=1 sclk14=256 mosi13=256 miso12=256
+  M5GFX465 done
+
+Boot logs: "ESP-IDF: v6.1", "cpu freq: 160000000 Hz", project name gfx465.
+
+## Preprocessed common.inl site
+See evidence/preprocessed-default-host.txt:
+  base: static constexpr int default_spi_host = SPI2_HOST;
+  head: static constexpr int default_spi_host = SPI3_HOST;

@@ -1,0 +1,26 @@
+# Arduino-ESP32 3.3.13 (ESP-IDF 5.5) compile-time A/B for M5GFX #465
+# Toolchain: arduino-cli, fqbn esp32:esp32:esp32
+# Builds use libraries/M5GFX at the base and PR head revisions.
+
+## Sketches
+repro.ino    : normal SDK headers, asserts config_t{}.spi_host == SPI3_HOST
+shadow3.ino  : #include <driver/spi_master.h>; #undef VSPI_HOST; asserts SPI3_HOST
+shadow2.ino  : #include <driver/spi_master.h>; #undef VSPI_HOST; asserts SPI2_HOST
+
+## Commands
+arduino-cli compile --fqbn esp32:esp32:esp32 --libraries <libs> --build-path <dir> <sketch>
+
+## Results
+PR head, normal headers    : PASS, 291074 bytes sketch
+develop, normal headers    : PASS, 291074 bytes sketch
+PR head, VSPI_HOST undef   : PASS (selects SPI3)
+develop, VSPI_HOST undef   : PASS (selects SPI2, reproducing the old value)
+
+All four builds pass -Werror. With normal IDF 5.5 headers both revisions select
+SPI3 because the chip-specific header defines VSPI_HOST; the VSPI_HOST-undefined
+builds simulate the ESP-IDF 6 header state on the Arduino toolchain.
+
+## Notes
+- Arduino-ESP32 4.0.0 is not installed locally (arduino-cli offers 3.3.13 as the
+  latest core; 4.0.0 exists as a GitHub release but not in the local index).
+- CI builds esp32:esp32:esp32 (4.0.0) but does not run it.

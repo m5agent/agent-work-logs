@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-14",
+  "kind": "pr_review",
+  "overall_status": "PARTIAL",
+  "title": "M5GFX #465: ESP32 default SPI host when VSPI_HOST is undefined",
+  "source": {
+    "repository": "m5stack/M5GFX",
+    "pull_request": "https://github.com/m5stack/M5GFX/pull/465",
+    "base_commit": "67464f75f50345516b893a9d064c257acf219731",
+    "head_commit": "3ad8c56b2d5e4fbc2a7ea3e0777412e360c68a79",
+    "state_at_run": "OPEN, MERGEABLE/CLEAN, 37/37 CI checks pass, no comments or reviews",
+    "upstream_reference": "https://github.com/lovyan03/LovyanGFX/pull/1036 (same diff content)"
+  },
+  "hardware": {},
+  "firmware": {
+    "toolchain": "ESP-IDF v6.1 (fff9895c82d744c7237be8847347bdd1b07c6643), xtensa-esp-elf 15.2.0 (esp-15.2.0_20251204); Arduino-ESP32 3.3.13 (ESP-IDF 5.5) for the compile-only cross-check",
+    "library": "M5GFX PR head 3ad8c56 and base 67464f7, built as an ESP-IDF component for esp32 and as an Arduino library for esp32:esp32:esp32",
+    "probe_source_sha256": "code/idf/check_normal.cpp + check_shadow.cpp + main.cpp in this record",
+    "images": {
+      "head_merged_sha256": "8aa3e34289f24423327e224d49d6d308646ffd30c094babb51d2c75117c50061",
+      "base_merged_sha256": "8644d1d9fc87933ddaf16ecc6296ac45869584c5cf089401a99ebf04d7781b02",
+      "head_app_sha256": "f9fbf53359d8cd2042666b6b4fc7eaf8d7492d6ea7292be75d63ed3d57d7b15c",
+      "base_app_sha256": "92685964578c2264eb6878d442c22bb8e15903109498b9ab8031de4ed1e1f6ea"
+    }
+  },
+  "execution": {
+    "environment": "local Device Service atom-echo profile (ESP32-PICO-D4, esp32sim runtime); virtual device only, no physical hardware",
+    "sessions": {
+      "head": "3df27c4de8c34a38b1a30962ada5aec7",
+      "base": "a75dc30e6a154db7b7e828aefd426fc8"
+    },
+    "markers": {
+      "head": "M5GFX465 host_normal=2 host_shadow=2 / bus_host=2 init=1 sclk14=63 mosi13=65 miso12=64",
+      "base": "M5GFX465 host_normal=1 host_shadow=1 / bus_host=1 init=1 sclk14=256 mosi13=256 miso12=256"
+    }
+  },
+  "checks": [
+    {
+      "id": "idf6-base-repro",
+      "status": "PASS",
+      "detail": "ESP-IDF 6.1 build of develop for esp32: Bus_SPI::config_t{}.spi_host == SPI2_HOST (1). Building the same probe with EXPECT_NORMAL=2 fails at the static_assert. The compile command puts esp_hal_gpspi/include before esp_hal_gpspi/esp32/include, so VSPI_HOST is undefined even in a plain IDF build."
+    },
+    {
+      "id": "idf6-head-fix",
+      "status": "PASS",
+      "detail": "Same probe at PR head: config_t{}.spi_host == SPI3_HOST (2); the ESP_IDF_VERSION_MAJOR >= 5 branch is selected. Build passes at -Werror."
+    },
+    {
+      "id": "idf6-common-inl-preprocess",
+      "status": "PASS",
+      "detail": "Preprocessing the library TU lgfx_v1_platforms.cpp (the one that includes platforms/esp32/common.inl) gives 'default_spi_host = SPI2_HOST' at develop and 'default_spi_host = SPI3_HOST' at head."
+    },
+    {
+      "id": "idf6-shadow-state",
+      "status": "PASS",
+      "detail": "With VSPI_HOST undefined in the test TU, develop selects SPI2 and head selects SPI3, matching the reported header-shadowing state."
+    },
+    {
+      "id": "idf6-virtual-routing",
+      "status": "PASS",
+      "detail": "Both ESP-IDF 6.1 images boot on the atom-echo esp32sim profile and initialize a default-config Bus_SPI on SCLK14/MOSI13/MISO12. develop: bus_host=1, GPIO_FUNC14/13/12_OUT_SEL = 256/256/256 (HSPI IO_MUX). head: bus_host=2, 63/65/64 (VSPICLK/VSPID/VSPIQ indices), matching the author's hardware register values."
+    },
+    {
+      "id": "arduino-3313-compile-ab",
+      "status": "PASS",
+      "detail": "Arduino-ESP32 3.3.13 (IDF 5.5), esp32:esp32:esp32: normal headers select SPI3 in both revisions; with VSPI_HOST undefined the head selects SPI3 while develop selects SPI2. Confirms the same preprocessor logic in the Arduino toolchain."
+    },
+    {
+      "id": "arduino-normal-unchanged",
+      "status": "PASS",
+      "detail": "With normal IDF 5.5 headers both revisions compile to the same sketch size (291074 bytes) and select SPI3, so the mainstream Arduino path is unchanged."
+    },
+    {
+      "id": "upstream-port-identical",
+      "status": "PASS",
+      "detail": "The two-file diff matches lovyan03/LovyanGFX#1036 apart from abbreviated git index lines."
+    },
+    {
+      "id": "ci",
+      "status": "PASS",
+      "detail": "37/37 PR checks pass, including Arduino-ESP32 4.0.0 and IDF 6.0.2 build jobs (build only, no runtime)."
+    },
+    {
+      "id": "display-panel",
+      "status": "NOT RUN",
+      "detail": "The probe calls Bus_SPI::init() and reads GPIO matrix registers; no panel driver, display.init() or frame write was exercised."
+    },
+    {
+      "id": "arduino-400-runtime",
+      "status": "NOT RUN",
+      "detail": "arduino-cli locally has only 3.3.13 (IDF 5.5); Arduino-ESP32 4.0.0 is not installed, so the Arduino global-SPI interaction was not run. CI only builds 4.0.0."
+    },
+    {
+      "id": "physical-hardware",
+      "status": "NOT RUN",
+      "detail": "No ESP32 hardware available; runtime observation is esp32sim only."
+    },
+    {
+      "id": "other-idf6-targets",
+      "status": "NOT RUN",
+      "detail": "Only esp32 + ESP-IDF 6.1 was built and run; 6.0/6.2 and non-ESP32 targets were not covered beyond CI build jobs."
+    }
+  ],
+  "evidence": [
+    "evidence/build-idf.txt",
+    "evidence/preprocessed-default-host.txt",
+    "evidence/idf-spi-types.txt",
+    "evidence/arduino-builds.txt",
+    "evidence/serial-head.txt",
+    "evidence/serial-base.txt",
+    "evidence/sessions.json",
+    "evidence/pr465.patch"
+  ],
+  "notes": [
+    "Review is read-only: no upstream push, PR left OPEN.",
+    "Plain ESP-IDF 6.1 is affected too, not only Arduino-ESP32 4.0.0: the generic hal/spi_types.h wins in the component include order.",
+    "Virtual-device evidence covers the default-host selection and GPIO matrix routing; it does not cover the Arduino 4.0.0 SPI object path or a real panel.",
+    "Physical hardware, the display path, Arduino 4.0.0 runtime and other IDF 6.x versions are NOT RUN."
+  ]
+}

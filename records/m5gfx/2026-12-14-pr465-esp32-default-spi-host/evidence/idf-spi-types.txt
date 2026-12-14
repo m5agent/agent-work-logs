@@ -1,0 +1,44 @@
+# ESP-IDF 6.1 spi_types.h facts (local tree v6.1, fff9895c)
+
+## Generic header
+# components/esp_hal_gpspi/include/hal/spi_types.h:17-28
+typedef enum {
+    SPI1_HOST = 0,  ///< SPI1
+    SPI2_HOST = 1,  ///< SPI2
+#if SOC_SPI_PERIPH_NUM > 2
+    SPI3_HOST = 2,  ///< SPI3
+#endif
+    SPI_HOST_MAX,   ///< invalid host value
+} spi_host_device_t;
+
+No #define for VSPI_HOST/HSPI_HOST.
+
+## ESP32 chip-specific wrapper
+# components/esp_hal_gpspi/esp32/include/hal/spi_types.h
+#pragma once
+
+#include_next "hal/spi_types.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#define SPI_HOST  SPI1_HOST
+#define HSPI_HOST SPI2_HOST
+#define VSPI_HOST SPI3_HOST
+
+#ifdef __cplusplus
+}
+#endif
+
+## Include order in the esp32 build (compile_commands.json)
+-I<IDF>/components/esp_hal_gpspi/include
+-I<IDF>/components/esp_hal_gpspi/esp32/include
+
+The generic directory precedes the chip-specific one, so #include "hal/spi_types.h"
+resolves to the generic header and VSPI_HOST stays undefined. This happens in a
+plain ESP-IDF 6.1 build, not only under Arduino-ESP32 4.0.0.
+
+## Consequence
+Because SPI3_HOST is an enum constant, `defined(SPI3_HOST)` is false. The old
+#elif branch is dead and the default becomes SPI2_HOST.
