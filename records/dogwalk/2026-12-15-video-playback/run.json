@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "kind": "code_change",
+  "date": "2026-12-15",
+  "title": "DogWalk 竖屏视频播放与分享卡片验证",
+  "overall_status": "PASS",
+  "scope": "Local video and cover delivery",
+  "source": {
+    "repository": "https://github.com/yuyun2000/dogwalk",
+    "base_commit": "ffdec478117a43673fc96275b02ab47f6b53fe27",
+    "fix_commit": "ffdec478117a43673fc96275b02ab47f6b53fe27",
+    "changes": "No app edits. Standalone production package and verification scripts."
+  },
+  "hardware": {
+    "platform": "Apple Silicon Mac",
+    "scope": "hardware validation on Mac with AppKit, SwiftUI, AVFoundation and Chrome"
+  },
+  "virtual_device": {
+    "scope": "Prior virtual-device validation on iOS and watchOS. Checked images by digest. No new simulator run."
+  },
+  "firmware": {},
+  "execution": {
+    "start": "2026-12-15T13:56:23+08:00",
+    "end": "2026-12-15T14:12:12+08:00",
+    "command": "bash code/check.sh VIDEO_FILE RESULTS_DIR",
+    "environment": "macOS 26.5.1, Swift 6.3.3, Node 26.14.0, Playwright 1.62.1, Chrome 159.0.8154.59, FFmpeg 9.0.2",
+    "observations": "Evidence from local tests during this interval. AVFoundation check compiled with swiftc. The browser playback-quality counter may include additional frames on a seek."
+  },
+  "checks": [
+    {
+      "name": "macOS SwiftUI synthetic cards",
+      "status": "PASS",
+      "evidence": "evidence/share.log"
+    },
+    {
+      "name": "Codec and duration",
+      "status": "PASS",
+      "evidence": "evidence/probe.json"
+    },
+    {
+      "name": "FFmpeg full decoding and downsampled frame continuity",
+      "status": "PASS",
+      "evidence": "evidence/frames.json"
+    },
+    {
+      "name": "First AVFoundation timestamp probe",
+      "status": "FAIL",
+      "evidence": "evidence/initial-summary.txt"
+    },
+    {
+      "name": "AVFoundation decoded timestamps and track endpoints",
+      "status": "PASS",
+      "evidence": "evidence/native.log"
+    },
+    {
+      "name": "Browser playback, first run, one dropped frame",
+      "status": "PARTIAL",
+      "evidence": "evidence/playback-initial.json"
+    },
+    {
+      "name": "Browser playback repeat",
+      "status": "PASS",
+      "evidence": "evidence/playback-repeat.json"
+    },
+    {
+      "name": "Audio meter",
+      "status": "PASS",
+      "evidence": "evidence/loudness.txt"
+    },
+    {
+      "name": "Package contents and same-host rebuild",
+      "status": "PASS",
+      "evidence": "evidence/delivery.json"
+    },
+    {
+      "name": "Physical phone or social-platform playback",
+      "status": "NOT RUN",
+      "evidence": "report.md"
+    }
+  ],
+  "evidence": [
+    {
+      "file": "evidence/audio-source.txt",
+      "bytes": 733,
+      "sha256": "89a13cba8d81669401e9e05f7bee7ae9adc6e826ec86469b9e0af2798807f401"
+    },
+    {
+      "file": "evidence/delivery.json",
+      "bytes": 2143,
+      "sha256": "58f6a8953110db1bf620ee00e12dc2c419d0076ebc0eb0b6da75119884302b20"
+    },
+    {
+      "file": "evidence/frames.json",
+      "bytes": 1743,
+      "sha256": "f0fda2e74645253d4043d8d99fb42ea9bdacfb34accce709291fa64c30d53c4c"
+    },
+    {
+      "file": "evidence/initial-summary.txt",
+      "bytes": 423,
+      "sha256": "d80e64bf8b01590d726eda5daf952248ec3680b7de1d66ad375f09c806fa16cb"
+    },
+    {
+      "file": "evidence/loudness.txt",
+      "bytes": 76,
+      "sha256": "6a52d350e6aa7c5dcadec46b865f76f307e96510d384a7899763fcaa219f64c3"
+    },
+    {
+      "file": "evidence/native.log",
+      "bytes": 320,
+      "sha256": "cd0277261311f421029683a45e5dd93c20d9fd4ff32f702e03afa071620b335d"
+    },
+    {
+      "file": "evidence/playback-initial.json",
+      "bytes": 344,
+      "sha256": "fb0a0e6a0323380e43e51fa47e86c55091ccfa48472b4b28315763f2ac957a92"
+    },
+    {
+      "file": "evidence/playback-repeat.json",
+      "bytes": 347,
+      "sha256": "cb03056f8135c307b85fe5259c99b9cf90dbf420a317837fe655ca4f494bee08"
+    },
+    {
+      "file": "evidence/probe.json",
+      "bytes": 784,
+      "sha256": "8a40c254af07d3daccc6ae89a6c3c79ca50f8ff1dfd0daed6076cccbce5843ad"
+    },
+    {
+      "file": "evidence/share.log",
+      "bytes": 479,
+      "sha256": "cd64f73f33c038cde9f1cf38095a373c86b7324fb37149037858d8d748f4905f"
+    }
+  ]
+}
