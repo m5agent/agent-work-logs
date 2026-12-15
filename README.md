@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [DogWalk 首页编排、隐藏页面与分享地图](records/dogwalk/2026-12-15-layout-and-map/README.md)
 - [DogWalk 主题导入、手表体验与上架复审](records/dogwalk/2026-12-15-theme-and-release/README.md)
 - [M5Dial v1.1 LVGL HMI PR 复核](records/m5stack-github/2026-12-15-esphome-yaml-140-dial-hmi/README.md)
 - [DogWalk 首次散步、手表记录与备份恢复](records/dogwalk/2026-12-14-daily-walk-recovery/README.md)
