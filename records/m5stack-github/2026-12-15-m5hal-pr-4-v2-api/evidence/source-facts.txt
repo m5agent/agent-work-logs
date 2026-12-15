@@ -1,0 +1,36 @@
+PR: https://github.com/m5stack/M5HAL/pull/4
+author: ainyan03 (FIRST_TIME_CONTRIBUTOR)
+state: OPEN, draft=false, no comments, no reviews
+head: 20eaa055b2f19d47a8b59991e4e385762b3e7436
+base: v2 @ 3e23d74bab878b833098675f1e92786821f7a517
+changed_files: 658
+additions: 185533
+deletions: 262
+commits: 1
+
+Key metadata:
+- library.properties / library.json / idf_component.yml version: 2.0.0-dev
+- library.json and library.properties dependency: M5Utility >=0.2.0
+- idf_component.yml dependency: m5stack/M5Utility git main
+- v0 entry: M5HAL.hpp -> M5HAL_v0.hpp (inline namespace m5::hal::v0)
+- v2 entry: M5HAL_v2.hpp
+- portable tree: src/lhal, impl/lhal, src/lhal_if (274 files)
+
+Local host checks:
+- pio test -e test_native: 1761 test cases, 1 skipped, 1760 succeeded
+- pio test -e test_native_ndebug: 163 test cases, 163 succeeded
+- fuzz-test.sh with FUZZ_RUNS=100: both targets completed, no sanitizer findings
+- static scripts: check-docs, check-config-macros, check-spec-api, check-obsolete-api OK
+- variant selection and resource-domain global stub fences: PASS
+- host build fences: v0_check_native, v2_check_native, v2_check_native_inline, BuildTest_host, HowToUse_I2C_host SUCCESS
+- v0 C++11 and C++17 syntax probe: OK
+
+Review notes:
+1. .upstream-sync.json upstream_head_sha e1c1f921d08aa76124de1e35711f2d4a857870bc is not reachable on lovyan03/LovyanHAL or the ainyan03 fork; all 274 portable files are byte-identical to lovyan03/LovyanHAL develop 5cc2da91cccc3d2b0e85d68accc0177476d550be.
+2. M5Utility branch refs differ: build-check-idf/pio/examples/spresense/fuzz use develop (0.3.2, 6c25769), while native-build-check and idf_component.yml use main (0.3.1, 336195d).
+
+NOT RUN on this host:
+- physical hardware validation
+- virtual-device validation: M5HAL is a library PR with no standalone firmware image to import; Device Service exposes firmware device profiles but no M5HAL library harness
+- local ESP-IDF/Arduino cross-toolchain builds (covered by PR CI checks observed at review time)
+- full 2000/100000 fuzz iteration budgets (bounded local 100 runs; PR CI fuzz job passed)
