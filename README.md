@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [DogWalk 主题导入、手表体验与上架复审](records/dogwalk/2026-12-15-theme-and-release/README.md)
 - [M5Dial v1.1 LVGL HMI PR 复核](records/m5stack-github/2026-12-15-esphome-yaml-140-dial-hmi/README.md)
 - [DogWalk 首次散步、手表记录与备份恢复](records/dogwalk/2026-12-14-daily-walk-recovery/README.md)
 - [DogWalk 记录归属、备份往返与本地 Agent 验证](records/dogwalk/2026-12-14-macos-data-roundtrip/README.md)
