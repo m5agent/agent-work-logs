@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [Unit ByteSwitch / ByteButton 组件评审](records/m5stack-github/2026-12-15-esphome-pr-10-unit-byte/README.md)
 - [DogWalk 竖屏视频播放与分享卡片验证](records/dogwalk/2026-12-15-video-playback/README.md)
 - [DogWalk 首页编排、隐藏页面与分享地图](records/dogwalk/2026-12-15-layout-and-map/README.md)
 - [DogWalk 主题导入、手表体验与上架复审](records/dogwalk/2026-12-15-theme-and-release/README.md)

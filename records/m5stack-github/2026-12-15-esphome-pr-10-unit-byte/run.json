@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-15",
+  "kind": "pr_review",
+  "overall_status": "PASS",
+  "title": "m5stack/esphome #10 Unit ByteSwitch / ByteButton component review",
+  "source": {
+    "issue": "",
+    "pull_request": "https://github.com/m5stack/esphome/pull/10",
+    "repository": "m5stack/esphome",
+    "base_commit": "e373ddcfe19e00bdc3915162489988971fc1f1ae",
+    "head_commit": "0431f731941edcd23217c2353d25747d148b76c0",
+    "base_branch": "m5-dev",
+    "author": "New-Kringster",
+    "state": "open"
+  },
+  "hardware": {},
+  "firmware": {
+    "component": "m5_unit_byte",
+    "build_target": "m5stack-cores3",
+    "framework": "esp-idf 5.5.6",
+    "byteswitch_factory_sha256": "5a961d033a368c8198208a9c3d379c80b0db3e0328482745161dcca22b20be41",
+    "bytebutton_factory_sha256": "dc56581acc384ef3f5c4cb789ab63ab993f6c3c39e0d178e8bcf423c23b083e6"
+  },
+  "execution": {
+    "environment": "ESPHome 2026.11.0-dev from PR checkout, ESP-IDF 5.5.6; local Device Service esp32sim runtime with cores3 and byteswitch/bytebutton Unit register-file models on PORT.A at 400 kHz",
+    "task_id": "",
+    "session_id": "see evidence/byteswitch-virtual.json and evidence/bytebutton-virtual.json"
+  },
+  "checks": [
+    {
+      "name": "config_validation_tests",
+      "status": "PASS",
+      "evidence": "evidence/config-tests-summary.txt",
+      "detail": "pytest tests/component_tests/m5_unit_byte/test_init.py: 11 passed"
+    },
+    {
+      "name": "cpp_unit_tests",
+      "status": "PASS",
+      "evidence": "evidence/cpp-unit-tests-summary.txt",
+      "detail": "script/cpp_unit_test.py m5_unit_byte: 11 tests from 2 suites passed"
+    },
+    {
+      "name": "component_build_esp32_idf",
+      "status": "PASS",
+      "evidence": "evidence/component-build-summary.txt",
+      "detail": "script/test_build_components.py -e compile -c m5_unit_byte -t esp32-idf: 1 passed"
+    },
+    {
+      "name": "virtual_device_byteswitch",
+      "status": "PASS",
+      "evidence": "evidence/byteswitch-virtual.json",
+      "detail": "0xA5/0x00/0xFF -> 10100101/00000000/11111111; readback mode=1, brightness=255, indicator blue; auto-colour 0x70/0x90 not retained by model"
+    },
+    {
+      "name": "virtual_device_bytebutton",
+      "status": "PASS",
+      "evidence": "evidence/bytebutton-virtual.json",
+      "detail": "0x5A/0xFF/0x00 -> 10100101/00000000/11111111; readback mode=0, brightness=255, LED0 red + indicator blue"
+    },
+    {
+      "name": "protocol_crosscheck",
+      "status": "PASS",
+      "evidence": "evidence/static-checks.txt",
+      "detail": "M5Unit-ByteButton library and both Internal-FW register maps match; ByteButton active-low confirmed from schematic"
+    },
+    {
+      "name": "physical_hardware_validation",
+      "status": "NOT RUN",
+      "detail": "No physical Unit ByteSwitch/ByteButton on this host; author reports Core Basic hardware test"
+    },
+    {
+      "name": "live_edges_irq_and_cascade",
+      "status": "NOT RUN",
+      "detail": "esp32sim Unit inputs are fixed at session creation; one Unit per PORT.A; Unit reset persistence not tested"
+    }
+  ],
+  "evidence": [
+    "evidence/static-checks.txt",
+    "evidence/config-tests-summary.txt",
+    "evidence/cpp-unit-tests-summary.txt",
+    "evidence/component-build-summary.txt",
+    "evidence/virtual-device-summary.txt",
+    "evidence/byteswitch-virtual.json",
+    "evidence/bytebutton-virtual.json",
+    "evidence/byteswitch-state-A5-serial.log",
+    "evidence/byteswitch-state-00-serial.log",
+    "evidence/byteswitch-state-FF-serial.log",
+    "evidence/bytebutton-state-5A-serial.log",
+    "evidence/bytebutton-state-FF-serial.log",
+    "evidence/bytebutton-state-00-serial.log"
+  ],
+  "notes": [
+    "No blocking defect found at PR head 0431f731941edcd23217c2353d25747d148b76c0.",
+    "The esp32sim ByteUnit model ignores writes to 0x70-0x90, so automatic on/off colour register values are covered only by host tests and source-level verification.",
+    "Component does not use flash write-back (0xF0); LED mode and automatic colours are re-sent on ESPHome boot, so a Unit-only reset reverts to its saved mode until the host restarts."
+  ]
+}

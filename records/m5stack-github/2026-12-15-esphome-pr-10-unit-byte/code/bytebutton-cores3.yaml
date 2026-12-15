@@ -1,0 +1,104 @@
+esphome:
+  name: pr10-bytebutton
+esp32:
+  board: m5stack-cores3
+  framework:
+    type: esp-idf
+logger:
+  level: DEBUG
+  hardware_uart: UART0
+  baud_rate: 115200
+i2c:
+  sda: 2
+  scl: 1
+  frequency: 400kHz
+m5_unit_byte:
+  - id: unit
+    model: bytebutton
+binary_sensor:
+  - platform: m5_unit_byte
+    m5_unit_byte_id: unit
+    channel: 0
+    name: BB0
+    id: bb0
+  - platform: m5_unit_byte
+    m5_unit_byte_id: unit
+    channel: 1
+    name: BB1
+    id: bb1
+  - platform: m5_unit_byte
+    m5_unit_byte_id: unit
+    channel: 2
+    name: BB2
+    id: bb2
+  - platform: m5_unit_byte
+    m5_unit_byte_id: unit
+    channel: 3
+    name: BB3
+    id: bb3
+  - platform: m5_unit_byte
+    m5_unit_byte_id: unit
+    channel: 4
+    name: BB4
+    id: bb4
+  - platform: m5_unit_byte
+    m5_unit_byte_id: unit
+    channel: 5
+    name: BB5
+    id: bb5
+  - platform: m5_unit_byte
+    m5_unit_byte_id: unit
+    channel: 6
+    name: BB6
+    id: bb6
+  - platform: m5_unit_byte
+    m5_unit_byte_id: unit
+    channel: 7
+    name: BB7
+    id: bb7
+light:
+  - platform: m5_unit_byte
+    m5_unit_byte_id: unit
+    led: 0
+    name: LED 0
+    id: led0
+    gamma_correct: 1.0
+  - platform: m5_unit_byte
+    m5_unit_byte_id: unit
+    led: indicator
+    name: Indicator
+    id: ind
+    gamma_correct: 1.0
+interval:
+  - interval: 1s
+    then:
+      - lambda: |-
+          ESP_LOGI("pr10_test", "STATES=%d%d%d%d%d%d%d%d",
+                   id(bb0).state, id(bb1).state, id(bb2).state, id(bb3).state,
+                   id(bb4).state, id(bb5).state, id(bb6).state, id(bb7).state);
+  - interval: 3s
+    then:
+      - light.turn_on:
+          id: led0
+          red: 100%
+          green: 0%
+          blue: 0%
+          brightness: 100%
+      - light.turn_on:
+          id: ind
+          red: 0%
+          green: 0%
+          blue: 100%
+          brightness: 100%
+  - interval: 5s
+    then:
+      - lambda: |-
+          uint8_t mode = 0, bri[9] = {0}, rgb[36] = {0};
+          auto *u = id(unit);
+          u->read_register(0x19, &mode, 1);
+          u->read_register(0x10, bri, 9);
+          u->read_register(0x20, rgb, 36);
+          std::string rh;
+          char hx[3];
+          for (int i = 0; i < 36; i++) { snprintf(hx, sizeof(hx), "%02X", rgb[i]); rh += hx; }
+          ESP_LOGI("pr10_test", "READBACK mode=%u bri=%u bri8=%u rgb=%s", mode, bri[0], bri[8], rh.c_str());

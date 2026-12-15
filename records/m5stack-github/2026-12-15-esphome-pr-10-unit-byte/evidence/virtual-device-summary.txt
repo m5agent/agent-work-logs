@@ -1,0 +1,19 @@
+Device Service: local m5stack-device-service API v1
+Runtime: esp32sim; device: cores3; unit attached on PORT.A (I2C SDA GPIO2 / SCL GPIO1, 400 kHz)
+Unit models: Unit Registry byteswitch (U191, 0x46) and bytebutton (U192, 0x47), register-file models
+Session creation: one Unit per session (model port occupancy); inputs set at session creation on esp32sim
+
+ByteSwitch firmware (on_color green 100%, off_color red 100%, 8 binary sensors, indicator light blue 100%):
+  state-bitmap 0xA5 -> STATES=10100101 (channels 0,2,5,7 ON; bit 1 = switch ON)
+  state-bitmap 0x00 -> STATES=00000000
+  state-bitmap 0xFF -> STATES=11111111
+  guest readback of unit registers: mode=1, brightness=255 (all 9), REG_COLOR slot 8 (indicator)=B FF G 00 R 00 (blue)
+  auto colour registers 0x70/0x90 read back as zero because the esp32sim ByteUnit model ignores writes to 0x70-0xAF;
+  their written values are covered by host C++ tests and source verification only.
+
+ByteButton firmware (8 binary sensors, LED 0 red 100%, indicator blue 100%):
+  state-bitmap 0x5A -> STATES=10100101 (channels 0,2,5,7 ON; bit 0 = pressed)
+  state-bitmap 0xFF -> STATES=00000000 (all released)
+  state-bitmap 0x00 -> STATES=11111111 (all pressed)
+  guest readback of unit registers: mode=0, brightness=255 (all 9), REG_COLOR slot 0=red, slot 8=blue
+  (single 36-byte REG_COLOR write per loop pass)

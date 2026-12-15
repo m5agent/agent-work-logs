@@ -2,6 +2,7 @@
 
 | 日期 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- |
+| 2026-12-15 | esphome #10 Unit ByteSwitch/ByteButton 组件评审 | `PASS`（virtual-device validation + host tests + builds：状态位图/极性、LED 模式与单次 REG_COLOR 写入 PASS；实机与自动色寄存器回读 NOT RUN） | [查看](2026-12-15-esphome-pr-10-unit-byte/) |
 | 2026-12-15 | esphome-yaml #140 M5Dial v1.1 LVGL HMI 复核 | `PARTIAL`（virtual-device validation：构建/启动/输入送达 PASS；CI firmware target 检查 FAIL；AP 常开宏与配置语义不一致；显示/UI 与实机 NOT RUN） | [查看](2026-12-15-esphome-yaml-140-dial-hmi/) |
 | 2026-12-07 | esphome #8 Chain Pedal 组件评审 | `PARTIAL`（host-level test：`pressed` 在连续 LED 帧下饿死；目标构建 PASS；当前 dev rebase 构建 FAIL；虚拟设备/实机 NOT RUN） | [查看](2026-12-07-esphome-pr-8-chain-pedal/) |
 | 2026-12-07 | esphome-yaml #130 StickC Plus LDO3 `on_boot` 修复的虚拟设备 A/B | `PASS`（virtual-device validation：加 `on_boot` 首帧为测试卡、去掉后全黑；物理硬件 NOT RUN） | [查看](2026-12-07-esphome-yaml-130-ldo3-onboot-verification/) |
