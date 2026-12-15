@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-15",
+  "kind": "pr_review",
+  "overall_status": "PARTIAL",
+  "title": "m5stack/esphome-yaml #140 M5Dial v1.1 LVGL HMI build/boot reviewed; CI firmware target missing and hidden persistent AP flag",
+  "source": {
+    "issue": "",
+    "pull_request": "https://github.com/m5stack/esphome-yaml/pull/140",
+    "repository": "m5stack/esphome-yaml",
+    "base_commit": "2ea8359da486e01e4621f965019046ac60932b05",
+    "head_commit": "e90efbceefa9d7d28895cf733f89b925612903df",
+    "head_repository": "allen1279960730/esphome-yaml",
+    "head_branch": "feat/dial-v1-1-hmi",
+    "author": "allen1279960730"
+  },
+  "hardware": {},
+  "firmware": {
+    "project": "m5stack.dial-v1-1-hmi",
+    "version": "2026.12.15",
+    "esphome": "2026.11.3",
+    "idf": "5.5.6",
+    "factory_bin_size": 2293632,
+    "factory_bin_sha256": "285715f79e589bd326eda365cb9e2719915b5cd324822af20957eb840391e2aa",
+    "ota_bin_size": 2228096,
+    "ota_bin_sha256": "a587477cd7997324d8e9854564705c860f3593f442bcc9f84ba10afbbed54549",
+    "normalized_firmware_id": "7dee3946560bb81db358d7b0e1b7d4c01e67e299ba85938244f5f7ac2ebcf2c9",
+    "static_dram": 115183,
+    "app_size": 2228096,
+    "ota_slot_free_percent": 46,
+    "baseline_control_factory_bin_size": 321376,
+    "baseline_control_factory_bin_sha256": "065cfd771fbdc59a2ef345c81fe0836f68de6a3fe5e0d0924449dbde6347e04f"
+  },
+  "execution": {
+    "environment": "macOS arm64 host; ESPHome 2026.11.3 venv; ESP-IDF 5.5.6; local Device Service esp32sim dial profile (m5stack-dial, ESP32-S3FN8, 8 MiB flash, GC9A01 240x240)",
+    "task_id": "",
+    "session_id": "c46113a1860f461e8ce7a7658c2c923a",
+    "persistent_variant_session_id": "3140a6b0f5be4b849d2f9ff4ebe46d05",
+    "nopersistent_variant_session_id": "3d5c57b88b724620aa84f01a73ad92fc",
+    "captured_at": "2026-12-15T01:35:00Z/2026-12-15T01:43:30Z",
+    "locale_time_zone": "CST"
+  },
+  "checks": [
+    {
+      "name": "esphome config examples/hmi/dial-v1-1-hmi.factory.yaml",
+      "status": "PASS",
+      "detail": "Configuration is valid; 4 warnings recorded: GPIO46 strapping, GPIO3 strapping, provisioning AP-window warning, LVGL transparency_key redaction warning",
+      "evidence": ["evidence/build-summary.txt", "evidence/config-key-facts.txt"]
+    },
+    {
+      "name": "esphome compile examples/hmi/dial-v1-1-hmi.factory.yaml",
+      "status": "PASS",
+      "detail": "Successfully compiled; static RAM 115,183 B, app 0x21ff80 = 2,228,096 B, OTA slot 46% free; 12 compiler warnings (LVGL flag API x11, get_preference_hash x1)",
+      "evidence": ["evidence/build-summary.txt", "evidence/firmware-sha256.txt"]
+    },
+    {
+      "name": "host interaction logic test",
+      "status": "PASS",
+      "detail": "c++ -std=c++20 -O2 -Wall -Wextra compiled and passed; not wired into CI",
+      "evidence": ["evidence/host-interaction-test.txt"]
+    },
+    {
+      "name": "CI firmware target discovery",
+      "status": "FAIL",
+      "detail": "examples/hmi/dial-v1-1-hmi.factory.yaml is not listed in .ci/firmware-targets.toml; firmware_ci.py discover exits 1",
+      "evidence": ["evidence/ci-target-check.txt"]
+    },
+    {
+      "name": "virtual-device boot and initialization on esp32sim dial profile",
+      "status": "PASS",
+      "detail": "setup() finished successfully; no reset/crash over ~45 s; I2C finds 0x28/0x38/0x51; FT6336U chipid 85; PCF8563 reads; LVGL 240x240; dial_memory internal free 197,660 B, task stack headroom reported",
+      "evidence": ["evidence/pr-vd-serial-redacted.txt"]
+    },
+    {
+      "name": "virtual-device input delivery",
+      "status": "PARTIAL",
+      "detail": "encoder +1/+1 accepted and device-state shows detents=2, delivered-detents=2, gpio-edges=8; button click and touch tap accepted by service; UI reaction NOT RUN because frame capture was all zero",
+      "evidence": ["evidence/device-inputs.txt"]
+    },
+    {
+      "name": "virtual-device framebuffer / UI rendering",
+      "status": "NOT RUN",
+      "detail": "frame.png returned 240x240 all-zero PNG for both PR image and minimal mipi_spi control; not attributed to PR",
+      "evidence": ["evidence/frame-summary.txt"]
+    },
+    {
+      "name": "provisioning window AP behavior",
+      "status": "FAIL",
+      "detail": "With 20 s timeout variant, PR logic logs Window expired without disabling AP; removing -DUSE_WIFI_AP_PERSISTENT adds 'Provisioning window closed; disabling AP'. Config schema still reports ap_mode FALLBACK and warns AP closes.",
+      "evidence": ["evidence/provisioning-window-variant.txt"]
+    },
+    {
+      "name": "hardware validation of M5Dial v1.1",
+      "status": "NOT RUN",
+      "detail": "No physical M5Dial available; author-reported hardware provisioning/PSK/HA claims not independently reproduced"
+    },
+    {
+      "name": "Home Assistant first-connection provisioning and control actions",
+      "status": "NOT RUN",
+      "detail": "No Home Assistant attached; API encryption provisioned at boot is NO, supports encryption YES"
+    },
+    {
+      "name": "camera worker / JPEG decode / OTA / licensing",
+      "status": "NOT RUN",
+      "detail": "Camera, OTA (plaintext/encrypted) and icon redistribution licensing not verified"
+    }
+  ],
+  "evidence": [
+    "evidence/build-summary.txt",
+    "evidence/config-key-facts.txt",
+    "evidence/firmware-sha256.txt",
+    "evidence/ci-target-check.txt",
+    "evidence/host-interaction-test.txt",
+    "evidence/pr-vd-serial-redacted.txt",
+    "evidence/device-inputs.txt",
+    "evidence/frame-summary.txt",
+    "evidence/provisioning-window-variant.txt"
+  ],
+  "notes": [
+    "Serial excerpts are redacted for MAC addresses and soft-AP IP; ANSI escapes removed; original capture bytes and sha256 recorded.",
+    "Local 20 s timeout variants modified only examples/hmi/dial-v1-1-hmi.factory.yaml and common/dial-v1-1-hmi/board/core.yaml; the checkout was restored to PR head and nothing was pushed.",
+    "The all-zero framebuffer also appears on a minimal GC9A01A mipi_spi control image, so it is recorded as an unverified display path, not as a PR regression.",
+    "Fork PRs skip the repository self-hosted firmware workflow, so the missing firmware-targets.toml entry does not appear in PR status checks."
+  ]
+}

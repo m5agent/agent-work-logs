@@ -1,0 +1,16 @@
+Local variants only (not pushed): examples/hmi/dial-v1-1-hmi.factory.yaml provisioning timeout shortened 15min -> 20s;
+second variant additionally removes build_flags: ["-DUSE_WIFI_AP_PERSISTENT"] from common/dial-v1-1-hmi/board/core.yaml.
+Both built with ESPHome 2026.11.3 and run on the local esp32sim dial profile for 32 s.
+
+Variant A (PR head logic: build flag present) serial excerpt:
+[C][wifi:1138]: Setting up AP:
+  AP SSID: 'M5Dial-V1.1'
+[W][provisioning:076]: Window expired; cycle power to reopen window
+
+Variant B (build flag removed) serial excerpt:
+[C][wifi:1138]: Setting up AP:
+  AP SSID: 'M5Dial-V1.1'
+[W][provisioning:076]: Window expired; cycle power to reopen window
+[D][wifi:683]: Provisioning window closed; disabling AP
+
+Variant A logs no AP-disable line; the wifi provisioning-close callback is compiled without disable_ap_() under USE_WIFI_AP_PERSISTENT.
