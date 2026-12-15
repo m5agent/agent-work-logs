@@ -32,6 +32,8 @@
 - 对照限制：当前 main（`54515d5`，repeated START）在同一模拟器里得到相同串口输出，说明
   `8angle` 模型不区分 STOP 与 repeated START，也未建模 STM32 从机 HAL 回调；虚拟设备只证明
   STOP 路径在新固件下可正常走通，两者差异由上述固件源码核对支撑。
+- 已发布回复（唯一一条，英文）：<https://github.com/m5stack/M5Unit-8Angle/pull/4#issuecomment-7732577569>；
+  发布后条目保持 OPEN，评论数 1，未 push、未改他人仓库。
 
 ## 文件
 

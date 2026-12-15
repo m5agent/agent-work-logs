@@ -28,6 +28,9 @@ PR 说明 `false` 会让后续 `requestFrom()` 变成 repeated START，使用 `t
 3. 仓库初始驱动 `8811e48` 原本使用 `endTransmission()`（即 `true`）；`54515d5`
    （2026-12-09）在错误处理重构时改成 `false`。本 PR 恢复原行为。
 
+已发布一条英文回复：<https://github.com/m5stack/M5Unit-8Angle/pull/4#issuecomment-7732577569>
+（发布后条目保持 OPEN，评论数 1；未 push、未关闭、未修改他人仓库）。
+
 ## 3. 环境与构建
 
 - 主机：macOS，`gh` 只读。
