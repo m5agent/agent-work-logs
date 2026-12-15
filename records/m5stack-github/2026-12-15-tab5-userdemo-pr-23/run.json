@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-15",
+  "kind": "pr_review",
+  "overall_status": "PASS",
+  "title": "M5Tab5-UserDemo PR #23 Tab5X support and V1.0 review",
+  "source": {
+    "issue": "",
+    "pull_request": "https://github.com/m5stack/M5Tab5-UserDemo/pull/23",
+    "repository": "m5stack/M5Tab5-UserDemo",
+    "base_commit": "fe8aa051beb9385468f7e46b909e764169df3f7a",
+    "head_commit": "7166aff4d9e1565f4d4d81a2e6e3e10fd40839c6"
+  },
+  "hardware": {},
+  "firmware": {
+    "device_id": "tab5",
+    "tab5_app_bin_sha256": "01b23c7391e17df0c916794a2231693d04cbeda8b95fdc651e6fb7d577fe3392",
+    "tab5_elf_sha256": "c5b6ac7c92906f0a70cc32152636e67a45d36f50e03388127982b71d708f076f",
+    "tab5x_app_bin_sha256": "b644fbadf09b5f5104ac3cefe6a3d465067eaf21da951377810fcbcc4c1abc6b",
+    "tab5x_elf_sha256": "d774890f4f8da874b934afa9477bcd259788383a3d9f7ce9b5503378d6d9280d",
+    "source_package_sha256": "2847904fd5b740527324a0dad2c7f78d24983e7c0b7b899fb282fe078ec548a5",
+    "normalized_firmware_id": "0cbea02cb491021feb09833e0de29d24e25563acc8d6abb7e6f33f4aaa5e0ba5",
+    "tab5_min_chip_rev_full": 100,
+    "tab5x_min_chip_rev_full": 301
+  },
+  "execution": {
+    "environment": "macOS host; ESP-IDF v5.5.5 + PR patches; local Device Service tab5 profile (esp32sim 3266dad3a5a506ff530ff2752d913a9bff5560ca, m5stack-tab5-auto)",
+    "task_id": "",
+    "session_id": "75523b1166254c5893c78d281cc9620f",
+    "camera_session_id": "1189477f08a541ba80a93d42840d1191"
+  },
+  "checks": [
+    {
+      "name": "Tab5 ESP-IDF build",
+      "status": "PASS",
+      "detail": "Rev <3.0 config, 360 MHz CPU / 200 MHz PSRAM / 64 B L2 line / ESP-Hosted buffers in PSRAM; exit 0"
+    },
+    {
+      "name": "Tab5X ESP-IDF build",
+      "status": "PASS",
+      "detail": "Default config, 400 MHz CPU / 250 MHz PSRAM / 128 B L2 line / ESP-Hosted buffers in internal RAM; exit 0"
+    },
+    {
+      "name": "Invalid sdkconfig guard",
+      "status": "PASS",
+      "detail": "PSRAM ESP-Hosted buffers with 128 B L2 line fails configure with documented CMake error"
+    },
+    {
+      "name": "esp_video host C tests",
+      "status": "PASS",
+      "detail": "ccm_range and lsc_wb tests compiled with cc -O2 and passed"
+    },
+    {
+      "name": "Tab5 virtual-device boot and UI",
+      "status": "PASS",
+      "detail": "V1.0 startup animation, launcher, touch I2C Scan, camera fixture preview, Music Test play/stop; panic_count 0, task_watchdog_reports 0"
+    },
+    {
+      "name": "Tab5X runtime",
+      "status": "NOT RUN",
+      "detail": "Virtual Tab5 profile is rev <3.0; no rev 3.x virtual/physical device available"
+    },
+    {
+      "name": "Physical hardware and audio/Wi-Fi paths",
+      "status": "NOT RUN",
+      "detail": "No hardware; speaker_capture refused for this firmware SHA; virtual C6 companion reports 0.0.0"
+    }
+  ],
+  "evidence": [
+    "evidence/build-summary.md",
+    "evidence/session-summary.json",
+    "evidence/serial-session.log",
+    "evidence/serial-camera.log",
+    "evidence/serial-music.log",
+    "evidence/frames/01-startup-v1.0.png",
+    "evidence/frames/02-launcher.png",
+    "evidence/frames/03-i2c-scan-touch.png",
+    "evidence/frames/04-camera-preview.png",
+    "evidence/frames/05-music-test-playing.png",
+    "evidence/frames/06-music-test-stopped.png"
+  ],
+  "notes": [
+    "Default Tab5X image min_chip_rev_full=301 (v3.1) while PR text says revision >= 3.0; clarify or select Rev v3.0."
+  ]
+}
