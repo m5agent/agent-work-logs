@@ -1,0 +1,19 @@
+# Key config/behavior facts (PR head 7e786de vs base/upstream main d31213b)
+
+- `common/atoms3r-cam-base.yaml` and `common/atoms3r-m12-base.yaml`:
+  on_boot trigger changed from priority 700 (`id(camera_power).turn_on(); vTaskDelay(200ms)`)
+  to priority 1001 (`gpio_set_level(GPIO_NUM_18, 0); gpio_set_direction(GPIO_NUM_18, OUTPUT); vTaskDelay(1000ms)`).
+  Generated main.cpp confirms `StartupTrigger(1001.0f)` and 1000 ms delay.
+- Generated setup order: StartupTrigger 1001.0 runs before IDFI2CBus 1000.0, GPIOSwitch 800.0 and ESP32Camera 600.0.
+- `common/cameras/gc0308-controls.yaml`:
+  cam_frame_width/height 640x480 -> 320x240; cam_max_fps "5" -> "10".
+  Generated atoms3r-cam main.cpp: `cam->set_max_update_interval(100.0f)`, `set_idle_update_interval(10000.0f)`,
+  `set_frame_size(ESP32_CAMERA_SIZE_320X240)`, resolution display `320x240 (QVGA)`.
+- `common/cameras/diagnostics.yaml` and `common/cameras/ethernet-diagnostics.yaml` removed;
+  `unit-poe-cam-w-v1-rev1-base.yaml` no longer includes diagnostics package.
+  Comparing `esphome config` before/after for unit-poe-cam shows removed names:
+  IP Address, MAC Address, Restart, Safe Mode, Uptime; `safe_mode` block count 2 -> 0.
+  Build/config still valid; SafeModeComponent remains auto-loaded (setup order shows safe_mode).
+- `.ci/scripts/firmware_ci.py discover` passes for both firmware and examples target sets.
+- `examples/camera/atoms3r-cam.factory.yaml`, `atoms3r-m12.factory.yaml`, `unit-poe-cam-w-v1-rev1.factory.yaml`
+  still report project version 2026.11.3.

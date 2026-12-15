@@ -1,0 +1,158 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-15",
+  "kind": "pr_review",
+  "overall_status": "PARTIAL",
+  "title": "m5stack/esphome-yaml #141 camera power boot order and GC0308 defaults reviewed; builds and virtual boot pass, Unit PoE CAM diagnostics removal needs confirmation",
+  "source": {
+    "issue": "",
+    "pull_request": "https://github.com/m5stack/esphome-yaml/pull/141",
+    "repository": "m5stack/esphome-yaml",
+    "base_commit": "d31213bd763cfd12e660b9fed2e5445b9152e822",
+    "head_commit": "7e786decec9a77869f02bd11b9a5d30c4ab8aa51",
+    "head_repository": "parker-int64/esphome-yaml",
+    "head_branch": "main",
+    "author": "parker-int64"
+  },
+  "hardware": {},
+  "firmware": {
+    "esphome": "2026.11.3",
+    "idf": "5.5.6",
+    "atoms3r_cam": {
+      "factory_bin_size": 1380352,
+      "factory_bin_sha256": "f913aeacf26577c6bb85d726e355074148410a794b3a8ae4385df736bdd7d396",
+      "normalized_firmware_id": "0490c9e4dbafd919f51aabdf84abe5f573eacbe981a8b46fc60ae4257515ee46",
+      "ram_used": 159715,
+      "ram_total": 341760,
+      "flash_used": 1314703,
+      "flash_total": 3932160,
+      "app_size": "0x141000",
+      "ota_slot_free_percent": 67,
+      "resolution": "320x240 (QVGA)",
+      "max_fps": 10
+    },
+    "atoms3r_m12": {
+      "factory_bin_size": 1370400,
+      "factory_bin_sha256": "64ac7f7c850a61e8935abcbfd131353f32adef6ac7503e4b7320f5ee20138c15",
+      "normalized_firmware_id": "ef2eda907d43a2930fc22b078adddd7cde515a24dc05e995a67096ed90be4dda",
+      "ram_used": 151519,
+      "ram_total": 341760,
+      "flash_used": 1304755,
+      "flash_total": 3932160,
+      "app_size": "0x13e920",
+      "ota_slot_free_percent": 67,
+      "resolution": "640x480 (VGA)",
+      "max_fps": 20
+    },
+    "unit_poe_cam_w_v1_rev1": {
+      "factory_bin_size": 635296,
+      "factory_bin_sha256": "bb814cf31886dc4d49b05bdaf96f4a3348b5b2880063ca219ed61d82f654f503",
+      "ram_used": 39092,
+      "ram_total": 180736,
+      "flash_used": 569651,
+      "flash_total": 8126464,
+      "app_size": "0x8b1a0",
+      "ota_slot_free_percent": 93
+    },
+    "atoms3r_m12_baseline": {
+      "factory_bin_size": 1370400,
+      "factory_bin_sha256": "1196c4e14cbf968d572c026f149b1f0acd9de0a9a0d1ba74a5b5a1a8346ab82f",
+      "normalized_firmware_id": "86daf97cf1bf1bfb65e41f5adb00467e055cc0385fe7af84074ab67c546b5d87",
+      "ram_used": 151519,
+      "ram_total": 341760,
+      "flash_used": 1304755,
+      "flash_total": 3932160
+    }
+  },
+  "execution": {
+    "environment": "macOS arm64 host; ESPHome 2026.11.3 local venv; ESP-IDF 5.5.6; local Device Service esp32sim profiles atoms3r-cam (partial/no-display) and atoms3r-m12 (partial/no-display); live catalog has no unit-poe-cam profile",
+    "task_id": "",
+    "session_id": "af8fc7ff8ed74e2984e7883a066d2273",
+    "sessions": {
+      "atoms3r_cam_35s": "8800e6c9c9e34e488e3cf70e60395a3d",
+      "atoms3r_cam_78s": "af8fc7ff8ed74e2984e7883a066d2273",
+      "atoms3r_m12_pr": "6e3ba6e0827c421690f3c29429278262",
+      "atoms3r_m12_baseline": "a585a983f5944ceaa5110358abd22796"
+    },
+    "captured_at": "2026-12-15T08:16:00Z/2026-12-15T08:22:30Z",
+    "locale_time_zone": "CST"
+  },
+  "checks": [
+    {
+      "name": "esphome config for three changed factory configs",
+      "status": "PASS",
+      "detail": "atoms3r-cam, atoms3r-m12, unit-poe-cam-w-v1-rev1 all valid; only pre-existing provisioning AP warning on the two Wi-Fi boards",
+      "evidence": ["evidence/build-summary.txt", "evidence/config-key-facts.txt"]
+    },
+    {
+      "name": "esphome compile for three changed factory configs",
+      "status": "PASS",
+      "detail": "All three compiled with no compiler errors; memory numbers recorded in firmware section",
+      "evidence": ["evidence/build-summary.txt"]
+    },
+    {
+      "name": "CI target discovery",
+      "status": "PASS",
+      "detail": "firmware_ci.py discover --set firmware (17) and --set examples (11) both rc=0",
+      "evidence": ["evidence/ci-discovery.txt"]
+    },
+    {
+      "name": "generated boot order inspection",
+      "status": "PASS",
+      "detail": "StartupTrigger(1001) precedes IDFI2CBus(1000), GPIOSwitch(800), TemplateSelect/Number(800) and ESP32Camera(600) on both S3 boards",
+      "evidence": ["evidence/setup-order-key.txt", "evidence/config-key-facts.txt"]
+    },
+    {
+      "name": "virtual-device boot and sensor init on atoms3r-cam",
+      "status": "PASS",
+      "detail": "setup() finished; no reset; GPIO18 on_boot took 1000 ms; I2C finds 0x21; Resolution: 320x240 (QVGA); applied GC0308 settings; 78 s idle session Received 7 images in last 60s with no JPEG conversion error",
+      "evidence": ["evidence/serial-atoms3r-cam-redacted.txt", "evidence/serial-atoms3r-cam-long-redacted.txt", "evidence/virtual-device-summary.txt", "evidence/device-state-summary.json"]
+    },
+    {
+      "name": "virtual-device boot and sensor init on atoms3r-m12",
+      "status": "PASS",
+      "detail": "setup() finished; no reset; GPIO18 on_boot took 1000 ms; I2C finds 0x3C; Resolution: 640x480 (VGA); applied OV3660 settings at 640x480",
+      "evidence": ["evidence/serial-atoms3r-m12-redacted.txt", "evidence/virtual-device-summary.txt", "evidence/device-state-summary.json"]
+    },
+    {
+      "name": "OV3660 JPEG frame warnings attribution",
+      "status": "NOT RUN",
+      "detail": "Got invalid frame from camera! occurs on both PR (7 warnings) and upstream main baseline (6 warnings) in comparable sessions; attributed to esp32sim OV3660 model not producing JPEG EOI frames, not to PR",
+      "evidence": ["evidence/serial-atoms3r-m12-redacted.txt", "evidence/serial-atoms3r-m12-baseline-redacted.txt"]
+    },
+    {
+      "name": "Unit PoE CAM diagnostics entity removal before/after comparison",
+      "status": "REVIEW",
+      "detail": "IP Address, MAC Address, Restart, Safe Mode, Uptime entities and safe_mode: storage: rtc removed; config/compile still pass; needs author confirmation",
+      "evidence": ["evidence/config-key-facts.txt"]
+    },
+    {
+      "name": "virtual-device runtime for Unit PoE CAM",
+      "status": "NOT RUN",
+      "detail": "Live Device Service catalog has no unit-poe-cam profile (camera boards present: atoms3r-cam, atoms3r-m12, timercamera)"
+    },
+    {
+      "name": "hardware validation and HA/API 10 fps streaming",
+      "status": "NOT RUN",
+      "detail": "No physical boards and no Home Assistant attached; idle 0.1 fps capture only"
+    }
+  ],
+  "evidence": [
+    "evidence/build-summary.txt",
+    "evidence/ci-discovery.txt",
+    "evidence/config-key-facts.txt",
+    "evidence/setup-order-key.txt",
+    "evidence/virtual-device-summary.txt",
+    "evidence/device-state-summary.json",
+    "evidence/serial-atoms3r-cam-redacted.txt",
+    "evidence/serial-atoms3r-cam-long-redacted.txt",
+    "evidence/serial-atoms3r-m12-redacted.txt",
+    "evidence/serial-atoms3r-m12-baseline-redacted.txt"
+  ],
+  "notes": [
+    "Serial files are redacted for MAC addresses, hostnames, IPs and empty AP password value; ANSI escapes removed; raw capture size and sha256 recorded in file headers.",
+    "No upstream branch was modified, no PR comment or close action was performed before publishing this record.",
+    "Baseline M12 was built and run from upstream main d31213b with the same ESPHome 2026.11.3 environment to attribute the OV3660 invalid-frame warnings.",
+    "The repo CoreS3 BSP comment records ~70 ms per QVGA software JPEG frame; this is cited as context for the unmeasured 10 fps main-loop budget, not as an independent measurement on AtomS3R-CAM."
+  ]
+}

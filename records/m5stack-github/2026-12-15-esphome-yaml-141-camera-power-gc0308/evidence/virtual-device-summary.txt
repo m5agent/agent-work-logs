@@ -1,0 +1,27 @@
+# Virtual-device evidence summary (local Device Service, esp32sim)
+
+Live device catalog checked before claiming coverage: camera-related creatable profiles were
+atoms3r-cam (partial/no-display), atoms3r-m12 (partial/no-display), timercamera (partial/no-display).
+No unit-poe-cam profile was present in the live catalog.
+
+## atoms3r-cam PR firmware (session af8fc7ff8ed74e2984e7883a066d2273)
+- Boot reaches `setup() finished successfully!`; no reset/crash (`reset_count=0`).
+- Serial: `Setup esphome.coroutine took 1000ms`; `Setup esp32_camera took 284ms`;
+  `applied GC0308 settings`; I2C scan finds 0x21; camera reports `Resolution: 320x240 (QVGA)`.
+- device-state: gc0308 model=gc0308 address=33; QOM `/machine/board/camera` powered=true.
+- 78 s idle run: `[D][esp32_camera:321]: Received 7 images in last 60s`; no JPEG conversion errors.
+  Idle rate is configured 0.1 fps; HA/API streaming at 10 fps was not exercised.
+
+## atoms3r-m12 PR firmware
+- Boot reaches `setup() finished successfully!`; no reset/crash (`reset_count=0`).
+- Serial: `Setup esphome.coroutine took 1000ms`; `Setup esp32_camera took 364ms`;
+  `applied OV3660 settings at 640x480`; I2C scan finds 0x3C; camera reports `Resolution: 640x480 (VGA)`.
+- device-state: ov3660 model=ov3660 address=60; m5-lcd-cam auto-increment/frame-seed visible;
+  QOM `/machine/m5-lcd-cam` powered=true.
+- Idle/stream frame path logs `[W][esp32_camera:254]: Got invalid frame from camera!`.
+  The upstream main baseline firmware produces the same warning on the same profile (6 vs 7 warnings in
+  comparable runs), so it is not attributed to this PR; esp32sim's OV3660 model does not produce a JPEG
+  EOI stream for ESPHome's JPEG pixel_format path.
+
+## Unit PoE CAM
+- No virtual-device profile in the live catalog; only host-level config/compile validation was run.
