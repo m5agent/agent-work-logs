@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-15",
+  "kind": "pr_review",
+  "overall_status": "PASS",
+  "title": "m5stack/M5Unit-8Angle #4: send STOP after register address before read",
+  "source": {
+    "pull_request": "https://github.com/m5stack/M5Unit-8Angle/pull/4",
+    "repository": "m5stack/M5Unit-8Angle",
+    "base_branch": "main",
+    "base_commit": "54515d5cff26fb1ec6b2bbaab8311883a3a53238",
+    "head_commit": "3b606e92b143cede2893c36b15b7ea2962548abf",
+    "author": "allen1279960730",
+    "state": "open",
+    "language": "en",
+    "comments_before": 0,
+    "original_driver_commit": "8811e4898fdd5988a74fb93b1d6ddc4be264973a",
+    "firmware_repository": "m5stack/M5Unit-8Angle-Internal-FW",
+    "firmware_commit": "26957170dfe2cda158fdfaa33c99324ff3daabfe"
+  },
+  "hardware": {
+    "status": "NOT RUN",
+    "reason": "No physical Unit-8Angle on this host; no bus waveform or electrical measurement."
+  },
+  "firmware": {
+    "pr_head_build_sha256": "3cad6e755e3d866fbe7700772651d1ea1ff17a0bb42c7d63a312ba92755d4b5e",
+    "base_main_build_sha256": "1af2f019ac0db9c2b6dc140ba0eb47119005bbdeafb8423e23d956b77c9b7284",
+    "toolchain": "arduino-cli, esp32:esp32 3.3.13, FQBN esp32:esp32:m5stack_cores3"
+  },
+  "execution": {
+    "environment": "macOS host, arduino-cli, local Device Service esp32sim runtime with cores3 + 8angle Unit model on PORT.A at 0x43",
+    "task_id": "",
+    "session_id": "not recorded in public evidence"
+  },
+  "checks": [
+    {
+      "name": "virtual_device_pr4_core3_8angle",
+      "status": "PASS",
+      "evidence": "evidence/virtual-pr4-serial.log",
+      "detail": "begin=1, version=0x01, digital=0x01, ADC12 ch0..7=100/800/1000/1500/2000/2500/3000/3500, ADC8 ch0=10, LED write returns 1"
+    },
+    {
+      "name": "virtual_device_base_main_control",
+      "status": "PASS",
+      "evidence": "evidence/virtual-main-serial.log",
+      "detail": "Identical serial output with repeated-START build; the 8angle model does not distinguish STOP vs repeated START, so virtual device cannot show the real firmware difference"
+    },
+    {
+      "name": "wire_semantics",
+      "status": "PASS",
+      "evidence": "evidence/wire-semantics.txt",
+      "detail": "arduino-esp32 3.3.13: endTransmission(false) only sets nonStop, requestFrom uses i2cWriteReadNonStop; endTransmission(true) sends write with STOP then requestFrom uses i2cRead"
+    },
+    {
+      "name": "firmware_i2c_flow",
+      "status": "PASS",
+      "evidence": "evidence/firmware-i2c-excerpts.txt",
+      "detail": "Internal firmware prepares tx_buffer in i2c1_receive_callback reached from STOP/listen-complete callbacks; repeated START leaves HAL in BUSY_RX and address event only clears ADDR"
+    },
+    {
+      "name": "original_driver_history",
+      "status": "PASS",
+      "evidence": "evidence/pr4.diff",
+      "detail": "Original 8811e48 used endTransmission() (STOP); 54515d5 changed it to false; PR head restores true"
+    },
+    {
+      "name": "physical_hardware_validation",
+      "status": "NOT RUN",
+      "detail": "No physical Unit-8Angle; no bus capture or electrical check"
+    },
+    {
+      "name": "live_unit_inputs_and_visual_led",
+      "status": "NOT RUN",
+      "detail": "Unit fixtures fixed at session creation; LED visual output and address persistence not exercised"
+    }
+  ],
+  "evidence": [
+    "evidence/pr-4.json",
+    "evidence/pr4.diff",
+    "evidence/wire-semantics.txt",
+    "evidence/firmware-i2c-excerpts.txt",
+    "evidence/virtual-pr4-serial.log",
+    "evidence/virtual-main-serial.log",
+    "evidence/virtual-device-summary.md",
+    "evidence/reply.md"
+  ],
+  "notes": [
+    "No blocking defect found at PR head 3b606e92b143cede2893c36b15b7ea2962548abf.",
+    "The emulator 8angle model accepts both transaction forms; STOP-vs-repeated-START correctness is supported by Unit firmware source analysis, while the virtual-device run only confirms the STOP path functions.",
+    "PR left OPEN; no code pushed to m5stack repositories; one English reply posted."
+  ]
+}

@@ -1,0 +1,229 @@
+# M5Unit-8Angle-Internal-FW @ 26957170dfe2cda158fdfaa33c99324ff3daabfe
+
+## Core/i2c_ex/i2c_ex.c:44-96
+    44	void HAL_I2C_AddrCallback(I2C_HandleTypeDef *hi2c, uint8_t TransferDirection, uint16_t AddrMatchCode) {
+    45		if (hi2c->Instance == hi2c1.Instance) {
+    46			hi2c->State = HAL_I2C_STATE_READY;
+    47			i2c1_addr_req_callback(TransferDirection);
+    48			if (TransferDirection == I2C_WRITE_OPERATION) {
+    49				HAL_I2C_Slave_Receive_IT(hi2c, (uint8_t *)rx_buffer, I2C_RECEIVE_BUFFER_LEN);
+    50			}
+    51			else {
+    52				HAL_I2C_Slave_Transmit_IT(hi2c, (uint8_t *)tx_buffer, tx_len);
+    53	      tx_state = 1;
+    54			}
+    55	    __HAL_I2C_CLEAR_FLAG(hi2c, I2C_FLAG_ADDR);
+    56			HAL_I2C_EnableListen_IT(&hi2c1);
+    57		}
+    58	}
+    59	
+    60	// read finish will callback
+    61	void HAL_I2C_ListenCpltCallback(I2C_HandleTypeDef *hi2c) {
+    62		if (hi2c->Instance == hi2c1.Instance) {
+    63	
+    64	    if (tx_state != 1) {
+    65	      i2c1_receive_callback((uint8_t *)&rx_buffer[0], I2C_RECEIVE_BUFFER_LEN - hi2c->XferSize);
+    66	    }
+    67	    tx_state = 0;
+    68			HAL_I2C_EnableListen_IT(&hi2c1);
+    69		}
+    70	}
+    71	
+    72	// write finish will callback
+    73	void HAL_I2C_SlaveRxCpltCallback(I2C_HandleTypeDef *hi2c) {
+    74		if (hi2c->Instance == hi2c1.Instance) {
+    75			i2c1_receive_callback((uint8_t *)&rx_buffer[0], I2C_RECEIVE_BUFFER_LEN);
+    76			HAL_I2C_EnableListen_IT(&hi2c1);
+    77		}
+    78	}
+    79	
+    80	// write finish will callback
+    81	void HAL_I2C_SlaveTxCpltCallback(I2C_HandleTypeDef *hi2c) {
+    82		if (hi2c->Instance == hi2c1.Instance) {
+    83	    tx_state = 0;
+    84			HAL_I2C_EnableListen_IT(&hi2c1);
+    85		}
+    86	}
+    87	
+    88	void HAL_I2C_ErrorCallback(I2C_HandleTypeDef *hi2c) {
+    89	
+    90	  if (hi2c->Instance == hi2c1.Instance) {
+    91			HAL_I2C_EnableListen_IT(&hi2c1);
+    92			__HAL_I2C_GENERATE_NACK(&hi2c1);
+    93		}
+    94	}
+    95	
+
+## Core/Src/main.c:128-177
+   128	void i2c1_receive_callback(uint8_t *rx_data, uint16_t len) 
+   129	{
+   130		if(len == 1 && (rx_data[0] >= FROM_16BIT_REG & rx_data[0] <= TO_16BIT_REG)) 
+   131		{
+   132			i2c1_set_send_data((uint8_t *)&CmpltAdcValue16[(rx_data[0]/2)], 2);
+   133		} 
+   134		else if(len == 1 && (rx_data[0] >= FROM_8BIT_REG & rx_data[0] <= TO_8BIT_REG)) 
+   135		{
+   136			i2c1_set_send_data((uint8_t *)&CmpltAdcValue8[(rx_data[0] - 0x10)], 1);
+   137	  } 
+   138		else if(len == 1 && (rx_data[0] == SWITCH_REG)) 
+   139		{
+   140			i2c1_set_send_data((uint8_t *)&ucPressState, 1);
+   141	  } 
+   142		else if (len > 1 && (rx_data[0] >= FROM_RGB_REG & rx_data[0] <= TO_RGB_REG)) 
+   143		{
+   144			if(len == 2)
+   145			{
+   146				neopixel_set_single_color(((rx_data[0] - FROM_RGB_REG)/4),(rx_data[1]),((rx_data[0] - FROM_RGB_REG)%4));
+   147				neopixel_show();
+   148			}
+   149			else
+   150			{
+   151				neopixel_set_color(((rx_data[0] - FROM_RGB_REG)/4), ((rx_data[1] << 24) | (rx_data[2] << 16) | (rx_data[3] << 8) | rx_data[4]));
+   152				neopixel_show();
+   153			}
+   154	  }
+   155		else if (len > 1 && (rx_data[0] == 0xFF)) 
+   156		{
+   157	    if (len == 2) {
+   158	      if (rx_data[1] > 0 & rx_data[1] < 128) {
+   159	        i2c_address[0] = rx_data[1];
+   160	        i2c_address_write_to_flash();
+   161	        user_i2c_init();
+   162	      }
+   163	    }
+   164	  }  
+   165		else if (len == 1 && (rx_data[0] == 0xFF)) 
+   166		{
+   167	    if (i2c_address != 0)
+   168	      i2c1_set_send_data(i2c_address, 1);
+   169	  }  
+   170	  else if (len == 1 && (rx_data[0] == 0xFE))
+   171	  {
+   172	    i2c1_set_send_data((uint8_t *)&fm_version, 1);
+   173	  }     
+   174	}
+   175	
+   176	
+   177	long map(long x, long in_min, long in_max, long out_min, long out_max) {
+
+## Drivers/STM32F0xx_HAL_Driver/Src/stm32f0xx_hal_i2c.c:4190-4215
+  4190	HAL_StatusTypeDef HAL_I2C_EnableListen_IT(I2C_HandleTypeDef *hi2c)
+  4191	{
+  4192	  if (hi2c->State == HAL_I2C_STATE_READY)
+  4193	  {
+  4194	    hi2c->State = HAL_I2C_STATE_LISTEN;
+  4195	    hi2c->XferISR = I2C_Slave_ISR_IT;
+  4196	
+  4197	    /* Enable the Address Match interrupt */
+  4198	    I2C_Enable_IRQ(hi2c, I2C_XFER_LISTEN_IT);
+  4199	
+  4200	    return HAL_OK;
+  4201	  }
+  4202	  else
+  4203	  {
+  4204	    return HAL_BUSY;
+  4205	  }
+  4206	}
+  4207	
+  4208	/**
+  4209	  * @brief  Disable the Address listen mode with Interrupt.
+  4210	  * @param  hi2c Pointer to a I2C_HandleTypeDef structure that contains
+  4211	  *                the configuration information for the specified I2C
+  4212	  * @retval HAL status
+  4213	  */
+  4214	HAL_StatusTypeDef HAL_I2C_DisableListen_IT(I2C_HandleTypeDef *hi2c)
+  4215	{
+
+## stm32f0xx_hal_i2c.c I2C_Slave_ISR_IT ADDR branch and I2C_ITAddrCplt listen check
+  4815	  else if ((I2C_CHECK_FLAG(tmpITFlags, I2C_FLAG_ADDR) != RESET) && (I2C_CHECK_IT_SOURCE(ITSources, I2C_IT_ADDRI) != RESET))
+  4816	  {
+  4817	    I2C_ITAddrCplt(hi2c, tmpITFlags);
+  4818	  }
+  4819	  else if ((I2C_CHECK_FLAG(tmpITFlags, I2C_FLAG_TXIS) != RESET) && (I2C_CHECK_IT_SOURCE(ITSources, I2C_IT_TXI) != RESET))
+  4820	  {
+  4821	    /* Write data to TXDR only if XferCount not reach "0" */
+  4822	    /* A TXIS flag can be set, during STOP treatment      */
+  4823	    /* Check if all Datas have already been sent */
+  4824	    /* If it is the case, this last write in TXDR is not sent, correspond to a dummy TXIS event */
+  4825	    if (hi2c->XferCount > 0U)
+  4826	    {
+  4827	      /* Write data to TXDR */
+  4828	      hi2c->Instance->TXDR = *hi2c->pBuffPtr;
+  4829	
+  4830	      /* Increment Buffer pointer */
+  5245	        slaveaddrcode = ownadd1code;
+  5246	        hi2c->AddrEventCount++;
+  5247	        if (hi2c->AddrEventCount == 2U)
+  5248	        {
+  5249	          /* Reset Address Event counter */
+  5250	          hi2c->AddrEventCount = 0U;
+  5251	
+  5252	          /* Clear ADDR flag */
+  5253	          __HAL_I2C_CLEAR_FLAG(hi2c, I2C_FLAG_ADDR);
+  5254	
+  5255	          /* Process Unlocked */
+  5256	          __HAL_UNLOCK(hi2c);
+  5257	
+  5258	          /* Call Slave Addr callback */
+  5259	#if (USE_HAL_I2C_REGISTER_CALLBACKS == 1)
+  5260	          hi2c->AddrCallback(hi2c, transferdirection, slaveaddrcode);
+  5261	#else
+  5262	          HAL_I2C_AddrCallback(hi2c, transferdirection, slaveaddrcode);
+  5263	#endif /* USE_HAL_I2C_REGISTER_CALLBACKS */
+  5264	        }
+  5265	      }
+
+## stm32f0xx_hal_i2c.c:4190-4206 HAL_I2C_EnableListen_IT (only READY -> LISTEN)
+  4190	HAL_StatusTypeDef HAL_I2C_EnableListen_IT(I2C_HandleTypeDef *hi2c)
+  4191	{
+  4192	  if (hi2c->State == HAL_I2C_STATE_READY)
+  4193	  {
+  4194	    hi2c->State = HAL_I2C_STATE_LISTEN;
+  4195	    hi2c->XferISR = I2C_Slave_ISR_IT;
+  4196	
+  4197	    /* Enable the Address Match interrupt */
+  4198	    I2C_Enable_IRQ(hi2c, I2C_XFER_LISTEN_IT);
+  4199	
+  4200	    return HAL_OK;
+  4201	  }
+  4202	  else
+  4203	  {
+  4204	    return HAL_BUSY;
+  4205	  }
+  4206	}
+
+## stm32f0xx_hal_i2c.c:5232-5234 I2C_ITAddrCplt listen-state gate
+  5232	  /* In case of Listen state, need to inform upper layer of address match code event */
+  5233	  if (((uint32_t)hi2c->State & (uint32_t)HAL_I2C_STATE_LISTEN) == (uint32_t)HAL_I2C_STATE_LISTEN)
+  5234	  {
+  5235	    transferdirection = I2C_GET_DIR(hi2c);
+  5236	    slaveaddrcode     = I2C_GET_ADDR_MATCH(hi2c);
+  5237	    ownadd1code       = I2C_GET_OWN_ADDRESS1(hi2c);
+  5238	    ownadd2code       = I2C_GET_OWN_ADDRESS2(hi2c);
+  5239	
+  5240	    /* If 10bits addressing mode is selected */
+
+## stm32f0xx_hal_i2c.c:5300-5310 non-listen address event only clears ADDR
+  5300	  }
+  5301	  /* Else clear address flag only */
+  5302	  else
+  5303	  {
+  5304	    /* Clear ADDR flag */
+  5305	    __HAL_I2C_CLEAR_FLAG(hi2c, I2C_FLAG_ADDR);
+  5306	
+  5307	    /* Process Unlocked */
+  5308	    __HAL_UNLOCK(hi2c);
+  5309	  }
+  5310	}
+
+## stm32f0xx_hal_i2c.h:109-118 slave state enum values
+   109	{
+   110	  HAL_I2C_STATE_RESET             = 0x00U,   /*!< Peripheral is not yet Initialized         */
+   111	  HAL_I2C_STATE_READY             = 0x20U,   /*!< Peripheral Initialized and ready for use  */
+   112	  HAL_I2C_STATE_BUSY              = 0x24U,   /*!< An internal process is ongoing            */
+   113	  HAL_I2C_STATE_BUSY_TX           = 0x21U,   /*!< Data Transmission process is ongoing      */
+   114	  HAL_I2C_STATE_BUSY_RX           = 0x22U,   /*!< Data Reception process is ongoing         */
+   115	  HAL_I2C_STATE_LISTEN            = 0x28U,   /*!< Address Listen Mode is ongoing            */
+   116	  HAL_I2C_STATE_BUSY_TX_LISTEN    = 0x29U,   /*!< Address Listen Mode and Data Transmission
+   117	                                                 process is ongoing                         */
+   118	  HAL_I2C_STATE_BUSY_RX_LISTEN    = 0x2AU,   /*!< Address Listen Mode and Data Reception

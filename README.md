@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [Unit-8Angle PR #4 STOP-before-read 复核](records/m5unit-8angle/2026-12-15-pr4-stop-before-read/README.md)
 - [AtomS3R-CAM/M12 相机上电与 GC0308 默认值复核](records/m5stack-github/2026-12-15-esphome-yaml-141-camera-power-gc0308/README.md)
 - [Unit ByteSwitch / ByteButton 组件评审](records/m5stack-github/2026-12-15-esphome-pr-10-unit-byte/README.md)
 - [DogWalk 竖屏视频播放与分享卡片验证](records/dogwalk/2026-12-15-video-playback/README.md)

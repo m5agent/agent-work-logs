@@ -1,0 +1,65 @@
+# arduino-esp32 3.3.13 libraries/Wire/src/Wire.cpp
+
+## endTransmission(bool sendStop), lines 445-476
+   445	uint8_t TwoWire::endTransmission(bool sendStop) {
+   446	#if SOC_I2C_SUPPORT_SLAVE
+   447	  if (is_slave) {
+   448	    log_e("Bus is in Slave Mode");
+   449	    return 4;
+   450	  }
+   451	#endif /* SOC_I2C_SUPPORT_SLAVE */
+   452	  if (txBuffer == NULL) {
+   453	    log_e("NULL TX buffer pointer");
+   454	    return 4;
+   455	  }
+   456	  esp_err_t err = ESP_OK;
+   457	  if (sendStop) {
+   458	    err = i2cWrite(num, txAddress, txBuffer, txLength, _timeOutMillis);
+   459	#if !CONFIG_DISABLE_HAL_LOCKS
+   460	    currentTaskHandle = NULL;
+   461	    //release lock
+   462	    xSemaphoreGive(lock);
+   463	#endif
+   464	  } else {
+   465	    //mark as non-stop
+   466	    nonStop = true;
+   467	  }
+   468	  switch (err) {
+   469	    case ESP_OK:            return 0;
+   470	    case ESP_FAIL:          return 2;
+   471	    case ESP_ERR_NOT_FOUND: return 2;
+   472	    case ESP_ERR_TIMEOUT:   return 5;
+   473	    default:                break;
+   474	  }
+   475	  return 4;
+   476	}
+
+## requestFrom(uint8_t,size_t,bool), lines 512-539
+   512	    log_e("Requested %zu bytes but the buffer holds only %zu", size, bufferSize);
+   513	    log_e("Set the buffer size with TwoWire::setBufferSize() before begin().");
+   514	    log_e("Set the buffer size with Wire.setBufferSize() before begin().");
+   515	    size = bufferSize;  // limit to the buffer size
+   516	  }
+   517	  if (nonStop) {
+   518	    if (address != txAddress) {
+   519	      log_e("Unfinished Repeated Start transaction! Expected address do not match! %u != %u", address, txAddress);
+   520	#if !CONFIG_DISABLE_HAL_LOCKS
+   521	      currentTaskHandle = NULL;
+   522	      //release lock
+   523	      xSemaphoreGive(lock);
+   524	#endif
+   525	      return 0;
+   526	    }
+   527	    nonStop = false;
+   528	    rxIndex = 0;
+   529	    rxLength = 0;
+   530	    err = i2cWriteReadNonStop(num, address, txBuffer, txLength, rxBuffer, size, _timeOutMillis, &rxLength);
+   531	    if (err) {
+   532	      log_e("i2cWriteReadNonStop returned Error %d", err);
+   533	    }
+   534	  } else {
+   535	    rxIndex = 0;
+   536	    rxLength = 0;
+   537	    err = i2cRead(num, address, rxBuffer, size, _timeOutMillis, &rxLength);
+   538	    if (err) {
+   539	      log_e("i2cRead returned Error %d", err);
