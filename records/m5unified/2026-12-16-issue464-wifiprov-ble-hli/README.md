@@ -58,6 +58,11 @@
 - `evidence/session-summary.json`：两次虚拟设备会话的脱敏摘要
 - `evidence/issue-thread.md`：条目元数据与作者环境
 
+## 已发布回复
+
+- <https://github.com/m5stack/M5Unified/issues/464#issuecomment-7772165315>（1 条，英文；Issue 仍 `OPEN`，未关闭、未 push 上游、未改他人仓库）
+- 回复中引用的公开记录：commit `37752b14ae65190909184f2a82e1b19f4a1dde5d`；回复原文见 `evidence/reply.md`
+
 ## 未覆盖项
 
 - 实机 M5StickS3 与真实手机 BLE 配网全流程：`NOT RUN`（仅虚拟设备）。
