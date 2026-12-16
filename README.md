@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [M5GFX #466 StopWatch 冷启动 M5.begin() 过早导致黑屏复核](records/m5gfx/2026-12-17-issue466-stopwatch-ioe1-cold-boot/README.md)
 - [esphome-yaml #143 GC0308 AGC 增益修复与语音配置升级复核](records/m5stack-github/2026-12-16-esphome-yaml-143-gc0308-gain-voice-bump/README.md)
 - [esphome-yaml #142 CI 条件构建与手动发布复核](records/m5stack-github/2026-12-16-esphome-yaml-142-ci-workflow/README.md)
 - [M5HAL #5 CI 跟踪 M5Utility main 与同步 commit 复核](records/m5stack-github/2026-12-16-m5hal-pr-5-ci-m5utility-main/README.md)

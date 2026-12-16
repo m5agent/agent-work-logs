@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-17",
+  "kind": "issue",
+  "overall_status": "PARTIAL",
+  "title": "M5GFX #466: StopWatch cold-boot black display when M5.begin() runs before IOE1 is ready",
+  "source": {
+    "issue": "https://github.com/m5stack/M5GFX/issues/466",
+    "pull_request": "",
+    "repository": "m5stack/M5GFX",
+    "base_commit": "fcb8c9705f3dde43584fa2d071e2e93cf5cd801f",
+    "tag_checked": "0.3.1 (504242a08f9f0518455596316cd83e92c66aeb10)",
+    "author": "patrickaes",
+    "language": "en",
+    "state_at_run": "OPEN, 0 comments"
+  },
+  "hardware": {},
+  "firmware": {
+    "kind": "arduino-merged",
+    "sha256": "c781b0e14bd0ecc821bc62ebadbd5b0bb299502ab75ddfdec9ca0866702b989c",
+    "size": 16777216,
+    "toolchain": "arduino-cli 1.6.0 / esp32:esp32 3.3.13",
+    "libraries": "M5GFX 0.3.1 (504242a) + M5Unified 0.3.1 (fb20bf9)",
+    "probe": "code/min_sketch.ino"
+  },
+  "execution": {
+    "environment": "macOS arm64; local Device Service stopwatch profile, runtime=esp32sim (CO5300 466x466, M5PM1 + M5IOE1 register model)",
+    "task_id": "",
+    "session_id": "e1baaef2942c4c79ae06dc2a94e7af37"
+  },
+  "checks": [
+    {
+      "id": "source-500ms-wait",
+      "status": "PASS",
+      "detail": "M5GFX 0.3.1 and develop both contain ops::i2c_wait_ready(1, 500, 1) in stopwatch_power_on (pmic_ops.hpp:100) followed by IOE1 writes and reset pulse"
+    },
+    {
+      "id": "timeout-retained-board",
+      "status": "PASS",
+      "detail": "prepare_power() is called with retain_confirmed_board=true; on timeout it sets prepared_power_failed, logs ESP_LOGW 'power_on stopped after board confirmation', and continues (prepare.inl:262-275)"
+    },
+    {
+      "id": "no-recovery-api",
+      "status": "PASS",
+      "detail": "M5GFX::init_impl() returns early when getBoard() is known (0.3.1 M5GFX.cpp:899, develop :908); no public API to rerun stopwatch_power_on"
+    },
+    {
+      "id": "host-500ms-boundary",
+      "status": "PASS",
+      "detail": "test_pm1_member_boot_wait asserts ready_at 0/230/499 ms ok and 500/501 ms timeout at op index 5; sh test/board_detect/run.sh: 34/34 passed on both 0.3.1 and develop"
+    },
+    {
+      "id": "virtual-device-normal-power-path",
+      "status": "PASS",
+      "detail": "stopwatch esp32sim cold boot of 0.3.1 minimal sketch: RESET_REASON=1, M5_BEGIN_MS=649, BOARD=30, PANEL_NULL=0, W=468 H=468, DRAWN; frame shows hello"
+    },
+    {
+      "id": "virtual-device-timeout-reproduction",
+      "status": "NOT RUN",
+      "detail": "stopwatch esp32sim M5IOE1 model ACKs immediately after power-on and does not model a cold-boot readiness delay, so the >500 ms timeout cannot be triggered"
+    },
+    {
+      "id": "physical-cold-boot-timing",
+      "status": "NOT RUN",
+      "detail": "no physical StopWatch on this host; author's ~680 ms first ACK and 180 ms threshold are cited, not re-measured"
+    },
+    {
+      "id": "proposed-fix",
+      "status": "NOT RUN",
+      "detail": "raising the timeout and/or retrying/reporting failure was not implemented or tested"
+    }
+  ],
+  "evidence": [
+    "evidence/serial-esp32sim-v031.txt",
+    "evidence/frame-esp32sim-v031.png",
+    "evidence/host-tests-031.txt",
+    "evidence/host-tests-develop.txt",
+    "evidence/source-excerpts.txt",
+    "code/min_sketch.ino",
+    "code/run_stopwatch.py"
+  ],
+  "notes": [
+    "Virtual-device validation confirms only the normal immediate-ACK power path; the reported cold-boot timeout mechanism is code-level verification plus the author's hardware data.",
+    "Existing ESP_LOGW on the retained power_on failure path means a warning exists, but it does not prevent adopting the unpowered panel."
+  ]
+}

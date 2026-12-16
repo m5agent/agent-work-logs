@@ -1,0 +1,164 @@
+M5GFX 0.3.1 504242a08f9f0518455596316cd83e92c66aeb10
+  static constexpr ops::op_t stopwatch_power_on[] = {
+    ops::i2c_write8(0, 0x09, 0x00), ops::i2c_write8(0, 0x0A, 0x00),
+    ops::i2c_bit_on(0, 0x06, 0x17),
+    ops::gpio_set_mode(39, ops::gpio_mode_t::output), ops::gpio_write_high(39),
+    // IOE1 boots later than PM1. This power-stage wait starts a relative
+    // 500 ms deadline for new probes; an in-flight I2C call may overrun it.
+    ops::i2c_wait_ready(1, 500, 1),
+    ops::i2c_write8(1, 0x23, 0x00),
+    // Leave G1 unchanged until the touch model selects the USB destination.
+    ops::i2c_bit_off(1, 0x13, 0x9C),
+    ops::i2c_bit_on(1, 0x03, 0x9C), ops::i2c_bit_on(1, 0x05, 0x98),
+    ops::delay_ms(10), ops::i2c_bit_off(1, 0x05, 0x18), ops::delay_ms(8),
+    ops::i2c_bit_on(1, 0x05, 0x18), ops::delay_ms(2),
+    ops::i2c_bit_off(1, 0x14, 0x02), ops::i2c_bit_on(1, 0x04, 0x02),
+    ops::i2c_bit_off(1, 0x06, 0x02),
+  };
+
+--- prepare.inl 255-275
+                                                            variant->power_on,
+                                                            desc.op_gpio_pins,
+                                                            &retry_policy);
+    // A powered panel held in reset is released by this list, even when the list
+    // stops later, so a reload may be running when it is next observed.
+    if (reset_was_low && !power_was_off && (desc.reset.flags & reset_panel_reload))
+    { prepare_detail::panel_reload().reset_seen = true; }
+    if (power_result.status != ops::op_status_t::ok)
+    {
+      if (!retain_confirmed_board) { return false; }
+      // This flag is set-only and has the same lifetime as prepared_power.
+      result.prepared |= prepared_power_failed;
+      // Detection has already identified the board. Power/IOE writes
+      // are post-identification setup, so a partial hardware failure must not
+      // turn the confirmed board into a different model; stop the list, warn,
+      // and let construction report whatever hardware remains usable.
+      ESP_LOGW("board_detect",
+               "power_on stopped after board confirmation: op=%u status=%u native=%d",
+               static_cast<unsigned>(power_result.failed_index),
+               static_cast<unsigned>(power_result.status), 0);
+    }
+
+--- M5GFX.cpp 895-905
+  bool M5GFX::init_impl(bool use_reset, bool use_clear)
+  {
+    _detect_started = true;
+    _board_candidate = board_t::board_unknown;
+    if (getBoard() != board_t::board_unknown)
+    {
+      _detected_board = _fixed_board != board_t::board_unknown ? _fixed_board : getBoard();
+      return true;
+    }
+
+    _detected_board = board_t::board_unknown;
+
+--- ops.inl 93-125
+      else if (kind == op_kind_t::i2c_wait_ready)
+      {
+        const auto& device = devices[op_access_t::dev(operation)];
+        const auto started = io::millis();
+        const auto deadline = started + op_access_t::timeout(operation);
+        for (;;)
+        {
+          const auto now = io::millis();
+          const auto remaining = static_cast<std::int32_t>(deadline - now) > 0
+                               ? deadline - now : 0;
+          const auto wire_timeout = device.wire_timeout_ms == 0
+                                  ? remaining
+                                  : (device.wire_timeout_ms < remaining
+                                     ? device.wire_timeout_ms : remaining);
+          // Do not start another fixed-time I2C transaction at the deadline.
+          // An in-flight call can overrun: about 26 ms on hardware, or tens
+          // of milliseconds with SCL stuck in software I2C.
+          if (wire_timeout != 0
+           && io::i2c_ack(io_port(ports, port_count, device), device.addr, device.freq_hz, true))
+          {
+            if (wait_ready_finished)
+            { wait_ready_finished(device, io::millis() - started, true); }
+            break;
+          }
+          if (static_cast<std::int32_t>(io::millis() - deadline) >= 0)
+          {
+            if (wait_ready_finished)
+            { wait_ready_finished(device, io::millis() - started, false); }
+            return result(op_status_t::timeout, i);
+          }
+          const auto left = deadline - io::millis();
+          const auto interval = op_access_t::interval(operation);
+          io::delay_ms(interval < left ? interval : left);
+
+--- ops_host.cpp 508-528
+    bdops::list(pmicops::stopwatch_power_on), bdops::list(pmicops::papermono_power_on)
+  };
+  for (const auto& sequence : sequences)
+  {
+    for (unsigned ready_at : { 0u, 230u, 499u, 500u, 501u })
+    {
+      fake_t fake;
+      fake.check_ioe_wait = true;
+      fake.ioe_ready_at = ready_at;
+      const auto result = bdops::run_ops(ports, 1, pmicops::pm1_family_devices, 2,
+                                        sequence.data, sequence.size, scope, nullptr,
+                                        wait_finished);
+      const bool success = ready_at < 500;
+      assert((result.status == bdops::op_status_t::ok) == success);
+      assert(fake.wait_notifications == 1 && fake.wait_succeeded == success);
+      assert(fake.wait_elapsed == (success ? ready_at : 500));
+      // PM1 writes precede the wait; no IOE1 access precedes readiness.
+      assert(fake.writes.size() == (success ? (sequence.data == pmicops::stopwatch_power_on ? 12u : 11u) : 3u));
+      if (!success) { assert(result.status == bdops::op_status_t::timeout && result.failed_index == 5); }
+    }
+  }
+
+--- M5Unified 0.3.1 fb20bf98cf73416bf15e004cd4b2237972900f7d M5Unified.inl 2041-2060
+    case board_t::board_M5StopWatch:
+      m5gfx::pinMode(GPIO_NUM_1, m5gfx::pin_mode_t::input);
+      m5gfx::pinMode(GPIO_NUM_2, m5gfx::pin_mode_t::input);
+      // M5IOE1 PIN4: display power
+      {
+        auto& ioe1 = getIOExpander(0);
+        ioe1.setHighImpedance(M5IOE1_Class::gpio4, false);
+        ioe1.setDirection(M5IOE1_Class::gpio4, true);
+        ioe1.digitalWrite(M5IOE1_Class::gpio4, true);
+      }
+      // M5IOE1_G3 codec power / M5IOE1_G10 PA
+      {
+        auto& ioe1 = getIOExpander(0);
+        ioe1.setHighImpedance(M5IOE1_Class::gpio3, false);
+        ioe1.setHighImpedance(M5IOE1_Class::gpio10, false);
+        ioe1.setDirection(M5IOE1_Class::gpio3, true);
+        ioe1.setDirection(M5IOE1_Class::gpio10, true);
+        ioe1.digitalWrite(M5IOE1_Class::gpio3, false);
+        ioe1.digitalWrite(M5IOE1_Class::gpio10, false);
+      }
+
+--- develop fcb8c9705f3dde43584fa2d071e2e93cf5cd801f pmic_ops.hpp 94-109
+  static constexpr ops::op_t stopwatch_power_on[] = {
+    ops::i2c_write8(0, 0x09, 0x00), ops::i2c_write8(0, 0x0A, 0x00),
+    ops::i2c_bit_on(0, 0x06, 0x17),
+    ops::gpio_set_mode(39, ops::gpio_mode_t::output), ops::gpio_write_high(39),
+    // IOE1 boots later than PM1. This power-stage wait starts a relative
+    // 500 ms deadline for new probes; an in-flight I2C call may overrun it.
+    ops::i2c_wait_ready(1, 500, 1),
+    ops::i2c_write8(1, 0x23, 0x00),
+    // Leave G1 unchanged until the touch model selects the USB destination.
+    ops::i2c_bit_off(1, 0x13, 0x9C),
+    ops::i2c_bit_on(1, 0x03, 0x9C), ops::i2c_bit_on(1, 0x05, 0x98),
+    ops::delay_ms(10), ops::i2c_bit_off(1, 0x05, 0x18), ops::delay_ms(8),
+    ops::i2c_bit_on(1, 0x05, 0x18), ops::delay_ms(2),
+    ops::i2c_bit_off(1, 0x14, 0x02), ops::i2c_bit_on(1, 0x04, 0x02),
+    ops::i2c_bit_off(1, 0x06, 0x02),
+  };
+
+--- develop M5GFX.cpp 904-912
+  bool M5GFX::init_impl(bool use_reset, bool use_clear)
+  {
+    _detect_started = true;
+    _board_candidate = board_t::board_unknown;
+    if (getBoard() != board_t::board_unknown)
+    {
+      _detected_board = _fixed_board != board_t::board_unknown ? _fixed_board : getBoard();
+      return true;
+    }
+
+    _detected_board = board_t::board_unknown;
