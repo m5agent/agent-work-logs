@@ -1,0 +1,35 @@
+# Source facts (captured 2026-12-16)
+
+## M5Stack Arduino core 3.3.10-a
+m5stack/hardware/esp32/3.3.10-a/libraries/WiFiProv/library.properties: version=3.3.10
+m5stack/hardware/esp32/3.3.10-a/cores/esp32/esp32-hal-misc.c:349-355
+  bool userOverriddenBtInUse = ((void *)btInUse != (void *)_btInUse_default);
+  if (!btClassicInUse() && !(userOverriddenBtInUse && btInUse())) {
+    btMemRelease(BT_MODE_CLASSIC_BT);
+  }
+  if (!bleInUse() && !(userOverriddenBtInUse && btInUse())) {
+    btMemRelease(BT_MODE_BLE);
+  }
+
+m5stack/hardware/esp32/3.3.10-a/cores/esp32/esp32-hal-bt.c:22,52-54
+bool _bleLibraryInUse = false;
+__attribute__((weak)) bool bleInUse(void) {
+  return _bleLibraryInUse;
+}
+
+m5stack/hardware/esp32/3.3.10-a/cores/esp32/esp32-hal-alloc-ble-mem.h constructor
+#endif
+
+// Flag defined in esp32-hal-bt.c, set by constructors when BLE libraries are linked
+extern bool _bleLibraryInUse;
+
+// Constructor runs before app_main(), setting the flag if any BLE library is used.
+// Multiple libraries including this header just set the same flag to true.
+__attribute__((constructor)) static void _setBleLibraryInUse(void) {
+  _bleLibraryInUse = true;
+}
+
+#ifdef __cplusplus
+
+## Espressif arduino-esp32 core 3.3.13 WiFiProv.cpp includes
+32:#include <esp32-hal-alloc-ble-mem.h>

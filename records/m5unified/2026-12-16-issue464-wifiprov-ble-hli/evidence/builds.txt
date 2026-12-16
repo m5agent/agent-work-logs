@@ -1,0 +1,43 @@
+# Build / runtime environment (captured 2026-12-16 UTC)
+
+host: macOS arm64
+arduino-cli: 1.6.0
+board package: m5stack:esp32 3.3.10-a (platform file m5stack-3.3.10-a.zip)
+board package WiFiProv library version: 3.3.10
+toolchain: m5stack:esp-x32 2601
+comparison source: esp32:esp32 3.3.13 (WiFiProv.cpp contains the upstream fix)
+reference source (author's working comparison, not built locally):
+  espressif/arduino-esp32 tag 2.0.18 (no bleInUse / btMemRelease / alloc-ble-mem mechanism)
+
+FQBN:
+  m5stack:esp32:m5stack_sticks3:CDCOnBoot=cdc,PartitionScheme=huge_app,PSRAM=opi
+
+Compile command:
+  arduino-cli compile -b "m5stack:esp32:m5stack_sticks3:CDCOnBoot=cdc,PartitionScheme=huge_app,PSRAM=opi" \
+    --output-dir <out> <sketch>
+
+Variants:
+  A exact (author's sketch, M5Stack core 3.3.10-a):
+    app bin: 1,189,296 bytes
+    merged 8 MiB image SHA-256: 7b35dd4029bc3d762de25d8bfceaca561c680153b41da9cfeeb18b0334f5692e
+    ELF symbols: bleInUse = W (weak), _bleLibraryInUse = B, no _setBleLibraryInUse
+  B workaround (same sketch + #include <esp32-hal-alloc-ble-mem.h>, M5Stack core 3.3.10-a):
+    app bin: 1,189,296 bytes
+    merged 8 MiB image SHA-256: 9b42fd663c38e02da3240d197e9f55735fb5aa2c09bf09cf56f1390f4f8397ad
+    ELF symbols: _setBleLibraryInUse = t (constructor), bleInUse = W (weak)
+
+Virtual-device execution (local Device Service /api/v1, esp32sim StickS3 profile):
+  device_id=sticks3, runtime=esp32sim, firmware kind=merged (8 MiB)
+  session state after start: running
+  Variant A capture ~10 s: 42,637 bytes serial; 4 "Rebooting..." markers and 5 "[INIT]" starts;
+    8 "HLI Magic mismatch: 3fc9f474, fadebead" lines; 5 "Guru Meditation Error" lines.
+    The session was stopped after capture.
+  Variant B capture ~10 s: 582 bytes serial; 1 "[INIT]" line, 0 "HLI Magic mismatch",
+    0 "Guru Meditation", 1 "[BLE] Provisioning started." line.
+    The session was stopped after capture.
+  Session IDs are omitted from the public record.
+
+Serial note:
+  The virtual console duplicates boot/UART lines (the ROM log lines appear twice per output),
+  so line counts are not a count of unique boot cycles. The ordered marker sequence and the
+  HLI mismatch address match the author's serial log.

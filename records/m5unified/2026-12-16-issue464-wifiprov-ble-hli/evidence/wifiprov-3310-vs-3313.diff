@@ -1,0 +1,21 @@
+--- m5stack/hardware/esp32/3.3.10-a/libraries/WiFiProv/src/WiFiProv.cpp	2026-12-04 18:41:07.115051813 +0800
++++ esp32/hardware/esp32/3.3.13/libraries/WiFiProv/src/WiFiProv.cpp	2026-11-27 16:29:43.119628437 +0800
+@@ -29,6 +29,7 @@
+ #include <esp_wifi.h>
+ #include <esp_event.h>
+ #include <esp32-hal.h>
++#include <esp32-hal-alloc-ble-mem.h>
+ #if __has_include("qrcode.h")
+ #include "qrcode.h"
+ #endif
+@@ -77,7 +78,9 @@
+     log_i("provInit was already done!");
+     return;
+   }
+-  network_prov_mgr_config_t config;
++  // Zero-initialize so fields added by newer network_provisioning versions
++  // keep their defaults (e.g. wifi_conn_attempts and the manager mode).
++  network_prov_mgr_config_t config = {};
+ #if (defined(CONFIG_BLUEDROID_ENABLED) || defined(CONFIG_NIMBLE_ENABLED)) && __has_include("esp_bt.h")
+   if (prov_scheme == NETWORK_PROV_SCHEME_BLE) {
+     config.scheme = network_prov_scheme_ble;

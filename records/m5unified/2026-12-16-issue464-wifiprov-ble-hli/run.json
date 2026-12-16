@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-16",
+  "timezone": "Asia/Shanghai",
+  "kind": "issue",
+  "overall_status": "PASS",
+  "title": "M5Unified #464 M5StickS3 WiFiProv BLE boot loop: M5Stack core 3.3.10-a WiFiProv lacks BLE memory reservation",
+  "source": {
+    "repository": "m5stack/M5Unified",
+    "issue": "https://github.com/m5stack/M5Unified/issues/464",
+    "issue_author": "mlinaje",
+    "state": "OPEN",
+    "language": "en",
+    "created_at": "2026-12-16T13:13:16Z",
+    "upstream_fix": "https://github.com/espressif/arduino-esp32/pull/12885",
+    "upstream_fix_commit": "5992a0ebcee9c77057eb892de3eab78b48566a89"
+  },
+  "hardware": {
+    "status": "NOT RUN",
+    "reason": "No physical M5StickS3 was used; real BLE provisioning with a phone app was not executed."
+  },
+  "firmware": {
+    "board": "M5StickS3",
+    "fqbn": "m5stack:esp32:m5stack_sticks3:CDCOnBoot=cdc,PartitionScheme=huge_app,PSRAM=opi",
+    "core": "m5stack:esp32 3.3.10-a",
+    "wifi_prov_library_version": "3.3.10",
+    "toolchain": "m5stack:esp-x32 2601",
+    "variants": [
+      {
+        "name": "exact",
+        "app_size_bytes": 1189296,
+        "merged_sha256": "7b35dd4029bc3d762de25d8bfceaca561c680153b41da9cfeeb18b0334f5692e"
+      },
+      {
+        "name": "workaround_include_alloc_ble_mem",
+        "app_size_bytes": 1189296,
+        "merged_sha256": "9b42fd663c38e02da3240d197e9f55735fb5aa2c09bf09cf56f1390f4f8397ad"
+      }
+    ]
+  },
+  "execution": {
+    "environment": "macOS arm64; arduino-cli 1.6.0; local Device Service /api/v1 (internal test endpoint, not published); esp32sim StickS3 profile, runtime=esp32sim",
+    "commands": [
+      "arduino-cli compile -b m5stack:esp32:m5stack_sticks3:CDCOnBoot=cdc,PartitionScheme=huge_app,PSRAM=opi --output-dir <out> <sketch>",
+      "POST /api/v1/artifacts (8 MiB merged image) -> POST /api/v1/firmware (device_id=sticks3, kind=merged)",
+      "POST /api/v1/sessions (device_id=sticks3, runtime=esp32sim)",
+      "GET /api/v1/sessions/{id}/serial?offset=0&limit=262144",
+      "DELETE /api/v1/sessions/{id}"
+    ],
+    "verified_at": "2026-12-16T13:25:00Z"
+  },
+  "checks": [
+    {
+      "layer": "code",
+      "status": "PASS",
+      "detail": "M5Stack core 3.3.10-a initArduino calls btMemRelease(BT_MODE_BLE) when weak bleInUse() is false; WiFiProv.cpp lacks esp32-hal-alloc-ble-mem.h, which is present in Espressif 3.3.13 (upstream PR #12885)."
+    },
+    {
+      "layer": "build",
+      "status": "PASS",
+      "detail": "Exact sketch and workaround sketch both built for M5StickS3 with M5Stack core 3.3.10-a as 8 MiB merged images; app size 1,189,296 bytes each."
+    },
+    {
+      "layer": "virtual-device",
+      "status": "PASS",
+      "detail": "Exact variant reproduced HLI Magic mismatch 3fc9f474 and boot loop (4 Rebooting markers in ~10 s); workaround printed [BLE] Provisioning started. with 0 mismatch/panic/reboot in ~10 s."
+    },
+    {
+      "layer": "hardware",
+      "status": "NOT RUN",
+      "detail": "No physical M5StickS3; real phone BLE provisioning and RF behavior not validated."
+    },
+    {
+      "layer": "reporter_environment",
+      "status": "NOT RUN",
+      "detail": "Windows 11 + Arduino IDE 2.3.11 not available; used macOS + arduino-cli 1.6.0 with the same m5stack:esp32 3.3.10-a core."
+    },
+    {
+      "layer": "upstream_2_0_18",
+      "status": "REVIEW",
+      "detail": "Inspected espressif/arduino-esp32 2.0.18 source: no bleInUse/btMemRelease/alloc-ble-mem startup release mechanism; not built locally."
+    }
+  ],
+  "evidence": [
+    "evidence/sketch_exact.ino",
+    "evidence/sketch_workaround.ino",
+    "evidence/builds.txt",
+    "evidence/source-facts.txt",
+    "evidence/wifiprov-3310-vs-3313.diff",
+    "evidence/serial-exact-redacted.txt",
+    "evidence/serial-workaround-redacted.txt",
+    "evidence/session-summary.json",
+    "evidence/issue-thread.md"
+  ],
+  "notes": [
+    "Issue is English; reply is English and cites this public record by full commit permalink.",
+    "Issue stays OPEN; no upstream push and no other repository modification.",
+    "Serial MAC/BD_ADDR values were redacted; session IDs were omitted from the public record.",
+    "Virtual panic after HLI mismatch is Core 0 Interrupt wdt timeout, while the reporter's hardware log shows Core 1 LoadProhibited; the HLI mismatch address and multiple backtrace frames match."
+  ]
+}
