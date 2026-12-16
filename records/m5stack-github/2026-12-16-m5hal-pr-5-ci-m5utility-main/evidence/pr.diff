@@ -1,0 +1,145 @@
+diff --git a/.github/workflows/build-check-examples.yml b/.github/workflows/build-check-examples.yml
+index 9977243c..54541aed 100644
+--- a/.github/workflows/build-check-examples.yml
++++ b/.github/workflows/build-check-examples.yml
+@@ -34,25 +34,12 @@ jobs:
+         with:
+           path: M5HAL
+ 
+-      # Prefer the same-owner fork's develop branch when it exists, falling
+-      # back to m5stack/M5Utility (same rule as build-check-pio).
+-      - name: Determine M5Utility repo
+-        id: m5utility
+-        run: |
+-          OWNER="${{ github.repository_owner }}"
+-          if git ls-remote --heads "https://github.com/$OWNER/M5Utility.git" develop 2>/dev/null | grep -q .; then
+-            REPO="$OWNER/M5Utility"
+-          else
+-            REPO="m5stack/M5Utility"
+-          fi
+-          echo "repo=$REPO" >> "$GITHUB_OUTPUT"
+-          echo "Using $REPO@develop"
+-
++      # M5HAL tracks the main branch of M5Utility (see idf_component.yml)
+       - name: Checkout M5Utility
+         uses: actions/checkout@v6
+         with:
+-          repository: ${{ steps.m5utility.outputs.repo }}
+-          ref: develop
++          repository: m5stack/M5Utility
++          ref: main
+           path: M5Utility
+ 
+       - name: Cache PlatformIO and pip
+diff --git a/.github/workflows/build-check-idf.yml b/.github/workflows/build-check-idf.yml
+index 299a6cf0..ec7964cb 100644
+--- a/.github/workflows/build-check-idf.yml
++++ b/.github/workflows/build-check-idf.yml
+@@ -68,11 +68,12 @@ jobs:
+         with:
+           path: M5HAL
+ 
++      # M5HAL tracks the main branch of M5Utility (see idf_component.yml)
+       - name: Checkout M5Utility (sibling component)
+         uses: actions/checkout@v6
+         with:
+           repository: m5stack/M5Utility
+-          ref: develop
++          ref: main
+           path: M5Utility
+ 
+       - name: Build M5HAL component for ${{ matrix.target }}
+diff --git a/.github/workflows/build-check-pio.yml b/.github/workflows/build-check-pio.yml
+index f32cc124..dea5251f 100644
+--- a/.github/workflows/build-check-pio.yml
++++ b/.github/workflows/build-check-pio.yml
+@@ -71,26 +71,12 @@ jobs:
+         with:
+           path: M5HAL
+ 
+-      # Prefer the same-owner fork's develop branch when it exists (e.g. a
+-      # patch not yet landed upstream), falling back to m5stack/M5Utility.
+-      # Mirrors M5Unified's "Determine M5GFX repo and branch" step.
+-      - name: Determine M5Utility repo
+-        id: m5utility
+-        run: |
+-          OWNER="${{ github.repository_owner }}"
+-          if git ls-remote --heads "https://github.com/$OWNER/M5Utility.git" develop 2>/dev/null | grep -q .; then
+-            REPO="$OWNER/M5Utility"
+-          else
+-            REPO="m5stack/M5Utility"
+-          fi
+-          echo "repo=$REPO" >> "$GITHUB_OUTPUT"
+-          echo "Using $REPO@develop"
+-
++      # M5HAL tracks the main branch of M5Utility (see idf_component.yml)
+       - name: Checkout M5Utility (parallel)
+         uses: actions/checkout@v6
+         with:
+-          repository: ${{ steps.m5utility.outputs.repo }}
+-          ref: develop
++          repository: m5stack/M5Utility
++          ref: main
+           path: M5Utility
+ 
+       - name: Cache PlatformIO and pip
+diff --git a/.github/workflows/build-check-spresense.yml b/.github/workflows/build-check-spresense.yml
+index 88b474fe..ebf2c797 100644
+--- a/.github/workflows/build-check-spresense.yml
++++ b/.github/workflows/build-check-spresense.yml
+@@ -37,23 +37,12 @@ jobs:
+         with:
+           path: M5HAL
+ 
+-      - name: Determine M5Utility repo
+-        id: m5utility
+-        run: |
+-          OWNER="${{ github.repository_owner }}"
+-          if git ls-remote --heads "https://github.com/$OWNER/M5Utility.git" develop 2>/dev/null | grep -q .; then
+-            REPO="$OWNER/M5Utility"
+-          else
+-            REPO="m5stack/M5Utility"
+-          fi
+-          echo "repo=$REPO" >> "$GITHUB_OUTPUT"
+-          echo "Using $REPO@develop"
+-
++      # M5HAL tracks the main branch of M5Utility (see idf_component.yml)
+       - name: Checkout M5Utility
+         uses: actions/checkout@v6
+         with:
+-          repository: ${{ steps.m5utility.outputs.repo }}
+-          ref: develop
++          repository: m5stack/M5Utility
++          ref: main
+           path: M5Utility
+ 
+       - name: Set up Arduino CLI
+diff --git a/.github/workflows/fuzz.yml b/.github/workflows/fuzz.yml
+index 7ec665c0..c1461c91 100644
+--- a/.github/workflows/fuzz.yml
++++ b/.github/workflows/fuzz.yml
+@@ -27,10 +27,11 @@ jobs:
+       - uses: actions/checkout@v6
+         with:
+           path: M5HAL
++      # M5HAL tracks the main branch of M5Utility (see idf_component.yml)
+       - uses: actions/checkout@v6
+         with:
+           repository: m5stack/M5Utility
+-          ref: develop
++          ref: main
+           path: M5Utility
+       - name: Run bounded ASan and UBSan fuzzers
+         working-directory: M5HAL
+diff --git a/.upstream-sync.json b/.upstream-sync.json
+index ee9d8448..0e954fe1 100644
+--- a/.upstream-sync.json
++++ b/.upstream-sync.json
+@@ -1,6 +1,6 @@
+ {
+   "manifest": "M5HAL",
+-  "upstream_head_sha": "e1c1f921d08aa76124de1e35711f2d4a857870bc",
++  "upstream_head_sha": "5cc2da91cccc3d2b0e85d68accc0177476d550be",
+   "byte_identical_file_count": 274,
+   "frozen_abi_sha256": {
+     "src/lhal_if/v2/bus/i2c.h": "840a461dbe13da41c1ce1c8668fd9e0bdc0077fcb205c5a19a7829b2bcd166a8",

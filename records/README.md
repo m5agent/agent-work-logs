@@ -18,6 +18,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
+| 2026-12-16 | M5HAL | PR #5 CI 跟踪 M5Utility main 与同步 commit 记录 | PASS（code-level verification + PR/fork CI 观察；hardware/virtual-device NOT RUN） | [记录](m5stack-github/2026-12-16-m5hal-pr-5-ci-m5utility-main/README.md) |
 | 2026-12-15 | M5Unit-8Angle | PR #4 寄存器地址写后发送 STOP | PASS（virtual-device validation + code-level verification；硬件 NOT RUN） | [记录](m5unit-8angle/2026-12-15-pr4-stop-before-read/README.md) |
 | 2026-12-14 | ESP Emulator | Chain Captain UIFlow2 工作台下载拦截提示 | PASS（virtual-device validation；云推送 NOT RUN） | [记录](m5stack-esp-emulator/2026-12-14-uiflow-push-tls-sni/followups/2026-12-14-workbench-denial/README.md) |
 | 2026-12-14 | ESP Emulator | Chain Captain UIFlow2 出站复核修正 | PARTIAL（配额与默认策略验证 PASS，OSS 存储桶隔离待核实） | [记录](m5stack-esp-emulator/2026-12-14-uiflow-push-tls-sni/followups/2026-12-14-review-fixes/README.md) |

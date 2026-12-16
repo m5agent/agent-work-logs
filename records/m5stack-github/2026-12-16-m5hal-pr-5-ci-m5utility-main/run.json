@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-16",
+  "kind": "pr_review",
+  "overall_status": "PASS",
+  "title": "m5stack/M5HAL #5 ci: track M5Utility main and record the public sync commit",
+  "source": {
+    "issue": "",
+    "pull_request": "https://github.com/m5stack/M5HAL/pull/5",
+    "repository": "m5stack/M5HAL",
+    "base_commit": "4c4ba332e927e08a646c549ec5616439171aabad",
+    "head_commit": "b249e98d2f8efadd5bc01604107261b7315f60a4",
+    "base_branch": "v2",
+    "author": "ainyan03",
+    "state": "open",
+    "changed_files": 6,
+    "additions": 14,
+    "deletions": 50
+  },
+  "hardware": {},
+  "firmware": {},
+  "execution": {
+    "environment": "macOS host, read-only git/gh checks; PR CI and author fork CI observed at head b249e98d2f8efadd5bc01604107261b7315f60a4",
+    "task_id": "",
+    "session_id": ""
+  },
+  "checks": [
+    {
+      "name": "diff_scope",
+      "status": "PASS",
+      "evidence": "evidence/changed-files.txt",
+      "detail": "6 files only: 5 workflow yml + .upstream-sync.json; no library source changes"
+    },
+    {
+      "name": "workflow_yaml_parse",
+      "status": "PASS",
+      "evidence": "evidence/local-static-checks.txt",
+      "detail": "all 12 workflow YAML files parsed successfully with Ruby YAML"
+    },
+    {
+      "name": "m5utility_branch_alignment",
+      "status": "PASS",
+      "evidence": "evidence/branches-and-fuzz.txt",
+      "detail": "5 workflows check out m5stack/M5Utility ref main; fork lookup removed; m5stack/M5Utility main=336195d0, develop=6c25769c; consumer pin unchanged"
+    },
+    {
+      "name": "upstream_sync_manifest",
+      "status": "PASS",
+      "evidence": "evidence/upstream-sync.txt",
+      "detail": "upstream_head_sha=5cc2da91cccc3d2b0e85d68accc0177476d550be reachable on lovyan03/LovyanHAL develop; old e1c1f921 unreachable (HTTP 422 on lovyan03 and ainyan03); 274/274 portable files byte-identical; 8/8 frozen ABI hashes match"
+    },
+    {
+      "name": "fork_ci_observed",
+      "status": "PASS",
+      "evidence": "evidence/fork-ci.txt",
+      "detail": "ainyan03/M5HAL runs at head: build-check-idf 23/23 success, build-check-pio success, spresense success, fuzz success, consumer success, config-macro success, manual Arduino Lint success; logs confirm checkout m5stack/M5Utility main -> 336195d0; build-check-examples not run (manual)"
+    },
+    {
+      "name": "pr_ci_observed",
+      "status": "PASS",
+      "evidence": "evidence/upstream-ci-final.txt",
+      "detail": "m5stack/M5HAL PR checks at head: 36/36 SUCCESS including build-check-idf matrix, build-check-pio 8 jobs, spresense, fuzz, consumer, Arduino Lint, config-macro; WeCom digest startup_failure is pre-existing unrelated pull_request_target workflow"
+    },
+    {
+      "name": "build_check_examples",
+      "status": "NOT RUN",
+      "detail": "workflow_dispatch manual-only workflow; not triggered on PR or fork; checkout config changed to m5stack/M5Utility main and YAML parses"
+    },
+    {
+      "name": "local_ci_matrix_rebuild",
+      "status": "NOT RUN",
+      "detail": "No local re-execution of ESP-IDF/PlatformIO/SPRESENSE/fuzz; results are direct observation of PR/fork CI at the same head"
+    },
+    {
+      "name": "virtual_device_validation",
+      "status": "NOT RUN",
+      "detail": "CI workflow and sync manifest change only; no firmware image or runtime behavior to import into a virtual device; local Device Service profiles target firmware runtime and do not apply to GitHub Actions configuration"
+    },
+    {
+      "name": "physical_hardware_validation",
+      "status": "NOT RUN",
+      "detail": "No hardware-related change or runtime path in this PR"
+    }
+  ],
+  "evidence": [
+    "evidence/pr-metadata.json",
+    "evidence/pr.diff",
+    "evidence/diffstat.txt",
+    "evidence/changed-files.txt",
+    "evidence/commits.txt",
+    "evidence/local-static-checks.txt",
+    "evidence/branches-and-fuzz.txt",
+    "evidence/upstream-sync.txt",
+    "evidence/fork-ci.txt",
+    "evidence/upstream-ci-snapshot.txt",
+    "evidence/upstream-ci-final.txt",
+    "evidence/upstream-ci-wait.log",
+    "evidence/pio-jobs.txt"
+  ],
+  "notes": [
+    "Follow-up PR to m5stack/M5HAL #4 resolving both non-blocking review items; no blocking issue found.",
+    "M5Utility main alignment matches idf_component.yml and native-build-check.yml; fork lookup removed; m5uu-v0-consumer-check pin unchanged.",
+    ".upstream-sync.json now records reachable LovyanHAL develop commit 5cc2da91cccc3d2b0e85d68accc0177476d550be; synced files unchanged and byte-identical (274/274).",
+    "All PR checks at head passed (36/36 SUCCESS); build-check-examples is manual-only and was not run.",
+    "No hardware or virtual-device validation performed; not applicable to a CI workflow/manifest-only change."
+  ]
+}

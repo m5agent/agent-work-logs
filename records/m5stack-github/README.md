@@ -2,6 +2,7 @@
 
 | 日期 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- |
+| 2026-12-16 | M5HAL #5 CI 跟踪 M5Utility main 与同步 commit 记录复核 | `PASS`（code-level verification + PR/fork CI 观察；#4 两项非阻塞建议均已解决；实机/虚拟设备与手动 examples workflow NOT RUN） | [查看](2026-12-16-m5hal-pr-5-ci-m5utility-main/) |
 | 2026-12-15 | M5HAL #4 v2 API（LovyanHAL 核心）与 v0 默认共存评审 | `PASS`（host-level tests + host compile fence + PR CI 观察；上游同步 SHA 与 M5Utility 分支引用为非阻塞项；实机/虚拟设备 NOT RUN） | [查看](2026-12-15-m5hal-pr-4-v2-api/) |
 | 2026-12-15 | esphome-yaml #141 相机上电时序与 GC0308 默认值复核 | `PARTIAL`（virtual-device validation：AtomS3R-CAM/M12 启动与相机探测 PASS；三款固件配置/编译 PASS；diagnostics 实体移除待作者确认；Unit PoE CAM 运行时与实机 NOT RUN） | [查看](2026-12-15-esphome-yaml-141-camera-power-gc0308/) |
 | 2026-12-15 | esphome #10 Unit ByteSwitch/ByteButton 组件评审 | `PASS`（virtual-device validation + host tests + builds：状态位图/极性、LED 模式与单次 REG_COLOR 写入 PASS；实机与自动色寄存器回读 NOT RUN） | [查看](2026-12-15-esphome-pr-10-unit-byte/) |

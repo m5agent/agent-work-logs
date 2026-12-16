@@ -1,0 +1,48 @@
+# M5Utility refs (git ls-remote, observed 2026-12-16 UTC)
+m5stack/M5Utility:
+6c25769c2bd2d33730fd1849ff3bb1715add9f66	refs/heads/develop
+336195d0f9466332552b337b94cab72f83c8d2ca	refs/heads/main
+ainyan03/M5Utility:
+a2cb92e4f8e3cc3958d4e25c1ee98c9a6b196e03	refs/heads/develop
+301a6b5c6413875e1dd80b027e0639921972b433	refs/heads/main
+
+# Commit metadata (GitHub API)
+{"date":"2026-10-29T02:01:30Z","message":"chore: sync wecom-digest-forward workflow","ref":"main","sha":"336195d0f9466332552b337b94cab72f83c8d2ca"}
+
+{"date":"2026-12-01T08:40:43Z","message":"Add ToughC5 (ESP32-C5) to the CI build matrix","ref":"develop","sha":"6c25769c2bd2d33730fd1849ff3bb1715add9f66"}
+
+
+# Fork lookup removed: base fuzz checkout block
+  native-fuzz:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: M5HAL
+      - uses: actions/checkout@v6
+        with:
+          repository: m5stack/M5Utility
+          ref: develop
+          path: M5Utility
+      - name: Run bounded ASan and UBSan fuzzers
+        working-directory: M5HAL
+        env:
+          FUZZ_RUNS: ${{ github.event.inputs.runs || (github.event_name == 'schedule' && '100000') || '2000' }}
+          FUZZ_REQUIRE_LIBFUZZER: "1"
+        run: bash scripts/fuzz-test.sh
+# PR head fuzz checkout block
+  native-fuzz:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: M5HAL
+      # M5HAL tracks the main branch of M5Utility (see idf_component.yml)
+      - uses: actions/checkout@v6
+        with:
+          repository: m5stack/M5Utility
+          ref: main
+          path: M5Utility
+      - name: Run bounded ASan and UBSan fuzzers
+        working-directory: M5HAL
+        env:
