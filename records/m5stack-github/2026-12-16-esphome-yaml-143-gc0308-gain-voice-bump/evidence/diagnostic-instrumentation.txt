@@ -1,0 +1,12 @@
+# Temporary local instrumentation used only for readback evidence (not proposed upstream)
+
+For the PR firmware, after the two `s->set_reg(...)` calls in `script: cam_apply`
+(common/cameras/gc0308-controls.yaml), one debug log line was inserted in a local,
+uncommitted copy:
+    ESP_LOGI("cam_ctl", "DIAG gain readback page=0x%02x gain=0x%02x",
+             s->get_reg(s, 0xfe, 0xff), s->get_reg(s, 0x50, 0xff));
+
+For the main baseline firmware, the same log line was inserted immediately after the
+sensor-null check (main has no gain-restore block). Both variants were compiled with
+ESPHome 2026.11.3 and run on the atoms3r-cam virtual-device profile. Source files were
+restored afterwards; no upstream repository was modified.

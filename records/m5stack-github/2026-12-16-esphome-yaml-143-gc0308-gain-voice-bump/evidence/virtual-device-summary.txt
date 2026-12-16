@@ -1,0 +1,60 @@
+# Virtual-device evidence summary (local Device Service, esp32sim)
+
+Live device catalog checked before running: creatable profiles used here are
+`atoms3r-cam` (partial/no-display), `atoms3r` (simulated/display), and
+`stackchan` (simulated/display). All sessions used runtime `esp32sim`.
+
+## atoms3r-cam — PR head pure firmware (207ebb4d...)
+- Short session c96aafb6fea04eff8aa282c71ce9f8b5 (45 s): reached
+  `setup() finished successfully!`, `reset_count=0`; I2C finds 0x21;
+  `Resolution: 320x240 (QVGA)`; `applied GC0308 settings`; no
+  `GC0308 rejected the global gain` warning.
+- Long session 63f6318260c54977b06cd7ddcb6ce6f1 (85 s): same boot markers plus
+  `[D][esp32_camera:321]: Received 7 images in last 60s` with no JPEG conversion error.
+  Idle rate is configured 0.1 fps; HA/API 10 fps streaming was not exercised.
+- device-state: gc0308 model=gc0308 address=33, reset_count=0.
+
+## atoms3r-cam — GC0308 register readback (local diagnostic instrumentation)
+- PR head session 37c255d008bd4607ac37bc7ef83df250: serial logs
+  `DIAG gain readback page=0x00 gain=0x14` after the new cam_apply block; boot reaches
+  `setup() finished successfully!`.
+- main baseline session 4d7b8e36c1fd4968beb7f238e60695f0: serial logs
+  `DIAG gain readback page=0x00 gain=0x00` at the same point after esp32_camera setup.
+- Instrumentation is recorded in diagnostic-instrumentation.txt; source was restored after
+  the run and the upstream tree was not modified.
+- Simulator scope limit: the esp32sim GC0308 model (qemu-m5stack-peripherals patch 0057)
+  explicitly "models SCCB state, not sensor image processing or optical behavior". It
+  accepts and returns the page/register writes, but generated camera frames do not depend
+  on GLOBAL_GAIN. Therefore the dark-image/black-screen visual symptom itself cannot be
+  reproduced or cleared in this virtual device.
+
+## atom-voices3r-satellite — PR head (af7500ed...)
+- Profile atoms3r; session ea47f45a10b44906b43e16f630eca50c (35 s).
+- Reached `setup() finished successfully!`, reset_count=0; ESPHome 2026.11.3;
+  project m5stack.atom-voices3r-voice-assistant 2026.11.3; audio stack reports
+  `ESP Audio Stack ready`, `Audio buffers preallocated`.
+
+## atoms3r-voice-base-satellite — PR head (2a1b2da3...)
+- Profile atoms3r; session e960103c90cf401d97e928ece3e30254 (30 s).
+- Reached `setup() finished successfully!`, reset_count=0; ESPHome 2026.11.3;
+  project m5stack.atoms3r-voice-base-satellite 2026.11.3; audio stack ready.
+- Expected missing-peripheral warning: `pi4ioe5v6408 set Warning flag: Failed to write output register`.
+
+## atoms3r-voice-pyramid-satellite — PR head (716af2d2...)
+- Profile atoms3r; session b8f9e1775b99423a8b9a7c46152e70a3 (30 s).
+- Reached `setup() finished successfully!`, reset_count=0; ESPHome 2026.11.3;
+  project m5stack.atoms3r-voice-pyramid-satellite 2026.11.3; audio stack ready.
+- Warnings/errors on missing devices not modeled by the atoms3r profile:
+  si5351 communication failed and aw87559/speaker-amplifier reset failed; these do not
+  prevent setup completion.
+
+## stackchan-voice-assistant — PR head (5955dd6c...)
+- Profile stackchan; session f18cb9f6c88a49bdadfea5b7b9c3fdee (30 s).
+- Reached `setup() finished successfully!`, reset_count=0; ESPHome 2026.11.3;
+  project m5stack.stackchan-voice-assistant 2026.11.3; audio stack ready (ES7210/AW88298).
+- Only warning: axp2101 charge_current reads back reserved code 0; no reset/crash.
+
+## Not covered by virtual devices
+- Real GC0308 optical/image brightness response to GLOBAL_GAIN=0x14 (hardware NOT RUN).
+- Audio capture/playback quality, AEC/AFE wake-word behavior, codec/amplifier electrical
+  behavior, Home Assistant API streaming and Wi-Fi provisioning timing (hardware NOT RUN).

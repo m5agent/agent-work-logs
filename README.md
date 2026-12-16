@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [esphome-yaml #143 GC0308 AGC 增益修复与语音配置升级复核](records/m5stack-github/2026-12-16-esphome-yaml-143-gc0308-gain-voice-bump/README.md)
 - [esphome-yaml #142 CI 条件构建与手动发布复核](records/m5stack-github/2026-12-16-esphome-yaml-142-ci-workflow/README.md)
 - [M5HAL #5 CI 跟踪 M5Utility main 与同步 commit 复核](records/m5stack-github/2026-12-16-m5hal-pr-5-ci-m5utility-main/README.md)
 - [Unit-8Angle PR #4 STOP-before-read 复核](records/m5unit-8angle/2026-12-15-pr4-stop-before-read/README.md)

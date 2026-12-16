@@ -1,0 +1,48 @@
+# Code-level evidence for the GC0308 AGC gain fix
+
+PR head: d09a229ba0e0cbeb7ec0a1c5ecb941d8309c66ed
+Base main: 22e74eb9d3df5ecc193762bba4552cfa5510ca97
+
+## Why GLOBAL_GAIN ends up 0 on main
+1. `examples/camera/.esphome/build/atoms3r-cam/src/esphome/components/esp32_camera/esp32_camera.cpp:111`
+   calls `update_camera_parameters()` during setup; line 529:
+   `s->set_agc_gain(s, (int) this->agc_value_);  // 0 to 30`
+   The YAML does not set `agc_gain`, so `agc_value_` is 0.
+2. `managed_components/espressif__esp32-camera/sensors/gc0308.c:420-436` (`set_agc_gain`)
+   clamps gain to 0..30, maps 0 to hardware value 0, writes page 0 (0xfe=0x00) and
+   `GLOBAL_GAIN` (0x50)=0x00. `sensor->set_agc_gain` is registered at line 817.
+3. The vendor default register table sets `{0x50, 0x14}` at
+   `managed_components/espressif__esp32-camera/sensors/private_include/gc0308_settings.h:59`.
+
+## What the PR adds
+`common/cameras/gc0308-controls.yaml:56-62` inside `script: cam_apply`:
+- writes page register `s->set_reg(s, 0xfe, 0xff, 0x00)` (page 0)
+- writes `s->set_reg(s, 0x50, 0xff, 0x14)` (GLOBAL_GAIN = vendor 0x14)
+- logs `ESP_LOGW("cam_ctl", "GC0308 rejected the global gain")` if either returns non-zero.
+
+`cam_apply` runs from `common/atoms3r-cam-base.yaml:22-24` at on_boot priority 550, after
+`esp32_camera::setup()` (DATA 600) and before Wi-Fi/API startup. It also re-runs on every
+camera control change (select/number/switch on_value), re-applying the gain.
+`gc0308.c:589-609` implements `set_reg` as read-modify-write through the driver's SCCB
+read/write helpers; with mask 0xff it writes the requested value after reading the existing
+register. There is no other call to `update_camera_parameters()` after setup in the
+generated ESPHome 2026.11.3 source.
+
+## Non-blocking nuance
+The raw `s->set_reg` path bypasses the GC0308 driver's `status.agc_gain` bookkeeping, so
+`sensor->status.agc_gain` stays 0 even though hardware register 0x50 is 0x14. No current
+config component or ESPHome log path consumes that status field; the config printout does
+not include AGC gain. If a future caller queries `status.agc_gain` or re-runs
+`update_camera_parameters()`, this write may need to move into driver/component handling.
+
+## Voice config bump dependencies
+- Removal of the YAML `espressif/esp-dl==3.3.15` pin is consistent with
+  n-IA-hane/esphome-audio-stack v2026.12.0 CHANGELOG: the audio-stack components now call
+  `add_idf_component(name="espressif/esp-sr", ref="2.6.0")` and
+  `add_idf_component(name="espressif/esp-dl", ref="3.3.15")`
+  (`esphome/components/esp_aec/__init__.py:77-79`, `esp_afe/__init__.py:333-335`).
+- Audio Stack 2026.12.0 README requires ESPHome 2026.11.0 or newer, so leaving
+  `esphome.min_version: 2026.11.0` remains consistent with the documented requirement;
+  only 2026.11.3 was built/validated here.
+- Generated `src/idf_component.yml` resolves `espressif/esp-sr: 2.6.0` and
+  `espressif/esp-dl: 3.3.15` for all four configs.
