@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "kind": "pr_review",
+  "date": "2026-12-16",
+  "overall_status": "PARTIAL",
+  "title": "m5stack/esphome-yaml #142 CI changed-file target selection and manual publish review",
+  "source": {
+    "repository": "m5stack/esphome-yaml",
+    "pull_request": "https://github.com/m5stack/esphome-yaml/pull/142",
+    "base_commit": "b09b0d1ed4e89ff97897c10df80428e64ce45c8a",
+    "head_commit": "dab166ff9531427f8284f0e5d109c93a5d7167e9",
+    "head_repository": "parker-int64/esphome-yaml",
+    "head_branch": "main",
+    "author": "parker-int64",
+    "pr_state_at_review": "OPEN",
+    "actions_run": "49745785716",
+    "actions_run_result": "skipped (fork PR blocked by prepare job guard)"
+  },
+  "hardware": {},
+  "firmware": {},
+  "virtual_device": {
+    "status": "NOT RUN",
+    "reason": "CI-only change; no runtime behaviour to reproduce on a virtual device"
+  },
+  "execution": {
+    "validation": "host-level test",
+    "environment": "macOS arm64 host, CPython 3.12.14, PR head dab166f in temporary clone",
+    "scripts": [
+      ".ci/scripts/firmware_ci.py discover --set firmware|examples --changed-from HEAD~1 --changed-to HEAD",
+      ".ci/scripts/discover_targets.sh",
+      "bash -n .ci/scripts/discover_targets.sh .ci/scripts/esphome_docker.sh",
+      "python3 -m py_compile .ci/scripts/firmware_ci.py .ci/scripts/release_assets.py"
+    ]
+  },
+  "checks": [
+    {
+      "layer": "host_level_test",
+      "scope": "dependency selection for local include, self-ref raw URLs, target table edits, full rebuild and smoke paths",
+      "status": "PASS",
+      "detail": "All tested scenarios selected the expected targets; recorded in evidence/selection-matrix.txt"
+    },
+    {
+      "layer": "host_level_test",
+      "scope": "changed .ci/scripts/discover_targets.sh only",
+      "status": "FAIL",
+      "detail": "firmware and examples both select 0 targets because the new script is missing from SMOKE_PATHS (firmware_ci.py:54-58)"
+    },
+    {
+      "layer": "host_level_test",
+      "scope": "discover_targets.sh wrapper paths (PR diff, zero base fallback, requested configs)",
+      "status": "PASS",
+      "detail": "Outputs written to GITHUB_OUTPUT as expected"
+    },
+    {
+      "layer": "code_level",
+      "scope": "workflow release gating and schedule validation-only changes",
+      "status": "REVIEW",
+      "detail": "Push to main no longer updates draft release; publish requires workflow_dispatch + publish; schedule runs validation only; configs/.gitignore deletion is unrelated"
+    },
+    {
+      "layer": "ci",
+      "scope": "GitHub Actions execution on this PR",
+      "status": "NOT RUN",
+      "detail": "Run 49745785716 skipped: prepare requires head repo == m5stack/esphome-yaml"
+    },
+    {
+      "layer": "build",
+      "scope": "firmware compile/validate",
+      "status": "NOT RUN",
+      "detail": "CI-only review; no firmware build performed"
+    }
+  ],
+  "evidence": [
+    "evidence/pr-summary.txt",
+    "evidence/selection-matrix.txt",
+    "evidence/script-checks.txt",
+    "evidence/discover-wrapper-pr.txt",
+    "evidence/discover-wrapper-zero-base.txt",
+    "evidence/discover-wrapper-requested.txt"
+  ],
+  "notes": [
+    "Read-only review; no PR comment/close/push performed except one review comment.",
+    "Actual Actions workflow was skipped for the fork PR, so runner-side behaviour is not verified."
+  ]
+}
