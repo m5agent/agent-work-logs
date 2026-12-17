@@ -116,6 +116,10 @@
 - 本地 8 个变体均 0 编译错误；PR CI 36/36 SUCCESS（Arduino-ESP32 3.0.7/3.2.1/3.3.13/4.0.0 与 IDF 5.2.6/5.3/6.1 等）。
 - `git apply --check`：`patches/0001-pr465.diff` 对 base `21b31e4` 通过。
 
+## 交付
+
+- GitHub 评论（英文，唯一一条）：https://github.com/m5stack/M5Unified/pull/465#issuecomment-7797002238 ；PR 保持 `OPEN`。
+
 ## 结论
 
 两处修复与问题根因一致，四种板卡的失败/共享供电路径均按预期工作，未发现阻塞问题。建议合并。

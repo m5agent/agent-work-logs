@@ -22,6 +22,11 @@
   - Tab5：使能回调返回 false 导致 `Speaker.begin()` 失败后，base 仍占用 I2S0，外部 `i2s_new_channel` 返回 `ESP_ERR_NOT_FOUND`（261）；PR 返回 0（可分配）。
 - 日志、测量或协议：`evidence/serial-*.txt`；会话 ID 见 `run.json`。
 
+## 交付
+
+- GitHub 评论（英文，唯一一条）：https://github.com/m5stack/M5Unified/pull/465#issuecomment-7797002238
+- PR 保持 `OPEN`，未关闭、未 push 代码、未改动作者仓库。
+
 ## 文件
 
 - `report.md`：完整报告
