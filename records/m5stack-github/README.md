@@ -2,6 +2,7 @@
 
 | 日期 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- |
+| 2026-12-17 | esphome-yaml #145 ESPHome 2026.12 / ESP-IDF 6.1.1 编译失败与 esp-dl 固定复核 | `PASS`（host-level build verification：完整 Atom VoiceS3R factory 配置复现失败；audio-stack v2026.12.1 + 移除 esp-dl 固定后编译通过；实机/虚拟设备 NOT RUN） | [查看](2026-12-17-esphome-yaml-145-esp-dl-idf61/) |
 | 2026-12-16 | esphome-yaml #143 GC0308 AGC 增益修复与语音配置升级复核 | `PARTIAL`（virtual-device validation：5 个 factory 配置构建 PASS；atoms3r-cam 启动/抓帧与增益回读 0x00→0x14 PASS；四款语音配置虚拟启动 PASS；实机成像与音频/HA NOT RUN） | [查看](2026-12-16-esphome-yaml-143-gc0308-gain-voice-bump/) |
 | 2026-12-16 | esphome-yaml #142 CI 条件构建与手动发布复核 | `PARTIAL`（host-level test：依赖选择/脚本语法与封装路径 PASS；`.ci/scripts/discover_targets.sh` 未入 `SMOKE_PATHS` 单改选 0 目标；Actions fork PR skipped） | [查看](2026-12-16-esphome-yaml-142-ci-workflow/) |
 | 2026-12-16 | M5HAL #5 CI 跟踪 M5Utility main 与同步 commit 记录复核 | `PASS`（code-level verification + PR/fork CI 观察；#4 两项非阻塞建议均已解决；实机/虚拟设备与手动 examples workflow NOT RUN） | [查看](2026-12-16-m5hal-pr-5-ci-m5utility-main/) |

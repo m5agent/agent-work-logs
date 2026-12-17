@@ -1,0 +1,52 @@
+Environment: macOS arm64 host; ESPHome 2026.12.1 venv; ESP-IDF 6.1.1; xtensa-esp-elf 15.2.0_20251204
+Source: m5stack/esphome-yaml @ 22e74eb9d3df5ecc193762bba4552cfa5510ca97
+Local config changes (not pushed):
+  1) common/atom-voices3r-satellite-base.yaml: remove esp32.framework.components entry espressif/esp-dl==3.3.15
+  2) common/atom-voices3r-satellite-base.yaml: external_components source v2026.11.0 -> v2026.12.1
+Command: esphome compile issue145-fixed.yaml
+
+--- resolved managed components (build/src/idf_component.yml) ---
+  espressif/esp-sr:
+    version: 2.6.2
+  espressif/esp-dl:
+    version: 3.3.13
+  esp_dl_compat:
+
+--- build output excerpt ---
+│    .force_slow    │           36 │     0.44 │                │               │
+│ RTC FAST          │           24 │     0.29 │           8168 │          8192 │
+│    .rtc_reserved  │           24 │     0.29 │                │               │
+└───────────────────┴──────────────┴──────────┴────────────────┴───────────────┘
+Total image size: 2497611 bytes (.bin may be padded larger)
+reference manual due to reserved memory and application configuration. The total
+flash size available for the application is not included by default, as it 
+cannot be reliably determined due to the presence of other data like the 
+bootloader, partition table, and application partition size. The total external 
+RAM size is not included either, because the amount of RAM connected to the chip
+is detected at boot and is not known during the build.
+[2004/2009] Generating binary image from built executable
+esptool v5.7.0
+Creating ESP32-S3 image...
+Merged 3 ELF sections.
+Successfully created ESP32-S3 image.
+Generated <build>/.esphome/build/atom-voices3r/build/atom-voices3r.bin
+[2005/2009] cd <build>/.esphome/build/atom-voices3r/build && <home>/Library/Caches/esphome/idf/penvs/6.1.1/bin/python <home>/Library/Caches/esphome/idf/frameworks/6.1.1/components/partition_table/check_sizes.py --offset 0x8000 partition --type app <build>/.esphome/build/atom-voices3r/build/partition_table/partition-table.bin <build>/.esphome/build/atom-voices3r/build/atom-voices3r.bin
+atom-voices3r.bin binary size 0x261cc0 bytes. Smallest app partition is 0x3c0000 bytes. 0x15e340 bytes (36%) free.
+RAM:   [=====     ]  46.8% (used 159835 bytes from 341760 bytes)
+Flash: [======    ]  63.5% (used 2497611 bytes from 3932160 bytes)
+INFO Creating factory.bin...
+INFO Created: <build>/.esphome/build/atom-voices3r/build/firmware.factory.bin
+INFO Created: <build>/.esphome/build/atom-voices3r/build/firmware.ota.bin
+INFO Created: <build>/.esphome/build/atom-voices3r/build/firmware.elf
+INFO Build Info: config_hash=0x47dcd842 build_time_str=2026-12-17 08:37:57 +0800
+INFO Successfully compiled program.
+EXIT=0
+
+--- artifacts ---
+2563264 .esphome/build/atom-voices3r/build/firmware.factory.bin
+2497728 .esphome/build/atom-voices3r/build/firmware.ota.bin
+81d69aa68d848d75b454c958ed1a2d1dfacaa312bd753b5da40f8c4f4f15b6ce  firmware.factory.bin
+05dcbca654a3c4fb720272ced27128ef5c0e0312715c44ac047183708a5331c4  firmware.ota.bin
+
+--- exit ---
+EXIT=0; INFO Successfully compiled program.

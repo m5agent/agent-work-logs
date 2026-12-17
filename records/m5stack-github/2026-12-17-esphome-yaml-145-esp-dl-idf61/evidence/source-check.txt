@@ -1,0 +1,54 @@
+Static source checks (read-only, accessed 2026-12-17 UTC)
+Environment facts
+- ESPHome 2026.12.1 release: 2026-12-16T22:27:26Z (esphome/esphome tag 2026.12.1)
+- ESPHome 2026.12.1 esphome/components/esp32/__init__.py:
+  ESP_IDF_FRAMEWORK_VERSION_LOOKUP recommended/latest/dev = cv.Version(6, 1, 1)
+- Build log: ESP-IDF 6.1.1, xtensa-esp-elf@esp-15.2.0_20251204
+
+m5stack/esphome-yaml @ 22e74eb9d3df5ecc193762bba4552cfa5510ca97
+- common/atom-voices3r-satellite-base.yaml:51-52 pins:
+    # esp-sr 2.6.0 still includes compile_register.cmake, which esp-dl removed in 3.3.16.
+    - espressif/esp-dl==3.3.15
+- Same pin appears in 4 other files:
+    common/atoms3r-voice-base-satellite.yaml:68
+    common/atoms3r-voice-pyramid-satellite.yaml:69
+    common/stackchan-voice-assistant-base.yaml:149
+    common/tab5-hmi/board/core.yaml:39
+- Pin introduced by commit b228cc3be0ddf52bb01bd3975225919d20853623
+  ("feat: bump ESPHome to stable release 2026.11.2", 2026-12-08)
+- external_components source in atom-voices3r-satellite-base.yaml:117:
+    github://n-IA-hane/esphome-audio-stack@v2026.11.0
+
+espressif/esp-dl
+- v3.3.15 (512ed0b0dc5f5320f3d9ca5a5aea189803f87f31):
+  esp-dl/dl/dl_define.hpp line 5 is #include <string>; no stdint header.
+  line 183 is `uint32_t latency; /*!< module latency */`.
+- v3.3.16 (1fedcc4a67ce1dcedb7132526df2e089d2d6f798):
+  esp-dl/dl/dl_define.hpp line 5 adds #include <stdint.h>.
+- Compare v3.3.15...v3.3.16 removes esp-dl/cmake/compile_register.cmake
+  (and compile_finalize.cmake/.py), replacing the strip mechanism.
+
+espressif/esp-sr 2.6.0 (registry component, 2026-10-09)
+- CMakeLists.txt:56-63 obtains the esp-dl component dir and unconditionally:
+    include(${espdl_dir}/cmake/compile_register.cmake)
+- idf_component.yml: espressif/esp-dl: ~3.3.12
+- esp-sr 2.6.2 still has the same compile_register.cmake include and pins esp-dl 3.3.13.
+
+n-IA-hane/esphome-audio-stack
+- v2026.11.0 (3787f502d19cfd181df92fee2a920857ef71abcf, 2026-10-27):
+  esp_aec/__init__.py adds espressif/esp-sr ref 2.6.0.
+- v2026.12.1 (5fc375d2529e4ebe402e4a28e61c79f209f10828, 2026-12-16):
+  esp_audio_stack/esp_sr.py adds espressif/esp-sr 2.6.2, espressif/esp-dl 3.3.13,
+  and local component esp_dl_compat.
+  esp_dl_compat/CMakeLists.txt adds for IDF >= 6:
+    target_compile_options(${esp_dl_lib} PRIVATE
+      "$<$<COMPILE_LANGUAGE:CXX>:-include>"
+      "$<$<COMPILE_LANGUAGE:CXX>:stdint.h>")
+  CHANGELOG 2026.12.1: "Upgrade the builder to ESPHome 2026.12.0 or newer ... Both
+  processors use ESP-SR 2.6.2, which requires ESP-DL 3.3.13 in place of 3.3.15.
+  Both apply the ESP-IDF 6 header compatibility fix."
+
+ESPHome build_flags check
+- ESPHome 2026.12.1 warns for native ESP-IDF build_flags other than -D/-W/-Wl:
+  "Build flag '-include' is ignored: native ESP-IDF builds only pass -D, -W and -Wl, flags"
+  So adding `-include stdint.h` through `esphome: build_flags` does not work.

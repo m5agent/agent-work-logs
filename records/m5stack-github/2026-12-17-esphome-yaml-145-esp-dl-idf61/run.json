@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-17",
+  "kind": "issue",
+  "overall_status": "PASS",
+  "title": "m5stack/esphome-yaml #145 ESPHome 2026.12 / ESP-IDF 6.1.1 esp-dl==3.3.15 compile failure reproduced and fix path verified",
+  "source": {
+    "issue": "https://github.com/m5stack/esphome-yaml/issues/145",
+    "pull_request": "",
+    "repository": "m5stack/esphome-yaml",
+    "base_commit": "22e74eb9d3df5ecc193762bba4552cfa5510ca97"
+  },
+  "hardware": {},
+  "firmware": {
+    "project": "m5stack.atom-voices3r-voice-assistant",
+    "esphome": "2026.12.1",
+    "idf": "6.1.1",
+    "toolchain": "xtensa-esp-elf 15.2.0_20251204",
+    "fixed_build_factory_bin_size": 2563264,
+    "fixed_build_factory_bin_sha256": "81d69aa68d848d75b454c958ed1a2d1dfacaa312bd753b5da40f8c4f4f15b6ce",
+    "fixed_build_ota_bin_size": 2497728,
+    "fixed_build_ota_bin_sha256": "05dcbca654a3c4fb720272ced27128ef5c0e0312715c44ac047183708a5331c4",
+    "resolved_components": {
+      "espressif/esp-sr": "2.6.2",
+      "espressif/esp-dl": "3.3.13",
+      "esp_dl_compat": "local component from n-IA-hane/esphome-audio-stack v2026.12.1"
+    }
+  },
+  "execution": {
+    "environment": "macOS arm64 host; ESPHome 2026.12.1 Python 3.13 venv; ESP-IDF 6.1.1; xtensa-esp-elf 15.2.0_20251204",
+    "session_id": "session-c79b297c-6064-413a-aff8-56bf540365da",
+    "captured_at": "2026-12-17T00:29:52Z/2026-12-17T00:42:00Z"
+  },
+  "checks": [
+    {
+      "name": "esphome config atom-voices3r-satellite.factory.yaml (pinned esp-dl==3.3.15, ESPHome 2026.12.1)",
+      "status": "PASS",
+      "detail": "Configuration is valid",
+      "evidence": ["evidence/compile-fail.txt"]
+    },
+    {
+      "name": "esphome compile atom-voices3r-satellite.factory.yaml (pinned esp-dl==3.3.15, ESPHome 2026.12.1)",
+      "status": "FAIL",
+      "detail": "exit 1; espressif__esp-dl/dl/dl_define.hpp:183:5 error: 'uint32_t' does not name a type in 4 translation units",
+      "evidence": ["evidence/compile-fail.txt"]
+    },
+    {
+      "name": "esphome compile atom-voices3r-satellite.factory.yaml (audio-stack v2026.12.1, esp-dl pin removed, ESPHome 2026.12.1)",
+      "status": "PASS",
+      "detail": "exit 0; Successfully compiled program; factory.bin 2,563,264 B and ota.bin 2,497,728 B created; resolved ESP-SR 2.6.2, ESP-DL 3.3.13, esp_dl_compat",
+      "evidence": ["evidence/compile-pass.txt"]
+    },
+    {
+      "name": "upstream dependency and source comparison",
+      "status": "PASS",
+      "detail": "esp-dl 3.3.16 adds #include <stdint.h> and removes compile_register.cmake; esp-sr 2.6.0 includes compile_register.cmake; audio-stack v2026.12.1 adds esp_dl_compat -include stdint.h for IDF >= 6",
+      "evidence": ["evidence/source-check.txt"]
+    },
+    {
+      "name": "esphome build_flags workaround check",
+      "status": "FAIL",
+      "detail": "native ESP-IDF ignores -include flags: Build flag '-include' is ignored: native ESP-IDF builds only pass -D, -W and -Wl, flags",
+      "evidence": ["evidence/source-check.txt"]
+    }
+  ],
+  "evidence": [
+    "evidence/compile-fail.txt",
+    "evidence/compile-pass.txt",
+    "evidence/source-check.txt",
+    "code/repro.md"
+  ],
+  "notes": [
+    "Only Atom VoiceS3R factory config compiled. Four other configs carry the same esp-dl==3.3.15 pin but were not built.",
+    "No hardware or virtual-device runtime validation: failure occurs at compile time and no firmware exists on the failing path.",
+    "No repository changes were pushed."
+  ]
+}
