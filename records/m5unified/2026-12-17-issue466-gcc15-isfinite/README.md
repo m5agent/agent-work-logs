@@ -22,7 +22,7 @@
 
 ## 交付
 
-- GitHub 评论（英文，唯一一条）：记录推送后发布并引用本记录公开 permalink。
+- GitHub 评论（英文，唯一一条）：https://github.com/m5stack/M5Unified/issues/466#issuecomment-7799675290
 - Issue 保持 `OPEN`，未关闭、未 push 上游、未改动他人仓库。
 
 ## 文件
