@@ -1,0 +1,40 @@
+Environment and reproduction (recorded 2026-12-17, UTC)
+
+Host: macOS arm64.
+Build toolchain: ESP-IDF v6.1 (xtensa-esp-elf 14.2.0), target esp32s3,
+16 MB flash, octal PSRAM 8 MB @80 MHz, custom partition table
+(nvs 0x9000/0x6000, phy_init 0xf000/0x1000, factory 0x10000/0x400000).
+Project: minimal IDF app (code/main.cpp) calling M5GFX::init() once, printing
+init timing, board, size and a panel_null flag, then drawing "hello" and printing DRAWN.
+
+M5GFX source used as an IDF component:
+  PR   : m5stack/M5GFX @ c09892f9f69d0ead993fc88539aa5f696cadaadf (PR #467 head)
+  base : m5stack/M5GFX @ fcb8c9705f3dde43584fa2d071e2e93cf5cd801f (develop)
+
+Merged flash images (ESP32-S3, 0x0 bootloader):
+  PR   : 480704 B  sha256 b14d42e36b4ddabd8273f503fb516dde025d33c2bef093a72394ddc69b4a210f
+  base : 480704 B  sha256 d09209dfb5279ff7aeecf1825e60ebb851bfecd94c467fb3a504fd753547aba3
+
+Execution: local Device Service, profiles stopwatch (CO5300 466x466, M5PM1+M5IOE1)
+and papermono (SSD1677 480x800, M5PM1+M5IOE1), runtime=esp32sim.
+  PR   stopwatch : session 0a0c62d9573f42eaa748da988879f31c
+                   PROBE start reset_reason=1; M5GFX_INIT=1 INIT_MS=467 board=30
+                   width=468 height=468 panel_null=0; DRAWN board=30 draw_ms=2
+  base stopwatch : session d82f06ef40fa4cbe81eaaefaaebbd4c4
+                   PROBE start reset_reason=1; M5GFX_INIT=1 INIT_MS=467 board=30
+                   width=468 height=468 panel_null=0; DRAWN board=30 draw_ms=2
+  PR   papermono : session f70022161361484d9e5430ab2010581e
+                   PROBE start reset_reason=1; M5GFX_INIT=1 INIT_MS=1505 board=29
+                   width=480 height=800 panel_null=0; DRAWN board=29 draw_ms=2109
+  base papermono : session f9bf83bc8b5b4fac8b6c3f045cfe5069
+                   PROBE start reset_reason=1; M5GFX_INIT=1 INIT_MS=1505 board=29
+                   width=480 height=800 panel_null=0; DRAWN board=29 draw_ms=2109
+
+Host tests: sh test/board_detect/run.sh in the PR tree (Apple clang),
+34 C++ test programs, 0 failures.
+
+Why the timeout itself is not reproduced on the virtual device: both profiles exist and
+were executed, but the esp32sim M5IOE1 model ACKs immediately after power-on and does not
+model a cold-boot readiness delay, so the 500 ms vs 2000 ms boundary cannot be triggered
+there. The boundary is covered by the updated host fixture test and cited hardware data
+from the PR author.

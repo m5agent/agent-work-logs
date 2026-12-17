@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-17",
+  "kind": "pr_review",
+  "overall_status": "PARTIAL",
+  "title": "M5GFX PR #467: StopWatch wait long enough for IOE1 after a cold start",
+  "source": {
+    "issue": "https://github.com/m5stack/M5GFX/issues/466",
+    "pull_request": "https://github.com/m5stack/M5GFX/pull/467",
+    "repository": "m5stack/M5GFX",
+    "base_commit": "fcb8c9705f3dde43584fa2d071e2e93cf5cd801f",
+    "head_commit": "c09892f9f69d0ead993fc88539aa5f696cadaadf",
+    "author": "ainyan03",
+    "language": "en",
+    "state_at_run": "OPEN, 0 comments"
+  },
+  "hardware": {},
+  "firmware": {
+    "pr_sha256": "b14d42e36b4ddabd8273f503fb516dde025d33c2bef093a72394ddc69b4a210f",
+    "pr_size": 480704,
+    "base_sha256": "d09209dfb5279ff7aeecf1825e60ebb851bfecd94c467fb3a504fd753547aba3",
+    "base_size": 480704,
+    "toolchain": "ESP-IDF v6.1 / xtensa-esp-elf 14.2.0",
+    "probe": "code/main.cpp"
+  },
+  "execution": {
+    "environment": "macOS arm64; local Device Service stopwatch (CO5300 466x466) and papermono (SSD1677 480x800) profiles, runtime=esp32sim, M5PM1+M5IOE1 models",
+    "task_id": "",
+    "sessions": [
+      "0a0c62d9573f42eaa748da988879f31c",
+      "d82f06ef40fa4cbe81eaaefaaebbd4c4",
+      "f70022161361484d9e5430ab2010581e",
+      "f9bf83bc8b5b4fac8b6c3f045cfe5069"
+    ]
+  },
+  "checks": [
+    {
+      "id": "source-shared-2000ms-wait",
+      "status": "PASS",
+      "detail": "pmic_ops.hpp adds ioe1_boot_timeout_ms=2000 and uses it in stopwatch_power_on and papermono_power_on; old value was 500 ms"
+    },
+    {
+      "id": "wait-exits-first-ack",
+      "status": "PASS",
+      "detail": "ops.inl i2c_wait_ready runs from started=millis() to deadline and breaks on first ACK, so success path adds no fixed delay"
+    },
+    {
+      "id": "timeout-failure-behavior",
+      "status": "PASS",
+      "detail": "prepare_power retains confirmed board, sets prepared_power_failed and logs ESP_LOGW; pending-refinement PaperMono may retry across up to 5 attempts (max_attempts=5), matching author's ~2 s / ~10 s worst-case note"
+    },
+    {
+      "id": "host-tests-2000ms-boundary",
+      "status": "PASS",
+      "detail": "test_pm1_member_boot_wait asserts limit >= 1000 and covers 0/230/700/limit-1/limit/limit+1 ms for both sequences; sh test/board_detect/run.sh: 34 passed"
+    },
+    {
+      "id": "virtual-stopwatch-regression",
+      "status": "PASS",
+      "detail": "PR and base firmware cold boot on stopwatch profile with identical reset_reason=1, INIT_MS=467, board=30, 468x468, DRAWN draw_ms=2 and hello frame"
+    },
+    {
+      "id": "virtual-papermono-regression",
+      "status": "PASS",
+      "detail": "PR and base firmware cold boot on papermono profile with identical reset_reason=1, INIT_MS=1505, board=29, 480x800, DRAWN draw_ms=2109 and hello frame"
+    },
+    {
+      "id": "virtual-device-cold-boot-delay-reproduction",
+      "status": "NOT RUN",
+      "detail": "stopwatch and papermono esp32sim M5IOE1 models ACK immediately after power-on and do not model a cold-boot readiness delay; the >500 ms timeout path cannot be triggered"
+    },
+    {
+      "id": "physical-cold-boot-timing",
+      "status": "NOT RUN",
+      "detail": "no physical StopWatch/PaperMono on this host; author-reported two-unit 0/20 to 20/20 cold-boot data is cited, not re-measured"
+    }
+  ],
+  "evidence": [
+    "evidence/environment.txt",
+    "evidence/pr467.diff",
+    "evidence/source-excerpts.txt",
+    "evidence/host-tests-pr.txt",
+    "evidence/serial-stopwatch-pr.txt",
+    "evidence/serial-stopwatch-base.txt",
+    "evidence/serial-papermono-pr.txt",
+    "evidence/serial-papermono-base.txt",
+    "evidence/frame-stopwatch-pr.png",
+    "evidence/frame-papermono-pr.png",
+    "code/main.cpp",
+    "code/run_device.py"
+  ],
+  "notes": [
+    "Virtual-device validation covers only the normal immediate-ACK power path and shows no regression; the cold-boot >500 ms timing path is code-level verification plus the author's hardware measurements.",
+    "No blocking issue found; residual behavior when IOE1 never answers is the pre-existing retained-board warning path with a longer wait (2 s on StopWatch, up to ~10 s on PaperMono when refinement retries)."
+  ]
+}

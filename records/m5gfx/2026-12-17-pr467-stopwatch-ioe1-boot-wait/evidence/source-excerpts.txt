@@ -1,0 +1,37 @@
+PR head c09892f9f69d0ead993fc88539aa5f696cadaadf vs base fcb8c9705f3dde43584fa2d071e2e93cf5cd801f
+
+src/board_detect/m5/pmic_ops.hpp (PR head)
+94:  // IOE1 boots later than PM1: after a cold start it first answers at 0x4F
+95:  // about 700 ms after the application starts. This limit counts from the start
+96:  // of the wait, and the wait ends at the first ACK.
+97:  static constexpr std::uint32_t ioe1_boot_timeout_ms = 2000;
+98:  static constexpr ops::op_t stopwatch_power_on[] = {
+...
+102:    ops::i2c_wait_ready(1, ioe1_boot_timeout_ms, 1),
+...
+168:  static constexpr ops::op_t papermono_power_on[] = {
+...
+172:    ops::i2c_wait_ready(1, ioe1_boot_timeout_ms, 1),
+
+src/board_detect/m5/pmic_ops.hpp (base)
+100:    ops::i2c_wait_ready(1, 500, 1),
+172:    ops::i2c_wait_ready(1, 500, 1),
+
+src/board_detect/ops.inl (unchanged): run_ops i2c_wait_ready waits from `started = io::millis()`
+until the first ACK or the deadline, returning op_status_t::timeout at the deadline
+(lines 93-126).
+
+src/board_detect/prepare.inl (unchanged): prepare_power() calls run_sequence with the
+shared retry policy (lines 217-257); on non-ok status with retain_confirmed_board it sets
+prepared_power_failed, logs ESP_LOGW "power_on stopped after board confirmation", and
+continues (lines 262-275). prepare() retries a provisional member whose refinement is
+pending when power failed, until the final attempt (lines 839-850). Detection sessions use
+max_attempts=5 (src/M5GFX.cpp:1005-1006), so a PaperMono path with pending refinement can
+retry up to 5 times.
+
+test/board_detect/ops_host.cpp (PR head)
+505:  const unsigned limit = pmicops::ioe1_boot_timeout_ms;
+507:  assert(limit >= 1000);
+515:    for (unsigned ready_at : { 0u, 230u, 700u, limit - 1, limit, limit + 1 })
+...
+532:  // Shared devices do not add a boot wait to other PM1/IOE1 users.
