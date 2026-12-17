@@ -42,3 +42,15 @@
 - ESPHome 2026.12.1 / PlatformIO 实际失败构建：NOT RUN（本地未搭建对应环境）。
 - arduino-esp32 3.3.12 回退路径：NOT RUN。
 - 实机与虚拟设备运行：NOT RUN（编译失败发生在构建阶段，无可运行的固件产物；未做运行时验证）。
+
+## 后续复核（2026-12-17，作者回传 picolibc 根因）
+
+作者新评论提供了 ESPHome 2026.12.1 / PlatformIO 的 verbose 编译行与 `-H` 包含链：编译带 `-specs=.../picolibc.specs`，其 `*cpp`/`*cc1plus` 用 `-isystem` 把 `picolibc/include` 置于 libstdc++ include 之前；`M5Unified.cpp` 经 `M5GFX -> Arduino.h -> esp32-hal.h -> <math.h>` 命中 picolibc 的 C `math.h`，libstdc++ 的 `<math.h>` 包装从未被包含，故全局无 `std::isfinite` 转发，而 `<cmath>` 会 `#undef isfinite` 宏。
+
+本机复核（GCC 15.2.0 `esp-15.2.0_20251204`，工具链自带 `picolibc.specs`）：
+
+- 作者最小 TU `#include <cmath>` + `#include <math.h>` + 未限定 `isfinite`：不加 specs 通过；加 `-specs=.../picolibc.specs` 报 `'isfinite' was not declared in this scope`，与 issue 一致；`-H` 显示直接包含 picolibc 的 `math.h`。
+- 同一 TU 改为 `std::isfinite`：加 specs 也通过。
+- 本地 GCC 14.2.0 工具链加 specs 同样失败，说明与 GCC 15 无必然关系，取决于 picolibc specs 与包含顺序。
+
+上轮「本地未复现 ESPHome/PlatformIO 精确失败」的差异已由 picolibc specs 解释（上轮 arduino-cli 构建未使用该 specs）；修复建议不变。证据：`evidence/picolibc-specs-repro.txt`。

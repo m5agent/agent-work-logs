@@ -1,0 +1,33 @@
+Follow-up 2026-12-17: minimal repro with and without picolibc.specs
+
+Toolchain: xtensa-esp-elf 15.2.0+20251204 (crosstool-NG esp-15.2.0_20251204)
+Spec file: $(tc)/xtensa-esp-elf/lib/picolibc.specs (prepends picolibc/include via -isystem)
+
+Input t.cpp:
+#include <cmath>
+#include <math.h>
+bool f(float x) { return isfinite(x); }
+
+$ xtensa-esp32s3-elf-g++ -std=gnu++20 -fsyntax-only t.cpp
+OK (exit 0)
+
+$ xtensa-esp32s3-elf-g++ -specs=$(tc)/xtensa-esp-elf/lib/picolibc.specs -std=gnu++20 -fsyntax-only t.cpp
+t.cpp: In function 'bool f(float)':
+t.cpp:3:26: error: 'isfinite' was not declared in this scope; did you mean 'std::isfinite'?
+    3 | bool f(float x) { return isfinite(x); }
+      |                          ^~~~~~~~
+      |                          std::isfinite
+In file included from t.cpp:1:
+.../include/c++/15.2.0/cmath:1149:5: note: 'std::isfinite' declared here
+
+$ xtensa-esp32s3-elf-g++ -specs=$(tc)/xtensa-esp-elf/lib/picolibc.specs -std=gnu++20 -fsyntax-only t_std.cpp
+where t_std.cpp is:
+#include <cmath>
+bool f(float x) { return std::isfinite(x); }
+OK (exit 0)
+
+-H under specs confirms <cmath> pulls picolibc/include/math.h directly:
+.../picolibc/include/math.h
+
+Same behavior with local xtensa-esp-elf 14.2.0+20251107:
+plain rc=0, with picolibc.specs rc=1 ('isfinite' was not declared), std::isfinite with specs rc=0.

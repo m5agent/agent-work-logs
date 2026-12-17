@@ -26,14 +26,60 @@
     "environment": "macOS host; arduino-cli 1.6.0; temporary data dir with official arduino-esp32 4.0.0 archives"
   },
   "checks": [
-    {"name": "source-check-isfinite-line", "level": "review", "status": "PASS", "evidence": "Power_Class.inl:3165 calls unqualified isfinite without direct cmath/math.h include; develop identical"},
-    {"name": "gcc15-minimal-tu-repro", "level": "build", "status": "PASS", "evidence": "GCC 15.2.0 with <cmath> only reproduces exact isfinite diagnostic; std::isfinite passes"},
-    {"name": "unpatched-m5unified-4.0.0-build", "level": "build", "status": "PASS", "evidence": "minimal CoreS3 sketch builds; math.h included transitively via M5GFX/Arduino headers"},
-    {"name": "patched-m5unified-4.0.0-build", "level": "build", "status": "PASS", "evidence": "same sketch builds with #include <cmath> + std::isfinite"},
-    {"name": "esphome-2026.12.1-exact-build", "level": "build", "status": "NOT RUN", "evidence": "ESPHome/PlatformIO environment not installed locally; stock arduino-cli 4.0.0 build did not reproduce"},
-    {"name": "arduino-esp32-3.3.12-workaround", "level": "build", "status": "NOT RUN", "evidence": "not built locally"},
-    {"name": "hardware-validation", "level": "visual_or_physical", "status": "NOT RUN", "evidence": "compile-time issue; no runtime behavior to test"},
-    {"name": "virtual-device-validation", "level": "data_behavior", "status": "NOT RUN", "evidence": "compile-time issue; no firmware produced for runtime validation"}
+    {
+      "name": "source-check-isfinite-line",
+      "level": "review",
+      "status": "PASS",
+      "evidence": "Power_Class.inl:3165 calls unqualified isfinite without direct cmath/math.h include; develop identical"
+    },
+    {
+      "name": "gcc15-minimal-tu-repro",
+      "level": "build",
+      "status": "PASS",
+      "evidence": "GCC 15.2.0 with <cmath> only reproduces exact isfinite diagnostic; std::isfinite passes"
+    },
+    {
+      "name": "unpatched-m5unified-4.0.0-build",
+      "level": "build",
+      "status": "PASS",
+      "evidence": "minimal CoreS3 sketch builds; math.h included transitively via M5GFX/Arduino headers"
+    },
+    {
+      "name": "patched-m5unified-4.0.0-build",
+      "level": "build",
+      "status": "PASS",
+      "evidence": "same sketch builds with #include <cmath> + std::isfinite"
+    },
+    {
+      "name": "esphome-2026.12.1-exact-build",
+      "level": "build",
+      "status": "NOT RUN",
+      "evidence": "ESPHome/PlatformIO environment not installed locally; stock arduino-cli 4.0.0 build did not reproduce"
+    },
+    {
+      "name": "arduino-esp32-3.3.12-workaround",
+      "level": "build",
+      "status": "NOT RUN",
+      "evidence": "not built locally"
+    },
+    {
+      "name": "hardware-validation",
+      "level": "visual_or_physical",
+      "status": "NOT RUN",
+      "evidence": "compile-time issue; no runtime behavior to test"
+    },
+    {
+      "name": "virtual-device-validation",
+      "level": "data_behavior",
+      "status": "NOT RUN",
+      "evidence": "compile-time issue; no firmware produced for runtime validation"
+    },
+    {
+      "name": "picolibc-specs-minimal-repro",
+      "level": "build",
+      "status": "PASS",
+      "evidence": "GCC 15.2.0 minimal TU passes without specs, fails with picolibc.specs exactly as reported, passes with std::isfinite; GCC 14.2.0 same"
+    }
   ],
   "evidence": [
     "evidence/source-and-environment.txt",
@@ -43,11 +89,13 @@
     "evidence/build-summary.txt",
     "code/s466.ino",
     "code/isfinite_gcc15_test.cpp",
-    "patches/0001-power-class-std-isfinite.patch"
+    "patches/0001-power-class-std-isfinite.patch",
+    "evidence/picolibc-specs-repro.txt"
   ],
   "notes": [
     "Exact ESPHome 2026.12.1 / PlatformIO failing build was not reproduced; official arduino-esp32 4.0.0 arduino-cli build succeeds unpatched because M5GFX headers pull in <math.h> transitively.",
     "Suggested fix is valid and makes Power_Class.inl self-contained; Buzzer_Class.inl already uses std::isfinite with <cmath>.",
-    "Issue left OPEN; single English reply to be posted after record publication."
+    "Issue left OPEN; single English reply to be posted after record publication.",
+    "Follow-up 2026-12-17: author supplied verbose flags and include chain; picolibc.specs prepends picolibc/include so arduino-esp32 4.0.0 arduino-cli build without that specs explains the non-reproduction. Minimal repro with picolibc.specs confirmed locally on GCC 15.2.0; fix conclusion unchanged."
   ]
 }

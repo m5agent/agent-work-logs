@@ -1,7 +1,7 @@
 # M5Unified #466 分诊：GCC 15 下 Power_Class.inl 未限定 `isfinite`
 
 - 日期：`2026-12-17`
-- 结果：`PARTIAL`
+- 结果：`PARTIAL`（初次记录）→ 后续作者回传 picolibc 根因，本机已复现最小用例
 - 工作类型：`issue`
 - 问题来源：https://github.com/m5stack/M5Unified/issues/466 （作者 `workFLOw42`，英文条目，OPEN，无评论）
 - 源码版本：`m5stack/M5Unified` `0.3.1` / `master` @ `fb20bf98cf73416bf15e004cd4b2237972900f7d`；`develop` @ `b1914204f5294045c8285f199ed30155374514a9`；`m5stack/M5GFX` `0.3.1` @ `504242a08f9f0518455596316cd83e92c66aeb10`
@@ -38,3 +38,10 @@
 - ESPHome 2026.12.1 / PlatformIO 实际失败构建：NOT RUN（未在本机搭建对应 ESPHome 环境；官方 arduino-esp32 4.0.0 + arduino-cli 下未复现）。
 - `hardware validation` / `virtual-device validation`：NOT RUN（纯编译期问题，无运行时可验证行为；也未做运行时验证）。
 - 3.3.12 回退路径：NOT RUN。
+
+## 后续复核（作者回传 picolibc 根因）
+
+- 作者 `workFLOw42` 新评论给出 ESPHome 2026.12.1 / PlatformIO 的 verbose 编译参数（含 `-specs=.../picolibc.specs`）与 `-H` 包含链：`esp32-hal.h` 的 `#include <math.h>` 命中 picolibc 的 C 头，而非 libstdc++ 的 `<math.h>` 包装，因此全局没有 `using std::isfinite;`。
+- 本机用 GCC 15.2.0（`esp-15.2.0_20251204`）按作者最小用例复核：无 specs 通过；加 `picolibc.specs` 后 `isfinite` 报错与 issue 完全一致；改 `std::isfinite` 通过。本地 GCC 14.2.0 同样结果。
+- 结论：上轮「精确 ESPHome/PlatformIO 失败路径未复现」的分支由 picolibc specs 解释并已排除；修复结论不变（`#include <cmath>` + `std::isfinite` 使 `Power_Class.inl` 与 libc/包含顺序解耦）。
+- 证据：`evidence/picolibc-specs-repro.txt`。
