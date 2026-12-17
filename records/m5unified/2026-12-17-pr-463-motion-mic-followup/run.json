@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-17",
+  "kind": "pr_review",
+  "overall_status": "PARTIAL",
+  "title": "M5Unified #463 follow-up: BMI270 motion interrupt register and codec power path",
+  "source": {
+    "pull_request": "https://github.com/m5stack/M5Unified/pull/463",
+    "repository": "m5stack/M5Unified",
+    "base_commit": "21b31e49cc105870e8b937592fd502a9a41e2484",
+    "head_commit": "eeae47081ef1767e0c2fe9ec3504311a25b7dc9d",
+    "related": "https://github.com/m5stack/M5GFX/pull/464"
+  },
+  "hardware": {},
+  "firmware": {
+    "m5unified_pr": "eeae47081ef1767e0c2fe9ec3504311a25b7dc9d",
+    "m5gfx": "0.3.1 @ fcb8c9705f3dde43584fa2d071e2e93cf5cd801f",
+    "arduino_esp32": "3.3.13",
+    "arduino_cli": "1.6.0",
+    "fqbn": "esp32:esp32:esp32s3:FlashSize=8M,PSRAM=opi,PartitionScheme=default",
+    "force_board_flag": "-DM5GFX_BOARD=26",
+    "sketch_sha256": "b11d02bd03c7eb8153f38cf0c41f4cbe3e1a3e73fdae590cce9ce4a78cf2cf07",
+    "merged_bin_sha256": {
+      "pr_head": "7756f9937c2137bec3794d4dc874d6dfc06a93d0fa4a71db752ec1069633fe2c",
+      "fix_variant": "266478ce62422629468c8f01edf65317c94d2babebbc7d365f36a04f57bf7351"
+    }
+  },
+  "execution": {
+    "environment": "local Device Service; sticks3 esp32sim virtual device",
+    "board_id": 26,
+    "sessions": [
+      {"role": "pr_head_bmi_probe", "session_id": "81755c444d0741bf80c833d246ae8bd8"},
+      {"role": "fix_variant_bmi_probe", "session_id": "49d917a1068847a0bde16690eb809496"}
+    ]
+  },
+  "checks": [
+    {"name": "build-pr-head", "level": "build", "status": "PASS", "evidence": "arduino-cli 1.6.0 / esp32 3.3.13"},
+    {"name": "virtual-sticks3-bmi270-pr-head", "level": "data_behavior", "status": "PASS", "evidence": "0x58=0xFF, 0x53=0x00 -> enable 0x58=0xFF, 0x53=0x0A, 0x56=0x40 -> disable 0x58=0xFF, 0x53=0x0A, 0x56=0x00"},
+    {"name": "virtual-sticks3-bmi270-fix-variant", "level": "data_behavior", "status": "PASS", "evidence": "enable 0x58=0xF0, 0x53=0x0A, 0x56=0x40; disable 0x58=0xFF, 0x53=0x00, 0x56=0x00"},
+    {"name": "papercolor-max-hardware-motion-audio", "level": "visual_or_physical", "status": "NOT RUN", "evidence": "no papercolor-max profile and no hardware"},
+    {"name": "papercolor-max-schematic-pullup-charger", "level": "review", "status": "PARTIAL", "evidence": "spec does not document GPIO4 external pull-up or PM1 CHG_EN to IP2312U path"}
+  ],
+  "evidence": [
+    "evidence/serial-pr-head.log",
+    "evidence/serial-fix-variant.log",
+    "evidence/build.txt",
+    "code/bmi_probe.ino",
+    "patches/0001-motion-interrupt-fix.diff"
+  ],
+  "notes": [
+    "Upstream PR branch was not modified; fix variant was tested on a temporary copy.",
+    "Device Service live device list has no papercolor-max profile; papercolor is a different 400x600 panel."
+  ]
+}

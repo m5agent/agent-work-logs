@@ -1,0 +1,44 @@
+diff --git a/src/utility/imu/BMI270_Class.hpp b/src/utility/imu/BMI270_Class.hpp
+--- m5u463/src/utility/imu/BMI270_Class.hpp	2026-12-17 11:42:43.032155425 +0800
++++ m5u463-fix/src/utility/imu/BMI270_Class.hpp	2026-12-17 11:48:40.361151272 +0800
+@@ -105,6 +105,9 @@
+     bool auxSetupMode(std::uint8_t i2c_addr);
+     bool auxWriteRegister8(std::uint8_t reg, std::uint8_t data);
+     std::uint8_t auxReadRegister8(std::uint8_t reg);
++    std::uint8_t _motion_int_map = 0xff;
++    std::uint8_t _motion_int1_ctrl = 0x00;
++    bool _motion_int_saved = false;
+   };
+ }
+ 
+diff --git a/src/utility/imu/BMI270_Class.inl b/src/utility/imu/BMI270_Class.inl
+--- m5u463/src/utility/imu/BMI270_Class.inl	2026-12-17 11:42:43.032217175 +0800
++++ m5u463-fix/src/utility/imu/BMI270_Class.inl	2026-12-17 11:48:21.738458624 +0800
+@@ -94,9 +94,11 @@
+   bool BMI270_Class::setMotionInterrupt(bool enabled, uint16_t threshold, uint16_t duration)
+   {
+     if (threshold > 0x7ff || duration > 0x1fff) return false;
+-    uint8_t power, page;
++    uint8_t power, page, int_map, int1_ctrl;
+     if (!readRegister(PWR_CONF_ADDR, &power, 1) || !readRegister(FEAT_PAGE_ADDR, &page, 1)
++     || !readRegister(INT_MAP_DATA_ADDR, &int_map, 1) || !readRegister(INT1_IO_CTRL_ADDR, &int1_ctrl, 1)
+      || !writeRegister8(PWR_CONF_ADDR, power & ~1u)) return false;
++    if (!_motion_int_saved) { _motion_int_map = int_map; _motion_int1_ctrl = int1_ctrl; _motion_int_saved = true; }
+     vTaskDelay(1);
+     uint8_t feature[16];
+     bool ok = bitOff(INT1_MAP_FEAT_ADDR, 0x40)
+@@ -112,8 +114,13 @@
+       feature[15] = (feature[15] & 0x78) | (threshold >> 8) | (enabled ? 0x80 : 0);
+       ok = writeRegister(FEATURES_REG_ADDR, feature, sizeof feature);
+       if (enabled && ok)
+-        ok = writeRegister8(INT1_IO_CTRL_ADDR, 0x0a) && bitOn(INT1_MAP_FEAT_ADDR, 0x40);
++        ok = writeRegister8(INT_MAP_DATA_ADDR, int_map & 0xF0)
++          && writeRegister8(INT1_IO_CTRL_ADDR, 0x0a) && bitOn(INT1_MAP_FEAT_ADDR, 0x40);
++      if (!enabled && ok)
++        ok = writeRegister8(INT1_IO_CTRL_ADDR, _motion_int1_ctrl)
++          && writeRegister8(INT_MAP_DATA_ADDR, _motion_int_map);
+     }
++    if (ok && !enabled) _motion_int_saved = false;
+     bool restored = writeRegister8(FEAT_PAGE_ADDR, page);
+     restored = writeRegister8(PWR_CONF_ADDR, power) && restored;
+     return ok && restored;
