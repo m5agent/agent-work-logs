@@ -1,0 +1,19 @@
+Minimal syntax-only compilation with picolibc.specs
+toolchain: xtensa-esp-elf-g++ (crosstool-NG esp-15.2.0_20251204) 15.2.0
+specs: picolibc.specs from the same toolchain package
+--- unqualified.cpp with -std=gnu++20 -specs=picolibc.specs (expected failure) ---
+unqualified.cpp: In function 'bool a(float)':
+unqualified.cpp:2:26: error: 'isfinite' was not declared in this scope; did you mean 'std::isfinite'?
+    2 | bool a(float f) { return isfinite(f); }
+      |                          ^~~~~~~~
+      |                          std::isfinite
+In file included from unqualified.cpp:1:
+<toolchain>/xtensa-esp-elf/xtensa-esp-elf/include/c++/15.2.0/cmath:1149:5: note: 'std::isfinite' declared here
+ 1149 |     isfinite(_Tp)
+      |     ^~~~~~~~
+--- qualified.cpp without specs -std=gnu++20 ---
+OK
+--- qualified.cpp with picolibc.specs -std=gnu++20 ---
+OK
+--- qualified.cpp with picolibc.specs -std=gnu++11 ---
+OK
