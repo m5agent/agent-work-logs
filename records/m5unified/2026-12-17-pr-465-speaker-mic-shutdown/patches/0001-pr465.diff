@@ -1,0 +1,61 @@
+diff --git a/src/M5Unified.inl b/src/M5Unified.inl
+index 8ddaa34..810fa00 100644
+--- a/src/M5Unified.inl
++++ b/src/M5Unified.inl
+@@ -729,8 +729,9 @@ static constexpr const uint8_t _pin_table_mbus[][31] = {
+       }
+       else
+       {
+-        m5gfx::gpio_lo(codec_en_pin);
+         m5gfx::gpio_lo(spk_en_pin);
++        // The microphone codec shares this enable line.
++        if (!self->Mic.isRunning()) { m5gfx::gpio_lo(codec_en_pin); }
+       }
+       m5gfx::pinMode(codec_en_pin, m5gfx::pin_mode_t::output);
+       m5gfx::pinMode(spk_en_pin, m5gfx::pin_mode_t::output);
+@@ -809,7 +810,11 @@ static constexpr const uint8_t _pin_table_mbus[][31] = {
+     else
+     {
+       m5gfx::gpio_lo(GPIO_NUM_21);
+-      self->getIOExpander(0).digitalWrite(M5IOE1_Class::gpio5, false);
++      // The microphone shares the codec on this rail.
++      if (!self->Mic.isRunning())
++      {
++        self->getIOExpander(0).digitalWrite(M5IOE1_Class::gpio5, false);
++      }
+     }
+ #endif
+     return true;
+diff --git a/src/utility/Speaker_Class.hpp b/src/utility/Speaker_Class.hpp
+index b3a16c0..f965041 100644
+--- a/src/utility/Speaker_Class.hpp
++++ b/src/utility/Speaker_Class.hpp
+@@ -278,6 +278,8 @@ namespace m5
+ 
+     /// Called under the request lock from begin()/end(): it must not call
+     /// play*(), stop(), begin() or end() itself (deadlock).
++    /// A failed begin() also calls it with false, even when the call with
++    /// true was what failed, so false must be safe to receive repeatedly.
+     void setCallback(void* args, bool(*func)(void*, bool)) { _cb_set_enabled = func; _cb_set_enabled_args = args; }
+ 
+     struct wav_info_t
+diff --git a/src/utility/Speaker_Class.inl b/src/utility/Speaker_Class.inl
+index 8c8cae9..76cce2e 100644
+--- a/src/utility/Speaker_Class.inl
++++ b/src/utility/Speaker_Class.inl
+@@ -1134,8 +1134,13 @@ label_continue_sample:
+     bool res = true;
+     if (_cb_set_enabled) { res = _cb_set_enabled(_cb_set_enabled_args, true); }
+ 
+-    res = (ESP_OK == _setup_i2s()) && res;
+-    if (res)
++    if (res) { res = (ESP_OK == _setup_i2s()); }
++    if (!res)
++    { // No task to tear down yet, but whatever the enable callback powered
++      // up (e.g. the amplifier) still has to come back down.
++      if (_cb_set_enabled) { _cb_set_enabled(_cb_set_enabled_args, false); }
++    }
++    else
+     {
+       _task_running.store(true, std::memory_order_release);
+ #if defined (SDL_h_)

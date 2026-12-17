@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-17",
+  "kind": "pr_review",
+  "overall_status": "PARTIAL",
+  "title": "M5Unified #465 review: keep shared speaker/mic rail while recording; clean up failed Speaker.begin()",
+  "source": {
+    "pull_request": "https://github.com/m5stack/M5Unified/pull/465",
+    "repository": "m5stack/M5Unified",
+    "base_commit": "21b31e49cc105870e8b937592fd502a9a41e2484",
+    "head_commit": "4dc3bf696a51e787ff8272f093293f1b75180e14",
+    "head_commits": ["88b56a05ac717fb8e75f6ef0389cfa88eb03c310", "4dc3bf696a51e787ff8272f093293f1b75180e14"]
+  },
+  "hardware": {},
+  "firmware": {
+    "m5unified_pr": "4dc3bf696a51e787ff8272f093293f1b75180e14",
+    "m5gfx": "0.3.1 @ fcb8c9705f3dde43584fa2d071e2e93cf5cd801f",
+    "arduino_esp32": "3.3.13",
+    "arduino_cli": "1.6.0",
+    "fqbn_s3": "esp32:esp32:m5stack_stamp_s3:FlashSize=16M,PartitionScheme=app3M_fat9M_16MB,PSRAM=opi",
+    "fqbn_p4": "esp32:esp32:m5stack_tab5",
+    "probe_sketch": ["code/probe_s3.ino", "code/probe.ino"],
+    "merged_bin_sha256": {
+      "papercolor_base": "f7a35f7022be8ab2fa0cc74164c4331de73d2ea3226857dc54a1de044124e749",
+      "papercolor_pr": "0d164e1b78bb0415ff75cec2868155d51e1814265ec83d4a3356a85d09d251bc",
+      "stopwatch_base": "4186e5665026f97d90ba7437e9207c0210bd2acd5c3996738108c2712a6b21ac",
+      "stopwatch_pr": "977d97cd6d691533c7d56239781bf6f81f243ffda894edaa55931035f69f3475",
+      "chain_captain_base": "3c7a4b46ef524cdabe7a1a1ba9c743023e998e8f35031b3ed20b407b0eafac74",
+      "chain_captain_pr": "25094312423df256b4653a6506df89526b262f8d3c1a757eeffa3eb5457c480e",
+      "tab5_base": "d9b9bffb7b5ca739c8f56d9690814a094c4d57d0cce29d870bccb210ddc7766a",
+      "tab5_pr": "c2462e880d3c3b1b5cfbda8acb221db9e563c7c37bdac5ea91dabfa319e79dd2"
+    }
+  },
+  "execution": {
+    "environment": "local Device Service; esp32sim virtual devices",
+    "runtime_commit": "3266dad3a5a506ff530ff2752d913a9bff5560ca",
+    "sessions": [
+      {"role": "papercolor_base", "device_id": "papercolor", "session_id": "b9027aba8e0746c992bac22666c172bd"},
+      {"role": "papercolor_pr", "device_id": "papercolor", "session_id": "dc96cc10982a4260909769bacb9841f0"},
+      {"role": "stopwatch_base", "device_id": "stopwatch", "session_id": "6c04bf4e3a8e430b8b8dbe1fbeeea806"},
+      {"role": "stopwatch_pr", "device_id": "stopwatch", "session_id": "cf9c2a148ffd466a9e0aeb1404f6c529"},
+      {"role": "chain_captain_base", "device_id": "chain-captain", "session_id": "5efe149d60f54c0f9d33a48b2c7849f4"},
+      {"role": "chain_captain_pr", "device_id": "chain-captain", "session_id": "adc0a6e9baf2402c959d0dfa027a6e70"},
+      {"role": "tab5_base", "device_id": "tab5", "session_id": "1225569263fd45b19a56f8a04c760ab9"},
+      {"role": "tab5_pr", "device_id": "tab5", "session_id": "c7b036cc210549aaa59e83db97ca3e16"}
+    ]
+  },
+  "checks": [
+    {"name": "build-8-variants", "level": "build", "status": "PASS", "evidence": "arduino-cli 1.6.0 / esp32 3.3.13 S3+P4"},
+    {"name": "pr-ci", "level": "build", "status": "PASS", "evidence": "36/36 SUCCESS"},
+    {"name": "papercolor-shared-codec-enable-while-recording", "level": "data_behavior", "status": "PASS", "evidence": "base GPIO45 out=0 after Speaker.end while Mic running; PR out=1; cleanup after Mic.end+Speaker.end gives out=0"},
+    {"name": "chain-captain-shared-audio-rail-while-recording", "level": "data_behavior", "status": "PASS", "evidence": "base IOE G5 write 1->0 after Speaker.end while Mic running; PR stays 1; cleanup gives 0"},
+    {"name": "stopwatch-failed-begin-pa-cleanup", "level": "data_behavior", "status": "PASS", "evidence": "base G10=1 after failed begin (port taken and pin_data_out=-1); PR G10=0; G3 remains 1"},
+    {"name": "tab5-callback-failure-no-i2s-leak", "level": "data_behavior", "status": "PASS", "evidence": "base external i2s_new_channel err=261; PR err=0"},
+    {"name": "hardware-shot-acoustics-pcm", "level": "visual_or_physical", "status": "NOT RUN", "evidence": "no physical devices; virtual model does not validate acoustic/PCM content"},
+    {"name": "mic-begin-vs-speaker-end-race", "level": "review", "status": "NOT RUN", "evidence": "acknowledged by author; not exercised"},
+    {"name": "esp-idf-component-build", "level": "build", "status": "NOT RUN", "evidence": "covered by PR CI, not run locally"}
+  ],
+  "evidence": [
+    "evidence/serial-papercolor-base.txt",
+    "evidence/serial-papercolor-pr.txt",
+    "evidence/serial-stopwatch-base.txt",
+    "evidence/serial-stopwatch-pr.txt",
+    "evidence/serial-chain-captain-base.txt",
+    "evidence/serial-chain-captain-pr.txt",
+    "evidence/serial-tab5-base.txt",
+    "evidence/serial-tab5-pr.txt",
+    "evidence/build.txt",
+    "code/probe_s3.ino",
+    "code/probe.ino",
+    "patches/0001-pr465.diff"
+  ],
+  "notes": [
+    "Upstream PR branch was not modified; probes run from temporary local clones/worktrees.",
+    "Probe_tab5 built from code/probe.ino; S3 probes built from code/probe_s3.ino; per-target PROBE_TAG_ID keeps merged BIN hashes distinct.",
+    "Virtual-device validation covers GPIO/IO-expander state and I2S port occupancy, not recorded PCM content or acoustic behavior."
+  ]
+}

@@ -1,0 +1,37 @@
+# Build metadata
+
+- Date: 2026-12-17 UTC
+- M5Unified: m5stack/M5Unified pull/465 head 4dc3bf696a51e787ff8272f093293f1b75180e14
+- Base: 21b31e49cc105870e8b937592fd502a9a41e2484
+- M5GFX: m5stack/M5GFX develop fcb8c9705f3dde43584fa2d071e2e93cf5cd801f (library.properties 0.3.1)
+- Toolchain: arduino-cli 1.6.0, esp32:esp32 3.3.13
+- Device Service runtime: esp32sim commit 3266dad3a5a506ff530ff2752d913a9bff5560ca
+
+S3 targets (papercolor, stopwatch, chain-captain):
+
+    arduino-cli compile \
+      -b "esp32:esp32:m5stack_stamp_s3:FlashSize=16M,PartitionScheme=app3M_fat9M_16MB,PSRAM=opi" \
+      --library <M5Unified PR head or base> --library <M5GFX develop> \
+      --build-property "compiler.cpp.extra_flags=-DPROBE_TAG_ID=<n>" \
+      --output-dir <out> code/probe_s3.ino
+
+P4 target (tab5):
+
+    arduino-cli compile -b "esp32:esp32:m5stack_tab5" \
+      --library <M5Unified PR head or base> --library <M5GFX develop> \
+      --build-property "compiler.cpp.extra_flags=-DPROBE_TAG_ID=<n>" \
+      --output-dir <out> code/probe.ino
+
+PROBE_TAG_ID: papercolor base=2 PR=1, stopwatch base=4 PR=3, chain-captain base=6 PR=5, tab5 base=8 PR=7.
+Per-target tag keeps the merged BIN SHA256 unique so each image imports for its target device.
+
+Merged BIN SHA256 (size 16777216 each):
+
+    f7a35f7022be8ab2fa0cc74164c4331de73d2ea3226857dc54a1de044124e749  papercolor base
+    0d164e1b78bb0415ff75cec2868155d51e1814265ec83d4a3356a85d09d251bc  papercolor PR
+    4186e5665026f97d90ba7437e9207c0210bd2acd5c3996738108c2712a6b21ac  stopwatch base
+    977d97cd6d691533c7d56239781bf6f81f243ffda894edaa55931035f69f3475  stopwatch PR
+    3c7a4b46ef524cdabe7a1a1ba9c743023e998e8f35031b3ed20b407b0eafac74  chain-captain base
+    25094312423df256b4653a6506df89526b262f8d3c1a757eeffa3eb5457c480e  chain-captain PR
+    d9b9bffb7b5ca739c8f56d9690814a094c4d57d0cce29d870bccb210ddc7766a  tab5 base
+    c2462e880d3c3b1b5cfbda8acb221db9e563c7c37bdac5ea91dabfa319e79dd2  tab5 PR
