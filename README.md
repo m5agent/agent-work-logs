@@ -172,6 +172,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 链接 |
 | --- | --- | --- | --- | --- |
+| 2026-12-17 | StackChan | #146 舞蹈期间 USB 串口消失但整机不复位 | `REVIEW`（code-level verification；硬件/虚拟设备 `NOT RUN`） | [报告](records/stackchan/2026-12-17-issue-146-usb-link-loss/README.md) |
 | 2026-12-14 | ESP Emulator | UIFlow2 推送下载候选验收 | PASS（virtual-device validation） | [查看](records/m5stack-esp-emulator/2026-12-14-uiflow-push-download-release/README.md) |
 | 2026-12-12 | ESP Emulator | NET-08 Core P4X A172 与经典 STA | PARTIAL（virtual-device validation） | [记录](records/m5stack-esp-emulator/2026-12-12-net08-a172-classic/README.md) |
 | 2026-12-11 | ESP Emulator | [ESP32-S3 BLE 发布构建复验](records/m5stack-esp-emulator/2026-12-11-s3-ble-release-validation/) | PASS |

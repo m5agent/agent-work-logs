@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-17",
+  "kind": "issue",
+  "overall_status": "REVIEW",
+  "title": "StackChan #146 follow-up - USB serial link disappears during dance while the unit keeps running",
+  "source": {
+    "issue": "https://github.com/m5stack/StackChan/issues/146",
+    "pull_request": "",
+    "repository": "https://github.com/m5stack/StackChan",
+    "base_commit": "8d3675f9508b63b2838b3de54f2ce2ebb8c2aac7",
+    "upstream": [
+      "https://github.com/78/xiaozhi-esp32/blob/v2.6.0/main/boards/m5stack/stackchan/config.h"
+    ]
+  },
+  "hardware": {
+    "device": "M5Stack StackChan K151 (CoreS3 + servo base)",
+    "present": false,
+    "notes": "No K151 unit available; VBUS waveform, USB D+/D- continuity and contact resistance NOT RUN"
+  },
+  "firmware": {
+    "target": "author's custom firmware based on xiaozhi-esp32 v2.6.0 (ESP-IDF 6.1.1), board m5stack/stackchan",
+    "build": "NOT RUN",
+    "flash": "NOT RUN",
+    "image_sha256": "",
+    "source_commit": "v2.6.0"
+  },
+  "execution": {
+    "environment": "macOS; public schematic conclusions reused from prior record; read-only xiaozhi-esp32 v2.6.0 board config check; local Device Service profile query only (no session created)",
+    "task_id": "",
+    "session_id": ""
+  },
+  "prior_record": "records/stackchan/2026-12-10-issue-146-followup-duty-cycle/",
+  "followup": {
+    "comment_id": "IC_kwDOQ1PSos8AAAAB0OzFUA",
+    "comment_author": "Don-Steel",
+    "comment_created": "2026-12-17T08:34:31Z",
+    "status": "REVIEW",
+    "new_symptom": "USB serial port disappears for the duration of a dance (~18 s, twice) or a short spoken reply (~5 s), then returns; uptime continuous, Wi-Fi WebSocket never drops, no brownout/reset",
+    "evidence_class": "code-level verification (prior schematic USB path + xiaozhi-esp32 v2.6.0 board config) plus author's measurements",
+    "candidates": [
+      "Base USB path: rotary contacts / 7-pin CON4 harness / F1 on USB_DP, USB_DM or USB_5V",
+      "PC host port VBUS over-current protection cutting VBUS while the battery keeps the unit running"
+    ],
+    "limits": [
+      "No K151 hardware; VBUS waveform, D+/D- continuity and contact resistance NOT RUN",
+      "StackChan virtual profile exists but has no VBUS/USB-link-loss/contact-resistance model, so virtual reproduction NOT RUN",
+      "Windows USB event log and whether the port re-enumerates are not available",
+      "Whether the logging cable is in the body USB-C port and whether the head moved during the 5 s spoken reply are unconfirmed"
+    ],
+    "reply_language": "en",
+    "comment_url": ""
+  },
+  "checks": [
+    {
+      "name": "Issue thread state and latest comment",
+      "command": "gh issue view 146 --repo m5stack/StackChan --json comments",
+      "status": "PASS",
+      "detail": "Latest comment is Don-Steel 2026-12-17T08:34:31Z; no m5agent reply after it"
+    },
+    {
+      "name": "xiaozhi firmware board config USB pin use",
+      "command": "fetch 78/xiaozhi-esp32 v2.6.0 main/boards/m5stack/stackchan/config.h",
+      "status": "PASS",
+      "detail": "Servo UART is UART_NUM_1 on GPIO6/7; no USB pin reuse in board config"
+    },
+    {
+      "name": "Virtual-device applicability",
+      "command": "GET http://127.0.0.1:8787/api/v1/devices",
+      "status": "REVIEW",
+      "detail": "stackchan profile present (esp32sim, m5stack-stackchan) but has no VBUS/USB-link-loss/contact-resistance model; no session created"
+    },
+    {
+      "name": "Hardware A/B and VBUS measurement",
+      "command": "not executed",
+      "status": "NOT RUN",
+      "detail": "Requires K151 hardware, USB power meter and Windows host logs"
+    }
+  ],
+  "timeline": [
+    "2026-12-09T14:47:56Z issue opened by codehz",
+    "2026-12-10T05:38:20Z m5agent follow-up reply pointing at base USB input / rotary contacts",
+    "2026-12-17T08:34:31Z Don-Steel reports USB serial link loss without reset during dance (~18 s) and short reply (~5 s)"
+  ]
+}
