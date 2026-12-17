@@ -1,0 +1,36 @@
+Device Service profile inventory checked live: 45 profiles
+Profiles matching changed targets:
+  atoms3u      exists (partial/no-display; machine m5stack-atoms3u)
+  atom-lite    exists (partial/no-display; machine m5stack-atom-lite; used for Atom Socket base)
+  station-bat  NOT PRESENT (no M5Station/Station-Bat profile)
+  powerhub     NOT PRESENT
+No mismatched substitute profile was used for Station-Bat or PowerHub.
+
+atoms3u virtual boot:
+  artifact sha256 5a4e5c0f3ef9fcbfd75e708ada1557ae2867274c7de01e548eed1babed963491
+  firmware sha256 19a0429f3068fbfebe4cba2e43e3c30f9b94bcd30a8ba5c7bfed75bbc307abf2
+  session 9418c91b60344899b5b8ccd04196b49e
+  state running, reset_count 0, error null
+  serial: setup() finished successfully!
+  serial: Project m5stack.atoms3u version 2026.12.1
+  serial: I2C bus recovery OK, found no devices; microphone/IR proxy configured
+  warning: esp32_ble took a long time for an operation (207 ms), max is 50 ms
+  warning: Set flash_chip: generic under esp32 > framework > advanced to save IRAM
+
+atom-socket PR virtual boot on atom-lite:
+  artifact sha256 e2db0e34f849a52ffa2c081a7bc575a047886971261f38ca4203f970ee47280b
+  firmware sha256 58a9cbbf986ca1b1e5db83f9027897eb4024e1919e2361b14bba78a047897867
+  session 62833fb0e94a4ec187d22566a408c786
+  state running, reset_count 8
+  serial: setup() finished successfully!
+  then task_wdt: loopTask CPU1 not reset; IDLE0/IDLE1 running; PC in esp_cpu_wait_for_intr (idle hook)
+  repeated reboot loop
+
+atom-socket main baseline virtual boot on atom-lite (same ESPHome 2026.12.1):
+  artifact sha256 19facb1adc08184dc0d9e15007fe7a269747efc68a87ffbfb03dbfe1f7cffabb
+  firmware sha256 a1caeac61795b3858a1756a5b13ad9f5ccfc05c5b3d152ac9f0934ac4a6fd78b
+  session 0646f48ffa5b4cc7a36abcf599f67567
+  state running, reset_count 10
+  serial: setup() finished successfully!
+  then same loopTask task_wdt / reboot loop
+  conclusion: baseline-reproducible simulator/profile issue, not caused by PR #148

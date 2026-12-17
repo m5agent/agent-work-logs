@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-17",
+  "kind": "pr_review",
+  "overall_status": "PARTIAL",
+  "title": "m5stack/esphome-yaml #148 ESPHome 2026.12 configuration bump review",
+  "source": {
+    "issue": "",
+    "pull_request": "https://github.com/m5stack/esphome-yaml/pull/148",
+    "repository": "m5stack/esphome-yaml",
+    "base_commit": "5aee91f68bcb5fb11a54a77591eb620708b1d616",
+    "head_commit": "cb4235a7e77cfd6b5af0ff19d6aeca4c6e2d2554",
+    "head_repository": "parker-int64/esphome-yaml",
+    "merge_base": "ece23a69284c6bd97115ca8a1e7095a42d03dec9"
+  },
+  "hardware": {},
+  "firmware": {
+    "atom_socket_factory_sha256": "e2db0e34f849a52ffa2c081a7bc575a047886971261f38ca4203f970ee47280b",
+    "atom_socket_factory_size": 1321936,
+    "atoms3u_factory_sha256": "5a4e5c0f3ef9fcbfd75e708ada1557ae2867274c7de01e548eed1babed963491",
+    "atoms3u_factory_size": 1357456,
+    "powerhub_factory_sha256": "9b8930165ca33c0049ebc79d873d74c1b2569ac7bb8ad838c8041e769617efaa",
+    "powerhub_factory_size": 1304160,
+    "station_bat_factory_sha256_local_font_substituted": "799fb22cc12287b1103cc8923cdb4bcf25735a614c60fe62835b09b38a612232",
+    "station_bat_factory_size": 1390576
+  },
+  "execution": {
+    "environment": "macOS arm64; ESPHome 2026.12.1 Python 3.13 venv; ESP-IDF 6.1.1; xtensa-esp-elf 15.2.0_20251204; local Device Service esp32sim profiles atoms3u and atom-lite",
+    "session_id": ""
+  },
+  "checks": [
+    {
+      "name": "esphome config atom-socket.factory.yaml (ESPHome 2026.12.1)",
+      "status": "PASS",
+      "detail": "Configuration is valid; only generic provisioning AP warning",
+      "evidence": ["evidence/build-summary.txt"]
+    },
+    {
+      "name": "esphome compile atom-socket.factory.yaml (ESPHome 2026.12.1)",
+      "status": "PASS",
+      "detail": "RAM 55.2% (68830/124580), Flash 68.5% (1256277/1835008); factory.bin 1321936 B",
+      "evidence": ["evidence/build-summary.txt"]
+    },
+    {
+      "name": "esphome config/compile atoms3u.factory.yaml (ESPHome 2026.12.1)",
+      "status": "PASS",
+      "detail": "RAM 41.0% (139971/341760), Flash 32.9% (1291803/3932160); factory.bin 1357456 B",
+      "evidence": ["evidence/build-summary.txt"]
+    },
+    {
+      "name": "esphome config/compile powerhub.factory.yaml (ESPHome 2026.12.1)",
+      "status": "PASS",
+      "detail": "RAM 41.7% (142630/341760), Flash 15.2% (1238510/8126464); factory.bin 1304160 B",
+      "evidence": ["evidence/build-summary.txt"]
+    },
+    {
+      "name": "esphome config/compile station-bat.factory.yaml (ESPHome 2026.12.1)",
+      "status": "PASS",
+      "detail": "RAM 57.5% (71618/124580), Flash 16.3% (1324925/8126464); compile used a local monospace font substitute because Google Fonts was unreachable",
+      "evidence": ["evidence/build-summary.txt"]
+    },
+    {
+      "name": "CI target tables consistency",
+      "status": "PASS",
+      "detail": "No missing or stale tracked examples in compile-targets.toml / firmware-targets.toml",
+      "evidence": ["evidence/build-summary.txt"]
+    },
+    {
+      "name": "virtual boot atoms3u on atoms3u profile",
+      "status": "PASS",
+      "detail": "setup() finished successfully; reset_count=0; Project m5stack.atoms3u version 2026.12.1",
+      "evidence": ["evidence/virtual-device-summary.txt"]
+    },
+    {
+      "name": "virtual boot atom-socket on atom-lite profile (PR vs main baseline)",
+      "status": "PARTIAL",
+      "detail": "Both PR and main baseline reach setup() then trigger loopTask task watchdog on the atom-lite profile; not PR-specific; functional validation incomplete",
+      "evidence": ["evidence/virtual-device-summary.txt"]
+    },
+    {
+      "name": "Station-Bat AXP192 initialization migration review",
+      "status": "FAIL",
+      "detail": "Generic axp192 driver does not reproduce old m5station_axp192 begin() writes: 0x30 VBUS VHOLD/current limit, VBUS-dependent EXTEN bus power mode, 0x36 PEK timings, 0x39 charge high-temp threshold",
+      "evidence": ["evidence/source-findings.txt"]
+    },
+    {
+      "name": "PowerHub migration behavior diff review",
+      "status": "REVIEW",
+      "detail": "Battery Percentage sensor and battery LED gauge animation removed; charge LED behavior changed; Charge Power switch no longer drives Battery Charge Light; confirm intended",
+      "evidence": ["evidence/source-findings.txt"]
+    }
+  ],
+  "evidence": [
+    "evidence/build-summary.txt",
+    "evidence/source-findings.txt",
+    "evidence/virtual-device-summary.txt",
+    "code/repro.md"
+  ],
+  "notes": [
+    "PR contains duplicated commits already merged via #147; net merge diff vs current main is 10 files.",
+    "Local Device Service exposes 45 profiles; none matches Station-Bat or PowerHub.",
+    "Station-Bat compile used a temporary local font substitution because Google Fonts could not be reached; no source change was kept.",
+    "GitHub Actions checks for this head are all skipped.",
+    "Read-only review; no upstream push, close, or code modification."
+  ]
+}

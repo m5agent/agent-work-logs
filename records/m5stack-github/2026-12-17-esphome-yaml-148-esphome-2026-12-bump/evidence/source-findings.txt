@@ -1,0 +1,49 @@
+Sources checked:
+  m5stack/esphome-yaml main 5aee91f68bcb5fb11a54a77591eb620708b1d616
+  m5stack/esphome@feat-axp e11d2e735c69299a63bed7b744345a4bf3507437
+  m5stack/esphome@feat-powerhub 11d18fbfe540956a3f7c91c51fb3c661355185c2
+  m5stack/M5Station src/AXP192.cpp (vendor begin() reference)
+  AXP192 Datasheet v1.1 register defaults (pages 32, 38-42)
+
+Station-Bat: old local component components/m5station_axp192/m5station_axp192.cpp::begin():
+  write 0x30 = (read0x30 & 0x04) | 0x02        # disable VHOLD limit, enable 500mA VBUS limit
+  write 0x12 |= 0x4D                           # DCDC1/LDO2/LDO3/EXTEN
+  write 0x28 = 0xCC / set LDO voltages, DCDC1 3350mV
+  write 0x90/0x92/0x93/0x95 + 0x94/0x96        # GPIO0-4 NMOS output, Grove power on
+  write 0x32 = 0x46                            # datasheet default is already 0x46
+  write 0x39 = 0xFC                            # charge high-temp threshold 3.226V (default 0x1F = 0.397V)
+  write 0x36 = 0x4C                            # PEK long press 1s, off delay 4s (default 0x5D = 1.5s / 6s)
+  write 0x82 = 0xFF                            # enable all ADCs
+  if VBUS present (0x00 bit 3):
+    write 0x30 |= 0x80                         # VBUS-IPSOUT enable regardless of N_VBUSEN
+    clear EXTEN (0x10 bit 2)                   # external input mode
+  else:
+    set EXTEN (0x10 bit 2)                     # internal 5V boost output
+
+New generic component m5stack/esphome@feat-axp:
+  axp_base/axp_base.cpp AxpComponent::setup():
+    probe chip / read status; calls virtual init_chip_()
+  axp_base/axp_base.h:
+    virtual bool init_chip_() { return true; }
+  axp192/axp192.cpp:
+    no init_chip_() override; no writes to 0x30/0x36/0x39 during setup
+  common/station-bat-base.yaml sets:
+    DCDC1 mcu_vdd 3350mV boot_on true
+    EXTEN boost_5v boot_on true (unconditional, no VBUS condition)
+    LDO2 grove_pullup 3300mV boot_on true
+    LDO3 backlight output 1800..2800mV
+    AXP192 GPIO0-4 output switches restore_mode ALWAYS_ON
+    ADC sensors battery_voltage / battery_charge_current / battery_discharge_current
+
+Conclusion:
+  New YAML reproduces rail/GPIO/ADC parts of old init, but drops 0x30 VBUS/VHOLD config,
+  VBUS-dependent EXTEN mode, 0x36 PEK timings, and 0x39 charge high-temp threshold.
+  These match M5Station vendor AXP192::begin() writes and affect power/charging/power-key behavior;
+  hardware validation is required or equivalent configuration must be restored.
+
+PowerHub behavior diff vs main:
+  - Battery Percentage sensor removed (upstream m5_powerhub README: protocol has no battery level conversion)
+  - Power L/R LED battery percentage animation removed
+  - charge_status on_value: old Discharging solid green / other solid white; new Charging green pulse / else off
+  - Charge Power switch no longer turns Battery Charge Light on/off
+  - Switch channels made explicit; upstream m5_powerhub component used instead of local components/powerhub

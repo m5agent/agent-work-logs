@@ -1,0 +1,51 @@
+Target: m5stack/esphome-yaml PR #148
+Head commit: cb4235a7e77cfd6b5af0ff19d6aeca4c6e2d2554
+Base main: 5aee91f68bcb5fb11a54a77591eb620708b1d616
+Merge base: ece23a69284c6bd97115ca8a1e7095a42d03dec9
+Tool: ESPHome 2026.12.1 local Python 3.13 venv; ESP-IDF 6.1.1; xtensa-esp-elf 15.2.0_20251204
+
+Net merge-result diff vs current main (git diff --stat origin/main <merge-tree>): 10 files
+  .ci/compile-targets.toml
+  .ci/firmware-targets.toml
+  common/atom-socket-base.yaml (new)
+  common/atoms3u-base.yaml (renamed from examples/kit/atoms3u.yaml + modified)
+  common/powerhub-base.yaml (new)
+  common/station-bat-base.yaml (renamed from examples/kit/station-bat-example.yaml + modified)
+  examples/kit/atoms3u.factory.yaml (new)
+  examples/kit/powerhub.factory.yaml (modified)
+  examples/kit/station-bat.factory.yaml (new)
+  examples/switch/atom-socket.factory.yaml (modified)
+
+Config validation (esphome config, ESPHome 2026.12.1):
+  PASS examples/switch/atom-socket.factory.yaml    (only provisioning AP warning)
+  PASS examples/kit/atoms3u.factory.yaml            (only provisioning AP warning)
+  PASS examples/kit/powerhub.factory.yaml           (only provisioning AP warning)
+  PASS examples/kit/station-bat.factory.yaml        (FAIL before local-font substitution due unreachable Google Fonts; PASS in compile with local font)
+  PASS examples/kit/cores3-base-bsp.factory.yaml    (identical to main after #147; config re-checked)
+  PASS examples/hmi/tab5-hmi.factory.yaml           (identical to main after #147; config re-checked)
+  PASS four voice-assistant factory configs         (identical to main after #147; config re-checked)
+
+Full compile (esphome compile, ESPHome 2026.12.1):
+  atom-socket  PASS  RAM 55.2% (68830/124580)  Flash 68.5% (1256277/1835008)
+               firmware.factory.bin 1321936 B sha256 e2db0e34f849a52ffa2c081a7bc575a047886971261f38ca4203f970ee47280b
+  atoms3u      PASS  RAM 41.0% (139971/341760) Flash 32.9% (1291803/3932160)
+               firmware.factory.bin 1357456 B sha256 5a4e5c0f3ef9fcbfd75e708ada1557ae2867274c7de01e548eed1babed963491
+  powerhub     PASS  RAM 41.7% (142630/341760) Flash 15.2% (1238510/8126464)
+               firmware.factory.bin 1304160 B sha256 9b8930165ca33c0049ebc79d873d74c1b2569ac7bb8ad838c8041e769617efaa
+  station-bat  PASS  RAM 57.5% (71618/124580)  Flash 16.3% (1324925/8126464)
+               firmware.factory.bin 1390576 B sha256 799fb22cc12287b1103cc8923cdb4bcf25735a614c60fe62835b09b38a612232
+               NOTE: compile used a temporary local monospace font path in place of
+               gfonts://Share Tech Mono because Google Fonts was unreachable; source restored after build.
+               Existing warning: st7789v component deprecated (predates this PR).
+
+CI target table check:
+  missing from firmware-targets: []
+  missing from compile-targets: []
+  stale firmware entries: []
+  stale compile entries: []
+
+GitHub Actions on head cb4235a:
+  Discover targets: SKIPPED
+  matrix.asset || matrix.path: SKIPPED
+  check: ${{ matrix.path }}: SKIPPED
+  Upload draft release: SKIPPED
