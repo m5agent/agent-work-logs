@@ -11,6 +11,8 @@
   `cardputer` / `cardputer-adv`（esp32sim）和不可创建的 `cardputer-zero`
   （`backend_ready=false`、`creatable=false`），没有 `cardputer-q` profile；
   本机无 Linux 内核树/头文件，无法编译或加载内核模块
+- 已发布回复：<https://github.com/m5stack/m5stack-linux-dtoverlays/pull/24#issuecomment-7801713750>
+  （1 条，英文；PR 仍 OPEN，未 close、未 push 上游）
 - 证据等级：**code-level verification**（含 DTB 编译与 Python/shell 语法检查；不冒充
   host harness、virtual-device 或 hardware validation）
 
