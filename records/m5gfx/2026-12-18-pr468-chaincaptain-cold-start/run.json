@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-18",
+  "kind": "pr_review",
+  "overall_status": "PARTIAL",
+  "title": "M5GFX PR #468: ChainCaptain detect the board and power the display after a cold start",
+  "source": {
+    "pull_request": "https://github.com/m5stack/M5GFX/pull/468",
+    "related_pull_request": "https://github.com/m5stack/M5GFX/pull/467",
+    "repository": "m5stack/M5GFX",
+    "base_commit": "0794dbd44c74d160320351d4a925e2469cf9867b",
+    "head_commit": "d3dcd3da9efbc1edaaed759b5096d9908aae0cbe",
+    "author": "ainyan03",
+    "language": "en",
+    "state_at_run": "OPEN, 0 comments, MERGEABLE"
+  },
+  "hardware": {},
+  "firmware": {
+    "pr_auto_sha256": "2b74ca4779fa2802eb5fb650965468673d852d2fbef0eac537baf3e0db4f48e2",
+    "pr_auto_size": 480944,
+    "base_auto_sha256": "eb97b444dd7877bb7311b0b2b0b870ad46fd8a480d71f8eb018ac3ce20f6bd5e",
+    "base_auto_size": 480848,
+    "pr_fixed_sha256": "8a8114cd2157f83923873d76d02dd44d47152a9de1d3b65dbb63e234f26faf78",
+    "pr_fixed_size": 481136,
+    "toolchain": "ESP-IDF v6.1 / xtensa-esp-elf-gcc 15.2.0",
+    "probe": "code/main.cpp"
+  },
+  "execution": {
+    "environment": "macOS arm64; local Device Service chain-captain (JD9853A 240x240) and papercolor (E Ink Spectra 6 400x600) profiles, runtime=esp32sim",
+    "task_id": "",
+    "sessions": [
+      "58650977a6194a18b912dcc0af27d932",
+      "9e9815c9c2d8428cb4b3f6c175eff6aa",
+      "7275fcc56b3b4b53889944dd6be2bd1f",
+      "2a2ea553af084df9bd39fed43d114594",
+      "637625e476a54f23a040f27d08edc767"
+    ]
+  },
+  "checks": [
+    {
+      "id": "source-autodetect-cold-path-retries",
+      "status": "PASS",
+      "detail": "esp32s3.inl pm1_ext signature no longer requires immediate IOE1 ACK; cold ChainCaptain (0x32/0x68/0x6E ACK + valid PM1 ID, no 0x44) enters confirm, so confirm_attempted is set, no_signature is not returned, and the session retries up to max_attempts=5; confirm polls IOE1 for 200 ms per attempt and marks family_identified only on a real chaincaptain candidate"
+    },
+    {
+      "id": "source-fixed-board-power-wait",
+      "status": "PASS",
+      "detail": "pmic_ops.hpp chaincaptain_power_on adds i2c_wait_ready(1, ioe1_boot_timeout_ms=2000, 1) before the first IOE1 write, same pattern as StopWatch/ToughC5/CoreMatrix; wait exits on first ACK so warm/reset startup adds no fixed delay"
+    },
+    {
+      "id": "source-no-other-board-regression",
+      "status": "PASS",
+      "detail": "Only ChainCaptain and PaperColor use internal I2C pins 3/2 in the generated S3 board data; PaperColor keeps its 0x32+0x44 signature path and falls back to 0x44 in confirm when candidate is not IOE1-confirmed; PM1 ID check in signature prevents retries on non-PM1 circuits"
+    },
+    {
+      "id": "host-tests-new-edges",
+      "status": "PASS",
+      "detail": "sh test/board_detect/run.sh: 34 C++ test programs passed. ops_host.cpp test_pm1_member_boot_wait asserts chaincaptain_power_on (8 writes, wait index 2) across 0/230/700/limit-1/limit/limit+1 ms, PM1 writes before wait, no IOE1 access before ready; s3_families.cpp pm1_ext_table covers 10 rows including cold start (signature true, confirm false, family_identified true) and IOE1-ready-by-confirm"
+    },
+    {
+      "id": "virtual-pr-chaincaptain-autodetect",
+      "status": "PASS",
+      "detail": "PR auto firmware on chain-captain profile: reset_reason=1, board=32, 240x240, INIT_MS=469, DRAWN; frame shows hello (sha256 7fee61...)"
+    },
+    {
+      "id": "virtual-base-chaincaptain-autodetect",
+      "status": "PASS",
+      "detail": "base auto firmware (after #467 merge) on chain-captain profile: identical board=32, 240x240, INIT_MS=469, DRAWN, identical frame"
+    },
+    {
+      "id": "virtual-pr-chaincaptain-fixed-board",
+      "status": "PASS",
+      "detail": "PR fixed_board firmware on chain-captain profile: reset_reason=1, board=32, 240x240, INIT_MS=189, DRAWN; frame identical to auto hello"
+    },
+    {
+      "id": "virtual-papercolor-regression",
+      "status": "PASS",
+      "detail": "PR and base auto firmware on papercolor profile: identical board=28, 400x600, INIT_MS=1058, DRAWN draw_ms=30684, identical captured frame sha256; Spectra 6 capture does not show readable hello text, so visual text legibility is not asserted"
+    },
+    {
+      "id": "virtual-device-cold-start-delay-reproduction",
+      "status": "NOT RUN",
+      "detail": "chain-captain and papercolor esp32sim M5IOE1 models ACK immediately after power-on and do not model the ~700 ms readiness delay; the autodetect retry and fixed_board 2000 ms wait timeout paths cannot be triggered virtually"
+    },
+    {
+      "id": "physical-cold-start-timing",
+      "status": "NOT RUN",
+      "detail": "no physical ChainCaptain on this host; author-reported one-unit 10 power-ons per condition (autodetect 0/10 to 10/10, fixed_board 0/10 to 10/10) is cited, not re-measured; author did not power-cycle PaperColor"
+    },
+    {
+      "id": "m5unified-board-id-fixed-path",
+      "status": "NOT RUN",
+      "detail": "M5Unified BOARD_ID fixed path was not built here; the M5GFX fixed_board equivalent was executed on chain-captain"
+    }
+  ],
+  "evidence": [
+    "evidence/environment.txt",
+    "evidence/pr468.diff",
+    "evidence/source-excerpts.txt",
+    "evidence/host-tests-pr.txt",
+    "evidence/serial-pr-chain-captain.txt",
+    "evidence/serial-base-chain-captain.txt",
+    "evidence/serial-pr-fixed-chain-captain.txt",
+    "evidence/serial-pr-papercolor.txt",
+    "evidence/serial-base-papercolor.txt",
+    "evidence/frame-pr-chain-captain.png",
+    "evidence/frame-base-chain-captain.png",
+    "evidence/frame-pr-fixed-chain-captain.png",
+    "evidence/frame-pr-papercolor.png",
+    "evidence/frame-base-papercolor.png",
+    "code/main.cpp",
+    "code/CMakeLists.txt",
+    "code/main-CMakeLists.txt",
+    "code/main-CMakeLists-fixed.txt",
+    "code/partitions.csv",
+    "code/sdkconfig.defaults",
+    "code/run_device.py"
+  ],
+  "notes": [
+    "No blocking issue found: the PR matches its stated mechanism for both autodetection and fixed_board startup, with host edge tests and author-reported hardware results.",
+    "Virtual-device evidence covers only the immediate-ACK normal power path and shows no regression between PR and base on ChainCaptain and PaperColor.",
+    "PaperColor reset-only behavior matches the author's note; the author did not power-cycle PaperColor and this host did not reproduce the >0 ms IOE1 readiness delay."
+  ]
+}

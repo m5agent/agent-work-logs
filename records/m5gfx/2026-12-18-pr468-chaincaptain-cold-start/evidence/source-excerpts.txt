@@ -1,0 +1,212 @@
+--- src/board_detect/m5/esp32s3.inl:638-714 ---
+   638	  class pm1_ext_family_detector_t final : public board_detector_t
+   639	  {
+   640	  public:
+   641	    pm1_ext_family_detector_t() : board_detector_t(members_) {}
+   642	    bool signature(probe_ctx_t& ctx) const override
+   643	    {
+   644	      static constexpr std::uint8_t chain_addresses[] = { 0x32, 0x68, 0x6E };
+   645	      bool chain_ack = true;
+   646	      for (auto addr : chain_addresses)
+   647	      {
+   648	        chain_ack &= probe_i2c_ack(ctx, wiring::chaincaptain::internal_i2c_sda,
+   649	                                   wiring::chaincaptain::internal_i2c_scl, addr);
+   650	      }
+   651	      const bool ioe_ack = probe_i2c_ack(ctx, wiring::chaincaptain::internal_i2c_sda,
+   652	                                         wiring::chaincaptain::internal_i2c_scl,
+   653	                                         pmic_ops::ioe1_i2c_addr);
+   654	      if (chain_ack && ioe_ack)
+   655	      {
+   656	        candidate_ = candidate_t::chaincaptain;
+   657	        return true;
+   658	      }
+   659	      static constexpr std::uint8_t paper_addresses[] = { 0x32, 0x44 };
+   660	      bool paper_ack = true;
+   661	      for (auto addr : paper_addresses)
+   662	      {
+   663	        paper_ack &= probe_i2c_ack(ctx, wiring::papercolor::internal_i2c_sda,
+   664	                                   wiring::papercolor::internal_i2c_scl, addr);
+   665	      }
+   666	      // After a power-on IOE1 answers hundreds of milliseconds later than the
+   667	      // other devices. Without this match the scan would end with no retry.
+   668	      // Check the PM1 ID here so that circuits without a PM1 do not cause retries.
+   669	      candidate_ = paper_ack ? candidate_t::papercolor
+   670	                 : chain_ack && pm1_present(ctx, 20) ? candidate_t::chaincaptain
+   671	                                                     : candidate_t::none;
+   672	      return candidate_ != candidate_t::none;
+   673	    }
+   674	    bool confirm(probe_ctx_t& ctx, board_result_t* result) const override
+   675	    {
+   676	      if (result == nullptr || candidate_ == candidate_t::none) { return false; }
+   677	      if (!pm1_present(ctx, 200)) { return false; }
+   678	      if (candidate_ == candidate_t::chaincaptain)
+   679	      {
+   680	        std::uint8_t ioe_id[2] = {};
+   681	        if (probe_i2c_read(ctx, wiring::chaincaptain::internal_i2c_sda,
+   682	                           wiring::chaincaptain::internal_i2c_scl,
+   683	                           pmic_ops::ioe1_i2c_addr, 0, ioe_id, sizeof(ioe_id),
+   684	                           pmic_ops::pm1_i2c_freq, 200))
+   685	        {
+   686	          result->assign(&desc_chaincaptain);
+   687	          return true;
+   688	        }
+   689	        // PaperColor also answers the ChainCaptain addresses; without IOE1,
+   690	        // accept only PaperColor's own SHT40 below.
+   691	      }
+   692	      // 0x44 on PaperColor is the SHT40 humidity sensor (no ID register).
+   693	      if (!probe_i2c_ack(ctx, wiring::papercolor::internal_i2c_sda,
+   694	                         wiring::papercolor::internal_i2c_scl, 0x44))
+   695	      {
+   696	        // The PM1 on these pins excludes the later families. Retry for IOE1
+   697	        // without letting them probe the pins of this board.
+   698	        if (candidate_ == candidate_t::chaincaptain) { ctx.family_identified = true; }
+   699	        return false;
+   700	      }
+   701	      result->assign(&desc_papercolor);
+   702	      return true;
+   703	    }
+   704
+   705	  private:
+   706	    static bool pm1_present(probe_ctx_t& ctx, std::uint32_t poll_ms)
+   707	    {
+   708	      std::uint8_t id[2] = {};
+   709	      return probe_i2c_read(ctx, wiring::chaincaptain::internal_i2c_sda,
+   710	                            wiring::chaincaptain::internal_i2c_scl,
+   711	                            pmic_ops::pm1_i2c_addr, 0, id, sizeof(id),
+   712	                            pmic_ops::pm1_i2c_freq, poll_ms)
+   713	          && (static_cast<std::uint16_t>(id[1]) << 8 | id[0]) == pmic_ops::pm1_device_id;
+   714	    }
+
+--- src/board_detect/m5/pmic_ops.hpp:94-105,183-192 ---
+    94	  // IOE1 boots later than PM1: after a cold start it first answers at 0x4F
+    95	  // about 700 ms after the application starts. This limit counts from the start
+    96	  // of the wait, and the wait ends at the first ACK. On ToughC5,
+    97	  // CoreMatrix and ChainCaptain, autodetection reads IOE1 before this wait;
+    98	  // a fixed_board start does not.
+    99	  static constexpr std::uint32_t ioe1_boot_timeout_ms = 2000;
+   100	  static constexpr ops::op_t stopwatch_power_on[] = {
+   101	    ops::i2c_write8(0, 0x09, 0x00), ops::i2c_write8(0, 0x0A, 0x00),
+   102	    ops::i2c_bit_on(0, 0x06, 0x17),
+   103	    ops::gpio_set_mode(39, ops::gpio_mode_t::output), ops::gpio_write_high(39),
+   104	    ops::i2c_wait_ready(1, ioe1_boot_timeout_ms, 1),
+   105	    ops::i2c_write8(1, 0x23, 0x00),
+   183	  static constexpr ops::op_t chaincaptain_power_on[] = {
+   184	    ops::i2c_write8(0, 0x09, 0x00), ops::i2c_write8(0, 0x0A, 0x00),
+   185	    ops::i2c_wait_ready(1, ioe1_boot_timeout_ms, 1),
+   186	    ops::i2c_write8(1, 0x23, 0x00),
+   187	    ops::i2c_bit_off(1, 0x14, 0x08), ops::i2c_bit_on(1, 0x04, 0x08),
+   188	    ops::i2c_bit_on(1, 0x06, 0x08), ops::i2c_bit_off(1, 0x13, 0x01),
+   189	    ops::i2c_bit_on(1, 0x03, 0x01),
+   190	  };
+   191	  static constexpr ops::op_t chaincaptain_reset_assert[] = {
+   192	    ops::i2c_bit_off(1, 0x05, 0x01),
+
+--- src/board_detect/detection_integration.inl:100-104 ---
+   100	    outcome.result = result;
+   101	    // No confirm() was entered in this attempt; a weak candidate may still exist.
+   102	    if (!probe.confirm_attempted) { outcome.reason = board_detect::fail_reason_t::no_signature; }
+   103	    if (result.candidate != nullptr)
+   104	    { outcome.verdict = board_detect::verdict_t::candidate; outcome.candidate_kind = board_detect::candidate_kind_t::weak; }
+
+--- src/M5GFX.cpp:1003-1007 ---
+  1003	    request.fallback = static_cast<board_detect::board_id_t>(_detect_config.fallback_board);
+  1004	    request.allow_reset = use_reset;
+  1005	    // Failures other than no_signature retry up to max_attempts.
+  1006	    request.max_attempts = 5;
+  1007	    auto package = select_detection_package();
+
+--- test/board_detect/ops_host.cpp:503-547 ---
+   503	static void test_pm1_member_boot_wait()
+   504	{
+   505	  const unsigned limit = pmicops::ioe1_boot_timeout_ms;
+   506	  // IOE1 has been measured to need about 700 ms after a cold start.
+   507	  assert(limit >= 1000);
+   508	  const std::int8_t pins[] = { 39, 16 };
+   509	  const bdops::gpio_scope_t scope = { 49, pins, 2 };
+   510	  // Writes on success, and the writes and operation index where a timeout stops.
+   511	  const struct { bdops::op_list_t ops; unsigned writes, writes_before, wait_index; } sequences[] = {
+   512	    { bdops::list(pmicops::stopwatch_power_on), 12, 3, 5 },
+   513	    { bdops::list(pmicops::papermono_power_on), 11, 3, 5 },
+   514	    { bdops::list(pmicops::toughc5_power_on), 14, 0, 0 },
+   515	    { bdops::list(pmicops::corematrix_power_on), 6, 2, 2 },
+   516	    { bdops::list(pmicops::chaincaptain_power_on), 8, 2, 2 },
+   517	  };
+   518	  for (const auto& sequence : sequences)
+   519	  {
+   520	    for (unsigned ready_at : { 0u, 230u, 700u, limit - 1, limit, limit + 1 })
+   521	    {
+   522	      fake_t fake;
+   523	      fake.check_ioe_wait = true;
+   524	      fake.ioe_ready_at = ready_at;
+   525	      const auto result = bdops::run_ops(ports, 1, pmicops::pm1_family_devices, 2,
+   526	                                        sequence.ops.data, sequence.ops.size, scope, nullptr,
+   527	                                        wait_finished);
+   528	      const bool success = ready_at < limit;
+   529	      assert((result.status == bdops::op_status_t::ok) == success);
+   530	      assert(fake.wait_notifications == 1 && fake.wait_succeeded == success);
+   531	      assert(fake.wait_elapsed == (success ? ready_at : limit));
+   532	      // PM1 writes precede the wait; no IOE1 access precedes readiness.
+   533	      assert(fake.writes.size() == (success ? sequence.writes : sequence.writes_before));
+   534	      if (!success) { assert(result.status == bdops::op_status_t::timeout && result.failed_index == sequence.wait_index); }
+   535	    }
+   536	  }
+   537	  // A board without IOE1 does not wait.
+   538	  fake_t stick;
+   539	  stick.ready_failures = 1000;
+   540	  const auto result = bdops::run_ops(ports, 1, pmicops::pm1_devices, 1,
+   541	                                     pmicops::sticks3_power_on,
+   542	                                     sizeof(pmicops::sticks3_power_on) / sizeof(pmicops::sticks3_power_on[0]),
+   543	                                     scope, nullptr, wait_finished);
+   544	  assert(result.status == bdops::op_status_t::ok && stick.ready_attempts == 0 && stick.wait_notifications == 0);
+   545	}
+   546
+   547	static void test_pm1_ext_family_sequences()
+
+--- test/board_detect/s3_families.cpp:74-120 ---
+    74	static void pm1_ext_table() {
+    75	  // ChainCaptain, with IOE1 answering or still booting, and PaperColor with and
+    76	  // without answers at the ChainCaptain addresses. IOE1 counts as present
+    77	  // when its register read succeeds; the value is not checked.
+    78	  enum pm1_t { pm1_ok, other_id, read_fails };
+    79	  struct row_t { pm1_t pm1; bool imu, ioe_ack, ioe_read, sht; bool signature, confirmed; board_id_t board; bool identified; };
+    80	  static const row_t rows[] = {
+    81	    { pm1_ok, true, true, true, false, true, true, desc_chaincaptain.def.id, false },
+    82	    { pm1_ok, true, false, false, false, true, false, 0, true },   // cold start: retry
+    83	    { pm1_ok, true, false, true, false, true, true, desc_chaincaptain.def.id, false },  // IOE1 up by the confirmation
+    84	    { pm1_ok, true, true, false, true, true, true, desc_papercolor.def.id, false },
+    85	    { pm1_ok, true, false, false, true, true, true, desc_papercolor.def.id, false },
+    86	    { pm1_ok, false, false, false, true, true, true, desc_papercolor.def.id, false },
+    87	    { pm1_ok, false, true, true, false, false, false, 0, false },
+    88	    { pm1_ok, false, false, false, false, false, false, 0, false },
+    89	    { other_id, true, false, false, false, false, false, 0, false },  // not a PM1: no retry
+    90	    { read_fails, true, false, false, false, false, false, 0, false },
+    91	  };
+    92	  for (const auto& row : rows) {
+    93	    host_hardware::reset();
+    94	    host_probes::reset();
+    95	    host_probes::expected_sda = 3;
+    96	    host_probes::expected_scl = 2;
+    97	    host_hardware::wire = [&](int addr, int, std::uint8_t* data, std::size_t len, bool write) {
+    98	      assert(!write);
+    99	      switch (addr) {
+   100	      case 0x32: return true;
+   101	      case 0x6e: if (len != 2) return true;
+   102	                 data[0] = 0x50; data[1] = row.pm1 == other_id ? 0 : 0x20;
+   103	                 return row.pm1 != read_fails;
+   104	      case 0x68: return row.imu;
+   105	      case 0x44: return row.sht;
+   106	      case 0x4f: return len == 2 ? row.ioe_read : row.ioe_ack;
+   107	      default: assert(false); return false;
+   108	      }
+   109	    };
+   110	    auto ctx = context();
+   111	    board_result_t result;
+   112	    assert(pm1_ext_family_detector.signature(ctx) == row.signature);
+   113	    assert(pm1_ext_family_detector.confirm(ctx, &result) == row.confirmed);
+   114	    assert(!row.confirmed || result.def->id == row.board);
+   115	    assert(ctx.family_identified == row.identified);
+   116	    ++cases;
+   117	  }
+   118	  host_probes::reset();
+   119	  host_hardware::reset();
+   120	}

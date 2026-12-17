@@ -1,0 +1,53 @@
+Environment and reproduction (recorded 2026-12-18 CST / 2026-12-17 UTC)
+
+Host: macOS arm64.
+Build toolchain: ESP-IDF v6.1, xtensa-esp-elf-gcc 15.2.0
+(xtensa-esp-elf 15.2.0_20251204), target esp32s3, 16 MB flash (DIO, 80 MHz),
+octal PSRAM 8 MB @80 MHz, custom partition table
+(nvs 0x9000/0x6000, phy_init 0xf000/0x1000, factory 0x10000/0x400000).
+Projects: minimal IDF app (code/main.cpp) calling M5GFX::init() once, printing
+init timing, board, size and a panel_null flag, then drawing "hello" and printing
+DRAWN. A second build variant sets detect_config.fixed_board to
+lgfx::board_M5ChainCaptain before init (PROBE_FIXED_BOARD=1).
+
+M5GFX source used as an IDF component:
+  PR   : m5stack/M5GFX @ d3dcd3da9efbc1edaaed759b5096d9908aae0cbe (PR #468 head)
+  base : m5stack/M5GFX @ 0794dbd44c74d160320351d4a925e2469cf9867b (after PR #467 merge)
+
+Merged flash images (ESP32-S3, 0x0 bootloader):
+  PR auto   : 480944 B  sha256 2b74ca4779fa2802eb5fb650965468673d852d2fbef0eac537baf3e0db4f48e2
+  base auto : 480848 B  sha256 eb97b444dd7877bb7311b0b2b0b870ad46fd8a480d71f8eb018ac3ce20f6bd5e
+  PR fixed  : 481136 B  sha256 8a8114cd2157f83923873d76d02dd44d47152a9de1d3b65dbb63e234f26faf78
+
+Execution: local Device Service, profiles chain-captain (JD9853A 240x240) and
+papercolor (E Ink Spectra 6 400x600), runtime=esp32sim.
+
+  PR auto   chain-captain : session 58650977a6194a18b912dcc0af27d932
+                            PROBE start reset_reason=1, fixed_board=0;
+                            [Autodetect] board_M5ChainCaptain;
+                            M5GFX_INIT=1 INIT_MS=469 board=32 width=240 height=240 panel_null=0;
+                            DRAWN board=32 draw_ms=0; frame shows "hello"
+                            (sha256 7fee6176d9a6993e4fa19c9fbc5c8e98951b2c64a28a5874ccd7d32ece11f483)
+  base auto chain-captain : session 9e9815c9c2d8428cb4b3f6c175eff6aa
+                            identical result and identical frame sha256.
+  PR fixed  chain-captain : session 7275fcc56b3b4b53889944dd6be2bd1f
+                            PROBE start reset_reason=1, fixed_board=1;
+                            M5GFX_INIT=1 INIT_MS=189 board=32 width=240 height=240 panel_null=0;
+                            DRAWN board=32 draw_ms=0; frame sha256 identical to PR auto.
+  PR auto   papercolor    : session 2a2ea553af084df9bd39fed43d114594
+                            PROBE start reset_reason=1;
+                            [Autodetect] board_M5PaperColor;
+                            M5GFX_INIT=1 INIT_MS=1058 board=28 width=400 height=600 panel_null=0;
+                            DRAWN board=28 draw_ms=30684;
+                            captured frame sha256 a0004461628cc3b3b1e3834689effb24ccdebd0611f911534db7fa3e0d00014
+  base auto papercolor    : session 637625e476a54f23a040f27d08edc767
+                            identical result and identical frame sha256.
+
+Host tests: sh test/board_detect/run.sh in the PR tree (Apple clang),
+34 C++ test programs, 0 failures.
+
+Why the cold-boot delay is not reproduced on the virtual device: both profiles exist and
+were executed, but the esp32sim M5IOE1 model ACKs immediately after power-on and does not
+model a cold-boot readiness delay, so the ~700 ms autodetection delay and the 2000 ms
+fixed_board wait timeout cannot be triggered there. Those paths are covered by the PR's
+host tests and cited author hardware measurements.
