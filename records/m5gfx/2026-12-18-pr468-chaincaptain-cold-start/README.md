@@ -24,6 +24,7 @@
   - ChainCaptain `fixed_board`（PR）：`INIT_MS=189`、`board=32`、`240×240`、`DRAWN`，首帧与自动检测相同。
   - PaperColor 自动检测：`board=28`、`400×600`、`INIT_MS=1058`、`DRAWN draw_ms=30684`；PR 与 base 相同（Spectra 6 截图无可读 `hello` 文本，仅作无回归对比）。
 - 固件 SHA256：PR auto `2b74ca47…4f48e2`（480944 B），base auto `eb97b444…6fbd5e`（480848 B），PR fixed `8a8114cd…f26faf78`（481136 B）。
+- GitHub 评论（英文，唯一一条）：https://github.com/m5stack/M5GFX/pull/468#issuecomment-7822073819 ；PR 保持 OPEN，未关闭、未 push、未改上游仓库。
 - 作者实机数据（引用，未在本机复验）：一台 ChainCaptain 每种条件 10 次上电，自动检测 0/10 → 10/10，`fixed_board` 0/10 → 10/10；`M5.begin()` 冷启动约 1.3 s，复位约 0.6 s；PaperColor 仅复位验证，未做断电重启。
 
 ## 文件

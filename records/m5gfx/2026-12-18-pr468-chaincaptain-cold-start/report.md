@@ -42,6 +42,8 @@
      `test/board_detect/s3_families.cpp:74-120` 新增 `pm1_ext_table` 10 行，覆盖冷启动重试标记、
      确认阶段 IOE1 就绪、PaperColor 兼容地址等。
 
+- 交付：已发唯一一条英文评论（https://github.com/m5stack/M5GFX/pull/468#issuecomment-7822073819），PR 保持 OPEN，未关闭、未 push、未改上游仓库。
+
 ## 证据
 
 ### 代码与配置
