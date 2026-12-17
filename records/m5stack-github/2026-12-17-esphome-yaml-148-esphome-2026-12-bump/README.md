@@ -4,6 +4,7 @@
 - 结果：`PARTIAL`（host-level build verification + code-level verification；virtual-device boot partial；hardware NOT RUN；发现 Station-Bat AXP192 初始化迁移缺口需实机确认）
 - 工作类型：`pr_review`
 - 问题来源：<https://github.com/m5stack/esphome-yaml/pull/148>
+- 评论：<https://github.com/m5stack/esphome-yaml/pull/148#issuecomment-7803394936>
 - 源码版本：`m5stack/esphome-yaml` @ `5aee91f68bcb5fb11a54a77591eb620708b1d616`（base main），`parker-int64/esphome-yaml` @ `cb4235a7e77cfd6b5af0ff19d6aeca4c6e2d2554`（PR head）
 - 上游外部组件：`m5stack/esphome@feat-axp` @ `e11d2e735c69299a63bed7b744345a4bf3507437`，`m5stack/esphome@feat-powerhub` @ `11d18fbfe540956a3f7c91c51fb3c661355185c2`
 - 环境：macOS arm64 主机；ESPHome `2026.12.1` 本地 Python 3.13 venv；ESP-IDF `6.1.1`；xtensa-esp-elf `15.2.0_20251204`；本机 Device Service esp32sim profiles `atoms3u`、`atom-lite`；未接硬件
