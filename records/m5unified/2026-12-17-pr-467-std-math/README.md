@@ -18,6 +18,11 @@ PR 改动正确且范围最小，未发现阻塞问题。`src/utility/Power_Clas
 - PR CI（审查时点）：30 项 pass，6 项 pending（含 `esp32c6 (IDF 6.1)`、`esp32 (IDF 6.1)`、`esp32p4 (IDF 6.1)`、`esp32s3 (IDF 5.2.6)`、`m5stack:esp32:m5stack_core (3.2.5)`、`m5stack:esp32:m5stack_cores3 (3.2.5)`），无失败项；详见 `evidence/pr-checks.txt`。
 - Patch 对 base `b1914204` `git apply --check` 通过。
 
+## 交付
+
+- GitHub 评论（英文，唯一一条）：https://github.com/m5stack/M5Unified/pull/467#issuecomment-7805707267
+- PR 保持 `OPEN`，未关闭、未 push 代码、未改动作者仓库。
+
 ## 文件
 
 - `report.md`：完整报告

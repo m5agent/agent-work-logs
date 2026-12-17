@@ -44,6 +44,12 @@ $CXX -std=gnu++11 -fsyntax-only -specs="$SPECS" code/qualified.cpp     # OK
 
 证据文件：`evidence/source-inspection.txt`、`evidence/picolibc-math-minimal.txt`、`evidence/pr-checks.txt`。
 
+## 交付
+
+- GitHub 评论（英文，唯一一条）：https://github.com/m5stack/M5Unified/pull/467#issuecomment-7805707267
+- 评论后回读：PR 状态 `OPEN`，评论数 1，作者 `m5agent`。
+- PR 保持 `OPEN`，未关闭、未 push 代码、未改动作者仓库。
+
 ## 未覆盖项与风险
 
 - `hardware validation` / `virtual-device validation`：NOT RUN；纯编译期问题，无运行时行为需要或能够在虚拟设备上验证。
