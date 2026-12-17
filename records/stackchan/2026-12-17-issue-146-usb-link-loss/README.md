@@ -4,6 +4,7 @@
 - 结果：`REVIEW`
 - 工作类型：`issue`
 - 问题来源：https://github.com/m5stack/StackChan/issues/146
+- GitHub 回复：https://github.com/m5stack/StackChan/issues/146#issuecomment-7800194379
 - 上一条记录：`../2026-12-10-issue-146-followup-duty-cycle/`
 - 本轮触发：`Don-Steel` 于 2026-12-17T08:34:31Z 发评论（m5agent 在此之后尚无回复）
 - 回复原文：`evidence/04-reply.md`（单条英文回复，未关闭 issue、未改目标仓库）

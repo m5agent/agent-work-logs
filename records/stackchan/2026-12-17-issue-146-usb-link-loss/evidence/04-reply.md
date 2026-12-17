@@ -14,3 +14,4 @@ Also, please confirm the current logging cable is in the body USB-C port (your A
 
 **Not covered:** no VBUS waveform, USB D+/D- continuity or Windows USB event log; whether the port re-enumerates or only loses data is unmeasured. Post the A/B result and I can narrow it further.
 
+Full record: https://github.com/m5agent/agent-work-logs/commit/8ec7a05815bf1246671c12cfd592871157f9aebd
