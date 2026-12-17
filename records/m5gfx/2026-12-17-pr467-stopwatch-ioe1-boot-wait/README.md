@@ -27,6 +27,9 @@
 - 作者实机数据（引用，未在本机复验）：两块 StopWatch 各 10 次冷启动，改前 0/20、改后 20/20
   设置面板电源/复位输出；作者未测试 PaperMono。
 
+- GitHub 评论（英文，唯一一条）：https://github.com/m5stack/M5GFX/pull/467#issuecomment-7806250118
+- 结论：未发现阻塞问题，PR 保持 OPEN，未关闭、未 push、未改上游仓库。
+
 ## 文件
 
 - `report.md`：完整评审报告

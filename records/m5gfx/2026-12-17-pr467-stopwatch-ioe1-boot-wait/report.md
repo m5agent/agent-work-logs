@@ -36,6 +36,8 @@
 - 结论：未发现阻塞问题。唯一保留说明是 PaperMono 未获作者实机验证、且 >2 s 极端路径
   仍按旧逻辑静默采用已识别板型。
 
+- 交付：已发唯一一条英文评论（https://github.com/m5stack/M5GFX/pull/467#issuecomment-7806250118），PR 保持 OPEN，未关闭、未 push、未改上游仓库。
+
 ## 证据
 
 ### 代码或配置
