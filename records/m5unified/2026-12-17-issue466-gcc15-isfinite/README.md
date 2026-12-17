@@ -45,3 +45,4 @@
 - 本机用 GCC 15.2.0（`esp-15.2.0_20251204`）按作者最小用例复核：无 specs 通过；加 `picolibc.specs` 后 `isfinite` 报错与 issue 完全一致；改 `std::isfinite` 通过。本地 GCC 14.2.0 同样结果。
 - 结论：上轮「精确 ESPHome/PlatformIO 失败路径未复现」的分支由 picolibc specs 解释并已排除；修复结论不变（`#include <cmath>` + `std::isfinite` 使 `Power_Class.inl` 与 libc/包含顺序解耦）。
 - 证据：`evidence/picolibc-specs-repro.txt`。
+- 新回复（英文，唯一一条）：https://github.com/m5stack/M5Unified/issues/466#issuecomment-7801442231
