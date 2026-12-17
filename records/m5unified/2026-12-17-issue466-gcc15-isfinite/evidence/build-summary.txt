@@ -1,0 +1,16 @@
+Environment:
+- arduino-cli 1.6.0, temporary data dir with official esp32-core-4.0.0 and esp32s3-libs-4.0.0 release archives
+- toolchain: xtensa-esp-elf 15.2.0 (crosstool-NG esp-15.2.0_20251204)
+- FQBN: esp32:esp32:m5stack_cores3
+- libraries: m5stack/M5Unified 0.3.1 (fb20bf98cf73416bf15e004cd4b2237972900f7d), m5stack/M5GFX 0.3.1 (504242a08f9f0518455596316cd83e92c66aeb10)
+- sketch: code/s466.ino (M5.begin / M5.update)
+
+Unpatched M5Unified 0.3.1:
+PASS - sketch uses 524403 bytes (16%) of program storage space; global variables 26844 bytes.
+Reason: M5GFX 0.3.1 headers transitively include <math.h> before Power_Class.inl
+(lgfx_filesystem_support.hpp:27 and Arduino.h -> esp32-hal.h:30), which provides global
+std::isfinite using-declarations in libstdc++.
+Exact ESPHome 2026.12.1 / PlatformIO failing build was NOT reproduced.
+
+Patched copy (#include <cmath> in Power_Class.inl; std::isfinite(f)):
+PASS - sketch uses 524403 bytes (16%) of program storage space; global variables 26844 bytes.

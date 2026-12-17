@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-17",
+  "kind": "issue",
+  "overall_status": "PARTIAL",
+  "title": "M5Unified #466 triage: unqualified isfinite in Power_Class.inl under GCC 15",
+  "source": {
+    "issue": "https://github.com/m5stack/M5Unified/issues/466",
+    "repository": "m5stack/M5Unified",
+    "base_commit": "fb20bf98cf73416bf15e004cd4b2237972900f7d",
+    "develop_commit": "b1914204f5294045c8285f199ed30155374514a9"
+  },
+  "hardware": {},
+  "firmware": {
+    "m5unified": "0.3.1 @ fb20bf98cf73416bf15e004cd4b2237972900f7d",
+    "m5gfx": "0.3.1 @ 504242a08f9f0518455596316cd83e92c66aeb10",
+    "arduino_esp32": "4.0.0 (esp32-core-4.0.0 + esp32s3-libs-4.0.0 release archives)",
+    "toolchain": "xtensa-esp-elf 15.2.0 (crosstool-NG esp-15.2.0_20251204)",
+    "arduino_cli": "1.6.0",
+    "fqbn": "esp32:esp32:m5stack_cores3",
+    "sketch": "code/s466.ino",
+    "sketch_flash_bytes": 524403,
+    "sketch_ram_bytes": 26844
+  },
+  "execution": {
+    "environment": "macOS host; arduino-cli 1.6.0; temporary data dir with official arduino-esp32 4.0.0 archives"
+  },
+  "checks": [
+    {"name": "source-check-isfinite-line", "level": "review", "status": "PASS", "evidence": "Power_Class.inl:3165 calls unqualified isfinite without direct cmath/math.h include; develop identical"},
+    {"name": "gcc15-minimal-tu-repro", "level": "build", "status": "PASS", "evidence": "GCC 15.2.0 with <cmath> only reproduces exact isfinite diagnostic; std::isfinite passes"},
+    {"name": "unpatched-m5unified-4.0.0-build", "level": "build", "status": "PASS", "evidence": "minimal CoreS3 sketch builds; math.h included transitively via M5GFX/Arduino headers"},
+    {"name": "patched-m5unified-4.0.0-build", "level": "build", "status": "PASS", "evidence": "same sketch builds with #include <cmath> + std::isfinite"},
+    {"name": "esphome-2026.12.1-exact-build", "level": "build", "status": "NOT RUN", "evidence": "ESPHome/PlatformIO environment not installed locally; stock arduino-cli 4.0.0 build did not reproduce"},
+    {"name": "arduino-esp32-3.3.12-workaround", "level": "build", "status": "NOT RUN", "evidence": "not built locally"},
+    {"name": "hardware-validation", "level": "visual_or_physical", "status": "NOT RUN", "evidence": "compile-time issue; no runtime behavior to test"},
+    {"name": "virtual-device-validation", "level": "data_behavior", "status": "NOT RUN", "evidence": "compile-time issue; no firmware produced for runtime validation"}
+  ],
+  "evidence": [
+    "evidence/source-and-environment.txt",
+    "evidence/gcc-isfinite-minimal.txt",
+    "evidence/build-unpatched-arduino-esp32-4.0.0.log",
+    "evidence/build-patched-arduino-esp32-4.0.0.log",
+    "evidence/build-summary.txt",
+    "code/s466.ino",
+    "code/isfinite_gcc15_test.cpp",
+    "patches/0001-power-class-std-isfinite.patch"
+  ],
+  "notes": [
+    "Exact ESPHome 2026.12.1 / PlatformIO failing build was not reproduced; official arduino-esp32 4.0.0 arduino-cli build succeeds unpatched because M5GFX headers pull in <math.h> transitively.",
+    "Suggested fix is valid and makes Power_Class.inl self-contained; Buzzer_Class.inl already uses std::isfinite with <cmath>.",
+    "Issue left OPEN; single English reply to be posted after record publication."
+  ]
+}

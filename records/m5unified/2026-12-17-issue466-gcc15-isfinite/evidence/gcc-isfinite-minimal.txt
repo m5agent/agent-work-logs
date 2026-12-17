@@ -1,0 +1,27 @@
+GCC 15.2.0 minimal TU test (xtensa-esp32s3-elf-g++):
+$ cat isfinite_gcc15_test.cpp
+#include <cmath>
+bool test_isfinite(float f) { return isfinite(f); }
+bool test_std_isfinite(float f) { return std::isfinite(f); }
+
+$ ... -std=gnu++2a -c (unqualified isfinite)
+/tmp/t_bad.cpp: In function 'bool test_isfinite(float)':
+/tmp/t_bad.cpp:2:38: error: 'isfinite' was not declared in this scope; did you mean 'std::isfinite'?
+    2 | bool test_isfinite(float f) { return isfinite(f); }
+      |                                      ^~~~~~~~
+      |                                      std::isfinite
+In file included from /tmp/t_bad.cpp:1:
+/Users/m5agent/.espressif/tools/xtensa-esp-elf/esp-15.2.0_20251204/xtensa-esp-elf/xtensa-esp-elf/include/c++/15.2.0/cmath:1149:5: note: 'std::isfinite' declared here
+ 1149 |     isfinite(_Tp)
+      |     ^~~~~~~~
+
+$ ... -std=gnu++2a -c (std::isfinite)
+OK (exit 0)
+
+GCC 14.4.0 also fails unqualified isfinite with only <cmath>:
+/tmp/t_bad.cpp: In function 'bool test_isfinite(float)':
+/tmp/t_bad.cpp:2:38: error: 'isfinite' was not declared in this scope; did you mean 'std::isfinite'?
+    2 | bool test_isfinite(float f) { return isfinite(f); }
+      |                                      ^~~~~~~~
+      |                                      std::isfinite
+In file included from /tmp/t_bad.cpp:1:

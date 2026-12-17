@@ -1,0 +1,73 @@
+issue: https://github.com/m5stack/M5Unified/issues/466
+checked_at_utc: 2026-12-17T08:13:16Z
+M5Unified commit: fb20bf98cf73416bf15e004cd4b2237972900f7d
+M5GFX tag 0.3.1 commit: 504242a08f9f0518455596316cd83e92c66aeb10
+toolchain: xtensa-esp-elf-g++ (crosstool-NG esp-15.2.0_20251204) 15.2.0
+core package: framework-arduinoespressif32 4.0.0
+--- src/utility/Power_Class.inl:1-16 ---
+     1	// Copyright (c) M5Stack. All rights reserved.
+     2	// Licensed under the MIT license. See LICENSE file in the project root for full license information.
+     3	#ifndef M5UNIFIED_IMPLEMENTATION
+     4	#error "Power_Class.inl is part of M5Unified.cpp and is not meant to be included on its own"
+     5	#endif
+     6
+     7	#include "../M5Unified.hpp"
+     8	#include "Power_Class.hpp"
+     9	#include "m5unified_i2c_addr.hpp"
+    10	#include "M5IOE1_Class.hpp"
+    11
+    12	#if defined (M5UNIFIED_PC_BUILD)
+    13	#include <cassert>
+    14	#endif
+    15
+    16	#if !defined (M5UNIFIED_PC_BUILD)
+--- src/utility/Power_Class.inl:3158-3170 ---
+  3158	#endif
+  3159
+  3160	    default:
+  3161	      break;
+  3162	    }
+  3163
+  3164	#endif
+  3165	    if (isfinite(f))
+  3166	    {
+  3167	      return f * 1000;
+  3168	    }
+  3169	    return -1;
+  3170	  }
+--- src/utility/Buzzer_Class.inl:1-12,48-55 ---
+     1	// Copyright (c) M5Stack. All rights reserved.
+     2	// Licensed under the MIT license. See LICENSE file in the project root for full license information.
+     3	#ifndef M5UNIFIED_IMPLEMENTATION
+     4	#error "Buzzer_Class.inl is part of M5Unified.cpp and is not meant to be included on its own"
+     5	#endif
+     6
+     7	#include "Buzzer_Class.hpp"
+     8	#include "Speaker_Class.hpp"
+     9	#include <cmath>
+    10
+    11	#if defined (CONFIG_IDF_TARGET_ESP32C61)
+    12	#include "M5IOE1_Class.hpp"
+    48	  }
+    49
+    50	  bool Buzzer_Class::tone(float frequency, uint32_t duration)
+    51	  {
+    52	    if (duration == 0 || !std::isfinite(frequency) || frequency < 1) { return false; }
+    53
+    54	    bool use_pwm = false;
+    55	#if defined (CONFIG_IDF_TARGET_ESP32C61)
+--- develop ---
+Power_Class.inl develop grep isfinite:
+3165:    if (isfinite(f))
+--- math.h include chain in stock arduino-cli build ---
+79:....... /private/tmp/m5unified-466/ard15/packages/esp32/hardware/esp32/4.0.0/cores/esp32/Arduino.h
+173:......... /Users/m5agent/.espressif/tools/xtensa-esp-elf/esp-15.2.0_20251204/xtensa-esp-elf/xtensa-esp-elf/include/c++/15.2.0/math.h
+181:........... /Users/m5agent/.espressif/tools/xtensa-esp-elf/esp-15.2.0_20251204/xtensa-esp-elf/xtensa-esp-elf/include/c++/15.2.0/math.h
+182:............ /Users/m5agent/.espressif/tools/xtensa-esp-elf/esp-15.2.0_20251204/xtensa-esp-elf/xtensa-esp-elf/include/math.h
+434:......... /private/tmp/m5unified-466/ard15/packages/esp32/hardware/esp32/4.0.0/cores/esp32/Arduino.h
+444:......... /private/tmp/m5unified-466/ard15/packages/esp32/hardware/esp32/4.0.0/cores/esp32/Arduino.h
+592:... /tmp/m5unified-466/libs/M5GFX/src/lgfx/v1/lgfx_filesystem_support.hpp
+593:.... /Users/m5agent/.espressif/tools/xtensa-esp-elf/esp-15.2.0_20251204/xtensa-esp-elf/xtensa-esp-elf/include/c++/15.2.0/math.h
+758:.. /Users/m5agent/.espressif/tools/xtensa-esp-elf/esp-15.2.0_20251204/xtensa-esp-elf/xtensa-esp-elf/include/c++/15.2.0/math.h
+771:.. /Users/m5agent/.espressif/tools/xtensa-esp-elf/esp-15.2.0_20251204/xtensa-esp-elf/xtensa-esp-elf/include/c++/15.2.0/math.h
+775:.. /Users/m5agent/.espressif/tools/xtensa-esp-elf/esp-15.2.0_20251204/xtensa-esp-elf/xtensa-esp-elf/include/c++/15.2.0/math.h
