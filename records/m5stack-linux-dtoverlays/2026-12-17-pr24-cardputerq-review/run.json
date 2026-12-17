@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-17",
+  "kind": "pr_review",
+  "overall_status": "REVIEW",
+  "title": "m5stack/m5stack-linux-dtoverlays #24 Cardputer.Q: code-level review of M5IO-HUB v2, audio jack/MBHC, PM4125 micbias, install and tools; DTB compilation checked; hardware/build/virtual-device NOT RUN",
+  "source": {
+    "pull_request": "https://github.com/m5stack/m5stack-linux-dtoverlays/pull/24",
+    "repository": "m5stack/m5stack-linux-dtoverlays",
+    "base_branch": "main",
+    "base_commit": "45e93790b16ebe7b48191903315b05f025675b82",
+    "head_commit": "a89f58f3f0cea4b1ad70d1339464bc971204ad1f",
+    "author": "dianjixz",
+    "changed_files": 69,
+    "additions": 21223,
+    "deletions": 182,
+    "prior_comments": 0,
+    "prior_reviews": 0,
+    "state": "OPEN",
+    "mergeable_state": "CLEAN"
+  },
+  "hardware": {},
+  "firmware": {},
+  "execution": {
+    "environment": "macOS arm64; no Cardputer.Q hardware; local Device Service has cardputer/cardputer-adv (esp32sim) and non-creatable cardputer-zero, no cardputer-q profile; no Linux kernel tree or headers for module build",
+    "task_id": "",
+    "session_id": ""
+  },
+  "checks": [
+    {
+      "name": "dtbo_compile",
+      "status": "PASS",
+      "evidence": "dtc 1.8.1 compiled cardputerq-overlay, spidev-hotload-overlay, jd9852a, bq27220_v3 and v5 with exit=0; cardputerq-overlay emitted serial/sensor address-cells reg warnings; evidence/dtbo-build.txt"
+    },
+    {
+      "name": "script_syntax",
+      "status": "PASS",
+      "evidence": "python3 -m py_compile on 5 requested Python tools plus bqcontrol.py/bq27220_profile.py; sh -n on audio install/GPIO script; bash -n on bq27220-unseal.sh; evidence/host-checks.txt"
+    },
+    {
+      "name": "jack_report_inversion",
+      "status": "FAIL",
+      "evidence": "wcd-mbhc-v2.c:292-301 complements status bits under WCD_MBHC_JACK_MASK; removal status=0 becomes 0xF (all jack types present) and headphone insertion 0x9 becomes 0x6 (MICROPHONE|LINEOUT)"
+    },
+    {
+      "name": "ota_exclusivity",
+      "status": "FAIL",
+      "evidence": "m5io-hub-core.c:823-836 DATA submit never calls api_enter/active_apis accounting; :4866-4867 clears ota_active before SYS_MCU_OTA phase 1 so other threads can enter; :4885-4890 clears before queues_abort"
+    },
+    {
+      "name": "batch_overrun_dispatch",
+      "status": "FAIL",
+      "evidence": "m5io-hub-core.c:2001-2031 batch_account sets rx_discard and returns void; callers at :2064-2068 still dispatch/ACK the overrunning frame"
+    },
+    {
+      "name": "pm4125_micbias_encoding",
+      "status": "FAIL",
+      "evidence": "pm4125.c:1182 uses wcd_get_micb_vout_ctl_val (1.0 V base) while :1242-1246 documents 1.6 V + 50 mV*ctl; :1554-1555 passes unshifted micb_vout[0] to regmap_update_bits with GENMASK(7,3)"
+    },
+    {
+      "name": "gpio_set_version_guard",
+      "status": "FAIL",
+      "evidence": "m5io-hub-gpio.c:259-280 guards int/void gpio_chip.set at KERNEL_VERSION(7,0,0), but torvalds/linux v6.17+ uses int; 6.17-6.19 take wrong branch"
+    },
+    {
+      "name": "i2c_probe_error_return",
+      "status": "FAIL",
+      "evidence": "m5io-hub-i2c.c:535-540,582-584 invalid/duplicate child id jumps to err_unregister with ret=0 and probe returns success"
+    },
+    {
+      "name": "cardputerq_makefile_install",
+      "status": "FAIL",
+      "evidence": "modules/CardputerQ/Makefile:126-127 install-tca8418 installs the CardputerZero udev rule; :118,137,146,157 pass KERNEL_OUT as KERNELDIR to child makefiles that do not forward CROSS_COMPILE/O"
+    },
+    {
+      "name": "probe_tool_protocol",
+      "status": "FAIL",
+      "evidence": "m5hub_main_probe.py:93-140 uses legacy FUNC0/CRC-16 frames; m5io-hub-api.h:28-46 defines rev26 2-byte + CRC-8 and reserves FUNC=0"
+    },
+    {
+      "name": "hardware_validation",
+      "status": "NOT RUN",
+      "evidence": "no Cardputer.Q/Arduino UNO Q hardware on this host"
+    },
+    {
+      "name": "virtual_device_validation",
+      "status": "NOT RUN",
+      "evidence": "no cardputer-q profile in local Device Service; cardputer-zero is not backend_ready and not creatable; target is QRB2210 Linux kernel, not esp32sim; evidence/device-service-summary.txt"
+    },
+    {
+      "name": "kernel_module_build",
+      "status": "NOT RUN",
+      "evidence": "no Linux kernel tree/headers or cross toolchain on host"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "evidence/pr-metadata.json.txt",
+      "description": "PR #24 metadata: title, author, empty body, OPEN, empty comments/reviews, head/base"
+    },
+    {
+      "path": "evidence/pr-scope.txt",
+      "description": "commits, base/head and diffstat"
+    },
+    {
+      "path": "evidence/dtbo-build.txt",
+      "description": "dtc 1.8.1 build results and warnings for 5 overlays"
+    },
+    {
+      "path": "evidence/host-checks.txt",
+      "description": "Python and shell syntax check results; module build NOT RUN"
+    },
+    {
+      "path": "evidence/device-service-summary.txt",
+      "description": "redacted local Device Service cardputer-related profiles; no endpoints or identifiers"
+    }
+  ],
+  "notes": [
+    "Evidence class is code-level verification with DTB compilation and script syntax checks; not hardware or virtual-device validation.",
+    "Four blocking findings reported to the author: MBHC jack bit inversion, OTA exclusivity/accounting gap, batch overrun dispatch, PM4125 micbias encoding.",
+    "Non-blocking findings: gpio_chip.set guard at 7.0 vs 6.17, I2C probe ret=0, CardputerQ Makefile install/cross-build issues, stale m5hub probe protocol, OTA page-count doc mismatch, missing hotload build script, missing m5pm1 node, m5pmic README developer path.",
+    "No upstream branch pushed, no PR closed, no other repository modified; one English review comment posted."
+  ]
+}

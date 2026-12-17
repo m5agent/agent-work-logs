@@ -880,3 +880,4 @@ agent-work-logs/
 
 - [UIFlow2 v2.5.5 Atom and StackChan microphone follow-up](records/m5stack-esp-emulator/2026-12-03-uiflow-atom-stackchan-microphone/README.md)
 - [UIFlow2 keyboard callback queue PR #136](records/uiflow-micropython/2026-12-16-keyboard-callback-queue/README.md) · 2026-12-16 · PASS
+- [Cardputer.Q PR #24 review](records/m5stack-linux-dtoverlays/2026-12-17-pr24-cardputerq-review/README.md) · 2026-12-17 · REVIEW
