@@ -3,6 +3,7 @@
 ## 背景
 
 - 来源：<https://github.com/m5stack/esphome-yaml/issues/145>（作者 `craigccfl`，2026-12-17 创建，OPEN，无既有评论）
+- 回复：<https://github.com/m5stack/esphome-yaml/issues/145#issuecomment-7790771050>
 - 现象：ESPHome 2026.12 / ESP-IDF 6.1.1 下语音卫星配置编译失败，报
   `espressif__esp-dl/dl/dl_define.hpp:183:5: error: 'uint32_t' does not name a type`。
 - 目标：确认是否为仓库固定 `espressif/esp-dl==3.3.15` 与 ESP-IDF 6.1.1 工具链的兼容性问题，并验证可行的修复路径。

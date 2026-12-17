@@ -4,6 +4,7 @@
 - 结果：`PASS`（host-level build verification：完整 Atom VoiceS3R factory 配置在 ESPHome 2026.12.1 / ESP-IDF 6.1.1 下复现同款失败；本地改用 audio-stack v2026.12.1 并移除 esp-dl==3.3.15 固定后编译通过；实机与虚拟设备 NOT RUN）
 - 工作类型：`issue`
 - 问题来源：<https://github.com/m5stack/esphome-yaml/issues/145>
+- 回复：<https://github.com/m5stack/esphome-yaml/issues/145#issuecomment-7790771050>
 - 源码版本：`m5stack/esphome-yaml` @ `22e74eb9d3df5ecc193762bba4552cfa5510ca97`
 - 环境：macOS arm64 主机；ESPHome `2026.12.1` 本地 venv；ESP-IDF `6.1.1`；`xtensa-esp-elf@esp-15.2.0_20251204`
 
