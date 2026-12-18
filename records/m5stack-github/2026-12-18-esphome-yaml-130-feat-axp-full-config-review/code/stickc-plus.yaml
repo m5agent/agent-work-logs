@@ -1,0 +1,347 @@
+esphome:
+  name: m5stickc-plus
+  friendly_name: M5StickC-Plus
+  on_boot:
+    # The new AXP192 output component initializes at HARDWARE (800), so this
+    # must run after it and before the ST7789 display at PROCESSOR (400):
+    # priority 700. This keeps the original LCD Power rail up early.
+    - priority: 700
+      then:
+        - output.turn_on: lcd_power
+    # Republish both template switches as off without running their turn_off
+    # actions. Using ALWAYS_OFF would run those actions during switch setup,
+    # before the buzzer output and IR transmitter are initialised.
+    - priority: -100
+      then:
+        - switch.template.publish:
+            id: buzzer_switch
+            state: false
+        - switch.template.publish:
+            id: ir_transmit_switch
+            state: false
+
+esp32:
+  board: m5stick-c
+  framework:
+    type: esp-idf
+
+logger:
+
+api:
+  encryption:
+    key: !secret api_encryption_key
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: "M5StickC-Plus Fallback Hotspot"
+    password: !secret ap_password
+
+captive_portal:
+
+# I2C bus shared by the AXP192, MPU6886 and BM8563.
+i2c:
+  id: bus_internal
+  sda: GPIO21
+  scl: GPIO22
+  scan: true
+
+# SPI bus for the ST7789v2 display (no MISO wired)
+spi:
+  clk_pin: GPIO13
+  mosi_pin: GPIO15
+
+external_components:
+  - source: github://m5stack/esphome@feat-axp
+    components: [ axp192, axp_base, regulator, const ]
+    # The feat-axp branch is changing and its const component must match the
+    # AXP components. Always refresh so an old cached const cannot miss
+    # constants required by the current ESPHome build (for example CONF_MODEM).
+    refresh: always
+
+axp192:
+  id: axp192_pmu
+  i2c_id: bus_internal
+
+# PDM microphone bus. On the ESP32, a PDM microphone uses the LRCLK pin as its
+# clock, so GPIO0 must be set as i2s_lrclk_pin, with GPIO34 as the data input.
+i2s_audio:
+  - id: i2s_mic_bus
+    i2s_lrclk_pin: GPIO0
+
+microphone:
+  - platform: i2s_audio
+    id: spm1423_mic
+    i2s_audio_id: i2s_mic_bus
+    i2s_din_pin: GPIO34
+    adc_type: external
+    pdm: true
+    pdm_dsr: 8
+    channel: right
+    sample_rate: 16000
+    bits_per_sample: 16bit
+    # The PDM microphone has a DC bias. Removing it gives a more meaningful
+    # relative level instead of letting the DC offset dominate quiet readings.
+    correct_dc_offset: true
+
+# The SPM1423 microphone is supplied by AXP192 LDOIO0. Regulator setup runs
+# at HARDWARE (800), before the microphone at DATA.
+regulator:
+  - platform: axp192
+    axp_id: axp192_pmu
+    rails:
+      - id: mic_power
+        rail: LDOIO0
+        voltage: 3000
+        always_on: true
+        startup_delay: 10ms
+
+sensor:
+  # PMU. The AXP192 has no fuel gauge; battery_level is estimated from battery
+  # voltage and charge current and is not reported while no battery is present.
+  - platform: axp192
+    update_interval: 60s
+    battery_level:
+      name: "Battery Level"
+    battery_voltage:
+      name: "Battery Voltage"
+    vbus_voltage:
+      name: "USB Voltage"
+    vbus_current:
+      name: "USB Current"
+    die_temperature:
+      name: "Internal Temperature"
+
+  - platform: wifi_signal
+    name: "WiFi Signal dB"
+    update_interval: 60s
+    entity_category: "diagnostic"
+
+  - platform: uptime
+    name: "M5StickC-Plus Uptime"
+
+  # Microphone: the sound level is reported in dBFS, relative to the digital
+  # full scale. Quiet readings are normally negative and 0 dBFS is the maximum
+  # representable level. This is not calibrated dB SPL.
+  #
+  # For absolute dB SPL, compare this sensor with a calibrated sound-level
+  # reference and then add an offset filter to the peak sensor, for example:
+  #   filters:
+  #     - offset: 100.0   # replace with the measured offset
+  - platform: sound_level
+    id: microphone_level
+    microphone: spm1423_mic
+    measurement_duration: 500ms
+    passive: false
+    peak:
+      name: "Microphone Peak"
+
+  # MPU6886 six-axis IMU. Acceleration is in m/s² and includes gravity while
+  # stationary; angular velocity is in °/s.
+  - platform: mpu6886
+    i2c_id: bus_internal
+    address: 0x68
+    update_interval: 1s
+    accel_x:
+      name: "IMU Accel X"
+    accel_y:
+      name: "IMU Accel Y"
+    accel_z:
+      name: "IMU Accel Z"
+    gyro_x:
+      name: "IMU Gyro X"
+    gyro_y:
+      name: "IMU Gyro Y"
+    gyro_z:
+      name: "IMU Gyro Z"
+
+binary_sensor:
+  - platform: axp192
+    battery_charging:
+      name: "Battery Charging"
+    battery_discharging:
+      name: "Battery Discharging"
+    vbus_present:
+      name: "VBus Supply Present"
+
+  # Both buttons are input-only. Pressing either one does not drive the red LED.
+  - platform: gpio
+    pin:
+      number: GPIO37
+      inverted: true
+    name: "Button A"
+  - platform: gpio
+    pin:
+      number: GPIO39
+      inverted: true
+    name: "Button B"
+
+output:
+  # LCD backlight brightness. On the StickC Plus, LDO2 is wired to LCD_BL_VCC
+  # (DCDC3 is not connected to the display on this board, unlike the Core2).
+  - platform: axp192
+    rail: LDO2
+    id: lcd_backlight_output
+    min_voltage: 2500
+    max_voltage: 3300
+
+  # ST7789v2 panel logic power. On the StickC Plus, LDO3 is wired to
+  # LCD_LOGIC_VCC. Turned on early by the on_boot automation above (see
+  # esphome: section) so the rail is up before the display is initialized.
+  - platform: axp192
+    rail: LDO3
+    id: lcd_power
+    min_voltage: 2700
+    max_voltage: 3000
+
+  # Red status LED, wired directly to the ESP32 (not through the AXP192).
+  # Channel 1 shares LEDC timer 0 with the Buzzer on channel 0; both run at
+  # 4 kHz and only their duty cycles differ.
+  - platform: ledc
+    pin: GPIO10
+    id: red_led_output
+    channel: 1
+    frequency: 4000Hz
+    inverted: true
+
+  # Passive buzzer on GPIO2. Channel 0 matches M5Stack's M5StickC Plus Buzzer
+  # driver (`TONE_PIN_CHANNEL` is 0). Turning this output on produces a
+  # continuous 4 kHz tone.
+  #
+  # Keep max_power at 0.5: 50% duty is the AC drive for a passive buzzer, while
+  # a 100% duty level would be a constant DC level and produce no tone.
+  - platform: ledc
+    pin: GPIO2
+    id: buzzer_output
+    channel: 0
+    frequency: 4000Hz
+    max_power: 0.5
+
+light:
+  - platform: monochromatic
+    id: display_backlight
+    name: "LCD Backlight"
+    icon: "mdi:brightness-6"
+    entity_category: config
+    output: lcd_backlight_output
+    restore_mode: ALWAYS_ON #Always want to have a backlight on when we boot up
+    default_transition_length: 250ms
+
+  - platform: binary
+    name: "LCD Power"
+    output: lcd_power
+    restore_mode: ALWAYS_ON #Keeps the entity state in sync; the on_boot automation above is what actually powers the rail in time for display init
+
+  - platform: monochromatic
+    name: "Red LED"
+    output: red_led_output
+
+remote_transmitter:
+  # IR LED is wired the same way as the red status LED: anode to 3.3V, cathode
+  # to the GPIO (active-low). Without inverted: true here, the idle level
+  # would hold the LED lit continuously and the carrier pulses would turn it
+  # off instead of on.
+  - pin:
+      number: GPIO9
+      inverted: true
+    carrier_duty_percent: 50%
+    non_blocking: true
+
+# Buzzer on/off switch and an IR on/off switch.
+switch:
+  - platform: template
+    name: "Buzzer"
+    id: buzzer_switch
+    icon: "mdi:bullhorn"
+    optimistic: true
+    restore_mode: DISABLED
+    turn_on_action:
+      - output.turn_on: buzzer_output
+      - logger.log: "Buzzer ON output applied"
+    turn_off_action:
+      - output.turn_off: buzzer_output
+      - logger.log: "Buzzer OFF output applied"
+
+  # Placeholder NEC codes. ESPHome does not add the required inverse bytes to
+  # address/command, so the 16-bit fields include them: 0xFF00 is logical 0x00,
+  # and 0xFE01 is logical command 0x01. Replace the address and both command
+  # values with the actual 16-bit codes your appliance uses (including inverse
+  # bytes). IR is one-way, so switch state alone does not prove reception.
+  - platform: template
+    name: "IR Switch (NEC)"
+    id: ir_transmit_switch
+    icon: "mdi:remote"
+    optimistic: true
+    restore_mode: DISABLED
+    turn_on_action:
+      - remote_transmitter.transmit_nec:
+          address: 0xFF00
+          command: 0xFF00
+    turn_off_action:
+      - remote_transmitter.transmit_nec:
+          address: 0xFF00
+          command: 0xFE01
+
+time:
+  # Home Assistant provides the wall-clock time. Whenever it is synchronised,
+  # write the same UTC time into the BM8563 so the RTC keeps time across a
+  # power cycle. The BM8563 is also a time source, used if it holds valid time
+  # before the network is ready.
+  - platform: homeassistant
+    id: ha_time
+    on_time_sync:
+      - logger.log: "Home Assistant time received; writing BM8563 RTC"
+      - bm8563.write_time: rtc_time
+
+  - platform: bm8563
+    id: rtc_time
+    i2c_id: bus_internal
+
+button:
+  # The AXP192 PEK short-press interrupt has been observed reasserting after
+  # boot and causing a restart loop. Device-side short-press restart is
+  # therefore disabled for now; use this HA button to reboot.
+  - platform: restart
+    name: "Restart"
+    id: restart_button
+    icon: "mdi:restart"
+
+  # Hardware shutdown through the AXP192. A long press while the board is off
+  # powers it on through the AXP192 hardware; that cannot be implemented in
+  # ESP32 firmware because it is not running while off.
+  - platform: axp192
+    axp_id: axp192_pmu
+    shutdown:
+      name: "Power Off"
+
+  # Manual RTC write. Normal syncing happens automatically in the time section
+  # whenever Home Assistant updates the device clock.
+  - platform: template
+    name: "Sync RTC"
+    id: sync_rtc_button
+    icon: "mdi:clock-check"
+    on_press:
+      - if:
+          condition:
+            lambda: 'return id(ha_time).now().is_valid();'
+          then:
+            - bm8563.write_time: rtc_time
+          else:
+            - logger.log: "Cannot sync RTC: Home Assistant time is not valid yet"
+
+display:
+  - platform: st7789v
+    model: "TTGO TDisplay 135x240" # 1.14" 135x240 ST7789v2 panel used on the StickC Plus
+    # The TTGO TDisplay preset assumes backlight_pin GPIO4, which isn't wired
+    # on the StickC Plus (backlight is the AXP192 LDO2 rail above instead).
+    backlight_pin: no
+    cs_pin: GPIO5
+    dc_pin: GPIO23
+    reset_pin: GPIO18
+    rotation: 270
+    show_test_card: true

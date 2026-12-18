@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-18",
+  "kind": "pr_review",
+  "overall_status": "PARTIAL",
+  "title": "m5stack/esphome-yaml PR #130 feat-axp StickC Plus complete YAML review",
+  "source": {
+    "issue": "",
+    "pull_request": "https://github.com/m5stack/esphome-yaml/pull/130",
+    "reply": "https://github.com/m5stack/esphome-yaml/pull/130#issuecomment-7829807413",
+    "repository": "m5stack/esphome-yaml",
+    "head_commit": "a1e6dec6278dfa38764a1c8b32359b83ab2a40ca",
+    "external_component_repository": "m5stack/esphome",
+    "external_component_ref": "feat-axp",
+    "external_component_commit": "40cf0b72ba79a33c8f183886a12a8ad740187e43"
+  },
+  "hardware": {},
+  "firmware": {
+    "factory_sha256": "a9d085a57bfe4098e6a17b78e609711ce334ca9f225539eb87f2430a8b330b06",
+    "factory_size": 1067120,
+    "verbose_factory_sha256": "a72aaffe29fb7d1c6d41a8dd1288d7c8c24234ca0ee3127935bf492f4abb2fb4",
+    "verbose_factory_size": 1075936
+  },
+  "execution": {
+    "environment": "macOS arm64; ESPHome 2026.12.1 Python 3.13 venv; ESP-IDF 6.1.1; local Device Service esp32sim stickc-plus profile",
+    "task_id": "",
+    "session_id": "44973d0d4df74e9f81cfbb130cd06966 (debug); fbe755261da1483b8a483bc0d17359bb (verbose logger)"
+  },
+  "checks": [
+    {
+      "name": "esphome config as attached",
+      "status": "FAIL",
+      "detail": "Three bullet placeholders; api.encryption.key fails base64 validation",
+      "evidence": ["evidence/config-summary.txt"]
+    },
+    {
+      "name": "esphome config with test secret values (ESPHome 2026.12.1)",
+      "status": "PASS",
+      "detail": "Configuration is valid; prints override notice for external const component",
+      "evidence": ["evidence/config-summary.txt"]
+    },
+    {
+      "name": "esphome config without const external component",
+      "status": "PASS",
+      "detail": "Configuration is valid with axp192, axp_base, regulator only",
+      "evidence": ["evidence/config-summary.txt"]
+    },
+    {
+      "name": "esphome compile (ESPHome 2026.12.1)",
+      "status": "PASS",
+      "detail": "RAM 28.0% (50685/180736), Flash 54.6% (1001472/1835008); factory 1067120 B",
+      "evidence": ["evidence/build-summary.txt"]
+    },
+    {
+      "name": "virtual-device boot on stickc-plus esp32sim profile",
+      "status": "PASS",
+      "detail": "setup() finished successfully; reset_count=0; I2C 0x34/0x51/0x68; LDO2 3300 mV; LDO3 3000 mV; LDOIO0 3000 mV; first frame test card",
+      "evidence": ["evidence/virtual-device-summary.txt", "evidence/serial-summary.log", "evidence/frame.png"]
+    },
+    {
+      "name": "LDO3 ordering before display setup",
+      "status": "PASS",
+      "detail": "Verbose build serial: LDO3 1.00->3000 mV precedes Setup display took 395ms; restore-mode light writes occur in first loop",
+      "evidence": ["evidence/serial-summary.log"]
+    },
+    {
+      "name": "new peripheral config/source consistency",
+      "status": "REVIEW",
+      "detail": "LEDC channel 0/1 share timer 0 at 4 kHz and max_power 0.5 = 50% duty; NEC 16-bit LSB-first encoding; SPM1423 GPIO0/GPIO34 right channel; BM8563 write_time UTC; AXP192 battery_level present-gated",
+      "evidence": ["evidence/virtual-device-summary.txt", "evidence/config-summary.txt"]
+    },
+    {
+      "name": "physical StickC Plus functionality",
+      "status": "NOT RUN",
+      "detail": "No physical device on reviewer side; author reports all features tested",
+      "evidence": []
+    }
+  ],
+  "evidence": [
+    "evidence/config-summary.txt",
+    "evidence/build-summary.txt",
+    "evidence/virtual-device-summary.txt",
+    "evidence/serial-summary.log",
+    "evidence/frame.png",
+    "evidence/SHA256SUMS",
+    "code/stickc-plus.yaml",
+    "code/repro.md"
+  ],
+  "notes": [
+    "Read-only review; no upstream push, close, or repository modification.",
+    "The archived YAML is the attachment with the three placeholder values replaced by !secret references; no credentials stored.",
+    "Compile warnings include st7789v deprecation (removal ESPHome 2027.5.0), OTA password warning, and expected strapping-pin warnings.",
+    "The attached file uses bullets as placeholders and therefore does not validate as-is; reviewer replaced them with test values for build/boot."
+  ]
+}

@@ -1,0 +1,31 @@
+Environment: macOS arm64; ESPHome 2026.12.1 (Python 3.13 venv); ESP-IDF 6.1.1.
+Input: M5Stickc.yaml attachment from PR #130 comment 7829807413 (2026-12-18).
+External source: github://m5stack/esphome@feat-axp resolved to
+  40cf0b72ba79a33c8f183886a12a8ad740187e43 (2026-12-18T01:26:54Z).
+
+As attached (bullets in three fields):
+  esphome config -> FAIL
+  api.encryption.key: bullets -> "Invalid key format, please check it's using base64."
+
+With test secret values replacing the three placeholders:
+  esphome config -> Configuration is valid!
+  Note printed: "External components are overriding built-in components:
+    source: https://github.com/m5stack/esphome.git@feat-axp
+    components: const"
+
+Without const in components ([axp192, axp_base, regulator]):
+  esphome config -> Configuration is valid!
+
+Code-level checks of branch source and ESPHome 2026.12.1:
+  - axp192 output setup_priority = HARDWARE (800); AXP hub setup_priority = IO (900);
+    ST7789V setup_priority = PROCESSOR (400); on_boot priority 700 runs after output
+    setup and before display setup.
+  - LEDC timer_num = (channel % 8) / 2: channels 0 and 1 both use timer 0; both 4000 Hz.
+  - max_power: 0.5 parses as 50% and codegen emits set_max_power(0.5f).
+  - NEC transmit encodes address and command as 16-bit LSB-first without adding
+    complement bytes: 0xFF00 -> bytes 0x00,0xFF; 0xFE01 -> bytes 0x01,0xFE.
+  - SPM1423: schematic CLK GPIO0 / DATA GPIO34, SELECT tied to GND; M5Unified default
+    PDM input channel is input_only_right; YAML uses GPIO0, GPIO34, channel right.
+  - BM8563 write_time() writes RealTimeClock::utcnow() (system UTC epoch).
+  - axp192 battery_level checks battery_present status before reading and returns no
+    value when the flag is clear.
