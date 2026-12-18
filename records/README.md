@@ -18,6 +18,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
+| 2026-12-18 | M5GFX | #471 M5Roller72 显示支持 | `PARTIAL`（code-level verification + host-level tests：board_spec 66 板/238 Node/34 C++ 程序/pintable 对比/SDL 旋转几何/CI 39/39 通过；实机与 virtual-device NOT RUN） | [记录](m5gfx/2026-12-18-pr471-roller72-display/README.md) |
 | 2026-12-18 | M5Stack 企业知识库 | 多跳检索与手册定位 | PASS（virtual-device validation，服务 NOT RUN） | [记录](m5stack-knowledge-base/2026-12-18-multi-hop-file-discovery/README.md)
 | 2026-12-18 | M5Stack 企业知识库 | 查询与取件、协作权限 | PASS（virtual-device validation，服务 NOT RUN） | [记录](m5stack-knowledge-base/2026-12-18-query-retrieval-review/README.md)
 | 2026-12-18 | M5Stack 企业知识库 | 架构与权限图示 | PASS（virtual-device validation，服务 NOT RUN） | [记录](m5stack-knowledge-base/2026-12-18-architecture-and-permissions/README.md)

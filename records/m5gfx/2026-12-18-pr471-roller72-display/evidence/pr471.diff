@@ -1,0 +1,1087 @@
+diff --git a/README.md b/README.md
+index ccf7756d..f7fd150b 100644
+--- a/README.md
++++ b/README.md
+@@ -29,6 +29,7 @@ Supported device
+ - M5CardputerADV
+ - M5VAMeter
+ - M5Tab5
++- M5Roller72
+ - ArduinoNessoN1
+ - UnitOLED
+ - UnitMiniOLED
+diff --git a/docs/M5Roller72.md b/docs/M5Roller72.md
+new file mode 100644
+index 00000000..4db306e1
+--- /dev/null
++++ b/docs/M5Roller72.md
+@@ -0,0 +1,75 @@
++# M5GFX for M5Stack Roller72
++
++M5GFX supports M5Stack Roller72 on ESP32-S3 as `board_M5Roller72` (board ID 37).
++The built-in display is a 135x240 ST7789V2 panel connected to the SPI bus with
++SCLK, MOSI and CS, plus DC and RST control lines. The board has no touch
++controller, and its display configuration disables panel pixel readback
++(`readable = false`).
++
++## Display setup
++
++At `setRotation(0)` the logical display is 240x135. Even rotations (0, 2, 4 and
++6) give 240x135, and odd rotations (1, 3, 5 and 7) give 135x240. Read `width()`
++and `height()` after selecting a rotation so that drawing stays within the
++current surface.
++
++The board setup controls the LCD power enable on GPIO45 and the active-low PWM
++backlight on GPIO7. During initialization M5GFX turns the backlight off while
++the panel is initialized and the initial frame is prepared, including the clear
++when requested. It waits for that frame to be sent, then restores the requested
++brightness.
++
++Board detection recognizes Roller72 through its internal I2C devices and panel
++ID. To skip detection and always initialize Roller72, set `fixed_board` before
++calling `init()`:
++
++```cpp
++#include <M5GFX.h>
++
++M5GFX display;
++
++void setup()
++{
++  m5gfx::detect_config_t config;
++  config.fixed_board = m5gfx::board_t::board_M5Roller72;
++  display.setDetectConfig(config);
++
++  if (!display.init())
++  {
++    return;
++  }
++
++  display.setRotation(0);
++  display.fillScreen(TFT_BLACK);
++}
++
++void loop()
++{
++}
++```
++
++`fixed_board` is never saved to NVS. Use `getBoard()` after `init()` to read the
++active board.
++
++## Desktop simulation
++
++The M5GFX SDL backend supports Roller72 as a 240x135 window titled `M5Roller72`.
++Build with `-DLGFX_SDL` and either use the `fixed_board` setting above or define
++`-DM5GFX_BOARD=board_M5Roller72`. The desktop backend exposes the Roller72 board
++identity and logical geometry for drawing and layout checks; it does not model
++the hardware pins, panel timing or backlight.
++
++## Peripherals
++
++The internal I2C bus uses SDA GPIO1 and SCL GPIO2. Roller72 sensors on that bus
++are the BMI270 at address 0x68, INA226 monitors at 0x40 and 0x41, and HUSB238 at
++0x08. Grove Port A uses SDA GPIO15 and SCL GPIO14, with its 5V rail switched by
++GPIO21. The user buttons are KEY1 on GPIO0, KEY2 on GPIO5 and KEY3 on GPIO6;
++GPIO0 is also the BOOT strapping pin.
++
++## Verification status
++
++The board ID, pin map, display configuration, rotation geometry and SDL desktop
++simulation are source-verified and host-tested. This guide does not claim
++hardware verification of the physical screen orientation, color reproduction
++or backlight behavior.
+diff --git a/docs/devices/README.md b/docs/devices/README.md
+index c6a9c00a..f94e3e9d 100644
+--- a/docs/devices/README.md
++++ b/docs/devices/README.md
+@@ -5,6 +5,7 @@
+ - [Supported devices](../../README.md)
+ - [Device orientation](../device-orientation.md): upright reference directions grouped by family.
+ - [M5PaperS3](../M5PaperS3.md): includes historical setup instructions for v0.2.6 and earlier.
++- [M5Roller72](../M5Roller72.md): board selection, display setup and desktop simulation.
+ 
+ ## External displays
+ 
+diff --git a/extras/board_spec/boards/m5roller72.json b/extras/board_spec/boards/m5roller72.json
+new file mode 100644
+index 00000000..37988ab7
+--- /dev/null
++++ b/extras/board_spec/boards/m5roller72.json
+@@ -0,0 +1,318 @@
++{
++  "schema_version": 1,
++  "id": "m5roller72",
++  "name": "M5Roller72",
++  "official_name": "M5Stack Roller72",
++  "aliases": [
++    "roller72",
++    "m5roller72",
++    "roller 72"
++  ],
++  "legacy_board_id": 37,
++  "chip": "esp32s3",
++  "spec": {
++    "display": {
++      "resolution": [
++        135,
++        240
++      ],
++      "touch": false
++    },
++    "storage": {
++      "psram_mb": 0,
++      "flash_mb": 8
++    }
++  },
++  "pins": {
++    "0": {
++      "roles": [
++        "dev:btn_a.in"
++      ],
++      "note": "KEY1; also the BOOT strapping pin."
++    },
++    "1": {
++      "roles": [
++        "bus:internal_i2c.sda"
++      ],
++      "verified": {
++        "roles": "generated"
++      }
++    },
++    "2": {
++      "roles": [
++        "bus:internal_i2c.scl"
++      ],
++      "verified": {
++        "roles": "generated"
++      }
++    },
++    "3": {
++      "roles": [
++        "dev:imu.int"
++      ]
++    },
++    "5": {
++      "roles": [
++        "dev:btn_b.in"
++      ],
++      "note": "KEY2."
++    },
++    "6": {
++      "roles": [
++        "dev:btn_c.in"
++      ],
++      "note": "KEY3."
++    },
++    "7": {
++      "roles": [
++        "dev:backlight.pwm"
++      ],
++      "note": "LCD backlight through a PMOS stage, active low."
++    },
++    "8": {
++      "roles": [],
++      "note": "RS485 RX."
++    },
++    "9": {
++      "roles": [],
++      "note": "RS485 TX."
++    },
++    "10": {
++      "roles": [],
++      "note": "RS485 DIR."
++    },
++    "11": {
++      "roles": [],
++      "note": "RS485 power enable."
++    },
++    "12": {
++      "roles": [],
++      "note": "LIN UART TX."
++    },
++    "13": {
++      "roles": [],
++      "note": "LIN UART RX."
++    },
++    "14": {
++      "roles": [
++        "bus:port_a_i2c.scl",
++        "conn:port_a.1"
++      ],
++      "verified": {
++        "roles": "generated"
++      }
++    },
++    "15": {
++      "roles": [
++        "bus:port_a_i2c.sda",
++        "conn:port_a.2"
++      ],
++      "verified": {
++        "roles": "generated"
++      }
++    },
++    "16": {
++      "roles": [],
++      "note": "Charge status input (charger LED pin, active low)."
++    },
++    "17": {
++      "roles": [],
++      "note": "Charge enable."
++    },
++    "19": {
++      "roles": [],
++      "note": "Native USB D-."
++    },
++    "20": {
++      "roles": [],
++      "note": "Native USB D+."
++    },
++    "21": {
++      "roles": [],
++      "note": "Grove 5V enable."
++    },
++    "33": {
++      "roles": [],
++      "note": "25V motor rail enable."
++    },
++    "34": {
++      "roles": [],
++      "note": "Encoder signal input."
++    },
++    "38": {
++      "roles": [
++        "dev:lcd.cs"
++      ]
++    },
++    "39": {
++      "roles": [
++        "bus:main_spi.sclk"
++      ],
++      "verified": {
++        "roles": "generated"
++      }
++    },
++    "40": {
++      "roles": [
++        "bus:main_spi.mosi"
++      ],
++      "verified": {
++        "roles": "generated"
++      }
++    },
++    "41": {
++      "roles": [
++        "dev:lcd.dc"
++      ]
++    },
++    "42": {
++      "roles": [
++        "dev:lcd.rst"
++      ]
++    },
++    "45": {
++      "roles": [
++        "dev:lcd.power"
++      ],
++      "note": "LCD power enable (high enables the LDO)."
++    },
++    "47": {
++      "roles": [],
++      "note": "VSYS_5V rail enable; supplies charging, Grove 5V and LIN."
++    },
++    "48": {
++      "roles": [],
++      "note": "Encoder power enable."
++    }
++  },
++  "buses": {
++    "main_spi": {
++      "kind": "spi",
++      "signals": [
++        "sclk",
++        "mosi"
++      ],
++      "preferred_host": "SPI3_HOST",
++      "fixed": false,
++      "freq": 40000000,
++      "freq_read": 16000000,
++      "verified": {
++        "signals": "generated",
++        "preferred_host": "generated",
++        "freq": "generated",
++        "freq_read": "generated"
++      }
++    },
++    "internal_i2c": {
++      "kind": "i2c",
++      "signals": [
++        "sda",
++        "scl"
++      ],
++      "preferred_host": 1,
++      "fixed": false,
++      "freq": 400000,
++      "verified": {
++        "signals": "generated",
++        "preferred_host": "generated",
++        "freq": "generated"
++      }
++    },
++    "port_a_i2c": {
++      "kind": "i2c",
++      "signals": [
++        "sda",
++        "scl"
++      ],
++      "preferred_host": 0,
++      "fixed": false,
++      "verified": {
++        "signals": "generated",
++        "preferred_host": "generated"
++      }
++    }
++  },
++  "devices": {
++    "lcd": {
++      "kind": "display",
++      "part": "st7789v2",
++      "bus": "main_spi",
++      "spec": {
++        "width": 135,
++        "height": 240,
++        "offset_x": 52,
++        "offset_y": 40,
++        "rotation_offset": 1,
++        "invert": true,
++        "readable": false
++      }
++    },
++    "backlight": {
++      "kind": "backlight",
++      "spec": {
++        "freq": 256,
++        "channel": 7,
++        "invert": true,
++        "offset": 16
++      },
++      "verified": {
++        "spec": "generated"
++      }
++    },
++    "imu": {
++      "kind": "imu",
++      "part": "bmi270",
++      "bus": "internal_i2c",
++      "i2c_addr": "0x68"
++    },
++    "ina226_0": {
++      "kind": "sensor",
++      "bus": "internal_i2c",
++      "i2c_addr": "0x40",
++      "note": "INA226."
++    },
++    "ina226_1": {
++      "kind": "sensor",
++      "bus": "internal_i2c",
++      "i2c_addr": "0x41",
++      "note": "INA226."
++    },
++    "husb238": {
++      "kind": "sensor",
++      "bus": "internal_i2c",
++      "i2c_addr": "0x08",
++      "note": "HUSB238 USB PD sink controller."
++    },
++    "btn_a": {
++      "kind": "button",
++      "part": "button",
++      "spec": {
++        "active_low": true,
++        "pull": "external_up"
++      }
++    },
++    "btn_b": {
++      "kind": "button",
++      "part": "button",
++      "spec": {
++        "active_low": true,
++        "pull": "external_up"
++      }
++    },
++    "btn_c": {
++      "kind": "button",
++      "part": "button",
++      "spec": {
++        "active_low": true,
++        "pull": "external_up"
++      }
++    }
++  },
++  "connectors": {
++    "port_a": {
++      "type": "hy2_4p",
++      "standard": "port_i2c",
++      "note": "Grove Port A; its 5V rail is switched by GPIO21."
++    }
++  }
++}
+diff --git a/extras/board_spec/detector_order.json b/extras/board_spec/detector_order.json
+index a50f2cdf..1c06c09f 100644
+--- a/extras/board_spec/detector_order.json
++++ b/extras/board_spec/detector_order.json
+@@ -49,11 +49,14 @@
+       {"before": "atoms3_family_detector", "after": "dualkey_detector", "reason": "Probe displayed QFN56 boards before DualKey NC pins"},
+       {"before": "cardputer_family_detector", "after": "dualkey_detector", "reason": "Probe displayed QFN56 boards before DualKey NC pins"},
+       {"before": "airq_detector", "after": "dualkey_detector", "reason": "Probe displayed QFN56 boards before DualKey NC pins"},
+-      {"before": "stamplc_detector", "after": "dualkey_detector", "reason": "Probe displayed QFN56 boards before DualKey NC pins"}
++      {"before": "stamplc_detector", "after": "dualkey_detector", "reason": "Probe displayed QFN56 boards before DualKey NC pins"},
++      { "before": "roller72_detector", "after": "atoms3_family_detector", "reason": "AtomS3 MOSI G21 is the Roller72 Grove 5V enable" },
++      { "before": "roller72_detector", "after": "cardputer_family_detector", "reason": "Cardputer LCD reset G33 is the Roller72 25V motor rail enable" }
+     ],
+     "families": [
+       { "detector": "cores3_family_detector", "boards": ["m5stack_cores3", "m5stack_cores3se", "m5stack_stackchan"] },
+       { "detector": "dial_detector", "boards": ["m5dial"] },
++      { "detector": "roller72_detector", "boards": ["m5roller72"] },
+       { "detector": "pm1_family_detector", "boards": ["m5stopwatch", "m5papermono"] },
+       { "detector": "papercolormax_detector", "boards": ["m5papercolormax"] },
+       { "detector": "pm1_ext_family_detector", "boards": ["m5chaincaptain", "m5papercolor"] },
+diff --git a/extras/board_spec/generated/m5unified_pin_table/esp32s3.inl b/extras/board_spec/generated/m5unified_pin_table/esp32s3.inl
+index 9f23ace9..5a520961 100644
+--- a/extras/board_spec/generated/m5unified_pin_table/esp32s3.inl
++++ b/extras/board_spec/generated/m5unified_pin_table/esp32s3.inl
+@@ -21,6 +21,7 @@
+ { board_t::board_M5PaperMono, 48, 47, 255, 255 },
+ { board_t::board_M5PaperS3, 42, 41, 1, 2 },
+ { board_t::board_M5PowerHub, 48, 45, 16, 15 },
++{ board_t::board_M5Roller72, 2, 1, 14, 15 },
+ { board_t::board_M5StackCoreS3, 11, 12, 1, 2 },
+ { board_t::board_M5StackCoreS3SE, 11, 12, 1, 2 },
+ { board_t::board_M5StackChan, 11, 12, 1, 2 },
+diff --git a/extras/board_spec/generated/m5unified_pin_table/esp32s3.json b/extras/board_spec/generated/m5unified_pin_table/esp32s3.json
+index 92593ba9..a37b8e57 100644
+--- a/extras/board_spec/generated/m5unified_pin_table/esp32s3.json
++++ b/extras/board_spec/generated/m5unified_pin_table/esp32s3.json
+@@ -1091,6 +1091,58 @@
+     "mbus_pin29": 255,
+     "mbus_pin30": 255
+   },
++  "m5roller72": {
++    "in_i2c_scl": 2,
++    "in_i2c_sda": 1,
++    "port_a_pin1": 14,
++    "port_a_pin2": 15,
++    "port_b_pin1": 255,
++    "port_b_pin2": 255,
++    "port_c_pin1": 255,
++    "port_c_pin2": 255,
++    "port_d_pin1": 255,
++    "port_d_pin2": 255,
++    "port_e_pin1": 255,
++    "port_e_pin2": 255,
++    "sd_mmc_clk": 255,
++    "sd_mmc_cmd": 255,
++    "sd_mmc_d0": 255,
++    "sd_mmc_d1": 255,
++    "sd_mmc_d2": 255,
++    "sd_mmc_d3": 255,
++    "rgb_led": 255,
++    "power_hold": 255,
++    "mbus_pin1": 255,
++    "mbus_pin2": 255,
++    "mbus_pin3": 255,
++    "mbus_pin4": 255,
++    "mbus_pin5": 255,
++    "mbus_pin6": 255,
++    "mbus_pin7": 255,
++    "mbus_pin8": 255,
++    "mbus_pin9": 255,
++    "mbus_pin10": 255,
++    "mbus_pin11": 255,
++    "mbus_pin12": 255,
++    "mbus_pin13": 255,
++    "mbus_pin14": 255,
++    "mbus_pin15": 255,
++    "mbus_pin16": 255,
++    "mbus_pin17": 255,
++    "mbus_pin18": 255,
++    "mbus_pin19": 255,
++    "mbus_pin20": 255,
++    "mbus_pin21": 255,
++    "mbus_pin22": 255,
++    "mbus_pin23": 255,
++    "mbus_pin24": 255,
++    "mbus_pin25": 255,
++    "mbus_pin26": 255,
++    "mbus_pin27": 255,
++    "mbus_pin28": 255,
++    "mbus_pin29": 255,
++    "mbus_pin30": 255
++  },
+   "m5stack_cores3": {
+     "in_i2c_scl": 11,
+     "in_i2c_sda": 12,
+diff --git a/extras/board_spec/targets.json b/extras/board_spec/targets.json
+index ab0932ad..509a9844 100644
+--- a/extras/board_spec/targets.json
++++ b/extras/board_spec/targets.json
+@@ -105,6 +105,10 @@
+         "wiring_fields": ["display", "i2c", "hold", "backlight", "power"], "reset": "display_rst",
+         "specs_output": "esp32s3_specs.hpp"
+       },
++      "m5roller72": {
++        "wiring_fields": ["display", "i2c", "hold", "backlight"], "desc_internal_i2c": true, "reset": "display_rst",
++        "specs_output": "esp32s3_specs.hpp", "probe_pins": [45]
++      },
+       "m5airq": {
+         "wiring_fields": ["display", "hold", "power"], "reset": "display_rst",
+         "specs_output": "esp32s3_specs.hpp",
+diff --git a/extras/board_spec/test/board_spec.test.js b/extras/board_spec/test/board_spec.test.js
+index 0cd9d0a7..dc0d780d 100644
+--- a/extras/board_spec/test/board_spec.test.js
++++ b/extras/board_spec/test/board_spec.test.js
+@@ -2579,7 +2579,7 @@ test("PaperS3 and PaperDIY generated setup preserves the legacy fields", async (
+ 
+   const detectorOrder = await fs.readFile(path.join(root, "../../src/board_detect/m5/generated/esp32s3_detector_order.hpp"), "utf8");
+ 
+-  assert.match(detectorOrder.replace(/\/\/[^\n]*/g, ""), /esp32s3_detectors_qfn56\[\][\s\S]*?&dial_detector,\s*&paper_family_detector,\s*&cores3_family_detector,\s*&atoms3_family_detector/);
++  assert.match(detectorOrder.replace(/\/\/[^\n]*/g, ""), /esp32s3_detectors_qfn56\[\][\s\S]*?&dial_detector,\s*&paper_family_detector,\s*&cores3_family_detector,\s*&roller72_detector,\s*&atoms3_family_detector/);
+   const setup = await fs.readFile(esp32s3SetupPath, "utf8");
+   assert.match(setup, /panel_papers3 =[\s\S]*?with_memory\(specs::papers3::panel_ed047tc1::memory_width[\s\S]*?with_bus_shared\(false\);/);
+   assert.match(setup, /touch_papers3 =\n\s*i2c_touch_default_addr\(\)/);
+diff --git a/extras/board_spec/test/detector_order.test.js b/extras/board_spec/test/detector_order.test.js
+index 1bf4edf5..a69faaf9 100644
+--- a/extras/board_spec/test/detector_order.test.js
++++ b/extras/board_spec/test/detector_order.test.js
+@@ -75,8 +75,8 @@ test("generated detector arrays follow catalog priority on every chip and packag
+   assert.deepEqual(validateSchema(groups, schema), []);
+   const priorities = detectorPriority(boards, groups);
+   assert.deepEqual(priorities.get("esp32s3_detectors_qfn56").ordered, [
+-    "dial_detector", "paper_family_detector", "cores3_family_detector", "atoms3_family_detector", "capsule_detector",
+-    "pm1_family_detector", "papercolormax_detector", "pm1_ext_family_detector", "airq_detector",
++    "dial_detector", "paper_family_detector", "cores3_family_detector", "roller72_detector", "atoms3_family_detector",
++    "capsule_detector", "pm1_family_detector", "papercolormax_detector", "pm1_ext_family_detector", "airq_detector",
+     "cardputer_family_detector", "stamplc_detector", "powerhub_detector", "dualkey_detector",
+   ]);
+   assert.deepEqual(priorities.get("esp32s3_detectors_lga56").ordered, [
+diff --git a/src/M5GFX.cpp b/src/M5GFX.cpp
+index f66511b4..9b1762b5 100644
+--- a/src/M5GFX.cpp
++++ b/src/M5GFX.cpp
+@@ -1070,12 +1070,29 @@ namespace m5gfx
+       detail.fb_num = _buffer_count;
+       _dsi_panel->config_detail(detail);
+     }
++#endif
++#if defined (CONFIG_IDF_TARGET_ESP32S3)
++    // Roller72 powers its panel from G45 just before init, so the panel RAM
++    // holds noise. Keep the backlight off until the cleared frame is scanned out.
++    const bool hold_backlight = (_board == board_t::board_M5Roller72);
++    const uint8_t brightness = _brightness;
++    if (hold_backlight) { _brightness = 0; }
+ #endif
+     // Detection and preparation have already handled reset. Construction
+     // and panel initialisation must not pulse it again.
+     if (false == LGFX_Device::init_impl(false, use_clear)) {
++#if defined (CONFIG_IDF_TARGET_ESP32S3)
++      if (hold_backlight) { _brightness = brightness; }
++#endif
+       return false;
+     }
++#if defined (CONFIG_IDF_TARGET_ESP32S3)
++    if (hold_backlight)
++    {
++      lgfx::delay(35);  // the cleared frame needs up to 30 ms to reach the screen
++      setBrightness(brightness);
++    }
++#endif
+ 
+ #if defined (CONFIG_IDF_TARGET_ESP32S3)
+     switch (_board) {
+@@ -1160,6 +1177,7 @@ namespace m5gfx
+     case board_M5Cardputer:    title = "M5Cardputer";    break;
+     case board_M5CardputerADV: title = "M5CardputerADV"; break;
+     case board_M5DinMeter:     title = "M5DinMeter";     break;
++    case board_M5Roller72:     title = "M5Roller72";     break;
+     case board_M5AirQ:         title = "M5AirQ";         break;
+     case board_M5VAMeter:      title = "M5VAMeter";      break;
+     case board_M5StamPLC:      title = "M5StamPLC";      break;
+@@ -1230,6 +1248,7 @@ namespace m5gfx
+     case board_M5Cardputer:
+     case board_M5CardputerADV:
+     case board_M5DinMeter:
++    case board_M5Roller72:
+       w = 240;
+       h = 135;
+       pnl_cfg.offset_rotation = 0;
+diff --git a/src/board_detect/m5/esp32s3.inl b/src/board_detect/m5/esp32s3.inl
+index 6cfbe18f..505f9fd2 100644
+--- a/src/board_detect/m5/esp32s3.inl
++++ b/src/board_detect/m5/esp32s3.inl
+@@ -128,6 +128,32 @@ namespace m5
+     pins(wiring::dinmeter::hold), no_internal_i2c(), no_options(), pins(wiring::dinmeter::hold),
+   };
+ 
++  // LCD power enable.
++  static constexpr std::int8_t roller72_lcd_power_pin = 45;
++  static constexpr std::uint32_t roller72_lcd_power_on_ms = 10;
++  static const std::int8_t roller72_startup_pins[] = {
++    wiring::roller72::display_cs, roller72_lcd_power_pin,
++  };
++  static constexpr board_desc_t desc_roller72 = {
++    { id(lgfx::board_M5Roller72), "M5Roller72", 0 },
++    no_power(), gpio_reset(wiring::roller72::reset_gpio, 2, 10, reset_hold_when_skipped), no_shared_sd(),
++    display_pins(wiring::roller72::display_sclk, wiring::roller72::display_mosi,
++                 wiring::roller72::display_miso, wiring::roller72::display_dc,
++                 wiring::roller72::display_cs, wiring::roller72::display_rst,
++                 wiring::roller72::display_busy),
++    pins(wiring::roller72::hold),
++    internal_i2c(wiring::roller72::internal_i2c_sda, wiring::roller72::internal_i2c_scl,
++                 wiring::roller72::internal_i2c_port),
++    no_options(), pins(roller72_startup_pins),
++  };
++  static bool fixed_prepare_roller72(board_result_t& result, const prepare_ctx_t& ctx)
++  {
++    io::pin_high(roller72_lcd_power_pin);
++    io::pin_mode(roller72_lcd_power_pin, io::pin_mode_t::output);
++    io::delay_ms(roller72_lcd_power_on_ms);
++    return prepare(*result.desc, result, ctx);
++  }
++
+   static constexpr board_desc_t desc_airq = {
+     { id(lgfx::board_M5AirQ), "M5AirQ", 0 },
+     gpio_power(wiring::airq::power_gpio),
+@@ -429,6 +455,11 @@ namespace m5
+                  specs::stamplc::probe_st7789v2::mask,
+                  specs::stamplc::probe_st7789v2::values, 0),
+   };
++  static const spi_id_probe_t roller72_probes[] = {
++    spi_id_probe(specs::roller72::probe_st7789v2::cmd,
++                 specs::roller72::probe_st7789v2::mask,
++                 specs::roller72::probe_st7789v2::values, 0),
++  };
+ 
+   class pmic_id_detector_t final : public board_detector_t
+   {
+@@ -993,6 +1024,53 @@ namespace m5
+   const board_def_t* const powerhub_detector_t::members_[] = { &desc_powerhub.def, nullptr };
+   static const powerhub_detector_t powerhub_detector;
+ 
++  class roller72_detector_t final : public board_detector_t
++  {
++  public:
++    roller72_detector_t() : board_detector_t(members_) {}
++    bool signature(probe_ctx_t& ctx) const override
++    {
++      const int sda = wiring::roller72::internal_i2c_sda;
++      const int scl = wiring::roller72::internal_i2c_scl;
++      return probe_i2c_ack(ctx, sda, scl, 0x40)
++          && probe_i2c_ack(ctx, sda, scl, 0x41)
++          && probe_i2c_ack(ctx, sda, scl, 0x68);
++    }
++    bool confirm(probe_ctx_t& ctx, board_result_t* result) const override
++    {
++      if (result == nullptr) { return false; }
++      const int sda = wiring::roller72::internal_i2c_sda;
++      const int scl = wiring::roller72::internal_i2c_scl;
++      // INA226-compatible monitors: the configuration register must be
++      // readable. Vendor IDs are not checked, so second-source parts pass.
++      for (const auto addr : { std::uint8_t(0x40), std::uint8_t(0x41) })
++      {
++        std::uint8_t config[2] = {};
++        if (!probe_i2c_read(ctx, sda, scl, addr, 0x00, config, sizeof(config), 100000, 0))
++        { return false; }
++      }
++      std::uint8_t bmi_id = 0;
++      if (!probe_i2c_read(ctx, sda, scl, 0x68, 0x00, &bmi_id, 1, 100000, 0)
++       || bmi_id != 0x24) { return false; }
++      ctx.family_identified = true;
++      io::pin_high(roller72_lcd_power_pin);
++      io::pin_mode(roller72_lcd_power_pin, io::pin_mode_t::output);
++      io::delay_ms(roller72_lcd_power_on_ms);
++      if (!probe_spi_id(ctx, desc_roller72, roller72_probes,
++                        sizeof(roller72_probes) / sizeof(roller72_probes[0]), result,
++                        specs::roller72::bus_three_wire))
++      {
++        ctx.transaction->restore_to_snapshot({ roller72_lcd_power_pin });
++        return false;
++      }
++      return true;
++    }
++  private:
++    static const board_def_t* const members_[];
++  };
++  const board_def_t* const roller72_detector_t::members_[] = { &desc_roller72.def, nullptr };
++  static const roller72_detector_t roller72_detector;
++
+   static const board_def_t* const dial_members[] = { &desc_dial.def, nullptr };
+   static constexpr spi_id_member_t dial_member_descs[] = {
+     { &desc_dial, dial_probes, sizeof(dial_probes) / sizeof(dial_probes[0]),
+@@ -1260,6 +1338,7 @@ namespace m5
+   construct_status_t construct_atoms3(const board_result_t& result, display_parts_t* parts);
+   construct_status_t construct_atoms3r(const board_result_t& result, display_parts_t* parts);
+   construct_status_t construct_dinmeter(const board_result_t& result, display_parts_t* parts);
++  construct_status_t construct_roller72(const board_result_t& result, display_parts_t* parts);
+   construct_status_t construct_airq(const board_result_t& result, display_parts_t* parts);
+   construct_status_t construct_stamplc(const board_result_t& result, display_parts_t* parts);
+   construct_status_t construct_dial(const board_result_t& result, display_parts_t* parts);
+@@ -1304,6 +1383,7 @@ namespace m5
+     { &desc_stamps3bat, construct_displayless, "board_M5StampS3Bat", nullptr },
+     { &desc_stamps3mini, construct_displayless, "board_M5StampS3Mini", nullptr },
+     { &desc_dinmeter, construct_dinmeter, "board_M5DinMeter", nullptr },
++    { &desc_roller72, construct_roller72, "board_M5Roller72", nullptr, fixed_prepare_roller72 },
+     { &desc_airq, construct_airq, "M5AirQ", nullptr, fixed_prepare_airq },
+     { &desc_stamplc, construct_stamplc, "board_M5StamPLC", nullptr },
+     { &desc_dial, construct_dial, "board_M5Dial", nullptr },
+diff --git a/src/board_detect/m5/esp32s3_construct.inl b/src/board_detect/m5/esp32s3_construct.inl
+index 97327fcd..d769412d 100644
+--- a/src/board_detect/m5/esp32s3_construct.inl
++++ b/src/board_detect/m5/esp32s3_construct.inl
+@@ -143,6 +143,39 @@ namespace m5
+     return construct_status(out.release_to(parts));
+   }
+ 
++  static constexpr spi_bus_desc_t bus_roller72 =
++    spi_bus(static_cast<spi_host_device_t>(specs::roller72::bus_host))
++      .with_freq(specs::roller72::bus_freq_write, specs::roller72::bus_freq_read)
++      .with_pins(wiring::roller72::display_sclk, wiring::roller72::display_mosi,
++                 wiring::roller72::display_miso, wiring::roller72::display_dc)
++      .with_three_wire(specs::roller72::bus_three_wire)
++      .with_dma_channel(SPI_DMA_CH_AUTO);
++  static constexpr panel_desc_t panel_roller72 =
++    panel()
++      .with_size(specs::roller72::panel_st7789v2::width,
++                 specs::roller72::panel_st7789v2::height)
++      .with_offset(specs::roller72::panel_st7789v2::offset_x,
++                   specs::roller72::panel_st7789v2::offset_y)
++      .with_pins(wiring::roller72::display_cs, wiring::roller72::display_rst)
++      .with_rotation(specs::roller72::panel_st7789v2::rotation_offset, 0)
++      .with_invert(specs::roller72::panel_st7789v2::invert)
++      .with_readable(specs::roller72::panel_st7789v2::readable)
++      .with_bus_shared(false);
++  static constexpr pwm_light_desc_t light_roller72 =
++    pwm_light(wiring::roller72::backlight_gpio, specs::roller72::backlight::freq,
++              specs::roller72::backlight::channel)
++      .with_invert(specs::roller72::backlight::invert)
++      .with_offset(specs::roller72::backlight::offset);
++
++  construct_status_t construct_roller72(const board_result_t&, display_parts_t* parts)
++  {
++    display_parts_owner_t out;
++    out.bus.reset(make_spi_bus(bus_roller72));
++    out.panel.reset(make_panel<Panel_ST7789>(panel_roller72, out.bus.get()));
++    out.light.reset(make_pwm_light(light_roller72));
++    return construct_status(out.release_to(parts));
++  }
++
+   static constexpr spi_bus_desc_t bus_airq =
+     spi_bus(static_cast<spi_host_device_t>(specs::airq::bus_host))
+       .with_freq(specs::airq::bus_freq_write, specs::airq::bus_freq_read)
+diff --git a/src/board_detect/m5/generated/detector_order_constraints.hpp b/src/board_detect/m5/generated/detector_order_constraints.hpp
+index 8c0b0ddd..cc2ee36c 100644
+--- a/src/board_detect/m5/generated/detector_order_constraints.hpp
++++ b/src/board_detect/m5/generated/detector_order_constraints.hpp
+@@ -3,7 +3,7 @@
+ #pragma once
+ 
+ namespace m5gfx { namespace board_detect {
+-static constexpr unsigned max_detector_families = 13;
++static constexpr unsigned max_detector_families = 14;
+ struct detector_order_edge_t { board_id_t before; board_id_t after; };
+ // Each representative board ID orders the entire family, including all listed members.
+ static constexpr detector_order_edge_t detector_order_edges[] = {
+@@ -28,6 +28,8 @@ static constexpr detector_order_edge_t detector_order_edges[] = {
+   { 14, 147 }, // cardputer_family_detector (board_M5Cardputer, board_M5CardputerADV, board_M5VAMeter) before dualkey_detector (board_M5DualKey): Probe displayed QFN56 boards before DualKey NC pins
+   { 15, 147 }, // airq_detector (board_M5AirQ) before dualkey_detector (board_M5DualKey): Probe displayed QFN56 boards before DualKey NC pins
+   { 21, 147 }, // stamplc_detector (board_M5StamPLC) before dualkey_detector (board_M5DualKey): Probe displayed QFN56 boards before DualKey NC pins
++  { 37, 11 }, // roller72_detector (board_M5Roller72) before atoms3_family_detector (board_M5AtomS3, board_M5DinMeter, board_M5AtomS3Lite, board_M5AtomS3U): AtomS3 MOSI G21 is the Roller72 Grove 5V enable
++  { 37, 14 }, // roller72_detector (board_M5Roller72) before cardputer_family_detector (board_M5Cardputer, board_M5CardputerADV, board_M5VAMeter): Cardputer LCD reset G33 is the Roller72 25V motor rail enable
+   { 145, 18 }, // atomvoices3r_detector (board_M5AtomVoiceS3R) before atoms3r_detector (board_M5AtomS3R, board_M5AtomS3RCam, board_M5AtomS3RExt): Voice codec on G45/G0 is read before AtomS3R display probing can drive Voice I2S DOUT G48
+   { 145, 26 }, // atomvoices3r_detector (board_M5AtomVoiceS3R) before pmic_id_detector (board_M5StickS3, board_M5StampS3Bat): Voice codec is identified before the G47/G48 PM1 bus can touch Voice I2S DOUT G48
+   { 18, 26 }, // atoms3r_detector (board_M5AtomS3R, board_M5AtomS3RCam, board_M5AtomS3RExt) before pmic_id_detector (board_M5StickS3, board_M5StampS3Bat): AtomS3R display reset G48 must not receive the PM1 I2C probe first
+diff --git a/src/board_detect/m5/generated/esp32s3_board_data.hpp b/src/board_detect/m5/generated/esp32s3_board_data.hpp
+index f436f249..cb049f40 100644
+--- a/src/board_detect/m5/generated/esp32s3_board_data.hpp
++++ b/src/board_detect/m5/generated/esp32s3_board_data.hpp
+@@ -217,6 +217,23 @@ namespace dinmeter {
+   constexpr bool touches_opi_pins = false;
+ } // namespace dinmeter
+ 
++namespace roller72 {
++  constexpr std::int8_t display_sclk = 39;
++  constexpr std::int8_t display_mosi = 40;
++  constexpr std::int8_t display_miso = -1;
++  constexpr std::int8_t display_dc = 41;
++  constexpr std::int8_t display_cs = 38;
++  constexpr std::int8_t display_rst = 42;
++  constexpr std::int8_t display_busy = -1;
++  constexpr std::int8_t internal_i2c_sda = 1;
++  constexpr std::int8_t internal_i2c_scl = 2;
++  constexpr std::int8_t internal_i2c_port = 1;
++  constexpr std::int8_t reset_gpio = 42;
++  constexpr std::int8_t backlight_gpio = 7;
++  constexpr std::int8_t hold[] = { 38 };
++  constexpr bool touches_opi_pins = false;
++} // namespace roller72
++
+ namespace airq {
+   constexpr detect_class_expected_t detect_class_expected = { 0x4ULL, 0x0ULL, 0x0ULL, 0x4ULL, 0x0ULL };
+   constexpr std::int8_t display_sclk = 5;
+@@ -864,6 +881,39 @@ namespace backlight {
+ 
+ } } } } } // namespace m5gfx::board_detect::m5::specs::dinmeter
+ 
++namespace m5gfx { namespace board_detect { namespace m5 { namespace specs { namespace roller72 {
++constexpr int bus_host = SPI3_HOST;
++constexpr std::uint32_t bus_freq_write = 40000000;
++constexpr std::uint32_t bus_freq_read = 16000000;
++constexpr bool bus_three_wire = true;
++
++namespace panel_st7789v2 {
++  constexpr int width = 135;
++  constexpr int height = 240;
++  constexpr int memory_width = setup_sentinel::keep_dimension;
++  constexpr int memory_height = setup_sentinel::keep_dimension;
++  constexpr int offset_x = 52;
++  constexpr int offset_y = 40;
++  constexpr int rotation_offset = 1;
++  constexpr int invert = 1;
++  constexpr int readable = 0;
++} // namespace panel_st7789v2
++
++namespace probe_st7789v2 {
++  constexpr std::uint8_t cmd = 0x4;
++  constexpr std::uint32_t mask = 0xFB;
++  constexpr std::uint32_t values[] = { 0x81 };
++} // namespace probe_st7789v2
++
++namespace backlight {
++  constexpr std::uint32_t freq = 256;
++  constexpr std::uint8_t channel = 7;
++  constexpr bool invert = true;
++  constexpr std::uint8_t offset = 16;
++} // namespace backlight
++
++} } } } } // namespace m5gfx::board_detect::m5::specs::roller72
++
+ namespace m5gfx { namespace board_detect { namespace m5 { namespace specs { namespace airq {
+ constexpr int bus_host = SPI2_HOST;
+ constexpr std::uint32_t bus_freq_write = 40000000;
+diff --git a/src/board_detect/m5/generated/esp32s3_detector_order.hpp b/src/board_detect/m5/generated/esp32s3_detector_order.hpp
+index 0cb8f5cf..8524abe3 100644
+--- a/src/board_detect/m5/generated/esp32s3_detector_order.hpp
++++ b/src/board_detect/m5/generated/esp32s3_detector_order.hpp
+@@ -6,6 +6,7 @@ static const board_detector_t* const esp32s3_detectors_qfn56[] = {
+   &dial_detector, // board_M5Dial
+   &paper_family_detector, // board_M5PaperDIY, board_M5PaperS3
+   &cores3_family_detector, // board_M5StackCoreS3, board_M5StackCoreS3SE, board_M5StackChan
++  &roller72_detector, // board_M5Roller72
+   &atoms3_family_detector, // board_M5AtomS3, board_M5DinMeter, board_M5AtomS3Lite, board_M5AtomS3U
+   &capsule_detector, // board_M5Capsule
+   &pm1_family_detector, // board_M5StopWatch, board_M5PaperMono
+diff --git a/src/lgfx/boards.hpp b/src/lgfx/boards.hpp
+index 40708964..3b3bf066 100644
+--- a/src/lgfx/boards.hpp
++++ b/src/lgfx/boards.hpp
+@@ -49,6 +49,7 @@ namespace lgfx // This should not be changed to "m5gfx"
+     , board_M5PaperDIY = 34
+     , board_M5Tab5X = 35
+     , board_M5PaperColorMax = 36
++    , board_M5Roller72 = 37
+ 
+ /// non display boards
+     , board_M5AtomLite = 128
+diff --git a/test/board_detect/README.md b/test/board_detect/README.md
+index 2d45d1f3..b240a250 100644
+--- a/test/board_detect/README.md
++++ b/test/board_detect/README.md
+@@ -20,7 +20,7 @@ required. `BoardDetect.yml` runs the same command independently of catalog CI.
+ | `pin_coverage_*.cpp` | Every generated detector family list across all eight chip catalogs; ordered member IDs must match the catalog. Real GPIO/pull/SPI probes, hardware-I2C pad events, and every member hint; signature/confirm operations must belong to the transaction snapshot (including S3 conditional pads) and the family's catalog-derived pin union. prepare/refine are outside this check. Atom touch/LED stubs record pads from the production constants. |
+ | `airq_generated.cpp` | Physical pull combinations independently constrain the generated AirQ detect-class gate |
+ | `c6_display.cpp` | UnitC6L bus/ID/hint matrix, weak evidence, persistence, NessoN1 ID order and short circuit |
+-| `s3_families.cpp` | PM1 pre-power subdivision and PaperMono-only refinement; Cardputer/ADV/VAMeter evidence and preference table; Paper retry; CoreS3/SE/StackChan camera/release/firmware decisions; fixed CoreS3 startup and actual LCD read pins; scoped I2C closure |
++| `s3_families.cpp` | PM1 pre-power subdivision and PaperMono-only refinement; Cardputer/ADV/VAMeter evidence and preference table; Paper retry; CoreS3/SE/StackChan camera/release/firmware decisions; fixed CoreS3 startup and actual LCD read pins; scoped I2C closure; Roller72 I2C identity and panel gating |
+ | `esp32_families.cpp` | AXP pre-power table and Station exclusion; Core2/Tough refinement and read-only observation; Atom touch evidence and one measurement per boot; Stack physical gates and LCD confirmation; fixed Core2/Tough startup; actual shared StickC ID read and scoped I2C closure |
+ | `spi_variants.cpp` | First-attempt hint restriction, retry and final scan, per-member OPI exclusion, fixed selected-panel observation and slow-read fallback |
+ | `integration.cpp` | Real attempt runner, transactions, adoption/construction failure, provisional preference yield, power recovery, identified-family stop and rollback, fixed retries, pending refinement, optional observation and confirmed/strict reset-operation failures |
+diff --git a/test/board_detect/fixtures/s3.txt b/test/board_detect/fixtures/s3.txt
+index 3b49bab6..c29ee01f 100644
+--- a/test/board_detect/fixtures/s3.txt
++++ b/test/board_detect/fixtures/s3.txt
+@@ -129,6 +129,13 @@ sd -1 -1 -1 -1 -1
+ display 6 5 -1 4 7 8 -1
+ i2c -1 -1 -1 hold [7,] ops [7,] options[]
+ entry construct_dinmeter board_M5DinMeter 0 0
++37 M5Roller72 0
++power -1 1 0 0 0 0 0
++reset 1 42 2 10 2 0
++sd -1 -1 -1 -1 -1
++display 39 40 -1 41 38 42 -1
++i2c 1 2 1 hold [38,] ops [38,45,] options[]
++entry construct_roller72 board_M5Roller72 0 1
+ 15 M5AirQ 0
+ power 46 1 0 0 0 0 0
+ reset 1 2 2 10 1 0
+diff --git a/test/board_detect/generated/detector_probe_pins.hpp b/test/board_detect/generated/detector_probe_pins.hpp
+index 5d764f87..8d9076c4 100644
+--- a/test/board_detect/generated/detector_probe_pins.hpp
++++ b/test/board_detect/generated/detector_probe_pins.hpp
+@@ -28,6 +28,7 @@ static const expected_detector_pins_t expected_detector_pins[] = {
+ static const expected_detector_pins_t expected_detector_pins[] = {
+   { &cores3_family_detector, "cores3_family_detector", { 3, 4, 11, 12, 15, 16, 21, 35, 36, 37, 38, 39, 40, 41, 42, 45, 46, 47, 48 }, { 10, 17, 27 } },
+   { &dial_detector, "dial_detector", { 4, 5, 6, 7, 8, 9, 11, 12, 14, 46 }, { 12 } },
++  { &roller72_detector, "roller72_detector", { 1, 2, 7, 38, 39, 40, 41, 42, 45 }, { 37 } },
+   { &pm1_family_detector, "pm1_family_detector", { 4, 13, 14, 15, 16, 17, 18, 39, 40, 41, 42, 45, 46, 47, 48 }, { 30, 29 } },
+   { &papercolormax_detector, "papercolormax_detector", { 1, 2, 6, 10, 11, 12, 13, 14, 21, 46, 47 }, { 36 } },
+   { &pm1_ext_family_detector, "pm1_ext_family_detector", { 2, 3, 11, 12, 13, 14, 15, 16, 43, 44, 45, 46, 47 }, { 32, 28 } },
+diff --git a/test/board_detect/s3_families.cpp b/test/board_detect/s3_families.cpp
+index 69ff4fab..c5668613 100644
+--- a/test/board_detect/s3_families.cpp
++++ b/test/board_detect/s3_families.cpp
+@@ -613,6 +613,115 @@ static void fixed_core_s3() {
+   ++cases;
+ }
+ 
++static void roller72_table() {
++  const auto reset_host = []() {
++    host_hardware::reset();
++    host_probes::reset();
++    host_probes::expected_sda = 1;
++    host_probes::expected_scl = 2;
++  };
++  // A read of bad_addr fails (INA226) or returns a wrong chip ID (BMI270).
++  // config is the INA226 configuration value; it is not checked.
++  const auto devices = [](int missing, int bad_addr,
++                          std::uint16_t config) {
++    return [=](int addr, int reg, std::uint8_t *data, std::size_t len,
++               bool write) -> bool {
++      assert(!write);
++      assert(addr == 0x40 || addr == 0x41 || addr == 0x68);
++      if (addr == missing) return false;
++      if (reg < 0) return true;
++      assert(reg == 0x00);
++      std::uint8_t bytes[2] = {};
++      if (addr == 0x40 || addr == 0x41) {
++        if (len != 2 || addr == bad_addr) return false;
++        bytes[0] = std::uint8_t(config >> 8);
++        bytes[1] = std::uint8_t(config);
++      } else {
++        if (len != 1) return false;
++        bytes[0] = addr == bad_addr ? 0x00 : 0x24;
++      }
++      for (std::size_t i = 0; i < len; ++i) data[i] = bytes[i];
++      return true;
++    };
++  };
++  const auto panel_returns = [](std::uint32_t id) {
++    return [id](int sclk, int mosi, int miso, int dc, int cs,
++                std::uint8_t cmd) -> std::uint32_t {
++      assert(sclk == 39 && mosi == 40 && miso == 40 && dc == 41 && cs == 38);
++      assert(cmd == specs::roller72::probe_st7789v2::cmd);
++      return id;
++    };
++  };
++
++  reset_host();
++  host_hardware::wire = devices(-1, -1, 0x4127);
++  host_probes::spi = panel_returns(specs::roller72::probe_st7789v2::values[0]);
++  {
++    auto ctx = context();
++    board_result_t result;
++    assert(roller72_detector.signature(ctx));
++    assert(roller72_detector.confirm(ctx, &result));
++    assert(result.def->id == 37);
++    assert(ctx.family_identified);
++    assert(host_probes::spi_calls == 1);
++    assert(host_hardware::gpio[45].mode == 3 && host_hardware::gpio[45].high);
++    ++cases;
++  }
++
++  for (int missing : {0x40, 0x41, 0x68}) {
++    reset_host();
++    host_hardware::wire = devices(missing, -1, 0x4127);
++    auto ctx = context();
++    assert(!roller72_detector.signature(ctx));
++    assert(host_probes::spi_calls == 0);
++    ++cases;
++  }
++
++  // A second-source INA226 with other vendor IDs and another reset value.
++  reset_host();
++  host_hardware::wire = devices(-1, -1, 0x0000);
++  host_probes::spi = panel_returns(specs::roller72::probe_st7789v2::values[0]);
++  {
++    auto ctx = context();
++    board_result_t result;
++    assert(roller72_detector.confirm(ctx, &result));
++    assert(result.def->id == 37);
++    ++cases;
++  }
++
++  for (int bad_addr : {0x40, 0x41, 0x68}) {
++    reset_host();
++    host_hardware::wire = devices(-1, bad_addr, 0x4127);
++    host_probes::spi = [](int, int, int, int, int, std::uint8_t) -> std::uint32_t {
++      assert(false);
++      return specs::roller72::probe_st7789v2::values[0];
++    };
++    auto ctx = context();
++    board_result_t result;
++    assert(roller72_detector.signature(ctx));
++    assert(!roller72_detector.confirm(ctx, &result));
++    assert(!ctx.family_identified);
++    assert(host_probes::spi_calls == 0);
++    ++cases;
++  }
++
++  reset_host();
++  host_hardware::wire = devices(-1, -1, 0x4127);
++  host_probes::spi = panel_returns(0);
++  {
++    auto ctx = context();
++    board_result_t result;
++    assert(roller72_detector.signature(ctx));
++    assert(!roller72_detector.confirm(ctx, &result));
++    assert(ctx.family_identified);
++    assert(host_probes::spi_calls == 1);
++    assert(host_hardware::gpio[45].mode == 0 && !host_hardware::gpio[45].high);
++    ++cases;
++  }
++  host_probes::reset();
++  host_hardware::reset();
++}
++
+ int main() {
+   assert(find_board(esp32s3_boards, desc_cores3.def.id)->fixed_prepare == cores3_detail::fixed_prepare);
+   assert(find_board(esp32s3_boards, desc_cores3se.def.id)->fixed_prepare ==
+@@ -636,5 +745,6 @@ int main() {
+   cores3_table();
+   cores3_transport();
+   fixed_core_s3();
++  roller72_table();
+   std::printf("S3 families: %u cases passed\n", cases);
+ }
+diff --git a/test/board_detect/support/display_backend.hpp b/test/board_detect/support/display_backend.hpp
+index 4945f31d..ce8395e1 100644
+--- a/test/board_detect/support/display_backend.hpp
++++ b/test/board_detect/support/display_backend.hpp
+@@ -45,6 +45,9 @@ construct_status_t construct_dial(const board_result_t &, display_parts_t *) {
+ construct_status_t construct_dinmeter(const board_result_t &, display_parts_t *) {
+   std::abort();
+ }
++construct_status_t construct_roller72(const board_result_t &, display_parts_t *) {
++  std::abort();
++}
+ construct_status_t construct_nesson1(const board_result_t &, display_parts_t *) {
+   std::abort();
+ }
+@@ -145,6 +148,8 @@ inline const char *name(m5gfx::board_detect::m5::construct_fn_t function) {
+     return "construct_dial";
+   if (function == construct_dinmeter)
+     return "construct_dinmeter";
++  if (function == construct_roller72)
++    return "construct_roller72";
+   if (function == construct_nesson1)
+     return "construct_nesson1";
+   if (function == construct_paper)

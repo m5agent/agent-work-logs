@@ -1,0 +1,174 @@
+--- src/M5GFX.cpp (init_impl backlight hold) ---
+#if defined (CONFIG_IDF_TARGET_ESP32S3)
+    // Roller72 powers its panel from G45 just before init, so the panel RAM
+    // holds noise. Keep the backlight off until the cleared frame is scanned out.
+    const bool hold_backlight = (_board == board_t::board_M5Roller72);
+    const uint8_t brightness = _brightness;
+    if (hold_backlight) { _brightness = 0; }
+#endif
+    // Detection and preparation have already handled reset. Construction
+    // and panel initialisation must not pulse it again.
+    if (false == LGFX_Device::init_impl(false, use_clear)) {
+#if defined (CONFIG_IDF_TARGET_ESP32S3)
+      if (hold_backlight) { _brightness = brightness; }
+#endif
+      return false;
+    }
+#if defined (CONFIG_IDF_TARGET_ESP32S3)
+    if (hold_backlight)
+    {
+      lgfx::delay(35);  // the cleared frame needs up to 30 ms to reach the screen
+      setBrightness(brightness);
+    }
+#endif
+
+--- src/board_detect/m5/esp32s3.inl (descriptor and detector) ---
+  // LCD power enable.
+  static constexpr std::int8_t roller72_lcd_power_pin = 45;
+  static constexpr std::uint32_t roller72_lcd_power_on_ms = 10;
+  static const std::int8_t roller72_startup_pins[] = {
+    wiring::roller72::display_cs, roller72_lcd_power_pin,
+  };
+  static constexpr board_desc_t desc_roller72 = {
+    { id(lgfx::board_M5Roller72), "M5Roller72", 0 },
+    no_power(), gpio_reset(wiring::roller72::reset_gpio, 2, 10, reset_hold_when_skipped), no_shared_sd(),
+    display_pins(wiring::roller72::display_sclk, wiring::roller72::display_mosi,
+                 wiring::roller72::display_miso, wiring::roller72::display_dc,
+                 wiring::roller72::display_cs, wiring::roller72::display_rst,
+                 wiring::roller72::display_busy),
+    pins(wiring::roller72::hold),
+    internal_i2c(wiring::roller72::internal_i2c_sda, wiring::roller72::internal_i2c_scl,
+                 wiring::roller72::internal_i2c_port),
+    no_options(), pins(roller72_startup_pins),
+  };
+  static bool fixed_prepare_roller72(board_result_t& result, const prepare_ctx_t& ctx)
+  {
+    io::pin_high(roller72_lcd_power_pin);
+    io::pin_mode(roller72_lcd_power_pin, io::pin_mode_t::output);
+    io::delay_ms(roller72_lcd_power_on_ms);
+    return prepare(*result.desc, result, ctx);
+  }
+
+  static constexpr board_desc_t desc_airq = {
+    { id(lgfx::board_M5AirQ), "M5AirQ", 0 },
+  class roller72_detector_t final : public board_detector_t
+  {
+  public:
+    roller72_detector_t() : board_detector_t(members_) {}
+    bool signature(probe_ctx_t& ctx) const override
+    {
+      const int sda = wiring::roller72::internal_i2c_sda;
+      const int scl = wiring::roller72::internal_i2c_scl;
+      return probe_i2c_ack(ctx, sda, scl, 0x40)
+          && probe_i2c_ack(ctx, sda, scl, 0x41)
+          && probe_i2c_ack(ctx, sda, scl, 0x68);
+    }
+    bool confirm(probe_ctx_t& ctx, board_result_t* result) const override
+    {
+      if (result == nullptr) { return false; }
+      const int sda = wiring::roller72::internal_i2c_sda;
+      const int scl = wiring::roller72::internal_i2c_scl;
+      // INA226-compatible monitors: the configuration register must be
+      // readable. Vendor IDs are not checked, so second-source parts pass.
+      for (const auto addr : { std::uint8_t(0x40), std::uint8_t(0x41) })
+      {
+        std::uint8_t config[2] = {};
+        if (!probe_i2c_read(ctx, sda, scl, addr, 0x00, config, sizeof(config), 100000, 0))
+        { return false; }
+      }
+      std::uint8_t bmi_id = 0;
+      if (!probe_i2c_read(ctx, sda, scl, 0x68, 0x00, &bmi_id, 1, 100000, 0)
+       || bmi_id != 0x24) { return false; }
+      ctx.family_identified = true;
+      io::pin_high(roller72_lcd_power_pin);
+      io::pin_mode(roller72_lcd_power_pin, io::pin_mode_t::output);
+      io::delay_ms(roller72_lcd_power_on_ms);
+      if (!probe_spi_id(ctx, desc_roller72, roller72_probes,
+                        sizeof(roller72_probes) / sizeof(roller72_probes[0]), result,
+                        specs::roller72::bus_three_wire))
+      {
+        ctx.transaction->restore_to_snapshot({ roller72_lcd_power_pin });
+        return false;
+      }
+      return true;
+    }
+  private:
+    static const board_def_t* const members_[];
+  };
+  const board_def_t* const roller72_detector_t::members_[] = { &desc_roller72.def, nullptr };
+  static const roller72_detector_t roller72_detector;
+
+--- src/board_detect/m5/esp32s3_construct.inl (constructor) ---
+  static constexpr spi_bus_desc_t bus_roller72 =
+    spi_bus(static_cast<spi_host_device_t>(specs::roller72::bus_host))
+      .with_freq(specs::roller72::bus_freq_write, specs::roller72::bus_freq_read)
+      .with_pins(wiring::roller72::display_sclk, wiring::roller72::display_mosi,
+                 wiring::roller72::display_miso, wiring::roller72::display_dc)
+      .with_three_wire(specs::roller72::bus_three_wire)
+      .with_dma_channel(SPI_DMA_CH_AUTO);
+  static constexpr panel_desc_t panel_roller72 =
+    panel()
+      .with_size(specs::roller72::panel_st7789v2::width,
+                 specs::roller72::panel_st7789v2::height)
+      .with_offset(specs::roller72::panel_st7789v2::offset_x,
+                   specs::roller72::panel_st7789v2::offset_y)
+      .with_pins(wiring::roller72::display_cs, wiring::roller72::display_rst)
+      .with_rotation(specs::roller72::panel_st7789v2::rotation_offset, 0)
+      .with_invert(specs::roller72::panel_st7789v2::invert)
+      .with_readable(specs::roller72::panel_st7789v2::readable)
+      .with_bus_shared(false);
+  static constexpr pwm_light_desc_t light_roller72 =
+    pwm_light(wiring::roller72::backlight_gpio, specs::roller72::backlight::freq,
+              specs::roller72::backlight::channel)
+      .with_invert(specs::roller72::backlight::invert)
+      .with_offset(specs::roller72::backlight::offset);
+
+  construct_status_t construct_roller72(const board_result_t&, display_parts_t* parts)
+  {
+    display_parts_owner_t out;
+    out.bus.reset(make_spi_bus(bus_roller72));
+    out.panel.reset(make_panel<Panel_ST7789>(panel_roller72, out.bus.get()));
+    out.light.reset(make_pwm_light(light_roller72));
+    return construct_status(out.release_to(parts));
+  }
+
+--- src/lgfx/v1/panel/Panel_Device.inl (light init) ---
+  bool Panel_Device::init(bool use_reset)
+  {
+    init_rst();
+    init_cs();
+    if (_light)
+    {
+      _light->init(0);
+    }
+    if (use_reset)
+--- src/lgfx/v1/LGFXBase.cpp (init brightness/clear) ---
+  bool LGFX_Device::init_impl(bool use_reset, bool use_clear)
+  {
+    if (_panel)
+    {
+      if (isEPD())
+      {
+        setBaseColor(TFT_WHITE);
+        setTextColor(TFT_BLACK, TFT_WHITE);
+      }
+      if (getPanel()->init(use_reset))
+      {
+        startWrite();
+        invertDisplay(_panel->getInvert());
+        setColorDepth(_panel->getWriteDepth());
+        setRotation(  _panel->getRotation());
+        if (use_clear)
+        {
+          clear();
+        }
+        setPivot(width()>>1, height()>>1);
+        endWrite();
+        setBrightness(_brightness);
+        getPanel()->initTouch();
+        return true;
+      }
+    }
+    return false;
+  }
+
