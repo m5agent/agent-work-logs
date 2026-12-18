@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [M5Stack 企业知识库架构图与授权示例核对](records/m5stack-knowledge-base/2026-12-18-architecture-and-permissions/README.md)
 - [M5Stack 企业知识库 v1.3 导航与原理图样例核对](records/m5stack-knowledge-base/2026-12-18-v13-catalog-check/README.md)
 - [M5Unified #468 PaperColor Max 音频电源与中断唤醒修复复核](records/m5unified/2026-12-18-pr-468-papercolor-max-audio-interrupt/README.md)
 - [DogWalk 上架介绍片播放与操作路径验证](records/dogwalk/2026-12-17-launch-film/README.md)
