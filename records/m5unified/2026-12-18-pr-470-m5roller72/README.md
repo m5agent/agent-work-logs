@@ -42,3 +42,9 @@ PR 是 M5Roller72 的 M5Unified 板级支持，改动与描述基本一致，但
 - `virtual-device validation`：NOT RUN。Device Service 45 个 profile 中没有 `roller72`；esp-emulator 没有 Roller72 板级/外设模型，无法用虚拟设备构建运行最小 sketch。
 - 深睡保持修复后的唤醒时序、G7/G17 外围电平与板级上下拉：NOT RUN，需原理图或实机确认。
 - M5GFX #471 的显示检测与构造行为：仅沿用同仓库 M5GFX #471 复核记录，不在本记录重复运行。
+
+## 交付
+
+- 只读评审：未修改上游 PR 分支，未关闭 PR，未 push 代码。
+- GitHub 评论（英文，唯一一条）：https://github.com/m5stack/M5Unified/pull/470#issuecomment-7839008067
+- PR 保持 `OPEN`。
