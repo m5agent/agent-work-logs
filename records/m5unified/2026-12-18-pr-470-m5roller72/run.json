@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-18",
+  "kind": "pr_review",
+  "overall_status": "PARTIAL",
+  "title": "M5Unified #470 review: M5Roller72 board support",
+  "source": {
+    "pull_request": "https://github.com/m5stack/M5Unified/pull/470",
+    "repository": "m5stack/M5Unified",
+    "base_commit": "f1a571ffcd63816153c429d3d3711f63ff7e9334",
+    "head_commit": "6575b0912136658b37dab9b82579796a21a4bbe7",
+    "companion_pr": "https://github.com/m5stack/M5GFX/pull/471",
+    "companion_head_commit": "330dfd810bc5ba4a5b746b14d013a9e1753352e4"
+  },
+  "hardware": {},
+  "firmware": {
+    "m5unified_pr": "6575b0912136658b37dab9b82579796a21a4bbe7",
+    "m5unified_base": "f1a571ffcd63816153c429d3d3711f63ff7e9334",
+    "m5gfx_pr": "330dfd810bc5ba4a5b746b14d013a9e1753352e4",
+    "arduino_esp32": "3.3.13",
+    "arduino_cli": "1.6.0",
+    "sketch": "code/m5u470.ino"
+  },
+  "execution": {
+    "environment": "macOS arm64; arduino-cli 1.6.0 / Arduino-ESP32 3.3.13; local Device Service (45 profiles, no roller72); esp-emulator (no Roller72 model)"
+  },
+  "checks": [
+    {
+      "name": "build-esp32s3-with-m5gfx-471",
+      "level": "build",
+      "status": "PASS",
+      "evidence": "Sketch 539171 bytes (41%), global 26452 bytes (8%), exit 0"
+    },
+    {
+      "name": "build-esp32c3-with-m5gfx-471",
+      "level": "build",
+      "status": "PASS",
+      "evidence": "Sketch 426780 bytes (32%), exit 0"
+    },
+    {
+      "name": "build-esp32-with-m5gfx-471",
+      "level": "build",
+      "status": "PASS",
+      "evidence": "Sketch 503090 bytes (38%), exit 0"
+    },
+    {
+      "name": "source-inl-consistency",
+      "level": "review",
+      "status": "PASS",
+      "evidence": "check_inl_sources.py: 39 files included directly, 40 reachable, 40 *.inl under src; OK"
+    },
+    {
+      "name": "patch-apply-check",
+      "level": "review",
+      "status": "PASS",
+      "evidence": "patches/0001-pr470.diff applies to base f1a571f"
+    },
+    {
+      "name": "roller72-deep-sleep-pad-hold",
+      "level": "review",
+      "status": "FAIL",
+      "evidence": "gpio_deep_sleep_hold_en() called without any gpio_hold_en(); per ESP-IDF v5.5 GPIO docs, digital pad deep-sleep hold only takes effect for pads whose hold is enabled via gpio_hold_en()"
+    },
+    {
+      "name": "ci-s3-against-m5gfx-develop",
+      "level": "build",
+      "status": "FAIL",
+      "evidence": "3 S3 jobs fail: board_M5Roller72 is not a member of m5::board_t (expected until M5GFX #471 merges)"
+    },
+    {
+      "name": "m5gfx-dependency",
+      "level": "review",
+      "status": "REVIEW",
+      "evidence": "board_M5Roller72 = 37 is only defined by companion M5GFX PR #471"
+    },
+    {
+      "name": "virtual-device-validation",
+      "level": "data_behavior",
+      "status": "NOT RUN",
+      "evidence": "live Device Service list has 45 profiles and no roller72; esp-emulator has no Roller72 model"
+    },
+    {
+      "name": "hardware-validation",
+      "level": "visual_or_physical",
+      "status": "NOT RUN",
+      "evidence": "no M5Roller72 hardware and no schematic netlist"
+    }
+  ],
+  "evidence": [
+    "evidence/build.txt",
+    "evidence/source-check.txt",
+    "evidence/ci-arduino-s3-fail.log",
+    "evidence/ci-idf-s3-fail.log",
+    "code/m5u470.ino",
+    "patches/0001-pr470.diff"
+  ],
+  "notes": [
+    "Upstream PR branch was not modified, not closed, and nothing was pushed to the author repository.",
+    "Code-level finding: deep-sleep hold intent is not realized without per-pin gpio_hold_en() calls; G7 active-low backlight gate and G17 charge enable may float during deep sleep.",
+    "Minor doc omission: README ESP32-S3 supported device list lacks M5Roller72.",
+    "No Roller72 runtime profile exists in Device Service or esp-emulator, so virtual-device and hardware validation are NOT RUN."
+  ]
+}
