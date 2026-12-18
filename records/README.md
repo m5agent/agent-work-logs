@@ -18,7 +18,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
-| 2026-12-18 | M5Stack 企业知识库 | 原件交付、证据查询与恢复 | PARTIAL（698 份原件双协议一致，CoreS3 virtual-device validation 通过，部分手册仅有线索） | [记录](m5stack-knowledge-base/2026-12-18-service-pilot/README.md) |
+| 2026-12-18 | M5Stack 企业知识库 | 原件交付、证据查询与恢复 | PARTIAL（793 份原件双协议一致，CoreS3 virtual-device validation 通过，部分手册仅有线索） | [记录](m5stack-knowledge-base/2026-12-18-service-pilot/README.md) |
 | 2026-12-18 | M5GFX | #471 M5Roller72 显示支持 | `PARTIAL`（code-level verification + host-level tests：board_spec 66 板/238 Node/34 C++ 程序/pintable 对比/SDL 旋转几何/CI 39/39 通过；实机与 virtual-device NOT RUN） | [记录](m5gfx/2026-12-18-pr471-roller72-display/README.md) |
 | 2026-12-18 | M5Unified | #470 M5Roller72 板级支持 | `PARTIAL`（code-level verification + host-level build：三目标构建通过、单 TU 一致性通过；深睡 `gpio_deep_sleep_hold_en()` 无 `gpio_hold_en()` 代码级问题；依赖 M5GFX #471；实机/virtual-device NOT RUN） | [记录](m5unified/2026-12-18-pr-470-m5roller72/README.md) |
 | 2026-12-18 | M5Stack 企业知识库 | 多跳检索与手册定位 | PASS（virtual-device validation，服务 NOT RUN） | [记录](m5stack-knowledge-base/2026-12-18-multi-hop-file-discovery/README.md)
