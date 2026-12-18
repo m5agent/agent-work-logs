@@ -18,6 +18,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
+| 2026-12-18 | M5Stack 企业知识库 | 查询与取件、协作权限 | PASS（virtual-device validation，服务 NOT RUN） | [记录](m5stack-knowledge-base/2026-12-18-query-retrieval-review/README.md)
 | 2026-12-18 | M5Stack 企业知识库 | 架构与权限图示 | PASS（virtual-device validation，服务 NOT RUN） | [记录](m5stack-knowledge-base/2026-12-18-architecture-and-permissions/README.md)
 | 2026-12-18 | M5Stack 企业知识库 | v1.3 规划导航和主机原理图样例 | PASS（virtual-device validation，服务 NOT RUN） | [记录](m5stack-knowledge-base/2026-12-18-v13-catalog-check/README.md) |
 | 2026-12-16 | M5Unified | #464 M5StickS3 WiFiProv BLE 启动循环与 M5Stack core 缺少 BLE 内存保留 | PASS（virtual-device validation + code-level verification；hardware NOT RUN） | [记录](m5unified/2026-12-16-issue464-wifiprov-ble-hli/README.md) |
