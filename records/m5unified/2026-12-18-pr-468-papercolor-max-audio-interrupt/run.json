@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-18",
+  "kind": "pr_review",
+  "overall_status": "PARTIAL",
+  "title": "M5Unified #468 review: PaperColor Max audio standby, GPIO4 RTC pulls, BMI270 motion IRQ",
+  "source": {
+    "pull_request": "https://github.com/m5stack/M5Unified/pull/468",
+    "repository": "m5stack/M5Unified",
+    "base_commit": "f1a571ffcd63816153c429d3d3711f63ff7e9334",
+    "head_commit": "c5d221cb45edd7a6b80dcb9ab5787c91848ede0b"
+  },
+  "hardware": {},
+  "firmware": {
+    "m5unified_pr": "c5d221cb45edd7a6b80dcb9ab5787c91848ede0b",
+    "m5unified_base": "f1a571ffcd63816153c429d3d3711f63ff7e9334",
+    "m5gfx": "8d92587c9f3e48793d0d7aae5b0cfabf7b53be09 (based on develop d16677c06e7df8be426a2dbdce9a6b4487594276)",
+    "arduino_esp32": "3.3.13",
+    "arduino_cli": "1.6.0",
+    "fqbn": "esp32:esp32:esp32s3:FlashSize=8M,PSRAM=opi,PartitionScheme=default",
+    "force_board_flag": "-DM5GFX_BOARD=26",
+    "sketch_sha256": "9590e530feb594f49fba0063ff78c23194edaaabb879befc4c370717cf8afd01",
+    "merged_bin_sha256": {
+      "pr_head": "19700aa50ef7befd79d9e1c8258142af6a3d97db5c52dfc31a8952fdd08332d9",
+      "base": "f9866d6aebcf5e40b6312aac8f67997f627ddd5271760f8a6376339eaff4bdfb"
+    }
+  },
+  "execution": {
+    "environment": "local Device Service; sticks3 esp32sim virtual device",
+    "board_id": 26,
+    "sessions": [
+      {"role": "pr_head_bmi_probe", "device_id": "sticks3", "session_id": "b21c800aab03453e982649f851ef1cc1"},
+      {"role": "base_bmi_probe", "device_id": "sticks3", "session_id": "58276370a4994c838deadc45f7e389b7"}
+    ]
+  },
+  "checks": [
+    {"name": "build-pr-head-base", "level": "build", "status": "PASS", "evidence": "arduino-cli 1.6.0 / esp32 3.3.13 S3"},
+    {"name": "pr-ci", "level": "build", "status": "PASS", "evidence": "36/36 SUCCESS"},
+    {"name": "source-inl-consistency", "level": "review", "status": "PASS", "evidence": "check_inl_sources.py OK"},
+    {"name": "virtual-sticks3-bmi270-pr-head", "level": "data_behavior", "status": "PASS", "evidence": "enable 0x58=0xF0 0x53=0x0A 0x56=0x40; disable restores 0x58=0xFF 0x53=0x00 0x56=0x00; repeated cycles and threshold update consistent"},
+    {"name": "virtual-sticks3-bmi270-base", "level": "data_behavior", "status": "PASS", "evidence": "base enable leaves 0x58=0xFF; disable leaves 0x53=0x0A"},
+    {"name": "papercolor-max-audio-codec-shared-path", "level": "review", "status": "REVIEW", "evidence": "capture disable unconditionally writes 0x0D=0xFC, 0x0E=0x6A, 0x00=0x00 and drops Speaker.isRunning guard; code-level regression risk"},
+    {"name": "papercolor-max-gpio4-wake", "level": "visual_or_physical", "status": "NOT RUN", "evidence": "no papercolor-max profile and no hardware"},
+    {"name": "papercolor-max-virtual-validation", "level": "data_behavior", "status": "NOT RUN", "evidence": "live Device Service list has no papercolor-max; papercolor is a different 400x600 board"},
+    {"name": "bmi270-int1-edges-wake", "level": "visual_or_physical", "status": "NOT RUN", "evidence": "sticks3 BMI270 model does not generate INT1 edges"},
+    {"name": "papercolor-max-audio-recording-pcm", "level": "visual_or_physical", "status": "NOT RUN", "evidence": "no hardware and no ES8311 analog warmup/acoustic model"}
+  ],
+  "evidence": [
+    "evidence/serial-sticks3-base.txt",
+    "evidence/serial-sticks3-pr-head.txt",
+    "evidence/build.txt",
+    "code/probe468.ino",
+    "patches/0001-pr468.diff"
+  ],
+  "notes": [
+    "Upstream PR branch was not modified, not closed, and nothing was pushed to the author repository.",
+    "sticks3 is a substitute board exercising the shared BMI270_Class code path; PaperColor Max audio/GPIO4 changes are code-level only because the live Device Service has no papercolor-max profile.",
+    "The proposed full-standby capture disable may stop active speaker playback; this is a code-level finding pending author confirmation."
+  ]
+}

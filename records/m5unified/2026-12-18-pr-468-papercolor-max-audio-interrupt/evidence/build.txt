@@ -1,0 +1,22 @@
+# Build metadata
+
+- Date: 2026-12-18 UTC
+- M5Unified: m5stack/M5Unified pull/468 head c5d221cb45edd7a6b80dcb9ab5787c91848ede0b
+- Base: m5stack/M5Unified develop f1a571ffcd63816153c429d3d3711f63ff7e9334 (PR #463 merge)
+- M5GFX: m5stack/M5GFX 8d92587c9f3e48793d0d7aae5b0cfabf7b53be09 (PR #469 head on develop d16677c06e7df8be426a2dbdce9a6b4487594276; includes PaperColor Max board enum 36)
+- Toolchain: arduino-cli 1.6.0, esp32:esp32 3.3.13
+- FQBN: esp32:esp32:esp32s3:FlashSize=8M,PSRAM=opi,PartitionScheme=default
+- Flag: -DM5GFX_BOARD=26 (StickS3, board 26)
+- Sketch: code/probe468.ino (sha256 9590e530feb594f49fba0063ff78c23194edaaabb879befc4c370717cf8afd01)
+- PR-head merged BIN: sha256 19700aa50ef7befd79d9e1c8258142af6a3d97db5c52dfc31a8952fdd08332d9, size 8388608
+- Base merged BIN: sha256 f9866d6aebcf5e40b6312aac8f67997f627ddd5271760f8a6376339eaff4bdfb, size 8388608
+
+Compile command:
+
+    arduino-cli compile -b "esp32:esp32:esp32s3:FlashSize=8M,PSRAM=opi,PartitionScheme=default" \
+      --libraries <M5Unified PR head or base + M5GFX> \
+      --build-property "compiler.cpp.extra_flags=-DM5GFX_BOARD=26" \
+      --build-path <build_dir> code/probe468.ino
+
+Source check: python3 .github/scripts/check_inl_sources.py --hub src/M5Unified.cpp --root src --macro M5UNIFIED_IMPLEMENTATION
+Result: 39 files included directly, 40 reachable, 40 *.inl under src; OK.

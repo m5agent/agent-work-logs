@@ -1,0 +1,111 @@
+diff --git a/src/M5Unified.inl b/src/M5Unified.inl
+index fcea185..3237fbf 100644
+--- a/src/M5Unified.inl
++++ b/src/M5Unified.inl
+@@ -707,9 +707,11 @@ static constexpr const uint8_t _pin_table_mbus[][31] = {
+     if (!enabled)
+     {
+       if (speaker) m5gfx::gpio_lo(GPIO_NUM_45);
+-      if (speaker ? !self->Mic.isRunning() : !self->Speaker.isRunning())
+-      { return pm1.setGPIOOutput(M5PM1_Class::gpio4, false); }
+-      return true;
++      static constexpr uint8_t stop_playback[] = { 2, 0x12, 0x02, 0 };
++      static constexpr uint8_t stop_capture[] = {
++        2, 0x0d, 0xfc, 2, 0x0e, 0x6a, 2, 0x00, 0x00, 0
++      };
++      return in_i2c_bulk_write(es8311_i2c_addr0, speaker ? stop_playback : stop_capture, 100000, 3);
+     }
+     if (!pm1.setGPIOOutput(M5PM1_Class::gpio4, true)) return false;
+     self->delay(10);
+@@ -2065,7 +2067,10 @@ static constexpr const uint8_t _pin_table_mbus[][31] = {
+ 
+     case board_t::board_M5PaperColorMax:
+       m5gfx::pinMode(GPIO_NUM_3, m5gfx::pin_mode_t::input);
+-      m5gfx::pinMode(GPIO_NUM_4, m5gfx::pin_mode_t::input_pullup); // RX8130 open-drain IRQ
++      rtc_gpio_deinit(GPIO_NUM_4);
++      rtc_gpio_pullup_dis(GPIO_NUM_4);
++      rtc_gpio_pulldown_dis(GPIO_NUM_4);
++      m5gfx::pinMode(GPIO_NUM_4, m5gfx::pin_mode_t::input);        // RX8130 open-drain IRQ, external pull-up
+       m5gfx::pinMode(GPIO_NUM_8, m5gfx::pin_mode_t::input);        // BMI270 INT1
+       m5gfx::pinMode(GPIO_NUM_9, m5gfx::pin_mode_t::input);
+       m5gfx::pinMode(GPIO_NUM_17, m5gfx::pin_mode_t::input_pullup);
+diff --git a/src/utility/Power_Class.inl b/src/utility/Power_Class.inl
+index d6380e2..14103a4 100644
+--- a/src/utility/Power_Class.inl
++++ b/src/utility/Power_Class.inl
+@@ -141,13 +141,10 @@ namespace m5
+     case board_t::board_M5StopWatch:    // PM1 G2
+     case board_t::board_M5StampS3Bat:   // PM1 G2
+     case board_t::board_M5ChainCaptain: // IOE1 G3
+-    case board_t::board_M5PaperColorMax: // IP2312U D1 via G18
++    case board_t::board_M5PaperColorMax: // IP2315 D1 via G18
+     case board_t::board_M5PaperS3:      // MCU GPIO
+     case board_t::board_M5PaperMono:    // IP2315 0xC7 bit7
+     case board_t::board_M5PowerHub:     // battery current
+-      /// no disabled: whether the CHG_EN these boards write is actually wired
+-      /// to the charger is unconfirmed, and the PaperColor shows it can be
+-      /// writable and read back while not being connected at all.
+       return charge_state_t::charging | charge_state_t::not_charging;
+ 
+     case board_t::board_M5PaperColor:
+diff --git a/src/utility/imu/BMI270_Class.hpp b/src/utility/imu/BMI270_Class.hpp
+index 6c764cd..590fee3 100644
+--- a/src/utility/imu/BMI270_Class.hpp
++++ b/src/utility/imu/BMI270_Class.hpp
+@@ -100,6 +100,10 @@ namespace m5
+     bool getTemp(float *t) const override;
+ //*/
+   protected:
++    bool _motion_interrupt_saved = false;
++    std::uint8_t _motion_int1_io_ctrl = 0;
++    std::uint8_t _motion_int_map_data = 0;
++
+     bool _upload_file(const std::uint8_t *config_data, std::size_t index, std::size_t write_len);
+ 
+     bool auxSetupMode(std::uint8_t i2c_addr);
+diff --git a/src/utility/imu/BMI270_Class.inl b/src/utility/imu/BMI270_Class.inl
+index f5f2395..c45842a 100644
+--- a/src/utility/imu/BMI270_Class.inl
++++ b/src/utility/imu/BMI270_Class.inl
+@@ -49,6 +49,7 @@ namespace m5
+     }
+ 
+     writeRegister8(CMD_REG_ADDR, SOFT_RESET_CMD); // software reset.
++    _motion_interrupt_saved = false;
+     // Bosch requires 2 ms after soft reset. Add one tick to cover tick phase.
+     vTaskDelay(pdMS_TO_TICKS(2) + 1);
+     {
+@@ -95,8 +96,14 @@ namespace m5
+   {
+     if (threshold > 0x7ff || duration > 0x1fff) return false;
+     uint8_t power, page;
+-    if (!readRegister(PWR_CONF_ADDR, &power, 1) || !readRegister(FEAT_PAGE_ADDR, &page, 1)
+-     || !writeRegister8(PWR_CONF_ADDR, power & ~1u)) return false;
++    if (!readRegister(PWR_CONF_ADDR, &power, 1) || !readRegister(FEAT_PAGE_ADDR, &page, 1)) return false;
++    if (enabled && !_motion_interrupt_saved)
++    {
++      if (!readRegister(INT1_IO_CTRL_ADDR, &_motion_int1_io_ctrl, 1)
++       || !readRegister(INT_MAP_DATA_ADDR, &_motion_int_map_data, 1)) return false;
++      _motion_interrupt_saved = true;
++    }
++    if (!writeRegister8(PWR_CONF_ADDR, power & ~1u)) return false;
+     vTaskDelay(1);
+     uint8_t feature[16];
+     bool ok = bitOff(INT1_MAP_FEAT_ADDR, 0x40)
+@@ -112,7 +119,15 @@ namespace m5
+       feature[15] = (feature[15] & 0x78) | (threshold >> 8) | (enabled ? 0x80 : 0);
+       ok = writeRegister(FEATURES_REG_ADDR, feature, sizeof feature);
+       if (enabled && ok)
+-        ok = writeRegister8(INT1_IO_CTRL_ADDR, 0x0a) && bitOn(INT1_MAP_FEAT_ADDR, 0x40);
++        ok = bitOff(INT_MAP_DATA_ADDR, 0x0f)
++          && writeRegister8(INT1_IO_CTRL_ADDR, 0x0a) && bitOn(INT1_MAP_FEAT_ADDR, 0x40);
++    }
++    if (!enabled && _motion_interrupt_saved)
++    {
++      bool restored = writeRegister8(INT1_IO_CTRL_ADDR, _motion_int1_io_ctrl);
++      restored = writeRegister8(INT_MAP_DATA_ADDR, _motion_int_map_data) && restored;
++      if (restored) _motion_interrupt_saved = false;
++      ok = restored && ok;
+     }
+     bool restored = writeRegister8(FEAT_PAGE_ADDR, page);
+     restored = writeRegister8(PWR_CONF_ADDR, power) && restored;

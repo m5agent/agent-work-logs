@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [M5Unified #468 PaperColor Max 音频电源与中断唤醒修复复核](records/m5unified/2026-12-18-pr-468-papercolor-max-audio-interrupt/README.md)
 - [DogWalk 上架介绍片播放与操作路径验证](records/dogwalk/2026-12-17-launch-film/README.md)
 - [esphome-yaml #148 ESPHome 2026.12 配置升级复核](records/m5stack-github/2026-12-17-esphome-yaml-148-esphome-2026-12-bump/README.md)
 - [esphome-yaml #145 ESPHome 2026.12 / ESP-IDF 6.1.1 编译失败复核](records/m5stack-github/2026-12-17-esphome-yaml-145-esp-dl-idf61/README.md)
