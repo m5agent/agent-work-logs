@@ -1,0 +1,140 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-18",
+  "kind": "pr_review",
+  "overall_status": "PARTIAL",
+  "title": "M5GFX #469: Bus_SPI sends quad-PSRAM data through the CPU when the write clock is above the PSRAM-safe rate",
+  "source": {
+    "repository": "m5stack/M5GFX",
+    "pull_request": "https://github.com/m5stack/M5GFX/pull/469",
+    "base_commit": "d16677c06e7df8be426a2dbdce9a6b4487594276",
+    "head_commit": "8d92587c9f3e48793d0d7aae5b0cfabf7b53be09",
+    "state_at_run": "OPEN, MERGEABLE, 37/37 CI checks pass, no comments or reviews"
+  },
+  "hardware": {
+    "status": "NOT RUN",
+    "reason": "No ESP32-S3 hardware available; runtime observation is esp32sim only."
+  },
+  "firmware": {
+    "toolchain": "arduino-cli / Arduino-ESP32 3.3.13 (ESP-IDF 5.5)",
+    "target": "esp32:esp32:m5stack_cores3",
+    "sdkconfig": {
+      "CONFIG_SPIRAM_MODE_QUAD": 1,
+      "CONFIG_SPIRAM_SPEED_80M": 1,
+      "CONFIG_SPIRAM_SPEED": 80
+    },
+    "library": "M5GFX head 8d92587 and base d16677c; M5Unified 0.3.1 (92eb60f)",
+    "probe_source_sha256": "code/probe469.ino in this record",
+    "images": {
+      "head_app_sha256": "fa2786b47456df20a07a4b9bc29a8cb9c6126c2f8e8512e71e8a351f5f522373",
+      "head_merged_sha256": "71752e164b005544009a55471de42c6c4b13d2d462a92b56e5a435aff6376190",
+      "base_app_sha256": "71278459dd93ff0d2ac6f96716e79d468e6589a1d120de0d65cde19dc125e03a",
+      "base_merged_sha256": "584bc3ea941d1399712076f9418bab733fd302995fcf2a6ca694d5b1194e3559"
+    }
+  },
+  "execution": {
+    "environment": "macOS arm64; local Device Service cores3 profile, runtime=esp32sim (m5stack-cores3, ESP32-S3, 16 MiB flash, 8 MiB PSRAM, 320x240 ILI9342C/E); virtual device only, no physical hardware",
+    "sessions": {
+      "head": "0b117663aded4a64859519a273155cc0",
+      "base": "c2d9e6f78590473699b6776f8f6902b4"
+    },
+    "markers": {
+      "head": "PATH A_80 psram_dma=0 / PATH B_40 psram_dma=1 / PATH G_BUILD psram_dma=1 -> PATH G_RUN psram_dma=0",
+      "base": "PATH lines report psram_dma=-1 (no rate flag); same captured frames as head"
+    }
+  },
+  "checks": [
+    {
+      "id": "build-s3-quad-psram",
+      "status": "PASS",
+      "detail": "Both revisions build with Arduino-ESP32 3.3.13 for esp32:esp32:m5stack_cores3; generated sdkconfig.h has CONFIG_SPIRAM_MODE_QUAD=1 and CONFIG_SPIRAM_SPEED=80."
+    },
+    {
+      "id": "path-selection-head",
+      "status": "PASS",
+      "detail": "Head selects CPU at 80 MHz single-line write clock (use_psram_dma()=false) and DMA at 40 MHz (true)."
+    },
+    {
+      "id": "writebytes-full-sprite",
+      "status": "PASS",
+      "detail": "120x120 PSRAM sprite pushSprite at 80 MHz (CPU path) and 40 MHz (DMA) both render the expected four-quadrant colors; head and base frames are byte-identical (14400 non-black pixels)."
+    },
+    {
+      "id": "adddmaqueue-clipped-sprite",
+      "status": "PASS",
+      "detail": "Sprite pushed partly off-screen at x=-10 triggers row-wise addDMAQueue; at 80 MHz the external RAM path is CPU-sent and at 40 MHz DMA-sent; both frames match expected clipping/colors and are identical across revisions (13200 non-black pixels)."
+    },
+    {
+      "id": "execdmaqueue-mixed-buffers",
+      "status": "PASS",
+      "detail": "Queue with 400 B PSRAM buffer then 400 B getDMABuffer() internal buffer at 80 MHz and 40 MHz renders red then green in order; frame identical across revisions."
+    },
+    {
+      "id": "execdmaqueue-built-then-clock-raised",
+      "status": "PASS",
+      "detail": "Queue built at 40 MHz (use_psram_dma true) and executed after setClock(80) (use_psram_dma false) is sent by CPU in order; blue then yellow rendered correctly; frame identical to base."
+    },
+    {
+      "id": "board-defaults",
+      "status": "PASS",
+      "detail": "Only Dial and StopWatch have 80 MHz bus_freq_write in M5GFX board specs; Dial has no PSRAM, StopWatch has octal PSRAM. CoreS3 observed default write clock is 40 MHz."
+    },
+    {
+      "id": "ci",
+      "status": "PASS",
+      "detail": "37/37 PR checks pass, including Arduino-ESP32 4.0.0 and IDF 6.0.2 build jobs (build only, no runtime)."
+    },
+    {
+      "id": "psram-bandwidth-underflow",
+      "status": "NOT RUN",
+      "detail": "esp32sim models PSRAM as mapped memory and snapshots it for SPI DMA; it does not model PSRAM bandwidth, FIFO underflow, or transfer timing. The 7/600 OUTFIFO_EMPTY_ERR result and 3.60/4.07 ms timings are the author's hardware data and were not reproduced."
+    },
+    {
+      "id": "qspi-4line-threshold",
+      "status": "NOT RUN",
+      "detail": "The 4-data-line QSPI threshold is scaled by bytes/s from the single-line measurement and was not measured here or by the author."
+    },
+    {
+      "id": "octal-hex-other-targets",
+      "status": "NOT RUN",
+      "detail": "Octal/hex PSRAM (e.g. StopWatch), other chips, and other IDF/Arduino versions were not run; CI only builds them."
+    },
+    {
+      "id": "physical-hardware",
+      "status": "NOT RUN",
+      "detail": "No ESP32-S3 hardware available."
+    }
+  ],
+  "evidence": [
+    "evidence/pr469.diff",
+    "evidence/serial-head.txt",
+    "evidence/serial-base.txt",
+    "evidence/sessions.json",
+    "evidence/frame-checks.txt",
+    "evidence/head-frame_CASE_A_80.png",
+    "evidence/head-frame_CASE_B_40.png",
+    "evidence/head-frame_CASE_C_80_clip.png",
+    "evidence/head-frame_CASE_D_40_clip.png",
+    "evidence/head-frame_CASE_E_80_mixed.png",
+    "evidence/head-frame_CASE_F_40_mixed.png",
+    "evidence/head-frame_CASE_G_queue_raise.png",
+    "evidence/base-frame_CASE_A_80.png",
+    "evidence/base-frame_CASE_B_40.png",
+    "evidence/base-frame_CASE_C_80_clip.png",
+    "evidence/base-frame_CASE_D_40_clip.png",
+    "evidence/base-frame_CASE_E_80_mixed.png",
+    "evidence/base-frame_CASE_F_40_mixed.png",
+    "evidence/base-frame_CASE_G_queue_raise.png",
+    "evidence/compile-head.txt",
+    "evidence/compile-base.txt",
+    "evidence/sdkconfig-s3-qio-qspi.txt",
+    "evidence/run-head.txt",
+    "evidence/run-base.txt"
+  ],
+  "notes": [
+    "Review is read-only: no upstream push, PR left OPEN.",
+    "The probe reads the new private inline use_psram_dma() through a probe-only template friend; M5GFX source was not modified.",
+    "Virtual-device evidence covers path selection and output correctness/order for the new CPU fallback branches, not the physical PSRAM bandwidth limit.",
+    "The author's underflow counts and timing numbers are cited as hardware results only."
+  ]
+}
