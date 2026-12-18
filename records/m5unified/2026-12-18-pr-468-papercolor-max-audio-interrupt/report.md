@@ -80,5 +80,5 @@ probe 输出（`board=26 imu=6`，即 StickS3 BMI270）：
 
 ## 交付
 
-- 只读评审：未修改上游 PR 分支，未关闭 PR，未 push 代码；GitHub 评论见记录更新提交。
+- 只读评审：未修改上游 PR 分支，未关闭 PR，未 push 代码；GitHub 评论（英文，唯一一条）：https://github.com/m5stack/M5Unified/pull/468#issuecomment-7828539496 ；PR 保持 `OPEN`。
 - 风险与回滚：本次仅审查与取证，无仓库改动；如作者否决麦克风 standby 建议，可维持现有 PR head，但需确认扬声器与麦克风并发路径的使用约定。
