@@ -42,6 +42,7 @@ M5GFX 与 esp-bsp 中都不包含触摸控制器固件更新，也没有针对 F
   `PROBE_START board=10 w=320 h=240`、`ID CIPHER=0x55 FIRMID=0x00 VENDID=0x11`、
   `CFG addr=0x38 x_min=0 x_max=319 y_min=0 y_max=239 offset_rotation=0`，
   6 个注入点全部 `raw==conv==注入坐标`；首帧见 `evidence/frame-esp32sim.png`。
+- 已发唯一一条英文回复：<https://github.com/m5stack/M5GFX/issues/470#issuecomment-7829811778>；issue 保持 OPEN，评论数 1。
 
 ## 文件
 
