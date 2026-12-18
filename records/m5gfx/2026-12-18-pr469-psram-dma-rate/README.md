@@ -35,6 +35,7 @@ SPI DMA：80 MHz 单线写时钟改走 CPU，40 MHz 仍走 DMA；外部 RAM 的 
 - 默认板型核对：源码中仅 Dial 与 StopWatch 的 `bus_freq_write` 为 80 MHz；Dial 无 PSRAM、StopWatch 为
   八线 PSRAM（与作者说明一致）。CoreS3 实测默认写时钟为 40 MHz。
 - PR CI 37/37 全部通过（含 Arduino-ESP32 4.0.0 与 IDF 6.0.2 构建）。
+- 已发唯一一条英文评审评论：<https://github.com/m5stack/M5GFX/pull/469#issuecomment-7827917376>；PR 保持 OPEN。
 - 归并场景：`addDMAQueue()` 遇外部 RAM 时先 `execDMAQueue(); wait()` 再用
   `write_bytes_by_register()`；`execDMAQueue()` 发现队列含外部 RAM 描述符时整队按顺序走
   `write_bytes_by_register()`，不会触碰共享的 flip buffer。
