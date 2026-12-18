@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [M5Stack 企业知识库试点与原件交付验证](records/m5stack-knowledge-base/2026-12-18-service-pilot/README.md)
 - [M5Stack 文件多跳检索与手册线索复核](records/m5stack-knowledge-base/2026-12-18-multi-hop-file-discovery/README.md)
 - [M5Stack 知识查询、原件领取与协作权限评审](records/m5stack-knowledge-base/2026-12-18-query-retrieval-review/README.md)
 - [M5Stack 企业知识库架构图与授权示例核对](records/m5stack-knowledge-base/2026-12-18-architecture-and-permissions/README.md)
