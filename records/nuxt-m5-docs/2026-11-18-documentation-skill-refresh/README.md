@@ -18,3 +18,5 @@
 - [后续更新：11 月 27 日语料刷新](followups/2026-11-27-assistant-local-refresh/)
 
 - [2026-12-11 文档 Skill 自动刷新](followups/2026-12-11-assistant-local-refresh/)
+
+- [2026-12-18 文档 Skill 自动刷新](followups/2026-12-18-assistant-local-refresh/)
