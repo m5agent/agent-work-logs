@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-18",
+  "kind": "issue",
+  "overall_status": "PARTIAL",
+  "title": "M5GFX #470: CoreS3 FT6336U FIRMID 0x05 / VENDID 0x02 y coordinate mapping",
+  "source": {
+    "issue": "https://github.com/m5stack/M5GFX/issues/470",
+    "pull_request": "",
+    "repository": "m5stack/M5GFX",
+    "base_commit": "504242a08f9f0518455596316cd83e92c66aeb10",
+    "tag_checked": "0.3.1",
+    "author": "Junius00",
+    "language": "en",
+    "state_at_run": "OPEN, 0 comments"
+  },
+  "hardware": {},
+  "firmware": {
+    "kind": "arduino-merged",
+    "sha256": "1b483783ac67fcf77cf0ffeb905aa1ad599005de66384d19205536b8fe23209a",
+    "size": 619184,
+    "toolchain": "arduino-cli 1.6.0 / m5stack:esp32 3.3.10-a",
+    "libraries": "M5GFX 0.3.1 (504242a) + M5Unified 0.3.1",
+    "probe": "code/touch470.ino",
+    "fqbn": "m5stack:esp32:m5stack_cores3"
+  },
+  "execution": {
+    "environment": "macOS arm64; local Device Service cores3 profile, runtime=esp32sim (320x240, FT5x06 register model)",
+    "task_id": "",
+    "session_id": "3dab5a5b50cc484dbdbfdc627dd92092"
+  },
+  "checks": [
+    {
+      "id": "m5gfx-coreS3-touch-config",
+      "status": "PASS",
+      "detail": "src/M5GFX.cpp:494-527 Touch_M5StackCoreS3 sets x_min=0 x_max=319 y_min=0 y_max=239; no FIRMID/VENDID branch"
+    },
+    {
+      "id": "ft5x06-raw-passthrough",
+      "status": "PASS",
+      "detail": "src/lgfx/v1/touch/Touch_FT5x06.inl:142-183 returns controller 0x03-0x06 x/y values unchanged; _check_init only requires non-zero vendor byte"
+    },
+    {
+      "id": "historical-touch-table",
+      "status": "PASS",
+      "detail": "be0a2da (0.2.27) constants: vendor 0x11, FIRMID 0x10/0x12; removed in 69f163c (0.2.30, PR #296) in favor of LCD read-back detection; no 0x05/0x02 entry"
+    },
+    {
+      "id": "esp-bsp-touch-id-usage",
+      "status": "PASS",
+      "detail": "esp-bsp master CoreS3 bsp_display.c uses FIRMID 0x10/0x12 only to choose ILI9342C/ILI9342E panel init; esp_lcd_touch_ft5x06 returns raw x/y with no calibration"
+    },
+    {
+      "id": "virtual-cores3-probe",
+      "status": "PASS",
+      "detail": "board=10 w=320 h=240; ID CIPHER=0x55 FIRMID=0x00 VENDID=0x11; CFG y_max=239; injected y=20/72/120/173/216/238 all raw==conv; frame captured"
+    },
+    {
+      "id": "virtual-reproduction-of-0x05-0x02-geometry",
+      "status": "NOT RUN",
+      "detail": "virtual CoreS3 model reports fixed generic identity FIRMID 0x00 / VENDID 0x11 and maps injected coordinates 1:1; no per-module y scale or bottom saturation model"
+    },
+    {
+      "id": "physical-cores3-validation",
+      "status": "NOT RUN",
+      "detail": "no physical CoreS3 or FIRMID 0x05 / VENDID 0x02 module on this host; author's measurements are cited not remeasured"
+    },
+    {
+      "id": "touch-firmware-update-availability",
+      "status": "NOT RUN",
+      "detail": "no touch firmware or per-ID configuration update found in M5GFX or esp-bsp; vendor-side availability not verified"
+    }
+  ],
+  "evidence": [
+    "evidence/serial-esp32sim.txt",
+    "evidence/results.json",
+    "evidence/frame-esp32sim.png",
+    "evidence/source-excerpts.txt",
+    "code/touch470.ino",
+    "code/run_probe.py"
+  ],
+  "notes": [
+    "The virtual run validates M5GFX 0.3.1 default passthrough and config only; the reported FIRMID 0x05 / VENDID 0x02 y error cannot be reproduced because the virtual touch model lacks that module identity and geometry.",
+    "Linear calibration can remap the non-saturated region but cannot recover the bottom 20-30 px where raw y already stays at 239."
+  ]
+}

@@ -1,0 +1,138 @@
+# M5GFX 0.3.1 (504242a) excerpts
+## src/M5GFX.cpp:494-527
+  struct Touch_M5StackCoreS3 : public lgfx::Touch_FT5x06
+  {
+    Touch_M5StackCoreS3(void)
+    {
+      _cfg.pin_int  = GPIO_NUM_21;
+      _cfg.pin_sda  = i2c_sda;
+      _cfg.pin_scl  = i2c_scl;
+      _cfg.i2c_addr = 0x38;
+      _cfg.i2c_port = i2c_port;
+      _cfg.freq = i2c_freq;
+      _cfg.x_min = 0;
+      _cfg.x_max = 319;
+      _cfg.y_min = 0;
+      _cfg.y_max = 239;
+      _cfg.bus_shared = false;
+    }
+
+    uint_fast8_t getTouchRaw(touch_point_t* tp, uint_fast8_t count) override
+    {
+      uint_fast8_t res = 0;
+      if (!gpio_in(_cfg.pin_int))
+      {
+        res = lgfx::Touch_FT5x06::getTouchRaw(tp, count);
+        if (res == 0)
+        { /// clear INT.
+          // レジスタ 0x00を読み出すとPort0のINTがクリアされ、レジスタ 0x01を読み出すとPort1のINTがクリアされる。
+          lgfx::i2c::readRegister8(i2c_port, aw9523_i2c_addr, 0x00, i2c_freq);
+          lgfx::i2c::readRegister8(i2c_port, aw9523_i2c_addr, 0x01, i2c_freq);
+        }
+      }
+      return res;
+    }
+  };
+
+
+## src/lgfx/v1/touch/Touch_FT5x06.inl:142-183
+  uint_fast8_t Touch_FT5x06::getTouchRaw(touch_point_t *tp, uint_fast8_t count)
+  {
+    if (!_check_init() || count == 0) return 0;
+    if (_cfg.pin_int >= 0)
+    {
+      if (_flg_released != (bool)gpio_in(_cfg.pin_int))
+      {
+        _flg_released = !_flg_released;
+        _write_reg(FT5x06_INTMODE_REG, 0x00); // INT Polling mode
+      }
+      if (_flg_released)
+      {
+        return 0;
+      }
+    }
+    if (count > max_touch_points) { count = max_touch_points; }
+
+    uint8_t readdata[2][30] = {};
+    size_t readlen[2];
+    if (1 == (readlen[0] = _read_data(readdata[0]))) { return 0; }
+    size_t comparelen;
+    int32_t retry = 5;
+    do
+    { // 読出し中に値が変わる事があるので、連続読出しして前回と同値でなければリトライする;
+      readlen[retry & 1] = _read_data(readdata[retry & 1]);
+      comparelen = std::min(readlen[0], readlen[1]);
+    } while ((0 == comparelen || memcmp(readdata[0], readdata[1], readlen[0])) && --retry);
+
+    // Retry transient failures; only the selected frame must have been read successfully.
+    // If frames never match, the last successfully read readdata[0] is used.
+    if (readlen[0] == 0) return 0;
+    if (count > (readdata[0][0] & 0x0F)) count = readdata[0][0] & 0x0F;
+    if (count > (readlen[0] + 1) / 6) count = (readlen[0] + 1) / 6;
+    for (size_t idx = 0; idx < count; ++idx)
+    {
+      auto data = &readdata[0][idx * 6];
+      tp[idx].size = 1;
+      tp[idx].x = (data[1] & 0x0F) << 8 | data[2];
+      tp[idx].y = (data[3] & 0x0F) << 8 | data[4];
+      tp[idx].id = data[3] >> 4;
+    }
+    return count;
+
+## src/lgfx/v1/panel/Panel_Device.inl:408-426
+  void Panel_Device::touchCalibrate(void)
+  {
+    if (_touch == nullptr) return;
+
+    auto cfg = _touch->config();
+    uint16_t parameters[8] =
+      { cfg.x_min, cfg.y_min
+      , cfg.x_min, cfg.y_max
+      , cfg.x_max, cfg.y_min
+      , cfg.x_max, cfg.y_max };
+    setCalibrate(parameters);
+  }
+
+  void Panel_Device::setCalibrateAffine(float affine[6])
+  {
+    memcpy(_affine, affine, sizeof(float) * 6);
+  }
+
+  void Panel_Device::setCalibrate(uint16_t *parameters)
+
+## src/lgfx/v1/panel/Panel_Device.inl:503-525
+  void Panel_Device::convertRawXY(touch_point_t *tp, uint_fast8_t count)
+  {
+    auto r = _internal_rotation;
+    if (_touch) {
+      auto offset = _touch->config().offset_rotation;
+      r = ((r + offset) & 3) | ((r & 4) ^ (offset & 4));
+    }
+    bool vflip = (1 << r) & 0b10010110; // r 1,2,4,7
+
+    for (size_t idx = 0; idx < count; ++idx)
+    {
+      int32_t tx = (_affine[0] * (float)tp[idx].x + _affine[1] * (float)tp[idx].y) + _affine[2];
+      int32_t ty = (_affine[3] * (float)tp[idx].x + _affine[4] * (float)tp[idx].y) + _affine[5];
+      if (r)
+      {
+        if (r & 1) { std::swap(tx, ty); }
+        if (r & 2) { tx = (_width  - 1) - tx; }
+        if (vflip) { ty = (_height - 1) - ty; }
+      }
+      tp[idx].x = tx;
+      tp[idx].y = ty;
+    }
+  }
+
+## historical touch table commit be0a2da (M5GFX 0.2.27)
+  static constexpr int_fast16_t axp_i2c_addr = 0x34;    // AXP2101
+  static constexpr int_fast16_t gc0308_i2c_addr = 0x21; // GC0308
+  static constexpr int_fast16_t ft5x06_i2c_addr = 0x38;
+  static constexpr uint8_t ft5x06_cipher_reg = 0xA3;
+  static constexpr uint8_t ft5x06_firmid_reg = 0xA6;
+  static constexpr uint8_t ft5x06_vendid_reg = 0xA8;
+  static constexpr uint8_t ft5x06_ili9342c_firmid = 0x10;
+  static constexpr uint8_t ft5x06_ili9342e_firmid = 0x12;
+  static constexpr uint8_t ft5x06_m5stack_vendor = 0x11;
+  static constexpr int32_t ft5x06_version_i2c_freq = 100000;
