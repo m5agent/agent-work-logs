@@ -3,7 +3,7 @@
 - 日期：`2026-12-18`
 - 结果：`PARTIAL`（code-level verification + host-level tests；无 Roller72 实机或虚拟设备 profile，运行时显示/背光 NOT RUN）
 - 工作类型：`pr_review`
-- 问题来源：https://github.com/m5stack/M5GFX/pull/471（作者 `zhenquan-yao`，英文，OPEN，复核前 0 条评论）
+- 问题来源：https://github.com/m5stack/M5GFX/pull/471（作者 `zhenquan-yao`，英文，复核开始时 OPEN、0 条评论；作者于 2026-12-18 10:22 UTC 关闭本 PR 与配套 M5Unified #469）
 - 源码版本：PR head `m5stack/M5GFX @ 330dfd810bc5ba4a5b746b14d013a9e1753352e4`，base `d16677c06e7df8be426a2dbdce9a6b4487594276`
 - 关联：配套 https://github.com/m5stack/M5Unified/pull/469（head `e9651414ad8f41f61cc72b208dd16c757e467b58`）；官方 board ID 37 `roller72`（ESP32-S3-MINI-1U-N8，8 MB flash）
 - 环境：macOS arm64；Node v22.23.5；Apple clang 21；SDL2 2.32.72；本机 Device Service 现有 45 个设备 profile，无 Roller72 profile
@@ -34,6 +34,8 @@
 - `code/`：SDL 冒烟最小程序 `sdl_roller72.cpp`
 
 ## 未覆盖项
+
+- 条目已在复核期间关闭：未发布外部回复（关闭后曾误发的自身评论已撤回，当前 0 条评论）。
 
 - 实机显示方向、色彩、背光时序与 GPIO45 上电：本机无 Roller72 实机，`NOT RUN`；PR 正文声称已在 M5Roller72 实机做显示 bring-up，仅引用作者陈述。
 - 虚拟设备验证：本机 Device Service 当前 45 个 profile 中没有 `roller72` profile，无法导入最小 sketch 复现；`NOT RUN`。

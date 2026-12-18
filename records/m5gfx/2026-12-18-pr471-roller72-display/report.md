@@ -14,7 +14,8 @@
 ## 结论
 
 - 状态：`PARTIAL`（code-level verification + host-level tests 全部通过；实机与
-  virtual-device validation NOT RUN）。
+  virtual-device validation NOT RUN）。复核开始时 PR 为 OPEN；作者于 2026-12-18
+  10:22 UTC 关闭了 M5GFX #471 与配套 M5Unified #469，因此本记录不包含外部回复。
 - 未发现阻塞问题。关键判断：
   1. **板卡 ID 与 catalog**：`src/lgfx/boards.hpp` 新增 `board_M5Roller72 = 37`，
      与 `m5stack/m5stack-board-id` 的 `37, roller72, ESP32-S3-MINI-1U-N8, 8MB` 一致。
