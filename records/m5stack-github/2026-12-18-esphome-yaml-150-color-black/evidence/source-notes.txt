@@ -1,0 +1,16 @@
+Root cause chain (ESPHome 2026.11.2 / 2026.11.3):
+
+1. display.h: COLOR_ON = Color(255,255,255,255) (white); COLOR_OFF = Color(0,0,0,0).
+2. Display::print()/printf()/strftime() overloads without a Color argument delegate to COLOR_ON.
+3. epaper_spi EPaperBase::clear() fills with COLOR_ON; draw_pixel_at() uses color_to_mono() (Rec.601 luma >= 128 -> 1 = white).
+4. font.cpp anti-aliased glyph edges blend color with background COLOR_OFF (black) by glyph coverage. With white text on a white cleared buffer, full-coverage glyph pixels become white (invisible against white); only partial-coverage edge pixels become gray and some fall below the mono threshold to black, producing faint unreadable outlines.
+5. Color::BLACK makes full-coverage glyph pixels luma 0 -> mono bit 0 (black ink), producing solid readable text.
+
+References:
+- https://github.com/esphome/esphome/blob/2026.11.2/esphome/components/display/display.h
+- https://github.com/esphome/esphome/blob/2026.11.2/esphome/components/display/display.cpp
+- https://github.com/esphome/esphome/blob/2026.11.2/esphome/components/font/font.cpp#L226-L253
+- https://github.com/esphome/esphome/blob/2026.11.2/esphome/components/epaper_spi/epaper_spi.h
+- https://github.com/esphome/esphome/blob/2026.11.2/esphome/components/epaper_spi/epaper_spi.cpp#L430-L442
+- https://github.com/esphome/esphome/blob/2026.11.2/esphome/components/display/display_color_utils.h#L215-L216
+- https://github.com/esphome/esphome/blob/2026.11.2/esphome/components/epaper_spi/models/ssd1681.py

@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-18",
+  "kind": "pr_review",
+  "overall_status": "PASS",
+  "title": "m5stack/esphome-yaml PR #150 Fix color of printed values to black",
+  "source": {
+    "issue": "",
+    "pull_request": "https://github.com/m5stack/esphome-yaml/pull/150",
+    "repository": "m5stack/esphome-yaml",
+    "base_commit": "5aee91f68bcb5fb11a54a77591eb620708b1d616",
+    "head_commit": "0fb00c61e16cc36500e7933f3304542d9bc05680"
+  },
+  "hardware": {},
+  "firmware": {
+    "factory_sha256": "060b398b6e4edd7f8af34dac3efc38a09b891c07d7443592f4403304d628fd8d",
+    "factory_size": 1447680,
+    "ram_used_bytes": 138791,
+    "ram_total_bytes": 341760,
+    "flash_used_bytes": 1382035,
+    "flash_total_bytes": 3932160
+  },
+  "execution": {
+    "environment": "macOS arm64; ESPHome 2026.11.3 Docker image for ESP32-S3 factory build; ESPHome 2026.11.2 host platform + SDL headless 200x200 for host rendering A/B; local Device Service profile list has 43 profiles and no air-quality-v1-rev1 profile",
+    "task_id": "",
+    "session_id": ""
+  },
+  "checks": [
+    {
+      "name": "esphome config (PR head, ESPHome 2026.11.3)",
+      "status": "PASS",
+      "detail": "Configuration is valid! rc=0; only pre-existing provisioning AP warning",
+      "evidence": ["evidence/config-summary.txt"]
+    },
+    {
+      "name": "esphome compile (PR head factory config, ESPHome 2026.11.3)",
+      "status": "PASS",
+      "detail": "Successfully compiled program; RAM 40.6%, Flash 35.1%; factory.bin 1,447,680 bytes",
+      "evidence": ["evidence/build-summary.txt"]
+    },
+    {
+      "name": "host rendering A/B (ESPHome 2026.11.2 host + SDL, white background)",
+      "status": "PASS",
+      "detail": "base main/detail: 2257/4046 non-white pixels, 15 gray levels faint outlines; PR main/detail: 4831/5720 black pixels, 2 colors solid black text; both runs rc=0",
+      "evidence": [
+        "evidence/host-preview-summary.txt",
+        "evidence/base-main-page.png",
+        "evidence/base-detail-page.png",
+        "evidence/pr-main-page.png",
+        "evidence/pr-detail-page.png"
+      ]
+    },
+    {
+      "name": "display default color root-cause source check",
+      "status": "PASS",
+      "detail": "Display print/printf/strftime default to COLOR_ON (white); epaper_spi clear() fills white and color_to_mono maps luma>=128 to white; font alpha blending leaves only gray outlines for white text",
+      "evidence": ["evidence/source-notes.txt"]
+    },
+    {
+      "name": "31 draw-call coverage",
+      "status": "PASS",
+      "detail": "All 31 it.print/it.printf/it.strftime calls across main_page, detail_page, about_page pass Color::BLACK",
+      "evidence": ["code/preview-pr.yaml"]
+    },
+    {
+      "name": "virtual-device validation",
+      "status": "NOT RUN",
+      "detail": "No matching air-quality-v1-rev1 profile in the 43-profile local Device Service list; e-paper profiles have different board/panel",
+      "evidence": []
+    },
+    {
+      "name": "physical hardware validation",
+      "status": "NOT RUN",
+      "detail": "No Air Quality V1.1 hardware available; real e-paper waveform/contrast not observed",
+      "evidence": []
+    }
+  ],
+  "evidence": [
+    "evidence/config-summary.txt",
+    "evidence/build-summary.txt",
+    "evidence/host-preview-summary.txt",
+    "evidence/source-notes.txt",
+    "evidence/base-main-page.png",
+    "evidence/base-detail-page.png",
+    "evidence/pr-main-page.png",
+    "evidence/pr-detail-page.png",
+    "evidence/SHA256SUMS",
+    "code/preview-base.yaml",
+    "code/preview-pr.yaml",
+    "code/repro.md"
+  ],
+  "notes": [
+    "Read-only review; no upstream push, close, or repository modification.",
+    "Host preview reuses repository fonts and main/detail page lambdas with template entity stubs; about_page was not snapshotted but is covered by the real firmware compile and the 31-call check.",
+    "Host-level test is not virtual-device validation and does not exercise the physical e-paper waveform."
+  ]
+}
