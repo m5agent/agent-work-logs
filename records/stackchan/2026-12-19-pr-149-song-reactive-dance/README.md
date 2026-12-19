@@ -5,6 +5,7 @@
 - 工作类型：`pr_review`
 - 问题来源：https://github.com/m5stack/StackChan/pull/149
 - GitHub 回复：https://github.com/m5stack/StackChan/pull/149#issuecomment-7872490898
+- GitHub 回复（二次复核，`2026-12-19T19:09:08Z`）：https://github.com/m5stack/StackChan/pull/149#issuecomment-7873054828
 - 源码版本：`m5stack/StackChan @ 3f4a975ea2fd950a664cb9407dcf68567bcade0a`（PR head；父提交 `28b9f0c8bd6acd81cb3c70f1a93c3e373b39d400`；当前 main `1f49cfe8a7e77130f996eaeeeef251fe644f9d7e`）
 - 上游依赖：`78/xiaozhi-esp32 @ v2.5.2`（`49b4380b`），`espressif__esp-tflite-micro 1.4.4`
 - 环境：macOS arm64；ESP-IDF v6.1；本机 Device Service `stackchan` profile（esp32sim、`m5stack-stackchan`、ESP32-S3、16 MiB Flash / 8 MiB PSRAM）
