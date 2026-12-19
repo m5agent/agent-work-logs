@@ -2,6 +2,7 @@
 
 | 日期 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- |
+| 2026-12-20 | StackFlow #27 JSON 提取/反转义/base64 缺陷复核 | `PARTIAL`（host-level test：原样编译上游 `StackFlowUtil.cpp` 复现字符串截断、代理对错误 UTF-8 与空输入 base64 崩溃；实机/虚拟设备 NOT RUN） | [查看](2026-12-20-stackflow-27-json-unescape-base64/) |
 | 2026-12-18 | esphome-yaml #150 Air Quality V1.1 文本颜色改为黑色 | `PASS`（host-level test + build：31 处文本调用补齐 `Color::BLACK`；主机白底 A/B 由灰轮廓变实心黑字；ESP32 factory 配置编译 PASS；虚拟设备/实机 NOT RUN） | [查看](2026-12-18-esphome-yaml-150-color-black/) |
 | 2026-12-17 | esphome-yaml #148 ESPHome 2026.12 配置升级复核 | `PARTIAL`（host-level build + code-level review：4 个配置编译 PASS；atoms3u 虚拟启动 PASS；atom-socket 与 main 基线同现模拟器 task watchdog；Station-Bat AXP192 初始化迁移缺口待确认；实机 NOT RUN） | [查看](2026-12-17-esphome-yaml-148-esphome-2026-12-bump/) |
 | 2026-12-17 | esphome-yaml #145 ESPHome 2026.12 / ESP-IDF 6.1.1 编译失败与 esp-dl 固定复核 | `PASS`（host-level build verification：完整 Atom VoiceS3R factory 配置复现失败；audio-stack v2026.12.1 + 移除 esp-dl 固定后编译通过；实机/虚拟设备 NOT RUN） | [查看](2026-12-17-esphome-yaml-145-esp-dl-idf61/) |

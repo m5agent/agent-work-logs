@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-20",
+  "kind": "issue",
+  "overall_status": "PARTIAL",
+  "title": "m5stack/StackFlow issue #27 JSON string extraction / unescape / base64 reproduction",
+  "source": {
+    "issue": "https://github.com/m5stack/StackFlow/issues/27",
+    "pull_request": "",
+    "reply": "",
+    "repository": "m5stack/StackFlow",
+    "head_commit": "6d71fc70f7c2ff2587c73ded06407d01c4cd20f1"
+  },
+  "hardware": {},
+  "firmware": {},
+  "execution": {
+    "environment": "macOS arm64; Apple clang/libc++; Homebrew zeromq 4.3.5_2; ASan; upstream StackFlowUtil.cpp unchanged",
+    "task_id": "",
+    "session_id": ""
+  },
+  "checks": [
+    {
+      "name": "sample_json_str_get delta containing }",
+      "status": "FAIL",
+      "detail": "data=[{\"delta\":\"}] and delta=[]; behavior matches report",
+      "evidence": ["evidence/repro-output.log"]
+    },
+    {
+      "name": "sample_json_str_get last chunk finish:true with end}",
+      "status": "FAIL",
+      "detail": "finish=[] lost",
+      "evidence": ["evidence/repro-output.log"]
+    },
+    {
+      "name": "sample_json_str_get delta ending in escaped backslash",
+      "status": "FAIL",
+      "detail": "delta=[C:\\\\\",] matches report",
+      "evidence": ["evidence/repro-output.log"]
+    },
+    {
+      "name": "sample_unescapeString surrogate pair U+1F600",
+      "status": "FAIL",
+      "detail": "5C 75 44 38 33 44 ED B8 80; not valid UTF-8, matches report",
+      "evidence": ["evidence/repro-output.log"]
+    },
+    {
+      "name": "encode_base64 empty string",
+      "status": "FAIL",
+      "detail": "Crash via unsigned wrap at L296/L299; libc++ surfaces std::out_of_range abort instead of Linux ASan SEGV",
+      "evidence": ["evidence/repro-output.log"]
+    },
+    {
+      "name": "baseline BMP escape and encode_base64(abc)",
+      "status": "PASS",
+      "detail": "\\u3042 -> E3 81 82; encode_base64(abc) -> ret=4 out=YWJj",
+      "evidence": ["evidence/extended-output.log"]
+    },
+    {
+      "name": "delta with ' {' extends data into error/object/work_id",
+      "status": "FAIL",
+      "detail": "data contains error/object/work_id as reported",
+      "evidence": ["evidence/extended-output.log"]
+    },
+    {
+      "name": "AX630C hardware validation",
+      "status": "NOT RUN",
+      "detail": "No AX630C or M5Stack device available",
+      "evidence": []
+    },
+    {
+      "name": "virtual-device validation",
+      "status": "NOT RUN",
+      "detail": "StackFlow is Linux/AX630C host-side code; local Device Service offers only ESP32 profiles",
+      "evidence": []
+    }
+  ],
+  "evidence": [
+    "evidence/repro-output.log",
+    "evidence/extended-output.log",
+    "code/t.cpp",
+    "code/t2.cpp",
+    "code/run_repro.sh"
+  ],
+  "notes": [
+    "Read-only verification; no upstream change, push, or issue close.",
+    "English reply required by issue language.",
+    "Line numbers refer to ext_components/StackFlow/stackflow/StackFlowUtil.cpp at 6d71fc7."
+  ]
+}
