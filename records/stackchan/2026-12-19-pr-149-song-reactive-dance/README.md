@@ -6,7 +6,7 @@
 - 问题来源：https://github.com/m5stack/StackChan/pull/149
 - GitHub 回复：https://github.com/m5stack/StackChan/pull/149#issuecomment-7872490898
 - GitHub 回复（二次复核，`2026-12-19T19:09:08Z`）：https://github.com/m5stack/StackChan/pull/149#issuecomment-7873054828
-- GitHub 回复（三次复核，`2026-12-19T19:33:50Z`）：https://github.com/m5stack/StackChan/pull/149#issuecomment-7873520867
+- GitHub 回复（三次复核，`2026-12-19T19:42:08Z`）：https://github.com/m5stack/StackChan/pull/149#issuecomment-7873520867
 - 源码版本：`m5stack/StackChan @ c0e454ce4830853318386899bc73fcbee2ef3711`（最新 PR head；父提交 `1f49cfe8a7e77130f996eaeeeef251fe644f9d7e`；首轮 head `3f4a975`，二次复核 head `a4a5588`）
 - 上游依赖：`78/xiaozhi-esp32 @ v2.5.2`（`49b4380b`），`espressif__esp-tflite-micro 1.4.4`
 - 环境：macOS arm64；ESP-IDF v6.1；本机 Device Service `stackchan` profile（esp32sim、`m5stack-stackchan`、ESP32-S3、16 MiB Flash / 8 MiB PSRAM）
