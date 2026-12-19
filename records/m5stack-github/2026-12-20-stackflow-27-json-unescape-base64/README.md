@@ -4,6 +4,7 @@
 - 结果：`PARTIAL`（host-level test 复现报告中的四项缺陷；physical hardware 与 virtual-device `NOT RUN`）
 - 工作类型：`issue`
 - 问题来源：<https://github.com/m5stack/StackFlow/issues/27>
+- 已发布回复：<https://github.com/m5stack/StackFlow/issues/27#issuecomment-7871015949>
 - 源码版本：`m5stack/StackFlow @ 6d71fc70f7c2ff2587c73ded06407d01c4cd20f1`
 - 环境：macOS arm64 主机；Apple clang/libc++；Homebrew zeromq 4.3.5_2；ASan 编译上游 `StackFlowUtil.cpp` 未改动
 
