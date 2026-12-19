@@ -119,6 +119,92 @@
     "training pipeline and MUSAN license attribution NOT RUN/REVIEWED",
     "no upstream code changes, pushes or PR state changes"
   ],
+  "followup": {
+    "date": "2026-12-19",
+    "head_commit": "a4a5588ea00f9298f4670aadbaaa1ed4690251be",
+    "base_commit": "1f49cfe8a7e77130f996eaeeeef251fe644f9d7e",
+    "overall_status": "PARTIAL",
+    "verified_fixes": [
+      "merge-tree clean; PR patch applied to vanilla v2.5.2 differs from main patch result only by the two audio_service.cc song hunks; main #140/#145 hunks preserved",
+      "SetActive() defined and called from hal.cpp with hal_bridge::is_xiaozhi_idle(); PollDanceTrigger() only when idle",
+      "SELFTEST=y boot on stackchan virtual device: TV[2] maxdiff=0 ndiff=0/1568 -> music (conf 255/256); TV[0]/TV[1] other; default on boot has no TV lines and task starts",
+      "flash measured: off 3779184 B, on 3981424 B (+202240 B), selftest 4083056 B (+101632 B over on); matches ~200 KB / +~100 KB docs",
+      "persisted ObjectPool slot id removed; DanceModifier self-destroys (8.4 s < 15 s cooldown)",
+      "rec_parse.py defaults match model header; README trigger wording 3/6"
+    ],
+    "remaining_findings": [
+      {
+        "severity": "blocker",
+        "name": "mic tap feeds interleaved stereo into mono song::Feed",
+        "status": "REVIEW",
+        "evidence_level": "code-level verification",
+        "detail": "AUDIO_INPUT_REFERENCE=true (config.h:8) -> CoreS3 input_channels=2; ReadAudioData returns 320 interleaved samples per 10 ms; patch calls song::Feed(data.data(), data.size()) with no downmix, while song expects 16 kHz mono int16 / 16000-sample ring. Fix: extract left/mic channel or deinterleave before Feed."
+      },
+      {
+        "severity": "required",
+        "name": "dependencies.lock not updated",
+        "status": "FAIL",
+        "evidence_level": "build validation",
+        "detail": "Manifest uses ^1.4.0 but firmware/dependencies.lock has no esp-tflite-micro/esp-nn entries; local build resolved esp-tflite-micro 1.4.4 + esp-nn 1.6.0 and rewrote lock (+38/-13, also bumping unrelated components). Commit lock update or pin exact version with lock."
+      },
+      {
+        "severity": "required",
+        "name": "MUSAN CC BY 4.0 attribution not added",
+        "status": "FAIL",
+        "evidence_level": "review",
+        "detail": "Recommend firmware/main/stackchan/song/NOTICE referenced from song README, with MUSAN track/file, author, source URL, CC BY 4.0 link, and 1 s excerpt/resampling + SELFTEST-only embedding note."
+      }
+    ],
+    "builds": {
+      "toolchain": "ESP-IDF v6.1",
+      "off": {
+        "app_bytes": 3779184,
+        "tflite_symbols": 0,
+        "merged_sha256": "c5d5a6537597eba19f77819a0b32469f88153b9a01cd1d81661fa586dabbab91"
+      },
+      "on": {
+        "app_bytes": 3981424,
+        "delta_vs_off_bytes": 202240,
+        "tflite_symbols": 268,
+        "merged_sha256": "b19066036b52fab4c4134e79c30fad01314fcef7d04735bb111b4e4176b59fd6"
+      },
+      "on_selftest": {
+        "app_bytes": 4083056,
+        "delta_vs_on_bytes": 101632,
+        "tflite_symbols": 268,
+        "merged_sha256": "858560cb573c8a0c0c426484eb734f7e39425c9b0394c78c0f835fce5bf789f0"
+      }
+    },
+    "execution": {
+      "environment": "macOS arm64; ESP-IDF v6.1; local Device Service stackchan profile (esp32sim, m5stack-stackchan, ESP32-S3, 16 MiB flash, 8 MiB PSRAM)",
+      "sessions": {
+        "off": {
+          "session_id": "dfa94dcc733d4c76bd0597686c873a73",
+          "firmware_id": "94dd0c9cb30ed539c3b91ff0c5ee9511decd324d741771fd7bbea448e73eff3f",
+          "serial_bytes": 17015,
+          "state": "stopped"
+        },
+        "on": {
+          "session_id": "15b5fe733e224392aeb893701d7164c6",
+          "firmware_id": "d36d8c02c041f78062c7608813c7de5ae36ba2b266582c6921a4053ad0a4abdb",
+          "serial_bytes": 17467,
+          "state": "stopped"
+        },
+        "on_selftest": {
+          "session_id": "b1aec62957624c5fb036b04d1fbf9778",
+          "firmware_id": "6ae2f807f22d33c979ab6583302787df17b88cb1e0e681060605e28208f1f186",
+          "serial_bytes": 17963,
+          "state": "stopped"
+        }
+      }
+    },
+    "limits": [
+      "virtual-device validation + host-level test + build validation + code-level verification; physical hardware NOT RUN",
+      "full mic->Feed->vote->DanceModifier path NOT RUN on virtual device because AI.AGENT stops at APP SETUP",
+      "mic-tap stereo finding is code-level verification, not runtime reproduced"
+    ],
+    "evidence": "evidence/followup/"
+  },
   "reply": {
     "comment_url": "https://github.com/m5stack/StackChan/pull/149#issuecomment-7872490898",
     "language": "en",

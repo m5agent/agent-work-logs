@@ -185,3 +185,68 @@ UI 流程：欢迎页 → Skip → AI.AGENT 启动卡片；点击 AI.AGENT 卡�
 - MUSAN 训练与 `gen_device_features.py` 复现：`NOT RUN`
 - MUSAN CC BY 4.0 署名/嵌入片段合规性：`NOT REVIEWED`
 - 未改作者仓库、未 push 上游分支、未关闭 PR。
+
+## 7. 二次复核（2026-12-19 UTC，PR head `a4a5588`）
+
+作者回复称已 rebase 到 `1f49cfe`、补齐 `SetActive`/idle gate、重生成自检向量并放到
+`CONFIG_STACKCHAN_SONG_SELFTEST` 后、去掉持久槽位 id、更新 flash 文档、固定依赖版本、
+修正 `rec_parse.py` 与阈值措辞。本轮复核结果：
+
+### 7.1 已验证修复
+
+- **Rebase/补丁**：`git merge-tree --write-tree 1f49cfe pr149-v2` 干净；GitHub 状态
+  `MERGEABLE / CLEAN`。分别把 main 与 PR 的 `firmware/patches/xiaozhi-esp32.patch` 应用到干净
+  的 `xiaozhi-esp32 v2.5.2` 后 diff 两份结果树，差异只有 `main/audio/audio_service.cc` 中
+  song 头文件与 `song::Feed()` 两段 hunk；main 既有 #140/#145 hunk（含
+  `afe_audio_engine.cc` 绑核）完整保留（PR 只是按字母序移动了该节位置）。
+- **对话暂停**：`song_detector.cpp` 定义了 `SetActive()`；`hal.cpp` 的
+  `_stackchan_update_task` 每轮按 `hal_bridge::is_xiaozhi_idle()` 调用 `SetActive()`，仅
+  idle 时调用 `PollDanceTrigger()`。检测任务 `!s_active` 时跳过 Snapshot/Extract/Infer。
+- **自检**：重新生成后 TV[2] 的 PCM RMS=11466.33、peak=27876（旧版 RMS 3.4），
+  `SONG_TV_MUSIC_IDX=2`。Host 测试三组 `maxdiff=0 ndiff=0/1568`；`stackchan` 虚拟设备启动
+  `SELFTEST=y` 镜像后日志：
+  `TV[2] feat int8 maxdiff=0 ndiff=0/1568 -> music (conf 255/256)`，TV[0]/TV[1] 为
+  `other (conf 255/256)`，随后 `detector task running on core 1`，无 Guru/panic。
+  默认 on 镜像（SELFTEST=n）无 TV 行但任务正常启动；off 镜像 0 条 SongDet。
+- **Flash**：off app `3,779,184 B`；on `3,981,424 B`（+`202,240 B` = 197.5 KiB）；on+selftest
+  `4,083,056 B`（比 on 多 `101,632 B` = 99.25 KiB）。off ELF 0 个 tflite 符号，on/selftest
+  268 个。与 README/Kconfig 的 `~200 KB` / `+~100 KB` 一致。
+- **Modifier id**：不再保存 `ObjectPool` 槽位 id；`DanceModifier` 在 8.4 s 时间线结束自毁，
+  cooldown 15 s，不会重叠取消或误删其他 modifier。
+- **文档/工具**：`rec_parse.py` 默认 `0.057892151176929474 / 28` 与模型头一致；README 改为
+  `≥3 of the last 6 windows` 和 music-over-speech 语义。
+
+### 7.2 仍未处理/新发现
+
+1. **Mic tap 的 PCM 实际是交错立体声（code-level verification）**：
+   - `firmware/main/hal/board/config.h:8`：`#define AUDIO_INPUT_REFERENCE true`；
+   - `xiaozhi-esp32/main/boards/m5stack/core-s3/cores3_audio_codec.cc:18`：
+     `input_channels_ = input_reference_ ? 2 : 1` → 2；
+   - `AudioService::ReadAudioData(data, 16000, 160)` 按 `samples * input_channels()` 返回
+     320 个交错样本（mic + reference；`AudioInputTask` 的 testing 分支专门做了左声道下混，
+     而 audio-engine 分支把立体声原样交给引擎）；
+   - PR 补丁在 audio-engine 分支插入 `song::Feed(data.data(), data.size())`，但
+     `song::Feed()`/`ExtractFeatures()` 约定 16 kHz mono int16、ring 为 16,000 样本。
+     结果 ring 以 2 倍速率写入且左右声道交织，1 s 窗口只覆盖 0.5 s 实际时间，模型输入
+     与训练/自检管线不一致。需要在 tap 前取左/麦克风声道或先解交织再 `Feed()`。
+2. **`dependencies.lock` 未提交**：manifest 仍为 `^1.4.0`，但 `firmware/dependencies.lock`
+   没有 `esp-tflite-micro`/`esp-nn` 条目。本地构建解析 `esp-tflite-micro 1.4.4`、
+   `esp-nn 1.6.0`，并重写 lock（+38/-13；还顺带升级 esp_jpeg、esp_sccb_intf、
+   iot_usbh_cdc、mqtt、usb、usb_host_uvc）。需要提交锁文件（或精确固定版本并提交 lock）。
+3. **MUSAN 署名尚未添加**：作者询问 NOTICE 位置；建议在
+   `firmware/main/stackchan/song/NOTICE` 增加逐曲目署名并从
+   `firmware/main/stackchan/song/README.md` 引用，至少包含 MUSAN 中的具体文件/曲名、作者、
+   来源 URL、CC BY 4.0 许可链接，以及“截取/重采样为 1 s 片段嵌入 `song_test_vectors.h`，
+   仅 `CONFIG_STACKCHAN_SONG_SELFTEST` 时编译入镜像”的修改说明。模型卡致谢不覆盖仓库
+   源码/二进制分发。
+
+### 7.3 本轮构建与虚拟设备记录
+
+- 构建：ESP-IDF v6.1；off/on/selftest 三套均 PASS；merged bin 12,857,054 B，sha256 见
+  `evidence/followup/build.txt`。
+- 虚拟设备：本机 Device Service `GET /api/v1/devices` 确认 `stackchan` profile
+  （esp32sim、m5stack-stackchan、16 MiB Flash、8 MiB PSRAM、ILI9342C 320x240）可用；
+  三套镜像分别创建会话并采集串口/截帧，均到达 Launcher、无 Guru/panic，会话以
+  `purge=0` 停止。详见 `evidence/followup/virtual-sessions.txt` 与串口摘录。
+- 未跑到 xiaozhi `AudioInputTask`/`Feed()`/投票/跳舞闭环（虚拟 AI.AGENT 仍在 APP SETUP
+  停止，需要应用绑定/网络），故 mic 立体声问题与完整链路为 `NOT RUN` / code-level。

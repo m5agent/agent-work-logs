@@ -1,0 +1,21 @@
+Host-level feature-extractor parity test (follow-up)
+===================================================
+Source: m5stack/StackChan PR #149 head a4a5588ea00f9298f4670aadbaaa1ed4690251be
+        firmware/main/stackchan/song/song_features.cpp
+        firmware/main/stackchan/song/song_features_data.h
+        firmware/main/stackchan/song/song_test_vectors.h
+Harness: code/test_features.cpp + minimal host shims (CONFIG_STACKCHAN_SONG_DETECTOR=1,
+         heap_caps_malloc -> malloc, no ESP-IDF headers).
+Command:
+  g++ -O2 -std=c++17 -I <shim dir> -I firmware/main \
+      test_features.cpp firmware/main/stackchan/song/song_features.cpp -o test_features
+  ./test_features
+Result:
+  TV[0] maxdiff=0 ndiff=0/1568
+  TV[1] maxdiff=0 ndiff=0/1568
+  TV[2] maxdiff=0 ndiff=0/1568
+  EXIT=0
+New vector 2 PCM statistics (from song_test_vectors.h):
+  TV[0] rms 6950.97 peak 9830
+  TV[1] rms 6553.40 peak 12636
+  TV[2] rms 11466.33 peak 27876 (loudest 1 s MUSAN window)
