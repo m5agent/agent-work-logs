@@ -1,0 +1,46 @@
+Source references (public repository tags and commits)
+====================================================
+
+Repository: https://github.com/m5stack/uiflow-micropython
+Tag: 2.5.6 (release commit 2f4768698a5981dba838f44f300ba07f620c3da2)
+Micropython submodule: 78ff170de9e32c79db6e64d3e33d2bd60002bdcd
+
+1. m5stack/network_ppp.c:223-237
+   https://github.com/m5stack/uiflow-micropython/blob/2.5.6/m5stack/network_ppp.c#L223-L237
+   pppos_client_task() runs as a raw FreeRTOS task (xTaskCreatePinnedToCore in
+   ppp_connect at line 327) and calls mp_stream_rw(self->stream, ..., flags=0)
+   at line 230.  After a notification, it sets client_task_handle=NULL and calls
+   vTaskDelete(NULL) at lines 236-237.
+
+2. m5stack/network_ppp.c:242-282 (specifically 260-273)
+   https://github.com/m5stack/uiflow-micropython/blob/2.5.6/m5stack/network_ppp.c#L242-L282
+   ppp_active(False) calls esp_netif_action_stop(), waits up to
+   PPP_CLOSE_TIMEOUT_MS (4000 ms) for clean_close using mp_hal_delay_ms(10)
+   (lines 263-266), then calls xTaskNotifyGive(client_task_handle) (line 269)
+   and waits up to another 4000 ms for client_task_handle == NULL while calling
+   mp_hal_delay_ms(10) (lines 270-273).
+
+3. micropython/ports/esp32/machine_uart.c:680-708
+   https://github.com/micropython/micropython/blob/78ff170de9e32c79db6e64d3e33d2bd60002bdcd/ports/esp32/machine_uart.c#L680-L708
+   mp_machine_uart_read() sets release_gil = (timeout + timeout_char) > 0
+   (line 690) and then calls MP_THREAD_GIL_EXIT() before uart_read_bytes()
+   (line 692) and MP_THREAD_GIL_ENTER() after it (line 702).  The pppos client
+   task never acquired the GIL, so with timeout > 0 these macros manipulate the
+   GIL semaphore from a non-MicroPython task.
+
+4. micropython/ports/esp32/mpconfigport.h:83-84 and py/mpthread.h:59-62
+   https://github.com/micropython/micropython/blob/78ff170de9e32c79db6e64d3e33d2bd60002bdcd/ports/esp32/mpconfigport.h#L83-L84
+   https://github.com/micropython/micropython/blob/78ff170de9e32c79db6e64d3e33d2bd60002bdcd/py/mpthread.h#L59-L62
+   MICROPY_PY_THREAD=1 and MICROPY_PY_THREAD_GIL=1 on ESP32, so
+   MP_THREAD_GIL_ENTER/EXIT are the binary-semaphore GIL operations.
+
+5. micropython/ports/esp32/mphalport.c:195-216
+   https://github.com/micropython/micropython/blob/78ff170de9e32c79db6e64d3e33d2bd60002bdcd/ports/esp32/mphalport.c#L195-L216
+   mp_hal_delay_ms() repeatedly does MP_THREAD_GIL_EXIT(),
+   ulTaskNotifyTake(pdFALSE, 1), and MP_THREAD_GIL_ENTER(); this is the delay
+   used by ppp_active()'s shutdown wait loops.
+
+6. Issue report:
+   https://github.com/m5stack/uiflow-micropython/issues/137
+   Reporter used UART1, baudrate 57600, tx=38, rx=39, timeout=10 and observed
+   ppp.active(False) / ppp.deinit() not returning after a PPP connection.

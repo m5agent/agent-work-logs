@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-19",
+  "kind": "issue",
+  "overall_status": "PARTIAL",
+  "title": "UIFlow2 #137 network.PPP.active(False) hangs when the PPP worker task exists",
+  "source": {
+    "issue": "https://github.com/m5stack/uiflow-micropython/issues/137",
+    "repository": "https://github.com/m5stack/uiflow-micropython",
+    "base_tag": "2.5.6",
+    "base_commit": "2f4768698a5981dba838f44f300ba07f620c3da2",
+    "micropython_submodule": "78ff170de9e32c79db6e64d3e33d2bd60002bdcd"
+  },
+  "hardware": {
+    "validation_type": "virtual-device",
+    "target_model": "M5Stack AtomS3R (ESP32-S3)",
+    "virtual_device": "atoms3r profile on local Device Service; esp32sim backend",
+    "physical_hardware": "NOT RUN",
+    "modem_or_lte": "NOT RUN",
+    "electrical_or_rf_claims": "none"
+  },
+  "firmware": {
+    "product": "UIFlow2.0 AtomS3R",
+    "version": "V2.5.6",
+    "release_tag": "2.5.6",
+    "release_asset": "uiflow-2f47686-esp32s3-spiram-8mb-atoms3r-v2.5.6-20261218.bin",
+    "bin_bytes": 8384512,
+    "bin_sha256": "db24657b3dc798e9650c4347c27bc2820501f108f14739e47b63c5ded17199b9",
+    "normalized_flash_bytes": 8388608,
+    "normalized_flash_sha256": "8059802fbee13440c76e3a97cf284b673481c51f93aa223fa820fe3348f1df15",
+    "composed_runtime_sha256": "3aacd59688cc45ce5d1a7caeb32e25f1debfc2b98f27629b1e39eefaf2c101b9",
+    "caller_source_sha256": "cc33460849e985217816e5bbf0b7b862fe64e9e40b8d921ffe1f7892268b8720",
+    "guest_banner": "MicroPython v1.27.0-dirty on 2026-12-18; M5STACK AtomS3R with ESP32-S3-PICO-1",
+    "bootstrap": "UIFlow2 live UART0 dupterm handoff, _uiflow_run_main=False, marker M5EMU_UART_REPL_READY"
+  },
+  "execution": {
+    "environment": "macOS arm64; local Device Service; virtual AtomS3R with esp32sim runtime; guest UART REPL",
+    "session_id_hang": "7dd43246d9cf43b38a730434d5847979",
+    "session_id_control": "029033bcaa524da18e896da1f907f409",
+    "execution_id_hang": "f1f448dc9a30457bba547eed4e4ef8ef",
+    "execution_id_control": "c6f41213095546a7ad6fd7e930e64915",
+    "commands": [
+      "submit code/main.py to the V2.5.6 virtual AtomS3R UART REPL",
+      "submit code/control.py (UART timeout=0) to a second V2.5.6 virtual AtomS3R session"
+    ]
+  },
+  "checks": [
+    {
+      "id": "v256-constructs-ppp",
+      "status": "PASS",
+      "detail": "network.PPP(uart) constructs and prints <class 'PPP'> on official V2.5.6 virtual AtomS3R"
+    },
+    {
+      "id": "unconnected-active-false-returns",
+      "status": "PASS",
+      "detail": "Unconnected ppp.active(False) returns False in 0 ms before ppp.connect() creates the worker task"
+    },
+    {
+      "id": "timeout10-active-false-hang",
+      "status": "PASS",
+      "detail": "After ppp.connect() with UART timeout=10, ppp.active(False) produces no further serial output for >24 s; program remained running until manual stop"
+    },
+    {
+      "id": "timeout0-control-returns",
+      "status": "PASS",
+      "detail": "Same shutdown path with UART timeout=0 returns False after 4019 ms and emits the execution DONE marker"
+    },
+    {
+      "id": "source-shutdown-bounds",
+      "status": "PASS",
+      "detail": "m5stack/network_ppp.c:260-273 shows both shutdown waits are bounded by PPP_CLOSE_TIMEOUT_MS=4000 ms"
+    },
+    {
+      "id": "source-gil-uart-read-interaction",
+      "status": "PASS",
+      "detail": "mp_machine_uart_read at micropython/ports/esp32/machine_uart.c:680-708 executes GIL EXIT/ENTER when timeout>0; pppos_client_task calls mp_stream_rw at network_ppp.c:230 from a raw FreeRTOS task"
+    },
+    {
+      "id": "physical-connected-state",
+      "status": "NOT RUN",
+      "detail": "No physical AtomS3R/SIM7080G/LTE/PAP connection available; virtual device does not model modem or LTE peer"
+    },
+    {
+      "id": "patched-firmware",
+      "status": "NOT RUN",
+      "detail": "No upstream source change, build, flash or runtime verification of a fix"
+    }
+  ],
+  "evidence": [
+    "evidence/serial-v256-timeout10-probe.txt",
+    "evidence/serial-v256-timeout0-control.txt",
+    "evidence/observation-timeline.txt",
+    "evidence/firmware-identity.txt",
+    "evidence/source-references.txt",
+    "evidence/session-hang-summary.json",
+    "evidence/session-control-summary.json",
+    "code/main.py",
+    "code/control.py"
+  ],
+  "notes": [
+    "Virtual-device validation used the official V2.5.6 image with its VFS replaced by the live UART-REPL bootstrap; the application partition and bootloader were unchanged.",
+    "The hang was reproduced with the PPP worker task created by ppp.connect() without a modem, not with a successful LTE connection.",
+    "The timeout=0 control isolates the hang to the UART stream/GIL interaction; the exact GIL semaphore owner was not debugger-traced."
+  ]
+}

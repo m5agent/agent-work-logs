@@ -182,6 +182,7 @@
 | 日期 | 对象 | 主题 | 结果 | 链接 |
 | --- | --- | --- | --- | --- |
 | 2026-12-18 | nuxt-m5-docs | 文档 Skill 自动刷新 | PASS（虚拟机与 Hub 回读） | [查看](records/nuxt-m5-docs/2026-11-18-documentation-skill-refresh/followups/2026-12-18-assistant-local-refresh/) |
+| 2026-12-19 | UIFlow2 | #137 `network.PPP.active(False)` 在 PPP worker 任务存在时挂起 | `PARTIAL`（virtual-device validation：官方 V2.5.6 虚拟 AtomS3R 复现 `timeout=10` 挂起 >24s；`timeout=0` 对照 4019ms 返回；根因指向 PPP 任务 UART 读取的 GIL 失衡；真机/LTE 与修复 NOT RUN） | [查看](records/uiflow2/2026-12-19-issue137-ppp-active-false-hang/) |
 | 2026-12-17 | StackChan | #146 舞蹈期间 USB 串口消失但整机不复位 | `REVIEW`（code-level verification；硬件/虚拟设备 `NOT RUN`） | [报告](records/stackchan/2026-12-17-issue-146-usb-link-loss/README.md) |
 | 2026-12-14 | ESP Emulator | UIFlow2 推送下载候选验收 | PASS（virtual-device validation） | [查看](records/m5stack-esp-emulator/2026-12-14-uiflow-push-download-release/README.md) |
 | 2026-12-12 | ESP Emulator | NET-08 Core P4X A172 与经典 STA | PARTIAL（virtual-device validation） | [记录](records/m5stack-esp-emulator/2026-12-12-net08-a172-classic/README.md) |

@@ -1,0 +1,46 @@
+Observation timeline (UTC, 2026-12-19)
+=====================================
+
+Virtual AtomS3R, official UIFlow2 V2.5.6 base, esp32sim runtime, UART1 timeout=10
+- 00:00:17.583Z program probe submitted (execution f1f448dc9a30457bba547eed4e4ef8ef)
+- After START, serial printed:
+    PROBE uart initialized
+    PROBE ppp created <class 'PPP'>
+    PROBE unconnected active(True): True
+    PROBE unconnected active(False): False ms 0
+    PROBE unconnected deinit ok
+    PROBE ppp2 created
+    PROBE ppp2 active(True): True
+    PROBE ppp2 connect() returned
+    PROBE ppp2 isconnected: False
+    PROBE ppp2 calling active(False)
+- No further serial bytes were emitted through a 24+ second observation window
+  (serial byte count stayed 1584, next_offset 1584).
+- Session program state was still "running" at the 24-second check; the session
+  was then stopped manually (state became "interrupted" after stop).
+- `ppp.connect()` returned in the same probe, so the worker task existed even
+  without a modem; the unconnected `active(False)` earlier in the same script
+  returned in 0 ms, showing the hang requires the PPP client task.
+
+Control on a second virtual AtomS3R session (same official V2.5.6 base)
+- Same probe path with UART timeout=0 instead of timeout=10.
+- After START, serial printed:
+    CTRL uart timeout=0
+    CTRL active(True): True
+    CTRL connect returned
+    CTRL calling active(False)
+    CTRL active(False) returned: False ms 4019
+    CTRL deinit returned
+    CTRL done
+    __M5_EXEC_c6f41213095546a7ad6fd7e930e64915__:DONE
+- The timeout=0 control disables the GIL EXIT/ENTER calls in
+  mp_machine_uart_read (release_gil is false) and ppp_active(False) returns at
+  the 4000 ms PPP_CLOSE_TIMEOUT_MS boundary.
+
+Interpretation
+--------------
+The bounded wait loops in ppp_active cannot explain a 20+ second hang by
+themselves: each loop is bounded by 4000 ms. The timeout=10 run blocks inside
+the delay/notification path, while the timeout=0 control returns at the first
+4000 ms bound. This isolates the hang to the interaction between the PPP worker
+task's UART stream access and the MicroPython GIL/scheduler state.

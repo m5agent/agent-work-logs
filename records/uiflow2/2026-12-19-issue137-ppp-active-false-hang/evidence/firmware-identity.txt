@@ -1,0 +1,24 @@
+Firmware identity used for the virtual-device reproduction
+=======================================================
+
+Official source image
+- Release: m5stack/uiflow-micropython tag 2.5.6
+- Asset: uiflow-2f47686-esp32s3-spiram-8mb-atoms3r-v2.5.6-20261218.bin
+- Merged BIN size: 8,384,512 bytes
+- Merged BIN SHA-256: db24657b3dc798e9650c4347c27bc2820501f108f14739e47b63c5ded17199b9
+- Normalized 8 MiB stored image SHA-256: 8059802fbee13440c76e3a97cf284b673481c51f93aa223fa820fe3348f1df15
+- App descriptor version: V2.5.6 (static compatibility fingerprint)
+- Guest banner: MicroPython v1.27.0-dirty on 2026-12-18; M5STACK AtomS3R with ESP32-S3-PICO-1
+
+Composed runtime image (official V2.5.6 base + live UART-REPL bootstrap)
+- Composed firmware SHA-256 (both sessions): 3aacd59688cc45ce5d1a7caeb32e25f1debfc2b98f27629b1e39eefaf2c101b9
+- Base firmware ID: 8059802fbee13440c76e3a97cf284b673481c51f93aa223fa820fe3348f1df15
+- Caller source SHA-256: cc33460849e985217816e5bbf0b7b862fe64e9e40b8d921ffe1f7892268b8720
+- Bootstrap files: boot.py (UART0 dupterm handoff, _uiflow_run_main=False, marker M5EMU_UART_REPL_READY) and main.py (pass)
+- Device profile: atoms3r (virtual AtomS3R, esp32sim backend, display available)
+
+Notes
+- The official merged BIN is 8,384,512 bytes; the Device Service pads it to the
+  8 MiB flash for the normalized stored image, hence the second hash and size.
+- The UART-REPL bootstrap replaces only VFS files; the rest of the official image is preserved.
+- The virtual device models ESP32-S3 and UART, not a SIM7080G modem or LTE network.
