@@ -1,14 +1,54 @@
 # StackChan PR #149 本地音乐感应跳舞复核
 
 - 日期：`2026-12-19`（UTC）
-- 结果：`PARTIAL`（build + host-level test + virtual-device boot/self-test 通过；发现需修复项；物理硬件 `NOT RUN`）
+- 结果：`PARTIAL`（build + host-level test + virtual-device boot/self-test 通过；三次复核无剩余阻塞项；物理硬件 `NOT RUN`）
 - 工作类型：`pr_review`
 - 问题来源：https://github.com/m5stack/StackChan/pull/149
 - GitHub 回复：https://github.com/m5stack/StackChan/pull/149#issuecomment-7872490898
 - GitHub 回复（二次复核，`2026-12-19T19:09:08Z`）：https://github.com/m5stack/StackChan/pull/149#issuecomment-7873054828
-- 源码版本：`m5stack/StackChan @ 3f4a975ea2fd950a664cb9407dcf68567bcade0a`（PR head；父提交 `28b9f0c8bd6acd81cb3c70f1a93c3e373b39d400`；当前 main `1f49cfe8a7e77130f996eaeeeef251fe644f9d7e`）
+- 源码版本：`m5stack/StackChan @ c0e454ce4830853318386899bc73fcbee2ef3711`（最新 PR head；父提交 `1f49cfe8a7e77130f996eaeeeef251fe644f9d7e`；首轮 head `3f4a975`，二次复核 head `a4a5588`）
 - 上游依赖：`78/xiaozhi-esp32 @ v2.5.2`（`49b4380b`），`espressif__esp-tflite-micro 1.4.4`
 - 环境：macOS arm64；ESP-IDF v6.1；本机 Device Service `stackchan` profile（esp32sim、`m5stack-stackchan`、ESP32-S3、16 MiB Flash / 8 MiB PSRAM）
+
+## 三次复核（follow-up 3，PR head `c0e454c`）
+
+作者于 `2026-12-19T19:29:10Z` 回复称已处理 mic 下混、最小化 lockfile 与 MUSAN 署名/许可。
+m5agent 对 `c0e454ce4830853318386899bc73fcbee2ef3711` 复核（仍基于 main `1f49cfe`），
+**前轮三项均确认修复，无剩余阻塞项**；整体仍为 `PARTIAL`（物理硬件与完整音频检测闭环 `NOT RUN`）。
+
+已验证：
+
+- **Mic 下混到 mono**：`AUDIO_INPUT_REFERENCE=true`（`firmware/main/hal/board/config.h:8`）导致
+  `input_channels()==2`；`ReadAudioData(data,16000,160)` 返回 320 个交错样本（AFE 格式为
+  `MR`，通道 0 为 mic、通道 1 为 reference）。`song::Feed(samples, count, channels)` 现按
+  `channels` 只取 `samples[i*channels]`（通道 0），每 10 ms 写入 160 个 16 kHz mono 样本；
+  传给 `audio_engine_->Feed(std::move(data))` 的缓冲未被改写。属于 code-level verification，
+  虚拟设备未进入 `AudioInputTask`。
+- **Lockfile 最小化提交**：`git diff main..c0e454c -- firmware/dependencies.lock` 仅新增
+  `espressif/esp-tflite-micro 1.4.4`、其依赖 `espressif/esp-nn 1.6.0`、`direct_dependencies`
+  条目与 `manifest_hash`；其余组件与 `idf` 版本保持 main 的值。ESP-IDF v6.1 重新配置/构建后
+  `firmware/dependencies.lock` 保持不变，manifest 与 lock 匹配。
+- **MUSAN 署名与 copyleft 替换**：新增 `firmware/main/stackchan/song/NOTICE` 并由 song README
+  引用；内容与 MUSAN `music/hd-classical/LICENSE` 中 `music-hd-0044` 条目一致
+  （Composer: Peter Philips；Performer: Jon Sayles；License: Public Domain）。旧
+  `music-fma` 引用已移除，新 TV[2] 音频与原向量不同（RMS 6591.8 vs 11466.3），自检仍
+  `TV[2] maxdiff=0 ndiff=0/1568 -> music (conf 255/256)`。
+- **补丁/构建**：`firmware/patches/xiaozhi-esp32.patch` 对干净 `xiaozhi-esp32 v2.5.2`
+  `git apply --check` 通过；与 main patch 打补丁后的结果树相比，仅 `audio_service.cc` 两段
+  song hunk 差异，既有 #140/#145 hunk 完整保留；GitHub `MERGEABLE / CLEAN`。off/on/selftest
+  三套 ESP-IDF v6.1 构建均 PASS；selftest `stack-chan.bin` 4,081,744 B，merged 12,857,054 B
+  sha256 `d050797f5db34252264adeea74d542eedbe58cfde6afe9c72f293ac7df974c85`。
+- **虚拟设备**：`stackchan` esp32sim 会话 `SELFTEST=y` 启动后自检三组向量逐位一致、TV[2]
+  判 music 255/256，`detector task running on core 1`，无 Guru/panic，会话 `purge=0` 停止。
+
+非阻塞备注：`gen_device_features.py` 在 `music-hd-0044.wav` 缺失时仍会回退扫描任意 MUSAN
+音乐文件，后续重新生成向量时可能再次嵌入非 PD 音频；可改为缺文件即报错。`NOT RUN`：
+下载 MUSAN 重放/重生成向量、完整 mic→`Feed`→投票→跳舞闭环、实机。
+
+证据：`evidence/followup3/`（`build.txt`、`host-test.txt`、`virtual-sessions.txt`、
+`serial-selftest-excerpt.txt`、`frames/selftest-01-welcome.png`）。证据等级：
+`virtual-device validation + host-level test + build validation + code-level verification`；
+物理硬件 `NOT RUN`。
 
 ## 二次复核（follow-up，PR head `a4a5588`）
 
@@ -98,6 +138,7 @@ CoreS3/StackChan 上的真实音乐/语音/安静环境与跳舞动作 `NOT RUN`
 - `code/`：host 特征提取器测试与最小 shim
 - `evidence/`：host test、构建对比、串口摘录与虚拟设备截图
 - `evidence/followup/`：二次复核的构建/补丁/依赖证据、host test、三套虚拟设备会话与截图
+- `evidence/followup3/`：三次复核的补丁、依赖 lockfile、host test、虚拟设备自检串口与截图
 
 ## 未覆盖项
 
@@ -109,5 +150,6 @@ CoreS3/StackChan 上的真实音乐/语音/安静环境与跳舞动作 `NOT RUN`
   但未做运行期测量。
 - **训练管线 `NOT RUN`**：未下载 MUSAN、未重训或复现 `gen_device_features.py` 的
   `PARITY_OK`（只验证了设备 C 提取器对随附测试向量逐位一致）。
-- **授权/来源复核 `NOT REVIEWED`**：TV[2] 来自 MUSAN 音乐文件的 1 秒片段；二次复核确认
-  PR 尚未添加 NOTICE/署名，已建议具体位置与内容。
+- **授权/来源复核 `PARTIAL`**：三次复核确认 `NOTICE` 与 MUSAN `music/hd-classical/LICENSE`
+  中 `music-hd-0044`（Peter Philips / Jon Sayles / Public Domain）一致，旧 `music-fma` 引用
+  已移除；但未下载 MUSAN 音频重放或重跑 `gen_device_features.py`。

@@ -250,3 +250,58 @@ UI 流程：欢迎页 → Skip → AI.AGENT 启动卡片；点击 AI.AGENT 卡�
   `purge=0` 停止。详见 `evidence/followup/virtual-sessions.txt` 与串口摘录。
 - 未跑到 xiaozhi `AudioInputTask`/`Feed()`/投票/跳舞闭环（虚拟 AI.AGENT 仍在 APP SETUP
   停止，需要应用绑定/网络），故 mic 立体声问题与完整链路为 `NOT RUN` / code-level。
+
+## 8. 三次复核（2026-12-19 UTC，PR head `c0e454c`）
+
+作者于 `2026-12-19T19:29:10Z` 回复并推送 `c0e454ce4830853318386899bc73fcbee2ef3711`，
+称已处理 mic 下混、最小化 lockfile 与 MUSAN 署名/许可替换。复核结果：**三项均已落实，
+无剩余阻塞项**；整体仍为 `PARTIAL`（物理硬件与完整音频检测闭环 `NOT RUN`）。
+
+### 8.1 已验证修复
+
+- **Mic 下混**：`firmware/main/hal/board/config.h:8` 的 `AUDIO_INPUT_REFERENCE` 为 `true`，
+  `CoreS3AudioCodec::input_channels_` 为 2；`AudioService::ReadAudioData(data,16000,160)`
+  在 16 kHz 路径返回 `160 * 2` 个交错样本（AFE `input_format` 为 `MR`，通道 0 为 mic、
+  通道 1 为 reference）。新 `song::Feed(samples, count, channels)` 取 `n = count/channels`，
+  仅保留 `samples[i*channels]`（通道 0）写入 16 kHz mono ring（每 10 ms 160 样本），
+  随后 `audio_engine_->Feed(std::move(data))` 收到未修改的原始缓冲。此结论为
+  code-level verification；虚拟 AI.AGENT 仍在 APP SETUP 停止，`AudioInputTask` 未运行。
+- **Lockfile**：`git diff main..c0e454c -- firmware/dependencies.lock` 仅增加
+  `espressif/esp-tflite-micro`（1.4.4，hash `32d270ad…`）、其依赖
+  `espressif/esp-nn`（1.6.0，hash `8fbf80c6…`）、`direct_dependencies` 中
+  `espressif/esp-tflite-micro` 一项，以及 `manifest_hash` 更新；其余组件版本与 `idf`
+  约束均与 main 一致，未带入上一轮 resolver 的无关升级。ESP-IDF v6.1 重新配置并构建
+  后 `firmware/dependencies.lock` 未再被改写（`git status` 干净），说明 manifest_hash
+  与锁文件内容匹配。
+- **MUSAN 署名/许可**：新增 `firmware/main/stackchan/song/NOTICE`（25 行）并在
+  `firmware/main/stackchan/song/README.md` 引用；列出 `music-hd-0044`（hd-classical）、
+  Composer Peter Philips、Performer Jon Sayles、United States Public Domain、MUSAN/
+  OpenSLR URL 与论文引用，并说明 1 s 重采样片段仅随 `CONFIG_STACKCHAN_SONG_SELFTEST`
+  编译进镜像。与 MUSAN `music/hd-classical/LICENSE` 中该曲目条目一致。旧 `music-fma`
+  文本已从 `gen_device_features.py` 与生成头中移除；新 TV[2] 与原向量音频不同
+  （RMS 6591.8 / peak 29821 vs 旧 11466.3 / 27876）。Host 测试三组均 `maxdiff=0
+  ndiff=0/1568`。
+- **补丁与构建**：`firmware/patches/xiaozhi-esp32.patch` 对干净 `xiaozhi-esp32 v2.5.2`
+  `git apply --check` 通过；与 main patch 的结果树对比仅 `main/audio/audio_service.cc`
+  两段 song hunk 差异（新增 include 与 `song::Feed(data.data(), data.size(),
+  codec_->input_channels())` 调用），既有 #140/#145 hunk 完整保留；GitHub 状态
+  `MERGEABLE / CLEAN`。ESP-IDF v6.1 下 off/on/selftest 构建均 PASS；干净重配的 selftest
+  `stack-chan.bin` 4,081,744 B，merged 12,857,054 B，
+  sha256 `d050797f5db34252264adeea74d542eedbe58cfde6afe9c72f293ac7df974c85`；
+  本轮增量构建 off 3,777,840 B / on 3,981,440 B，与文档 ~200 KB / +~100 KB 一致。
+- **虚拟设备自检**：本机 Device Service `stackchan` profile 创建 `SELFTEST=y` 会话
+  `eb73dbcdfb464605bba9ce2fa63de333`（firmware_id `73c8fd33…`），串口打印
+  `TV[0]/TV[1] -> other (conf 255/256)`、`TV[2] -> music (conf 255/256)` 且三组
+  `maxdiff=0 ndiff=0/1568`，随后 `detector task running on core 1`，无 Guru/panic；
+  会话以 `purge=0` 停止。
+
+### 8.2 残余项与非阻塞备注
+
+- **非阻塞**：`gen_device_features.py` 在 `music-hd-0044.wav` 不存在时仍回退扫描任意
+  MUSAN 音乐文件，未来重新生成测试向量可能再次嵌入非 Public Domain 音频；建议改为
+  缺文件即报错退出。
+- `NOT RUN`：未下载 MUSAN 音频重放/重跑 `gen_device_features.py`；未进入 xiaozhi
+  `AudioInputTask` 实测 mic→`Feed`→投票→DanceModifier 闭环；物理实机未验证；
+  未改作者仓库、未 push 上游、未关闭 PR。
+- 证据：`evidence/followup3/`。证据等级：`virtual-device validation + host-level test +
+  build validation + code-level verification`；物理硬件 `NOT RUN`。

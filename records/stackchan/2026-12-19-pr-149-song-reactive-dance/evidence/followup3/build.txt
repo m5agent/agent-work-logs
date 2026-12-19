@@ -1,0 +1,65 @@
+Follow-up 3 build, patch, lockfile and licensing evidence (2026-12-19 UTC)
+=======================================================================
+Source: m5stack/StackChan PR #149 head c0e454ce4830853318386899bc73fcbee2ef3711
+        parent / current main 1f49cfe8a7e77130f996eaeeeef251fe644f9d7e
+Environment: macOS arm64; ESP-IDF v6.1; target esp32s3; 16 MiB flash; 8 MiB PSRAM
+Upstream: 78/xiaozhi-esp32 v2.5.2 (49b4380b)
+
+Mergeability:
+  GitHub API: mergeable=MERGEABLE, mergeStateStatus=CLEAN
+
+Patch preservation:
+  git apply --check of firmware/patches/xiaozhi-esp32.patch on clean
+  xiaozhi-esp32 v2.5.2: PASS.
+  Applied main's patch and the PR patch separately to clean v2.5.2 trees and
+  diffed the result trees: the only differences are two hunks in
+  main/audio/audio_service.cc:
+    +#include "stackchan/song/song_detector.h"
+    +song::Feed(data.data(), data.size(), codec_->input_channels());
+  All existing main hunks (#140/#145 etc.) are preserved.
+
+Mic tap check (code-level verification; AudioInputTask NOT RUN in virtual device):
+  firmware/main/hal/board/config.h:8: AUDIO_INPUT_REFERENCE=true -> input_channels()==2.
+  ReadAudioData(data,16000,160) returns interleaved mic+reference samples.
+  AFE input format is "MR": channel 0 = mic, channel 1 = reference.
+  song::Feed(samples, count, channels) keeps samples[i*channels] (channel 0),
+  writes count/channels mono samples into the 16 kHz ring; n=160 per 10 ms.
+  The original data vector is only read before std::move into audio_engine_->Feed().
+  Data path runtime not exercised: virtual AI.AGENT stops at APP SETUP.
+
+Dependency lockfile:
+  git diff main..c0e454c -- firmware/dependencies.lock shows only:
+    + espressif/esp-nn 1.6.0
+    + espressif/esp-tflite-micro 1.4.4
+    + direct_dependencies: espressif/esp-tflite-micro
+    + manifest_hash updated
+  No other component versions and no idf version changed from main's lock.
+  ESP-IDF component manager reconfigure/build left firmware/dependencies.lock
+  unmodified (git status --short firmware/dependencies.lock empty), so the
+  committed manifest_hash and lock entries match the manifest.
+
+Builds (ESP-IDF v6.1, PASS):
+  selftest (CONFIG_STACKCHAN_SONG_DETECTOR=y, SELFTEST=y), clean reconfigure:
+    stack-chan.bin: 4,081,744 B
+    merged-binary.bin: 12,857,054 B
+    merged sha256: d050797f5db34252264adeea74d542eedbe58cfde6afe9c72f293ac7df974c85
+    firmware_id: 73c8fd3337bcdbc8c9be2fa1cd528b49e3d0e163266577a7a83bd0328a78a6ca
+  off: 3,777,840 B; on: 3,981,440 B (both PASS; docs ~200 KB / +~100 KB still consistent)
+
+Self-test vectors:
+  Old TV[2] (a4a5588): 16,000 samples, RMS=11466.3, peak=27876.
+  New TV[2] (c0e454c): 16,000 samples, RMS=6591.8, peak=29821 (different audio).
+  Host test: TV[0..2] maxdiff=0 ndiff=0/1568.
+  Virtual device: TV[2] -> music (conf 255/256), maxdiff=0 ndiff=0/1568;
+  TV[0]/TV[1] -> other (conf 255/256); detector task running on core 1;
+  no Guru/panic; boot reached Launcher.
+
+MUSAN attribution / license check:
+  firmware/main/stackchan/song/NOTICE added (25 lines); README references it.
+  NOTICE names music-hd-0044 (hd-classical), composer Peter Philips, performer
+  Jon Sayles, United States Public Domain, MUSAN/OpenSLR URL and citation.
+  Matches MUSAN's music/hd-classical/LICENSE entry:
+    music-hd-0044 / Composer: Peter Philips / Performer: Jon Sayles /
+    Source: Jon Sayles / License: Public Domain
+  Old music-fma reference removed from generator and headers.
+  NOT RUN: MUSAN audio not downloaded; vector regeneration not rerun.

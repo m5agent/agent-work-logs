@@ -9,10 +9,14 @@
     "repository": "https://github.com/m5stack/StackChan",
     "base_commit": "28b9f0c8bd6acd81cb3c70f1a93c3e373b39d400",
     "current_main_at_check": "1f49cfe8a7e77130f996eaeeeef251fe644f9d7e",
-    "head_commit": "3f4a975ea2fd950a664cb9407dcf68567bcade0a",
+    "head_commit": "c0e454ce4830853318386899bc73fcbee2ef3711",
     "upstream": [
       "https://github.com/78/xiaozhi-esp32/tree/v2.5.2",
       "78/xiaozhi-esp32@49b4380"
+    ],
+    "previous_reviewed_heads": [
+      "3f4a975ea2fd950a664cb9407dcf68567bcade0a",
+      "a4a5588ea00f9298f4670aadbaaa1ed4690251be"
     ]
   },
   "hardware": {
@@ -117,7 +121,8 @@
     "virtual-device validation + host-level test + build validation; physical hardware NOT RUN",
     "full mic->Feed->vote->DanceModifier path NOT RUN on virtual device because AI.AGENT requires network/app binding",
     "training pipeline and MUSAN license attribution NOT RUN/REVIEWED",
-    "no upstream code changes, pushes or PR state changes"
+    "no upstream code changes, pushes or PR state changes",
+    "follow-up 3: no remaining blockers; MUSAN attribution reviewed against corpus LICENSE mapping; physical hardware still NOT RUN"
   ],
   "followup": {
     "date": "2026-12-19",
@@ -215,5 +220,62 @@
     "comment_url": "https://github.com/m5stack/StackChan/pull/149#issuecomment-7872490898",
     "language": "en",
     "status": "POSTED"
+  },
+  "followup3": {
+    "date": "2026-12-19",
+    "head_commit": "c0e454ce4830853318386899bc73fcbee2ef3711",
+    "base_commit": "1f49cfe8a7e77130f996eaeeeef251fe644f9d7e",
+    "overall_status": "PARTIAL",
+    "blocking_findings": [],
+    "verified_fixes": [
+      "mic downmix: song::Feed(samples,count,channels) keeps channel 0 only; channels=input_channels()==2 on StackChan (AUDIO_INPUT_REFERENCE=true); AFE format MR means channel 0 is mic; 160 mono samples per 10 ms; buffer passed to audio_engine_->Feed() untouched",
+      "dependencies.lock updated minimally: only esp-tflite-micro 1.4.4, esp-nn 1.6.0, direct_dependencies entry and manifest_hash differ from main; idf and all other components unchanged; ESP-IDF v6.1 reconfigure/build left lockfile unmodified",
+      "MUSAN NOTICE added and referenced by README: music-hd-0044, Peter Philips / Jon Sayles, United States Public Domain; matches MUSAN music/hd-classical/LICENSE entry; old music-fma reference removed",
+      "patch applies cleanly to vanilla xiaozhi-esp32 v2.5.2; diff vs main-patched tree is only the two audio_service.cc song hunks; #140/#145 hunks preserved; GitHub MERGEABLE/CLEAN",
+      "builds off/on/selftest PASS; selftest host parity TV[0..2] maxdiff=0 ndiff=0/1568; stackchan virtual-device SELFTEST=y logs TV[2] music conf 255/256, no Guru/panic"
+    ],
+    "non_blocking_notes": [
+      "gen_device_features.py falls back to scanning arbitrary MUSAN music when music-hd-0044.wav is absent; could fail instead to prevent future non-PD test vectors."
+    ],
+    "builds": {
+      "toolchain": "ESP-IDF v6.1",
+      "off": {
+        "app_bytes": 3777840,
+        "status": "PASS"
+      },
+      "on": {
+        "app_bytes": 3981440,
+        "status": "PASS"
+      },
+      "on_selftest": {
+        "app_bytes": 4081744,
+        "merged_bytes": 12857054,
+        "merged_sha256": "d050797f5db34252264adeea74d542eedbe58cfde6afe9c72f293ac7df974c85",
+        "status": "PASS"
+      }
+    },
+    "execution": {
+      "environment": "macOS arm64; ESP-IDF v6.1; local Device Service stackchan profile (esp32sim, m5stack-stackchan, ESP32-S3, 16 MiB flash, 8 MiB PSRAM)",
+      "session_id": "eb73dbcdfb464605bba9ce2fa63de333",
+      "firmware_id": "73c8fd3337bcdbc8c9be2fa1cd528b49e3d0e163266577a7a83bd0328a78a6ca",
+      "serial_bytes": 17963,
+      "state": "stopped"
+    },
+    "license_check": {
+      "notice": "firmware/main/stackchan/song/NOTICE",
+      "track": "music-hd-0044",
+      "composer": "Peter Philips",
+      "performer": "Jon Sayles",
+      "license": "Public Domain",
+      "source": "MUSAN music/hd-classical/LICENSE",
+      "status": "REVIEWED_MATCH"
+    },
+    "limits": [
+      "virtual-device validation + host-level test + build validation + code-level verification; physical hardware NOT RUN",
+      "mic downmix is code-level verification because virtual AI.AGENT stops at APP SETUP and AudioInputTask was not executed",
+      "MUSAN audio not downloaded and gen_device_features.py not rerun",
+      "no upstream code changes, pushes or PR state changes"
+    ],
+    "evidence": "evidence/followup3/"
   }
 }
