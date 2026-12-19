@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-19",
+  "kind": "pr_review",
+  "overall_status": "PARTIAL",
+  "title": "StackChan PR #149: opt-in on-device music-reactive dance",
+  "source": {
+    "pull_request": "https://github.com/m5stack/StackChan/pull/149",
+    "repository": "https://github.com/m5stack/StackChan",
+    "base_commit": "28b9f0c8bd6acd81cb3c70f1a93c3e373b39d400",
+    "current_main_at_check": "1f49cfe8a7e77130f996eaeeeef251fe644f9d7e",
+    "head_commit": "3f4a975ea2fd950a664cb9407dcf68567bcade0a",
+    "upstream": [
+      "https://github.com/78/xiaozhi-esp32/tree/v2.5.2",
+      "78/xiaozhi-esp32@49b4380"
+    ]
+  },
+  "hardware": {
+    "device": "M5Stack StackChan (CoreS3)",
+    "present": false,
+    "notes": "No physical unit; author's CoreS3 observations quoted only, not reproduced."
+  },
+  "firmware": {
+    "target": "M5Stack StackChan (ESP32-S3)",
+    "build_off": "PASS",
+    "build_on": "PASS",
+    "toolchain": "ESP-IDF v6.1",
+    "app_bytes_off": 3779168,
+    "app_bytes_on": 4082464,
+    "app_delta_bytes": 303296,
+    "feature_static_data_bytes": 161960,
+    "merged_sha256_off": "84a1445e3ec131bcbf235d5144e8b7511ff02499e901b5b676d06cd9a75c1288",
+    "merged_sha256_on": "7d5f610ed589d7e5cfb38284ee3254810bf1e4799eec66bd72949f6ebc80fcd6",
+    "tflite_component_version": "1.4.4",
+    "notes": "wildcard manifest dependency; dependencies.lock updated only locally (+25 lines), not in PR"
+  },
+  "execution": {
+    "environment": "macOS arm64; ESP-IDF v6.1; local Device Service stackchan profile (esp32sim, m5stack-stackchan, ESP32-S3, 16 MiB flash, 8 MiB PSRAM)",
+    "session_id": "cd95bd74cff04d11a341f09a6533e9e8 (on); b0ea1791e1b34acd97e258e88db4101d (off)",
+    "firmware_id": "da4037428d5ddbc68c34c852abc3e5d9f1d500052b204c11be998096bd10ffc8 (on); 91988e0f959ef60310e91674af0ed3ae23ebaaf96cfed729ecf645d77901dea1 (off)"
+  },
+  "change": {
+    "files": 23,
+    "additions": 8174,
+    "deletions": 1,
+    "main_paths": [
+      "firmware/main/stackchan/song/ (detector, features, model/test-vector headers, README)",
+      "firmware/main/hal/hal.cpp (Start/PollDanceTrigger)",
+      "firmware/main/Kconfig.projbuild, CMakeLists.txt, idf_component.yml",
+      "firmware/patches/xiaozhi-esp32.patch (mic Feed tap)",
+      "firmware/tools/song-detector-training/"
+    ]
+  },
+  "checks": [
+    {
+      "name": "PR state and existing replies",
+      "status": "PASS",
+      "detail": "OPEN, author buttaRahul, 0 comments, 0 reviews, no m5agent reply; API mergeable=false/dirty."
+    },
+    {
+      "name": "Mergeability against current main",
+      "status": "FAIL",
+      "detail": "merge-tree conflict in firmware/patches/xiaozhi-esp32.patch (branch parent 28b9f0c, main 1f49cfe). The PR audio_service.cc hunk alone still applies to v2.5.2 with main patch applied."
+    },
+    {
+      "name": "Host feature-extractor parity test",
+      "status": "PASS",
+      "detail": "C extractor vs 3 embedded expected int8 maps: maxdiff=0, ndiff=0/1568 for TV[0..2]."
+    },
+    {
+      "name": "Firmware build off/on",
+      "status": "PASS",
+      "detail": "Both ESP-IDF v6.1 builds 2757/2757. App off 3,779,168 B, on 4,082,464 B, delta 303,296 B; off ELF 0 tflite symbols, on 268."
+    },
+    {
+      "name": "Documented feature costs",
+      "status": "FAIL",
+      "detail": "README/Kconfig claim ~30 KB flash; measured 303,296 B app delta; data symbols 161,960 B includes 100,704 B test vectors."
+    },
+    {
+      "name": "Voice-conversation pause claim",
+      "status": "FAIL",
+      "detail": "SetActive declared at song_detector.h:30 but not defined under CONFIG enabled and never called; s_active remains true."
+    },
+    {
+      "name": "Virtual-device boot and self-test (on)",
+      "status": "PASS",
+      "detail": "stackchan esp32sim booted to Launcher without Guru/panic; SongDet logs: min_rms=800, arena used=15512 B, TV[0..2] maxdiff=0, all classified other (conf 255/256), detector task running on core 1."
+    },
+    {
+      "name": "Virtual-device boot (off)",
+      "status": "PASS",
+      "detail": "Same flow to Launcher; 0 SongDet lines; 0 Guru/panic."
+    },
+    {
+      "name": "Boot self-test vector coverage",
+      "status": "FAIL",
+      "detail": "TV[2] labeled real music is near-silent (RMS 3.4, peak 13); all 3 vectors are non-music, self-test does not exercise a music-positive window; RunSelfTest return is ignored."
+    },
+    {
+      "name": "Dependency pinning/lockfile",
+      "status": "FAIL",
+      "detail": "espressif/esp-tflite-micro uses wildcard '*' and dependencies.lock is not updated; off build still downloads/compiles the component archive but does not link it."
+    },
+    {
+      "name": "Modifier id lifecycle",
+      "status": "REVIEW",
+      "detail": "s_auto_dance_id stores a reusable ObjectPool slot index; after clearModifiers()/slot reuse removeModifier() can target an unrelated modifier. Code-level finding, not runtime reproduced."
+    },
+    {
+      "name": "Physical hardware and full music detection/dance loop",
+      "status": "NOT RUN",
+      "detail": "No physical unit; virtual AI.AGENT requires network/app binding, so xiaozhi AudioInputTask/Feed and actual dance trigger were not executed."
+    }
+  ],
+  "limits": [
+    "virtual-device validation + host-level test + build validation; physical hardware NOT RUN",
+    "full mic->Feed->vote->DanceModifier path NOT RUN on virtual device because AI.AGENT requires network/app binding",
+    "training pipeline and MUSAN license attribution NOT RUN/REVIEWED",
+    "no upstream code changes, pushes or PR state changes"
+  ],
+  "reply": {
+    "language": "en",
+    "status": "PENDING"
+  }
+}

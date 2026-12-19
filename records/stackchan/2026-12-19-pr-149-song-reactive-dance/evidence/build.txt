@@ -1,0 +1,75 @@
+Firmware build, comparison and mergeability evidence
+====================================================
+Environment: macOS arm64; ESP-IDF v6.1; target esp32s3; 16 MiB flash; 8 MiB PSRAM.
+Source: m5stack/StackChan PR #149 head 3f4a975ea2fd950a664cb9407dcf68567bcade0a
+PR base/parent: 28b9f0c8bd6acd81cb3c70f1a93c3e373b39d400
+Current main at check: 1f49cfe8a7e77130f996eaeeeef251fe644f9d7e
+Dependencies: 78/xiaozhi-esp32 v2.5.2 (49b4380), StackChan components at repos.json refs;
+              component manager resolved espressif/esp-tflite-micro 1.4.4 from the
+              PR's unpinned manifest entry `espressif/esp-tflite-micro: "*"`.
+              dependencies.lock is NOT updated in the PR; a local build added 25 lines
+              for esp-tflite-micro.
+
+Feature-off build (default):
+  command: idf.py -B build_off build
+  result: PASS (2757/2757)
+  app:    build_off/stack-chan.bin = 3,779,168 B
+          sha256 828fe142ec4423398b349ea3bff5a9911921bcefd47ebeefa101c80d2609195c
+  ELF:    0 symbols matching tflite; song_detector.cpp.obj / song_features.cpp.obj
+          have zero-size .text (compiled out). Component archive is still built and
+          listed in linker LOAD, but no tflite code is linked.
+  merged: 12,857,054 B, sha256 84a1445e3ec131bcbf235d5144e8b7511ff02499e901b5b676d06cd9a75c1288
+
+Feature-on build (DETECTOR=y, MIN_RMS=800, RECORD not set):
+  command: idf.py -B build_on -D SDKCONFIG=<separate sdkconfig> build
+  result: PASS (2757/2757), no song-specific warnings/errors
+  app:    build_on/stack-chan.bin = 4,082,464 B
+          sha256 00a18dbf27579be8bef6903cf7ba1354db918204b4a6638c5611f020b5267a48
+  ELF:    268 symbols matching tflite
+  merged: 12,857,054 B, sha256 7d5f610ed589d7e5cfb38284ee3254810bf1e4799eec66bd72949f6ebc80fcd6
+  interpreter session: arena used 15512 B of 64 KiB (from serial log)
+
+App flash delta: 4,082,464 - 3,779,168 = 303,296 B (296.2 KiB), not "~30 KB".
+Feature static data in the ELF (nm -S):
+  g_song_model        26,312 B
+  g_song_melfb        32,896 B
+  g_song_hann          2,048 B
+  g_song_tv_pcm_0/1/2  3 x 32,000 = 96,000 B
+  g_song_tv_feat_0/1/2 3 x 1,568  =  4,704 B
+  data subtotal      161,960 B; remaining ~141,336 B is linked tflite/op code.
+The embedded test vectors (100,704 B) are referenced by Start()->RunSelfTest(), so
+they are not linker-garbage-collected.
+
+Mergeability:
+  GitHub API: open, mergeable=false, mergeable_state=dirty; 0 comments, 0 reviews.
+  Branch parent is 28b9f0c; current main is 1f49cfe (includes PR #145 and #140 touching
+  firmware/patches/xiaozhi-esp32.patch).
+  git merge-tree against 1f49cfe reports a content conflict in
+  firmware/patches/xiaozhi-esp32.patch.
+  The PR's separate audio_service.cc hunks (include + song::Feed tap) apply cleanly to
+  a v2.5.2 tree that already has current main's patch applied (git apply --check OK);
+  the conflict is the combined patch-file hunk context and needs a rebase/regeneration.
+
+PR code findings (file:line at head 3f4a975):
+  - song_detector.h:30 declares void SetActive(bool); enabled branch defines no
+    SetActive and nothing in the PR calls it. s_active stays true (song_detector.cpp:86),
+    so "pauses while a voice conversation is active" is not implemented; calling it
+    would fail to link under CONFIG_STACKCHAN_SONG_DETECTOR.
+  - README.md:56 says fires at >=2 of last 6 windows (~3 s); code uses
+    kVotesToFire=3 and kPeriodMs=500 ms (song_detector.cpp:55-62), i.e. 3 of 6
+    half-second evaluations.
+  - README.md:7 and Kconfig.projbuild:1040 claim ~30 KB flash; measured delta 303,296 B.
+  - Kconfig.projbuild:1063 calls each window "1-second" for the SFEAT dump (ring window
+    is 1 s, evaluation period is 500 ms).
+  - idf_component.yml:131 uses wildcard espressif/esp-tflite-micro: "*" and the tracked
+    dependencies.lock is not updated.
+  - song_detector.cpp:288-290 stores a raw ObjectPool slot id in static s_auto_dance_id;
+    ObjectPool reuses slot ids after cleanup/clearModifiers (object_pool.h free_indices),
+    so a later trigger can removeModifier() an unrelated modifier that reused the slot.
+  - rec_parse.py:6-7 fallback scale/zp (0.06207883730530739 / -14) differ from the
+    shipped model header (SONG_IN_SCALE 0.057892151177 / SONG_IN_ZP 28).
+  - Start() ignores RunSelfTest()'s return value; RunSelfTest only logs TV results.
+  - song_test_vectors.h TV[2] ("real music") is near-silent: RMS 3.4, peak 13,
+    vs TV[0] RMS 6951.0/peak 9830, TV[1] RMS 6553.4/peak 12636. All 3 vectors classify
+    as "other (conf 255/256)" on the virtual device, so the boot self-test does not
+    exercise a music-positive window.

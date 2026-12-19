@@ -106,6 +106,7 @@
 - [NanoC6 COEX R2 定时器与固定负载](records/m5stack-esp-emulator/2026-12-12-c6-coex-r2/README.md)
 - [NET-08 Core P4X A172 与 TimerCamera STA 发布构建复验](records/m5stack-esp-emulator/2026-12-12-net08-a172-release-validation/README.md)
 - [Cardputer-ADV CUSTOM Units 与 StopWatch BLE 发布构建复验](records/m5stack-esp-emulator/2026-12-12-adv-units-release-validation/README.md)
+- [StackChan PR #149 本地音乐感应跳舞复核](records/stackchan/2026-12-19-pr-149-song-reactive-dance/README.md)
 - [StackChan PR #147 CoreS3 麦克风读取失败上报](records/stackchan/2026-12-11-pr-147-mic-read/README.md)
 - [Tab5 ISP、C6 RFPLL 与 CoreMatrix Wi-Fi发布构建复验](records/m5stack-esp-emulator/2026-12-11-isp-rfpll-c61-release-validation/README.md)
 - [CoreMatrix C61 Wi-Fi STA 独立复核](records/m5stack-esp-emulator/2026-12-11-corematrix-c61-wifi/followups/2026-12-11-independent-review/README.md)
@@ -183,6 +184,7 @@
 | --- | --- | --- | --- | --- |
 | 2026-12-18 | nuxt-m5-docs | 文档 Skill 自动刷新 | PASS（虚拟机与 Hub 回读） | [查看](records/nuxt-m5-docs/2026-11-18-documentation-skill-refresh/followups/2026-12-18-assistant-local-refresh/) |
 | 2026-12-19 | UIFlow2 | #137 `network.PPP.active(False)` 在 PPP worker 任务存在时挂起 | `PARTIAL`（virtual-device validation：官方 V2.5.6 虚拟 AtomS3R 复现 `timeout=10` 挂起 >24s；`timeout=0` 对照 4019ms 返回；根因指向 PPP 任务 UART 读取的 GIL 失衡；真机/LTE 与修复 NOT RUN） | [查看](records/uiflow2/2026-12-19-issue137-ppp-active-false-hang/) |
+| 2026-12-19 | StackChan | #149 可选设备端音乐感应跳舞 | `PARTIAL`（build + host-level test + virtual-device validation：特征逐位一致、两配置构建通过；发现合并冲突、暂停未实现、flash 开销与文档不符等需修复项；真机与完整检测闭环 `NOT RUN`） | [报告](records/stackchan/2026-12-19-pr-149-song-reactive-dance/README.md) |
 | 2026-12-17 | StackChan | #146 舞蹈期间 USB 串口消失但整机不复位 | `REVIEW`（code-level verification；硬件/虚拟设备 `NOT RUN`） | [报告](records/stackchan/2026-12-17-issue-146-usb-link-loss/README.md) |
 | 2026-12-14 | ESP Emulator | UIFlow2 推送下载候选验收 | PASS（virtual-device validation） | [查看](records/m5stack-esp-emulator/2026-12-14-uiflow-push-download-release/README.md) |
 | 2026-12-12 | ESP Emulator | NET-08 Core P4X A172 与经典 STA | PARTIAL（virtual-device validation） | [记录](records/m5stack-esp-emulator/2026-12-12-net08-a172-classic/README.md) |

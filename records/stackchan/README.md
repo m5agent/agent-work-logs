@@ -2,6 +2,7 @@
 
 | 日期 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- |
+| 2026-12-19 | PR #149：可选设备端音乐感应跳舞 | `PARTIAL`（virtual-device validation + host-level test + build：自检特征逐位一致；发现需修复项；真机与完整检测闭环 `NOT RUN`） | [查看](2026-12-19-pr-149-song-reactive-dance/) |
 | 2026-12-17 | Issue #146：舞蹈期间 USB 串口消失但整机不复位 | `REVIEW`（code-level verification：新症状为仅 USB 链路丢失；硬件/虚拟设备 `NOT RUN`） | [查看](2026-12-17-issue-146-usb-link-loss/) |
 | 2026-12-12 | Issue #148：v1.6.2 后 Wi-Fi 报 driver reason 17 | `REVIEW`（code-level verification：IDF 6.1 WPA3-compatible/RSN-override 默认开启；硬件/虚拟设备 `NOT RUN`） | [查看](2026-12-12-issue-148-wifi-reason-17/) |
 | 2026-12-11 | PR #147：CoreS3 麦克风读取失败上报 | `PASS`（virtual-device validation + host-level test；物理硬件 `NOT RUN`） | [查看](2026-12-11-pr-147-mic-read/) |

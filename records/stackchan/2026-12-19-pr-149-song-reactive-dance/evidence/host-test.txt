@@ -1,0 +1,18 @@
+Host-level feature-extractor parity test
+========================================
+Source: m5stack/StackChan PR #149 head 3f4a975ea2fd950a664cb9407dcf68567bcade0a
+        firmware/main/stackchan/song/song_features.cpp
+        firmware/main/stackchan/song/song_features_data.h
+        firmware/main/stackchan/song/song_test_vectors.h
+Harness: code/test_features.cpp + minimal host shims (CONFIG_STACKCHAN_SONG_DETECTOR=1,
+         heap_caps_malloc -> malloc, no ESP-IDF headers).
+Command:
+  g++ -O2 -std=c++17 -I <shim dir> -I firmware/main \
+      test_features.cpp firmware/main/stackchan/song/song_features.cpp -o test_features
+  ./test_features
+Result:
+  TV[0] maxdiff=0 ndiff=0/1568
+  TV[1] maxdiff=0 ndiff=0/1568
+  TV[2] maxdiff=0 ndiff=0/1568
+  EXIT=0
+The three embedded expected int8 feature maps match the C extractor exactly.

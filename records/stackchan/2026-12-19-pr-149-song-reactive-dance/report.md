@@ -1,0 +1,187 @@
+# StackChan PR #149 完整复核报告
+
+## 1. 目标与上下文
+
+- PR：https://github.com/m5stack/StackChan/pull/149
+- 标题：Add opt-in on-device music-reactive dance
+- 作者：buttaRahul（外部 fork，跨仓库 PR）
+- 状态：OPEN，0 评论、0 review、无 m5agent 历史回复；GitHub API `mergeable=false`,
+  `mergeable_state=dirty`
+- head：`3f4a975ea2fd950a664cb9407dcf68567bcade0a`，父提交 `28b9f0c8`
+  （main 已到 `1f49cfe8`）
+- 改动：23 个文件，+8174 / -1；新增 `firmware/main/stackchan/song/`、训练工具、
+  Kconfig/CMake/idf_component.yml、HAL 接入与 xiaozhi patch 的 mic tap。
+
+PR 声称：默认关闭且关闭时完全编译掉、不链接 esp-tflite-micro；开启后在 CoreS3 上检测音乐
+并跳舞，语音/安静环境不误触发；对话时暂停检测；boot self-test 验证特征逐位一致；新增约
+30 KB flash。
+
+## 2. 复核方法
+
+1. 拉取 PR head 与当前 main；用 `git merge-tree` 检查合并冲突；对比 PR 内层 patch 与 main
+   的 xiaozhi patch。
+2. 用 ESP-IDF v6.1 在相同依赖（xiaozhi v2.5.2、StackChan repos.json 组件）下构建
+   feature-off（默认）与 feature-on（`CONFIG_STACKCHAN_SONG_DETECTOR=y`,
+   `CONFIG_STACKCHAN_SONG_MIN_RMS=800`, `RECORD` 关闭）两套镜像；比较 app 大小与 ELF 符号。
+3. Host 编译 `song_features.cpp`，直接对 `song_test_vectors.h` 的 3 组 PCM/预期 int8
+   特征图做逐值比较。
+4. 上传合并镜像到本机 Device Service `stackchan` profile，分别创建 on/off 会话，采集
+   串口与截帧；观察 SongDet 自检、任务启动、系统状态；会话结束后删除（`purge=0`）。
+5. 静态核对触发阈值、modifier id 生命周期、依赖声明与文档数值。
+
+## 3. 发现
+
+### 3.1 合并冲突
+
+PR 分支父提交 `28b9f0c`，当前 main `1f49cfe` 已合入 #145 与 #140，均修改
+`firmware/patches/xiaozhi-esp32.patch`。`git merge-tree --write-tree main HEAD` 报该文件
+内容冲突。把 PR 新增的 `main/audio/audio_service.cc` 两段 hunk 单独提取并应用到
+“v2.5.2 + 当前 main patch” 的树，`git apply --check` 通过，说明冲突主要是合并补丁文本的
+hunk 上下文，rebase 后重生成 patch 即可，但仍需在更新后的音频路径上重跑验证。
+
+### 3.2 对话暂停未实现
+
+- `firmware/main/stackchan/song/song_detector.h:30` 声明 `void SetActive(bool active);`
+- `song_detector.cpp:86` 定义 `static std::atomic<bool> s_active{true};`，
+  `:219` 读取它决定是否跳过检测
+- 启用分支没有 `SetActive` 定义；全仓只在禁用分支的 no-op stub（`:41`）出现
+- PR patch 只在 `AudioInputTask` 加了 `song::Feed(...)`，没有在对话状态调用 `SetActive(false)`
+- 因此 PR 描述中的 “pauses while a voice conversation is active” 不成立；若外部调用还会
+  链接失败。
+
+### 3.3 Flash 成本
+
+- feature-off app：`3,779,168 B`
+- feature-on app：`4,082,464 B`
+- 增量：`303,296 B`（296.2 KiB）
+- ELF 内功能静态数据合计 `161,960 B`：
+  - `g_song_model` `26,312 B`
+  - `g_song_melfb` `32,896 B`
+  - `g_song_hann` `2,048 B`
+  - `g_song_tv_pcm_0/1/2` `96,000 B`
+  - `g_song_tv_feat_0/1/2` `4,704 B`
+- 其余约 `141 KB` 为链接进来的 TFLite-Micro/kernels/feature 代码。
+- `README.md:7` 与 `Kconfig.projbuild:1040` 写 `~30 KB`，与实际相差约 10 倍。
+- 测试向量被 `Start()->RunSelfTest()` 引用，不会被 `--gc-sections` 丢弃；若要压缩 flash，
+  应将自检向量改为 host 测试或缩减为一个短向量。
+
+### 3.4 依赖声明与关闭态
+
+- `idf_component.yml:131`：`espressif/esp-tflite-micro: "*"`，未固定版本。
+- PR 未更新 `firmware/dependencies.lock`；本地 configure 自动加入 `esp-tflite-micro`
+  1.4.4 并增加 25 行 lock。
+- feature-off 时 ELF 中 0 个 tflite 符号、SongDet 目标文件 `.text` 为 0，说明“不链接”成立；
+  但组件仍由 manifest 下载并编译为静态库（链接脚本中有 `LOAD`），所以 README 的
+  “not pulled in” 不准确，离线构建仍需该组件下载。
+
+### 3.5 自检向量的实际内容
+
+3 个内嵌 PCM 向量统计：
+
+| 向量 | 说明（生成器） | RMS | 峰值 | 虚拟设备模型结果 |
+| --- | --- | --- | --- | --- |
+| TV[0] | 440 Hz 单音 | 6951.0 | 9830 | other (conf 255/256) |
+| TV[1] | 220+880 Hz 和弦 | 6553.4 | 12636 | other (conf 255/256) |
+| TV[2] | `gen_device_features.py` 选的 MUSAN 音乐片段 | 3.4 | 13 | other (conf 255/256) |
+
+TV[2] 实际是近静音窗口（生成器取所选文件第 1–2 秒），所以自检没有音乐正样本；
+`RunSelfTest()` 又只打印结果不判失败，`Start()` 也忽略返回值。该自检能证明设备特征提取器与
+训练管线逐位一致，但不能证明模型能检出音乐。
+
+### 3.6 文档/工具不一致
+
+- `README.md:56`：写 “≥2 of the last 6 windows (≈3 s)”；代码
+  `song_detector.cpp:55-62` 是 `kVotesToFire=3`、`kVoteWin=6`、`kPeriodMs=500 ms`。
+- `Kconfig.projbuild:1063` 把 SFEAT 窗口描述成 “1-second window”；实际 ring 是 1 s
+  窗口每 500 ms 评估一次。
+- `rec_parse.py:6-7` 兜底 `scale=0.06207883730530739, zp=-14`，随附模型头实际是
+  `SONG_IN_SCALE 0.057892151177, SONG_IN_ZP 28`；省略参数时会静默错误反量化。
+- `song_features.h` 注释引用不存在的 `ml/song-detector/scripts/gen_device_features.py`。
+
+### 3.7 modifier id 复用风险
+
+`PollDanceTrigger()`（`song_detector.cpp:288-290`）用 `static int s_auto_dance_id` 记住
+`ObjectPool::create()` 返回的槽位索引，下次触发前无校验地 `removeModifier(s_auto_dance_id)`。
+`stackchan/utils/object_pool.h` 的 `create()` 采用空闲列表立即复用 id，且部分 app
+（如 `app_setup/workers/connectivity.cpp:285`、`app_espnow_ctrl.cpp:85`）会
+`clearModifiers()`。自上次自动跳舞后池被清空或槽位被新 modifier 复用（如 SpeakingModifier、
+BlinkModifier）时，下一次触发会删掉无关 modifier。建议不持久保存裸 id，或在删除前按对象
+类型/身份校验，或保证只在同一池生命周期内复用。
+
+### 3.8 其他次要项
+
+- `Start()` 中 `RunSelfTest()` 失败不阻止启动，也不释放已分配的部分 buffer。
+- 关闭态 `song_detector.cpp` / `song_features.cpp` 仍生成空对象文件（正常）。
+- `song_model_data.h` 注释为 `train.py` 生成，而 README 称交付模型经过 `finetune_dev.py`
+  设备音频微调；来源注释与说明不一致（未确认是否影响模型版本）。
+
+## 4. 构建、host test 与虚拟设备结果
+
+### 4.1 Host-level test
+
+`code/` 中的 harness 在 macOS 用 `g++ -O2` 编译 `song_features.cpp`（shim 仅提供
+`CONFIG_STACKCHAN_SONG_DETECTOR=1` 与 `heap_caps_malloc -> malloc`），使用 PR 自带
+`song_features_data.h` 与 `song_test_vectors.h`：
+
+```text
+TV[0] maxdiff=0 ndiff=0/1568
+TV[1] maxdiff=0 ndiff=0/1568
+TV[2] maxdiff=0 ndiff=0/1568
+```
+
+即设备端 C 特征提取器对 3 个预期 int8 图完全一致。
+
+### 4.2 固件构建
+
+- off：PASS，2757/2757，app `3,779,168 B`
+- on：PASS，2757/2757，app `4,082,464 B`
+- 两次均生成 16 MiB merged 镜像（`12,857,054 B`），
+  sha256 见 `evidence/build.txt`
+- ESP-IDF v6.1 + xiaozhi v2.5.2 + esp-tflite-micro 1.4.4；PR 自带 xiaozhi patch
+  可干净应用到 v2.5.2。
+
+### 4.3 虚拟设备
+
+`stackchan` profile（esp32sim，`m5stack-stackchan`，320x240，peripheral simulated，
+service feature `atom-stackchan-microphone-load`）两个镜像都跑到 Launcher，无 Guru/panic。
+
+Feature-on 启动串口：
+
+```text
+I (1534) SongDet: starting song detector (min_rms=800)
+I (1534) SongDet: interpreter ready: arena used=15512 B
+I (1584) SongDet: TV[0] feat int8 maxdiff=0 ndiff=0/1568 -> other (conf 255/256)
+I (1624) SongDet: TV[1] feat int8 maxdiff=0 ndiff=0/1568 -> other (conf 255/256)
+I (1674) SongDet: TV[2] feat int8 maxdiff=0 ndiff=0/1568 -> other (conf 255/256)
+I (1674) SongDet: detector task running on core 1
+```
+
+`Interpreter` 实际只用了 15,512 B arena（预留 64 KiB PSRAM）；启动后 10/20/30 s 的
+`SystemInfo: free sram: 133203 minimal sram: 67424` 保持一致，未见崩溃或 SRAM 下降。
+
+UI 流程：欢迎页 → Skip → AI.AGENT 启动卡片；点击 AI.AGENT 卡片后进入 APP SETUP 页面
+（未绑定/未配置应用），不会启动 xiaozhi 的 `AudioInputTask`，因此无法在虚拟设备上走
+`mic -> song::Feed -> 特征 -> 投票 -> DanceModifier` 完整闭环。Feature-off 镜像相同流程，
+串口无任何 SongDet 日志。
+
+## 5. 判定与建议
+
+作者需要在合并前处理：
+
+1. Rebase 到当前 main，解决并重生成 `firmware/patches/xiaozhi-esp32.patch`，在 #145 后的
+   音频路径重验。
+2. 实现对话期间暂停（定义并调用 `SetActive`，在 xiaozhi 会话/播放状态合适的入口切换），
+   或删除该声明/说明。
+3. 更新 README/Kconfig 的 flash 成本（约 300 KB）与投票阈值/周期描述。
+4. 固定 `esp-tflite-micro` 版本并提交 `dependencies.lock`；说明关闭态仍会下载/编译该组件。
+5. 修正或移除 `s_auto_dance_id` 裸槽位 id 的跨生命周期使用。
+6. 修正 `rec_parse.py` 兜底 scale/zp，并考虑把自检 TV[2] 换成真正的音乐窗口或缩短自检向量。
+
+## 6. 未覆盖项
+
+- 物理 CoreS3/StackChan：`NOT RUN`（无实机验证）
+- 真实音乐检测、语音/安静房间误触发、跳舞/音符叠层：`NOT RUN`
+- xiaozhi `AudioInputTask` 中的 `Feed()` 实测与对话暂停/资源争用：`NOT RUN`
+- MUSAN 训练与 `gen_device_features.py` 复现：`NOT RUN`
+- MUSAN CC BY 4.0 署名/嵌入片段合规性：`NOT REVIEWED`
+- 未改作者仓库、未 push 上游分支、未关闭 PR。
