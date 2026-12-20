@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-20",
+  "kind": "issue",
+  "overall_status": "PASS",
+  "title": "m5stack/esphome-yaml #151 AW9523BComponent input_ compile failure root cause and compatibility verification",
+  "source": {
+    "issue": "https://github.com/m5stack/esphome-yaml/issues/151",
+    "reply": "",
+    "pull_request": "",
+    "repository": "m5stack/esphome-yaml",
+    "base_commit": "5aee91f68bcb5fb11a54a77591eb620708b1d616",
+    "external_component_branch_head": "b71965a782ff3c52e6873ea10169212400b3d158",
+    "external_component_pinned_compatible": "e089874e737a3450c63f8a9ea9349a00c8d6022a"
+  },
+  "hardware": {},
+  "firmware": {
+    "test_2026_11_3_branch_head": {
+      "status": "FAIL",
+      "error": "aw9523b.cpp:173-174: no member named 'input_'"
+    },
+    "test_2026_12_1_branch_head": {
+      "status": "PASS",
+      "factory_bin_size": 267056,
+      "factory_bin_sha256": "2aea643b9b33f431a5e230cd8ebc2b38393acfcf46e3ea738b2bc8419e145b55",
+      "ram_used_bytes": 47356,
+      "ram_total_bytes": 341760,
+      "flash_used_bytes": 201400,
+      "flash_total_bytes": 1835008
+    },
+    "test_2026_11_3_pinned_e089874e": {
+      "status": "PASS",
+      "factory_bin_size": 281568,
+      "factory_bin_sha256": "1e9d6930cf4439eaecdf600a28d11fe8fa4d55090923f7f70e2a839cc1ff9af6",
+      "ram_used_bytes": 46327,
+      "ram_total_bytes": 341760,
+      "flash_used_bytes": 215915,
+      "flash_total_bytes": 1835008
+    }
+  },
+  "execution": {
+    "environment": "macOS arm64 host; ESPHome 2026.11.3 Python 3.13 venv (ESP-IDF 5.5.6) and ESPHome 2026.12.1 Python 3.13 venv (ESP-IDF 6.1.1); ESP32-S3 target",
+    "captured_at": "2026-12-20T16:51:39Z/2026-12-20T17:00:00Z"
+  },
+  "checks": [
+    {
+      "name": "esphome compile minimal AW9523B config (ESPHome 2026.11.3, feat-aw9523b HEAD b71965a7)",
+      "status": "FAIL",
+      "detail": "exit 1; aw9523b.cpp:173:9 and 174:9 error: class AW9523BComponent has no member named input_; exact same error as issue",
+      "evidence": ["evidence/compile-2026.11.3-fail.txt"]
+    },
+    {
+      "name": "esphome compile minimal AW9523B config (ESPHome 2026.12.1, feat-aw9523b HEAD b71965a7)",
+      "status": "PASS",
+      "detail": "exit 0; Successfully compiled program; RAM 13.9%, Flash 11.0%; firmware.factory.bin 267,056 B",
+      "evidence": ["evidence/compile-2026.12.1-pass.txt"]
+    },
+    {
+      "name": "esphome compile minimal AW9523B config (ESPHome 2026.11.3, pinned e089874e full SHA)",
+      "status": "PASS",
+      "detail": "exit 0; Successfully compiled program; RAM 13.6%, Flash 11.8%; firmware.factory.bin 281,568 B",
+      "evidence": ["evidence/compile-2026.11.3-pinned-pass.txt"]
+    },
+    {
+      "name": "gpio_expander API comparison 2026.11.3 vs 2026.12.1",
+      "status": "PASS",
+      "detail": "2026.12.1 CachedGpioExpanderComponent inherits GpioExpanderInputs providing input_[]; 2026.11.3 version inherits legacy CachedGpioExpander without input_",
+      "evidence": ["evidence/source-analysis.txt"]
+    },
+    {
+      "name": "virtual-device validation",
+      "status": "NOT RUN",
+      "detail": "Compile-time failure produces no firmware artifact; runtime behavior out of scope",
+      "evidence": []
+    },
+    {
+      "name": "hardware validation",
+      "status": "NOT RUN",
+      "detail": "No hardware flashing or AW9523B peripheral behavior verification",
+      "evidence": []
+    }
+  ],
+  "evidence": [
+    "evidence/compile-2026.11.3-fail.txt",
+    "evidence/compile-2026.12.1-pass.txt",
+    "evidence/compile-2026.11.3-pinned-pass.txt",
+    "evidence/source-analysis.txt",
+    "evidence/issue-151.txt",
+    "evidence/SHA256SUMS",
+    "code/test.yaml",
+    "code/test-pinned.yaml",
+    "code/repro.md"
+  ],
+  "notes": [
+    "Read-only issue handling; no upstream push, close, or repository modification.",
+    "The issue reporter's full heating1 YAML was not provided; repro uses a minimal config exercising the same external component and AW9523B input pin.",
+    "Short SHA e089874e is rejected by external_components git fetch; full 40-char SHA is required.",
+    "Host-level build verification only; not hardware or virtual-device validation."
+  ]
+}

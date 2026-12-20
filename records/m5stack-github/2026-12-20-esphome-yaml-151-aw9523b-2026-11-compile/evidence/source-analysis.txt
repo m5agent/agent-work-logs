@@ -1,0 +1,55 @@
+Issue: m5stack/esphome-yaml#151 (OPEN, 0 comments at read time, author jimwsmith, created 2026-12-20T16:51:39Z)
+Error reported by author (ESPHome 2026.11.3):
+  aw9523b.cpp:173:9: error: 'class esphome::aw9523b::AW9523BComponent' has no member named 'input_'
+  aw9523b.cpp:174:9: error: 'class esphome::aw9523b::AW9523BComponent' has no member named 'input_'
+
+External component branch history:
+  b71965a782ff3c52e6873ea10169212400b3d158  2026-12-17  [aw9523b] Adapt to ESPHome 2026.12.0
+  e089874e737a3450c63f8a9ea9349a00c8d6022a  2026-11-18  feat: update aw9523b io expander component
+  6ce1cfa0                                  2026-10-19  Initial commit of aw9523b
+
+m5stack/esphome@b71965a7 esphome/components/aw9523b/aw9523b.cpp:164-179:
+  bool AW9523BComponent::read_inputs_() {
+    uint8_t p0;
+    uint8_t p1;
+    if (!this->read_byte(AW9523B_INPUT_P0, &p0) || !this->read_byte(AW9523B_INPUT_P1, &p1)) {
+      this->status_set_warning(LOG_STR("Failed to read input registers"));
+      return false;
+    }
+    this->input_[0] = p0;   // line 173
+    this->input_[1] = p1;   // line 174
+    this->set_pin_cache_valid_();
+    this->status_clear_warning();
+    return true;
+  }
+
+m5stack/esphome@b71965a7 aw9523b.h:
+  class AW9523BComponent final : public gpio_expander::CachedGpioExpanderComponent<uint8_t, 16>,
+                                 public i2c::I2CDevice
+  (no input_ member declared in AW9523BComponent)
+
+ESPHome 2026.12.1 gpio_expander/cached_gpio.h:
+  template<typename Base> class GpioExpanderInputs : public Base {
+   protected:
+    bool digital_read_cache(pin_t pin) override {
+      return this->input_[pin / BANK_SIZE] & (bank_t(1) << (pin % BANK_SIZE));
+    }
+    bank_t input_[BANKS]{};
+  };
+  cached_gpio_component.h:
+    template<typename T, uint16_t N>
+    class CachedGpioExpanderComponent : public InterruptExpanderComponent,
+                                        public GpioExpanderInputs<CachedGpioExpanderBase<T, N>>
+
+ESPHome 2026.11.3 gpio_expander/cached_gpio_component.h:
+  template<typename T, uint16_t N>
+  class CachedGpioExpanderComponent : public InterruptExpanderComponent,
+                                      public CachedGpioExpander<T, N>
+  ESPHome 2026.11.3 gpio_expander/cached_gpio.h:
+    no GpioExpanderInputs class and no input_ member
+
+Conclusion:
+  feat-aw9523b HEAD b71965a7 was migrated to the ESPHome 2026.12.0 gpio_expander API
+  (GpioExpanderInputs::input_[]). ESPHome 2026.11.3 does not provide input_, producing the
+  exact compile error. The last commit on the branch compatible with 2026.11.3 is e089874e
+  (uses input_mask_ and legacy CachedGpioExpander).

@@ -1,0 +1,36 @@
+esphome 2026.11.3
+I have tried esphome clean-all compile afterwards gives same error
+
+Compile error below
+FAILED: esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/aw9523b/aw9523b.cpp.obj
+C:\Users\jim\AppData\Local\esphome\Cache\idf\tools\xtensa-esp-elf\esp-14.2.0_20260121\xtensa-esp-elf\bin\xtensa-esp32s3-elf-g++.exe @esp-idf\src\CMakeFiles\__idf_src.dir\esphome\components\aw9523b\aw9523b.cpp.obj.rsp -MD -MT esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/aw9523b/aw9523b.cpp.obj -MF esp-idf\src\CMakeFiles\__idf_src.dir\esphome\components\aw9523b\aw9523b.cpp.obj.d -o esp-idf/src/CMakeFiles/__idf_src.dir/esphome/components/aw9523b/aw9523b.cpp.obj -c C:/EsphomeTemp/heating1/src/esphome/components/aw9523b/aw9523b.cpp
+C:/EsphomeTemp/heating1/src/esphome/components/aw9523b/aw9523b.cpp: In member function 'bool esphome::aw9523b::AW9523BComponent::read_inputs_()':
+C:/EsphomeTemp/heating1/src/esphome/components/aw9523b/aw9523b.cpp:173:9: error: 'class esphome::aw9523b::AW9523BComponent' has no member named 'input_'
+  173 |   this->input_[0] = p0;
+      |         ^~~~~~
+C:/EsphomeTemp/heating1/src/esphome/components/aw9523b/aw9523b.cpp:174:9: error: 'class esphome::aw9523b::AW9523BComponent' has no member named 'input_'
+  174 |   this->input_[1] = p1;
+      |         ^~~~~~
+[1646/1814] Generating esp-idf/esp_system/ld/sections.ld
+ninja: build stopped: subcommand failed.
+ERROR ninja all size failed with exit code 1
+
+
+Here is the offending section of code:
+
+bool AW9523BComponent::read_inputs_() {
+  uint8_t p0;
+  uint8_t p1;
+  // Two separate transactions: the chip only releases INTN once both ports have been read.
+  if (!this->read_byte(AW9523B_INPUT_P0, &p0) || !this->read_byte(AW9523B_INPUT_P1, &p1)) {
+    this->status_set_warning(LOG_STR("Failed to read input registers"));
+    return false;
+  }
+
+  this->input_[0] = p0;
+  this->input_[1] = p1;
+  // Both ports were refreshed by this read, so every bank is up to date.
+  this->set_pin_cache_valid_();
+  this->status_clear_warning();
+  return true;
+}

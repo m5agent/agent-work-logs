@@ -1,0 +1,30 @@
+esphome:
+  name: aw9523b-test
+
+esp32:
+  board: esp32-s3-devkitc-1
+  framework:
+    type: esp-idf
+
+external_components:
+  - source: github://m5stack/esphome@feat-aw9523b
+    components: [aw9523b]
+    refresh: 0s
+
+i2c:
+  sda: GPIO12
+  scl: GPIO11
+  scan: true
+
+aw9523b:
+  id: aw9523b_hub
+
+binary_sensor:
+  - platform: gpio
+    name: "AW9523B Input"
+    pin:
+      aw9523b_id: aw9523b_hub
+      number: 0
+      mode:
+        input: true
+      inverted: true
