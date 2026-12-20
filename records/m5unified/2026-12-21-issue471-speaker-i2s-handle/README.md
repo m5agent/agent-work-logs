@@ -50,6 +50,12 @@ ping-pong 路径：播放任务释放缓冲区时回调重新填充并再次入�
 - `evidence/source-facts.txt`：源码位置与上下文摘录
 - `evidence/issue-thread.md`：条目元数据与作者诉求
 - `evidence/session-summary.json`：虚拟设备会话摘要
+- `evidence/reply.md`：已发布的 GitHub 回复原文
+
+## 已发布回复
+
+- <https://github.com/m5stack/M5Unified/issues/471#issuecomment-7892971012>（1 条，英文；Issue 仍 `OPEN`，未关闭、未 push 上游、未改他人仓库）
+- 回复中引用的公开记录：commit `2147929603fa7d96216e0667910ae05b46bb4d56`；回复原文见 `evidence/reply.md`
 
 ## 未覆盖项
 
