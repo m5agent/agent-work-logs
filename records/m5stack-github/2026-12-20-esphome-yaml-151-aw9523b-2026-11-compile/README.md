@@ -4,6 +4,7 @@
 - 结果：`PASS`（host-level build verification：ESPHome 2026.11.3 复现同款失败；2026.12.1 或固定旧 commit 后编译通过；实机与虚拟设备 `NOT RUN`）
 - 工作类型：`issue`
 - 问题来源：<https://github.com/m5stack/esphome-yaml/issues/151>
+- 回复：<https://github.com/m5stack/esphome-yaml/issues/151#issuecomment-7890804344>
 - 源码版本：`m5stack/esphome-yaml` @ `5aee91f68bcb5fb11a54a77591eb620708b1d616`；外部组件 `m5stack/esphome@feat-aw9523b` @ `b71965a782ff3c52e6873ea10169212400b3d158`
 - 环境：macOS arm64 主机；ESPHome `2026.11.3` 本地 Python 3.13 venv（ESP-IDF 5.5.6）与 ESPHome `2026.12.1` 本地 Python 3.13 venv（ESP-IDF 6.1.1）；ESP32-S3 目标；最小 AW9523B 配置
 
