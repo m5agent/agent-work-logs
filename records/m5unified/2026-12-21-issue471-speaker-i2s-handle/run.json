@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-21",
+  "timezone": "Asia/Shanghai",
+  "kind": "issue",
+  "overall_status": "PASS",
+  "title": "M5Unified #471 Speaker_Class _spk_i2s_handle access request: internal handle and callback streaming API",
+  "source": {
+    "repository": "m5stack/M5Unified",
+    "issue": "https://github.com/m5stack/M5Unified/issues/471",
+    "issue_author": "tobozo",
+    "state": "OPEN",
+    "language": "en",
+    "created_at": "2026-12-20T19:14:40Z",
+    "referenced_commit": "f1a571ffcd63816153c429d3d3711f63ff7e9334",
+    "reply_comment": null,
+    "replied_at": null
+  },
+  "hardware": {
+    "status": "NOT RUN",
+    "reason": "No physical M5Tab5 was used; T-HMI-C64 audio/acoustic behavior was not validated."
+  },
+  "firmware": {
+    "board": "M5Tab5",
+    "device_id": "tab5",
+    "fqbn": "esp32:esp32:m5stack_tab5",
+    "core": "esp32:esp32 3.3.13",
+    "m5unified_commit": "f1a571ffcd63816153c429d3d3711f63ff7e9334",
+    "m5gfx_version": "0.3.1",
+    "m5gfx_commit": "fcb8c97",
+    "probe": {
+      "app_size_bytes": 582592,
+      "merged_size_bytes": 16777216,
+      "merged_sha256": "43350ec176297c619ccb70fa965007470334a206df79dcf88660d2bbbfb824ed"
+    }
+  },
+  "execution": {
+    "environment": "macOS arm64; arduino-cli 1.6.0; local Device Service (internal test endpoint, not published); esp32sim Tab5 profile, runtime=esp32sim",
+    "commands": [
+      "arduino-cli compile --fqbn esp32:esp32:m5stack_tab5 --libraries <libs> --build-path <build> --output-dir <out> <sketch>",
+      "POST /api/v1/artifacts (16 MiB merged image)",
+      "POST /api/v1/firmware (device_id=tab5, kind=merged)",
+      "POST /api/v1/sessions (device_id=tab5, runtime=esp32sim)",
+      "GET /api/v1/sessions/{id}/serial",
+      "DELETE /api/v1/sessions/{id}?purge=0"
+    ],
+    "session_id": "057d3e968147468782ebf4910a707750",
+    "runtime_commit": "3266dad3a5a506ff530ff2752d913a9bff5560ca",
+    "verified_at": "2026-12-20T19:19:45Z"
+  },
+  "checks": [
+    {
+      "layer": "code",
+      "status": "PASS",
+      "detail": "At f1a571f, _spk_i2s_handle is a file-scope static array in namespace m5 at Speaker_Class.inl:87; Speaker_Class.inl is compiled only as part of M5Unified.cpp (line 63). _setup_i2s creates/configures the channel, the playback task writes it, and end() uninstalls/deletes it at Speaker_Class.inl:1234."
+    },
+    {
+      "layer": "build",
+      "status": "PASS",
+      "detail": "Callback ping-pong sketch built for esp32:esp32:m5stack_tab5 with M5Unified f1a571f and M5GFX 0.3.1; app 582,592 bytes; merged image SHA-256 43350ec176297c619ccb70fa965007470334a206df79dcf88660d2bbbfb824ed."
+    },
+    {
+      "layer": "build_negative_probe",
+      "status": "PASS",
+      "detail": "Sketch accessing M5.Speaker._spk_i2s_handle[0] fails to compile as expected: class m5::Speaker_Class has no member named '_spk_i2s_handle'."
+    },
+    {
+      "layer": "virtual-device",
+      "status": "PASS",
+      "detail": "On tab5 esp32sim, two 1024-sample int16 44.1 kHz buffers on channel 0 with setBufferReleaseCallback()+playRaw() ran for 3 s: 129 release callbacks, 129 successful re-queues, 0 failures, max isPlaying(0)=2; expected 129.2 buffers at 44.1 kHz."
+    },
+    {
+      "layer": "hardware",
+      "status": "NOT RUN",
+      "detail": "No physical Tab5; acoustic output and T-HMI-C64 timing not measured."
+    },
+    {
+      "layer": "pcm_capture",
+      "status": "NOT RUN",
+      "detail": "Tab5 speaker_capture requires the exact admitted UserDemo flash hash; custom probe PCM was not captured."
+    }
+  ],
+  "evidence": [
+    "evidence/serial.txt",
+    "evidence/builds.txt",
+    "evidence/source-facts.txt",
+    "evidence/issue-thread.md",
+    "evidence/session-summary.json",
+    "code/pingpong.ino",
+    "code/privateprobe.ino"
+  ],
+  "notes": [
+    "Issue is English; reply is English and cites this public record by full commit permalink.",
+    "Issue stays OPEN; no upstream push and no other repository modification.",
+    "Virtual test validates guest-side callback/queueing behavior only; no acoustic or analog claim is made."
+  ]
+}

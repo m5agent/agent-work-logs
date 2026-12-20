@@ -1,0 +1,39 @@
+# Build environment (captured 2026-12-20 UTC / 2026-12-21 CST)
+
+host: macOS arm64
+arduino-cli: 1.6.0
+platform: esp32:esp32 3.3.13
+FQBN: esp32:esp32:m5stack_tab5
+libraries:
+  M5Unified: f1a571ffcd63816153c429d3d3711f63ff7e9334 (develop)
+  M5GFX: 0.3.1 @ fcb8c97
+
+Compile command pattern:
+  arduino-cli compile --fqbn esp32:esp32:m5stack_tab5 --libraries <libs> \
+    --build-path <build> --output-dir <out> <sketch>
+
+1) Negative compile probe (code/privateprobe.ino)
+   Source line: auto h = M5.Speaker._spk_i2s_handle[0];
+   Result: FAIL (expected)
+   Error:
+   error: 'class m5::Speaker_Class' has no member named '_spk_i2s_handle'
+
+2) Streaming probe (code/pingpong.ino)
+   Result: PASS
+   Sketch uses 582592 bytes (8%) of program storage space.
+   Global variables use 30152 bytes (9%) of dynamic memory.
+   app bin: 582864 bytes
+   merged 16 MiB image SHA-256:
+     43350ec176297c619ccb70fa965007470334a206df79dcf88660d2bbbfb824ed
+
+Virtual-device session (local Device Service, internal endpoint not published):
+  device_id=tab5, runtime=esp32sim, board=m5stack-tab5-auto
+  runtime commit=3266dad3a5a506ff530ff2752d913a9bff5560ca
+  firmware kind=merged (16 MiB)
+  serial bytes=647
+  markers:
+    CFG pin=26 bck=27 ws=29 mck=30 rate=48000 stereo=0 i2s=0
+    PINGPONG_START a=1 b=1 playing=2
+    PINGPONG_DONE cb=129 bad=0 qok=129 qfail=0 ch=0 first=1291 last=4262 maxp=2 playing=2
+    PINGPONG_END ms=4278
+  Session stopped after capture; session summary recorded in session-summary.json.

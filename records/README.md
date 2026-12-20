@@ -18,6 +18,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
+| 2026-12-21 | M5Unified | #471 Speaker_Class `_spk_i2s_handle` 访问请求与回调式流式接口 | `PASS`（virtual-device validation + code-level verification；hardware NOT RUN） | [记录](m5unified/2026-12-21-issue471-speaker-i2s-handle/README.md) |
 | 2026-12-20 | esphome-yaml | #151 AW9523BComponent `input_` 编译失败 | `PASS`（host-level build verification：2026.11.3 复现同款失败；2026.12.1 或固定 e089874e 通过；实机与虚拟设备 NOT RUN） | [记录](m5stack-github/2026-12-20-esphome-yaml-151-aw9523b-2026-11-compile/README.md) |
 | 2026-12-19 | StackChan | #149 可选设备端音乐感应跳舞 | `PARTIAL`（build + host-level test + virtual-device validation；真机与完整检测闭环 `NOT RUN`） | [记录](stackchan/2026-12-19-pr-149-song-reactive-dance/README.md) |
 | 2026-12-18 | M5Stack 企业知识库 | 原件交付、证据查询与恢复 | PARTIAL（793 份原件双协议一致，CoreS3 virtual-device validation 通过，部分手册仅有线索） | [记录](m5stack-knowledge-base/2026-12-18-service-pilot/README.md) |
