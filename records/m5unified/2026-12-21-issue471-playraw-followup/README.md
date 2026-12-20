@@ -52,3 +52,8 @@
 - T-HMI-C64 实际工程与作者 `playAudio()`/`playRaw()` 调用代码：`NOT RUN`。
 - 虚拟 Tab5 的 PCM 抓取与声学输出：`NOT RUN`；自定义 sketch 的 `speaker_capture` 受准入哈希限制，
   本轮只验证 guest 侧回调节奏与长度语义，不声明音质或实际爆音复现。
+
+## 已发布回复
+
+- <https://github.com/m5stack/M5Unified/issues/471#issuecomment-7895137289>（1 条，英文；只回答本次 `playRaw()` 噪声新增问题；Issue 仍 `OPEN`，未关闭、未 push 上游、未改他人仓库）
+- 回复中引用的公开记录：commit `dfc0aa7cdbfcb1be816abefc51e3c18a528e68e5`；回复原文见 `evidence/reply.md`
