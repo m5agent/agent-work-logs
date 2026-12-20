@@ -43,4 +43,5 @@
 
 ## 已发布回复
 
-- 待发布（发布后回填真实链接与时间戳）。
+- <https://github.com/m5stack/M5Unified/issues/471#issuecomment-7895359708>（1 条，英文；只回答本次直接写入新增问题；Issue 仍 `OPEN`，未关闭、未 push 上游、未改他人仓库）
+- 回复中引用的公开记录：commit `e268e29321770f694b3bcba823e46f5b46f45662`；回复原文见 `evidence/reply.md`
