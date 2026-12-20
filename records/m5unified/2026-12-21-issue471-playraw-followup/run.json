@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-21",
+  "timezone": "Asia/Shanghai",
+  "kind": "issue",
+  "overall_status": "PARTIAL",
+  "title": "M5Unified #471 playRaw follow-up: callback streaming contract and array_len units",
+  "source": {
+    "repository": "m5stack/M5Unified",
+    "issue": "https://github.com/m5stack/M5Unified/issues/471",
+    "issue_author": "tobozo",
+    "state": "OPEN",
+    "language": "en",
+    "prior_reply_comment": "https://github.com/m5stack/M5Unified/issues/471#issuecomment-7892971012",
+    "referenced_commit": "f1a571ffcd63816153c429d3d3711f63ff7e9334"
+  },
+  "hardware": {
+    "status": "NOT RUN",
+    "reason": "No physical M5Tab5 or T-HMI-C64 hardware run; acoustic geiger-counter symptom not reproduced."
+  },
+  "firmware": {
+    "board": "M5Tab5",
+    "device_id": "tab5",
+    "fqbn": "esp32:esp32:m5stack_tab5",
+    "core": "esp32:esp32 3.3.13",
+    "m5unified_commit": "f1a571ffcd63816153c429d3d3711f63ff7e9334",
+    "m5gfx_version": "0.3.1",
+    "probe": {
+      "app_size_bytes": 583568,
+      "merged_size_bytes": 16777216,
+      "merged_sha256": "b15612d653bb069343b12387dfe16547c1b133f6b805d6fb818f3a7fa6bcb38d"
+    }
+  },
+  "execution": {
+    "environment": "macOS arm64; arduino-cli 1.6.0; local Device Service (internal test endpoint, not published); esp32sim Tab5 profile, runtime=esp32sim",
+    "runtime_commit": "3266dad3a5a506ff530ff2752d913a9bff5560ca",
+    "session_id": "ed0504e4cc8a4262b4fe76a5fa49be9f"
+  },
+  "checks": [
+    {
+      "layer": "code",
+      "status": "PASS",
+      "detail": "At f1a571f (same contract in 0.3.1), playRaw int16 array_len is an element count; _queue_raw stores the caller pointer; setBufferReleaseCallback defines per-request pointer release; _spk_i2s_write passes bytes to i2s_channel_write."
+    },
+    {
+      "layer": "build",
+      "status": "PASS",
+      "detail": "lengthprobe sketch built for esp32:esp32:m5stack_tab5 with M5Unified f1a571f and M5GFX 0.3.1; merged SHA-256 b15612d653bb069343b12387dfe16547c1b133f6b805d6fb818f3a7fa6bcb38d."
+    },
+    {
+      "layer": "virtual-device",
+      "status": "PASS",
+      "detail": "Tab5 esp32sim: 30 release callbacks and 29 successful re-queues per phase, bad=0, qfail=0. Average release interval was 23237 us for array_len=1024, 46475 us for array_len=2048, and 23237 us again for 1024; expected 23.22 ms and 46.44 ms at 44.1 kHz."
+    },
+    {
+      "layer": "pcm_capture",
+      "status": "NOT RUN",
+      "detail": "Tab5 speaker_capture requires an exact admitted firmware hash; no PCM capture for this custom probe."
+    },
+    {
+      "layer": "hardware",
+      "status": "NOT RUN",
+      "detail": "T-HMI-C64 loop and physical Tab5 acoustic output were not run."
+    }
+  ],
+  "evidence": [
+    "evidence/serial.txt",
+    "evidence/builds.txt",
+    "evidence/source-facts.txt",
+    "evidence/issue-thread.md",
+    "evidence/reply.md",
+    "code/lengthprobe.ino"
+  ],
+  "notes": [
+    "Issue stays OPEN; no upstream push and no other repository modification.",
+    "This follow-up answers only the new playRaw glitch question and does not repeat the prior handle-privacy reply."
+  ]
+}

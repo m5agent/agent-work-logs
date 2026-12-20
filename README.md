@@ -898,3 +898,4 @@ agent-work-logs/
 - [M5Unified PR #467 std::math review](records/m5unified/2026-12-17-pr-467-std-math/README.md) · 2026-12-17 · PARTIAL
 - [M5Unified PR #470 M5Roller72 board support review](records/m5unified/2026-12-18-pr-470-m5roller72/README.md) · 2026-12-18 · PARTIAL
 - [StackFlow issue #27 JSON string/unescape/base64 reproduction](records/m5stack-github/2026-12-20-stackflow-27-json-unescape-base64/README.md) · 2026-12-20 · PARTIAL
+- [M5Unified #471 playRaw follow-up](records/m5unified/2026-12-21-issue471-playraw-followup/README.md) · 2026-12-21 · PARTIAL

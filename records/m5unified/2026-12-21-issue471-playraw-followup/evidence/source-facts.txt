@@ -1,0 +1,27 @@
+# Source facts at m5stack/M5Unified@f1a571ffcd63816153c429d3d3711f63ff7e9334
+# (identical playRaw/callback contract in 0.3.1 fb20bf98cf)
+
+src/utility/Speaker_Class.hpp:244
+  /// @param array_len Number of data array elements.
+
+src/utility/Speaker_Class.hpp:250-253
+  /// @attention For data generated at runtime, two buffers used alternately are enough if the next one is filled only after the previous one is released, as reported by setBufferReleaseCallback(). Without it use three buffers in sequence (or, with a single producer and no stop() or stop_current_sound in between, wait for isPlaying(channel) to drop below 2 before refilling).
+  /// @return true if queued. With an explicit channel a normal task waits for a slot; false includes an infinite request ahead, no free automatic channel, startup failure, or nothing to play. A queued request is reported by setBufferReleaseCallback() unless discarded first.
+  /// @attention If noise is present in the output sounds, consider increasing the priority of the task that generates the data.
+  bool playRaw(const int16_t* raw_data, size_t array_len, uint32_t sample_rate = 44100, bool stereo = false, uint32_t repeat = 1, int channel = -1, bool stop_current_sound = false)
+
+src/utility/Speaker_Class.hpp:119-150
+  setBufferReleaseCallback contract:
+  - called when the playback task has finished reading the buffer of a request;
+  - from then on the caller may overwrite or free that request's memory;
+  - notice is per request, not per memory region (same pointer queued twice is still in use until both are released);
+  - called from the playback task, keep it short, never block, never call begin()/end();
+  - play*() may be called from within the callback and does not wait;
+  - delivery can arrive after isPlaying() has dropped: track buffers by pointer.
+
+src/utility/Speaker_Class.inl:1400-1416
+  _queue_raw stores the caller's pointer and array_len in wav_info_t; it does not copy samples.
+
+src/utility/Speaker_Class.inl:98-100
+  _spk_i2s_write(port, buf, len, ...) calls i2s_channel_write, whose length is bytes;
+  playRaw's array_len is an element count.
