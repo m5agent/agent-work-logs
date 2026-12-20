@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-21",
+  "timezone": "Asia/Shanghai",
+  "kind": "issue",
+  "overall_status": "REVIEW",
+  "title": "M5Unified #471 direct i2s_channel_write ownership follow-up",
+  "source": {
+    "repository": "m5stack/M5Unified",
+    "issue": "https://github.com/m5stack/M5Unified/issues/471",
+    "issue_author": "tobozo",
+    "state": "OPEN",
+    "language": "en",
+    "referenced_commit": "f1a571ffcd63816153c429d3d3711f63ff7e9334",
+    "prior_replies": [
+      "https://github.com/m5stack/M5Unified/issues/471#issuecomment-7892971012",
+      "https://github.com/m5stack/M5Unified/issues/471#issuecomment-7895137289"
+    ]
+  },
+  "hardware": {
+    "status": "NOT RUN",
+    "reason": "No physical Tab5 run; T-HMI-C64 timing loop not run."
+  },
+  "firmware": {
+    "m5unified_commit": "f1a571ffcd63816153c429d3d3711f63ff7e9334"
+  },
+  "execution": {
+    "environment": "source inspection of m5stack/M5Unified at f1a571f; local Device Service queried for Tab5 profile availability only"
+  },
+  "checks": [
+    {
+      "layer": "code",
+      "status": "PASS",
+      "detail": "Direct i2s_channel_write with one exclusive writer needs no app ping-pong buffers; begin() spawns spk_task which writes dma_buf_count+1 zero buffers before parking; end() deletes channel and next begin() recreates it; raw handle is not lifecycle-safe."
+    },
+    {
+      "layer": "virtual-device",
+      "status": "NOT RUN",
+      "detail": "No new virtual-device probe this round; question is an API ownership contract and a single run cannot prove absence of a lifecycle race."
+    },
+    {
+      "layer": "hardware",
+      "status": "NOT RUN",
+      "detail": "T-HMI-C64 loop and physical Tab5 audio not run."
+    }
+  ],
+  "evidence": [
+    "evidence/source-facts.txt",
+    "evidence/issue-thread.md",
+    "evidence/reply.md"
+  ],
+  "notes": [
+    "Issue stays OPEN; no upstream push and no other repository modification.",
+    "Answers only the new question; does not repeat the prior handle-privacy or playRaw-buffer conclusions."
+  ]
+}

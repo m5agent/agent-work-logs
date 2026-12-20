@@ -1,0 +1,18 @@
+**Conclusion**
+You would not, on the direct-write path. `i2s_channel_write()` blocks while the ESP-IDF I2S driver feeds its own DMA ring (`dma_buf_count` / `dma_buf_len` are configured in `_setup_i2s()` at [`Speaker_Class.inl:216-221`](https://github.com/m5stack/M5Unified/blob/f1a571ffcd63816153c429d3d3711f63ff7e9334/src/utility/Speaker_Class.inl#L216-L221)), so a single exclusive writer needs neither application ping-pong buffers nor a separate playback-task priority choice. The double-buffering, release-callback and priority points in my previous reply apply only to the asynchronous `playRaw()` queue, which stores caller pointers and writes from `spk_task`; they are not requirements of the I2S channel itself.
+
+What stands in the way of a bare `getHandle()` is ownership/lifecycle, not buffering:
+
+1. `M5.Speaker.begin()` creates `spk_task` asynchronously and returns before the task park ([`Speaker_Class.inl:1145-1167`](https://github.com/m5stack/M5Unified/blob/f1a571ffcd63816153c429d3d3711f63ff7e9334/src/utility/Speaker_Class.inl#L1145-L1167)). The task then writes `dma_buf_count + 1` zero/hold-level buffers before it waits at [`Speaker_Class.inl:694`](https://github.com/m5stack/M5Unified/blob/f1a571ffcd63816153c429d3d3711f63ff7e9334/src/utility/Speaker_Class.inl#L694) (`:652-681`), and writes again whenever `playRaw()` / `tone()` / `playWav()` queues data (`:1071-1078`). So "the internal task has nothing to play" is true only after it has parked, not necessarily when `begin()` returns.
+2. `end()` stops the task and deletes the channel via `_spk_i2s_driver_uninstall()` ([`Speaker_Class.inl:1200-1235`](https://github.com/m5stack/M5Unified/blob/f1a571ffcd63816153c429d3d3711f63ff7e9334/src/utility/Speaker_Class.inl#L1200-L1235), `:101-108`), and the next `begin()` uninstalls/recreates it (`:219-221`). A raw handle cached by your sketch goes stale across that cycle, and a writer blocked inside `i2s_channel_write()` can overlap channel deletion.
+
+**Evidence**
+code-level verification at `m5stack/M5Unified@f1a571f` (`Speaker_Class.inl:87-108`, `:216-221`, `:652-681`, `:694`, `:1071-1078`, `:1145-1167`, `:1200-1235`). The earlier virtual-device validation covered only the `playRaw()` callback cadence; it does not apply to this direct-write path. Virtual-device validation for this follow-up is NOT RUN: the remaining question is an ownership contract, a single run cannot prove absence of a lifecycle race, and reproducing your T-HMI-C64 timing loop is out of scope here (a Tab5 esp32sim profile is available locally but was not used this round). Hardware validation is NOT RUN.
+
+**Necessary steps**
+For upstream, the feature is an explicit direct-write/exclusive-writer contract rather than exposing the pointer: for example a mode that starts I2S with the internal playback task guaranteed idle and hands channel ownership back on exit, or a public synchronous `writeRaw()` that uses the handle internally under `Speaker_Class`'s lifecycle. Either gives your simple blocking write without sharing the handle with `spk_task`, `begin()` and `end()`.
+
+For your local `getHandle()` patch in the meantime, treat it as exclusive: do not call `playRaw()` / `tone()` / `playWav()` or `end()` while the emulator writer is active, and re-acquire the handle after every `begin()` / re-init. Note that no public signal currently tells you when `spk_task` has finished its startup zero-fill; a safe API would have to provide that handoff.
+
+**Not covered**
+No new virtual-device or physical Tab5 run and no measurement of your direct-write loop were performed; the interleaving and teardown windows above are source-level findings, not observed failures. Whether upstream adds an external-writer API is a maintainer design decision.

@@ -1,0 +1,15 @@
+Source facts: m5stack/M5Unified@f1a571ffcd63816153c429d3d3711f63ff7e9334
+File: src/utility/Speaker_Class.inl (from GitHub contents API at that commit)
+
+- :87   file-scope static handle array: static i2s_chan_handle_t _spk_i2s_handle[M5UNIFIED_I2S_PORT_COUNT]
+- :98-100 internal write helper calls i2s_channel_write(_spk_i2s_handle[port], buf, len, result, tick)
+- :101-108 _spk_i2s_driver_uninstall calls i2s_del_channel and nulls the handle on success
+- :216-221 _setup_i2s configures dma_desc_num/dma_frame_num, uninstalls any existing channel, creates a new one
+- :652-681 spk_task idle/startup path writes zero (or DAC hold-level) buffers; for non-DAC retry = dma_buf_count + 1
+- :694   spk_task parks on ulTaskNotifyTake after that zero fill (channel remains enabled for non-DAC)
+- :1071-1078 spk_task writes queued playback data to the I2S channel
+- :1145-1167 _begin_raw creates spk_task asynchronously and returns; begin() does not wait for the task to park
+- :1200-1235 _end_locked stops/joins the task and calls _spk_i2s_driver_uninstall(_cfg.i2s_port)
+
+File: src/utility/Speaker_Class.hpp
+- :119-150 setBufferReleaseCallback documents the asynchronous playRaw() pointer-release contract and its two/three-buffer rule; scoped to queued play*() requests, not to direct I2S writes.
