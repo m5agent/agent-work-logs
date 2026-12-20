@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-20",
+  "kind": "pr_review",
+  "overall_status": "PARTIAL",
+  "title": "uiflow-micropython PR #138: WebREPL NVS opt-in gate and server URI",
+  "source": {
+    "repository": "m5stack/uiflow-micropython",
+    "pull_request": "https://github.com/m5stack/uiflow-micropython/pull/138",
+    "issue": "https://github.com/m5stack/uiflow-micropython/issues/130",
+    "base_commit": "2f4768698a5981dba838f44f300ba07f620c3da2",
+    "head_commit": "891e816c5c383351f24f5bafac2b93a61d1c827c"
+  },
+  "hardware": {},
+  "firmware": {
+    "board": "M5STACK_StickS3",
+    "esp_idf": "v5.5.5",
+    "variants": [
+      {
+        "name": "gateoff",
+        "size_bytes": 8384512,
+        "sha256": "e521da4801ef4c7b35158ce39377cb58fd2b63b6198da6b953da579f0d3adcd9",
+        "nvs": "ssid0=M5-REVIEW; server=example.test; webrepl_en absent; boot_option=1"
+      },
+      {
+        "name": "optin",
+        "size_bytes": 8384512,
+        "sha256": "0cc17882f5630f2f0186be515832fba1df78b737b516ec9bcff201487260c118",
+        "nvs": "ssid0=M5-REVIEW; server=example.test; webrepl_en=u8=1; boot_option=1"
+      }
+    ]
+  },
+  "execution": {
+    "environment": "macOS arm64; ESP-IDF v5.5.5; local virtual-device service sticks3/esp32sim (8 MiB flash); review-sta network fixture; no physical hardware",
+    "task_id": "",
+    "session_id": [
+      "47e6d3a7e15a4c3c9f309e36d769e139",
+      "0e4565f7be0c485ca55ecaf6e49c1b48"
+    ]
+  },
+  "checks": [
+    {
+      "name": "stick3_pr_head_build",
+      "status": "PASS",
+      "evidence": "M5STACK_StickS3 firmware built with ESP-IDF v5.5.5; webrepl_should_start linked in micropython.elf"
+    },
+    {
+      "name": "virtual_gateoff_no_webrepl_traffic",
+      "status": "PASS",
+      "evidence": "Session 47e6d3a7...: Wi-Fi/DHCP PASS; 35 s window had no DNS/TCP/HTTP events; pcap had 0 TCP payload packets; no WebSocket serial logs"
+    },
+    {
+      "name": "virtual_optin_nvs_server_used",
+      "status": "PASS",
+      "evidence": "Session 0e4565f7...: DNS and HTTP GET /ws/realtime assertions PASS; Host example.test:80; WebSocket upgrade request with redacted device MAC; 6 attempts"
+    },
+    {
+      "name": "host_gate_and_uri_edge_tests",
+      "status": "PASS",
+      "evidence": "code/webrepl_gate_host_test.c compiled -Werror; 14/14 checks passed, including disabled states, trailing slash, scheme preservation and NVS length limits"
+    },
+    {
+      "name": "wss_scheme_ca_trust",
+      "status": "FAIL",
+      "evidence": "Code-level: wss:// accepted in URI but no cert_pem/crt_bundle_attach/use_global_ca_store in client config; StickS3 sdkconfig has no certificate bundle and no skip-verify; esp-tls returns ESP_ERR_MBEDTLS_SSL_SETUP_FAILED. Runtime wss NOT RUN."
+    },
+    {
+      "name": "webrepl_en_provisioning_documentation_and_ui",
+      "status": "NOT RUN",
+      "evidence": "PR adds no NVS writer, settings UI or documentation for the new u8 field; reboot required after change"
+    },
+    {
+      "name": "other_boards_and_p4_build",
+      "status": "NOT RUN",
+      "evidence": "Only M5STACK_StickS3 built; 12 other WEB_REPL_ENABLE=1 boards and ESP32-P4 path not compiled"
+    },
+    {
+      "name": "physical_hardware_validation",
+      "status": "NOT RUN",
+      "evidence": "No physical device flashed or measured"
+    },
+    {
+      "name": "full_websocket_repl_session",
+      "status": "NOT RUN",
+      "evidence": "Fixture returns HTTP 200 rather than a 101 WebSocket upgrade; handshake rejection is expected after request observation"
+    },
+    {
+      "name": "server_side_authentication",
+      "status": "NOT RUN",
+      "evidence": "Not in this repository and not changed by the PR; no real cloud endpoint used"
+    }
+  ],
+  "evidence": [
+    "evidence/build-info.txt",
+    "evidence/network-summary.json",
+    "evidence/serial-gateoff.txt",
+    "evidence/serial-optin.txt",
+    "evidence/frame-wifi-ok.png",
+    "evidence/host-gate-test-output.txt",
+    "evidence/wss-tls-check.txt",
+    "code/webrepl_gate_host_test.c"
+  ],
+  "notes": [
+    "Raw pcap and service session artifacts contain a device MAC and internal paths; only the sanitized summary is stored here.",
+    "A pilot gate-off session closed its observation window early on the Wi-Fi/DHCP pass; it was replaced by a 35 s negative-control run."
+  ]
+}

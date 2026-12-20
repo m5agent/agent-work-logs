@@ -1,0 +1,133 @@
+{
+  "date": "2026-12-20",
+  "validation_class": "virtual-device validation + host-level test + code-level verification",
+  "virtual_device": {
+    "profile": "sticks3",
+    "backend": "esp32sim",
+    "flash_bytes": 8388608,
+    "note": "local Device Service virtual board; no physical hardware"
+  },
+  "firmware_build": {
+    "repository": "m5stack/uiflow-micropython",
+    "pr": 138,
+    "base_commit": "2f4768698a5981dba838f44f300ba07f620c3da2",
+    "head_commit": "891e816c5c383351f24f5bafac2b93a61d1c827c",
+    "board": "M5STACK_StickS3",
+    "esp_idf": "v5.5.5",
+    "variants": {
+      "gateoff": {
+        "sha256": "e521da4801ef4c7b35158ce39377cb58fd2b63b6198da6b953da579f0d3adcd9",
+        "size_bytes": 8384512,
+        "nvs": {
+          "ssid0": "M5-REVIEW",
+          "pswd0": "",
+          "server": "example.test",
+          "webrepl_en": "absent",
+          "boot_option": 1,
+          "net_mode": "WIFI"
+        }
+      },
+      "optin": {
+        "sha256": "0cc17882f5630f2f0186be515832fba1df78b737b516ec9bcff201487260c118",
+        "size_bytes": 8384512,
+        "nvs": {
+          "ssid0": "M5-REVIEW",
+          "pswd0": "",
+          "server": "example.test",
+          "webrepl_en": "u8=1",
+          "boot_option": 1,
+          "net_mode": "WIFI"
+        }
+      }
+    }
+  },
+  "network_fixture": {
+    "profile": "review-sta",
+    "ssid": "M5-REVIEW",
+    "security": "open",
+    "dns": {
+      "example.test": "fixture gateway"
+    },
+    "http": {
+      "port": 80,
+      "route": "GET /ws/realtime -> 200 OK"
+    }
+  },
+  "runs": [
+    {
+      "variant": "gateoff",
+      "session_id": "47e6d3a7e15a4c3c9f309e36d769e139",
+      "observation_window_seconds": 35,
+      "expected": "Wi-Fi joins; no WebSocket/DNS/HTTP traffic because webrepl_en is absent",
+      "verdict": "FAIL",
+      "verdict_note": "negative-control assertions for DNS/HTTP traffic were intentionally not met; Wi-Fi assertions passed",
+      "station_joined": true,
+      "wifi_initialized": true,
+      "assertions": {
+        "wifi_auth": "PASS",
+        "dhcp_lease": "PASS",
+        "dns_query example.test": "FAIL (no query observed)",
+        "http_request GET /ws/realtime": "FAIL (no request observed)"
+      },
+      "event_types": [
+        "wifi_initialized",
+        "wifi_scan",
+        "station_start",
+        "wifi_assoc",
+        "wifi_auth",
+        "dhcp_discover",
+        "dhcp_lease"
+      ],
+      "tcp_payload_packets": 0,
+      "pcap_sha256": "8b0e1a5b9b0dca823a967526d83ba0c2c1aa5b4126e7d18d5b6dc5308b72d214",
+      "serial_bytes": 672,
+      "websocket_log_lines": 0,
+      "frame_sha256": "27c8e4383ad1683514927dead98fe664d33ee48dec869037fbca9d007281e9b7"
+    },
+    {
+      "variant": "optin",
+      "session_id": "0e4565f7be0c485ca55ecaf6e49c1b48",
+      "observation_window_seconds": 60,
+      "expected": "Wi-Fi joins; WebSocket handshake attempts reach the NVS-configured host and use /ws/realtime with device MAC",
+      "verdict": "PASS",
+      "station_joined": true,
+      "wifi_initialized": true,
+      "assertions": {
+        "wifi_auth": "PASS",
+        "dhcp_lease": "PASS",
+        "dns_query example.test": "PASS",
+        "http_request GET /ws/realtime": "PASS (observed 6)"
+      },
+      "event_types": [
+        "wifi_initialized",
+        "wifi_scan",
+        "station_start",
+        "wifi_assoc",
+        "wifi_auth",
+        "dhcp_discover",
+        "dhcp_lease",
+        "dns_query",
+        "tcp_connect",
+        "http_request x6"
+      ],
+      "pcap_sha256": "d67133e88586e72ce89ec92db3b9da4f932ce9059c5634d905b4b96e8f29443b",
+      "request_line": "GET /ws/realtime?role=device&mac=<redacted> HTTP/1.1",
+      "request_host": "example.test:80",
+      "request_user_agent": "ESP32 Websocket Client",
+      "request_upgrade": "websocket",
+      "attempt_offsets_seconds": [
+        2.74,
+        5.74,
+        8.747,
+        11.768,
+        14.832,
+        17.765
+      ],
+      "serial_bytes": 2010,
+      "websocket_log_lines": 12,
+      "serial_failure": "Sec-WebSocket-Accept not found / esp_ws_handshake_status_code=200 (fixture intentionally returns HTTP 200, not 101)",
+      "frame_sha256": "27c8e4383ad1683514927dead98fe664d33ee48dec869037fbca9d007281e9b7"
+    }
+  ],
+  "redaction": "Device MAC was removed from the pcap-derived request line. Raw pcaps, service URLs, internal paths and session artifacts are not committed."
+}

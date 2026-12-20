@@ -1,0 +1,20 @@
+Code-level check of the advertised explicit wss:// scheme (NOT RUN at runtime).
+
+PR head webrepl.c includes:
+  const bool has_scheme = strncmp(server, "ws://", 5) == 0 || strncmp(server, "wss://", 6) == 0;
+  ... has_scheme ? "%s" WEBREPL_URI_PATH : "ws://%s" WEBREPL_URI_PATH
+
+The WebSocket client config in webrepl_start_client() still sets no cert_pem,
+crt_bundle_attach, use_global_ca_store or skip_cert_common_name_check.
+
+StickS3 build sdkconfig:
+  # CONFIG_MBEDTLS_CERTIFICATE_BUNDLE is not set
+  CONFIG_ESP_TLS_SKIP_SERVER_CERT_VERIFY is not set
+
+ESP-IDF v5.5.5 esp-tls mbedTLS setup without any of those options:
+  ESP_LOGE(TAG, "No server verification option set in esp_tls_cfg_t structure. Check esp_tls API reference");
+  return ESP_ERR_MBEDTLS_SSL_SETUP_FAILED;
+
+Conclusion: for this build, a wss:// URI reaches the TLS setup and fails before the
+WebSocket handshake because no CA trust option is configured. The ws:// path verified
+in the virtual-device run is unaffected. Other boards and runtime wss behavior: NOT RUN.
