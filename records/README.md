@@ -18,6 +18,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
+| 2026-12-21 | M5Stack 企业知识库 | v3.1.1 检索、授权与性能 | PARTIAL（virtual-device validation 和 90,000 次服务端请求通过，客户端尾延迟和部分检索未达标） | [记录](m5stack-knowledge-base/2026-12-21-knowledge-retrieval-access-31/README.md) |
 | 2026-12-21 | M5Stack 企业知识库 | 原件、物理页与示例 | PARTIAL（virtual-device validation，交付通过，检索和并发仍有限制） | [记录](m5stack-knowledge-base/2026-12-21-content-pdf/README.md) |
 | 2026-12-21 | M5Stack 企业知识库 | 统一检索、授权指南和文件修订 | PARTIAL（virtual-device validation 通过，自动检索 239/295，长测 125 次未发出） | [记录](m5stack-knowledge-base/2026-12-21-unified-search/README.md) |
 | 2026-12-21 | StackChan | #150 第二次唤醒在 idle 被静默丢弃 | `REVIEW`（code-level verification：第三方 stackchan-mcp v1.18.0 / xiaozhi v2.2.6 跳过 connecting；官方 v1.6.2 固定 v2.5.2；硬件/虚拟设备 `NOT RUN`） | [记录](stackchan/2026-12-21-issue-150-wake-word-idle/README.md) |
