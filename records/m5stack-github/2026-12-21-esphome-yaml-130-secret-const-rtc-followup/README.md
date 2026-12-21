@@ -4,6 +4,7 @@
 - 结果：`PARTIAL`（build + virtual-device boot/first frame + code-level verification；物理硬件 `NOT RUN`）
 - 工作类型：`pr_review`
 - 问题来源：<https://github.com/m5stack/esphome-yaml/pull/130#issuecomment-7899513480>
+- 回复评论：<https://github.com/m5stack/esphome-yaml/pull/130#issuecomment-7899609238>
 - 源码版本：附件 `M5Stickc.yaml`（评论 `36628577`）；外部组件 `m5stack/esphome@feat-axp` 解析到 `40cf0b72ba79a33c8f183886a12a8ad740187e43`；PR head 仍为 `a1e6dec6278dfa38764a1c8b32359b83ab2a40ca`
 - 环境：macOS arm64 主机；ESPHome `2026.12.1`（Python 3.13 venv）；ESP-IDF `6.1.1`；本机 Device Service `stickc-plus` esp32sim profile（ESP32-PICO-D4，135×240 ST7789v2，4 MiB Flash）
 
