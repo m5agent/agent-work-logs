@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-22",
+  "kind": "pr_review",
+  "overall_status": "PARTIAL",
+  "title": "M5GFX PR #472: M5Roller72 order detector before Dial and DualKey and update doc",
+  "source": {
+    "pull_request": "https://github.com/m5stack/M5GFX/pull/472",
+    "repository": "m5stack/M5GFX",
+    "base_commit": "33fecf64ebaf1fbc3887e162f3626acbdb15e335",
+    "head_commit": "79c9e8f905c200c5d9ec94289b57d5a529201ae6",
+    "author": "ainyan03",
+    "language": "en",
+    "state_at_run": "OPEN, 0 comments, 0 reviews"
+  },
+  "hardware": {},
+  "firmware": {},
+  "execution": {
+    "environment": "macOS arm64; Node v26.14.0; Apple clang; 45 virtual-device profiles with no roller72 profile (dial present)",
+    "task_id": "",
+    "session_id": ""
+  },
+  "checks": [
+    {
+      "id": "catalog-check-base-and-head",
+      "status": "PASS",
+      "detail": "node cli/spec.js check passed: 66 boards, 93 resolved combinations on both base and head"
+    },
+    {
+      "id": "node-board-spec-tests-base-and-head",
+      "status": "PASS",
+      "detail": "npm test: 238 tests, 233 pass, 5 skipped, 0 fail on both base and head"
+    },
+    {
+      "id": "host-cpp-board-detect-tests-base-and-head",
+      "status": "PASS",
+      "detail": "sh test/board_detect/run.sh: 34 C++ test programs passed on both base and head (pin_coverage_s3 1886 cases, s3_families 280765 cases)"
+    },
+    {
+      "id": "generated-output-cleanliness",
+      "status": "PASS",
+      "detail": "npm run generate leaves git status --porcelain empty; constraints header adds exactly edges {37,12} and {37,147}; esp32s3 detector order declaration set unchanged ignoring comments"
+    },
+    {
+      "id": "ordering-harness-base-vs-head",
+      "status": "PASS",
+      "detail": "hint=board_M5Roller72 host harness: base dial_spi_probes=1 before roller72 match; head dial_spi_probes=0 and roller72_spi_probes=1, board=37"
+    },
+    {
+      "id": "source-code-level-review",
+      "status": "PASS",
+      "detail": "detector_runner hold-rank logic explains dial before roller72; dial probe drives G4-G8 overlapping Roller72 KEY2/KEY3/backlight/RS485 RX; new edges restore displayed-family priority"
+    },
+    {
+      "id": "virtual-device-validation",
+      "status": "NOT RUN",
+      "detail": "virtual-device catalog has 45 profiles and no roller72 profile; dial profile cannot exercise the Roller72 detection-ordering path"
+    },
+    {
+      "id": "hardware-validation",
+      "status": "NOT RUN",
+      "detail": "no Roller72 or Dial hardware on this host; hardware check requested by author still pending"
+    }
+  ],
+  "evidence": [
+    "evidence/environment.txt",
+    "evidence/device-profiles.txt",
+    "evidence/pr472.diff",
+    "evidence/source-excerpts.txt",
+    "evidence/catalog-check-base.txt",
+    "evidence/catalog-check-head.txt",
+    "evidence/node-tests-base.txt",
+    "evidence/node-tests-head.txt",
+    "evidence/host-tests-base.txt",
+    "evidence/host-tests-head.txt",
+    "evidence/generate-clean.txt",
+    "evidence/generated-header-diff.txt",
+    "evidence/ordering-harness.txt",
+    "code/roller72_order.cpp"
+  ],
+  "notes": [
+    "No blocking issue found. The detector ordering fix is valid and host-reproducible.",
+    "Physical Roller72 and Dial boot detection remains NOT RUN.",
+    "No upstream push, repo modification, or closing action performed."
+  ],
+  "delivery": {
+    "comment_url": null,
+    "state_after": "OPEN",
+    "upstream_modified": false
+  }
+}

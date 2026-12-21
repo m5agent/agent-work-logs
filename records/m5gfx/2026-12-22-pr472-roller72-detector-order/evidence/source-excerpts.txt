@@ -1,0 +1,106 @@
+--- extras/board_spec/detector_order.json (head, lines 52-56) ---
+    52	      {"before": "stamplc_detector", "after": "dualkey_detector", "reason": "Probe displayed QFN56 boards before DualKey NC pins"},
+    53	      { "before": "roller72_detector", "after": "dial_detector", "reason": "Dial LCD CS G7 is the Roller72 active-low backlight and Dial LCD reset G8 is Roller72 RS485 RX" },
+    54	      { "before": "roller72_detector", "after": "atoms3_family_detector", "reason": "AtomS3 MOSI G21 is the Roller72 Grove 5V enable" },
+    55	      { "before": "roller72_detector", "after": "cardputer_family_detector", "reason": "Cardputer LCD reset G33 is the Roller72 25V motor rail enable" },
+    56	      { "before": "roller72_detector", "after": "dualkey_detector", "reason": "Probe displayed QFN56 boards before DualKey NC pins" }
+
+--- src/board_detect/m5/generated/esp32s3_detector_order.hpp (head, lines 5-20) ---
+     5	static const board_detector_t* const esp32s3_detectors_qfn56[] = {
+     6	  &paper_family_detector, // board_M5PaperDIY, board_M5PaperS3
+     7	  &cores3_family_detector, // board_M5StackCoreS3, board_M5StackCoreS3SE, board_M5StackChan
+     8	  &roller72_detector, // board_M5Roller72
+     9	  &dial_detector, // board_M5Dial
+    10	  &atoms3_family_detector, // board_M5AtomS3, board_M5DinMeter, board_M5AtomS3Lite, board_M5AtomS3U
+    11	  &capsule_detector, // board_M5Capsule
+    12	  &pm1_family_detector, // board_M5StopWatch, board_M5PaperMono
+    13	  &papercolormax_detector, // board_M5PaperColorMax
+    14	  &pm1_ext_family_detector, // board_M5ChainCaptain, board_M5PaperColor
+    15	  &airq_detector, // board_M5AirQ
+    16	  &cardputer_family_detector, // board_M5Cardputer, board_M5CardputerADV, board_M5VAMeter
+    17	  &stamplc_detector, // board_M5StamPLC
+    18	  &powerhub_detector, // board_M5PowerHub
+    19	  &dualkey_detector, // board_M5DualKey
+    20	  nullptr,
+
+--- src/board_detect/m5/generated/detector_order_constraints.hpp (head, lines 31-34) ---
+    31	  { 37, 12 }, // roller72_detector (board_M5Roller72) before dial_detector (board_M5Dial): Dial LCD CS G7 is the Roller72 active-low backlight and Dial LCD reset G8 is Roller72 RS485 RX
+    32	  { 37, 11 }, // roller72_detector (board_M5Roller72) before atoms3_family_detector (board_M5AtomS3, board_M5DinMeter, board_M5AtomS3Lite, board_M5AtomS3U): AtomS3 MOSI G21 is the Roller72 Grove 5V enable
+    33	  { 37, 14 }, // roller72_detector (board_M5Roller72) before cardputer_family_detector (board_M5Cardputer, board_M5CardputerADV, board_M5VAMeter): Cardputer LCD reset G33 is the Roller72 25V motor rail enable
+    34	  { 37, 147 }, // roller72_detector (board_M5Roller72) before dualkey_detector (board_M5DualKey): Probe displayed QFN56 boards before DualKey NC pins
+
+--- src/board_detect/detector_runner.inl (selection ranks, lines 174-195) ---
+   170	        if (tried[i]) { continue; }
+   171	        bool blocked = false;
+   172	        for (const auto& edge : detector_order_edges)
+   173	        {
+   174	          if (!list[i]->has_member(edge.after)) { continue; }
+   175	          for (unsigned j = 0; j < count; ++j)
+   176	          {
+   177	            if (!tried[j] && list[j]->has_member(edge.before)) { blocked = true; break; }
+   178	          }
+   179	          if (blocked) { break; }
+   180	        }
+   181	        if (blocked) { continue; }
+   182	        const bool hold = gpio_power_hold_family(list[i]);
+   183	        const unsigned rank = hold ? (list[i] == hinted ? 0 : 1)
+   184	                                   : (list[i] == hinted ? 2 : 3);
+   185	        if (rank < best) { chosen = i; best = rank; }
+   186	      }
+   187	      if (chosen == count) { break; } // Generated constraints must be acyclic.
+   188	      tried[chosen] = true;
+   189	      // A consistent result (matched or excluded) returns; family_identified alone stops later families.
+   190	      // These decisions affect this scan only; retries and persistence are separate.
+   191	      if (run_detector(list[chosen], ctx, &result)) { return result; }
+   192	      if (ctx.family_identified) { break; }
+   193	      if (list[chosen] == hinted)
+   194	      {
+   195	        ESP_LOGD(tag, "hint=%u did not match its detector family", static_cast<unsigned>(hint));
+   196	      }
+   197	    }
+   198	    result.candidate = ctx.candidate;
+   199	    if (ctx.candidate != nullptr)
+   200	    { ESP_LOGD(tag, "weak candidate board=%u name=%s",
+
+--- src/board_detect/m5/esp32s3.inl (dial wiring via generated board data) ---
+   183	namespace dial {
+   184	  constexpr std::int8_t display_sclk = 6;
+   185	  constexpr std::int8_t display_mosi = 5;
+   186	  constexpr std::int8_t display_miso = -1;
+   187	  constexpr std::int8_t display_dc = 4;
+   188	  constexpr std::int8_t display_cs = 7;
+   189	  constexpr std::int8_t display_rst = 8;
+   190	  constexpr std::int8_t display_busy = -1;
+   191	  constexpr std::int8_t internal_i2c_sda = 11;
+   192	  constexpr std::int8_t internal_i2c_scl = 12;
+   193	  constexpr std::int8_t internal_i2c_port = 1;
+   194	  constexpr std::int8_t reset_gpio = 8;
+   195	  constexpr std::int8_t power_gpio = 46;
+   196	  constexpr std::int8_t backlight_gpio = 9;
+   197	  constexpr std::int8_t touch_int = 14;
+   198	  constexpr std::int8_t hold[] = { 7 };
+   199	  constexpr bool touches_opi_pins = false;
+   200	} // namespace dial
+   220	namespace roller72 {
+   221	  constexpr std::int8_t display_sclk = 39;
+   222	  constexpr std::int8_t display_mosi = 40;
+   223	  constexpr std::int8_t display_miso = -1;
+   224	  constexpr std::int8_t display_dc = 41;
+   225	  constexpr std::int8_t display_cs = 38;
+   226	  constexpr std::int8_t display_rst = 42;
+   227	  constexpr std::int8_t display_busy = -1;
+   228	  constexpr std::int8_t internal_i2c_sda = 1;
+   229	  constexpr std::int8_t internal_i2c_scl = 2;
+   230	  constexpr std::int8_t internal_i2c_port = 1;
+   231	  constexpr std::int8_t reset_gpio = 42;
+   232	  constexpr std::int8_t backlight_gpio = 7;
+   233	  constexpr std::int8_t hold[] = { 38 };
+   234	  constexpr bool touches_opi_pins = false;
+   235	} // namespace roller72
+   236	
+   237	namespace airq {
+   238	  constexpr detect_class_expected_t detect_class_expected = { 0x4ULL, 0x0ULL, 0x0ULL, 0x4ULL, 0x0ULL };
+   239	  constexpr std::int8_t display_sclk = 5;
+   240	  constexpr std::int8_t display_mosi = 6;
+   241	  constexpr std::int8_t display_miso = -1;
+   242	  constexpr std::int8_t display_dc = 3;
