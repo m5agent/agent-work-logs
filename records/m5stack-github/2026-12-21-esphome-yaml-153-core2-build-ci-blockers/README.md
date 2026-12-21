@@ -4,6 +4,7 @@
 - 结果：`FAIL`（阻塞项：两个新增 Core2 factory 缺少 include 文件且未登记 CI firmware targets；CoreS3/PowerHub 构建 PASS，CoreS3 虚拟启动 PASS；PowerHub 与实机 NOT RUN）
 - 工作类型：`pr_review`
 - 问题来源：<https://github.com/m5stack/esphome-yaml/pull/153>
+- 回复：https://github.com/m5stack/esphome-yaml/pull/153#issuecomment-7901098065
 - 源码版本：`m5stack/esphome-yaml` PR #153 head `a6f2d7d0e1a3d861d6960f2f96998748fe6f0526`（base main `94496b5ab89195826cb1686e4764e3a03fdf7a8a`）
 - 环境：macOS arm64 主机；ESPHome `2026.12.1`（Python 3.13 venv，ESP-IDF `6.1.1`）；本机 Device Service 45 个 profile（含 `cores3`、`core2`；无 `powerhub`）
 
