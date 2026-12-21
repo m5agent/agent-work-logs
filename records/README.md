@@ -18,6 +18,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
+| 2026-12-21 | M5Stack 企业知识库 | 免登录阅读、标题检索与原件恢复 | PARTIAL（90,000 次读请求与 virtual-device validation 通过，双字段自然问法仍有限制） | [记录](m5stack-knowledge-base/2026-12-21-knowledge-v2/README.md) |
 | 2026-12-21 | esphome-yaml | #130 三项非阻塞修正复核（`!secret` / 移除 `const` / `ha_time_synced`） | `PARTIAL`（virtual-device validation + build + code-level verification：配置/编译 PASS；虚拟启动与首帧测试卡 PASS；HA 时间同步运行时与实机 NOT RUN） | [记录](m5stack-github/2026-12-21-esphome-yaml-130-secret-const-rtc-followup/README.md) |
 | 2026-12-21 | M5Unified | #471 Speaker_Class `_spk_i2s_handle` 访问请求与回调式流式接口 | `PASS`（virtual-device validation + code-level verification；hardware NOT RUN） | [记录](m5unified/2026-12-21-issue471-speaker-i2s-handle/README.md) |
 | 2026-12-20 | esphome-yaml | #151 AW9523BComponent `input_` 编译失败 | `PASS`（host-level build verification：2026.11.3 复现同款失败；2026.12.1 或固定 e089874e 通过；实机与虚拟设备 NOT RUN） | [记录](m5stack-github/2026-12-20-esphome-yaml-151-aw9523b-2026-11-compile/README.md) |
