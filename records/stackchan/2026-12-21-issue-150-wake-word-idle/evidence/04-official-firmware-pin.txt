@@ -1,0 +1,41 @@
+# m5stack/StackChan main 1f49cfe8a7e77130f996eaeeeef251fe644f9d7e
+
+firmware/CMakeLists.txt:
+     8	endif()
+     9
+    10	set(PROJECT_VER "1.6.2")
+    11	add_definitions(-DFIRMWARE_VERSION=\"${PROJECT_VER}\")
+    12
+
+firmware/repos.json:
+    16	    },
+    17	    {
+    18	        "url": "https://github.com/78/xiaozhi-esp32.git",
+    19	        "path": "xiaozhi-esp32",
+    20	        "branch": "v2.5.2",
+    21	        "patch": "patches/xiaozhi-esp32.patch"
+    22	    },
+
+firmware/patches/xiaozhi-esp32.patch hunks touching ContinueOpenAudioChannel / ContinueWakeWordInvoke (do not alter BeginWakeWordInvoke):
+-
+ void Application::Alert(const char* status, const char* message, const char* emotion,
+                         const std::string_view& sound) {
+     ESP_LOGW(TAG, "Alert [%s] %s: %s", emotion, status, message);
+@@ -833,6 +835,7 @@ void Application::ContinueOpenAudioChannel(ListeningMode mode) {
+         if (!protocol_->OpenAudioChannel()) {
+             // Return to idle so the device is not stuck in the connecting
+             // state (not every failure path reports a network error)
++            board.SetPowerSaveLevel(PowerSaveLevel::LOW_POWER);
+             SetDeviceState(kDeviceStateIdle);
+             return;
+         }
+@@ -970,6 +973,7 @@ void Application::ContinueWakeWordInvoke(const std::string& wake_word) {
+             // Return to idle so the device is not stuck in the connecting
+             // state (not every failure path reports a network error), and
+             // wake word detection is re-enabled by the idle state handler.
++            board.SetPowerSaveLevel(PowerSaveLevel::LOW_POWER);
+             SetDeviceState(kDeviceStateIdle);
+             return;
+         }
+@@ -1173,6 +1177,9 @@ void Application::Schedule(std::function<void()>&& callback) {
+ }

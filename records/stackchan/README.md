@@ -2,6 +2,7 @@
 
 | 日期 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- |
+| 2026-12-21 | Issue #150：第二次唤醒在 idle 被静默丢弃 | `REVIEW`（code-level verification：第三方 stackchan-mcp v1.18.0/xiaozhi v2.2.6 跳过 connecting；官方 v1.6.2 已含 v2.5.2 修复；硬件/虚拟设备 `NOT RUN`） | [查看](2026-12-21-issue-150-wake-word-idle/) |
 | 2026-12-19 | PR #149：可选设备端音乐感应跳舞 | `PARTIAL`（首轮列出冲突/暂停/flash 等问题；follow-up `a4a5588` 验证重基、暂停接线、自检音乐 255/256、flash 实测 197.5 KiB，仍发现 mic tap 立体声交错与 lock 未提交；真机与完整闭环 `NOT RUN`） | [查看](2026-12-19-pr-149-song-reactive-dance/) |
 | 2026-12-17 | Issue #146：舞蹈期间 USB 串口消失但整机不复位 | `REVIEW`（code-level verification：新症状为仅 USB 链路丢失；硬件/虚拟设备 `NOT RUN`） | [查看](2026-12-17-issue-146-usb-link-loss/) |
 | 2026-12-12 | Issue #148：v1.6.2 后 Wi-Fi 报 driver reason 17 | `REVIEW`（code-level verification：IDF 6.1 WPA3-compatible/RSN-override 默认开启；硬件/虚拟设备 `NOT RUN`） | [查看](2026-12-12-issue-148-wifi-reason-17/) |

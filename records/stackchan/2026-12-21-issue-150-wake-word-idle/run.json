@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-21",
+  "kind": "issue",
+  "overall_status": "REVIEW",
+  "title": "StackChan #150: second wake word dropped in idle because v1.18.0 (xiaozhi-esp32 v2.2.6) skips the connecting transition",
+  "source": {
+    "issue": "https://github.com/m5stack/StackChan/issues/150",
+    "pull_request": "",
+    "repository": "m5stack/StackChan",
+    "base_commit": "1f49cfe8a7e77130f996eaeeeef251fe644f9d7e",
+    "reported_firmware": {
+      "repository": "https://github.com/kisaragi-mochi/stackchan-mcp",
+      "release_tag": "firmware-v1.18.0",
+      "release_commit": "4d5a1b6d3dd7af3bff2b45f4429b0802caf712a3",
+      "upstream_xiaozhi_version": "v2.2.6"
+    },
+    "upstream": [
+      "https://github.com/kisaragi-mochi/stackchan-mcp/blob/firmware-v1.18.0/firmware/main/application.cc",
+      "https://github.com/kisaragi-mochi/stackchan-mcp/blob/firmware-v1.18.0/CHANGELOG.md",
+      "https://github.com/78/xiaozhi-esp32/blob/v2.2.6/main/application.cc",
+      "https://github.com/78/xiaozhi-esp32/blob/v2.4.0/main/application.cc",
+      "https://github.com/78/xiaozhi-esp32/blob/v2.5.2/main/application.cc",
+      "https://github.com/m5stack/StackChan/blob/1f49cfe8a7e77130f996eaeeeef251fe644f9d7e/firmware/CMakeLists.txt",
+      "https://github.com/m5stack/StackChan/blob/1f49cfe8a7e77130f996eaeeeef251fe644f9d7e/firmware/repos.json",
+      "https://github.com/m5stack/StackChan/blob/1f49cfe8a7e77130f996eaeeeef251fe644f9d7e/firmware/patches/xiaozhi-esp32.patch"
+    ]
+  },
+  "hardware": {
+    "device": "M5Stack StackChan K151 + self-hosted xiaozhi-esp32-server",
+    "present": false,
+    "notes": "No StackChan K151 unit and no self-hosted xiaozhi-esp32-server in this environment; hardware reproduction NOT RUN"
+  },
+  "firmware": {
+    "version": "1.18.0 (reported; kisaragi-mochi/stackchan-mcp firmware-v1.18.0)",
+    "source_commit": "4d5a1b6d3dd7af3bff2b45f4429b0802caf712a3",
+    "upstream_xiaozhi_version": "v2.2.6",
+    "official_stackchan_version": "1.6.2",
+    "official_stackchan_xiaozhi_version": "v2.5.2",
+    "build": "NOT RUN",
+    "flash": "NOT RUN"
+  },
+  "execution": {
+    "environment": "macOS; read-only GitHub API and raw file inspection; shallow clone of kisaragi-mochi/stackchan-mcp tag firmware-v1.18.0; local m5stack/StackChan read-only clone; local Device Service stackchan capability query only (no session)",
+    "task_id": "",
+    "session_id": ""
+  },
+  "checks": [
+    {
+      "name": "Issue state and existing replies",
+      "command": "gh api repos/m5stack/StackChan/issues/150",
+      "status": "PASS",
+      "detail": "OPEN, 0 comments, external author maxkim19931209-sudo, created 2026-12-21T11:42:07Z; no m5agent or org-member reply, so a reply is due"
+    },
+    {
+      "name": "Reported firmware attribution",
+      "command": "gh api repos/kisaragi-mochi/stackchan-mcp/git/refs/tags; git clone --branch firmware-v1.18.0",
+      "status": "PASS",
+      "detail": "firmware-v1.18.0 exists at commit 4d5a1b6d3dd7af3bff2b45f4429b0802caf712a3; CHANGELOG.md:17-18 states upstream xiaozhi-esp32 version is v2.2.6"
+    },
+    {
+      "name": "Reported firmware code path",
+      "command": "nl -ba firmware/main/application.cc | sed -n '936,994p'",
+      "status": "PASS",
+      "detail": "idle branch calls ContinueWakeWordInvoke directly when IsAudioChannelOpened() is true (line 966), leaving state idle; ContinueWakeWordInvoke returns unless state == kDeviceStateConnecting (lines 989-994)"
+    },
+    {
+      "name": "Upstream xiaozhi v2.2.6 comparison",
+      "command": "raw GitHub main/application.cc at tag v2.2.6",
+      "status": "PASS",
+      "detail": "Same bug at HandleWakeWordDetectedEvent lines 785-799 and ContinueWakeWordInvoke lines 822-826"
+    },
+    {
+      "name": "Upstream fix in xiaozhi v2.4.0 and v2.5.2",
+      "command": "raw GitHub main/application.cc at tags v2.4.0 and v2.5.2",
+      "status": "PASS",
+      "detail": "v2.4.0 BeginWakeWordInvoke lines 845-867 always calls SetDeviceState(kDeviceStateConnecting) with comment explaining the silent drop; v2.5.2 lines 934-975 retains it"
+    },
+    {
+      "name": "Official StackChan firmware pin",
+      "command": "git show origin/main:firmware/CMakeLists.txt; git show origin/main:firmware/repos.json; git show origin/main:firmware/patches/xiaozhi-esp32.patch",
+      "status": "PASS",
+      "detail": "PROJECT_VER 1.6.2; repos.json pins xiaozhi-esp32 v2.5.2; patch only adds low-power handling around ContinueOpenAudioChannel/ContinueWakeWordInvoke and does not remove BeginWakeWordInvoke"
+    },
+    {
+      "name": "Local virtual device capability",
+      "command": "GET /api/v1/devices (local Device Service)",
+      "status": "PASS",
+      "detail": "stackchan profile exists (esp32sim, m5stack-stackchan, 320x240 touch, display/network/state features, atom-stackchan-microphone-load) but exposes no wake-word engine or self-hosted xiaozhi-esp32-server session fixture"
+    },
+    {
+      "name": "Hardware reproduction",
+      "command": "not attempted",
+      "status": "NOT RUN",
+      "detail": "No StackChan K151 or self-hosted xiaozhi-esp32-server available"
+    },
+    {
+      "name": "Virtual-device reproduction",
+      "command": "not attempted after capability check",
+      "status": "NOT RUN",
+      "detail": "Cannot drive the reported sequence (completed session with WebSocket still open + second microphone wake word) because the profile has no wake-word engine/server-session fixture, and v1.18.0 is a third-party stackchan-mcp build rather than official firmware"
+    }
+  ],
+  "evidence": [
+    "evidence/01-issue-thread.md",
+    "evidence/02-stackchan-mcp-v1.18.0-source.txt",
+    "evidence/03-upstream-comparison.txt",
+    "evidence/04-official-firmware-pin.txt",
+    "evidence/05-stackchan-mcp-changelog.txt",
+    "evidence/06-device-service-summary.json",
+    "evidence/07-reply.md"
+  ],
+  "notes": [
+    "Reply must be posted in English with conclusion, evidence class, code locations/fix, and NOT RUN limits, and must cite the public work-log permalink.",
+    "No changes made to m5stack/StackChan or kisaragi-mochi/stackchan-mcp; issue remains OPEN."
+  ]
+}

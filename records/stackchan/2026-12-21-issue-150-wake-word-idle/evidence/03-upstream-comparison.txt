@@ -1,0 +1,141 @@
+# xiaozhi-esp32 v2.2.6 main/application.cc
+
+   776	void Application::HandleWakeWordDetectedEvent() {
+   777	    if (!protocol_) {
+   778	        return;
+   779	    }
+   780
+   781	    auto state = GetDeviceState();
+   782	    auto wake_word = audio_service_.GetLastWakeWord();
+   783	    ESP_LOGI(TAG, "Wake word detected: %s (state: %d)", wake_word.c_str(), (int)state);
+   784
+   785	    if (state == kDeviceStateIdle) {
+   786	        audio_service_.EncodeWakeWord();
+   787	        auto wake_word = audio_service_.GetLastWakeWord();
+   788
+   789	        if (!protocol_->IsAudioChannelOpened()) {
+   790	            SetDeviceState(kDeviceStateConnecting);
+   791	            // Schedule to let the state change be processed first (UI update),
+   792	            // then continue with OpenAudioChannel which may block for ~1 second
+   793	            Schedule([this, wake_word]() {
+   794	                ContinueWakeWordInvoke(wake_word);
+   795	            });
+   796	            return;
+   797	        }
+   798	        // Channel already opened, continue directly
+   799	        ContinueWakeWordInvoke(wake_word);
+   800	    } else if (state == kDeviceStateSpeaking || state == kDeviceStateListening) {
+   801	        AbortSpeaking(kAbortReasonWakeWordDetected);
+   802	        // Clear send queue to avoid sending residues to server
+   803	        while (audio_service_.PopPacketFromSendQueue());
+   804
+   805	        if (state == kDeviceStateListening) {
+   806	            protocol_->SendStartListening(GetDefaultListeningMode());
+   807	            audio_service_.ResetDecoder();
+   808	            audio_service_.PlaySound(Lang::Sounds::OGG_POPUP);
+   809	            // Re-enable wake word detection as it was stopped by the detection itself
+   810	            audio_service_.EnableWakeWordDetection(true);
+   811	        } else {
+   812	            // Play popup sound and start listening again
+   813	            play_popup_on_listening_ = true;
+   814	            SetListeningMode(GetDefaultListeningMode());
+   815	        }
+   816	    } else if (state == kDeviceStateActivating) {
+   817	        // Restart the activation check if the wake word is detected during activation
+   818	        SetDeviceState(kDeviceStateIdle);
+   819	    }
+   820	}
+   821
+   822	void Application::ContinueWakeWordInvoke(const std::string& wake_word) {
+   823	    // Check state again in case it was changed during scheduling
+   824	    if (GetDeviceState() != kDeviceStateConnecting) {
+   825	        return;
+   826	    }
+   827
+   828	    if (!protocol_->IsAudioChannelOpened()) {
+   829	        if (!protocol_->OpenAudioChannel()) {
+   830	            audio_service_.EnableWakeWordDetection(true);
+   831	            return;
+   832	        }
+   833	    }
+   834
+   835	    ESP_LOGI(TAG, "Wake word detected: %s", wake_word.c_str());
+
+# xiaozhi-esp32 v2.4.0 main/application.cc (fixed)
+
+   845	void Application::BeginWakeWordInvoke(const std::string& wake_word) {
+   846	    // Must run in the main task with the device in idle state
+   847	    audio_service_.EncodeWakeWord();
+   848
+   849	    // Always pass through the connecting state, even if the audio channel is
+   850	    // already opened. ContinueWakeWordInvoke() rejects any other state, so
+   851	    // skipping this transition would silently drop the wake word invocation.
+   852	    if (!SetDeviceState(kDeviceStateConnecting)) {
+   853	        // Wake word detection was stopped by the detection itself; restore it
+   854	        // so the device does not become unresponsive to wake words.
+   855	        audio_service_.EnableWakeWordDetection(true);
+   856	        return;
+   857	    }
+   858
+   859	    if (!protocol_->IsAudioChannelOpened()) {
+   860	        // Schedule to let the state change be processed first (UI update),
+   861	        // then continue with OpenAudioChannel which may block for ~1 second
+   862	        Schedule([this, wake_word]() { ContinueWakeWordInvoke(wake_word); });
+   863	        return;
+   864	    }
+   865	    // Channel already opened, continue directly
+   866	    ContinueWakeWordInvoke(wake_word);
+   867	}
+   868
+   869	void Application::ContinueWakeWordInvoke(const std::string& wake_word) {
+   870	    // Check state again in case it was changed during scheduling
+   871	    if (GetDeviceState() != kDeviceStateConnecting) {
+   872	        return;
+   873	    }
+   874
+   875	    // Switch to performance mode before connecting to reduce latency
+
+# xiaozhi-esp32 v2.5.2 main/application.cc (fixed)
+
+   934	void Application::BeginWakeWordInvoke(const std::string& wake_word) {
+   935	    // Must run in the main task with the device in idle state
+   936	    audio_service_.EncodeWakeWord();
+   937
+   938	    // Always pass through the connecting state, even if the audio channel is
+   939	    // already opened. ContinueWakeWordInvoke() rejects any other state, so
+   940	    // skipping this transition would silently drop the wake word invocation.
+   941	    if (!SetDeviceState(kDeviceStateConnecting)) {
+   942	        // Wake word detection was stopped by the detection itself; restore it
+   943	        // so the device does not become unresponsive to wake words.
+   944	        audio_service_.EnableWakeWordDetection(true);
+   945	        return;
+   946	    }
+   947
+   948	    if (!protocol_->IsAudioChannelOpened()) {
+   949	        // Schedule to let the state change be processed first (UI update),
+   950	        // then continue with OpenAudioChannel which may block for ~1 second
+   951	        Schedule([this, wake_word]() { ContinueWakeWordInvoke(wake_word); });
+   952	        return;
+   953	    }
+   954	    // Channel already opened, continue directly
+   955	    ContinueWakeWordInvoke(wake_word);
+   956	}
+   957
+   958	void Application::ContinueWakeWordInvoke(const std::string& wake_word) {
+   959	    // Check state again in case it was changed during scheduling
+   960	    if (GetDeviceState() != kDeviceStateConnecting) {
+   961	        return;
+   962	    }
+   963
+   964	    // Switch to performance mode before connecting to reduce latency
+   965	    auto& board = Board::GetInstance();
+   966	    board.SetPowerSaveLevel(PowerSaveLevel::PERFORMANCE);
+   967
+   968	    if (!protocol_->IsAudioChannelOpened()) {
+   969	        if (!protocol_->OpenAudioChannel()) {
+   970	            // Return to idle so the device is not stuck in the connecting
+   971	            // state (not every failure path reports a network error), and
+   972	            // wake word detection is re-enabled by the idle state handler.
+   973	            SetDeviceState(kDeviceStateIdle);
+   974	            return;
+   975	        }

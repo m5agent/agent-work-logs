@@ -1,0 +1,38 @@
+# stackchan-mcp CHANGELOG.md (firmware-v1.18.0 tag 4d5a1b6d3dd7af3bff2b45f4429b0802caf712a3)
+
+    14	- **Firmware** — version tags `firmware-vX.Y.Z` track the ESP32
+    15	  firmware distributed via GitHub Releases (built through
+    16	  `firmware/scripts/release.py`). Changes appear under a `Firmware`
+    17	  subsection of the release entry. The upstream xiaozhi-esp32 firmware
+    18	  version is currently `v2.2.6`; firmware-v* tags advance independently
+    19	  of the upstream version.
+    20
+
+Head of firmware-v1.18.0 release entry:
+    44
+    45	- Recommended pairing: gateway **0.20.0** with firmware **1.18.0**.
+    46	  `set_external_power_auto_off` / `get_external_power_auto_off` need
+    47	  firmware-v1.18.0 or later; everything else in this release works as in
+    48	  gateway 0.19.0.
+    49
+    50	## [firmware-v1.18.0] - 2026-10-23
+    51
+    52	### Firmware
+    53
+    54	- **Behaviour change:** on external power (USB, battery not discharging) the
+    55	  device no longer dims after 60 s idle or powers itself off after 300 s idle.
+    56	  On battery it still does. Previously the idle timer was meant to stop on
+    57	  external power but only reacted to a battery/external *transition*, so a
+    58	  device that booted on USB kept dimming and powering off. The current power
+    59	  source is now applied from the first battery poll after boot and on every
+    60	  change. The idle timer still never counts while the gateway is connected.
+    61	- New persistent opt-in `external_power_auto_off` (NVS namespace `stackchan`,
+    62	  key `ext_auto_off`, **off when unset**) restores the idle dim/power-off on
+    63	  external power too. Applied immediately. New device tools
+    64	  `self.power.set_external_power_auto_off` and
+    65	  `self.power.get_external_power_auto_off`. (#424)
+    66	- Head touch: a TAP or STROKE now needs level H (3) on some channel, whether
+    67	  the screen is on or off. Before, a lit screen also accepted taps that only
+    68	  reached level M, or level L held for 300 ms, and a STROKE needed no
+    69	  particular level. An untouched head produced 17 phantom TAPs in 3.5 minutes
+    70	  on the untagged 2026-10-22 build of firmware-v1.18.0 (L/M bursts on one or

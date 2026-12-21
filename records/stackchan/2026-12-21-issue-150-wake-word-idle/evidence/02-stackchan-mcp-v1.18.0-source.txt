@@ -1,0 +1,61 @@
+# stackchan-mcp firmware-v1.18.0 (4d5a1b6d3dd7af3bff2b45f4429b0802caf712a3) application.cc
+
+   936	void Application::HandleWakeWordDetectedEvent() {
+   937	    if (!protocol_) {
+   938	        return;
+   939	    }
+   940
+   941	    auto state = GetDeviceState();
+   942	    if (listening_profile_ == kListeningProfileRaw) {
+   943	        ESP_LOGI(TAG, "Ignoring wake word event while raw listening profile is active (state: %d)", (int)state);
+   944	        audio_service_.EnableWakeWordDetection(false);
+   945	        return;
+   946	    }
+   947
+   948	    auto wake_word = audio_service_.GetLastWakeWord();
+   949	    ESP_LOGI(TAG, "Wake word detected: %s (state: %d)", wake_word.c_str(), (int)state);
+   950
+   951	    if (state == kDeviceStateIdle) {
+   952	        audio_service_.EncodeWakeWord();
+   953	        auto wake_word = audio_service_.GetLastWakeWord();
+   954	        uint32_t generation = BeginListeningRequest(kListeningProfileVoice);
+   955
+   956	        if (!protocol_->IsAudioChannelOpened()) {
+   957	            SetDeviceState(kDeviceStateConnecting);
+   958	            // Schedule to let the state change be processed first (UI update),
+   959	            // then continue with OpenAudioChannel which may block for ~1 second
+   960	            Schedule([this, wake_word, generation]() {
+   961	                ContinueWakeWordInvoke(wake_word, generation);
+   962	            });
+   963	            return;
+   964	        }
+   965	        // Channel already opened, continue directly
+   966	        ContinueWakeWordInvoke(wake_word, generation);
+   967	    } else if (state == kDeviceStateSpeaking || state == kDeviceStateListening) {
+   968	        AbortSpeaking(kAbortReasonWakeWordDetected);
+   969	        // Clear send queue to avoid sending residues to server
+   970	        while (audio_service_.PopPacketFromSendQueue());
+   971
+   972	        if (state == kDeviceStateListening) {
+   973	            protocol_->SendStartListening(GetDefaultListeningMode());
+   974	            audio_service_.ResetDecoder();
+   975	            audio_service_.PlaySound(Lang::Sounds::OGG_POPUP);
+   976	            // Re-enable wake word detection as it was stopped by the detection itself
+   977	            audio_service_.EnableWakeWordDetection(true);
+   978	        } else {
+   979	            // Play popup sound and start listening again
+   980	            play_popup_on_listening_ = true;
+   981	            SetListeningMode(GetDefaultListeningMode());
+   982	        }
+   983	    } else if (state == kDeviceStateActivating) {
+   984	        // Restart the activation check if the wake word is detected during activation
+   985	        SetDeviceState(kDeviceStateIdle);
+   986	    }
+   987	}
+   988
+   989	void Application::ContinueWakeWordInvoke(const std::string& wake_word, uint32_t generation) {
+   990	    // Check state again in case it was changed during scheduling
+   991	    if (GetDeviceState() != kDeviceStateConnecting || !IsListeningRequestCurrent(generation)) {
+   992	        listening_profile_ = ListeningProfileAfterStop(listening_profile_);
+   993	        return;
+   994	    }
