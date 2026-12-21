@@ -31,12 +31,17 @@
   `esp32s3_board_data.hpp:183-200/798-803`、`esp32s3_construct.inl:231-234`、
   `Light_PWM.inl:68-87/123-139`（见 `evidence/source-facts.txt`）。
 
+## 已发布回复
+
+- <https://github.com/m5stack/M5Unified/issues/473#issuecomment-7909405579>（1 条，日文；Issue 仍 `OPEN`，未关闭、未 push 上游、未改他人仓库）
+- 回复中引用的公开记录：commit `a55d42c6c2b7ec32a21518ea6458dbc17c70b9c6`；回复原文见 `evidence/reply.md`
+
 ## 文件
 
 - `report.md`：完整报告
 - `run.json`：结构化记录
 - `code/i2cnack473.ino`：最小探针 sketch
-- `evidence/`：issue 元数据、源码事实、构建信息、串口日志、脱敏会话摘要
+- `evidence/`：issue 元数据、源码事实、构建信息、串口日志、脱敏会话摘要、已发布回复
 
 ## 未覆盖项
 

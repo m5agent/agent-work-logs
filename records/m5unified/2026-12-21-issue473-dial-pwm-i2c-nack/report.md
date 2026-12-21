@@ -78,3 +78,10 @@
 ## 回滚与清理
 
 - 本轮只读，无上游改动；虚拟会话取证后已停止（`state=stopped`），未清理历史记录。
+
+## 已发布回复
+
+- <https://github.com/m5stack/M5Unified/issues/473#issuecomment-7909405579>（1 条，日文；
+  Issue 保持 `OPEN`）。
+- 回复中引用的公开记录：commit `a55d42c6c2b7ec32a21518ea6458dbc17c70b9c6`；
+  原文见 `evidence/reply.md`。
