@@ -97,3 +97,5 @@
   `kisaragi-mochi/stackchan-mcp` 报告/请求修复。
 - 标注 `code-level verification`；`Hardware validation: NOT RUN`；
   `Virtual-device validation: NOT RUN` 并解释原因；附公开记录 permalink。
+- 已发布唯一一条英文回复：https://github.com/m5stack/StackChan/issues/150#issuecomment-7911204921
+- 公开记录快照：`a8bf435f1ca2235d4d96d1b85941212ce2add0e4`

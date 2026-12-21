@@ -5,7 +5,8 @@
 - 工作类型：`issue`
 - 问题来源：https://github.com/m5stack/StackChan/issues/150
 - 作者：`maxkim19931209-sudo`（外部用户）
-- 公开记录快照：见本记录提交后的公开仓库 permalink（回复发布后回填）
+- GitHub 回复：https://github.com/m5stack/StackChan/issues/150#issuecomment-7911204921
+- 公开记录快照：https://github.com/m5agent/agent-work-logs/tree/a8bf435f1ca2235d4d96d1b85941212ce2add0e4/records/stackchan/2026-12-21-issue-150-wake-word-idle
 - 相关固件：`kisaragi-mochi/stackchan-mcp` `firmware-v1.18.0`
   @ `4d5a1b6d3dd7af3bff2b45f4429b0802caf712a3`（其 CHANGELOG 记录上游为 xiaozhi-esp32 `v2.2.6`）
 - 官方固件对照：`m5stack/StackChan` main @ `1f49cfe8a7e77130f996eaeeeef251fe644f9d7e`，

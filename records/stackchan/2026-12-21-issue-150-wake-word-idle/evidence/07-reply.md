@@ -21,4 +21,4 @@ Use a firmware build with xiaozhi-esp32 `>= v2.4.0`, or backport the `BeginWakeW
 - Not verified against your exact self-hosted server or build; the defect is in device-side state handling before/around opening the audio channel.
 - Did not modify or rebuild the third-party firmware.
 
-Full notes: PUBLIC_RECORD_LINK
+Full notes: https://github.com/m5agent/agent-work-logs/blob/a8bf435f1ca2235d4d96d1b85941212ce2add0e4/records/stackchan/2026-12-21-issue-150-wake-word-idle/README.md
