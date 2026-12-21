@@ -1,0 +1,43 @@
+# Build environment (captured 2026-12-21 UTC / CST)
+
+host: macOS arm64
+arduino-cli: 1.6.0
+platform: m5stack:esp32 3.3.10-a
+FQBN: m5stack:esp32:m5stack_corep4x
+libraries:
+  M5Unified: f1a571ffcd63816153c429d3d3711f63ff7e9334 (develop)
+  M5GFX: 08ccbbc7b92406ba467ebe4c7f6c83082bf7b763 (develop)
+
+Compile command:
+  arduino-cli compile --fqbn m5stack:esp32:m5stack_corep4x \
+    --libraries <libs> --output-dir <out> <sketch>
+
+Probe code: code/touchbtn.ino
+  - M5.begin(), print board/display/touch state
+  - setTouchButtonHeightByRatio(64), print getTouchButtonHeight()
+  - loop M5.update(); print BtnA/B/C changes and raw/detail touch points
+
+1) Pre-patch (M5Unified f1a571f unmodified)
+   result: PASS (build)
+   sketch uses 535542 bytes (17%) of program storage
+   app bin: 536096 bytes SHA-256 4b9fb5875b88e5cad45d2a5b0dcbaca923c5590a44b43188fcd40d0ff542da69
+   merged 16 MiB image SHA-256:
+     ffeb4580d09e673833edec8727b428a92bc43180af7b80827dbb21222c13adbd
+
+2) Post-patch (local patch 0001-add-corep4x-touch-buttons.patch applied)
+   result: PASS (build)
+   sketch uses 535634 bytes (17%) of program storage
+   app bin: 536192 bytes SHA-256 8f37583f96104a09ecde254cd781e11ece8158f25e7369f1612f2cbffd79ca70
+   merged 16 MiB image SHA-256:
+     4108330a2b9cbc6b89b0076f4f26550ba389d0322e227f9d9481a108911d7e13
+
+Virtual-device sessions (local Device Service, internal endpoint not published):
+  device_id=corep4x, runtime=esp32sim, board=m5stack-corep4x
+  runtime commit=3266dad3a5a506ff530ff2752d913a9bff5560ca
+  runtime binary SHA-256=aa9274b8175f7053752f9112a653c6f0041353887ab48625002f6a8aa6fd1eef
+  ROM SHA-256=90e723f71fe4701adee7e40bfab6971d8ecf5e356f4d5a81e77743248abc3a97
+  flash=16 MiB, PSRAM=32 MiB, display 480x480 ST7102, touch CST3530
+  pre session=9fd34659b88d4a82930a33a2c80c5804
+  post session=4e7ec244d0ee405abbbd24962989bd95
+  frame: 480x480, nonblack_pixels=0 (blank probe screen; expected)
+  both sessions stopped after capture.

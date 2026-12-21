@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-21",
+  "timezone": "Asia/Shanghai",
+  "kind": "issue",
+  "overall_status": "PASS",
+  "title": "M5Unified #472 CoreP4X on-screen touch buttons (BtnA/BtnC) support",
+  "source": {
+    "repository": "m5stack/M5Unified",
+    "issue": "https://github.com/m5stack/M5Unified/issues/472",
+    "issue_author": "GOB52",
+    "state": "OPEN",
+    "language": "ja",
+    "created_at": "2026-12-21T10:08:55Z",
+    "referenced_commit": "f1a571ffcd63816153c429d3d3711f63ff7e9334",
+    "m5gfx_commit": "08ccbbc7b92406ba467ebe4c7f6c83082bf7b763"
+  },
+  "hardware": {
+    "status": "NOT RUN",
+    "reason": "No physical CoreP4X was used; physical touch direction/boundary remains unverified."
+  },
+  "firmware": {
+    "board": "M5CoreP4X",
+    "device_id": "corep4x",
+    "fqbn": "m5stack:esp32:m5stack_corep4x",
+    "core": "m5stack:esp32 3.3.10-a",
+    "m5unified_commit": "f1a571ffcd63816153c429d3d3711f63ff7e9334",
+    "m5gfx_commit": "08ccbbc7b92406ba467ebe4c7f6c83082bf7b763",
+    "probe_pre": {
+      "app_size_bytes": 536096,
+      "merged_size_bytes": 16777216,
+      "merged_sha256": "ffeb4580d09e673833edec8727b428a92bc43180af7b80827dbb21222c13adbd"
+    },
+    "probe_post": {
+      "app_size_bytes": 536192,
+      "merged_size_bytes": 16777216,
+      "merged_sha256": "4108330a2b9cbc6b89b0076f4f26550ba389d0322e227f9d9481a108911d7e13"
+    }
+  },
+  "execution": {
+    "environment": "macOS arm64; arduino-cli 1.6.0; local Device Service (internal test endpoint, not published); esp32sim CoreP4X profile, runtime=esp32sim",
+    "commands": [
+      "arduino-cli compile --fqbn m5stack:esp32:m5stack_corep4x --libraries <libs> --output-dir <out> <sketch>",
+      "POST /api/v1/artifacts (16 MiB merged image)",
+      "POST /api/v1/firmware (device_id=corep4x, kind=merged)",
+      "POST /api/v1/sessions (device_id=corep4x, runtime=esp32sim)",
+      "POST /api/v1/sessions/{id}/input (kind=touch, down/up at display coordinates)",
+      "GET /api/v1/sessions/{id}/serial",
+      "DELETE /api/v1/sessions/{id}?purge=0"
+    ],
+    "pre_session_id": "9fd34659b88d4a82930a33a2c80c5804",
+    "post_session_id": "4e7ec244d0ee405abbbd24962989bd95",
+    "runtime_commit": "3266dad3a5a506ff530ff2752d913a9bff5560ca",
+    "runtime_binary_sha256": "aa9274b8175f7053752f9112a653c6f0041353887ab48625002f6a8aa6fd1eef",
+    "rom_sha256": "90e723f71fe4701adee7e40bfab6971d8ecf5e356f4d5a81e77743248abc3a97",
+    "verified_at": "2026-12-21T10:20:31Z"
+  },
+  "checks": [
+    {
+      "layer": "code",
+      "status": "PASS",
+      "detail": "At M5Unified f1a571f, update() touch-button switch (3037-3059), setTouchButtonHeightByRatio (3400-3425), and ESP32-P4 physical button switch (3335-3347) all lack board_M5CoreP4X. M5GFX corep4x panel/touch rotation_offset=2 and convertRawXY() yields r=0 at default rotation on the 480x480 square panel."
+    },
+    {
+      "layer": "build",
+      "status": "PASS",
+      "detail": "Pre/post sketches built for m5stack:esp32:m5stack_corep4x; pre merged SHA-256 ffeb4580..., post merged SHA-256 4108330a...."
+    },
+    {
+      "layer": "virtual-device",
+      "status": "PASS",
+      "detail": "On corep4x esp32sim, pre-patch getTouchButtonHeight()=0 with no Btn changes; post-patch height=120, top/center touches do not trigger buttons, bottom y=400 touches trigger BtnA at x=80, BtnB at x=240, BtnC at x=400 and release to 0. Raw y increases toward bottom (raw=(240,400), disp=(239,400))."
+    },
+    {
+      "layer": "hardware",
+      "status": "NOT RUN",
+      "detail": "No physical CoreP4X; physical touch direction/boundary and button strip layout not measured."
+    },
+    {
+      "layer": "upstream_merge",
+      "status": "NOT RUN",
+      "detail": "Local validation patch only; not pushed or merged upstream."
+    }
+  ],
+  "evidence": [
+    "evidence/issue-thread.md",
+    "evidence/source-facts.txt",
+    "evidence/builds.txt",
+    "evidence/pre-serial.txt",
+    "evidence/post-serial.txt",
+    "evidence/pre-results.json",
+    "evidence/post-results.json",
+    "evidence/pre-session-summary.json",
+    "evidence/post-session-summary.json",
+    "evidence/pre-manifest-summary.json",
+    "evidence/post-manifest-summary.json",
+    "evidence/reply.md",
+    "code/touchbtn.ino",
+    "patches/0001-add-corep4x-touch-buttons.patch"
+  ],
+  "notes": [
+    "Issue is Japanese; reply is Japanese and cites this public record by full commit permalink.",
+    "Issue stays OPEN; no upstream push and no other repository modification.",
+    "Virtual test validates the M5Unified touch-button mapping path; physical touch hardware is not claimed."
+  ]
+}

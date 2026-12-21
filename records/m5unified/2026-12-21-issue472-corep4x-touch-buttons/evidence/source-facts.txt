@@ -1,0 +1,47 @@
+Source facts (M5Unified develop f1a571ffcd63816153c429d3d3711f63ff7e9334,
+M5GFX develop 08ccbbc7b92406ba467ebe4c7f6c83082bf7b763)
+================================================================================
+
+1) M5Unified on-screen touch button switch
+-------------------------------------------
+src/M5Unified.inl:3037-3059 (update):
+  switch (_board) has cases for Core2/Tough/CoreS3/StackChan (tb_y=240, tb_k=614),
+  Paper/PaperS3 (tb_y=960, tb_k=364), StamP4XHub/Tab5/Tab5X (tb_y=1280, tb_k=273).
+  No case for board_M5CoreP4X, so tb_k stays 0 and the touch-button branch is skipped.
+  Line 3057 comment is `// (65536*3/540)` while 273 = floor(65536*3/720).
+
+2) setTouchButtonHeightByRatio
+------------------------------
+src/M5Unified.inl:3400-3425:
+  switch (_board) sets height=240/960/1280 for the same boards, with no
+  board_M5CoreP4X case. `_touch_button_height` defaults to 0 (M5Unified.hpp:813).
+
+3) ESP32-P4 physical button switch
+----------------------------------
+src/M5Unified.inl:3335-3347 (CONFIG_IDF_TARGET_ESP32P4):
+  Only board_M5UnitPoEP4 and board_M5UnitPoEP4X read GPIO45.
+  No board_M5CoreP4X entry, so no physical BtnA/B/C path exists either.
+
+4) CoreP4X M5GFX specs
+----------------------
+src/board_detect/m5/generated/esp32p4_board_data.hpp:
+  lines 86-104 panel_st7102: width=480, height=480, rotation_offset=2.
+  lines 112-121 touch: x_min=0, x_max=479, y_min=0, y_max=479,
+  rotation_offset=2. Touch controller is Touch_CST3530 (esp32p4_construct.inl:53).
+
+5) Raw vs display coordinate transform
+--------------------------------------
+src/lgfx/v1/panel/Panel_Device.inl:503-525 (convertRawXY):
+  r = _internal_rotation;
+  if (_touch) r = ((r + touch.offset_rotation) & 3) | ...;
+  At default display rotation, CoreP4X panel offset 2 + touch offset 2 gives
+  r = 0 (mod 4). Panel is 480x480 square, so touch raw x/y map 1:1 to display
+  x/y; raw.y increases toward the display bottom.
+
+6) Proposed patch
+-----------------
+patches/0001-add-corep4x-touch-buttons.patch adds:
+  case board_M5CoreP4X: tb_y = 480; tb_k = 409; // (65536*3/480)
+  case board_M5CoreP4X: height = 480;
+and corrects the Tab5 comment to 720.
+Validated with `git apply --check` against M5Unified f1a571f.
