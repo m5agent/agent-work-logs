@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [M5Stack 企业知识库 v3.2.0 产品资料、示例与协议验证](records/m5stack-knowledge-base/2026-12-21-knowledge-companions/README.md)
 - [M5Unified #474 M5Roller72 睡眠、充电与传感器恢复跟进复核](records/m5unified/2026-12-22-pr-474-roller72-sleep-followups/README.md)
 - [M5Stack 企业知识库 v3.1.1 检索、授权与性能验证](records/m5stack-knowledge-base/2026-12-21-knowledge-retrieval-access-31/README.md)
 - [M5Stack 企业知识库 v3.0.0 原件、页码和示例验证](records/m5stack-knowledge-base/2026-12-21-content-pdf/README.md)
