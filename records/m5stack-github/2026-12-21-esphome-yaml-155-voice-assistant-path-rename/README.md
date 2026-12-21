@@ -6,7 +6,7 @@
 - 问题来源：<https://github.com/m5stack/esphome-yaml/issues/155>
 - 源码版本：`m5stack/esphome-yaml` main `3121795f9a8726817014c512dded19bf0aae5ebf`；重命名提交 `3f25d8dd29c76bbd3d0753799a6c7041cc2db5cd`
 - 环境：macOS arm64 主机；ESPHome `2026.12.1`（Python 3.13 venv）
-- 回复：（发布后补充）
+- 回复：https://github.com/m5stack/esphome-yaml/issues/155#issuecomment-7909700545
 
 ## 结论
 
