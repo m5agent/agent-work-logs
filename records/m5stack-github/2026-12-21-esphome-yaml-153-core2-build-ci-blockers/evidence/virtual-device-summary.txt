@@ -1,0 +1,27 @@
+# Virtual-device verification summary (local Device Service, esp32sim)
+# Device list checked at review time: 45 profiles; core2 (variants axp192, axp2101) and cores3 exist; no powerhub profile.
+
+1) CoreS3 PR head (virtual-device validation)
+- source config: examples/kit/cores3-base-bsp.factory.yaml
+- firmware.factory.bin: 1703136 bytes, SHA-256 b725a477c5ca1b176330b75a3844f7340a3b73878147831b1009be6d88faf435
+- profile: cores3 (esp32sim, simulated/display, 320x240)
+- session: 9fb8202c3a97412bac8584e410099e9d
+- state at collection: running; reset_count=0; serial_bytes=29961
+- serial markers: "Setup display took 155ms", "FT6336U touch driver started chipid: 85",
+  "setup() finished successfully!", "Project m5stack.cores3-base-bsp version 2026.12.1"
+- display: frame.png 320x240, 62322 non-black pixels, multi-color test card; SHA-256 e3644c265d33d097e97d5b98ece8d8d1cb639ae5cf605937bff83eb5e25cac1e
+- files: cores3-session-create.json, cores3-session-final.json, serial-cores3-summary.txt, frame-cores3.png
+- limits: virtual esp32sim only; physical display/camera/audio/power rails NOT RUN. Camera entity loaded (Setup esp32_camera took 284 ms); virtual camera frames not exercised.
+
+2) PowerHub PR head
+- profile: none in the 45-profile Device Service list; virtual-device validation NOT RUN.
+- evidence is host-level build (config + full compile PASS) only.
+
+3) Core2 diagnostic scratch firmware (NOT PR head; only include typo renamed locally)
+- profile: core2 (esp32sim, simulated/display, 320x240), runtime_variant selected per PMIC
+- v1.0 rev0 + axp192: session 2ebacd5fe33342109af96bed370d01f5; reached "setup() finished successfully!",
+  display init OK, but then task_wdt on loopTask (CPU1) after ~11 s and reboot; reset_count=2 at collection.
+- v1.1 rev1 + axp2101: session 7a71a67a04c4440a829bf031d614caee; same setup completion then task_wdt reboot; reset_count=2.
+- frame before reset: 320x240 PNG, 51986 non-black pixels; both variants identical frame SHA-256 72ab18ea4eb10cd732b6ff2de3ed5466211ff6fcbce9c88f67b9344aaaf5451a.
+- task_wdt attribution not established against an unchanged baseline; PR head itself cannot be built or flashed.
+- both sessions deleted after collection.

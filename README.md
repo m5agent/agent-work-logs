@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [esphome-yaml #153 PowerHub/CoreS3 更新与 Core2 v1.0/v1.1 配置复核（Core2 缺 include、CI targets 未登记）](records/m5stack-github/2026-12-21-esphome-yaml-153-core2-build-ci-blockers/README.md)
 - [esphome-yaml #130 三项非阻塞修正复核（!secret / const / ha_time_synced）](records/m5stack-github/2026-12-21-esphome-yaml-130-secret-const-rtc-followup/README.md)
 - [esphome-yaml #151 AW9523BComponent `input_` 编译失败复现与版本兼容定位](records/m5stack-github/2026-12-20-esphome-yaml-151-aw9523b-2026-11-compile/README.md)
 - [M5Stack 企业知识库试点与原件交付验证](records/m5stack-knowledge-base/2026-12-18-service-pilot/README.md)

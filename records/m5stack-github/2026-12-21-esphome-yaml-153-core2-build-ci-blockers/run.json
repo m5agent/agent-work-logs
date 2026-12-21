@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-21",
+  "kind": "pr_review",
+  "overall_status": "FAIL",
+  "title": "m5stack/esphome-yaml PR #153 PowerHub/CoreS3 update and Core2 v1.0/v1.1 config review",
+  "source": {
+    "issue": "",
+    "pull_request": "https://github.com/m5stack/esphome-yaml/pull/153",
+    "repository": "m5stack/esphome-yaml",
+    "base_commit": "94496b5ab89195826cb1686e4764e3a03fdf7a8a",
+    "head_commit": "a6f2d7d0e1a3d861d6960f2f96998748fe6f0526"
+  },
+  "hardware": {},
+  "firmware": {
+    "cores3_factory_sha256": "b725a477c5ca1b176330b75a3844f7340a3b73878147831b1009be6d88faf435",
+    "cores3_factory_size": 1703136,
+    "powerhub_factory_sha256": "44aa69a0d729f8ee6da1a37a70ddd8a14ed4d5d54a75b8f4f4e36f01e51c5ca1",
+    "powerhub_factory_size": 1310080
+  },
+  "execution": {
+    "environment": "macOS arm64 host; ESPHome 2026.12.1 Python 3.13 venv, ESP-IDF 6.1.1; local Device Service 45 profiles (cores3 and core2 variants axp192/axp2101 present, no powerhub profile)",
+    "task_id": "",
+    "session_id": "9fb8202c3a97412bac8584e410099e9d"
+  },
+  "checks": [
+    {
+      "name": "CI firmware target discovery (PR diff)",
+      "status": "FAIL",
+      "detail": "firmware_ci.py discover --set firmware exited 1: examples/kit/core2-bsp-v1-rev0.factory.yaml and core2-bsp-v1-rev1.factory.yaml are not listed in firmware-targets.toml",
+      "evidence": ["evidence/ci-discover.log"]
+    },
+    {
+      "name": "esphome config core2-bsp-v1-rev0.factory.yaml (ESPHome 2026.12.1)",
+      "status": "FAIL",
+      "detail": "Error including file 'board/system.yaml': common/core2/board/system.yaml does not exist; exit 2",
+      "evidence": ["evidence/config-core2-rev0.log"]
+    },
+    {
+      "name": "esphome config core2-bsp-v1-rev1.factory.yaml (ESPHome 2026.12.1)",
+      "status": "FAIL",
+      "detail": "Error including file 'board/system.yaml': common/core2/board/system.yaml does not exist; exit 2",
+      "evidence": ["evidence/config-core2-rev1.log"]
+    },
+    {
+      "name": "esphome config + compile cores3-base-bsp.factory.yaml (ESPHome 2026.12.1)",
+      "status": "PASS",
+      "detail": "Configuration is valid; compile success; RAM 48.4%, Flash 20.2%; factory 1,703,136 bytes",
+      "evidence": ["evidence/build-summary.txt"]
+    },
+    {
+      "name": "esphome config + compile powerhub.factory.yaml (ESPHome 2026.12.1)",
+      "status": "PASS",
+      "detail": "Configuration is valid; compile success; RAM 41.9%, Flash 15.3%; factory 1,310,080 bytes",
+      "evidence": ["evidence/build-summary.txt"]
+    },
+    {
+      "name": "virtual-device boot cores3 PR head",
+      "status": "PASS",
+      "detail": "cores3 esp32sim session running, reset_count=0, setup() finished successfully, 320x240 non-black test card frame",
+      "evidence": [
+        "evidence/virtual-device-summary.txt",
+        "evidence/serial-cores3-summary.txt",
+        "evidence/frame-cores3.png",
+        "evidence/cores3-session-create.json",
+        "evidence/cores3-session-final.json"
+      ]
+    },
+    {
+      "name": "virtual-device PowerHub",
+      "status": "NOT RUN",
+      "detail": "No powerhub profile in the 45 live Device Service device profiles",
+      "evidence": ["evidence/virtual-device-summary.txt"]
+    },
+    {
+      "name": "diagnostic scratch Core2 after local include rename",
+      "status": "PARTIAL",
+      "detail": "Both configs parse and compile; virtual boot reaches setup() then task_wdt reboots (reset_count=2); not PR head and watchdog not attributed",
+      "evidence": [
+        "evidence/scratch-include-rename.diff",
+        "evidence/virtual-device-summary.txt",
+        "evidence/core2-rev0-scratch-session-create.json",
+        "evidence/core2-rev1-scratch-session-create.json"
+      ]
+    },
+    {
+      "name": "physical hardware validation",
+      "status": "NOT RUN",
+      "detail": "No CoreS3/PowerHub/Core2 hardware available; power rails, charging, backlight, touch, audio, camera and storage not observed",
+      "evidence": []
+    }
+  ],
+  "evidence": [
+    "evidence/ci-discover.log",
+    "evidence/config-core2-rev0.log",
+    "evidence/config-core2-rev1.log",
+    "evidence/build-summary.txt",
+    "evidence/virtual-device-summary.txt",
+    "evidence/serial-cores3-summary.txt",
+    "evidence/frame-cores3.png",
+    "evidence/cores3-session-create.json",
+    "evidence/cores3-session-final.json",
+    "evidence/core2-rev0-scratch-session-create.json",
+    "evidence/core2-rev1-scratch-session-create.json",
+    "evidence/scratch-include-rename.diff",
+    "evidence/SHA256SUMS",
+    "code/repro.md"
+  ],
+  "notes": [
+    "Read-only review; no upstream push, close, or repository modification.",
+    "Author parker-int64 is an m5stack organization member opening a PR in their fork; handled as a normal new PR.",
+    "Fork PR workflow jobs were SKIPPED, so the missing firmware-targets registration would not be caught by PR checks.",
+    "CoreS3/PowerHub external components resolve to moving branch refs; commit SHAs recorded at review time.",
+    "PowerHub battery_level removes capacity_mah: 2000 and now uses the component default voltage conversion; noted as a non-blocking behavior change."
+  ]
+}

@@ -1,0 +1,50 @@
+# Build / configuration verification summary (ESPHome 2026.12.1, macOS arm64 host)
+
+PR: m5stack/esphome-yaml#153
+Head: a6f2d7d0e1a3d861d6960f2f96998748fe6f0526
+Base: 94496b5ab89195826cb1686e4764e3a03fdf7a8a
+Toolchain: /tmp/esphome-145-venv/bin/esphome -> Version: 2026.12.1 (ESP-IDF 6.1.1)
+External components fetched at review time:
+- github://m5stack/esphome@feat-axp @ 40cf0b72ba79a33c8f183886a12a8ad740187e43
+- github://m5stack/esphome@feat-aw9523b @ b71965a782ff3c52e6873ea10169212400b3d158
+- github://m5stack/esphome@feat-awinic-amp @ 9f293f45c0e64732f21f5f9243c50503e1cd9273
+- github://m5stack/esphome@feat-powerhub @ 69e3097233455f5785c9387b7a5fb8c754d5e8b1
+
+1) CI target discovery (PR base..head)
+command: python3 .ci/scripts/firmware_ci.py discover --set firmware --changed-from <base> --changed-to <head>
+exit: 1
+output:
+  Invalid .ci/firmware-targets.toml:
+    examples/kit/core2-bsp-v1-rev0.factory.yaml: factory config is not listed in firmware-targets.toml
+    examples/kit/core2-bsp-v1-rev1.factory.yaml: factory config is not listed in firmware-targets.toml
+full log: evidence/ci-discover.log
+
+2) esphome config (PR head as-is)
+- examples/kit/core2-bsp-v1-rev0.factory.yaml -> FAIL exit 2:
+  Error including file 'board/system.yaml': No such file: common/core2/board/system.yaml
+  (log: evidence/config-core2-rev0.log)
+- examples/kit/core2-bsp-v1-rev1.factory.yaml -> FAIL exit 2:
+  Error including file 'board/system.yaml': No such file: common/core2/board/system.yaml
+  (log: evidence/config-core2-rev1.log)
+- examples/kit/cores3-base-bsp.factory.yaml -> PASS "Configuration is valid!"
+  only warning: provisioning AP without station credentials
+- examples/kit/powerhub.factory.yaml -> PASS "Configuration is valid!"
+  only warning: provisioning AP without station credentials
+
+3) esphome compile (PR head)
+- cores3-base-bsp.factory.yaml -> PASS
+  RAM: 48.4% (165241 / 341760 bytes)
+  Flash: 20.2% (1637489 / 8126464 bytes)
+  firmware.factory.bin: 1703136 bytes, SHA-256 b725a477c5ca1b176330b75a3844f7340a3b73878147831b1009be6d88faf435
+- powerhub.factory.yaml -> PASS
+  RAM: 41.9% (143238 / 341760 bytes)
+  Flash: 15.3% (1244434 / 8126464 bytes)
+  firmware.factory.bin: 1310080 bytes, SHA-256 44aa69a0d729f8ee6da1a37a70ddd8a14ed4d5d54a75b8f4f4e36f01e51c5ca1
+- core2-bsp-v1-rev0.factory.yaml -> FAIL before build (missing include, see above)
+- core2-bsp-v1-rev1.factory.yaml -> FAIL before build (missing include, see above)
+
+4) Diagnostic scratch experiment (NOT PR head: local copy with only board/system.yaml -> board/core.yaml)
+- both core2 factories: esphome config PASS
+- core2-bsp-v1-rev0.factory.yaml: compile PASS; RAM 61.7% (76888/124580), Flash 19.8% (1611755/8126464)
+- core2-bsp-v1-rev1.factory.yaml: compile PASS; RAM 61.0% (76024/124580), Flash 19.8% (1605423/8126464)
+- local-only diff: evidence/scratch-include-rename.diff
