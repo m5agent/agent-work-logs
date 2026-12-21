@@ -2,6 +2,7 @@
 
 | 日期 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- |
+| 2026-12-21 | esphome-yaml #155 `voice_assistant` → `voice-assistant` 路径重命名 | `PASS`（code-level verification + host-level test：旧路径复现 `does not exist in repository`；新路径配置校验通过；本地兼容 YAML stub 校验通过；虚拟设备/实机 NOT RUN） | [查看](2026-12-21-esphome-yaml-155-voice-assistant-path-rename/) |
 | 2026-12-21 | esphome-yaml #153 PowerHub/CoreS3 更新与 Core2 v1.0/v1.1 配置复核 | `FAIL`（CI/build 阻塞：两新 Core2 factory include 缺失的 `board/system.yaml` 且未登记 `firmware-targets.toml`；CoreS3/PowerHub config+compile PASS，CoreS3 虚拟启动 PASS） | [查看](2026-12-21-esphome-yaml-153-core2-build-ci-blockers/) |
 | 2026-12-21 | esphome-yaml #130 三项非阻塞修正复核（`!secret` / 移除 `const` / `ha_time_synced`） | `PARTIAL`（virtual-device validation + build + code-level verification：配置/编译 PASS；虚拟启动与首帧测试卡 PASS；HA 时间同步运行时与实机 NOT RUN） | [查看](2026-12-21-esphome-yaml-130-secret-const-rtc-followup/) |
 | 2026-12-20 | uiflow-micropython #138 WebREPL NVS opt-in 与 server URI 复核 | `PARTIAL`（virtual-device validation：StickS3 门控关闭/opt-in 对照 PASS；host-level test 14/14 PASS；`wss://` 未配置 CA 信任为非阻塞发现；实机与其他板 NOT RUN） | [查看](2026-12-20-uiflow-pr-138-webrepl-nvs-gating/) |

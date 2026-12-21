@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-21",
+  "kind": "issue_triage",
+  "overall_status": "PASS",
+  "title": "m5stack/esphome-yaml #155 voice_assistant to voice-assistant path rename breaks existing remote package configurations",
+  "source": {
+    "issue": "https://github.com/m5stack/esphome-yaml/issues/155",
+    "pull_request": "",
+    "repository": "m5stack/esphome-yaml",
+    "base_commit": "3121795f9a8726817014c512dded19bf0aae5ebf",
+    "head_commit": "",
+    "rename_commit": "3f25d8dd29c76bbd3d0753799a6c7041cc2db5cd",
+    "reply": ""
+  },
+  "hardware": {},
+  "firmware": {},
+  "execution": {
+    "environment": "macOS arm64 host; ESPHome 2026.12.1 Python 3.13 venv",
+    "task_id": "",
+    "session_id": ""
+  },
+  "checks": [
+    {
+      "name": "repository path and history verification",
+      "status": "PASS",
+      "detail": "3f25d8d renamed examples/voice_assistant/ to examples/voice-assistant/ (R100); main old raw path 404, new raw path 200; no release tag contains the rename commit",
+      "evidence": [
+        "evidence/repo-facts.txt"
+      ]
+    },
+    {
+      "name": "esphome config with old remote package path (ESPHome 2026.12.1)",
+      "status": "PASS",
+      "detail": "Reproduced exact error: examples/voice_assistant/atom-voices3r-satellite.factory.yaml does not exist in repository (exit 2); raised at esphome/components/packages/__init__.py:305",
+      "evidence": [
+        "evidence/old-path.yaml",
+        "evidence/old-path-config.log"
+      ]
+    },
+    {
+      "name": "esphome config with new remote package path (ESPHome 2026.12.1)",
+      "status": "PASS",
+      "detail": "Configuration is valid (exit 0)",
+      "evidence": [
+        "evidence/new-path.yaml",
+        "evidence/new-path-config.log"
+      ]
+    },
+    {
+      "name": "compatibility YAML stub on old path (local clone, ESPHome 2026.12.1)",
+      "status": "PASS",
+      "detail": "packages stub using !include ../voice-assistant/atom-voices3r-satellite.factory.yaml resolves from old remote_package_files path; Configuration is valid (exit 0); local experiment only, not pushed",
+      "evidence": [
+        "evidence/compat-stub.diff",
+        "evidence/compat-path.yaml",
+        "evidence/compat-stub-config.log"
+      ]
+    },
+    {
+      "name": "documentation old-path references",
+      "status": "PARTIAL",
+      "detail": "M5Stack docs pages for Home Assistant voice assistants still reference examples/voice_assistant/ paths and several older renamed filenames; other docs pages reference paths renamed in 3f25d8d; docs repository not modified",
+      "evidence": [
+        "evidence/docs-old-path-refs.txt"
+      ]
+    },
+    {
+      "name": "virtual-device validation",
+      "status": "NOT RUN",
+      "detail": "Issue is remote package path resolution before any firmware build or device runtime; no firmware built, flashed, or booted",
+      "evidence": []
+    },
+    {
+      "name": "physical hardware validation",
+      "status": "NOT RUN",
+      "detail": "No device runtime path involved in the reported configuration-loading failure",
+      "evidence": []
+    }
+  ],
+  "evidence": [
+    "evidence/repo-facts.txt",
+    "evidence/old-path.yaml",
+    "evidence/old-path-config.log",
+    "evidence/new-path.yaml",
+    "evidence/new-path-config.log",
+    "evidence/compat-stub.diff",
+    "evidence/compat-path.yaml",
+    "evidence/compat-stub-config.log",
+    "evidence/docs-old-path-refs.txt",
+    "evidence/SHA256SUMS",
+    "code/repro.md"
+  ],
+  "notes": [
+    "Read-only issue handling; no upstream repository changes, no push, issue left open.",
+    "Compatibility YAML stub verified for one voice-assistant file only; remaining four voice-assistant files and other renamed example paths were not individually tested.",
+    "ESPHome 2026.12.1 used for host-level config validation; issue reporter used 2026.12.2, same 2026.12 series."
+  ]
+}
