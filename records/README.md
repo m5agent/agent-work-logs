@@ -18,6 +18,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
+| 2026-12-21 | M5Stack 企业知识库 | 统一检索、授权指南和文件修订 | PARTIAL（virtual-device validation 通过，自动检索 239/295，长测 125 次未发出） | [记录](m5stack-knowledge-base/2026-12-21-unified-search/README.md) |
 | 2026-12-21 | StackChan | #150 第二次唤醒在 idle 被静默丢弃 | `REVIEW`（code-level verification：第三方 stackchan-mcp v1.18.0 / xiaozhi v2.2.6 跳过 connecting；官方 v1.6.2 固定 v2.5.2；硬件/虚拟设备 `NOT RUN`） | [记录](stackchan/2026-12-21-issue-150-wake-word-idle/README.md) |
 | 2026-12-21 | M5Stack 企业知识库 | 免登录阅读、标题检索与原件恢复 | PARTIAL（90,000 次读请求与 virtual-device validation 通过，双字段自然问法仍有限制） | [记录](m5stack-knowledge-base/2026-12-21-knowledge-v2/README.md) |
 | 2026-12-21 | esphome-yaml | #130 三项非阻塞修正复核（`!secret` / 移除 `const` / `ha_time_synced`） | `PARTIAL`（virtual-device validation + build + code-level verification：配置/编译 PASS；虚拟启动与首帧测试卡 PASS；HA 时间同步运行时与实机 NOT RUN） | [记录](m5stack-github/2026-12-21-esphome-yaml-130-secret-const-rtc-followup/README.md) |
