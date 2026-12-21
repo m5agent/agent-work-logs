@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-22",
+  "kind": "pr_review",
+  "overall_status": "PARTIAL",
+  "title": "M5Unified #474 review: Power/IMU Roller72 sleep, charge and sensor restore follow-ups",
+  "source": {
+    "pull_request": "https://github.com/m5stack/M5Unified/pull/474",
+    "repository": "m5stack/M5Unified",
+    "base_commit": "c158d101641be815d1552ec26d59ac6b0a11d883",
+    "head_commit": "8a7b28cdf734318b15c478313cd61ce49aea64b9",
+    "related_prs": [
+      "https://github.com/m5stack/M5Unified/pull/470",
+      "https://github.com/m5stack/M5GFX/pull/471"
+    ]
+  },
+  "hardware": {},
+  "firmware": {
+    "m5unified_pr": "8a7b28cdf734318b15c478313cd61ce49aea64b9",
+    "m5unified_base": "c158d101641be815d1552ec26d59ac6b0a11d883",
+    "m5gfx": "33fecf6 (merged PR #471; head 330dfd810bc5ba4a5b746b14d013a9e1753352e4)",
+    "arduino_esp32": "3.3.13",
+    "arduino_cli": "1.6.0",
+    "sketch": "code/m5u474.ino"
+  },
+  "execution": {
+    "environment": "macOS arm64; arduino-cli 1.6.0 / Arduino-ESP32 3.3.13; live Device Service list has 45 profiles (44 creatable) and no roller72 profile"
+  },
+  "checks": [
+    {
+      "name": "review-roller72-sleep-hold-marker",
+      "level": "review",
+      "status": "PASS",
+      "evidence": "Power_Class.inl:372-405,2641-2642: RTC_NOINIT value+complement tag with clear after release"
+    },
+    {
+      "name": "review-roller72-charge-gating-and-battery-voltage",
+      "level": "review",
+      "status": "PASS",
+      "evidence": "Power_Class.inl:1235-1270,2604; Power_Class.hpp:314-330; matches 2026-12-21 schematic confirmation (GPIO16 pull-up, INA226 VBUS on battery side, VSYS_5V held only while charging)"
+    },
+    {
+      "name": "review-roller72-sleep-failure-handling-and-restores",
+      "level": "review",
+      "status": "PASS",
+      "evidence": "Power_Class.inl:434-454,497-505,1254-1264,2534-2577,2641-2642"
+    },
+    {
+      "name": "review-lightsleep-ext0-cleanup",
+      "level": "review",
+      "status": "PASS",
+      "evidence": "Power_Class.inl:3214-3223 disables EXT0 and deinits RTC GPIO only when armed by this call"
+    },
+    {
+      "name": "review-bmi270-motion-interrupt-restore",
+      "level": "review",
+      "status": "PASS",
+      "evidence": "BMI270_Class.inl:51-53,118-166 saves/restores INT1 routing with read-modify-write"
+    },
+    {
+      "name": "review-ina226-begincompatible-validation",
+      "level": "review",
+      "status": "PASS",
+      "evidence": "INA226_Class.inl:52-84 validates finite positive inputs and rounded CAL range 1..0x7FFF before writes; non-blocking note: failed read-back can leave hardware partially updated while software coefficients stay old, and Power_Class::begin ignores the return value"
+    },
+    {
+      "name": "build-esp32s3",
+      "level": "build",
+      "status": "PASS",
+      "evidence": "Sketch 545123 bytes (41%), global 26468 bytes (8%), 0 warnings/errors"
+    },
+    {
+      "name": "build-esp32c3",
+      "level": "build",
+      "status": "PASS",
+      "evidence": "Sketch 428060 bytes (32%), global 17296 bytes (5%), 0 warnings/errors"
+    },
+    {
+      "name": "build-esp32",
+      "level": "build",
+      "status": "PASS",
+      "evidence": "Sketch 507814 bytes (38%), global 27092 bytes (8%), 0 warnings/errors"
+    },
+    {
+      "name": "source-inl-consistency",
+      "level": "review",
+      "status": "PASS",
+      "evidence": "check_inl_sources.py: 39 files included directly, 40 reachable, 40 *.inl under src; OK"
+    },
+    {
+      "name": "virtual-device-validation",
+      "level": "data_behavior",
+      "status": "NOT RUN",
+      "evidence": "live Device Service list: total=45 creatable=44 roller72=0"
+    },
+    {
+      "name": "hardware-validation",
+      "level": "visual_or_physical",
+      "status": "NOT RUN",
+      "evidence": "no M5Roller72 hardware"
+    }
+  ],
+  "evidence": [
+    "evidence/build.txt",
+    "evidence/device-profiles.txt",
+    "evidence/source-check.txt",
+    "code/m5u474.ino"
+  ],
+  "notes": [
+    "Read-only review: no upstream branch modification, no close, no push to author repository.",
+    "No blocking issues found at code level; one non-blocking observation about INA226 verified-config failure leaving hardware possibly partially updated and the ignored beginCompatible() return value in Power_Class::begin().",
+    "Hardware and virtual-device validation are NOT RUN because no Roller72 profile exists in the live Device Service list."
+  ],
+  "delivery": {
+    "github_comment": "pending",
+    "pr_state": "OPEN"
+  }
+}
