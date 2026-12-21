@@ -1,0 +1,31 @@
+Code-level verification (ESPHome 2026.12.1 sources + generated C++ + feat-axp 40cf0b7):
+
+1. !secret references
+   - All five required names listed at the top of the YAML are referenced by !secret;
+     no bullet placeholder remains. esphome config/compile pass with secrets supplied.
+
+2. external_components const removal
+   - components: [ axp192, axp_base, regulator ]; const removed.
+   - 2026.12.1 config/compile emit no "External components are overriding built-in
+     components" notice.
+   - feat-axp 40cf0b7 axp192/output/__init__.py:19-21 and regulator/__init__.py:32-34
+     keep the try/except fallback for CONF_MIN_VOLTAGE; built-in core const is no longer
+     shadowed.
+
+3. ha_time_synced guard
+   - Generated main.cpp:
+       new(ha_time_synced) globals::GlobalsComponent<bool>(false);   // restore_value: no
+       App.register_component_(ha_time_synced, 31);
+       ha_time->add_on_time_sync_callback(esphome__lambdaaction_id_3__fn);
+     callback body sets ha_time_synced->value() = true before logger.log and
+     bm8563.write_time; Sync RTC condition returns ha_time_synced->value().
+   - ESPHome 2026.12.1 api_connection.cpp:1224-1226: Home Assistant GetTimeResponse
+     calls global_homeassistant_time->set_epoch_time(epoch).
+   - homeassistant_time.h:14: set_epoch_time -> this->synchronize_epoch_(epoch).
+   - real_time_clock.cpp:48-96: synchronize_epoch_ invokes time_sync_callback_ only on
+     valid synchronized epoch; api_connection.cpp:1896-1898 requests time at API auth.
+   - bm8563.cpp:67: BM8563::read_time calls synchronize_epoch_ on the rtc_time
+     instance, not ha_time; its callback manager is separate, so a valid BM8563 boot
+     time does not set ha_time_synced.
+   - The flag is a per-boot latch (restore_value: no); once HA has synced it stays true
+     until reboot even if HA disconnects, matching "HA has synced at least once".

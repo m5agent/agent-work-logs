@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-21",
+  "kind": "pr_review",
+  "overall_status": "PARTIAL",
+  "title": "m5stack/esphome-yaml PR #130 follow-up: !secret, const removal, ha_time_synced guard",
+  "source": {
+    "issue": "",
+    "pull_request": "https://github.com/m5stack/esphome-yaml/pull/130",
+    "reply": "https://github.com/m5stack/esphome-yaml/pull/130#issuecomment-7899513480",
+    "repository": "m5stack/esphome-yaml",
+    "head_commit": "a1e6dec6278dfa38764a1c8b32359b83ab2a40ca",
+    "external_component_repository": "m5stack/esphome",
+    "external_component_ref": "feat-axp",
+    "external_component_commit": "40cf0b72ba79a33c8f183886a12a8ad740187e43",
+    "attachment_url": "https://github.com/user-attachments/files/36628577/M5Stickc.yaml"
+  },
+  "hardware": {},
+  "firmware": {
+    "factory_sha256": "5d811ef3d8a51a9ce04bea59e53d0b4d2742a47a838ca02bd76bea809946e4f5",
+    "factory_size": 1067200
+  },
+  "execution": {
+    "environment": "macOS arm64; ESPHome 2026.12.1 Python 3.13 venv; ESP-IDF 6.1.1; local Device Service esp32sim stickc-plus profile",
+    "task_id": "",
+    "session_id": "56ff861db56c48dc885fa8347bc9fc2f"
+  },
+  "checks": [
+    {
+      "name": "secret references replace placeholders",
+      "status": "PASS",
+      "detail": "Header lists 5 secret names; 5 !secret references match; no placeholder bullets remain; config valid with test secrets",
+      "evidence": ["evidence/config-summary.txt", "code/stickc-plus.yaml"]
+    },
+    {
+      "name": "const removed from external_components",
+      "status": "PASS",
+      "detail": "components: [axp192, axp_base, regulator]; no built-in override notice in config/compile",
+      "evidence": ["evidence/config-summary.txt", "evidence/build-summary.txt"]
+    },
+    {
+      "name": "Sync RTC guard uses ha_time_synced",
+      "status": "REVIEW",
+      "detail": "Generated C++ initializes bool false with restore_value:no; callback bound only to ha_time on HA time response; bm8563 boot read uses separate rtc_time callback; runtime HA round-trip not run",
+      "evidence": ["evidence/code-checks.txt"]
+    },
+    {
+      "name": "esphome config (ESPHome 2026.12.1)",
+      "status": "PASS",
+      "detail": "Configuration is valid with required secrets supplied",
+      "evidence": ["evidence/config-summary.txt"]
+    },
+    {
+      "name": "esphome compile (ESPHome 2026.12.1)",
+      "status": "PASS",
+      "detail": "RAM 28.1% (50701/180736), Flash 54.6% (1001544/1835008); factory 1067200 B",
+      "evidence": ["evidence/build-summary.txt"]
+    },
+    {
+      "name": "virtual-device boot on stickc-plus esp32sim profile",
+      "status": "PASS",
+      "detail": "setup() finished successfully; I2C 0x34/0x51/0x68; LDO2 3300 mV; LDO3 3000 mV; LDOIO0 3000 mV; MPU6886 z=9.801; first frame test card SHA d09af908...",
+      "evidence": ["evidence/virtual-device-summary.txt", "evidence/serial-summary.log", "evidence/frame.png"]
+    },
+    {
+      "name": "Home Assistant time-sync and Sync RTC runtime",
+      "status": "NOT RUN",
+      "detail": "No Home Assistant peer; virtual profile did not associate WiFi; code-level verification only",
+      "evidence": ["evidence/code-checks.txt"]
+    },
+    {
+      "name": "physical StickC Plus functionality",
+      "status": "NOT RUN",
+      "detail": "No physical device on reviewer side",
+      "evidence": []
+    }
+  ],
+  "evidence": [
+    "evidence/config-summary.txt",
+    "evidence/build-summary.txt",
+    "evidence/code-checks.txt",
+    "evidence/virtual-device-summary.txt",
+    "evidence/serial-summary.log",
+    "evidence/frame.png",
+    "evidence/SHA256SUMS",
+    "code/stickc-plus.yaml",
+    "code/repro.md"
+  ],
+  "notes": [
+    "Read-only review; no upstream push, close, or repository modification.",
+    "The archived YAML is the comment attachment verbatim; !secret references only, no credentials stored.",
+    "feat-axp head unchanged at 40cf0b72ba79a33c8f183886a12a8ad740187e43 since the previous review.",
+    "ha_time_synced is a per-boot latch: true after the first successful HA time response until reboot."
+  ]
+}

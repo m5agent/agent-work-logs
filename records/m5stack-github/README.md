@@ -2,6 +2,7 @@
 
 | 日期 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- |
+| 2026-12-21 | esphome-yaml #130 三项非阻塞修正复核（`!secret` / 移除 `const` / `ha_time_synced`） | `PARTIAL`（virtual-device validation + build + code-level verification：配置/编译 PASS；虚拟启动与首帧测试卡 PASS；HA 时间同步运行时与实机 NOT RUN） | [查看](2026-12-21-esphome-yaml-130-secret-const-rtc-followup/) |
 | 2026-12-20 | uiflow-micropython #138 WebREPL NVS opt-in 与 server URI 复核 | `PARTIAL`（virtual-device validation：StickS3 门控关闭/opt-in 对照 PASS；host-level test 14/14 PASS；`wss://` 未配置 CA 信任为非阻塞发现；实机与其他板 NOT RUN） | [查看](2026-12-20-uiflow-pr-138-webrepl-nvs-gating/) |
 | 2026-12-20 | StackFlow #27 JSON 提取/反转义/base64 缺陷复核 | `PARTIAL`（host-level test：原样编译上游 `StackFlowUtil.cpp` 复现字符串截断、代理对错误 UTF-8 与空输入 base64 崩溃；实机/虚拟设备 NOT RUN） | [查看](2026-12-20-stackflow-27-json-unescape-base64/) |
 | 2026-12-18 | esphome-yaml #150 Air Quality V1.1 文本颜色改为黑色 | `PASS`（host-level test + build：31 处文本调用补齐 `Color::BLACK`；主机白底 A/B 由灰轮廓变实心黑字；ESP32 factory 配置编译 PASS；虚拟设备/实机 NOT RUN） | [查看](2026-12-18-esphome-yaml-150-color-black/) |
