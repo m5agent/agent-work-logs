@@ -93,5 +93,5 @@
 ## 交付
 
 - 只读评审：未修改上游 PR 分支，未关闭 PR，未 push 代码。
-- GitHub 评论（英文，唯一一条）：发布后回填。
+- GitHub 评论（英文，唯一一条）：https://github.com/m5stack/M5Unified/pull/474#issuecomment-7930277292
 - PR 保持 `OPEN`。

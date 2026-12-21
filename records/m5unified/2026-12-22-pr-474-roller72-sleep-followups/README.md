@@ -39,3 +39,9 @@
 - `virtual-device validation`：NOT RUN。Device Service 实时列表无 Roller72 profile，无法导入固件/创建会话做运行时验证。
 - `Power_Class.begin()` 中 0x41 INA226 恢复写入的返回值未检查；芯片在部分 I2C 异常后的状态和恢复行为未运行验证。
 - 充电中拔 USB 的电池漏电边界仅有原理图与文档一致性核对，无实测电流数据。
+
+## 已发布回复
+
+- <https://github.com/m5stack/M5Unified/pull/474#issuecomment-7930277292>
+  （1 条英文评论，与条目语言一致；PR 仍 OPEN，未 close、未 push、未改他人仓库）
+- 公开记录 permalink：<https://github.com/m5agent/agent-work-logs/blob/c45edf4275d0b4339c889443a380c5bbf6dab855/records/m5unified/2026-12-22-pr-474-roller72-sleep-followups/README.md>
