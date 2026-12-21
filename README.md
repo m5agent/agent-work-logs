@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [M5Stack 企业知识库 v3.0.0 原件、页码和示例验证](records/m5stack-knowledge-base/2026-12-21-content-pdf/README.md)
 - [M5Stack 企业知识库 v2.1 至 v2.2.4 统一检索与文件定位](records/m5stack-knowledge-base/2026-12-21-unified-search/README.md)
 - [M5Unified #473 M5Dial PWM 背光与内部 I2C NACK](records/m5unified/2026-12-21-issue473-dial-pwm-i2c-nack/README.md)
 - [esphome-yaml #155 `voice_assistant` → `voice-assistant` 路径重命名（旧路径失效复现与兼容方案验证）](records/m5stack-github/2026-12-21-esphome-yaml-155-voice-assistant-path-rename/README.md)
