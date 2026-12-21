@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-21",
+  "timezone": "Asia/Shanghai",
+  "kind": "issue",
+  "overall_status": "PARTIAL",
+  "title": "M5Unified #473 M5Dial PWM backlight and internal I2C NACK",
+  "source": {
+    "repository": "m5stack/M5Unified",
+    "issue": "https://github.com/m5stack/M5Unified/issues/473",
+    "issue_author": "GOB52",
+    "state": "OPEN",
+    "language": "ja",
+    "created_at": "2026-12-21T10:27:36Z",
+    "referenced_version": "M5Unified 0.3.1 / M5GFX 0.3.1"
+  },
+  "hardware": {
+    "status": "NOT RUN",
+    "reason": "No physical M5Dial available in the local hardware test environment; no waveform or pull-up measurement."
+  },
+  "firmware": {
+    "board": "M5Dial",
+    "device_id": "dial",
+    "fqbn": "m5stack:esp32:m5stack_dial:FlashSize=8M,PartitionScheme=default_8MB",
+    "core": "m5stack:esp32 3.3.10-a",
+    "m5unified_commit": "92eb60f055c6dcc205c95406235df4afa694eec7",
+    "m5unified_tag_commit": "fb20bf98cf73416bf15e004cd4b2237972900f7d",
+    "m5gfx_commit": "504242a08f9f0518455596316cd83e92c66aeb10",
+    "probe": {
+      "app_size_bytes": 537792,
+      "app_sha256": "bbbb30276a4b76e0fe36e1c4841d28e350fe4790f5a881bfe98a7165c0a1dea8",
+      "merged_size_bytes": 8388608,
+      "merged_sha256": "131de893e32075358ce3f70d2af63e8f6785ca0d6daad9363f232cd7e04c36c7"
+    }
+  },
+  "execution": {
+    "environment": "macOS arm64; arduino-cli 1.6.0; local Device Service (internal test endpoint, not published); esp32sim Dial profile, runtime=esp32sim",
+    "commands": [
+      "arduino-cli compile --fqbn 'm5stack:esp32:m5stack_dial:FlashSize=8M,PartitionScheme=default_8MB' --libraries <libs> --output-dir <out> <sketch>",
+      "POST /api/v1/artifacts (8 MiB merged image)",
+      "POST /api/v1/firmware (device_id=dial, kind=merged)",
+      "POST /api/v1/sessions (device_id=dial, runtime=esp32sim)",
+      "GET /api/v1/sessions/{id}/serial",
+      "DELETE /api/v1/sessions/{id}?purge=0"
+    ],
+    "session_id": "c4de19dfcc9e47eabf9011cdde3146de",
+    "runtime_commit": "3266dad3a5a506ff530ff2752d913a9bff5560ca",
+    "runtime_binary_sha256": "c4517222f758498ed5740b31dc1eb6f8cb77d05b122b5cf1ecdef7a716c70e1f",
+    "rom_sha256": "c0ce0f338d1de1bdc6efbef1591779a2a42c1ab7d759d3c6ae8ae63a7dd34cfd",
+    "verified_at": "2026-12-21T10:34:07Z"
+  },
+  "checks": [
+    {
+      "layer": "code",
+      "status": "PASS",
+      "detail": "M5Dial internal I2C (SDA G11 / SCL G12, port 1) and PWM backlight (G9, LEDC ch7, 44.1 kHz, 9 bit) are separate pins/peripherals. M5Unified/M5GFX contain no shared-resource contention; I2C_Class start/stop forward to m5gfx i2c and do not retry."
+    },
+    {
+      "layer": "build",
+      "status": "PASS",
+      "detail": "Probe sketch built for m5stack:esp32:m5stack_dial with 8 MiB flash; merged SHA-256 131de893e32075358ce3f70d2af63e8f6785ca0d6daad9363f232cd7e04c36c7."
+    },
+    {
+      "layer": "virtual-device",
+      "status": "PARTIAL",
+      "detail": "Virtual Dial esp32sim booted and ran four phases (brightness 128/0/255 at 400 kHz, brightness 128 at 100 kHz), address-only 0x51/0x38. All phases reported 0 failures (186,558 transactions). The I2C model returns deterministic ACK and the LEDC model does not synthesize pulse edges or analog coupling, so the electrical NACK is not reproduced."
+    },
+    {
+      "layer": "hardware",
+      "status": "NOT RUN",
+      "detail": "No physical M5Dial in the local test environment; real-device reproduction, waveform and pull-up measurement not performed."
+    }
+  ],
+  "evidence": [
+    "evidence/issue-thread.md",
+    "evidence/source-facts.txt",
+    "evidence/builds.txt",
+    "evidence/serial.log",
+    "evidence/session-summary.json",
+    "code/i2cnack473.ino"
+  ],
+  "notes": [
+    "Issue is Japanese; reply is Japanese and cites this public record by full commit permalink.",
+    "Issue stays OPEN; no upstream push and no other repository modification.",
+    "Virtual-device result documents only that the software path runs and the model always ACKs; it does not confirm or deny the electrical coupling."
+  ]
+}

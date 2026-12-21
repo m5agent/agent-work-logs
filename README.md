@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [M5Unified #473 M5Dial PWM 背光与内部 I2C NACK](records/m5unified/2026-12-21-issue473-dial-pwm-i2c-nack/README.md)
 - [M5Stack 企业知识库 v2 公开资料检索与只读接入](records/m5stack-knowledge-base/2026-12-21-knowledge-v2/README.md)
 - [esphome-yaml #153 PowerHub/CoreS3 更新与 Core2 v1.0/v1.1 配置复核（Core2 缺 include、CI targets 未登记）](records/m5stack-github/2026-12-21-esphome-yaml-153-core2-build-ci-blockers/README.md)
 - [esphome-yaml #130 三项非阻塞修正复核（!secret / const / ha_time_synced）](records/m5stack-github/2026-12-21-esphome-yaml-130-secret-const-rtc-followup/README.md)

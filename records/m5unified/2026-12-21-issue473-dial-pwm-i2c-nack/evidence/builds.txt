@@ -1,0 +1,47 @@
+# Build environment (captured 2026-12-21 UTC)
+
+host: macOS arm64
+arduino-cli: 1.6.0
+platform: m5stack:esp32 3.3.10-a
+FQBN: m5stack:esp32:m5stack_dial:FlashSize=8M,PartitionScheme=default_8MB
+libraries:
+  M5Unified: 0.3.1 (origin/develop 92eb60f055c6dcc205c95406235df4afa694eec7;
+             same tree as tag 0.3.1 commit fb20bf98cf73416bf15e004cd4b2237972900f7d)
+  M5GFX: 0.3.1 (504242a08f9f0518455596316cd83e92c66aeb10)
+
+Compile command:
+  arduino-cli compile \
+    --fqbn 'm5stack:esp32:m5stack_dial:FlashSize=8M,PartitionScheme=default_8MB' \
+    --libraries <libs> --output-dir <out> <sketch>
+
+Probe code: code/i2cnack473.ino
+  - M5.config(); cfg.internal_rtc=false; M5.begin(cfg); M5.In_I2C.begin()
+  - M5.Display.setBrightness(128/0/255) phases
+  - address-only start(0x51/0x38)+stop loop at 400 kHz and 100 kHz
+  - prints fail/total per phase and PROBE_DONE
+
+Build result: PASS
+  Sketch uses 537699 bytes (16%) of program storage space.
+  Global variables use 25836 bytes (7%) of dynamic memory.
+  app bin: 537792 bytes
+    SHA-256 bbbb30276a4b76e0fe36e1c4841d28e350fe4790f5a881bfe98a7165c0a1dea8
+  merged 8 MiB image
+    SHA-256 131de893e32075358ce3f70d2af63e8f6785ca0d6daad9363f232cd7e04c36c7
+
+Virtual-device session (local Device Service; internal endpoint not published):
+  device_id=dial, runtime=esp32sim, board=m5stack-dial
+  flash=8 MiB, PSRAM=0, display 240x240 GC9A01
+  runtime commit=3266dad3a5a506ff530ff2752d913a9bff5560ca
+  runtime binary SHA-256=c4517222f758498ed5740b31dc1eb6f8cb77d05b122b5cf1ecdef7a716c70e1f
+  ROM SHA-256=c0ce0f338d1de1bdc6efbef1591779a2a42c1ab7d759d3c6ae8ae63a7dd34cfd
+  session=c4de19dfcc9e47eabf9011cdde3146de
+  frame: 240x240, nonblack_pixels=0 (probe does not draw; expected)
+  session stopped after capture.
+
+Serial observations:
+  PROBE_START board=12 w=240 h=240 in_i2c=1
+  PHASE br128_400k addr=0x51+0x38 fail=0 total=86382
+  PHASE br0_400k addr=0x51+0x38 fail=0 total=43198
+  PHASE br255_400k addr=0x51+0x38 fail=0 total=43200
+  PHASE br128_100k addr=0x51+0x38 fail=0 total=13778
+  PROBE_DONE

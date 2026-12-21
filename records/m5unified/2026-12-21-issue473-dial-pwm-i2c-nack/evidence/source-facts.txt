@@ -1,0 +1,40 @@
+Source facts checked for m5stack/M5Unified#473
+
+Versions:
+- M5Unified 0.3.1 (tag 0.3.1 commit fb20bf98cf73416bf15e004cd4b2237972900f7d;
+  checked-out origin/develop 92eb60f055c6dcc205c95406235df4afa694eec7 has the same tree)
+- M5GFX 0.3.1 (504242a08f9f0518455596316cd83e92c66aeb10)
+
+M5Unified:
+- src/M5Unified.inl:108
+  { board_t::board_M5Dial , GPIO_NUM_12,GPIO_NUM_11 , GPIO_NUM_15,GPIO_NUM_13 },
+  internal I2C SCL=GPIO12 / SDA=GPIO11 on ESP32-S3.
+- src/M5Unified.inl:2898-2901
+  M5.Rtc.begin(&M5.In_I2C, ...) runs when cfg.internal_rtc && In_I2C.isEnabled().
+- src/utility/I2C_Class.inl:44-60
+  start() -> m5gfx::i2c::beginTransaction(); stop() -> m5gfx::i2c::endTransaction().
+  I2C_Class has no retry on failed transactions.
+
+M5GFX:
+- src/board_detect/m5/generated/esp32s3_board_data.hpp:183-200 (namespace dial)
+  internal_i2c_sda = 11, internal_i2c_scl = 12, internal_i2c_port = 1,
+  backlight_gpio = 9.
+- src/board_detect/m5/generated/esp32s3_board_data.hpp:798-803 (dial backlight)
+  freq = 44100, channel = 7, invert = false, offset = 0.
+- src/board_detect/m5/esp32s3_construct.inl:231-234,251
+  light_dial = pwm_light(wiring::dial::backlight_gpio, specs::dial::backlight::freq,
+  specs::dial::backlight::channel); out.light = make_pwm_light(light_dial).
+- src/lgfx/v1/platforms/esp32/Light_PWM.inl:68,71-87,123-139
+  PWM_BITS = 9; init() configures LEDC with pin/freq/channel; setBrightness()
+  writes the LEDC duty. No code path couples the LEDC peripheral to I2C.
+
+Virtual Dial model (esp-emulator source, runtime commit
+3266dad3a5a506ff530ff2752d913a9bff5560ca):
+- upstream/esp32sim/esp-periph/src/i2c.rs:13-31,229-268
+  I2cDevice start()/write() return ACK; NACK is raised only when no attached
+  device accepts the address. Device response is deterministic.
+- upstream/esp32sim/esp-periph/src/ledc.rs:64-78
+  LEDC output reports high-time fraction; comment: "No pulse edges are
+  synthesized". There is no analog/PWM-to-I2C coupling in the model.
+- patches/qemu-m5stack-peripherals/0098-atoms3-rgb-and-dial-board.patch
+  Dial attaches "ft5x06" at 0x38 and "pcf8563" at 0x51.
