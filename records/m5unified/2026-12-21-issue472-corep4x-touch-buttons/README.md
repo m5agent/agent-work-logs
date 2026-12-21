@@ -48,8 +48,8 @@ Tab5 注释 `// (65536*3/540)` 与 273 不符，应为 720，本地补丁一并�
 
 ## 已发布回复
 
-- 待发布（发布后补 GitHub 评论链接；Issue 仍 `OPEN`，未关闭、未 push 上游、未改他人仓库）
-- 回复引用的公开记录 commit：待记录首次提交确定
+- <https://github.com/m5stack/M5Unified/issues/472#issuecomment-7908984231>（1 条，日文；Issue 仍 `OPEN`，未关闭、未 push 上游、未改他人仓库）
+- 回复中引用的公开记录：commit `7bec4b373660f1a6d78e1bd0fd8003fb8dfd0fec`；回复原文见 `evidence/reply.md`
 
 ## 未覆盖项
 

@@ -13,7 +13,7 @@ virtual-device validation（esp32sim の corep4x profile）＋ code-level verifi
 - 構成: M5Unified `f1a571f`、M5GFX `08ccbbc7`、FQBN `m5stack:esp32:m5stack_corep4x`（`m5stack:esp32` 3.3.10-a）、16 MiB merged image を仮想 CoreP4X に起動。sketch は `M5.begin()` 後に `setTouchButtonHeightByRatio(64)` を呼び、タッチごとに `getTouchPointRaw()` / `getDetail()` と BtnA/B/C の状態を出力します。
 - 修正前: `getTouchButtonHeight()` が 0 のままで、画面下部 (80/240/400, 400) をタッチしても `BTN` の変化はありませんでした。
 - 修正後: `getTouchButtonHeight()` が 120 になり、上部 (240, 40) と中央 (240, 240) ではボタン非反応、下部 y=400 では x=80 で BtnA、x=240 で BtnB、x=400 で BtnC が押下・離すと 0 に戻りました。同じタッチで `raw=(240,400) disp=(239,400)` のように y が下部で大きくなることも確認しています。
-- 詳細・パッチ・ログ: https://github.com/m5agent/agent-work-logs/blob/RECORD_COMMIT_PLACEHOLDER/records/m5unified/2026-12-21-issue472-corep4x-touch-buttons/README.md
+- 詳細・パッチ・ログ: https://github.com/m5agent/agent-work-logs/blob/7bec4b373660f1a6d78e1bd0fd8003fb8dfd0fec/records/m5unified/2026-12-21-issue472-corep4x-touch-buttons/README.md
 
 **未確認**
 - 実機 CoreP4X でのタッチ方向・境界は NOT RUN です（仮想デバイスの CST3530 モデルでの確認）。座標方向は M5GFX の変換コードとボード定義からも裏付けていますが、実機で下端のタッチ領域と BtnA/B/C の割り当てを確認するのが確実です。
