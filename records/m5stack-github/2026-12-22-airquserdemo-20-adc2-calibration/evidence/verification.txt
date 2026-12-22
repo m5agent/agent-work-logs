@@ -1,0 +1,81 @@
+# AirQUserDemo #20 code-level verification evidence
+
+Source: m5stack/AirQUserDemo tag 0.2.0 commit a2abd67f852b552949a02a40bb8711f2977f8a67
+Main at review: a76f76a72fa107519c81606b77048754a91b7ce6 (diff vs 0.2.0: only .github/workflows/wecom-digest-forward.yml)
+
+## Issue claims checked
+Issue: "Battery voltage: GPIO14 is on ADC2, but ADC1 calibration is used"
+Author: hsw (external, English issue, no existing comments at review time)
+
+## 1. Battery pin and calibration unit in AirQUserDemo 0.2.0
+config.h:15                 #define BAT_ADC_PIN 14
+Sensor.cpp:92-102           void Sensor::getBatteryVoltageRaw() {
+                              esp_adc_cal_characteristics_t adc_chars;
+                              esp_adc_cal_characterize(
+                                ADC_UNIT_1,
+                                ADC_ATTEN_DB_11,
+                                ADC_WIDTH_BIT_12,
+                                1100,
+                                &adc_chars
+                              );
+                              battery.raw = esp_adc_cal_raw_to_voltage(analogRead(BAT_ADC_PIN), &adc_chars);
+                            }
+                            -> characterizes ADC_UNIT_1 but reads GPIO14 via analogRead()
+MainAppView.cpp:580-601     updatePower(): v = (voltage / 1000) * 2; clamp to 4.2; "BAT:%.2fV"
+                            -> battery.raw expected in mV; invalid raw is displayed as a voltage
+
+## 2. GPIO14 is ADC2 channel 3 on ESP32-S3
+ESP-IDF 4.4.7 components/soc/esp32s3/include/soc/adc_channel.h:48-49
+  #define ADC2_GPIO14_CHANNEL     3
+  #define ADC2_CHANNEL_3_GPIO_NUM 14
+arduino-esp32 2.0.14 cores/esp32/esp32-hal-gpio.c:48-62
+  digitalPinToAnalogChannel() scans adc_channel_io_map[unit][channel]; on S3
+  ADC1=10 channels (GPIO1..10), ADC2=10 channels (GPIO11..20), so GPIO14 -> channel 13
+  (unit 2, channel 3).
+arduino-esp32 2.0.14 cores/esp32/esp32-hal-adc.c:152-179
+  __analogRead(): channel > SOC_ADC_MAX_CHANNEL_NUM-1 -> adc2_get_raw(channel-10, ...)
+
+## 3. ADC calibration is per ADC unit on ESP32-S3 (ESP-IDF 4.4.7)
+components/esp_adc_cal/esp32s3/esp_adc_cal.c:85-100
+  get_reference_point(): esp_efuse_rtc_calib_get_cal_voltage(version_num,
+  ((adc_num == ADC_UNIT_1) ? 0 : 1), atten, &digi, &voltage)
+components/esp_adc_cal/esp32s3/esp_adc_cal.c:126-156
+  esp_adc_cal_characterize(): (void) default_vref; validates adc_num == ADC_UNIT_1 || ADC_UNIT_2;
+  builds chars from the reference point selected by adc_num
+components/esp_adc_cal/esp32s3/esp_adc_cal.c:174-183
+  esp_adc_cal_raw_to_voltage(): error coefficients/sign chosen by
+  (chars->adc_num == ADC_UNIT_1) ? ADC1 tables : ADC2 tables
+-> ADC1 characteristics are not valid for ADC2 raw readings on ESP32-S3.
+
+## 4. Wi-Fi active during battery read; ADC2 failure handling in arduino-esp32 2.0.14
+AirQUserDemo.ino:249       setup() calls wifiAPSTASetup()
+AirQUserDemo.ino:978-1005  wifiAPSTASetup(): WiFi.mode(WIFI_AP_STA); WiFi.begin(...)
+AirQUserDemo.ino:473-478   mainApp(): refresh path calls sensor.getBatteryVoltageRaw()
+components/driver/adc_common.c:531-553 (ESP-IDF 4.4.7)
+  adc2_get_raw(): if (SARADC2_TRY_ACQUIRE() == -1) { //try the lock, return if failed (wifi using).
+                  return ESP_ERR_TIMEOUT; }
+arduino-esp32 2.0.14 cores/esp32/esp32-hal-adc.c:152-179
+  __analogRead(): value initialized 0; ADC2 branch calls adc2_get_raw();
+  on ESP_ERR_TIMEOUT it only logs "ADC2 is in use by Wi-Fi" and returns mapResolution(0) = 0.
+-> getBatteryVoltageRaw() passes raw 0 to esp_adc_cal_raw_to_voltage() with no failure check.
+arduino-esp32 2.0.14 cores/esp32/esp32-hal-adc.c:181-236
+  __analogReadMilliVolts(): picks the right unit (1/2) for esp_adc_cal_characterize(),
+  but internally calls __analogRead(pin) and returns converted value with no error code.
+-> analogReadMilliVolts(14) fixes the calibration unit but still needs failed-read handling.
+
+## 5. M5Unified board reference (0.3.1, commit fb20bf98cf73416bf15e004cd4b2237972900f7d)
+src/utility/Power_Class.inl:1011-1017
+  case board_t::board_M5AirQ:
+    _batAdcCh = ADC2_GPIO14_CHANNEL;
+    _batAdcUnit = 2;
+    _batAdcPin = 14;
+    _pmic = pmic_t::pmic_adc;
+    _adc_ratio = 2.0f;
+src/utility/Power_Class.inl:3039-3041
+  Arduino core >= 2.0.0: return analogReadMilliVolts(_batAdcPin);
+  (comment: the Arduino core owns the ADC driver; use the Arduino API)
+
+## 6. Runtime-validation availability check
+Device service GET /api/v1/devices returned 45 profiles.
+None is AirQ; no AirQ battery ADC peripheral model or ESP32-S3 ADC2/Wi-Fi arbitration model exists.
+No AirQ hardware is available locally. Firmware build not run (read-only review).

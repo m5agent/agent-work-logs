@@ -34,7 +34,7 @@ AirQUserDemo.ino:1300-1301 esp_sleep_enable_timer_wakeup(...); esp_deep_sleep_st
   - 读取 issue 正文与评论：OPEN，comments=[]，作者 hsw。
   - `git show 0.2.0:<file>` 检查电池读取、显示、`shutdown()` 与 `mainApp()`。
   - `git grep -n -i -E 'battery|voltage|powerOff|power_off|HOLD|rtc|deep_sleep|sleep|vbat' 0.2.0`：无低电量阈值或低电量关机分支。
-  - `GET http://127.0.0.1:8787/api/v1/devices`：45 个 device_id 中无 AirQ。
+  - 查询本机 Device Service `GET /api/v1/devices`：45 个 device_id 中无 AirQ。
 - 结果：源码层面与 issue 描述一致；运行时/硬件验证不可执行。
 
 ## 验证结果

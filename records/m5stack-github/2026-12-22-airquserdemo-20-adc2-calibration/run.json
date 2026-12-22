@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-22",
+  "kind": "issue_review",
+  "overall_status": "PARTIAL",
+  "title": "AirQUserDemo #20 battery ADC2 calibration unit mismatch and Wi-Fi read failure code-level verification",
+  "source": {
+    "issue": "https://github.com/m5stack/AirQUserDemo/issues/20",
+    "pull_request": "",
+    "repository": "m5stack/AirQUserDemo",
+    "base_commit": "a2abd67f852b552949a02a40bb8711f2977f8a67"
+  },
+  "hardware": {},
+  "firmware": {
+    "version": "0.2.0",
+    "main_commit": "a76f76a72fa107519c81606b77048754a91b7ce6"
+  },
+  "execution": {
+    "environment": "local source review; device service profile inventory check",
+    "task_id": "",
+    "session_id": ""
+  },
+  "checks": [
+    {
+      "layer": "review",
+      "status": "PASS",
+      "detail": "Confirmed BAT_ADC_PIN=14 (ADC2 channel 3 on ESP32-S3), ADC_UNIT_1 characterization used for the ADC2 reading, per-unit eFuse calibration in ESP-IDF 4.4.7, and unhandled ADC2 Wi-Fi timeout returning raw 0 in arduino-esp32 2.0.14."
+    },
+    {
+      "layer": "build",
+      "status": "NOT RUN",
+      "detail": "Read-only source review; no firmware build needed for the conclusion."
+    },
+    {
+      "layer": "virtual-device validation",
+      "status": "NOT RUN",
+      "detail": "The live device service list has 45 profiles and none is AirQ; no AirQ battery ADC/Wi-Fi arbitration model exists."
+    },
+    {
+      "layer": "hardware validation",
+      "status": "NOT RUN",
+      "detail": "No AirQ hardware available locally."
+    }
+  ],
+  "evidence": [
+    "evidence/verification.txt"
+  ],
+  "notes": [
+    "Issue posted in English; reply must be in English.",
+    "No code changes or upstream pushes; single public reply only.",
+    "Caveat for the suggested fix: analogReadMilliVolts() in arduino-esp32 2.0.14 still calls __analogRead() and does not expose the ADC2 timeout error, so failed-read handling is still required."
+  ]
+}

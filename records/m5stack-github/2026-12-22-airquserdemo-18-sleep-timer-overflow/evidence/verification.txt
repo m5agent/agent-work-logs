@@ -1,0 +1,53 @@
+# AirQUserDemo #18 verification
+
+## Issue metadata (2026-12-22T19:08Z)
+- Repository: m5stack/AirQUserDemo
+- Issue: #18, OPEN, author hsw, comments=[]
+- Title: USB deep-sleep timer overflows for sleep intervals > 2147 s (e.g. the 60 min preset)
+- Created: 2026-12-22T19:05:44Z
+- Language: English
+
+## Source version
+- tag 0.2.0 commit: a2abd67f852b552949a02a40bb8711f2977f8a67
+- main commit at review: a76f76a72fa107519c81606b77048754a91b7ce6
+- diff 0.2.0..main: only .github/workflows/wecom-digest-forward.yml changes
+
+## Relevant source locations
+DataBase.hpp:22
+    int sleepInterval;
+
+AirQUserDemo.ino:1252-1257
+    countdownServiceTask() calls shutdown() after AIRQ_SHUTDOWN_TIMEOUT in MAIN mode
+
+AirQUserDemo.ino:1269-1301
+    shutdown() saves timestamp, arms BM8563 alarm when db.factoryState == false,
+    drives POWER_HOLD, then on USB-powered path:
+AirQUserDemo.ino:1300
+    esp_sleep_enable_timer_wakeup(db.rtc.sleepInterval * 1000000);
+AirQUserDemo.ino:1301
+    esp_deep_sleep_start();
+
+airQConfig/src/views/WifiConfigView.vue:35-43
+    intervals = [10s, 30s, 60s, 5min, 10min, 30min, 60min]; line 42 has {'name':'60min','value':3600}
+airQConfig/src/views/WifiConfigView.vue:269
+    custom input rejects values greater than 86400
+AppWeb.cpp:426-427
+    config POST assigns sleepIntervalObject->valueint to db.rtc.sleepInterval without range check
+DataBase.cpp:147-148
+    loadFromFile() assigns valueint to rtc.sleepInterval
+
+## API contract
+espressif/arduino-esp32 2.0.14 tools/sdk/esp32s3/include/esp_hw_support/include/esp_sleep.h:136
+    esp_err_t esp_sleep_enable_timer_wakeup(uint64_t time_in_us);
+
+## Device Service inventory
+GET /api/v1/devices (local Device Service) returned 45 device_id values:
+atom-echo, atom-echos3r, atom-lite, atom-matrix, atom-matrix-v11, atoms3,
+atoms3-lite, atoms3r, atoms3r-cam, atoms3r-m12, atoms3u, atomu, basic-v27,
+cardputer, cardputer-adv, cardputer-zero, chain-captain, core2, corematrix,
+corep4x, cores3, dial, fire-v26, m5go-v26, m5paper, m5stick, nanoc6, nesso-n1,
+papercolor, paperdiy, papermono, papers3, stackchan, stamplc, stickc,
+stickc-plus, stickc-plus-se, stickc-plus2, sticks3, stickt2, stopwatch, tab5,
+timercamera, tough, unit-c6l
+No AirQ profile exists.
+

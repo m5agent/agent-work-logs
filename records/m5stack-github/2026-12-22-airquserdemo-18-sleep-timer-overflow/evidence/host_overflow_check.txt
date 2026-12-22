@@ -1,0 +1,15 @@
+Command:
+  clang++ -O2 -fsanitize=undefined code/overflow_check.cpp -o /tmp/airq_overflow
+  /tmp/airq_overflow 2147
+  /tmp/airq_overflow 3600
+
+Output:
+interval=2147 product_as_int=2147000000 wake_us=2147000000 years=0.0
+/tmp/airq_overflow.cpp:7:33: runtime error: signed integer overflow: 3600 * 1000000 cannot be represented in type 'int'
+SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior /tmp/airq_overflow.cpp:7:33
+interval=3600 product_as_int=-694967296 wake_us=18446744073014584320 years=584542.0
+
+Notes:
+- Host-level arithmetic reproduction only; not an ESP32-S3 firmware run.
+- The expression mirrors AirQUserDemo.ino:1300: int * int evaluated before conversion to uint64_t.
+

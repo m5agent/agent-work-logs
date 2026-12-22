@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-22",
+  "timezone": "Asia/Shanghai",
+  "kind": "issue",
+  "overall_status": "PARTIAL",
+  "title": "AirQUserDemo #18 USB deep-sleep timer int overflow code-level and host-level verification",
+  "source": {
+    "repository": "m5stack/AirQUserDemo",
+    "issue": "https://github.com/m5stack/AirQUserDemo/issues/18",
+    "issue_author": "hsw",
+    "state": "OPEN",
+    "language": "en",
+    "created_at": "2026-12-22T19:05:44Z",
+    "base_commit": "a2abd67f852b552949a02a40bb8711f2977f8a67",
+    "main_commit": "a76f76a72fa107519c81606b77048754a91b7ce6"
+  },
+  "hardware": {
+    "status": "NOT RUN",
+    "reason": "No AirQ hardware available locally."
+  },
+  "firmware": {
+    "repository": "m5stack/AirQUserDemo",
+    "version": "0.2.0",
+    "base_commit": "a2abd67f852b552949a02a40bb8711f2977f8a67",
+    "platformio_platform": "espressif32 @ 6.12.0",
+    "framework": "framework-arduinoespressif32 @ 2.0.14",
+    "board": "esp32-s3-devkitc-1"
+  },
+  "execution": {
+    "environment": "macOS; GitHub CLI; read-only git clone; clang++ -O2 -fsanitize=undefined; local Device Service device inventory",
+    "task_id": "",
+    "session_id": "",
+    "verified_at": "2026-12-22T19:08:20Z"
+  },
+  "checks": [
+    {
+      "layer": "issue_state",
+      "status": "PASS",
+      "detail": "Issue OPEN, author hsw, comments=[] when checked."
+    },
+    {
+      "layer": "code",
+      "status": "PASS",
+      "detail": "DataBase.hpp:22 defines int sleepInterval; AirQUserDemo.ino:1300 multiplies by 1000000 before conversion to uint64_t; 60min=3600 preset exists at WifiConfigView.vue:42; AppWeb.cpp:426-427 stores config without range check."
+    },
+    {
+      "layer": "api_contract",
+      "status": "PASS",
+      "detail": "arduino-esp32 2.0.14 esp_sleep.h:136 declares esp_sleep_enable_timer_wakeup(uint64_t time_in_us)."
+    },
+    {
+      "layer": "host-level arithmetic",
+      "status": "PASS",
+      "detail": "UBSan reports signed integer overflow for 3600 * 1000000; wrapped int -694967296 converts to uint64_t 18446744073014584320 us (~584542 years). 2147 * 1000000 remains 2147000000."
+    },
+    {
+      "layer": "virtual-device validation",
+      "status": "NOT RUN",
+      "detail": "Local Device Service has 45 device profiles and none is AirQ; AirQ BM8563/SEN5X/SCD4x, USB-power detection and deep-sleep wake path are not modeled."
+    },
+    {
+      "layer": "hardware validation",
+      "status": "NOT RUN",
+      "detail": "No physical AirQ hardware; deep-sleep wake timing not measured."
+    }
+  ],
+  "evidence": [
+    "evidence/verification.txt",
+    "evidence/host_overflow_check.txt",
+    "code/overflow_check.cpp"
+  ],
+  "notes": [
+    "Issue is English; reply is English and cites this public record by full commit permalink.",
+    "No upstream code was changed and the issue remains OPEN."
+  ]
+}
+
