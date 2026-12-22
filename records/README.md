@@ -18,6 +18,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
+| 2026-12-22 | M5Stack 企业知识库 | v3.2.1 协议附件与图纸 | PARTIAL（1,052/1,061，批量更新触发一次读冲突） | [记录](m5stack-knowledge-base/2026-12-22-v321-attachment-evidence/README.md) |
 | 2026-12-21 | M5Stack 企业知识库 | v3.2.0 产品与示例 | PARTIAL（virtual-device validation 完成，检索覆盖与局域网长测仍有缺口） | [记录](m5stack-knowledge-base/2026-12-21-knowledge-companions/README.md) |
 | 2026-12-22 | M5Unified | #474 M5Roller72 睡眠、充电与传感器恢复跟进 | `PARTIAL`（code-level verification + host-level build：三目标构建通过；实机/virtual-device NOT RUN；1 条非阻塞 INA226 失败路径观察） | [记录](m5unified/2026-12-22-pr-474-roller72-sleep-followups/README.md) |
 | 2026-12-21 | M5Stack 企业知识库 | v3.1.1 检索、授权与性能 | PARTIAL（virtual-device validation 和 90,000 次服务端请求通过，客户端尾延迟和部分检索未达标） | [记录](m5stack-knowledge-base/2026-12-21-knowledge-retrieval-access-31/README.md) |
