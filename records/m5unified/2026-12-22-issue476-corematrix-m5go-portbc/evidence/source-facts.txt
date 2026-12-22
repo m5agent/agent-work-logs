@@ -1,0 +1,53 @@
+# Source and schematic facts (captured 2026-12-22 UTC)
+
+## M5Unified base
+
+Repository: https://github.com/m5stack/M5Unified
+Commit: fb20bf98cf73416bf15e004cd4b2237972900f7d (master, 2026-12-22 fetch)
+File: src/M5Unified.inl
+
+- `_pin_table_port_bc` starts at line 170. Columns are
+  `pB p1, p2, pC p1, p2 (p1 close to 5V)`.
+- ESP32-C61 branch at line 184 is empty, so `board_M5CoreMatrix` falls through to
+  `board_unknown {255,255,255,255}`, which becomes -1 in the int8_t pin table.
+- `M5Unified.hpp` pin enum:
+  `port_b_pin1 = port_b_in`, `port_b_pin2 = port_b_out`,
+  `port_c_pin1 = port_c_rxd`, `port_c_pin2 = port_c_txd`.
+- The existing `_pin_table_mbus` CoreMatrix row (line 407) already records:
+  pin4=GPIO4, pin10=GPIO6, pin15=GPIO7, pin16=GPIO8.
+- Reference ESP32 rows use the same order: M5Stack Basic is
+  `pB p1=G36 (M-Bus pin4), p2=G26 (pin10), pC p1=G16 (pin15), p2=G17 (pin16)`.
+
+## Schematic sources
+
+Local schematic text repository: m5stack-schematics-text (facts + generated docs).
+
+1. Base M5GO Bottom (SKU A014), schematic asset
+   `257641dd1a48c91b73085574de27e2e06ebfcde06599fa0ed865fe3c733da01e`, page 1:
+   - J4 M5Stack_BUS pin4 = GPIO36 (Port B IN)
+   - J4 pin10 = GPIO26 (Port B OUT)
+   - J4 pin15 = GPIO16 / U2_RXD (Port C RX)
+   - J4 pin16 = GPIO17 / U2_TXD (Port C TX)
+
+2. CoreMatrix (SKU C158), V0.7 schematic, JP3 M5BUS, page 4 route connector
+   (`e795f9c98e31c8d83d18a1dd3a7b718dbbd7da5dcda9540e350e5c794c1da93c`):
+   - JP3 pin4 = ESP_G4
+   - JP3 pin10 = ESP_G6
+   - JP3 pin15 = ESP_G7
+   - JP3 pin16 = ESP_G8
+   - Official product page M5-Bus table agrees: pin4 G4 (ADC), pin10 G6,
+     pin15 G7 (RXD2), pin16 G8 (TXD2).
+
+3. Combining A014 and CoreMatrix V0.7 gives Port B IN=G4, OUT=G6,
+   Port C RX=G7, TX=G8, matching the issue's proposed row and the existing
+   M5Unified CoreMatrix M-Bus table.
+
+## Notes
+
+- The issue mentions a docs "Base M5GO Bottom & CoreMatrix" bus diagram; the
+  local docs page for Base M5GO Bottom only lists the Basic pin map. The mapping
+  above is verified from the A014 and CoreMatrix V0.7 schematic text/facts and
+  the official CoreMatrix M5-Bus table, not from that diagram.
+- CoreMatrix has no DAC on the ESP32-C61 target; G6 is used as digital output
+  for Port B OUT on this path. M5Unified does not encode DAC capability in the
+  pin table, so this does not change the proposed row.

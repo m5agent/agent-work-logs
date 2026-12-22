@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [M5Unified #476 CoreMatrix + M5GO Bottom Port B/C 引脚表](records/m5unified/2026-12-22-issue476-corematrix-m5go-portbc/README.md)
 - [M5Stack 企业知识库 v3.2.1 协议附件与部件图纸回读](records/m5stack-knowledge-base/2026-12-22-v321-attachment-evidence/README.md)
 - [M5Stack 企业知识库 v3.2.0 产品资料、示例与协议验证](records/m5stack-knowledge-base/2026-12-21-knowledge-companions/README.md)
 - [M5Unified #475 CoreP4X 画面内触摸按钮支持复核](records/m5unified/2026-12-22-pr-475-corep4x-touch-buttons/README.md)

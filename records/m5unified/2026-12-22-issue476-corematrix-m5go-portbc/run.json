@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-22",
+  "timezone": "Asia/Shanghai",
+  "kind": "issue",
+  "overall_status": "PASS",
+  "title": "M5Unified #476 CoreMatrix M5GO Bottom Port B/C pin table",
+  "source": {
+    "repository": "m5stack/M5Unified",
+    "issue": "https://github.com/m5stack/M5Unified/issues/476",
+    "issue_author": "GOB52",
+    "state": "OPEN",
+    "language": "ja",
+    "created_at": "2026-12-22T02:25:08Z",
+    "referenced_commit": "fb20bf98cf73416bf15e004cd4b2237972900f7d",
+    "m5gfx_commit": "504242a08f9f0518455596316cd83e92c66aeb10"
+  },
+  "hardware": {
+    "status": "NOT RUN",
+    "reason": "No physical CoreMatrix with M5GO Bottom was used; electrical/UART/GPIO behavior remains unverified."
+  },
+  "firmware": {
+    "board": "M5CoreMatrix",
+    "device_id": "corematrix",
+    "fqbn": "m5stack:esp32:m5stack_corematrix",
+    "core": "m5stack:esp32 3.3.10-a",
+    "m5unified_commit": "fb20bf98cf73416bf15e004cd4b2237972900f7d",
+    "m5gfx_commit": "504242a08f9f0518455596316cd83e92c66aeb10",
+    "probe_pre": {
+      "app_size_bytes": 430336,
+      "merged_size_bytes": 16777216,
+      "merged_sha256": "e58a97ce4530a8ada3b8a470856690a8e354f170901de723f9e7e6d5ad0cf73a"
+    },
+    "probe_post": {
+      "app_size_bytes": 430336,
+      "merged_size_bytes": 16777216,
+      "merged_sha256": "e44dfb406995e1422c3895e430bbea840db4c3eb11b95e730c95802a826dc833"
+    }
+  },
+  "execution": {
+    "environment": "macOS arm64; arduino-cli 1.6.0; local Device Service (internal test endpoint, not published); esp32sim CoreMatrix profile, runtime=esp32sim",
+    "commands": [
+      "arduino-cli compile --fqbn m5stack:esp32:m5stack_corematrix --libraries <libs> --output-dir <out> <sketch>",
+      "POST /api/v1/artifacts (16 MiB merged image)",
+      "POST /api/v1/firmware (device_id=corematrix, kind=merged)",
+      "POST /api/v1/sessions (device_id=corematrix, runtime=esp32sim)",
+      "GET /api/v1/sessions/{id}/serial",
+      "DELETE /api/v1/sessions/{id}?purge=0"
+    ],
+    "pre_session_id": "5c14fd2e94094167a2193a29366b647d",
+    "post_session_id": "38df45ea21ac4cd9bf087416c480f938",
+    "runtime_commit": "3266dad3a5a506ff530ff2752d913a9bff5560ca",
+    "runtime_binary_sha256": "c4517222f758498ed5740b31dc1eb6f8cb77d05b122b5cf1ecdef7a716c70e1f",
+    "rom_sha256": "c4ee94d3a8e335da4ef5f30a8a1ebb9691e639f1c773f484e9ba721aa1557c2e",
+    "verified_at": "2026-12-22T02:33:00Z"
+  },
+  "checks": [
+    {
+      "layer": "code",
+      "status": "PASS",
+      "detail": "At M5Unified fb20bf9, _pin_table_port_bc C61 branch is empty so CoreMatrix maps to 255/-1. M5GO Bottom A014 J4 pins 4/10/15/16 are G36/G26/G16/G17; CoreMatrix V0.7 JP3 pins 4/10/15/16 are G4/G6/G7/G8, matching the proposed row and existing CoreMatrix mbus table."
+    },
+    {
+      "layer": "build",
+      "status": "PASS",
+      "detail": "Pre/post sketches built for m5stack:esp32:m5stack_corematrix; pre merged SHA-256 e58a97ce..., post merged SHA-256 e44dfb40...."
+    },
+    {
+      "layer": "virtual-device",
+      "status": "PASS",
+      "detail": "On corematrix esp32sim, pre-patch serial shows BOARD 152 and PORTB in=-1 out=-1 PORTC rxd=-1 txd=-1; post-patch shows PORTB in=4 out=6 PORTC rxd=7 txd=8. Both show MBUS 4=4 10=6 15=7 16=8."
+    },
+    {
+      "layer": "hardware",
+      "status": "NOT RUN",
+      "detail": "No physical CoreMatrix with M5GO Bottom; electrical and peripheral behavior not measured."
+    },
+    {
+      "layer": "upstream_merge",
+      "status": "NOT RUN",
+      "detail": "Local validation patch only; not pushed or merged upstream."
+    }
+  ],
+  "evidence": [
+    "evidence/issue-thread.md",
+    "evidence/source-facts.txt",
+    "evidence/builds.txt",
+    "evidence/pre-serial.txt",
+    "evidence/post-serial.txt",
+    "evidence/pre-session-summary.json",
+    "evidence/post-session-summary.json",
+    "code/pinprobe.ino",
+    "patches/0001-corematrix-m5go-portbc.patch"
+  ],
+  "notes": [
+    "Issue is Japanese; reply must be Japanese and cite this public record by full commit permalink.",
+    "Issue stays OPEN; no upstream push and no other repository modification.",
+    "Virtual test validates the M5Unified pin-table path; physical M5GO Bottom behavior is not claimed."
+  ]
+}

@@ -1,0 +1,57 @@
+# Build and virtual-device execution evidence
+
+Captured: 2026-12-22 UTC
+Host: macOS arm64
+arduino-cli: 1.6.0
+Platform: m5stack:esp32 3.3.10-a
+FQBN: m5stack:esp32:m5stack_corematrix
+Libraries:
+  M5Unified: fb20bf98cf73416bf15e004cd4b2237972900f7d (master)
+  M5GFX: 504242a08f9f0518455596316cd83e92c66aeb10 (master)
+
+Build command:
+  arduino-cli compile --fqbn m5stack:esp32:m5stack_corematrix \
+    --libraries <libs> --output-dir <out> <sketch>
+
+Probe: code/pinprobe.ino
+  M5.begin(); print board id, port_b_in/out, port_c_rxd/txd, mbus_pin4/10/15/16.
+
+## 1) Pre-patch (M5Unified fb20bf9 unmodified)
+
+- Build: PASS
+- Sketch uses 430220 bytes (13%) of program storage
+- App bin size 430336 bytes; SHA-256:
+  94904d53c200a5091071f9f48cf08d9391c1c325572d933ecc921a7a80c29182
+- 16 MiB merged image SHA-256:
+  e58a97ce4530a8ada3b8a470856690a8e354f170901de723f9e7e6d5ad0cf73a
+- Session: 5c14fd2e94094167a2193a29366b647d
+- Serial:
+  BOARD 152
+  PORTB in=-1 out=-1 PORTC rxd=-1 txd=-1
+  MBUS 4=4 10=6 15=7 16=8
+
+## 2) Post-patch (local patch 0001-corematrix-m5go-portbc.patch)
+
+- Build: PASS
+- Sketch uses 430228 bytes (13%) of program storage
+- App bin size 430336 bytes; SHA-256:
+  273b9e690c0d1f3874af21bfae6394de22fc806a207467e375303225c800ccb3
+- 16 MiB merged image SHA-256:
+  e44dfb406995e1422c3895e430bbea840db4c3eb11b95e730c95802a826dc833
+- Session: 38df45ea21ac4cd9bf087416c480f938
+- Serial:
+  BOARD 152
+  PORTB in=4 out=6 PORTC rxd=7 txd=8
+  MBUS 4=4 10=6 15=7 16=8
+
+## Virtual device
+
+- Device Service device_id=corematrix (internal test endpoint, not published)
+- runtime=esp32sim, board=m5stack-corematrix
+- runtime commit=3266dad3a5a506ff530ff2752d913a9bff5560ca
+- runtime binary SHA-256=c4517222f758498ed5740b31dc1eb6f8cb77d05b122b5cf1ecdef7a716c70e1f
+- ROM SHA-256=c4ee94d3a8e335da4ef5f30a8a1ebb9691e639f1c773f484e9ba721aa1557c2e
+- Flash=16 MiB, PSRAM=8 MiB
+- Both sessions ran the probe and were stopped after serial capture.
+- Note: boot serial also shows an MSPI PSRAM dummy-cacheline allocation error
+  from the platform/ROM startup; the sketch still printed BOARD and pin values.
