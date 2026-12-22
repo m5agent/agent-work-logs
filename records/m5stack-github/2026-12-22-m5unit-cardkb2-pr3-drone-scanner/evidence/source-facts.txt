@@ -1,0 +1,48 @@
+Target: m5stack/M5Unit-CardKB2-UserDemo PR #3 "Drone scanner" (author bmidgley)
+PR state at review: OPEN, comments 0, reviews 0
+Base: 282e4bc283635b501596221aec4d7fad2f19a361
+Head: fef054383fa36ad710dea585ec0487cfdb36a876
+
+Changed files:
+- src/main/app/app_factory.c (+106/-10)
+- src/main/app/app_factory.h (+7)
+- src/main/bsp/bsp_blehid.c (+207/-40)
+- src/main/bsp/bsp_blehid.h (+12)
+- src/main/bsp/bsp_drone_scan.c (+1457, new)
+- src/main/bsp/bsp_drone_scan.h (+48, new)
+- src/main/bsp/bsp_i2c.c (+1/-1)
+- src/sdkconfig (+77/-50)
+- src/sdkconfig.defaults (+1)
+- README.md (+1/-1)
+
+Defect 1: duplicate-filter workaround is one-shot per boot tree.
+bsp_drone_scan.c:1186 controller_allow_repeat_advs():
+    if (s_dup_opened) {
+        return;
+    }
+    ble_vhci_disc_duplicate_set_period_refresh_time(1);
+    ble_vhci_disc_duplicate_mode_disable(0xFFFFFFFF);
+    s_dup_opened = 1;
+
+s_dup_opened is initialized 0 (line 149) and never reset in stack_down() (lines 204-214) or elsewhere.
+bsp_drone_scan_start() calls stack_up() then controller_allow_repeat_advs() (lines 1283, 1290).
+In non-BLE-HID modes stack_up() calls esp_bt_controller_init(); bsp_drone_scan_stop() calls stack_down()
+which calls esp_bt_controller_deinit(). On the next scan start, the controller is initialized again.
+
+ESP-IDF v6.1 components/bt/controller/esp32c6/bt.c:
+- esp_bt_controller_init() calls ble_controller_scan_duplicate_config() (line 1167)
+- ble_controller_scan_duplicate_config() (line 996) calls
+  ble_vhci_disc_duplicate_mode_disable(0xFFFFFFFF);
+  ble_vhci_disc_duplicate_mode_enable(duplicate_mode);
+  with duplicate_mode = FILTER_DUPLICATE_DEFAULT on C61.
+So each re-init re-enables controller address duplicate filtering, while s_dup_opened makes the
+workaround skip. Confirmed by source reading; not executed on hardware.
+
+Supplementary code-level race:
+- app_factory.c:app_mode_apply() (line 540) calls bsp_blehid_deinit() from the mode_switch task
+  (priority 5) without taking s_type_lock.
+- app_type_drone_text() (line 332+) runs on the drone worker task (priority 4) and loops
+  bsp_blehid_send_key() -> send_keyboard() -> esp_hidd_dev_input_set(s_ble_hid_param.hid_dev, ...)
+  for ~the report length.
+- A mode switch while a BLE HID report is being typed can deinit the HID device under the loop.
+  No runtime reproduction performed.

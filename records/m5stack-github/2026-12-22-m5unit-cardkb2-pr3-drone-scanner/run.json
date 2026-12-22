@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-22",
+  "kind": "pr_review",
+  "overall_status": "FAIL",
+  "title": "M5Unit-CardKB2-UserDemo PR #3: Drone scanner review (duplicate-filter workaround only once per boot)",
+  "source": {
+    "repository": "m5stack/M5Unit-CardKB2-UserDemo",
+    "pull_request": "https://github.com/m5stack/M5Unit-CardKB2-UserDemo/pull/3",
+    "issue": "",
+    "base_commit": "282e4bc283635b501596221aec4d7fad2f19a361",
+    "head_commit": "fef054383fa36ad710dea585ec0487cfdb36a876"
+  },
+  "hardware": {},
+  "firmware": {
+    "target": "esp32c61",
+    "idf_version": "v6.1",
+    "artifact": "build/main.bin",
+    "artifact_size": "0x1a1030",
+    "partition_free": "16%"
+  },
+  "execution": {
+    "environment": "macOS arm64; ESP-IDF v6.1; no DUT or matching virtual device profile",
+    "task_id": "",
+    "session_id": ""
+  },
+  "checks": [
+    {
+      "name": "firmware_build_esp32c61",
+      "status": "PASS",
+      "evidence": "idf.py fullclean && idf.py build exit 0; no new warnings in changed files (pre-existing bsp_i2c.c unused-function and IDF CMake warnings only); main.bin 0x1a1030 bytes"
+    },
+    {
+      "name": "duplicate_filter_reset_bug",
+      "status": "FAIL",
+      "evidence": "bsp_drone_scan.c:1186 s_dup_opened guard is never reset in stack_down(); ESP-IDF esp32c6/bt.c:1167 re-enables duplicate filter on every esp_bt_controller_init(), so 2nd+ scans in own-stack modes skip disabling it"
+    },
+    {
+      "name": "mode_switch_vs_blehid_typing_race",
+      "status": "FAIL",
+      "evidence": "app_mode_apply calls bsp_blehid_deinit without s_type_lock while app_type_drone_text worker loops send_keyboard; code-level only"
+    },
+    {
+      "name": "physical_hardware_validation",
+      "status": "NOT RUN",
+      "evidence": "No Unit CardKB2 DUT on hardware test slots"
+    },
+    {
+      "name": "virtual_device_validation",
+      "status": "NOT RUN",
+      "evidence": "Live Device Service list has 45 devices and no cardkb2 profile; only ESP32-C61 profile is corematrix"
+    }
+  ],
+  "evidence": [
+    "evidence/source-facts.txt",
+    "evidence/device-list.txt",
+    "evidence/build.log",
+    "evidence/build-summary.txt",
+    "evidence/SHA256SUMS"
+  ],
+  "notes": [
+    "PR is OPEN with no comments or reviews at review time.",
+    "PR body states it includes PR #2; review covers the combined diff in #3 only."
+  ]
+}
