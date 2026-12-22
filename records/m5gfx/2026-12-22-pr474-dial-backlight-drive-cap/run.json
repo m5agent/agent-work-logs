@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-22",
+  "kind": "pr",
+  "overall_status": "PARTIAL",
+  "title": "M5GFX #474: lower M5Dial backlight PWM GPIO drive capability to GPIO_DRIVE_CAP_1",
+  "source": {
+    "issue": "https://github.com/m5stack/M5Unified/issues/473",
+    "pull_request": "https://github.com/m5stack/M5GFX/pull/474",
+    "repository": "m5stack/M5GFX",
+    "base_commit": "16ec9f430788292b8906c875aad2c9ef353094cc",
+    "head_commit": "5a26ec35b8336ff709ebc209e9c588c623df6cc6"
+  },
+  "hardware": {},
+  "firmware": {},
+  "execution": {
+    "environment": "macOS arm64; arduino-cli 1.6.0; Arduino-ESP32 3.3.13 esp32:esp32:m5stack_dial; Node v26.14.0; local Device Service dial profile (esp32sim, m5stack-dial, 240x240 GC9A01, partial/display)",
+    "task_id": "",
+    "session_id": "d74ef8c58dae4d9ebde29fc95b281c37 (head), ed741f3c7d3944f287b3f8e488afdab3 (base)"
+  },
+  "checks": [
+    {
+      "id": "diff-scope",
+      "status": "PASS",
+      "detail": "2 files: construct_common.inl (+2/-1) template default LightT=lgfx::Light_PWM; esp32s3_construct.inl (+13/-1) Light_M5Dial used only by construct_dial"
+    },
+    {
+      "id": "code-correctness",
+      "status": "PASS",
+      "detail": "Light_M5Dial::init calls Light_PWM::init first and returns false on failure before touching pin_bl; Panel_Device::init calls light->init(0) on every init so re-init re-applies; setBrightness does not alter drive capability; ESP32-S3 uses direct pad drive capability write (SOC_GPIO_SUPPORT_RTC_INDEPENDENT=1) without changing pin function"
+    },
+    {
+      "id": "build-head-base",
+      "status": "PASS",
+      "detail": "Arduino-ESP32 3.3.13 m5stack_dial minimal M5GFX sketch builds on head 5a26ec3 (425127 B flash, merged bin sha256 6ff3deb46def1aedb906d864668fdf9a4ca3a85e90cfbf5128c26fe6908d9618) and base 16ec9f4 (424743 B flash, sha256 a949053acddbf8580e0f3452fe54df6434bf903aa2e37bb93c41fed16511e744)"
+    },
+    {
+      "id": "virtual-device-drive-capability",
+      "status": "PASS",
+      "detail": "esp32sim dial profile: head serial reports display.init=1 board=12 and gpio_get_drive_capability(GPIO_NUM_9)=ESP_OK cap=1; base serial reports display.init=1 board=12 and simulator default cap=0; both reach ready marker"
+    },
+    {
+      "id": "virtual-device-display",
+      "status": "PASS",
+      "detail": "head and base both render identical 240x240 frame (sha256 588710d959ae6957dd0bce6c1367d97d4121e41c9eda9f8d659f8091531f884d), blue background with white 'M5GFX #474 DIAL'"
+    },
+    {
+      "id": "host-board-detect-tests",
+      "status": "PASS",
+      "detail": "test/board_detect/run.sh: 34/34 C++ test programs passed"
+    },
+    {
+      "id": "host-board-spec-tests",
+      "status": "PASS",
+      "detail": "node tests: 238 total, 233 pass, 0 fail, 5 skipped (M5Unified checkout absent); spec check passed 66 boards / 93 resolved combinations"
+    },
+    {
+      "id": "pr-ci",
+      "status": "PASS",
+      "detail": "head 5a26ec3 checks all SUCCESS: Arduino 2.0.17/3.1.3, ESP-IDF 5.1.6/5.4.3/6.0.2, BoardDetect host, BoardSpec, SourceCheck"
+    },
+    {
+      "id": "electrical-nack-suppression",
+      "status": "NOT RUN",
+      "detail": "esp32sim does not model LEDC switching-edge coupling, pad drive-strength analog effect or BM8563 I2C NACK; only author's M5Dial hardware data is cited"
+    },
+    {
+      "id": "hardware-validation",
+      "status": "NOT RUN",
+      "detail": "no M5Dial hardware attached locally; NACK rate and luminance measurements across units/batches not independently reproduced"
+    },
+    {
+      "id": "arduino-idf-matrix-local",
+      "status": "REVIEW",
+      "detail": "only Arduino-ESP32 3.3.13 built locally; other Arduino/IDF versions rely on PR CI green"
+    }
+  ],
+  "evidence": [
+    "evidence/head-serial.log",
+    "evidence/base-serial.log",
+    "evidence/head-frame.png",
+    "evidence/base-frame.png",
+    "evidence/head-session-summary.json",
+    "evidence/base-session-summary.json",
+    "evidence/build-summary.txt",
+    "evidence/environment.txt",
+    "evidence/host-board-detect-tests.log",
+    "evidence/host-board-spec-tests.log",
+    "evidence/host-board-spec-check.log",
+    "patches/0001-dial-backlight-drive-capability.patch",
+    "code/dial_m5gfx.ino"
+  ],
+  "notes": [
+    "PR left OPEN; one English comment posted; no close, no push to upstream, no code changes to m5stack/M5GFX.",
+    "Reviewed read-only; result is a PR review with virtual-device validation on the dial profile plus host tests.",
+    "Host test logs had local absolute paths replaced with <home> before publication.",
+    "No blocking issues found. Electrical NACK suppression and luminance observations remain author hardware claims until independently measured on M5Dial."
+  ]
+}
