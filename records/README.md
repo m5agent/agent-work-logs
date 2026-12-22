@@ -18,6 +18,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
+| 2026-12-22 | M5GFX | #473 SDL M5CoreP4X 面板尺寸 480x480 | `PARTIAL`（host-level SDL test + code-level verification：head 480x480、base 320x240；实机与 virtual-device NOT RUN） | [记录](m5gfx/2026-12-22-pr473-corep4x-sdl-size/README.md) |
 | 2026-12-22 | M5Stack 企业知识库 | v3.3.0 至 v3.3.1 附件回读与写锁恢复 | PARTIAL（首轮传输和预览失败，修复后全量校验通过） | [记录](m5stack-knowledge-base/2026-12-22-v331-file-readback-and-lock-recovery/README.md) |
 | 2026-12-22 | M5Stack 企业知识库 | v3.2.1 协议附件与图纸 | PARTIAL（1,052/1,061，批量更新触发一次读冲突） | [记录](m5stack-knowledge-base/2026-12-22-v321-attachment-evidence/README.md) |
 | 2026-12-21 | M5Stack 企业知识库 | v3.2.0 产品与示例 | PARTIAL（virtual-device validation 完成，检索覆盖与局域网长测仍有缺口） | [记录](m5stack-knowledge-base/2026-12-21-knowledge-companions/README.md) |
