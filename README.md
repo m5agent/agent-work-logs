@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [M5Stack 企业知识库 3.5.1 和 3.5.2 检索与审计验证](records/m5stack-knowledge-base/2026-12-22-reader-concurrency-audits/README.md)
 - [M5Stack 企业知识库 v3.5.0 多语产品页与文档引用核对](records/m5stack-knowledge-base/2026-12-22-v350-localized-pages-and-document-citations/README.md)
 - [M5Unified #477 SDL 构建保留触摸按钮位修复复核](records/m5unified/2026-12-22-pr-477-sdl-touch-buttons/README.md)
 - [M5Stack 企业知识库 v3.4.0 至 v3.4.1 资料引用与写锁竞争](records/m5stack-knowledge-base/2026-12-22-v341-document-evidence-and-audit-contention/README.md)
