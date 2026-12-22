@@ -18,6 +18,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
+| 2026-12-22 | M5Stack 企业知识库 | 3.9.1 产品附件检索、文件名与原文回读 | PARTIAL（5,363 组双通道核对无误发，11 项协议上下文仍需复核，混合负载未达标） | [记录](m5stack-knowledge-base/2026-12-22-product-file-evidence/README.md) |
 | 2026-12-22 | M5Stack 企业知识库 | 规范与验收条件 | PARTIAL（复测 134/134，首次 30/74 和 23/60，混合读未达标，实板未测） | [记录](m5stack-knowledge-base/2026-12-22-engineering-requirements/README.md) |
 | 2026-12-22 | M5Stack 企业知识库 | 协议分歧与原文核验 | PARTIAL（复测 153/153，首次扩展 19/50 和 22/43，实板未测） | [记录](m5stack-knowledge-base/2026-12-22-protocol-evidence/README.md) |
 | 2026-12-22 | M5Stack 企业知识库 | 文档更新及协议查表 | PARTIAL（固定名称 1502/1502，扩展问题 0/50，混合负载未过，实板未测） | [记录](m5stack-knowledge-base/2026-12-22-protocol-command-tables/README.md) |
