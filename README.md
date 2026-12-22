@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [M5Stack 企业知识库 3.8.0 的规范与验收条件](records/m5stack-knowledge-base/2026-12-22-engineering-requirements/README.md)
 - [M5Stack 企业知识库 3.7.0 的协议分歧与原文核验](records/m5stack-knowledge-base/2026-12-22-protocol-evidence/README.md)
 - [M5Stack 企业知识库 3.6.1 至 3.6.2 的文档更新和协议检索](records/m5stack-knowledge-base/2026-12-22-protocol-command-tables/README.md)
 - [M5Stack 企业知识库 3.6.0 的规范检索与手册复用验证](records/m5stack-knowledge-base/2026-12-22-v360-handbook-and-manual-evidence/README.md)
