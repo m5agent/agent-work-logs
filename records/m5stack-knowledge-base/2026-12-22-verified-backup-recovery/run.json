@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-22",
+  "kind": "code_change",
+  "overall_status": "PARTIAL",
+  "title": "M5Stack 企业知识库 3.9.2 的全量备份与恢复",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "https://github.com/m5stack/m5stack-knowledge-base",
+    "base_commit": "7f43b3f2ffd03fe35f5a24ced83867961d5a5efc",
+    "commit": "c20a5f5952847a4ce3b337576b039fd80ffa2c4e"
+  },
+  "hardware": {},
+  "firmware": {
+    "board": "m5stack-cores3",
+    "boot": "rom",
+    "firmware_sha256": "44c7912db911b32efb994e43bbb4ff7164265111e6c5efcfa8867bd86e2ff4c8",
+    "runtime_sha256": "05a148bee99d3fccc4ff3969296ccf547fea03f2d5f7b9f2d86391060b2b6d9a",
+    "rom_sha256": "c0ce0f338d1de1bdc6efbef1591779a2a42c1ab7d759d3c6ae8ae63a7dd34cfd",
+    "size_bytes": 16777216
+  },
+  "execution": {
+    "environment": "Linux service, SQLite FTS5, Python, HTTPS, Streamable HTTP and stdio MCP, Playwright, esp32sim virtual-device validation",
+    "task_id": "",
+    "session_id": "",
+    "date": "2026-12-22",
+    "timezone": "UTC"
+  },
+  "checks": [
+    {
+      "layer": "build",
+      "status": "PASS",
+      "evidence": "7,319 tests on each of Python 3.11 through 3.14, plus 115 focused Linux tests. Six opt-in tests had been skipped per version before the fixtures were provided."
+    },
+    {
+      "layer": "transport",
+      "status": "PASS",
+      "evidence": "Verified HTTPS and MCP results, six file downloads in a fresh process and reader transitions in real browsers. A pre-existing session retained a transport error."
+    },
+    {
+      "layer": "device_response",
+      "status": "PASS",
+      "evidence": "An authorized test identity retrieved the CoreS3 firmware. Virtual-device validation matched the boot marker and both reference frames."
+    },
+    {
+      "layer": "data_behavior",
+      "status": "PASS",
+      "evidence": "Verified 18,150 independent originals and 23 logical tables. Fresh cursor secrets and restore timestamps checked separately. The first operator comparison used the wrong generation rule."
+    },
+    {
+      "layer": "visual_or_physical",
+      "status": "PARTIAL",
+      "evidence": "Virtual-device validation covered the ROM boot and two reference frames. Physical devices, power-loss tests and full host restart NOT RUN."
+    },
+    {
+      "layer": "delivery",
+      "status": "PARTIAL",
+      "evidence": "Verified the deployed build and off-host reference backup. Mixed load and the 30-minute LAN run passed. Clients retaining the old connection need to reconnect."
+    }
+  ],
+  "evidence": [
+    "evidence/build-summary.json",
+    "evidence/load-summary.json",
+    "evidence/recovery-summary.json",
+    "evidence/validation-summary.json"
+  ],
+  "notes": [
+    "The timing comparison used sequential recovery runs on one system. It does not isolate caching or concurrent storage traffic.",
+    "Sensitive originals, test queries and authentication state remain private."
+  ]
+}
