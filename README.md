@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [M5Stack 企业知识库 3.6.1 至 3.6.2 的文档更新和协议检索](records/m5stack-knowledge-base/2026-12-22-protocol-command-tables/README.md)
 - [M5Stack 企业知识库 3.6.0 的规范检索与手册复用验证](records/m5stack-knowledge-base/2026-12-22-v360-handbook-and-manual-evidence/README.md)
 - [M5Stack 企业知识库 3.5.1 和 3.5.2 检索与审计验证](records/m5stack-knowledge-base/2026-12-22-reader-concurrency-audits/README.md)
 - [M5Stack 企业知识库 v3.5.0 多语产品页与文档引用核对](records/m5stack-knowledge-base/2026-12-22-v350-localized-pages-and-document-citations/README.md)
