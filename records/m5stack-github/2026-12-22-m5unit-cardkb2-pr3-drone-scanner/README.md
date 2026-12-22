@@ -6,6 +6,7 @@
 - 问题来源：<https://github.com/m5stack/M5Unit-CardKB2-UserDemo/pull/3>
 - 源码版本：`m5stack/M5Unit-CardKB2-UserDemo` base `282e4bc283635b501596221aec4d7fad2f19a361`，PR head `fef054383fa36ad710dea585ec0487cfdb36a876`
 - 环境：macOS arm64 主机；ESP-IDF v6.1，target `esp32c61`；设备服务实时设备列表与硬件测试台均为空/无对应机型
+- 回复：https://github.com/m5stack/M5Unit-CardKB2-UserDemo/pull/3#issuecomment-7938952561
 
 ## 结论
 
