@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [M5Stack 企业知识库 v3.4.0 至 v3.4.1 资料引用与写锁竞争](records/m5stack-knowledge-base/2026-12-22-v341-document-evidence-and-audit-contention/README.md)
 - [M5GFX #473 SDL M5CoreP4X 面板尺寸修正复核](records/m5gfx/2026-12-22-pr473-corep4x-sdl-size/README.md)
 - [M5Unit-CardKB2-UserDemo #3 Drone scanner 评审（去重关闭仅生效一次）](records/m5stack-github/2026-12-22-m5unit-cardkb2-pr3-drone-scanner/README.md)
 - [M5Stack 企业知识库 v3.3.0 至 v3.3.1 · 附件回读与写锁恢复](records/m5stack-knowledge-base/2026-12-22-v331-file-readback-and-lock-recovery/README.md)
