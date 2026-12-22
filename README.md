@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [M5Stack 企业知识库 v3.3.0 至 v3.3.1 · 附件回读与写锁恢复](records/m5stack-knowledge-base/2026-12-22-v331-file-readback-and-lock-recovery/README.md)
 - [M5Unified #476 CoreMatrix + M5GO Bottom Port B/C 引脚表](records/m5unified/2026-12-22-issue476-corematrix-m5go-portbc/README.md)
 - [M5Stack 企业知识库 v3.2.1 协议附件与部件图纸回读](records/m5stack-knowledge-base/2026-12-22-v321-attachment-evidence/README.md)
 - [M5Stack 企业知识库 v3.2.0 产品资料、示例与协议验证](records/m5stack-knowledge-base/2026-12-21-knowledge-companions/README.md)
