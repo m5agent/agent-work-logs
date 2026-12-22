@@ -1,0 +1,17 @@
+# AirQUserDemo 0.2.0 code-level verification evidence
+
+Source: m5stack/AirQUserDemo tag 0.2.0 commit a2abd67f852b552949a02a40bb8711f2977f8a67
+Main at review: a76f76a72fa107519c81606b77048754a91b7ce6 (diff vs 0.2.0: only .github/workflows/wecom-digest-forward.yml)
+
+## Battery read path
+AirQUserDemo.ino:478 sensor.getBatteryVoltageRaw();
+AirQUserDemo.ino:487 statusView.updatePower(sensor.battery.raw);
+Sensor.cpp:92-101 getBatteryVoltageRaw() reads BAT_ADC_PIN (GPIO14) via ADC and stores battery.raw
+MainAppView.cpp:580-601 updatePower() only formats "BAT:%.2fV" after x2 scaling and redraws canvas
+
+## Shutdown path
+AirQUserDemo.ino:1256 countdownServiceTask() calls shutdown() on AIRQ_SHUTDOWN_TIMEOUT in MAIN mode
+AirQUserDemo.ino:1269-1301 shutdown() saves timestamp, sleeps LCD, optionally arms BM8563 alarm (db.factoryState == false), drives POWER_HOLD low, then tries to continue on USB or enters deep sleep with timer wakeup
+
+## Search result
+git grep for battery/voltage/powerOff/HOLD/rtc/sleep/vbat: no low-voltage threshold, warning screen, or battery-based shutdown branch found

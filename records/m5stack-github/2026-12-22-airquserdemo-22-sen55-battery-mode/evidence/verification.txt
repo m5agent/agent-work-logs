@@ -1,0 +1,24 @@
+# AirQUserDemo #22 code-level verification evidence
+
+Source: m5stack/AirQUserDemo tag 0.2.0 commit a2abd67f852b552949a02a40bb8711f2977f8a67
+Main at review: a76f76a72fa107519c81606b77048754a91b7ce6 (diff vs 0.2.0: only .github/workflows/wecom-digest-forward.yml)
+
+## SEN55 start / reset path (battery wake)
+AirQUserDemo.ino:204-211  battery/non-timer wake turns on SEN55 power rail
+AirQUserDemo.ino:294-315  sen5x.begin(); if (wakeup_reason != ESP_SLEEP_WAKEUP_TIMER) { deviceReset(); setTemperatureOffsetSimple(0.0); startMeasurement(); }
+AirQUserDemo.ino:318-326  only SCD4x data-ready loop (no SEN55 readiness or settling wait)
+
+## First SEN55 read timing
+AirQUserDemo.ino:447      mainApp(): static bool refresh = true
+AirQUserDemo.ino:474-478  refresh block calls sensor.getSCD40MeasurementResult() then sensor.getSEN55MeasurementResult() immediately
+AirQUserDemo.ino:517-521  subsequent refresh is only triggered when the sleep-interval countdown reaches 0
+Sensor.cpp:41-57          getSEN55MeasurementResult() calls readMeasuredValues() directly; no getDataReadyFlag(), no averaging
+
+## VOC/NOx state persistence
+git grep for getVocAlgorithmState|setVocAlgorithmState|vocAlgorithm|getDataReadyFlag|setMeasurementInterval|0x6181: no matches
+Preferences keys used: "OK" (AirQUserDemo.ino:237,529), "NG" (AirQUserDemo.ino:238,538), "sleep_timestamp" (AirQUserDemo.ino:1192,1273)
+No VOC algorithm state save/restore path exists; deviceReset() at wake also resets SEN55 algorithm state
+
+## Simulator availability check
+Device service GET /api/v1/devices returned 45 profiles; none is AirQ / SEN55 / SCD40.
+No AirQ board profile or SEN55/SCD40 peripheral model exists for virtual-device validation.
