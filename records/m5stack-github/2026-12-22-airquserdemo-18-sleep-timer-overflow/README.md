@@ -48,3 +48,7 @@ deep-sleep 定时唤醒实际不会触发。Issue 提出的修复
 - host 算术复现不是固件运行；ESP32-S3 上 32 位 `int` 的溢出行为依据 C++ 语义与 UBSan 确认，
   未在目标芯片上执行。
 
+## 已发布回复
+
+- <https://github.com/m5stack/AirQUserDemo/issues/18#issuecomment-7964115443>（1 条，英文；Issue 仍 `OPEN`，未关闭、未 push 上游、未改他人仓库）
+- 回复中引用的公开记录：commit `70ee2a5b5d5aa3673cb0a309a97c59041e9cfccf`；回复原文见 `evidence/reply.md`
