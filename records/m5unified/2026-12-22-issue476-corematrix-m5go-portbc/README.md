@@ -31,6 +31,11 @@
   `PORTB in=4 out=6 PORTC rxd=7 txd=8`，两次 `MBUS 4=4 10=6 15=7 16=8` 均相同。
 - 脱敏：记录不含内网端点、本地路径或设备唯一标识；会话摘要只保留公开可追溯字段。
 
+## 已发布回复
+
+- <https://github.com/m5stack/M5Unified/issues/476#issuecomment-7934567418>（1 条，日文；Issue 仍 `OPEN`，未关闭、未 push 上游、未改他人仓库）
+- 回复中引用的公开记录：commit `974c44259f9890f5bc63988b739be4d4381c5df1`；回复原文见 `evidence/reply.md`
+
 ## 文件
 
 - `report.md`：完整报告
@@ -42,6 +47,7 @@
 - `evidence/issue-thread.md`：条目元数据与作者诉求
 - `evidence/source-facts.txt`：源码与原理图事实摘录
 - `evidence/builds.txt`：工具链、命令、产物哈希
+- `evidence/reply.md`：已发布的 GitHub 回复原文
 
 ## 未覆盖项
 
