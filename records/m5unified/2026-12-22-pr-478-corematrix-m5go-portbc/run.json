@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-22",
+  "timezone": "Asia/Shanghai",
+  "kind": "pr_review",
+  "overall_status": "PASS",
+  "title": "M5Unified #478 CoreMatrix M5GO Bottom Port B/C pin table PR review",
+  "source": {
+    "repository": "m5stack/M5Unified",
+    "pull_request": "https://github.com/m5stack/M5Unified/pull/478",
+    "pr_author": "ainyan03",
+    "state": "OPEN",
+    "language": "en",
+    "created_at": "2026-12-22T06:37:40Z",
+    "base_commit": "f4a00e465f6e5f8db8609721159107ef08c2a68b",
+    "pr_head_commit": "f15d3670b88351117c3f9149c1a26d812e7321eb",
+    "related_issue": "https://github.com/m5stack/M5Unified/issues/476",
+    "reply_comment": null,
+    "replied_at": null
+  },
+  "hardware": {
+    "status": "NOT RUN",
+    "reason": "No physical CoreMatrix with M5GO Bottom attached; electrical and GPIO/UART behavior unverified."
+  },
+  "firmware": {
+    "board": "M5CoreMatrix",
+    "device_id": "corematrix",
+    "fqbn": "m5stack:esp32:m5stack_corematrix",
+    "core": "m5stack:esp32 3.3.10-a",
+    "m5unified_commit": "f15d3670b88351117c3f9149c1a26d812e7321eb",
+    "m5gfx_commit": "504242a08f9f0518455596316cd83e92c66aeb10",
+    "probe_app_size_bytes": 430480,
+    "probe_program_storage_bytes": 430378,
+    "merged_size_bytes": 16777216,
+    "merged_sha256": "cd1388d7ce16b5dbd4de7f6e61c1ff7ec6f168fe95518a5f7bb901431c2ba021"
+  },
+  "execution": {
+    "environment": "macOS arm64; arduino-cli 1.6.0; m5stack:esp32 3.3.10-a; local Device Service (internal test endpoint, not published); esp32sim CoreMatrix profile",
+    "commands": [
+      "arduino-cli compile --fqbn m5stack:esp32:m5stack_corematrix --libraries <libs> --output-dir <out> <sketch>",
+      "POST /api/v1/artifacts (16 MiB merged image)",
+      "POST /api/v1/firmware (device_id=corematrix, kind=merged)",
+      "POST /api/v1/sessions (device_id=corematrix, runtime=esp32sim)",
+      "GET /api/v1/sessions/{id}/serial",
+      "DELETE /api/v1/sessions/{id}?purge=0"
+    ],
+    "session_id": "b57908bac10341f1a1623b5b2f733584",
+    "runtime_commit": "3266dad3a5a506ff530ff2752d913a9bff5560ca",
+    "runtime_binary_sha256": "c4517222f758498ed5740b31dc1eb6f8cb77d05b122b5cf1ecdef7a716c70e1f",
+    "rom_sha256": "c4ee94d3a8e335da4ef5f30a8a1ebb9691e639f1c773f484e9ba721aa1557c2e",
+    "verified_at": "2026-12-22T06:46:30Z"
+  },
+  "checks": [
+    {
+      "layer": "code",
+      "status": "PASS",
+      "detail": "PR head adds one CoreMatrix row in the ESP32-C61 branch of _pin_table_port_bc with GPIO_NUM_4/6/7/8; column order matches Port B IN/OUT and Port C RX/TX; matches _pin_table_mbus pin4/10/15/16 = G4/G6/G7/G8 and M5GO Bottom A014 + CoreMatrix V0.7 schematic mapping."
+    },
+    {
+      "layer": "build",
+      "status": "PASS",
+      "detail": "Probe sketch builds for m5stack:esp32:m5stack_corematrix at PR head; program storage 430378 bytes; merged image SHA-256 cd1388d7ce16b5dbd4de7f6e61c1ff7ec6f168fe95518a5f7bb901431c2ba021."
+    },
+    {
+      "layer": "virtual-device",
+      "status": "PASS",
+      "detail": "corematrix esp32sim serial shows BOARD 152, PORTB in=4 out=6 PORTC rxd=7 txd=8, MBUS 4=4 10=6 15=7 16=8. Base commit C61 branch empty and related #476 pre-patch run showed -1."
+    },
+    {
+      "layer": "ci",
+      "status": "PASS",
+      "detail": "36/36 check runs on PR head success, including esp32c61 (IDF 6.1) and m5stack:esp32:m5stack_corematrix."
+    },
+    {
+      "layer": "hardware",
+      "status": "NOT RUN",
+      "detail": "No physical CoreMatrix with M5GO Bottom; electrical and peripheral behavior not measured."
+    },
+    {
+      "layer": "upstream_merge",
+      "status": "NOT RUN",
+      "detail": "Read-only review; no push, no PR close, no upstream modification."
+    }
+  ],
+  "evidence": [
+    "evidence/pr-thread.md",
+    "evidence/pr478.diff",
+    "evidence/source-facts.txt",
+    "evidence/builds.txt",
+    "evidence/serial.txt",
+    "evidence/session-summary.json",
+    "evidence/ci-checks.txt",
+    "evidence/reply.md"
+  ],
+  "notes": [
+    "Related #476 record: records/m5unified/2026-12-22-issue476-corematrix-m5go-portbc/"
+  ]
+}

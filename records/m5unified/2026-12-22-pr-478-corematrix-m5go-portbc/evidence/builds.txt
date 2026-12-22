@@ -1,0 +1,45 @@
+# Build and virtual-device execution evidence
+
+Captured: 2026-12-22 UTC
+Host: macOS arm64
+arduino-cli: 1.6.0
+Platform: m5stack:esp32 3.3.10-a
+FQBN: m5stack:esp32:m5stack_corematrix
+Libraries:
+  M5Unified: f15d3670b88351117c3f9149c1a26d812e7321eb (PR #478 head)
+  M5GFX: 504242a08f9f0518455596316cd83e92c66aeb10
+
+Build command:
+  arduino-cli compile --fqbn m5stack:esp32:m5stack_corematrix \
+    --libraries <libs> --output-dir <out> <sketch>
+
+Result: PASS
+  Sketch uses 430378 bytes (13%) of program storage space.
+  Global variables use 20368 bytes (6%) of dynamic memory.
+
+Artifacts:
+  app bin size: 430480 bytes
+  app bin SHA-256: 231894b761b69a6d19109940d0de59254bc4e322269fd4bbaee9be48242236c8
+  16 MiB merged image SHA-256:
+    cd1388d7ce16b5dbd4de7f6e61c1ff7ec6f168fe95518a5f7bb901431c2ba021
+
+Probe: code/pinprobe.ino
+  M5.begin(); print board id, port_b_in/out, port_c_rxd/txd, mbus_pin4/10/15/16.
+
+## Virtual device
+
+- Device Service device_id=corematrix (internal test endpoint, not published)
+- runtime=esp32sim, board=m5stack-corematrix
+- runtime commit=3266dad3a5a506ff530ff2752d913a9bff5560ca
+- runtime binary SHA-256=c4517222f758498ed5740b31dc1eb6f8cb77d05b122b5cf1ecdef7a716c70e1f
+- ROM SHA-256=c4ee94d3a8e335da4ef5f30a8a1ebb9691e639f1c773f484e9ba721aa1557c2e
+- Flash=16 MiB, PSRAM=8 MiB
+- Session: b57908bac10341f1a1623b5b2f733584
+- State: running at capture; stopped afterwards (purge=0)
+- Serial (693 bytes):
+  BOARD 152
+  PORTB in=4 out=6 PORTC rxd=7 txd=8
+  MBUS 4=4 10=6 15=7 16=8
+- Note: boot serial also shows the same platform/ROM MSPI PSRAM dummy-cacheline
+  allocation message seen in the #476 run; the sketch still printed BOARD and
+  pin values.

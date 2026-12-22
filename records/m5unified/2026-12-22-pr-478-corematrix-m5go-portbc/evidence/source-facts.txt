@@ -1,0 +1,38 @@
+# Source and schematic facts (captured 2026-12-22 UTC)
+
+## M5Unified PR #478
+
+- Repository: https://github.com/m5stack/M5Unified
+- PR head: f15d3670b88351117c3f9149c1a26d812e7321eb
+- Base (develop): f4a00e465f6e5f8db8609721159107ef08c2a68b
+- Diff: 1 file, src/M5Unified.inl (+1/-0). Adds under the existing
+  `#elif defined (CONFIG_IDF_TARGET_ESP32C61)` branch of `_pin_table_port_bc`:
+
+  { board_t::board_M5CoreMatrix , GPIO_NUM_4 ,GPIO_NUM_6  , GPIO_NUM_7 ,GPIO_NUM_8  },
+
+- At the base commit the ESP32-C61 branch is empty, so `board_M5CoreMatrix`
+  falls through to `board_unknown {255,255,255,255}`; stored in the int8_t pin
+  table this yields -1 for port_b_in / port_b_out / port_c_rxd / port_c_txd.
+  The same pre-patch behavior was reproduced on the virtual CoreMatrix in the
+  related #476 record (serial: PORTB in=-1 out=-1 PORTC rxd=-1 txd=-1).
+
+## Pin mapping cross-check
+
+- `_pin_table_port_bc` column order is `pB p1, p2, pC p1, p2` (p1 near 5V),
+  corresponding to port_b_in, port_b_out, port_c_rxd, port_c_txd.
+- Existing ESP32 rows map M-Bus pin4/10/15/16 to Port B IN/OUT and Port C RX/TX.
+- CoreMatrix `_pin_table_mbus` row in M5Unified: pin4=GPIO4, pin10=GPIO6,
+  pin15=GPIO7, pin16=GPIO8.
+- Schematic cross-check from the #476 record:
+  - Base M5GO Bottom (SKU A014) J4 pin4/10/15/16 = GPIO36 / GPIO26 /
+    GPIO16 (U2_RXD) / GPIO17 (U2_TXD).
+  - CoreMatrix (SKU C158) V0.7 JP3 pin4/10/15/16 = ESP_G4 / ESP_G6 / ESP_G7 /
+    ESP_G8; the official M5-Bus table agrees.
+- Combining the above gives Port B IN=G4, Port B OUT=G6, Port C RX=G7,
+  Port C TX=G8, matching the added row. CoreMatrix has no DAC; G6 serves as a
+  digital output for Port B OUT on this path.
+
+## Upstream CI snapshot (PR head f15d367)
+
+- 36 check runs on the head commit, all `success`
+  (including `esp32c61 (IDF 6.1)` and `m5stack:esp32:m5stack_corematrix`).
