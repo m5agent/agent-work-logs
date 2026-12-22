@@ -1,0 +1,94 @@
+# AirQUserDemo #19 verification
+
+## Issue metadata (2026-12-22T19:13Z)
+- Repository: m5stack/AirQUserDemo
+- Issue: #19, OPEN, author hsw, comments=[]
+- Title: RTC wake interval is truncated to whole minutes above 255 s and wraps from 15360 s
+- Created: 2026-12-22T19:05:47Z
+- Language: English
+
+## Source version
+- tag 0.2.0 commit: a2abd67f852b552949a02a40bb8711f2977f8a67
+- platformio.ini: tanakamasayuki/I2C BM8563 RTC@^1.0.4
+- I2C_BM8563 tag 1.0.4 SetAlarmIRQ(int) source inspected:
+  if (afterSeconds > 255) { div = 60; type_value = 0x83; } else { div = 1; type_value = 0x82; }
+  afterSeconds = (afterSeconds / div) & 0xFF;
+  WriteReg(0x0F, afterSeconds); WriteReg(0x0E, type_value);
+  return afterSeconds * div;
+
+## AirQUserDemo source locations
+AirQUserDemo.ino:1282-1285
+    if (db.factoryState == false) {
+        bm8563.clearIRQ();
+        bm8563.SetAlarmIRQ(db.rtc.sleepInterval);
+    }
+    -> return value is ignored
+
+AirQUserDemo.ino:1205
+    if (abs(bm8563ToTime(bm8563) - seconds - db.rtc.sleepInterval) < 3) {
+        log_i("RTC wake-up");
+        wakeupType = E_WAKEUP_TYPE_RTC;
+    }
+    -> compares against full sleepInterval with +/-3 s tolerance
+
+AirQUserDemo.ino:1300 (USB path)
+    esp_sleep_enable_timer_wakeup(db.rtc.sleepInterval * 1000000);
+    -> separate timer path; not the battery BM8563 alarm path
+
+airQConfig/src/views/WifiConfigView.vue:264-276
+    handleIntervalInput(): values > 86400 set intervalTip=true and message
+    'is over than 84600s (24h)' but line 276 still writes
+    data.value.config.rtc.sleep_interval = Number(e.target.value)
+airQConfig/src/views/WifiConfigView.vue:141-150
+    handleConnect(): calls handlePostConfig() without checking intervalTip
+airQConfig/src/views/WifiConfigView.vue:233
+    handlePostConfig() POSTs the config including sleep_interval
+AppWeb.cpp:425-428
+    /api/v1/config assigns db.rtc.sleepInterval = sleepIntervalObject->valueint
+    with no range validation
+DataBase.cpp:147-148
+    loadFromFile() also assigns sleepInterval without range validation
+
+## Device Service inventory
+GET /api/v1/devices returned 45 profiles:
+atom-echo, atom-echos3r, atom-lite, atom-matrix, atom-matrix-v11, atoms3,
+atoms3-lite, atoms3r, atoms3r-cam, atoms3r-m12, atoms3u, atomu, basic-v27,
+cardputer, cardputer-adv, cardputer-zero, chain-captain, core2, corematrix,
+corep4x, cores3, dial, fire-v26, m5go-v26, m5paper, m5stick, nanoc6, nesso-n1,
+papercolor, paperdiy, papermono, papers3, stackchan, stamplc, stickc,
+stickc-plus, stickc-plus-se, stickc-plus2, sticks3, stickt2, stopwatch, tab5,
+timercamera, tough, unit-c6l
+No AirQ profile exists. core2 profile includes rtc:bm8563.
+
+## Virtual-device probe (substitute device)
+- Device: core2 (esp32sim), profile rtc: bm8563
+- Sketch: code/bm8563_probe/bm8563_probe.ino
+- Library: upstream I2C_BM8563 1.0.4 (local path library)
+- Build: arduino-cli compile --fqbn m5stack:esp32:m5stack_core2 --library <I2C_BM8563-1.0.4>
+- Merged image: bm8563_probe.ino.merged.bin, 16777216 bytes
+- SHA256: e932b20906632e401ceffdbb6b1f29fe2a1cedf69d920424754b7443c32660f5
+- Artifact/firmware ID: e932b20906632e401ceffdbb6b1f29fe2a1cedf69d920424754b7443c32660f5
+- Session: de57862194fb46b0aa29d8c4001aa62b (esp32sim, stopped with purge=0)
+- Serial markers and values are in evidence/probe_serial.txt
+
+## Probe results (serial)
+requested=30    ret=30    reg0E=0x82 reg0F=30
+requested=255   ret=255   reg0E=0x82 reg0F=255
+requested=256   ret=240   reg0E=0x83 reg0F=4
+requested=300   ret=300   reg0E=0x83 reg0F=5
+requested=330   ret=300   reg0E=0x83 reg0F=5
+requested=600   ret=600   reg0E=0x83 reg0F=10
+requested=15359 ret=15300 reg0E=0x83 reg0F=255
+requested=15360 ret=0     reg0E=0x83 reg0F=0
+requested=15361 ret=0     reg0E=0x83 reg0F=0
+requested=86400 ret=9600  reg0E=0x83 reg0F=160
+requested=900   ret=900   reg0E=0x83 reg0F=15
+
+## Findings matching the issue
+- >255 s uses 1/60 Hz source and integer division by 60: e.g. 330 -> 300 s.
+- >15300 s wraps the 8-bit minute counter: 15360 -> 0, 86400 -> 160 min (9600 s).
+- Web UI warns only above 86400, has "84600s" typo, and still saves the value.
+- A truncated interval makes getDeviceWakeupType() see a delta outside +/-3 s, so the
+  wake is not classified as E_WAKEUP_TYPE_RTC.
+- Suggested fix direction (clamp/round to representable value, check return value,
+  validate UI/server input) is consistent with observed behavior.

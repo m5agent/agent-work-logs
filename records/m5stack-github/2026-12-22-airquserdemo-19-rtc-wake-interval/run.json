@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-22",
+  "timezone": "Asia/Shanghai",
+  "kind": "issue",
+  "overall_status": "PARTIAL",
+  "title": "AirQUserDemo #19 RTC wake interval truncation and wrap verification",
+  "source": {
+    "repository": "m5stack/AirQUserDemo",
+    "issue": "https://github.com/m5stack/AirQUserDemo/issues/19",
+    "issue_author": "hsw",
+    "state": "OPEN",
+    "language": "en",
+    "created_at": "2026-12-22T19:05:47Z",
+    "base_commit": "a2abd67f852b552949a02a40bb8711f2977f8a67"
+  },
+  "hardware": {
+    "status": "NOT RUN",
+    "reason": "No AirQ hardware available locally."
+  },
+  "firmware": {
+    "target": "m5stack/AirQUserDemo",
+    "version": "0.2.0",
+    "base_commit": "a2abd67f852b552949a02a40bb8711f2977f8a67",
+    "library": "tanakamasayuki/I2C BM8563 RTC@^1.0.4 (1.0.4)",
+    "probe_device": "core2",
+    "probe_runtime": "esp32sim",
+    "probe_firmware_sha256": "e932b20906632e401ceffdbb6b1f29fe2a1cedf69d920424754b7443c32660f5"
+  },
+  "execution": {
+    "environment": "macOS; arduino-cli; local Device Service core2 esp32sim profile; upstream I2C_BM8563 1.0.4 library",
+    "task_id": "",
+    "session_id": "de57862194fb46b0aa29d8c4001aa62b",
+    "verified_at": "2026-12-22T19:14:00Z"
+  },
+  "checks": [
+    {
+      "layer": "issue_state",
+      "status": "PASS",
+      "detail": "Issue OPEN, author hsw, comments=[] when checked."
+    },
+    {
+      "layer": "code",
+      "status": "PASS",
+      "detail": "AirQUserDemo.ino:1284 ignores SetAlarmIRQ return; :1205 compares against full sleepInterval +/-3s; WifiConfigView.vue:269-276 warns >86400 with 84600s typo but still writes value; handleConnect does not check intervalTip; AppWeb.cpp:425-428 stores without range validation."
+    },
+    {
+      "layer": "build",
+      "status": "PASS",
+      "detail": "Minimal core2 probe sketch linked against upstream I2C_BM8563 1.0.4 compiled and produced a 16 MiB merged image; AirQ firmware itself not built."
+    },
+    {
+      "layer": "virtual-device validation",
+      "status": "PASS",
+      "detail": "core2 esp32sim (bm8563 model) probe: requested 255/256/330/15359/15360/86400 returned 255/240/300/15300/0/9600 with reg0E 0x82/0x83 and reg0F 255/4/5/255/0/160. AirQ firmware not run."
+    },
+    {
+      "layer": "hardware validation",
+      "status": "NOT RUN",
+      "detail": "No AirQ hardware; battery-mode wake timing not measured."
+    },
+    {
+      "layer": "review",
+      "status": "PASS",
+      "detail": "Source-level verification of AirQ firmware call sites and Web UI/server config paths completed."
+    }
+  ],
+  "evidence": [
+    "evidence/verification.txt",
+    "evidence/probe_serial.txt",
+    "code/bm8563_probe/bm8563_probe.ino"
+  ],
+  "notes": [
+    "Issue is English; reply is English and cites this public record by full commit permalink.",
+    "No upstream code was changed and the issue remains OPEN.",
+    "Virtual-device validation used core2 as a substitute device for the same I2C_BM8563 1.0.4 library path; AirQ profile is absent from Device Service."
+  ]
+}
