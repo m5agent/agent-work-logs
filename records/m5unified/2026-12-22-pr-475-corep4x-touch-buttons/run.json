@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-22",
+  "timezone": "Asia/Shanghai",
+  "kind": "pr_review",
+  "overall_status": "PASS",
+  "title": "M5Unified #475 CoreP4X on-screen touch buttons (BtnA/BtnB/BtnC) review",
+  "source": {
+    "repository": "m5stack/M5Unified",
+    "pull_request": "https://github.com/m5stack/M5Unified/pull/475",
+    "pull_request_author": "ainyan03",
+    "linked_issue": "https://github.com/m5stack/M5Unified/issues/472",
+    "language": "en",
+    "state": "OPEN",
+    "base_commit": "c158d101641be815d1552ec26d59ac6b0a11d883",
+    "head_commit": "4fde1ce241340249f6a6e0b38871fb67d94f7628",
+    "m5gfx_commit": "08ccbbc7b92406ba467ebe4c7f6c83082bf7b763"
+  },
+  "hardware": {
+    "status": "NOT RUN",
+    "reason": "No physical CoreP4X was used; physical touch direction, boundary and edge behavior remain unverified."
+  },
+  "firmware": {
+    "board": "M5CoreP4X",
+    "device_id": "corep4x",
+    "fqbn": "m5stack:esp32:m5stack_corep4x",
+    "core": "m5stack:esp32 3.3.10-a",
+    "m5unified_commit": "4fde1ce241340249f6a6e0b38871fb67d94f7628",
+    "m5gfx_commit": "08ccbbc7b92406ba467ebe4c7f6c83082bf7b763",
+    "probe_enabled": {
+      "app_size_bytes": 535940,
+      "merged_size_bytes": 16777216,
+      "merged_sha256": "7c311b75a0fa595ef557d1f58df525e65137aa2c937feb7ea986b1a9ed9bafe3"
+    },
+    "probe_default": {
+      "app_size_bytes": 535724,
+      "merged_size_bytes": 16777216,
+      "merged_sha256": "2fabb015c6e47e6df218f262f8cddb3322eacff57d6119a1bc5332b8164afb3a"
+    }
+  },
+  "execution": {
+    "environment": "macOS arm64; arduino-cli 1.6.0; m5stack:esp32 3.3.10-a; local Device Service corep4x esp32sim profile",
+    "commands": [
+      "arduino-cli compile --fqbn m5stack:esp32:m5stack_corep4x --libraries <libs> --output-dir <out> <sketch>",
+      "python3 .github/scripts/check_inl_sources.py --hub src/M5Unified.cpp --root src --macro M5UNIFIED_IMPLEMENTATION",
+      "POST /api/v1/artifacts (16 MiB merged image)",
+      "POST /api/v1/firmware (device_id=corep4x, kind=merged)",
+      "POST /api/v1/sessions (device_id=corep4x, runtime=esp32sim)",
+      "POST /api/v1/sessions/{id}/input (kind=touch, down/up at display coordinates)",
+      "GET /api/v1/sessions/{id}/serial",
+      "DELETE /api/v1/sessions/{id}?purge=0"
+    ],
+    "enabled_probe_session_id": "aa3ae20041fe40ab958ee8ecb88ae471",
+    "default_probe_session_id": "bba5da3ebff84634801cfcf3b608de1e",
+    "runtime_commit": "3266dad3a5a506ff530ff2752d913a9bff5560ca",
+    "runtime_binary_sha256": "aa9274b8175f7053752f9112a653c6f0041353887ab48625002f6a8aa6fd1eef",
+    "rom_sha256": "90e723f71fe4701adee7e40bfab6971d8ecf5e356f4d5a81e77743248abc3a97",
+    "verified_at": "2026-12-22T02:06:00Z"
+  },
+  "checks": [
+    {
+      "layer": "code",
+      "status": "PASS",
+      "detail": "PR head 4fde1ce changes only src/M5Unified.inl (+8/-1): adds board_M5CoreP4X to update() touch-button switch (tb_y=480, tb_k=409) and setTouchButtonHeightByRatio() (height=480), and corrects the Tab5/StamP4XHub comment to 65536*3/720. Default _touch_button_height remains 0."
+    },
+    {
+      "layer": "build",
+      "status": "PASS",
+      "detail": "Enabled-height and default-height probes compiled for m5stack:esp32:m5stack_corep4x with PR head and M5GFX 08ccbbc7; source check script OK."
+    },
+    {
+      "layer": "flash",
+      "status": "PASS",
+      "detail": "Both merged images booted on virtual CoreP4X; serial reported BOARD 31, DISP 480 x 480, TOUCH 1 and READY."
+    },
+    {
+      "layer": "data_behavior",
+      "status": "PASS",
+      "detail": "With setTouchButtonHeightByRatio(64): height=120; top/center touches do not trigger buttons; bottom y=400 triggers BtnB at x=240, BtnA at x=80, BtnC at x=400 and releases to 0; raw y increases toward display bottom. Default-height probe reported BTNH 0 and bottom touches did not trigger BtnA/B/C."
+    },
+    {
+      "layer": "virtual-device",
+      "status": "PASS",
+      "detail": "esp32sim corep4x profile (480x480 ST7102 + CST3530), runtime commit 3266dad3a5a506ff530ff2752d913a9bff5560ca; sessions stopped after capture."
+    },
+    {
+      "layer": "hardware",
+      "status": "NOT RUN",
+      "detail": "No physical CoreP4X; physical touch direction, panel assembly orientation and button boundaries not measured."
+    },
+    {
+      "layer": "upstream_merge",
+      "status": "NOT RUN",
+      "detail": "PR remains OPEN; not pushed or merged."
+    }
+  ],
+  "evidence": [
+    "evidence/build-pr475.log",
+    "evidence/build-pr475-default.log",
+    "evidence/source-check.txt",
+    "evidence/device-profile-summary.json",
+    "evidence/session-summary-selected.json",
+    "evidence/serial-full.txt",
+    "evidence/touch-results.json",
+    "evidence/default-height.json",
+    "evidence/frame.png",
+    "code/touchbtn.ino",
+    "code/touchbtn_default.ino"
+  ],
+  "notes": [
+    "PR is English; reply is English and cites this public record by full commit permalink.",
+    "PR stays OPEN; no upstream push and no other repository modification.",
+    "Virtual-device validation covers M5Unified touch-button mapping and coordinate direction, not physical touch hardware."
+  ]
+}
