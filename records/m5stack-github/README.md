@@ -2,6 +2,7 @@
 
 | 日期 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- |
+| 2026-12-22 | AirQUserDemo #22 电池模式 SEN55 读数时序与 VOC 状态保持核对 | `PARTIAL`（code-level verification：确认约 5 s 即读 SEN55 且无 data-ready/平均，无 VOC 状态保存恢复；虚拟设备与实机 NOT RUN） | [查看](2026-12-22-airquserdemo-22-sen55-battery-mode/) |
 | 2026-12-22 | AirQUserDemo #21 低电量关机功能请求核对 | `PARTIAL`（code-level verification：确认仅显示电压、无低电量阈值/提示/关机；虚拟设备与实机 NOT RUN） | [查看](2026-12-22-airquserdemo-21-low-battery-cutoff/) |
 | 2026-12-22 | M5Unit-CardKB2-UserDemo #3 Drone scanner 评审 | `FAIL`（code-level verification + build：esp32c61 构建通过；控制器去重关闭仅首次生效，二次扫描丢失稳定地址广播；实机/虚拟设备 NOT RUN） | [查看](2026-12-22-m5unit-cardkb2-pr3-drone-scanner/) |
 | 2026-12-21 | esphome-yaml #155 `voice_assistant` → `voice-assistant` 路径重命名 | `PASS`（code-level verification + host-level test：旧路径复现 `does not exist in repository`；新路径配置校验通过；本地兼容 YAML stub 校验通过；虚拟设备/实机 NOT RUN） | [查看](2026-12-21-esphome-yaml-155-voice-assistant-path-rename/) |

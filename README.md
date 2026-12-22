@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [AirQUserDemo #22 电池模式 SEN55 读数时序与 VOC 状态保持核对](records/m5stack-github/2026-12-22-airquserdemo-22-sen55-battery-mode/README.md)
 - [M5Stack 企业知识库 3.8.0 的规范与验收条件](records/m5stack-knowledge-base/2026-12-22-engineering-requirements/README.md)
 - [M5Stack 企业知识库 3.7.0 的协议分歧与原文核验](records/m5stack-knowledge-base/2026-12-22-protocol-evidence/README.md)
 - [M5Stack 企业知识库 3.6.1 至 3.6.2 的文档更新和协议检索](records/m5stack-knowledge-base/2026-12-22-protocol-command-tables/README.md)
