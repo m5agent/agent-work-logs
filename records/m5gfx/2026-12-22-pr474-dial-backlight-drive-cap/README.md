@@ -37,6 +37,7 @@
   238 总数 / 233 通过 / 0 失败 / 5 跳过（缺同级 M5Unified checkout），spec check 通过。
 - `patches/0001-dial-backlight-drive-capability.patch`：PR diff（上游 base 见上）。
 - `code/dial_m5gfx.ino`：最小复现 sketch（读取 `GPIO_NUM_9` 驱动能力并绘制帧）。
+- 已发布回复：<https://github.com/m5stack/M5GFX/pull/474#issuecomment-7952061220>（1 条，英文；PR 仍 OPEN，未 close、未 push 上游）
 
 ## 文件
 
