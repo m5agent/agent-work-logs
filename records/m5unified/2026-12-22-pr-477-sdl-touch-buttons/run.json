@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-22",
+  "timezone": "Asia/Shanghai",
+  "kind": "pr_review",
+  "overall_status": "PASS",
+  "title": "M5Unified #477 SDL preserve touch button bits when reading keyboard buttons review",
+  "source": {
+    "repository": "m5stack/M5Unified",
+    "pull_request": "https://github.com/m5stack/M5Unified/pull/477",
+    "pull_request_author": "ainyan03",
+    "language": "en",
+    "state": "OPEN",
+    "base_commit": "f4a00e465f6e5f8db8609721159107ef08c2a68b",
+    "head_commit": "240f88637116855a904975f5c95c3589ba18772f",
+    "m5gfx_commit": "33fecf64ebaf1fbc3887e162f3626acbdb15e335",
+    "m5gfx_related_pr": "https://github.com/m5stack/M5GFX/pull/473"
+  },
+  "hardware": {
+    "status": "NOT RUN",
+    "reason": "No physical Core2/CoreP4X hardware was used; physical touch strip boundaries and assembly orientation remain unverified."
+  },
+  "firmware": {},
+  "execution": {
+    "environment": "macOS 26.5.1 arm64 (Darwin 25.5.0); Apple clang 21.0.0; SDL 2.32.72; host native SDL build of M5UNIFIED_PC_BUILD",
+    "device_service_profiles": 45,
+    "device_service_note": "Live Device Service catalog contains corep4x (esp32sim partial/display 480x480) and core2 (esp32sim simulated/display 320x240). Both execute ESP_PLATFORM firmware and do not compile the changed M5UNIFIED_PC_BUILD branch, so virtual-device validation is not applicable.",
+    "m5unified_base": "f4a00e465f6e5f8db8609721159107ef08c2a68b",
+    "m5unified_head": "240f88637116855a904975f5c95c3589ba18772f",
+    "m5unified_intermediate": "Local experiment: base f4a00e46 with only the PC_BUILD assignment changed to |= (not a proposed upstream fix).",
+    "m5gfx": "develop 33fecf64ebaf1fbc3887e162f3626acbdb15e335 plus a local test-only 480x480 SDL size override for CoreP4X identical to M5GFX PR #473; Core2 tested with unmodified M5GFX.",
+    "commands": [
+      "clang++ -std=c++17 -O1 -DSDL_MAIN_HANDLED -DBOARD_ID=31 -DM5GFX_BOARD=board_M5CoreP4X ... (all M5GFX src + M5Unified.cpp + code/sdl_touch_buttons_test.cpp)",
+      "SDL_VIDEODRIVER=dummy ./test_pr_corep4x",
+      "SDL_VIDEODRIVER=dummy ./test_base_corep4x",
+      "SDL_VIDEODRIVER=dummy ./test_mid_corep4x",
+      "SDL_VIDEODRIVER=dummy ./test_pr_core2",
+      "SDL_VIDEODRIVER=dummy ./test_base_core2",
+      "SDL_VIDEODRIVER=dummy ./test_pr_frame  (-DM5GFX_SHOW_FRAME -fsanitize=undefined)",
+      "SDL_VIDEODRIVER=dummy ./test_base_frame  (-DM5GFX_SHOW_FRAME -fsanitize=undefined)",
+      "python3 .github/scripts/check_inl_sources.py --hub src/M5Unified.cpp --root src --macro M5UNIFIED_IMPLEMENTATION",
+      "gh pr checks 477 --repo m5stack/M5Unified"
+    ],
+    "verified_at": "2026-12-22T06:22:00Z"
+  },
+  "checks": [
+    {
+      "layer": "code",
+      "status": "PASS",
+      "detail": "PR head 240f8863 changes only src/M5Unified.hpp (+1 member _touch_button_rawstate) and src/M5Unified.inl (+27/-11). No unrelated changes."
+    },
+    {
+      "layer": "build",
+      "status": "PASS",
+      "detail": "Host native SDL builds succeeded for PR head, base and intermediate on Core2 (BOARD_ID=2) and CoreP4X (BOARD_ID=31); SourceCheck script OK; GitHub PR checks reported 36/36 pass."
+    },
+    {
+      "layer": "host_sdl",
+      "status": "PASS",
+      "detail": "Baseline SDL had no touch-button activation at all (overwrite by PC_BUILD assignment). PR head: CoreP4X and Core2 touch A/B/C trigger and release; touch B + keyboard A preserves both (A=1 B=1) and after key release A=0 B=1."
+    },
+    {
+      "layer": "host_sdl_moving",
+      "status": "PASS",
+      "detail": "Intermediate with only |= latched unrelated buttons (keyboard A sticky after release while touching B; move C->A gave A=1 C=1; drag from above into B gave A=1 B=1). PR head: A=0 B=1 after key release, move C->A gave 0/0/0, drag into B gave A=1 B=0; moving within C kept C=1."
+    },
+    {
+      "layer": "host_sdl_bounds",
+      "status": "PASS",
+      "detail": "Core2 with 400x400 SDL picture frame and UBSan: PR head produced no button on raw x=-20/320/340 and no UBSan; panel B at raw (160,225) still gave B=1. Baseline emitted 'shift exponent -1 is negative' at M5Unified.inl:3095 for raw x=-20."
+    },
+    {
+      "layer": "virtual-device",
+      "status": "NOT RUN",
+      "detail": "Changed branch is compiled only under M5UNIFIED_PC_BUILD. Device Service profiles corep4x/core2 run esp32sim ESP_PLATFORM firmware and do not compile the SDL path."
+    },
+    {
+      "layer": "hardware",
+      "status": "NOT RUN",
+      "detail": "No physical Core2/CoreP4X; physical touch boundary, assembly orientation, real key combinations not measured."
+    },
+    {
+      "layer": "multi_touch",
+      "status": "NOT RUN",
+      "detail": "SDL backend exposes a single mouse touch point; multi-finger boundary cases were not covered."
+    },
+    {
+      "layer": "upstream_merge",
+      "status": "NOT RUN",
+      "detail": "PR remains OPEN; not pushed or merged."
+    }
+  ],
+  "evidence": [
+    "evidence/pr477.diff",
+    "evidence/environment.txt",
+    "evidence/device-service-summary.txt",
+    "evidence/source-check.txt",
+    "evidence/ci-checks.txt",
+    "evidence/run-base_corep4x.txt",
+    "evidence/run-pr_corep4x.txt",
+    "evidence/run-mid_corep4x.txt",
+    "evidence/run-base_core2.txt",
+    "evidence/run-pr_core2.txt",
+    "evidence/run-base-frame-redacted.txt",
+    "evidence/run-pr_frame.txt",
+    "evidence/m5gfx-local-test-override-for-corep4x-sdl.patch",
+    "evidence/intermediate-only-or-bits-experiment.patch",
+    "code/sdl_touch_buttons_test.cpp",
+    "code/build.sh"
+  ],
+  "notes": [
+    "PR is English; the single reply is English and cites this public record by full-commit permalink.",
+    "Absolute source paths in run-base-frame-redacted.txt were replaced with <repo-base>/; no internal endpoints or credentials are included.",
+    "Virtual-device validation was not used because the changed branch is not compiled in ESP_PLATFORM firmware; host-level SDL testing directly exercises the same M5UNIFIED_PC_BUILD code path.",
+    "M5GFX develop at 33fecf6 lacks the 480x480 SDL size for CoreP4X; this is tracked separately by M5GFX PR #473 and was applied only as a local test-only override for the CoreP4X run."
+  ]
+}

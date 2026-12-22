@@ -18,6 +18,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
+| 2026-12-22 | M5Unified | #477 SDL 构建保留触摸按钮位并修复键盘合并/移动触摸/越界 UB | `PASS`（host-level SDL test + code-level verification：base 触摸无效；PR 触摸/键盘共存、移动触摸与 x 边界通过；virtual-device 不适用、hardware NOT RUN） | [记录](m5unified/2026-12-22-pr-477-sdl-touch-buttons/README.md) |
 | 2026-12-22 | M5Stack 企业知识库 | v3.4.1 资料引用与写锁竞争 | PARTIAL（预览 36,828 页次，保留后续写锁超时） | [记录](m5stack-knowledge-base/2026-12-22-v341-document-evidence-and-audit-contention/README.md) |
 | 2026-12-22 | M5GFX | #473 SDL M5CoreP4X 面板尺寸 480x480 | `PARTIAL`（host-level SDL test + code-level verification：head 480x480、base 320x240；实机与 virtual-device NOT RUN） | [记录](m5gfx/2026-12-22-pr473-corep4x-sdl-size/README.md) |
 | 2026-12-22 | M5Stack 企业知识库 | v3.3.0 至 v3.3.1 附件回读与写锁恢复 | PARTIAL（首轮传输和预览失败，修复后全量校验通过） | [记录](m5stack-knowledge-base/2026-12-22-v331-file-readback-and-lock-recovery/README.md) |
