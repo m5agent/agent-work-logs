@@ -49,3 +49,8 @@ Issue 描述成立：
 - AirQ 固件虚拟设备验证：`NOT RUN`，Device Service 当前 45 个 profile 中没有 AirQ；仅使用
   core2 替代设备验证同一 I2C_BM8563 1.0.4 库路径，未执行 AirQUserDemo 固件本身。
 - 浏览器端完整 UI 流程：`NOT RUN`，Web UI 提示与保存逻辑为源码级核对。
+
+## 已发布回复
+
+- <https://github.com/m5stack/AirQUserDemo/issues/19#issuecomment-7964229867>（1 条，英文；Issue 仍 `OPEN`，未关闭、未 push 上游、未改他人仓库）
+- 回复中引用的公开记录：commit `ff2eea945787e1985eb8e665108e84a3f0fc4e60`；回复原文见 `evidence/reply.md`
