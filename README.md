@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [TabChess 0.7.1 在 Tab5 上 60 s 全黑帧归因（issue #485 补充复现）](records/m5stack-esp-emulator/2026-12-23-tabchess-st7123-no-frame-attribution/README.md)
 - [M5Stack 企业知识库 3.9.1 的产品附件检索与文件名复核](records/m5stack-knowledge-base/2026-12-22-product-file-evidence/README.md)
 - [AirQUserDemo #20 电池电压 ADC2 校准单元错配与 Wi-Fi 读取失败核对](records/m5stack-github/2026-12-22-airquserdemo-20-adc2-calibration/README.md)
 - [AirQUserDemo #22 电池模式 SEN55 读数时序与 VOC 状态保持核对](records/m5stack-github/2026-12-22-airquserdemo-22-sen55-battery-mode/README.md)

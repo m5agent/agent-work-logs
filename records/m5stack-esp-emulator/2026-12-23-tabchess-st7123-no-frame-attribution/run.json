@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-23",
+  "kind": "firmware_review_attribution",
+  "overall_status": "REVIEW",
+  "title": "TabChess 0.7.1 在 Tab5 上 60 s 全黑帧归因（issue #485 补充复现）",
+  "source": {
+    "issue": "https://github.com/m5agent/m5stack-esp-emulator/issues/485",
+    "pull_request": "",
+    "repository": "m5agent/m5stack-esp-emulator",
+    "base_commit": "3266dad3a5a506ff530ff2752d913a9bff5560ca"
+  },
+  "hardware": {},
+  "firmware": {
+    "name": "TabChess",
+    "version": "0.7.1",
+    "m5burner_version_id": "2135486160153776130",
+    "file_name": "tabchess_full.bin",
+    "bytes": 2560000,
+    "sha256": "e0b42551f6f0c3589baaabeddb23d6e9ce94c0cd93b9533ece76f05a500387d6",
+    "device_id": "tab5",
+    "device_code": "TAB5",
+    "sku": "C145 / K145",
+    "runtime": "esp32sim",
+    "runtime_commit": "3266dad3a5a506ff530ff2752d913a9bff5560ca",
+    "runtime_binary_sha256": "aa9274b8175f7053752f9112a653c6f0041353887ab48625002f6a8aa6fd1eef",
+    "composed_image_sha256": "5f7858b46843175f0a090ec16139eebc075ae750449f34802ddc9f0fbaa2b2e8"
+  },
+  "execution": {
+    "environment": "macOS arm64; read-only attribution of an existing firmware-review job; Device Service esp32sim (tab5)",
+    "task_id": "job-17228693f0fb",
+    "session_id": "435632a01fa94c48906ccecb20187597",
+    "review_lane": "SIM_PARTIAL",
+    "review_status": "manual_review",
+    "error_code": "E_NO_FRAME",
+    "observation_seconds": 60.3596
+  },
+  "checks": [
+    {
+      "name": "firmware_identity",
+      "level": "artifact",
+      "status": "PASS",
+      "detail": "2560000 bytes and SHA-256 e0b42551… match the declared artifact"
+    },
+    {
+      "name": "image_and_partition_parse",
+      "level": "artifact",
+      "status": "PASS",
+      "detail": "16 MiB image; bootloader, partition table and ota_0 valid; ota_1 empty; partitions fit"
+    },
+    {
+      "name": "virtual_flash",
+      "level": "transport",
+      "status": "PASS",
+      "detail": "session-isolated flash transport; changed_bytes=0 over the 60 s window"
+    },
+    {
+      "name": "guest_boot_and_application",
+      "level": "device_response",
+      "status": "PASS",
+      "detail": "serial reached TabChess 0.7.1, Tab5 board v2, ST7123 panel/touch init, audio and power loop; no panic"
+    },
+    {
+      "name": "frame_readiness",
+      "level": "visual_or_physical",
+      "status": "FAIL",
+      "detail": "11 samples over 60.36 s all 2760 B 720x1280 black PNG sha256 740fc689…; ready_timeout"
+    },
+    {
+      "name": "panel_visible_state",
+      "level": "model",
+      "status": "FAIL",
+      "detail": "panel/controller sleeping=true, on=true, scans=894, reads=0; panel.frames 897 -> 4040"
+    },
+    {
+      "name": "input_path_reached",
+      "level": "device_response",
+      "status": "PARTIAL",
+      "detail": "touch (360,640) accepted by ST7123 controller (2/2 acknowledged), frame unchanged"
+    },
+    {
+      "name": "duplicate_issue_check",
+      "level": "review",
+      "status": "PASS",
+      "detail": "search matched issue 485 with the same ST7123 parameterized DCS short-write / sleeping=true signature; no new issue created"
+    },
+    {
+      "name": "physical_tab5_validation",
+      "level": "visual_or_physical",
+      "status": "NOT RUN",
+      "detail": "real Tab5 boot, display content and touch interaction not exercised"
+    },
+    {
+      "name": "model_fix_and_regression",
+      "level": "delivery",
+      "status": "NOT RUN",
+      "detail": "no emulator code changed, nothing pushed to the emulator repository, no issue closed"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "evidence/summary.json",
+      "bytes": 4776,
+      "sha256": "e3b051e88f432f2c1e93b6537d137da131a44b21be3c2643a0662f47c3a5c3d9",
+      "note": "derived summary; sanitized worker id, pid, host paths and endpoints"
+    },
+    {
+      "path": "evidence/serial.log",
+      "bytes": 14576,
+      "sha256": "b1b35f675519a886676790bb37c35000b965205a2558fa70d3f52b3abbc95bba"
+    },
+    {
+      "path": "evidence/black-frame.png",
+      "bytes": 2760,
+      "sha256": "740fc68976dfcbfa9cdb9e08de790a1395dfa9b97a587f9482c9137d975d9966"
+    },
+    {
+      "path": "evidence/emulator-failure.json",
+      "bytes": 295,
+      "sha256": "e68afef3ca2293827ae3db0ab0a74f2519fb60903eae3160ba8bf167aec96f2f"
+    }
+  ],
+  "notes": [
+    "Failure is attributed to the existing Tab5 ST7123 panel model gap (parameterized DCS short-write SLPOUT/DISPON ignored), not to firmware crash, image parsing or boot race.",
+    "The black frame hash matches issue 485 and its subsequent reproductions byte-for-byte.",
+    "The same runtime commit 3266dad3 is deployed; the fix has not taken effect.",
+    "No emulator code was changed, nothing was pushed to the emulator repository, and no issue was closed."
+  ],
+  "delivery": {
+    "issue_comment": "",
+    "new_issue_created": false,
+    "issue_closed": false,
+    "emulator_code_changed": false
+  }
+}
