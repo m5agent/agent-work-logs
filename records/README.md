@@ -18,6 +18,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
+| 2026-12-22 | M5Stack 企业知识库 | 3.6.0 规范检索与手册复用 | PARTIAL（254 条原文核对通过，留出题首条命中 62/69，实板未测） | [记录](m5stack-knowledge-base/2026-12-22-v360-handbook-and-manual-evidence/README.md) |
 | 2026-12-22 | M5Stack 企业知识库 | 3.5.1 和 3.5.2 按键语义、读并发与持久审计 | PARTIAL（慢写期间快速组 p99 仍高于目标） | [记录](m5stack-knowledge-base/2026-12-22-reader-concurrency-audits/README.md) |
 | 2026-12-22 | M5Stack 企业知识库 | 英日产品页、表格列名与附件引用核对 | PARTIAL（完成多语页回读，独立问法有遗漏，混合负载提前停止） | [记录](m5stack-knowledge-base/2026-12-22-v350-localized-pages-and-document-citations/README.md) |
 | 2026-12-22 | M5Unified | #477 SDL 构建保留触摸按钮位并修复键盘合并/移动触摸/越界 UB | `PASS`（host-level SDL test + code-level verification：base 触摸无效；PR 触摸/键盘共存、移动触摸与 x 边界通过；virtual-device 不适用、hardware NOT RUN） | [记录](m5unified/2026-12-22-pr-477-sdl-touch-buttons/README.md) |
