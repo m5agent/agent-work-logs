@@ -1,0 +1,77 @@
+[
+  {
+    "name": "Rust decoder suite",
+    "command": "cargo +stable test -p riscv-rv32",
+    "status": "PASS",
+    "exit_status": 0,
+    "raw_log_bytes": 7689,
+    "raw_log_sha256": "bb1d5d428bf27a9c68fffa5c65e662c89fadca7805856ea1014c8e4bff0d2bd6",
+    "passed": 105,
+    "failed": 0,
+    "ignored": 2,
+    "filtered": 0
+  },
+  {
+    "name": "Native Clippy",
+    "command": "cargo +stable clippy --workspace --all-targets -- -D warnings",
+    "status": "PASS",
+    "exit_status": 0,
+    "raw_log_bytes": 1779,
+    "raw_log_sha256": "b13cf276b345a03528c9db224f203553592d0b0615b154e7731fc31bd169d90c",
+    "result": "Exit 0. Cargo reported the existing unused esp32sim-wasm-jit dependency warning in the native manifest check."
+  },
+  {
+    "name": "WASM Clippy",
+    "command": "cargo +stable clippy --release --target wasm32-unknown-unknown -p esp32sim-wasm --features jit-tests -- -D warnings",
+    "status": "PASS",
+    "exit_status": 0,
+    "raw_log_bytes": 1327,
+    "raw_log_sha256": "d0bda5b29c3251bcb92529146848e4c2543141de0a4b3e61c3b430604248384c"
+  },
+  {
+    "name": "Release workspace suite",
+    "command": "ESP32SIM_ROM_DIR=\"$CI_ROM_DIR\" cargo +stable test --release --workspace -- --include-ignored --skip external_",
+    "status": "PASS",
+    "exit_status": 0,
+    "raw_log_bytes": 259520,
+    "raw_log_sha256": "cdf85cdef3372b6159421448930d9ab1a524f8be51da9581d457bee238da442f",
+    "passed": 2378,
+    "failed": 0,
+    "ignored": 0,
+    "filtered": 38
+  },
+  {
+    "name": "P4 release CLI build",
+    "command": "cargo +stable build --release --locked -p esp32sim --bin esp32sim-p4",
+    "status": "PASS",
+    "exit_status": 0,
+    "raw_log_bytes": 954,
+    "raw_log_sha256": "d69bc1b44ec3a71d13dac479484a16a1b9fddf3189ab118dacd8edba8d97c960"
+  },
+  {
+    "name": "Espressif objdump regeneration",
+    "status": "PASS",
+    "result": "2,063 PIE v2.2 rows and 72 legacy Xesppie rows matched"
+  },
+  {
+    "name": "Espressif assembler operand enumeration",
+    "status": "PASS",
+    "result": "All 576 register combinations per encoding family matched the fixed masks and field order"
+  },
+  {
+    "name": "ROM manifest",
+    "status": "PASS",
+    "result": "Both P4 ELF SHA-256 values matched the release manifest"
+  },
+  {
+    "name": "Source diff and tracked evidence privacy",
+    "status": "PASS",
+    "result": "git diff --check and node tools/check-evidence-privacy.mjs passed"
+  },
+  {
+    "name": "Initial Rust decoder suite",
+    "status": "FAIL",
+    "exit_status": 101,
+    "result": "pie_is_lazily_enabled_like_the_fpu expected the rev 3 constructor to reject the Xespv2p2 word during decode. The core correctly decoded it and raised EXT_ILL.PIE with extension state Off. The follow-up uses legacy P4 for the negative control."
+  }
+]

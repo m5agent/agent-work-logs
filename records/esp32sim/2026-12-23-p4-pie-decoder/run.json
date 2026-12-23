@@ -1,0 +1,230 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-23",
+  "kind": "code_change",
+  "overall_status": "PARTIAL",
+  "title": "ESP32-P4 PIE decoder verification on CoreP4X and Tab5",
+  "source": {
+    "repository": "https://github.com/m5agent/esp32sim",
+    "base_commit": "3266dad3a5a506ff530ff2752d913a9bff5560ca",
+    "head_commit": "aac0136e5d9849c091f0fb43efe31d2747c391c7",
+    "implementation_commit": "ce4a2f220ff41b8cb47f42fc7da114f52d6bbfc8",
+    "branch": "m5/fix-p4-pie-decode"
+  },
+  "hardware": {
+    "validation": "virtual-device validation",
+    "boards": [
+      "m5stack-corep4x",
+      "m5stack-tab5"
+    ]
+  },
+  "firmware": [
+    {
+      "case": "corep4x-1210",
+      "board": "m5stack-corep4x",
+      "rom": "esp32p4_rev300_rom.elf",
+      "sha256": "b48506ca087aef60db0a2420955d746bf82a68b881862cd9687e9d40494236f8",
+      "size_bytes": 16777216,
+      "candidate_mode_agreement": {
+        "guest_panic_registers": true,
+        "repl_prompt": true,
+        "core0_instructions": true,
+        "core1_instructions": true,
+        "cycles": true,
+        "dsi_scans": true,
+        "frame_sha256": true
+      }
+    },
+    {
+      "case": "corep4x-1213",
+      "board": "m5stack-corep4x",
+      "rom": "esp32p4_rev300_rom.elf",
+      "sha256": "c6891593fb8c1f2871ff3bf5e0646c57242bf0c4f1ca5b14ea4a68732490846d",
+      "size_bytes": 16777216,
+      "candidate_mode_agreement": {
+        "guest_panic_registers": true,
+        "repl_prompt": true,
+        "core0_instructions": true,
+        "core1_instructions": true,
+        "cycles": true,
+        "dsi_scans": true,
+        "frame_sha256": true
+      }
+    },
+    {
+      "case": "glassland3d",
+      "board": "m5stack-corep4x",
+      "rom": "esp32p4_rev300_rom.elf",
+      "sha256": "fe43f09cd65fd2445a6d52e3b0b30c2b203dcc3f12a68e699843c47592451199",
+      "size_bytes": 790592,
+      "candidate_mode_agreement": {
+        "guest_panic_registers": true,
+        "repl_prompt": true,
+        "core0_instructions": true,
+        "core1_instructions": true,
+        "cycles": true,
+        "dsi_scans": true,
+        "frame_sha256": true
+      }
+    },
+    {
+      "case": "tab5-1210",
+      "board": "m5stack-tab5",
+      "rom": "esp32p4_rev0_rom.elf",
+      "sha256": "dd41c81ffab19c642d1680d72854c67e4632051f355b0f93670240954cd1d4d8",
+      "size_bytes": 16777216,
+      "candidate_mode_agreement": {
+        "guest_panic_registers": true,
+        "repl_prompt": true,
+        "core0_instructions": true,
+        "core1_instructions": true,
+        "cycles": true,
+        "dsi_scans": true,
+        "frame_sha256": true
+      }
+    },
+    {
+      "case": "tab5-1213",
+      "board": "m5stack-tab5",
+      "rom": "esp32p4_rev0_rom.elf",
+      "sha256": "4a3df4bb891b5a95c564a9e3291c9b75b9477d52b74dcf3d4765b3fcb213ecd3",
+      "size_bytes": 16777216,
+      "candidate_mode_agreement": {
+        "guest_panic_registers": true,
+        "repl_prompt": true,
+        "core0_instructions": true,
+        "core1_instructions": true,
+        "cycles": true,
+        "dsi_scans": true,
+        "frame_sha256": true
+      }
+    }
+  ],
+  "execution": {
+    "environment": "Native arm64 macOS, Rust stable 1.100.1 (20ddd0171), Espressif binutils 2.43.1 (esp-14.2.0_20260121)",
+    "runtime": {
+      "baseline": {
+        "source_commit": "3266dad3a5a506ff530ff2752d913a9bff5560ca",
+        "runtime_sha256": "4a60f74beac13f3f085786791f8de4cc9d42e429451005d8aab73d77b81c10b1"
+      },
+      "candidate": {
+        "source_commit": "aac0136e5d9849c091f0fb43efe31d2747c391c7",
+        "runtime_sha256": "57f586d081afe2c9074931a976607f7b975bf2bc2155112793ebff83cb03599e"
+      }
+    },
+    "rom_sha256": {
+      "esp32p4_rev0_rom.elf": "948f2c7d108d04a9c3a982f9c1c498fb17f2c4a68abc51f87782592034d7ce44",
+      "esp32p4_rev300_rom.elf": "90e723f71fe4701adee7e40bfab6971d8ecf5e356f4d5a81e77743248abc3a97"
+    },
+    "cargo_build_jobs": 2,
+    "rust_test_threads": 2,
+    "mode": "default native JIT and --no-jit",
+    "seconds_per_mode": 5,
+    "psram_mib": 32
+  },
+  "checks": [
+    {
+      "name": "Rust decoder suite",
+      "command": "cargo +stable test -p riscv-rv32",
+      "status": "PASS",
+      "exit_status": 0,
+      "raw_log_bytes": 7689,
+      "raw_log_sha256": "bb1d5d428bf27a9c68fffa5c65e662c89fadca7805856ea1014c8e4bff0d2bd6",
+      "passed": 105,
+      "failed": 0,
+      "ignored": 2,
+      "filtered": 0
+    },
+    {
+      "name": "Native Clippy",
+      "command": "cargo +stable clippy --workspace --all-targets -- -D warnings",
+      "status": "PASS",
+      "exit_status": 0,
+      "raw_log_bytes": 1779,
+      "raw_log_sha256": "b13cf276b345a03528c9db224f203553592d0b0615b154e7731fc31bd169d90c",
+      "result": "Exit 0. Cargo reported the existing unused esp32sim-wasm-jit dependency warning in the native manifest check."
+    },
+    {
+      "name": "WASM Clippy",
+      "command": "cargo +stable clippy --release --target wasm32-unknown-unknown -p esp32sim-wasm --features jit-tests -- -D warnings",
+      "status": "PASS",
+      "exit_status": 0,
+      "raw_log_bytes": 1327,
+      "raw_log_sha256": "d0bda5b29c3251bcb92529146848e4c2543141de0a4b3e61c3b430604248384c"
+    },
+    {
+      "name": "Release workspace suite",
+      "command": "ESP32SIM_ROM_DIR=\"$CI_ROM_DIR\" cargo +stable test --release --workspace -- --include-ignored --skip external_",
+      "status": "PASS",
+      "exit_status": 0,
+      "raw_log_bytes": 259520,
+      "raw_log_sha256": "cdf85cdef3372b6159421448930d9ab1a524f8be51da9581d457bee238da442f",
+      "passed": 2378,
+      "failed": 0,
+      "ignored": 0,
+      "filtered": 38
+    },
+    {
+      "name": "P4 release CLI build",
+      "command": "cargo +stable build --release --locked -p esp32sim --bin esp32sim-p4",
+      "status": "PASS",
+      "exit_status": 0,
+      "raw_log_bytes": 954,
+      "raw_log_sha256": "d69bc1b44ec3a71d13dac479484a16a1b9fddf3189ab118dacd8edba8d97c960"
+    },
+    {
+      "name": "Espressif objdump regeneration",
+      "status": "PASS",
+      "result": "2,063 PIE v2.2 rows and 72 legacy Xesppie rows matched"
+    },
+    {
+      "name": "Espressif assembler operand enumeration",
+      "status": "PASS",
+      "result": "All 576 register combinations per encoding family matched the fixed masks and field order"
+    },
+    {
+      "name": "ROM manifest",
+      "status": "PASS",
+      "result": "Both P4 ELF SHA-256 values matched the release manifest"
+    },
+    {
+      "name": "Source diff and tracked evidence privacy",
+      "status": "PASS",
+      "result": "git diff --check and node tools/check-evidence-privacy.mjs passed"
+    },
+    {
+      "name": "Initial Rust decoder suite",
+      "status": "FAIL",
+      "exit_status": 101,
+      "result": "pie_is_lazily_enabled_like_the_fpu expected the rev 3 constructor to reject the Xespv2p2 word during decode. The core correctly decoded it and raised EXT_ILL.PIE with extension state Off. The follow-up uses legacy P4 for the negative control."
+    },
+    {
+      "check": "Glassland3D complete render",
+      "status": "PARTIAL",
+      "reason": "Guest reached DSI initialization, then hit an unmodeled Xespv2p2 esp.vzip.8 (MEPC 0x48056b98, MTVAL 0xe280201b)."
+    },
+    {
+      "check": "Physical hardware and exact-firmware browser-WASM",
+      "status": "NOT RUN",
+      "reason": "The requested boot matrix used the native simulator CLI."
+    },
+    {
+      "check": "Application interactions past boot or the REPL prompt",
+      "status": "NOT RUN",
+      "reason": "The acceptance window was five emulated seconds of unattended boot."
+    },
+    {
+      "check": "External ROM/app objdump listing tests",
+      "status": "NOT RUN",
+      "reason": "These CI-excluded tests require developer listings. Both checked-in PIE corpus tests and regeneration were run."
+    }
+  ],
+  "evidence": [
+    "evidence/firmware-replay-summary.json",
+    "evidence/test-summary.json"
+  ],
+  "notes": [
+    "The baseline uses the prior preserved native CLI built from the base revision. The second candidate commit only changes a Rust test.",
+    "Replay summaries retain raw log size and hash and frame hash. They omit host and firmware store paths, identifiers and unrelated serial lines."
+  ]
+}
