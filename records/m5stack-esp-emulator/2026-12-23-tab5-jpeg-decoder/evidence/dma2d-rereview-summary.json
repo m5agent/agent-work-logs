@@ -1,0 +1,183 @@
+{
+  "schema_version": 1,
+  "kind": "code_change",
+  "source": {
+    "repository": "m5agent/esp32sim",
+    "base": "58ff33218bbb76f779d8adc66f6ee6b00e40926e",
+    "head": "f65983c20c3f57462ffbd8cf608a04be6b391872",
+    "pull_request": 78
+  },
+  "hardware": {
+    "physical": "NOT RUN",
+    "virtual_model": "m5stack-tab5-auto",
+    "flash_mib": 16,
+    "psram_mib": 32
+  },
+  "firmware": {
+    "name": "Breezy Island Holiday v4.1.0",
+    "padded_flash_sha256": "f2101427145c9e17732ff5870835fb2fc6af0db1284f9cea27b26cfd43f2a5ee"
+  },
+  "execution": {
+    "validation": "virtual-device validation",
+    "platform": "macOS ARM64",
+    "rust": "1.100.1",
+    "cargo_build_jobs": 2,
+    "rust_test_threads": 2,
+    "rom_sha256": "948f2c7d108d04a9c3a982f9c1c498fb17f2c4a68abc51f87782592034d7ce44",
+    "runtime_sha256": "88ba5b51befa7148c2ac1dfd009bf923ed7e2471c86612280cc83e544dbc89e6",
+    "command": "CARGO_BUILD_JOBS=2 cargo build --release -p esp32sim --bin esp32sim-p4\ntarget/release/esp32sim-p4 --boot rom --rom \"$ROM\" --board m5stack-tab5-auto \\\n  --flash-image \"$FLASH\" --flash-mb 16 --psram-mb 32 --console both \\\n  --max-seconds 60 --timeout 300s --no-dump --debug jpeg,dma2d \\\n  --tft-png \"$FRAME\" > \"$LOG\" 2>&1",
+    "replay_source_commit": "9c5da1ba08a2ff73206753414a7d8ad009059f48",
+    "final_runtime_binding": "PASS: final runtime byte-identical to the replayed runtime",
+    "replay": {
+      "jpeg_status": "PASS",
+      "crash_free_status": "FAIL",
+      "virtual_seconds": 60.0,
+      "decodes": 16,
+      "by_decode_marker": {
+        "[jpeg] decoded 1280x720 sampling=2 from 153674 scan bytes": 8,
+        "[jpeg] decoded 1280x720 sampling=2 from 185765 scan bytes": 8
+      },
+      "unmarked_tx_descriptors": 16,
+      "rx_writes_1843200_bytes": 16,
+      "rx_success_eof_acknowledgments": 16,
+      "jpeg_errors": 0,
+      "i2c_store_access_faults": 8,
+      "fault_pc": [
+        "0x4ff03766"
+      ],
+      "reset_virtual_seconds": [
+        "7.295",
+        "14.597",
+        "21.900",
+        "29.203",
+        "36.505",
+        "43.808",
+        "51.110",
+        "58.413"
+      ],
+      "frame_sha256": "21a4cb0b337da54990941cf2ce342357a16483efc481646d4e8c7e3df2379d37",
+      "frame_size": [
+        720,
+        1280
+      ],
+      "same_frame_bytes_and_decode_markers_as_base": true
+    }
+  },
+  "baseline": {
+    "m2m": {
+      "status": "FAIL",
+      "tx_eof": [
+        true,
+        false
+      ],
+      "second_rx_destination_hex": "00000000",
+      "expected_destination_hex": "7461696c"
+    },
+    "jpeg_zero_size": {
+      "status": "FAIL",
+      "actual_tx_raw": "0x1",
+      "expected_tx_raw": "0x4"
+    }
+  },
+  "model_results": {
+    "m2m_destinations_hex": [
+      "68656164",
+      "7461696c"
+    ],
+    "m2m_tx_raw_by_marker": {
+      "neither": "0x1",
+      "first_only": "0x3",
+      "both": "0xb"
+    },
+    "m2m_eof_descriptor_by_marker": {
+      "neither": "0x0",
+      "first_only": "0x100",
+      "both": "0x118"
+    },
+    "jpeg_both_marked": {
+      "tx_raw": "0xb",
+      "tx_eof_descriptor": "0x4ff01018",
+      "jpeg_raw": "0x201",
+      "rx_raw": "0x3"
+    },
+    "jpeg_zero_size": {
+      "tx_raw": "0x4",
+      "tx_park": true,
+      "rx_raw": "0x0",
+      "jpeg_raw": "0x0",
+      "rx_descriptor_and_output_preserved": true
+    }
+  },
+  "initial_workspace": {
+    "head": "9c5da1ba08a2ff73206753414a7d8ad009059f48",
+    "status": "FAIL",
+    "exit_code": 101,
+    "test": "dma2d_m2m_reads_psram_through_the_mmu_and_raises_its_sources",
+    "result": "The zero-SIZE S31 TX fixture raised a descriptor error and copied no bytes.",
+    "correction": "The fixture sets SIZE=8 and still checks both destination words, guard word and RX interrupt."
+  },
+  "checks": {
+    "dma2d": {
+      "command": "cargo test --release -p esp-periph dma2d",
+      "exit_code": 0,
+      "status": "PASS",
+      "passed": 10,
+      "failed": 0,
+      "ignored": 0
+    },
+    "i2c": {
+      "command": "cargo test --release -p esp-periph i2c",
+      "exit_code": 0,
+      "status": "PASS",
+      "passed": 8,
+      "failed": 0,
+      "ignored": 0
+    },
+    "jpeg": {
+      "command": "cargo test --release -p esp32p4 --test jpeg",
+      "exit_code": 0,
+      "status": "PASS",
+      "passed": 9,
+      "failed": 0,
+      "ignored": 0
+    },
+    "clippy-native": {
+      "command": "cargo clippy --workspace --all-targets -- -D warnings",
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    "clippy-wasm": {
+      "command": "cargo clippy --release --target wasm32-unknown-unknown -p esp32sim-wasm --features jit-tests -- -D warnings",
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    "build": {
+      "command": "cargo build --release -p esp32sim --bin esp32sim-p4",
+      "exit_code": 0,
+      "status": "PASS"
+    },
+    "workspace": {
+      "command": "ESP32SIM_ROM_DIR=\"$CI_ROMS\" CARGO_PROFILE_RELEASE_LTO=off cargo test --release --workspace -- --include-ignored --skip external_",
+      "exit_code": 0,
+      "status": "PASS",
+      "passed": 2387,
+      "failed": 0,
+      "ignored": 0,
+      "cli_goldens_passed": 48
+    },
+    "diff_check": {
+      "status": "PASS",
+      "command": "git diff --check 58ff33218bbb76f779d8adc66f6ee6b00e40926e f65983c20c3f57462ffbd8cf608a04be6b391872"
+    },
+    "privacy_scan": {
+      "status": "PASS",
+      "command": "node tools/check-evidence-privacy.mjs"
+    },
+    "production_wasm_runtime": {
+      "status": "NOT RUN"
+    },
+    "physical_tab5": {
+      "status": "NOT RUN"
+    }
+  }
+}
