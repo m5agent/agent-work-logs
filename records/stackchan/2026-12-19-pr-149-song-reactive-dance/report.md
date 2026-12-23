@@ -358,3 +358,4 @@ UI 流程：欢迎页 → Skip → AI.AGENT 启动卡片；点击 AI.AGENT 卡�
   设备运行时分配失败/`Invoke()` 失败注入；MUSAN 音频下载与向量重生成。
 - 证据：`evidence/followup4/`。证据等级：`virtual-device validation + host-level test +
   build validation + code-level verification`。
+- 回复：https://github.com/m5stack/StackChan/pull/149#issuecomment-7982003863（仅一条英文评论，PR 保持 OPEN，未 push 上游分支）。
