@@ -16,6 +16,7 @@ StickOS v2.1.1 entered GPIO-only light sleep and reached 55 emulated seconds in 
 - [Report and reproduction commands](report.md)
 - [Run metadata](run.json)
 - [Repository-check follow-up](repository-checks.md)
+- [PR #77 review-fix follow-up](review-fixes.md)
 - [Native run, model test, and frame summaries](evidence/native-summary.json)
 - [Source patch](patches/0001-gpio-light-sleep.patch)
 
