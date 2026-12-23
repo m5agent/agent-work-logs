@@ -37,6 +37,11 @@ ainyan03 の新コメントは、`#478` を含む M5Unified 0.3.2 での
   （実機動作は GOB52 の確認結果に依拠）。
 - Issue のクローズ操作：実施していない（`OPEN` のまま）。
 
+## 已发布回复
+
+- <https://github.com/m5stack/M5Unified/issues/476#issuecomment-7987382976>（1 条，日文；Issue 仍 `OPEN`，未关闭、未 push 上游、未改他人仓库）
+- 回复引用的公开记录：public commit `db4d043084717ea55b759867940958358cd31153`；原文见 `evidence/reply.md`
+
 ## ファイル
 
 - `report.md`：詳細報告
