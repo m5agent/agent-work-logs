@@ -1,0 +1,202 @@
+{
+  "schema_version": 1,
+  "completed_at": "2026-12-23T17:05:57+08:00",
+  "validation": "virtual-device validation",
+  "source": {
+    "repository": "m5agent/esp32sim",
+    "pull_request": 78,
+    "baseline": "16205983613eb98cb1f601ae0d1014704ec6a369",
+    "head": "a41dcb6a16182b139a4914a05aeaacf6bbe5bd53"
+  },
+  "environment": {
+    "platform": "macOS arm64",
+    "rustc": "1.100.1",
+    "CARGO_BUILD_JOBS": 2,
+    "RUST_TEST_THREADS": 2,
+    "CARGO_PROFILE_RELEASE_LTO": "off",
+    "ROM_release": "20260528"
+  },
+  "device": "ESP32-P4 rev 1.0 SocBus",
+  "firmware": "synthetic MMIO fixture, no firmware image",
+  "input": {
+    "tx_bytes": "44 33 22 11",
+    "initial_rx_size": 0,
+    "initial_rx_length": 0
+  },
+  "baseline_command": "cargo test --locked --release -p esp32p4 --lib dma2d_zero_size_rx",
+  "baseline_log": {
+    "bytes": 2023,
+    "sha256": "54e16da7f1308b8db1d39869a9979458d7d0b81506cf4d3a9c75eca6ab51f579"
+  },
+  "candidate_focused_binary": {
+    "bytes": 2651208,
+    "sha256": "bd8e0a797fd19a18129bd3b2a52f2ffc8999755cb4f27a37bfe203074af59922"
+  },
+  "cases": [
+    {
+      "revision": "16205983613eb98cb1f601ae0d1014704ec6a369",
+      "status": "FAIL",
+      "scenario": "TX owner fault after four bytes",
+      "tx_raw": "0x7",
+      "rx_raw": "0x401",
+      "invalid_rx_dw0": "0x00000000",
+      "successor_dw0": "0x80000004",
+      "successor_buffer": "0xfeedface"
+    },
+    {
+      "revision": "16205983613eb98cb1f601ae0d1014704ec6a369",
+      "status": "FAIL",
+      "scenario": "Complete TX and linked valid RX successor",
+      "tx_raw": "0xb",
+      "rx_raw": "0x3",
+      "invalid_rx_dw0": "0x00000000",
+      "successor_dw0": "0x40010004",
+      "successor_buffer": "0x11223344"
+    },
+    {
+      "revision": "a41dcb6a16182b139a4914a05aeaacf6bbe5bd53",
+      "status": "PASS",
+      "scenario": "TX owner fault after four bytes",
+      "tx_raw": "0x7",
+      "rx_raw": "0x8",
+      "invalid_rx_dw0": "0x80000000",
+      "successor_dw0": "0x80000004",
+      "successor_buffer": "0xfeedface",
+      "rx_parked": true,
+      "rx_irq": true,
+      "success_eof_address": "0x0",
+      "invalid_rx_buffer": "0xdeadbeef"
+    },
+    {
+      "revision": "a41dcb6a16182b139a4914a05aeaacf6bbe5bd53",
+      "status": "PASS",
+      "scenario": "Complete TX and linked valid RX successor",
+      "tx_raw": "0xb",
+      "rx_raw": "0x8",
+      "invalid_rx_dw0": "0x80000000",
+      "successor_dw0": "0x80000004",
+      "successor_buffer": "0xfeedface",
+      "rx_parked": true,
+      "rx_irq": true,
+      "success_eof_address": "0x0",
+      "invalid_rx_buffer": "0xdeadbeef"
+    }
+  ],
+  "checks": [
+    {
+      "name": "p4-dma2d",
+      "command": "cargo test --locked --release -p esp32p4 --lib dma2d",
+      "status": "PASS",
+      "passed": 8,
+      "failed": 0,
+      "ignored": 0,
+      "log": {
+        "bytes": 1324,
+        "sha256": "876b80c0305b5ecb8d0693fe14b92256ebb8a247251bce3044d1b06ec076d77d"
+      }
+    },
+    {
+      "name": "p4-jpeg",
+      "command": "cargo test --locked --release -p esp32p4 --test jpeg",
+      "status": "PASS",
+      "passed": 9,
+      "failed": 0,
+      "ignored": 0,
+      "log": {
+        "bytes": 893,
+        "sha256": "3d02c749c2b19d4cd9477a56822513bbf2fff10e3dbfa7386f0971af6abedb94"
+      }
+    },
+    {
+      "name": "shared-dma2d",
+      "command": "cargo test --locked --release -p esp-periph --lib dma2d",
+      "status": "PASS",
+      "passed": 10,
+      "failed": 0,
+      "ignored": 0,
+      "log": {
+        "bytes": 1105,
+        "sha256": "27a1480b9b3753df5e9f5e116de561aad79cff7c38d42708b52185594dec269a"
+      }
+    },
+    {
+      "name": "shared-i2c",
+      "command": "cargo test --locked --release -p esp-periph --lib i2c",
+      "status": "PASS",
+      "passed": 8,
+      "failed": 0,
+      "ignored": 0,
+      "log": {
+        "bytes": 970,
+        "sha256": "7d04fc0dc4289248995664e4ac2d42d5d5e15ad98fa5b94054e58f92eb2ad911"
+      }
+    },
+    {
+      "name": "s31-dma2d",
+      "command": "cargo test --locked --release -p esp32s31 --lib dma2d",
+      "status": "PASS",
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "log": {
+        "bytes": 476,
+        "sha256": "fe80d396a6baa72ac1039ab7c69017afd9797e7f4377566adc3e4ae5813865d7"
+      }
+    },
+    {
+      "name": "workspace",
+      "command": "ESP32SIM_ROM_DIR=\"$CI_ROMS\" cargo test --locked --release --workspace -- --include-ignored --skip external_",
+      "status": "PASS",
+      "passed": 2392,
+      "failed": 0,
+      "ignored": 0,
+      "log": {
+        "bytes": 260366,
+        "sha256": "a21047d37828c7e1baae84b79029d79db8a18a05abaad298182a13f2449d7352"
+      },
+      "cli_goldens_passed": 48
+    },
+    {
+      "name": "clippy-native",
+      "command": "cargo clippy --locked --workspace --all-targets -- -D warnings",
+      "status": "PASS",
+      "log": {
+        "bytes": 1515,
+        "sha256": "548680ecd324a3f90330f5426350b0fb28c87ec230cc2a98094eeba24a1f64be"
+      }
+    },
+    {
+      "name": "clippy-wasm",
+      "command": "cargo clippy --locked --release --target wasm32-unknown-unknown -p esp32sim-wasm --features jit-tests -- -D warnings",
+      "status": "PASS",
+      "log": {
+        "bytes": 1062,
+        "sha256": "26005d7394228a0a58e6f377292f3e2acdb93ce4073d6b720e5e047f0612ea2a"
+      }
+    },
+    {
+      "name": "privacy",
+      "command": "node tools/check-evidence-privacy.mjs",
+      "status": "PASS",
+      "log": {
+        "bytes": 130,
+        "sha256": "5c44e68b8db27ae34839128f74628c0d50779fb0aa9276e5c9b435ca1138a8e1"
+      }
+    },
+    {
+      "name": "diff",
+      "command": "git diff --check HEAD^ HEAD and git diff --check <PR-base>...HEAD",
+      "status": "PASS"
+    },
+    {
+      "name": "pr-scope",
+      "command": "check_pr_scope.py --base 68daf2bb4dbf2a003421990beb10f3cb3b6195b3 --head HEAD",
+      "status": "PASS",
+      "new_evidence_bytes": 0
+    },
+    {
+      "name": "Tab5 application replay, physical hardware, production browser WASM runtime and host platform suite",
+      "status": "NOT RUN"
+    }
+  ]
+}
