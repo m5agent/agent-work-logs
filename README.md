@@ -49,6 +49,7 @@
 - [ESP32-P4 Tab5 hardware JPEG decoding on the original Breezy Island firmware](records/m5stack-esp-emulator/2026-12-23-tab5-jpeg-decoder/README.md)
 - [Device Service #480 会话所有权与凭据轮换验证](records/m5stack-esp-emulator/2026-12-23-issue-480-session-ownership/README.md)
 - [ESP Emulator #484 串口分源查看与原始下载](records/m5stack-esp-emulator/2026-12-23-serial-source-view-484/README.md)
+- [StickS3 · GPIO wake from light sleep](records/m5stack-esp-emulator/2026-12-23-sticks3-gpio-light-sleep/README.md)
 - [M5GFX #475 Light_PWM 在 Arduino 3.x+ 重初始化前 detach 现有 LEDC 复核](records/m5gfx/2026-12-23-pr475-light-pwm-ledc-reinit/README.md)
 - [M5Stack 企业知识库 3.9.2 的全量备份、恢复与原件校验](records/m5stack-knowledge-base/2026-12-22-verified-backup-recovery/README.md)
 - [TabChess 0.7.1 在 Tab5 上 60 s 全黑帧归因（issue #485 补充复现）](records/m5stack-esp-emulator/2026-12-23-tabchess-st7123-no-frame-attribution/README.md)

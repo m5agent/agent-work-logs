@@ -1,0 +1,610 @@
+diff --git a/esp32s3/src/bus.rs b/esp32s3/src/bus.rs
+index 08bae7ef..fca7255a 100644
+--- a/esp32s3/src/bus.rs
++++ b/esp32s3/src/bus.rs
+@@ -2,6 +2,7 @@
+ //! memories, external flash + PSRAM through the 512-entry cache MMU, peripherals.
+ use crate::periph::{CPU_HZ, Peripherals, PERIPH_BASE, PERIPH_END};
+ use crate::board::Board;
++use crate::rtc_sleep::RtcSleep;
+ use esp_periph::Device;
+ mod dma;
+ pub use dma::{DmaDescriptorFault, DmaDescriptorWord};
+@@ -117,7 +118,7 @@ pub struct SocBus {
+     board_ledc: bool,
+     board_power: Option<bool>,
+     pub(crate) power_on_reset: bool,
+-    pub(crate) rtc_sleep_target: Option<u64>,
++    pub(crate) rtc_sleep: Option<RtcSleep>,
+     /// a USB host is on the OTG port (`attach_usb_host`): only then can the core's work fall due
+     pub(crate) usb_host: bool,
+ }
+@@ -205,7 +206,7 @@ impl SocBus {
+             rtc_fast: vec![0; 8192], rtc_slow: vec![0; 8192], flash: vec![0xff; flash_size], psram: vec![0; psram_size],
+             cache_heap: vec![0; CACHE_HEAP_BYTES as usize], cache_heap_mapped: false,
+             mmu: [MMU_INVALID; MMU_ENTRIES], periph: Peripherals::new(mac), board: Box::new(crate::board::Atech14::new()), uart_pins: false, cycles: 0, last_fault: None, spi2_dma_fault: None, irq_dirty: false, ena_latency: Default::default(), gpio_events: None, debug: Default::default(), board_edges: true, board_rmt_clock_pin: None, board_ledc: false, board_power: None, power_on_reset: false,
+-            rtc_sleep_target: None, spi2_timing: false, spi2_scheduled: None, spi2_pins: None, spi3_dma_fault: None, spi3_pins: None,
++            rtc_sleep: None, spi2_timing: false, spi2_scheduled: None, spi2_pins: None, spi3_dma_fault: None, spi3_pins: None,
+             tlb: vec![TlbEntry::EMPTY; TLB_SIZE], page_ver: Vec::new(), ver_base: [0; 8], flash_epoch: BUS_EPOCHS.fetch_add(1, std::sync::atomic::Ordering::Relaxed) << 32, code_blk: Vec::new(), tick_pending: 0, tick_budget: 0, defer_mmio: false, mmio_deferred: false, vq_violations: 0,
+             approximate_cache: None, approximate_cache_pending: 0, approximate_cache_fast_internal: false, approximate_cache_inline: false,
+             approximate_cache_yield_miss: false, usb_host: false,
+@@ -654,7 +655,7 @@ impl SocBus {
+         if a == DCACHE_OCCUPY_CTRL && v & 1 != 0 && !self.cache_heap_mapped {
+             self.map_cache_heap();
+         }
+-        if a == 0x6000_8018 && v & (1 << 31) != 0 { self.enter_rtc_timer_sleep(); }
++        if a == 0x6000_8018 { self.write_rtc_sleep_state(v); }
+         if a == 0x6004_1014 && v & (1 << 27) != 0 { self.start_lcd_i80(); }
+         // Only an SDMMC register write starts a command, only a USB-OTG one can make the cable's work due.
+         if matches!(a >> 12, 0x60028 | 0x60080) && (self.periph.sdmmc.pending() || self.periph.usb_otg.pending()) { self.run_dma_hosts(); }
+@@ -1056,11 +1057,12 @@ impl SocBus {
+     /// Refresh the cached deadline after host-side device configuration changes.
+     /// Pending elapsed cycles are retained and count toward the new threshold.
+     pub fn refresh_tick_budget(&mut self) {
++        if self.rtc_sleeping() && !self.board_power_off() {
++            self.tick_budget = self.rtc_sleep_budget();
++            return;
++        }
+         let cap = if self.cadence_active() { MAX_TICK_DEFER } else { QUIET_TICK_DEFER };
+         let mut budget = if self.board_power_off() { cap } else { self.periph.cycles_until_timer().clamp(1, cap) };
+-        if let Some(ticks) = self.rtc_timer_remaining() {
+-            budget = self.periph.rtc_timer_cycles(ticks).clamp(1, u64::from(u32::MAX)) as u32;
+-        }
+         if let Some((deadline, _)) = &self.spi2_scheduled {
+             let until = u64::from(self.tick_pending).saturating_add(deadline.saturating_sub(self.cycles));
+             budget = budget.min(until.clamp(1, u64::from(MAX_TICK_DEFER)) as u32);
+@@ -1084,6 +1086,18 @@ impl SocBus {
+         self.tick_budget = budget;
+     }
+ 
++    #[cold]
++    fn rtc_sleep_budget(&self) -> u32 {
++        let rtc_deadline = self.rtc_timer_remaining().into_iter()
++            .chain(self.periph.rtc_sleep_watchdog_remaining())
++            .min().map(|ticks| self.periph.rtc_timer_cycles(ticks));
++        let board_deadline = self.board.next_deadline().map(|deadline| {
++            u64::from(self.tick_pending).saturating_add(deadline.saturating_sub(self.cycles))
++        });
++        rtc_deadline.into_iter().chain(board_deadline).min()
++            .unwrap_or(u64::from(QUIET_TICK_DEFER)).clamp(1, u64::from(u32::MAX)) as u32
++    }
++
+     /// Each UART's configured baud rate, for pacing queued host input.
+     fn uart_bauds(&self) -> [Option<u32>; 3] { std::array::from_fn(|port| self.periph.uart_route(port).baud) }
+     /// Release host bytes queued by `uart_input` at the configured baud rate.
+@@ -1110,7 +1124,7 @@ impl SocBus {
+     /// `flush_ticks` for a caller that refreshes the tick budget itself before anything reads
+     /// it (`tick` and `next_deadline` are its only readers).
+     #[inline]
+-    fn flush_ticks_unbudgeted(&mut self) {
++    pub(crate) fn flush_ticks_unbudgeted(&mut self) {
+         let c = std::mem::take(&mut self.tick_pending);
+         if c != 0 { self.tick_impl(c); }
+     }
+@@ -1124,7 +1138,10 @@ impl SocBus {
+         }
+         if self.rtc_sleeping() {
+             self.irq_dirty |= self.periph.advance_rtc_sleep(u64::from(cycles));
+-            if self.rtc_timer_remaining() == Some(0) { self.finish_rtc_timer_sleep(); }
++            if self.board_edges {
++                self.irq_dirty |= esp_soc::gpio::drain_board_inputs(&mut *self.board, &mut self.periph.gpio, &mut self.gpio_events, self.cycles);
++            }
++            self.check_rtc_wake();
+             return u32::from(self.irq_dirty);
+         }
+         let board_i2c = self.board_power.is_some() && self.periph.i2c.iter().any(|i2c| i2c.is_active());
+diff --git a/esp32s3/src/bus/tests.rs b/esp32s3/src/bus/tests.rs
+index d026d855..89d6ec1a 100644
+--- a/esp32s3/src/bus/tests.rs
++++ b/esp32s3/src/bus/tests.rs
+@@ -31,6 +31,174 @@ fn rtc_timer_wakes_both_cores_after_light_sleep() {
+     assert_eq!(bus.read32(RTC + 0x44).unwrap() & 1, 0);
+ }
+ 
++const RTC_SLEEP_BASE: u32 = 0x6000_8000;
++const GPIO_SLEEP_TRIGGER: u32 = 1 << (15 + 2);
++const GPIO_SLEEP_LOW: u32 = (1 << 10) | (4 << 7);
++const GPIO_SLEEP_HIGH: u32 = (1 << 10) | (5 << 7);
++
++fn gpio_pin_reg(pin: u32) -> u32 { 0x6000_4074 + 4 * pin }
++
++#[test]
++fn rtc_gpio_wake_holds_both_cores_and_pauses_both_timer_group_watchdogs() {
++    use esp_soc::{CoreState, Soc, SocBus as _};
++
++    let rtc = RTC_SLEEP_BASE;
++    let mut bus = SocBus::new(1024, 1024, [0; 6]);
++    bus.write32(0x600c_0000, 1 << 1).unwrap(); // CORE_1_CLKGATE_EN
++    assert!(matches!(crate::S3::core_state(&bus, 1), CoreState::Running));
++    for group in [0x6001_f000, 0x6002_0000] {
++        bus.write32(group + 0x64, 0x50d8_3aa1).unwrap();
++        bus.write32(group + 0x4c, 1 << 16).unwrap(); // APB prescaler 1
++        bus.write32(group + 0x50, 10).unwrap();
++        bus.write32(group + 0x48, (1 << 31) | (1 << 29) | (1 << 12)).unwrap(); // stage 0 INT
++    }
++    bus.write32(gpio_pin_reg(11), GPIO_SLEEP_LOW).unwrap();
++    bus.write32(rtc + 0x3c, GPIO_SLEEP_TRIGGER).unwrap();
++    bus.write32(rtc + 0x40, 1).unwrap(); // SLP_WAKEUP_INT_ENA
++    bus.write32(rtc + 0x18, 1 << 31).unwrap();
++    assert_eq!(bus.rtc_timer_remaining(), None);
++    for core in 0..2 { assert!(matches!(crate::S3::core_state(&bus, core), CoreState::Held)); }
++
++    let slow_before = bus.periph.rtc.slow_ticks;
++    let systimer_before = bus.periph.systimer.unit;
++    bus.tick(2_000);
++    bus.gpio_set_input(11, false);
++
++    assert!(!bus.rtc_sleeping());
++    for core in 0..2 { assert!(matches!(crate::S3::core_state(&bus, core), CoreState::Running)); }
++    assert!(!bus.periph.rtc.sw_reset);
++    assert_eq!(bus.periph.rtc.slow_ticks, slow_before + 1);
++    assert_eq!(bus.periph.systimer.unit, systimer_before);
++    assert_eq!(bus.read32(rtc + 0x18).unwrap() & (7 << 29), 1 << 29);
++    assert_eq!(bus.read32(rtc + 0x44).unwrap() & 3, 1);
++    assert_eq!(bus.read32(rtc + 0x48).unwrap() & 3, 1);
++    assert_eq!(bus.read32(rtc + 0x130).unwrap(), 1 << 2);
++    assert_ne!(bus.periph.source_status()[1] & (1 << (39 - 32)), 0);
++    bus.write32(rtc + 0x4c, 1).unwrap();
++    assert_eq!(bus.read32(rtc + 0x44).unwrap() & 3, 0);
++    assert_eq!(bus.periph.source_status()[1] & (1 << (39 - 32)), 0);
++    for timer in &bus.periph.timg { assert_eq!(timer.int_raw & 4, 0); }
++
++    bus.tick(32); // at least ten APB clocks after wake
++    bus.flush_ticks();
++    for timer in &bus.periph.timg { assert_eq!(timer.int_raw & 4, 4); }
++}
++
++#[test]
++fn rtc_gpio_wake_accepts_either_configured_level_and_can_win_against_a_timer() {
++    use esp_soc::SocBus as _;
++
++    let rtc = RTC_SLEEP_BASE;
++    for (pin, level) in [(11, false), (38, true)] {
++        let mut bus = SocBus::new(1024, 1024, [0; 6]);
++        bus.gpio_set_input(38, false);
++        bus.write32(rtc + 0x428 + 4 * 11, GPIO_SLEEP_LOW).unwrap(); // RTC_GPIO_PIN11
++        bus.write32(gpio_pin_reg(38), GPIO_SLEEP_HIGH).unwrap(); // digital GPIO
++        bus.write32(rtc + 0x04, 150_000).unwrap();
++        bus.write32(rtc + 0x3c, GPIO_SLEEP_TRIGGER | (1 << 18)).unwrap();
++        bus.write32(rtc + 0x18, 1 << 31).unwrap();
++
++        bus.gpio_set_input(12, false);
++        assert!(bus.rtc_sleeping());
++        bus.gpio_set_input(pin, level);
++        assert!(!bus.rtc_sleeping());
++        assert_eq!(bus.read32(rtc + 0x130).unwrap(), 1 << 2);
++        assert_eq!(bus.rtc_timer_remaining(), None);
++    }
++}
++
++#[test]
++fn rtc_timer_wakes_when_the_gpio_level_stays_inactive() {
++    let rtc = RTC_SLEEP_BASE;
++    let mut bus = SocBus::new(1024, 1024, [0; 6]);
++    bus.write32(gpio_pin_reg(11), GPIO_SLEEP_LOW).unwrap();
++    bus.write32(rtc + 0x04, 2).unwrap();
++    bus.write32(rtc + 0x3c, GPIO_SLEEP_TRIGGER | (1 << 18)).unwrap();
++    bus.write32(rtc + 0x18, 1 << 31).unwrap();
++    assert!(bus.rtc_sleeping());
++    bus.tick(3_200);
++    assert!(!bus.rtc_sleeping());
++    assert_eq!(bus.read32(rtc + 0x130).unwrap(), 1 << 3);
++}
++
++#[test]
++fn rtc_gpio_wake_requires_a_global_trigger_and_enabled_level_pin() {
++    use esp_soc::SocBus as _;
++
++    let rtc = RTC_SLEEP_BASE;
++    for (wake, pin_config) in [(0, GPIO_SLEEP_LOW), (GPIO_SLEEP_TRIGGER, 4 << 7), (GPIO_SLEEP_TRIGGER, (1 << 10) | (2 << 7))] {
++        let mut bus = SocBus::new(1024, 1024, [0; 6]);
++        bus.write32(rtc + 0x04, 1).unwrap(); // timer wake disabled
++        bus.write32(gpio_pin_reg(11), pin_config).unwrap();
++        bus.write32(rtc + 0x3c, wake).unwrap();
++        bus.write32(rtc + 0x18, 1 << 31).unwrap();
++        bus.gpio_set_input(11, false);
++        bus.tick(240_000);
++        assert!(bus.rtc_sleeping());
++        assert_eq!(bus.read32(rtc + 0x44).unwrap() & 3, 0);
++        bus.reboot([0; 6]);
++        assert!(!bus.rtc_sleeping());
++    }
++}
++
++#[test]
++fn rtc_gpio_active_at_entry_rejects_sleep_only_when_requested() {
++    use esp_soc::SocBus as _;
++
++    let rtc = RTC_SLEEP_BASE;
++    let mut bus = SocBus::new(1024, 1024, [0; 6]);
++    bus.gpio_set_input(11, false);
++    bus.write32(gpio_pin_reg(11), GPIO_SLEEP_LOW).unwrap();
++    bus.write32(rtc + 0x3c, GPIO_SLEEP_TRIGGER).unwrap();
++    bus.write32(rtc + 0x68, (1 << 30) | (1 << (12 + 2))).unwrap();
++    bus.write32(rtc + 0x18, 1 << 31).unwrap();
++    assert!(!bus.rtc_sleeping());
++    assert_eq!(bus.read32(rtc + 0x18).unwrap() & (7 << 29), 1 << 30);
++    assert_eq!(bus.read32(rtc + 0x44).unwrap() & 3, 2);
++    assert_eq!(bus.read32(rtc + 0x128).unwrap(), 1 << 2);
++    assert_eq!(bus.read32(rtc + 0x130).unwrap(), 0);
++
++    bus.write32(rtc + 0x4c, 2).unwrap();
++    bus.write32(rtc + 0x68, 0).unwrap();
++    bus.write32(rtc + 0x18, (1 << 31) | (1 << 1)).unwrap();
++    assert!(!bus.rtc_sleeping());
++    assert_eq!(bus.read32(rtc + 0x128).unwrap(), 0);
++    assert_eq!(bus.read32(rtc + 0x44).unwrap() & 3, 1);
++    assert_eq!(bus.read32(rtc + 0x130).unwrap(), 1 << 2);
++}
++
++#[test]
++fn rtc_gpio_wake_drains_board_edges_at_the_board_deadline() {
++    use crate::board::BoardModel;
++
++    struct WakeBoard { now: u64, edge: Option<esp_soc::board::BoardEdge> }
++    impl BoardModel for WakeBoard {
++        fn name(&self) -> &'static str { "rtc-wake-test" }
++        fn advance_to(&mut self, cycle: u64) { self.now = cycle; }
++        fn next_deadline(&self) -> Option<u64> { self.edge.as_ref().map(|edge| edge.cycle) }
++        fn take_edges(&mut self) -> Vec<esp_soc::board::BoardEdge> {
++            if self.edge.as_ref().is_some_and(|edge| edge.cycle <= self.now) {
++                return self.edge.take().into_iter().collect();
++            }
++            Vec::new()
++        }
++    }
++
++    let rtc = RTC_SLEEP_BASE;
++    let mut bus = SocBus::new(1024, 1024, [0; 6]);
++    let edge = esp_soc::board::BoardEdge { cycle: 12_000, pin: 11, level: false };
++    bus.board = Box::new(WakeBoard { now: 0, edge: Some(edge) });
++    bus.write32(gpio_pin_reg(11), GPIO_SLEEP_LOW).unwrap();
++    bus.write32(rtc + 0x3c, GPIO_SLEEP_TRIGGER).unwrap();
++    bus.write32(rtc + 0x18, 1 << 31).unwrap();
++    assert_eq!(bus.next_deadline(), 12_000);
++    bus.tick(11_999);
++    assert!(bus.rtc_sleeping());
++    bus.tick(1);
++    assert!(!bus.rtc_sleeping());
++    assert_eq!(bus.read32(rtc + 0x130).unwrap(), 1 << 2);
++}
++
+ struct ProbeBoard {
+     events: Arc<Mutex<Vec<String>>>,
+ }
+diff --git a/esp32s3/src/periph.rs b/esp32s3/src/periph.rs
+index fe2e6bba..f3c6b4b8 100644
+--- a/esp32s3/src/periph.rs
++++ b/esp32s3/src/periph.rs
+@@ -351,7 +351,7 @@ pub struct Peripherals {
+     main_watchdogs: [MainWatchdog; 2],
+     watchdog_apb_at: u64,
+     rtc_watchdog_at: u64,
+-    rtc_wdt_irq: u32,
++    rtc_irq: u32,
+     pub spi_exec: bool,       // SPI1 command pending execution against the flash array
+     last_status: [u32; 4],
+     pub intmatrix_dirty: bool,
+@@ -463,7 +463,7 @@ impl Peripherals {
+ 
+     pub(crate) fn advance_rtc_sleep(&mut self, cycles: u64) -> bool {
+         let changed = self.advance_watchdogs();
+-        let rtc_irq = self.rtc_wdt_irq;
++        let rtc_irq = self.rtc_irq;
+         let rtc = &mut self.rtc;
+         self.clock.advance(&Self::CLOCKS, cycles, |domain, ticks| {
+             if domain == ClockDomain::RtcSlow {
+@@ -479,7 +479,13 @@ impl Peripherals {
+             self.advance_rtc_watchdog();
+         }
+         self.schedule_watchdogs();
+-        changed || self.rtc_wdt_irq != rtc_irq || self.rtc.app_cpu_reset || self.rtc.sw_reset
++        changed || self.rtc_irq != rtc_irq || self.rtc.app_cpu_reset || self.rtc.sw_reset
++    }
++
++    pub(crate) fn rtc_sleep_watchdog_remaining(&self) -> Option<u64> {
++        let paused = self.rtc.ram.read(0x98) & (1 << 9) != 0; // RTC_CNTL_WDT_PAUSE_IN_SLP
++        self.rtc.wdt_deadline().filter(|_| !paused)
++            .map(|ticks| ticks.saturating_sub(self.rtc.slow_ticks.saturating_sub(self.rtc_watchdog_at)))
+     }
+ 
+     pub(crate) fn rtc_timer_cycles(&self, ticks: u64) -> u64 {
+@@ -492,7 +498,7 @@ impl Peripherals {
+         old.advance_rtc_watchdog();
+         std::mem::swap(&mut self.rtc, &mut old.rtc);
+         self.rtc_watchdog_at = self.rtc.slow_ticks;
+-        self.refresh_rtc_wdt_irq();
++        self.refresh_rtc_irq();
+     }
+ 
+     pub(crate) fn schedule_watchdogs(&mut self) {
+@@ -510,20 +516,22 @@ impl Peripherals {
+         self.event_due = self.watchdog_due.min(self.rwip_correct_at);
+     }
+ 
+-    fn refresh_rtc_wdt_irq(&mut self) {
+-        self.rtc_wdt_irq = (Device::irq_sources(&self.rtc) as u32) << (SRC_RTC_CORE % 32);
++    pub(crate) fn refresh_rtc_irq(&mut self) {
++        // RTC_CNTL_INT_RAW/ENA: SLP_WAKEUP[0], SLP_REJECT[1], WDT[3].
++        let rtc = &self.rtc.ram;
++        self.rtc_irq = u32::from(rtc.read(0x44) & rtc.read(0x40) & 0b1011 != 0) << (SRC_RTC_CORE % 32);
+     }
+ 
+     fn advance_rtc_watchdog(&mut self) {
+         let now = self.rtc.slow_ticks;
+         self.rtc.wdt_tick(now.saturating_sub(self.rtc_watchdog_at));
+         self.rtc_watchdog_at = now;
+-        self.refresh_rtc_wdt_irq();
++        self.refresh_rtc_irq();
+     }
+ 
+     #[cold]
+     fn advance_watchdogs(&mut self) -> bool {
+-        let rtc_irq = self.rtc_wdt_irq;
++        let rtc_irq = self.rtc_irq;
+         self.advance_rtc_watchdog();
+         let mut irq_changed = false;
+         let now = self.clock.cycles() / APB_DIVIDER;
+@@ -538,7 +546,7 @@ impl Peripherals {
+             }
+         }
+         self.schedule_watchdogs();
+-        irq_changed || rtc_irq != self.rtc_wdt_irq || self.rtc.app_cpu_reset || self.rtc.sw_reset
++        irq_changed || rtc_irq != self.rtc_irq || self.rtc.app_cpu_reset || self.rtc.sw_reset
+     }
+ 
+     #[cold]
+@@ -572,7 +580,7 @@ impl Peripherals {
+             }),
+             watchdog_apb_at: 0,
+             rtc_watchdog_at: 0,
+-            rtc_wdt_irq: 0,
++            rtc_irq: 0,
+             buzzer_dc: f32::from(i16::MIN),
+             spi_exec: false, last_status: [0; 4], intmatrix_dirty: false,
+             usb_otg: Self::new_usb_otg(), sdmmc: Box::new(Sdmmc::new(SdmmcLayout::Esp32)), sd_cycle_base: 0,
+@@ -797,7 +805,7 @@ impl Peripherals {
+         }
+         if matches!(addr, 0x6000_8040 | 0x6000_8044 | 0x6000_804c) {
+             self.rtc.write(addr & 0xfff, v);
+-            self.refresh_rtc_wdt_irq();
++            self.refresh_rtc_irq();
+             return;
+         }
+         if let Some(off) = self.usb_fifo_offset(addr) {
+@@ -878,7 +886,7 @@ impl Peripherals {
+         match block {
+             0x08 => {
+                 self.rtc.ram.write(off, v);
+-                self.refresh_rtc_wdt_irq();
++                self.refresh_rtc_irq();
+                 self.schedule_watchdogs();
+             }
+             0xc0 => { if (0x30..=0x3c).contains(&off) { return false; } self.system.ram.write(off, v) }
+@@ -924,7 +932,7 @@ impl Peripherals {
+     /// Raw per-source interrupt status (4 × 32 bits).
+     pub fn source_status(&self) -> [u32; 4] {
+         let mut status = Dispatch::source_status(self);
+-        status[1] |= self.rtc_wdt_irq;
++        status[1] |= self.rtc_irq;
+         if self.rwip_irq_raw & self.rwip_irq_mask != 0 {
+             status[0] |= 1 << SRC_RWBLE;
+         }
+diff --git a/esp32s3/src/rtc_sleep.rs b/esp32s3/src/rtc_sleep.rs
+index 010548d2..44bdbfcb 100644
+--- a/esp32s3/src/rtc_sleep.rs
++++ b/esp32s3/src/rtc_sleep.rs
+@@ -1,55 +1,148 @@
+-//! ESP32-S3 RTC timer light sleep. See ESP-IDF v5.4.2 rtc_sleep.c and
+-//! soc/esp32s3/register/soc/rtc_cntl_reg.h.
++//! ESP32-S3 RTC sleep. Register fields follow ESP-IDF v5.4.2 soc/rtc.h,
++//! rtc_cntl_reg.h, gpio_reg.h and rtc_io_reg.h.
+ use crate::bus::SocBus;
+ use crate::periph::CPU_HZ;
+-use esp_soc::SocBus as _;
+ 
++const GPIO_WAKE: u32 = 1 << 2;
+ const TIMER_WAKE: u32 = 1 << 3;
+ const TIMER_MASK: u64 = (1 << 48) - 1;
+ const DIGITAL_WRAP_POWER_DOWN: u32 = 1 << 31;
++const LIGHT_SLEEP_REJECT_EN: u32 = 1 << 30;
++const SLEEP_EN: u32 = 1 << 31;
++const SLEEP_REJECT: u32 = 1 << 30;
++const SLEEP_WAKEUP: u32 = 1 << 29;
++const SLEEP_REJECT_RAW: u32 = 1 << 1;
++const SLEEP_WAKEUP_RAW: u32 = 1;
++const PIN_WAKEUP_ENABLE: u32 = 1 << 10;
++
++pub(crate) struct RtcSleep {
++    timer_target: Option<u64>,
++    gpio_low: u64,
++    gpio_high: u64,
++    deep: bool,
++}
++
++impl RtcSleep {
++    fn gpio_asserted(&self, levels: u64) -> bool {
++        (self.gpio_low & !levels) | (self.gpio_high & levels) != 0
++    }
++}
+ 
+ impl SocBus {
+     pub(crate) fn rtc_sleeping(&self) -> bool {
+-        self.rtc_sleep_target.is_some()
++        self.rtc_sleep.is_some()
+     }
+ 
+-    pub(crate) fn enter_rtc_timer_sleep(&mut self) {
++    #[cold]
++    pub(crate) fn write_rtc_sleep_state(&mut self, value: u32) {
++        if value & (1 << 1) != 0 { // SLP_REJECT_CAUSE_CLR
++            let rtc = &mut self.periph.rtc.ram;
++            rtc.write(0x128, 0);
++            rtc.write(0x18, value & !(1 << 1));
++        }
++        if value & SLEEP_EN != 0 { self.enter_rtc_sleep(); }
++    }
++
++    fn enter_rtc_sleep(&mut self) {
+         let rtc = &self.periph.rtc.ram;
+-        if rtc.read(0x3c) & (TIMER_WAKE << 15) == 0 {
+-            return;
++        let wake = rtc.read(0x3c) >> 15;
++        let reject = rtc.read(0x68);
++        let deep = rtc.read(0x90) & DIGITAL_WRAP_POWER_DOWN != 0;
++        let gpio_reject = reject & LIGHT_SLEEP_REJECT_EN != 0 && (reject >> 12) & GPIO_WAKE != 0;
++        let mut sleep = RtcSleep {
++            timer_target: (wake & TIMER_WAKE != 0).then(|| {
++                u64::from(rtc.read(4)) | (u64::from(rtc.read(8) & 0xffff) << 32)
++            }),
++            gpio_low: 0,
++            gpio_high: 0,
++            deep,
++        };
++        if !deep && (wake & GPIO_WAKE != 0 || gpio_reject) {
++            // gpio_wakeup_enable() programs GPIO_PINn and, for RTC pads 0..21,
++            // RTC_GPIO_PINn. Both use WAKEUP_ENABLE[10] and INT_TYPE[9:7].
++            for pin in (0..22).chain(26..self.periph.gpio.pins) {
++                let gpio = self.periph.gpio.pin[pin as usize];
++                let rtc_gpio = if pin < 22 { rtc.read(0x428 + 4 * u32::from(pin)) } else { 0 };
++                for config in [gpio, rtc_gpio] {
++                    if config & PIN_WAKEUP_ENABLE != 0 {
++                        match (config >> 7) & 7 {
++                            4 => sleep.gpio_low |= 1 << pin,
++                            5 => sleep.gpio_high |= 1 << pin,
++                            _ => {}
++                        }
++                    }
++                }
++            }
++            if gpio_reject && sleep.gpio_asserted(self.periph.gpio.input) {
++                self.finish_rtc_sleep(GPIO_WAKE, SLEEP_REJECT, SLEEP_REJECT_RAW, 0x128);
++                return;
++            }
++            if wake & GPIO_WAKE == 0 {
++                sleep.gpio_low = 0;
++                sleep.gpio_high = 0;
++            }
+         }
+-        let target = u64::from(rtc.read(4)) | (u64::from(rtc.read(8) & 0xffff) << 32);
+-        self.rtc_sleep_target = Some(target);
++        let rtc = &mut self.periph.rtc.ram;
++        rtc.write(0x18, rtc.read(0x18) & !(SLEEP_REJECT | SLEEP_WAKEUP));
++        // With no armed wake source the cores stay held until reset.
++        self.rtc_sleep = Some(sleep);
+         self.irq_dirty = true;
+         if self.debug.has("rtc-sleep") {
+-            let mode = if self.periph.rtc.ram.read(0x90) & DIGITAL_WRAP_POWER_DOWN != 0 { "deep" } else { "light" };
+-            eprintln!("[rtc-sleep] enter timer {mode} sleep t={:.6}s", self.cycles() as f64 / CPU_HZ as f64);
+-        }
+-        if self.rtc_timer_remaining() == Some(0) {
+-            self.finish_rtc_timer_sleep();
++            let mode = if deep { "deep" } else { "light" };
++            let source = sleep_source(wake & if deep { TIMER_WAKE } else { TIMER_WAKE | GPIO_WAKE });
++            eprintln!("[rtc-sleep] enter {source} {mode} sleep t={:.6}s", self.cycles as f64 / CPU_HZ as f64);
+         }
++        self.check_rtc_wake();
+     }
+ 
+     pub(crate) fn rtc_timer_remaining(&self) -> Option<u64> {
+-        let relative = self.rtc_sleep_target?.wrapping_sub(self.periph.rtc.slow_ticks) & TIMER_MASK;
++        let relative = self.rtc_sleep.as_ref()?.timer_target?.wrapping_sub(self.periph.rtc.slow_ticks) & TIMER_MASK;
+         Some(if relative & (1 << 47) == 0 { relative } else { 0 })
+     }
+ 
+-    pub(crate) fn finish_rtc_timer_sleep(&mut self) {
+-        self.rtc_sleep_target = None;
+-        let rtc = &mut self.periph.rtc.ram;
+-        rtc.write(0x18, rtc.read(0x18) & !(1 << 31));
+-        rtc.write(0x130, TIMER_WAKE);
+-        rtc.write(0x44, rtc.read(0x44) | 1);
+-        if rtc.read(0x90) & DIGITAL_WRAP_POWER_DOWN != 0 {
+-            // The S3 loses digital CPU state on deep sleep wake. The existing
+-            // RTC reset keeps its slow clock and its fast/slow retention RAM.
+-            self.periph.rtc.reset_cause = 5;
+-            self.periph.rtc.sw_reset = true;
++    pub(crate) fn check_rtc_wake(&mut self) {
++        let Some(sleep) = &self.rtc_sleep else { return; };
++        let timer = self.rtc_timer_remaining() == Some(0);
++        let gpio = sleep.gpio_asserted(self.periph.gpio.input);
++        let cause = (u32::from(timer) * TIMER_WAKE) | (u32::from(gpio) * GPIO_WAKE);
++        if cause == 0 { return; }
++        if sleep.deep {
++            // Deep sleep loses digital CPU state. The RTC reset keeps its
++            // slow clock and retention RAM.
++            self.periph.rtc.request_reset(5);
+         }
++        self.finish_rtc_sleep(cause, SLEEP_WAKEUP, SLEEP_WAKEUP_RAW, 0x130);
++    }
++
++    pub(crate) fn rtc_gpio_input_changed(&mut self) {
++        if self.rtc_sleep.as_ref().is_some_and(|sleep| sleep.gpio_asserted(self.periph.gpio.input)) {
++            // Charge time before the input to sleep, including ticks the
++            // bus has deferred. With no pending cycles, sample the pin now.
++            self.flush_ticks_unbudgeted();
++            self.check_rtc_wake();
++        }
++    }
++
++    fn finish_rtc_sleep(&mut self, cause: u32, state_bit: u32, raw_bit: u32, cause_reg: u32) {
++        self.rtc_sleep = None;
++        let rtc = &mut self.periph.rtc.ram;
++        rtc.write(0x18, (rtc.read(0x18) & !(SLEEP_EN | SLEEP_REJECT | SLEEP_WAKEUP)) | state_bit);
++        rtc.write(cause_reg, cause);
++        rtc.write(0x44, rtc.read(0x44) | raw_bit);
++        self.periph.refresh_rtc_irq();
+         self.irq_dirty = true;
+         if self.debug.has("rtc-sleep") {
+-            eprintln!("[rtc-sleep] timer wake t={:.6}s", self.cycles() as f64 / CPU_HZ as f64);
++            let event = if raw_bit == SLEEP_REJECT_RAW { "reject" } else { "wake" };
++            eprintln!("[rtc-sleep] {} {event} t={:.6}s", sleep_source(cause), self.cycles as f64 / CPU_HZ as f64);
+         }
+     }
+ }
++
++fn sleep_source(cause: u32) -> &'static str {
++    match cause {
++        GPIO_WAKE => "gpio",
++        TIMER_WAKE => "timer",
++        x if x == TIMER_WAKE | GPIO_WAKE => "timer+gpio",
++        _ => "no-source",
++    }
++}
+diff --git a/esp32s3/src/soc.rs b/esp32s3/src/soc.rs
+index b040fa7a..1ac1f998 100644
+--- a/esp32s3/src/soc.rs
++++ b/esp32s3/src/soc.rs
+@@ -249,7 +249,7 @@ impl esp_soc::SocBus for SocBus {
+         }
+         self.ble.restore_flash(&mut self.flash);
+         self.ble.reset();
+-        self.rtc_sleep_target = None;
++        self.rtc_sleep = None;
+         self.cancel_spi2_timing();
+         // A host reset that asks for Power-On Reset is a power cycle: the RTC domain and the
+         // internal SRAM lose their contents (ESP32-S3 TRM §7.1, "Reset" domains; Table 7.1-1
+@@ -342,15 +342,21 @@ impl esp_soc::SocBus for SocBus {
+         ((1..=20).contains(&pin)).then(|| self.periph.rtc.analog.observation(pin))
+     }
+     fn gpio_release_input(&mut self, pin: u8) {
+-        self.irq_dirty |= esp_soc::gpio::release_and_report(&mut self.periph.gpio, &mut self.gpio_events, self.cycles, pin);
++        if esp_soc::gpio::release_and_report(&mut self.periph.gpio, &mut self.gpio_events, self.cycles, pin) {
++            self.irq_dirty = true;
++            self.rtc_gpio_input_changed();
++        }
+         self.refresh_tick_budget();
+     }
+     fn gpio_set_input(&mut self, pin: u8, level: bool) {
+-        self.irq_dirty |= self.periph.gpio.set_input(pin, level);
++        if let Some(ev) = &mut self.gpio_events { ev.push((self.cycles, pin, level)); }
++        if self.periph.gpio.set_input(pin, level) {
++            self.irq_dirty = true;
++            self.rtc_gpio_input_changed();
++        }
+         // Host edges queue PCNT work without going through the MMIO refresh hook.
+         // Recompute the threshold without dropping cycles already pending.
+         self.refresh_tick_budget();
+-        if let Some(ev) = &mut self.gpio_events { ev.push((self.cycles, pin, level)); }
+     }
+     fn set_flash_size(&mut self, bytes: usize) {
+         self.periph.wifi.link.flash_written(0, self.flash.len());

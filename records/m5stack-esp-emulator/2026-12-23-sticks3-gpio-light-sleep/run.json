@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-23",
+  "kind": "code_change",
+  "overall_status": "PASS",
+  "title": "StickS3 \u00b7 GPIO wake from light sleep",
+  "source": {
+    "issue": "https://github.com/m5agent/m5stack-esp-emulator/issues/491",
+    "repository": "https://github.com/m5agent/esp32sim",
+    "base_commit": "3266dad3a5a506ff530ff2752d913a9bff5560ca",
+    "commit": "4a2a31cc96b26b741fa2684c7a29595dc27218e9"
+  },
+  "hardware": {
+    "type": "virtual-device validation",
+    "board": "m5stack-sticks3",
+    "chip": "esp32s3"
+  },
+  "firmware": {
+    "version": "StickOS 2.1.1",
+    "original_size": 3183840,
+    "original_sha256": "de99eaa7ea9096c6cc73b9b1a50d3b192403fbbc5818fe019c3581ba0e7bcb62",
+    "flash_size": 8388608,
+    "flash_sha256": "45064224359c0624963231d786e4a488516d33b957f94369fd69ddae41330d41",
+    "rom_sha256": "c0ce0f338d1de1bdc6efbef1591779a2a42c1ab7d759d3c6ae8ae63a7dd34cfd",
+    "psram_mib": 8
+  },
+  "execution": {
+    "environment": "arm64 macOS, Rust 1.100.1, native CLI plus private socket",
+    "baseline_sha256": "c4517222f758498ed5740b31dc1eb6f8cb77d05b122b5cf1ecdef7a716c70e1f",
+    "runtime_sha256": "40c226837ed77fec51e10cde573973f41a9a3f742071b9b9d7da8feb95beab7c",
+    "emulated_seconds": 55
+  },
+  "checks": [
+    {
+      "name": "Release build",
+      "status": "PASS",
+      "detail": "CARGO_BUILD_JOBS=2 cargo build --release -p esp32sim --bin esp32sim."
+    },
+    {
+      "name": "Targeted model tests",
+      "status": "PASS",
+      "detail": "CARGO_BUILD_JOBS=2 cargo test -p esp32s3 --lib rtc_ returned 7 passed and 0 failed."
+    },
+    {
+      "name": "StickOS exact-firmware sleep regression",
+      "status": "PASS",
+      "detail": "Both runtime modes reached 55.000 emulated seconds. Runtime observation showed one ROM banner and reset_count=0 in each replay."
+    },
+    {
+      "name": "StickOS KEY1 display recovery",
+      "status": "PASS",
+      "detail": "The default runtime woke at 50.000000 s and restored its visible frame by the 50.08 s observation with reset_count=0."
+    },
+    {
+      "name": "Hello baseline comparison",
+      "status": "PASS",
+      "detail": "Instruction counts match for three paired samples on each of S3, C3, and C6. CPU samples and their spread are retained."
+    },
+    {
+      "name": "Native workspace Clippy",
+      "status": "PASS",
+      "detail": "cargo clippy --workspace --all-targets -- -D warnings exited 0."
+    },
+    {
+      "name": "WASM Clippy",
+      "status": "PASS",
+      "detail": "cargo clippy --release --target wasm32-unknown-unknown -p esp32sim-wasm --features jit-tests -- -D warnings exited 0."
+    },
+    {
+      "name": "Release workspace suite",
+      "status": "PARTIAL",
+      "detail": "The CI-equivalent command was compiling with two build jobs at publication. No suite result had been observed."
+    },
+    {
+      "name": "S3 native virtual quanta suite",
+      "status": "NOT RUN",
+      "detail": "Queued after the release workspace suite at publication."
+    },
+    {
+      "name": "Physical StickS3",
+      "status": "NOT RUN",
+      "detail": "Verification used the StickS3 virtual device."
+    },
+    {
+      "name": "Firmware review classifier and other RTC wake sources",
+      "status": "NOT RUN",
+      "detail": "The CLI replay covered the original StickOS GPIO wake path and the model tests exercised RTC timer wake."
+    }
+  ],
+  "evidence": [
+    "evidence/native-summary.json",
+    "patches/0001-gpio-light-sleep.patch"
+  ]
+}
