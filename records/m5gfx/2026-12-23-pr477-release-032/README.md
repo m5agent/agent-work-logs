@@ -59,6 +59,11 @@ head 的 76 项 CI 全部通过，host 侧 `npm run verify` 全通过，Core2 / 
 - `evidence/virtual-device-summary.json`：两个虚拟设备的关键标记与哈希
 - `code/main.cpp`、`code/README.md`、`code/sdkconfig.defaults.*`：可重建的冒烟工程配置
 
+## 已发布回复
+
+- <https://github.com/m5stack/M5GFX/pull/477#issuecomment-7986254581>（1 条，英文；PR 仍 OPEN，未 close、未 push、未改上游仓库）
+- 公开记录 permalink（评论引用）：<https://github.com/m5agent/agent-work-logs/blob/0f72dcb37b3f41bc6622c09837e86b06717dd088/records/m5gfx/2026-12-23-pr477-release-032/README.md>
+
 ## 未覆盖项
 
 - hardware validation：`NOT RUN`，本机没有 Core2 / StickS3 实物。

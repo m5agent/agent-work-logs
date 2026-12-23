@@ -113,3 +113,8 @@ consistency（`evidence/ci-status.txt`）。
 - PR：<https://github.com/m5stack/M5GFX/pull/477>
 - base：<https://github.com/m5stack/M5GFX/commit/504242a08f9f0518455596316cd83e92c66aeb10>
 - head：<https://github.com/m5stack/M5GFX/commit/c2bf449bcbe5f378c75c0a4a3205f58f9d84a465>
+
+## 8. 已发布回复
+
+- <https://github.com/m5stack/M5GFX/pull/477#issuecomment-7986254581>（1 条，英文；PR 仍 OPEN，未 close、未 push、未改上游仓库）
+- 公开记录 permalink（评论引用）：<https://github.com/m5agent/agent-work-logs/blob/0f72dcb37b3f41bc6622c09837e86b06717dd088/records/m5gfx/2026-12-23-pr477-release-032/README.md>
