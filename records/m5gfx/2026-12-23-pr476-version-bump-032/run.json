@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-23",
+  "kind": "pr_review",
+  "overall_status": "PASS",
+  "title": "M5GFX #476: bump version to 0.3.2 (develop)",
+  "source": {
+    "repository": "m5stack/M5GFX",
+    "pull_request": "https://github.com/m5stack/M5GFX/pull/476",
+    "base_commit": "f6f9d2d46b35ff3c210e8215afb0dc2dc4539285",
+    "head_commit": "6c43fec7cb706ac90e5e7539fd543f008cf9fcbc"
+  },
+  "hardware": {
+    "status": "NOT RUN",
+    "reason": "The diff changes only version fields; there is no runtime behavior to observe on hardware."
+  },
+  "firmware": {},
+  "execution": {
+    "environment": "macOS arm64; arduino-cli 1.6.0; Arduino-ESP32 3.3.13 esp32:esp32:m5stack_core; temporary clone; no upstream writes",
+    "commands": [
+      "git rev-list --count origin/develop..pr476; git rev-list --count pr476..origin/develop",
+      "git diff --stat origin/develop..pr476",
+      "version consistency check over library.json, library.properties, idf_component.yml and src/lgfx/v1/gitTagVersion.h",
+      "arduino-cli compile --fqbn esp32:esp32:m5stack_core --libraries <libraries> --warnings default m5gfx476_sketch.ino"
+    ]
+  },
+  "checks": [
+    {
+      "name": "Diff scope against develop",
+      "status": "PASS",
+      "observed": "1 commit ahead and 0 behind develop; 4 files, +4/-4: library.properties, library.json, idf_component.yml, src/lgfx/v1/gitTagVersion.h."
+    },
+    {
+      "name": "Version field consistency",
+      "status": "PASS",
+      "observed": "M5GFX 0.3.2 in all three manifests; LGFX_VERSION_MAJOR/MINOR/PATCH = 1/3/2 (LOVYANGFX 1.3.2). No residual 0.3.1 references in the repo; docs only keep historical 'since M5GFX 0.3.0' wording."
+    },
+    {
+      "name": "Minimal sketch host build at PR head",
+      "status": "PASS",
+      "observed": "esp32:esp32:m5stack_core with Arduino-ESP32 3.3.13: 419754 bytes flash (32%), 23768 bytes RAM (7%), 0 warning / error lines in build log."
+    },
+    {
+      "name": "CI at head 6c43fec",
+      "status": "PASS",
+      "observed": "gh pr checks: 37 checks, all SUCCESS (Arduino and ESP-IDF build matrices plus translation unit consistency)."
+    },
+    {
+      "name": "Hardware validation",
+      "status": "NOT RUN",
+      "observed": "No runtime path in the diff."
+    },
+    {
+      "name": "Virtual-device validation",
+      "status": "NOT RUN",
+      "observed": "Not applicable: the diff only changes manifest/header version fields, with no runtime code or generated artifact changes to observe; this is not due to a missing device profile."
+    },
+    {
+      "name": "Tag creation and registry ingestion",
+      "status": "NOT RUN",
+      "observed": "No tag was created; Arduino Library Manager and ESP component registry ingestion happen after merge."
+    }
+  ],
+  "evidence": [
+    "evidence/pr476.diff",
+    "evidence/pr-metadata.json",
+    "evidence/diff-summary.txt",
+    "evidence/version-fields.txt",
+    "evidence/verify.log",
+    "evidence/build.log",
+    "evidence/ci-checks.json",
+    "evidence/environment.txt",
+    "code/m5gfx476_sketch.ino"
+  ],
+  "notes": [
+    "No blocking issue found; version bump matches the previous 0.3.1 bump pattern in PR #454.",
+    "No close, push, or change to the upstream repository; one review comment was published."
+  ]
+}
