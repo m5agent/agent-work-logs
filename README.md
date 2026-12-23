@@ -52,6 +52,7 @@
 - [StickS3 · GPIO wake from light sleep](records/m5stack-esp-emulator/2026-12-23-sticks3-gpio-light-sleep/README.md)
 - [M5GFX #475 Light_PWM 在 Arduino 3.x+ 重初始化前 detach 现有 LEDC 复核](records/m5gfx/2026-12-23-pr475-light-pwm-ledc-reinit/README.md)
 - [M5Stack 企业知识库 3.9.2 的全量备份、恢复与原件校验](records/m5stack-knowledge-base/2026-12-22-verified-backup-recovery/README.md)
+- [Tab5 ST7123 DCS 修复与三份原版固件回归](records/esp32sim/2026-12-23-tab5-st7123-dcs/README.md)
 - [TabChess 0.7.1 在 Tab5 上 60 s 全黑帧归因（issue #485 补充复现）](records/m5stack-esp-emulator/2026-12-23-tabchess-st7123-no-frame-attribution/README.md)
 - [M5Stack 企业知识库 3.9.1 的产品附件检索与文件名复核](records/m5stack-knowledge-base/2026-12-22-product-file-evidence/README.md)
 - [AirQUserDemo #20 电池电压 ADC2 校准单元错配与 Wi-Fi 读取失败核对](records/m5stack-github/2026-12-22-airquserdemo-20-adc2-calibration/README.md)

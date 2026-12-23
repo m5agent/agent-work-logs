@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-23",
+  "kind": "code_change",
+  "overall_status": "PARTIAL",
+  "title": "Tab5 ST7123 DCS initialization and display ID",
+  "source": {
+    "issues": [
+      "https://github.com/m5agent/m5stack-esp-emulator/issues/485",
+      "https://github.com/m5agent/m5stack-esp-emulator/issues/489"
+    ],
+    "repository": "https://github.com/m5agent/esp32sim",
+    "base_commit": "3266dad3a5a506ff530ff2752d913a9bff5560ca",
+    "head_commit": "5f536f223927b1428c8cc4c0a9967b5119811091",
+    "head_branch": "m5/fix-tab5-st7123-dcs"
+  },
+  "hardware": {
+    "virtual_board": "m5stack-tab5-auto",
+    "flash_mib": 16,
+    "psram_mib": 32,
+    "physical_hardware": "NOT RUN"
+  },
+  "firmware": {
+    "CORE5 0.9.20": {
+      "source_bytes": 4395008,
+      "source_sha256": "a97c0bbda084957cca6b74a0502749f646d2e5fd7f9b38247e91c5de3aabd757",
+      "preboot_flash_sha256": "ef39269445a3257581576d204ba1da3b17669bb48a9698aaaadde18bd831c70e"
+    },
+    "TabChess 0.7.1": {
+      "source_bytes": 2560000,
+      "source_sha256": "e0b42551f6f0c3589baaabeddb23d6e9ce94c0cd93b9533ece76f05a500387d6",
+      "preboot_flash_sha256": "5f7858b46843175f0a090ec16139eebc075ae750449f34802ddc9f0fbaa2b2e8"
+    },
+    "Fallout 1 CE (BYO-DAT) 1.0.0": {
+      "source_bytes": 2473264,
+      "source_sha256": "f579c714871f431b7e18f7274558e1ba3047a769e96d6d3c9d8fc9422a1c4546",
+      "preboot_flash_sha256": "ba76a9de9db5f29324405e8c2c24ad52402590615b5eb4e2ad5acf7c7d5474ca"
+    }
+  },
+  "execution": {
+    "environment": "Apple arm64, Rust 1.100.1, native Device Service socket protocol 1",
+    "base_runtime_sha256": "aa9274b8175f7053752f9112a653c6f0041353887ab48625002f6a8aa6fd1eef",
+    "head_runtime_sha256": "84d299f1cdee503b7c0f98b0c6d8a9e791c47bd596ddc1e2da6646b686d63e19",
+    "rom_sha256": "948f2c7d108d04a9c3a982f9c1c498fb17f2c4a68abc51f87782592034d7ce44",
+    "sd_sha256": "f3771c01672902b89c1c28ef160887a2117854d1863ec8a74d1ada65bdde811e",
+    "maximum_build_jobs": 2
+  },
+  "checks": [
+    {
+      "layer": "device_response",
+      "check": "ST7123 DCS short write and display ID model regressions",
+      "status": "PASS",
+      "before": "FAIL (both tests)",
+      "after": "5 passed, 0 failed"
+    },
+    {
+      "layer": "transport",
+      "check": "Fallout DCS 0x04, scheduled FIFO delivery and guest read",
+      "status": "PASS"
+    },
+    {
+      "layer": "visual_or_physical",
+      "check": "Native RGB565LE output for all three exact firmwares",
+      "status": "PASS"
+    },
+    {
+      "layer": "visual_or_physical",
+      "check": "Physical Tab5",
+      "status": "NOT RUN",
+      "reason": "This task validates the native virtual device."
+    },
+    {
+      "layer": "build",
+      "check": "clippy-native",
+      "status": "PASS",
+      "details": "Warnings denied"
+    },
+    {
+      "layer": "build",
+      "check": "clippy-wasm",
+      "status": "PASS",
+      "details": "Warnings denied"
+    },
+    {
+      "layer": "build",
+      "check": "platform-suite",
+      "status": "FAIL",
+      "details": "Ran 2605 tests in 508.652s. FAILED (failures=4, skipped=11) Node 26 rejected --experimental-default-type=module in four browser assertions. All three affected unittest methods (four assertions) passed on Node 22.14.0."
+    },
+    {
+      "layer": "build",
+      "check": "Node 22 focused rerun of platform browser contract failures",
+      "status": "PASS",
+      "details": "3 unittest methods, 4 assertions"
+    },
+    {
+      "layer": "build",
+      "check": "workspace-suite",
+      "status": "NOT RUN",
+      "details": "Native fat-LTO build stopped before executing tests. Test selection retried with LTO disabled to limit local link cost."
+    },
+    {
+      "layer": "build",
+      "check": "workspace-no-lto",
+      "status": "PASS",
+      "details": "2,376 passed, 0 failed, 0 ignored"
+    }
+  ],
+  "evidence": [
+    "evidence/replay-summary.json",
+    "code/replay.py"
+  ]
+}

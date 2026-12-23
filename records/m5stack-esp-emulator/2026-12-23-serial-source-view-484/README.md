@@ -20,6 +20,7 @@ The rendered workbench passed the browser selection, clipboard and download chec
 - [Chain Captain evidence summary](evidence/chain-captain.summary.json)
 - [Browser contract evidence summary](evidence/browser.summary.json)
 - [Native reproduction script](code/verify_serial_sources.py)
+- [PR #493 review fixes and validation](followups/2026-12-23-pr493-review-fixes/README.md)
 
 ## Scope
 
