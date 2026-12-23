@@ -18,6 +18,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
+| 2026-12-23 | ESP Emulator | #487 Cardputer and Cardputer-ADV shared SPI3 with SD attached | `PARTIAL` (native repair validated on both boards) | [Record](m5stack-esp-emulator/2026-12-23-issue487-cardputer-spi3-sd/README.md) |
 | 2026-12-23 | ESP Emulator | StickS3 · GPIO wake from light sleep | PASS（virtual-device validation） | [记录](m5stack-esp-emulator/2026-12-23-sticks3-gpio-light-sleep/README.md) |
 | 2026-12-23 | ESP Emulator | #480 会话所有权与凭据轮换 | PASS（NanoC6 虚拟设备与平台回归） | [记录](m5stack-esp-emulator/2026-12-23-issue-480-session-ownership/README.md) |
 | 2026-12-23 | ESP Emulator | #484 串口分源查看与原始下载 | PASS（原生虚拟设备串口与浏览器交互验证） | [记录](m5stack-esp-emulator/2026-12-23-serial-source-view-484/README.md) |

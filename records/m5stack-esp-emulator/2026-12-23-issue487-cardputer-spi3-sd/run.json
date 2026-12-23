@@ -1,0 +1,164 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-23",
+  "kind": "code_change",
+  "overall_status": "PARTIAL",
+  "title": "Cardputer shared SPI3 LCD with an attached SD card",
+  "source": {
+    "issue": "https://github.com/m5agent/m5stack-esp-emulator/issues/487",
+    "repository": "https://github.com/m5agent/esp32sim",
+    "base_commit": "3266dad3a5a506ff530ff2752d913a9bff5560ca",
+    "fix_commit": "50e0ab2810b0457a994dfbe5f2c642ca77788ff1",
+    "branch": "m5/fix-cardputer-spi3-sd"
+  },
+  "hardware": {},
+  "firmware": {
+    "name": "meshcore-cardputer v1.1.0",
+    "bytes": 1233264,
+    "sha256": "a770ef67e7833c2d9d377ba96d09919c31a367332e3f46af2041ce3f60416920",
+    "normalized_flash_bytes": 8388608,
+    "normalized_flash_sha256": "eb36932828a262f23466075e72fd5faa8fef8a2a2fedaa357f797a9c65fe17a7"
+  },
+  "execution": {
+    "environment": "macOS arm64, Rust 1.100.1, mtools 4.0.50",
+    "method": "virtual-device validation, native CLI",
+    "virtual_seconds": 30,
+    "base_runtime_sha256": "c4517222f758498ed5740b31dc1eb6f8cb77d05b122b5cf1ecdef7a716c70e1f",
+    "fixed_runtime_sha256": "94a8aae0508be33b4dfdff805b6c6cc4f6be72f323d26aea91b765bc1552b44f",
+    "rom": "esp32s3_rev0_rom.elf",
+    "rom_sha256": "c0ce0f338d1de1bdc6efbef1591779a2a42c1ab7d759d3c6ae8ae63a7dd34cfd",
+    "initial_sd_bytes": 67108864,
+    "initial_sd_format": "FAT32",
+    "initial_sd_sha256": "0d19b0bb26d2fa4fa04ee0d023233defe8eefe72df2452f8e862992b7449e725",
+    "platform_baseline_commit": "81617926b34cd0f931d83762d00c9de66ef641cd"
+  },
+  "checks": [
+    {
+      "name": "Cardputer model regression on original SD routing",
+      "status": "FAIL",
+      "detail": "RAMWR observed 0, expected 1 with SD attached"
+    },
+    {
+      "name": "esp-soc debug library tests",
+      "status": "PASS",
+      "detail": "380 passed, 2 ignored"
+    },
+    {
+      "name": "esp32s3 debug library tests",
+      "status": "PASS",
+      "detail": "232 passed, 1 filtered (PaperS3/PaperDIY preamble sweep)"
+    },
+    {
+      "name": "native CLI release build",
+      "status": "PASS"
+    },
+    {
+      "name": "base firmware with SD",
+      "status": "FAIL",
+      "detail": "2 RAMWR, 64800 pixel writes, 0 non-black pixels on each board"
+    },
+    {
+      "name": "base firmware without SD",
+      "status": "PASS"
+    },
+    {
+      "name": "fixed firmware with and without SD",
+      "status": "PASS",
+      "detail": "All four PNGs match the original no-SD controls"
+    },
+    {
+      "name": "git diff --check and PR scope",
+      "status": "PASS",
+      "detail": "3 source blobs, 0 evidence bytes"
+    },
+    {
+      "name": "default fat-LTO release workspace",
+      "status": "NOT RUN",
+      "detail": "Stopped during linking to limit load on the shared host. The firmware validation binary used the default release profile."
+    },
+    {
+      "name": "physical boards, QEMU, Device Service and exact-firmware browser run",
+      "status": "NOT RUN",
+      "detail": "Separate execution paths"
+    },
+    {
+      "name": "native-clippy",
+      "status": "PASS",
+      "command": "cargo clippy --workspace --all-targets -- -D warnings"
+    },
+    {
+      "name": "wasm-clippy",
+      "status": "PASS",
+      "command": "cargo clippy --release --target wasm32-unknown-unknown -p esp32sim-wasm --features jit-tests -- -D warnings"
+    },
+    {
+      "name": "release-workspace",
+      "status": "PASS",
+      "command": "CARGO_PROFILE_RELEASE_LTO=false CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 ESP32SIM_ROM_DIR=<pinned ROMs> cargo test --release --workspace --no-fail-fast -- --include-ignored --skip external_",
+      "detail": "2,376 passed, 0 failed, 38 filtered. All 48 firmware goldens passed. The shared-host release suite used LTO disabled and two build jobs."
+    },
+    {
+      "name": "native-vq",
+      "status": "PASS",
+      "command": "CARGO_PROFILE_RELEASE_LTO=false CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 ESP32SIM_VQ_NATIVE=1 cargo test --release -p esp32s3 --test machine --test virtual_stops",
+      "detail": "48 passed, 0 failed"
+    },
+    {
+      "name": "wasm-build",
+      "status": "PASS",
+      "command": "tools/wasm-build.sh"
+    },
+    {
+      "name": "wasm-sections",
+      "status": "PASS",
+      "command": "node tools/check-wasm-sections.mjs web/wasm/esp32sim.wasm"
+    },
+    {
+      "name": "wasm-smoke",
+      "status": "PASS",
+      "command": "ESP32SIM_ROM_DIR=<pinned ROMs> node tools/wasm-test.mjs hello c3-hello c6-hello c6-xiao c6-wifi p4-hello p4-c6-hosted p4-lcd35-synth s31-mosaico c6-energy-scan c6-contiki c6-contiki-net c6-rpl-net panel tdisplay-prices tdisplay-schematik",
+      "detail": "16 demos and the JIT scheduler handoff passed with Node 24.24.0"
+    },
+    {
+      "name": "evidence-privacy",
+      "status": "PASS",
+      "command": "node tools/check-evidence-privacy.mjs"
+    },
+    {
+      "name": "platform-suite",
+      "status": "FAIL",
+      "command": "PYTHONPATH=platform/tools python3 -m unittest discover -s platform/tests -p 'test_*.py'",
+      "detail": "2,720 tests, 11 skipped and 4 failures because Node 26 rejected --experimental-default-type=module"
+    },
+    {
+      "name": "platform-node22-replay",
+      "status": "PASS",
+      "command": "PYTHONPATH=platform/tools:platform/tests python3 -m unittest test_public_qemu_profiles.PublicQemuProfileContracts.test_profiles test_public_site.PublicSiteTests.test_browser_runtime_contracts test_public_site.PublicSiteTests.test_browser_url_and_firmware_contracts",
+      "detail": "3 test methods passed with Node 22.23.5, covering all 4 failed assertions"
+    },
+    {
+      "name": "runtime_coverage",
+      "status": "PASS",
+      "command": "python3 platform/tools/runtime_coverage.py --check"
+    },
+    {
+      "name": "peripheral_catalog",
+      "status": "PASS",
+      "command": "python3 platform/tools/peripheral_catalog.py --check"
+    },
+    {
+      "name": "qemu_profiles",
+      "status": "PASS",
+      "command": "python3 platform/tools/qemu_profiles.py --check"
+    },
+    {
+      "name": "project_snapshot",
+      "status": "PASS",
+      "command": "python3 platform/tools/project_snapshot.py --check",
+      "detail": "PASS on Python 3.12. Initial invocation lacked Pillow."
+    }
+  ],
+  "evidence": [
+    "evidence/firmware-summary.json"
+  ]
+}

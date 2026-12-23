@@ -219,6 +219,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 链接 |
 | --- | --- | --- | --- | --- |
+| 2026-12-23 | ESP Emulator | #487 Cardputer and Cardputer-ADV shared SPI3 with SD attached | `PARTIAL` (native repair validated on both boards) | [Record](records/m5stack-esp-emulator/2026-12-23-issue487-cardputer-spi3-sd/README.md) |
 | 2026-12-18 | nuxt-m5-docs | 文档 Skill 自动刷新 | PASS（虚拟机与 Hub 回读） | [查看](records/nuxt-m5-docs/2026-11-18-documentation-skill-refresh/followups/2026-12-18-assistant-local-refresh/) |
 | 2026-12-19 | UIFlow2 | #137 `network.PPP.active(False)` 在 PPP worker 任务存在时挂起 | `PARTIAL`（virtual-device validation：官方 V2.5.6 虚拟 AtomS3R 复现 `timeout=10` 挂起 >24s；`timeout=0` 对照 4019ms 返回；根因指向 PPP 任务 UART 读取的 GIL 失衡；真机/LTE 与修复 NOT RUN） | [查看](records/uiflow2/2026-12-19-issue137-ppp-active-false-hang/) |
 | 2026-12-19 | StackChan | #149 可选设备端音乐感应跳舞 | `PARTIAL`（首轮列出冲突/暂停/flash 等问题；follow-up `a4a5588` 验证重基、暂停接线、自检音乐 255/256、flash 实测 197.5 KiB，仍发现 mic tap 立体声交错与 lock 未提交；真机与完整闭环 `NOT RUN`） | [报告](records/stackchan/2026-12-19-pr-149-song-reactive-dance/README.md) |
