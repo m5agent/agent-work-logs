@@ -23,6 +23,7 @@ The rendered workbench passed the browser selection, clipboard and download chec
 - [PR #493 review fixes and validation](followups/2026-12-23-pr493-review-fixes/README.md)
 - [PR #493 live capture and clipboard follow-up](followups/2026-12-23-pr493-live-epoch-and-clipboard/README.md)
 - [PR #493 merge-conflict resolution](followups/2026-12-23-pr493-merge-main/README.md)
+- [PR #493 Device Service restart follow-up](followups/2026-12-23-pr493-restored-serial-epoch/README.md)
 
 ## Scope
 
