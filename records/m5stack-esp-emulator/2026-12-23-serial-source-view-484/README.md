@@ -25,6 +25,7 @@ The rendered workbench passed the browser selection, clipboard and download chec
 - [PR #493 merge-conflict resolution](followups/2026-12-23-pr493-merge-main/README.md)
 - [PR #493 Device Service restart follow-up](followups/2026-12-23-pr493-restored-serial-epoch/README.md)
 - [PR #493 serial recovery after a failed read](followups/2026-12-23-pr493-serial-retry/README.md)
+- [PR #493 multipage serial restore](followups/2026-12-23-pr493-multipage-restore/README.md)
 
 ## Scope
 

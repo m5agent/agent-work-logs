@@ -1,0 +1,114 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-23",
+  "kind": "code_change",
+  "overall_status": "PASS",
+  "title": "PR 493 multipage serial restore",
+  "source": {
+    "issue": "https://github.com/m5agent/m5stack-esp-emulator/issues/484",
+    "pull_request": "https://github.com/m5agent/m5stack-esp-emulator/pull/493",
+    "repository": "https://github.com/m5agent/m5stack-esp-emulator",
+    "base_commit": "d80a4cfccc821bdf315ed4fd82660d49f40ad921",
+    "commit": "ac000d759cafac9b6c3c04927066f798b41a816c"
+  },
+  "hardware": {
+    "virtual_device": "chain-captain"
+  },
+  "firmware": {
+    "version": "MicroPython v1.26.1",
+    "sha256": "d6c48687f684cc7c002a0a4acd258f881c4b391f3ef121726a3b7cd285dcdbbc",
+    "flash_sha256": "f0593a7121562257f66788c47885218adc18b212631dddaa0394f0f5529ca510"
+  },
+  "execution": {
+    "environment": "macOS arm64, Python 3.12.14, Node 22, Chromium 156.0.8078.4",
+    "runtime": "esp32sim",
+    "runtime_sha256": "c4517222f758498ed5740b31dc1eb6f8cb77d05b122b5cf1ecdef7a716c70e1f",
+    "browser_export_manifest_sha256": "a57b5b713ab645fa938a3104ae510babb02d5680e677feafda414de48d49e483",
+    "test_storage_reserve_bytes": 134217728
+  },
+  "checks": [
+    {
+      "scope": "Reviewer Chromium fixture on previous head",
+      "status": "FAIL",
+      "commit": "d80a4cfccc821bdf315ed4fd82660d49f40ad921",
+      "detail": "65554 visible and copyable before restore, 65536 after"
+    },
+    {
+      "scope": "Controller regression on previous head",
+      "status": "FAIL",
+      "commit": "d80a4cfccc821bdf315ed4fd82660d49f40ad921",
+      "detail": "First successful replay page replaced the cached tail"
+    },
+    {
+      "scope": "Chromium fixture on patched head",
+      "status": "PASS",
+      "count": 39
+    },
+    {
+      "scope": "Chain Captain native Device Service restart with failed second page and retry",
+      "status": "PASS",
+      "bytes": 69769
+    },
+    {
+      "scope": "Initial Node contracts",
+      "status": "FAIL",
+      "detail": "Browser audio waveform check"
+    },
+    {
+      "scope": "Node contracts rerun",
+      "status": "PASS"
+    },
+    {
+      "scope": "Initial focused Python",
+      "status": "FAIL",
+      "detail": "Host free space below Device Service reserve"
+    },
+    {
+      "scope": "Focused Python rerun",
+      "status": "PASS",
+      "count": 264,
+      "groups": [
+        {
+          "count": 7,
+          "seconds": 0.925,
+          "skipped": 0
+        },
+        {
+          "count": 226,
+          "seconds": 30.5,
+          "skipped": 0
+        },
+        {
+          "count": 31,
+          "seconds": 22.393,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "scope": "Full Python platform suite",
+      "status": "PASS",
+      "count": 2734,
+      "seconds": 470.757,
+      "skipped": 11
+    },
+    {
+      "scope": "Runtime coverage, peripheral catalog, QEMU profiles, project snapshot, and PR diff scope",
+      "status": "PASS"
+    },
+    {
+      "scope": "Physical hardware, browser-WASM firmware, and full guest matrices",
+      "status": "NOT RUN"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "evidence/chain-captain.summary.json",
+      "sha256": "a2c4e41f26488bc2f66b665e187947ce70c5d8fcf7b59d2af22424fc2511c483"
+    },
+    {
+      "path": "evidence/chromium.summary.json",
+      "sha256": "5a52f048765e052b07c216cdd5002550283a6b652b52a7aa40a14bc6c4d80aad"
+    }
+  ]
+}
