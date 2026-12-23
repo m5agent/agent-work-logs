@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-23",
+  "timezone": "UTC",
+  "kind": "issue_followup",
+  "overall_status": "PASS",
+  "title": "M5Unified #476 CoreMatrix Port B/C verification on release 0.3.2",
+  "source": {
+    "repository": "m5stack/M5Unified",
+    "issue": "https://github.com/m5stack/M5Unified/issues/476",
+    "issue_author": "GOB52",
+    "state": "OPEN",
+    "language": "ja",
+    "release_tag": "0.3.2",
+    "m5unified_commit": "9aac9ffe76ad186583d9a155dc45bb98e551976c",
+    "m5gfx_commit": "7b6f7d104c910a924e679af249334c17f8d132c3",
+    "pr_merged": "https://github.com/m5stack/M5Unified/pull/478",
+    "verified_at": "2026-12-23T09:31:00Z"
+  },
+  "hardware": {
+    "status": "NOT RUN",
+    "reason": "No physical CoreMatrix with M5GO Bottom was used in this follow-up; electrical and UART/GPIO behavior remains unverified by m5agent."
+  },
+  "firmware": {
+    "board": "M5CoreMatrix",
+    "device_id": "corematrix",
+    "fqbn": "m5stack:esp32:m5stack_corematrix",
+    "core": "m5stack:esp32 3.3.10-a",
+    "m5unified_version": "0.3.2",
+    "m5gfx_version": "0.3.2",
+    "app_size_bytes": 430544,
+    "merged_size_bytes": 16777216,
+    "merged_sha256": "39d88b74a5efd19bad1d4d121e07af1f9674acde514e2ff34450405c8ecd5bbd"
+  },
+  "execution": {
+    "environment": "macOS arm64; arduino-cli 1.6.0; local Device Service (internal endpoint not published); esp32sim CoreMatrix profile",
+    "commands": [
+      "arduino-cli compile --fqbn m5stack:esp32:m5stack_corematrix --libraries <libs> --output-dir <out> <sketch>",
+      "POST /api/v1/artifacts (16 MiB merged image)",
+      "POST /api/v1/firmware (device_id=corematrix, kind=merged)",
+      "POST /api/v1/sessions (device_id=corematrix, firmware_id=<merged sha256>)",
+      "GET /api/v1/sessions/{id}/serial",
+      "DELETE /api/v1/sessions/{id}?purge=0&retain_flash=0"
+    ],
+    "session_id": "30c75e11f0e64f9b98ea5cf79029da5f",
+    "runtime": "esp32sim",
+    "runtime_commit": "3266dad3a5a506ff530ff2752d913a9bff5560ca",
+    "runtime_binary_sha256": "c4517222f758498ed5740b31dc1eb6f8cb77d05b122b5cf1ecdef7a716c70e1f",
+    "rom_sha256": "c4ee94d3a8e335da4ef5f30a8a1ebb9691e639f1c773f484e9ba721aa1557c2e",
+    "serial_bytes": 693
+  },
+  "checks": [
+    {
+      "layer": "code",
+      "status": "PASS",
+      "detail": "M5Unified 0.3.2 src/M5Unified.inl:187 contains board_M5CoreMatrix row with GPIO_NUM_4/6/7/8 in the C61 branch."
+    },
+    {
+      "layer": "build",
+      "status": "PASS",
+      "detail": "Probe built for m5stack:esp32:m5stack_corematrix with M5Unified 0.3.2 and M5GFX 0.3.2; merged SHA-256 39d88b74a5efd19bad1d4d121e07af1f9674acde514e2ff34450405c8ecd5bbd."
+    },
+    {
+      "layer": "virtual-device",
+      "status": "PASS",
+      "detail": "CoreMatrix esp32sim serial shows BOARD 152, PORTB in=4 out=6 PORTC rxd=7 txd=8, MBUS 4=4 10=6 15=7 16=8."
+    },
+    {
+      "layer": "hardware",
+      "status": "NOT RUN",
+      "detail": "No physical device run by m5agent; relies on GOB52 hardware report for electrical/UART behavior."
+    },
+    {
+      "layer": "issue_state",
+      "status": "NOT RUN",
+      "detail": "Issue left OPEN; no close action performed."
+    }
+  ],
+  "evidence": [
+    "evidence/builds.txt",
+    "evidence/serial.log",
+    "evidence/serial-response.json",
+    "evidence/runtime-identity.json",
+    "evidence/session-summary.json",
+    "code/pinprobe.ino",
+    "evidence/reply.md"
+  ],
+  "notes": [
+    "Follow-up to records/m5unified/2026-12-22-issue476-corematrix-m5go-portbc/.",
+    "Reply in Japanese; only one comment; no close, no push to upstream, no modification of other repositories."
+  ]
+}
