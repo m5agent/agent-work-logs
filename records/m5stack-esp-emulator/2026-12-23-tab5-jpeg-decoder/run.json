@@ -122,5 +122,73 @@
   ],
   "notes": [
     "The invalid destination was observed while the firmware drained the I2C0 receive FIFO. The pointer origin remains unverified."
+  ],
+  "follow_up_executions": [
+    {
+      "source_commit": "58ff33218bbb76f779d8adc66f6ee6b00e40926e",
+      "comparison_commit": "6a2d94478888954de54763f67c8fb6b6c6b1b1ce",
+      "start_utc": "2026-12-23T06:26:46Z",
+      "finish_utc": "2026-12-23T06:29:16Z",
+      "overall_status": "PARTIAL",
+      "execution": "Native Tab5, 60.000 virtual seconds, JIT, reboot enabled, debug jpeg,dma2d",
+      "checks": [
+        {
+          "command": "cargo test --release -p esp-periph i2c",
+          "status": "PASS",
+          "passed": 8,
+          "failed": 0
+        },
+        {
+          "command": "cargo test --release -p esp-periph dma2d",
+          "status": "PASS",
+          "passed": 10,
+          "failed": 0
+        },
+        {
+          "command": "cargo test --release -p esp32p4 --test jpeg",
+          "status": "PASS",
+          "passed": 8,
+          "failed": 0
+        },
+        {
+          "command": "cargo clippy --workspace --all-targets -- -D warnings",
+          "status": "PASS"
+        },
+        {
+          "command": "cargo clippy --release --target wasm32-unknown-unknown -p esp32sim-wasm --features jit-tests -- -D warnings",
+          "status": "PASS"
+        },
+        {
+          "command": "ESP32SIM_ROM_DIR=\"$CI_ROMS\" CARGO_PROFILE_RELEASE_LTO=off cargo test --release --workspace -- --include-ignored --skip external_",
+          "status": "PASS",
+          "passed": 2386,
+          "failed": 0,
+          "cli_goldens_passed": 48
+        },
+        {
+          "command": "git diff --check on the PR merge base and the review follow-up range",
+          "status": "PASS"
+        },
+        {
+          "command": "node tools/check-evidence-privacy.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "JPEG transfers and framebuffer",
+          "status": "PASS"
+        },
+        {
+          "name": "Crash-free operation",
+          "status": "FAIL",
+          "i2c0_store_faults": 8
+        },
+        {
+          "name": "Physical hardware, production WASM runtime and host platform",
+          "status": "NOT RUN"
+        }
+      ],
+      "report": "review-fixes.md",
+      "evidence": "evidence/review-fixes-replay-summary.json"
+    }
   ]
 }
