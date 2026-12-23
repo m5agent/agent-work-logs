@@ -27,6 +27,8 @@ The rendered workbench passed the browser selection, clipboard and download chec
 - [PR #493 serial recovery after a failed read](followups/2026-12-23-pr493-serial-retry/README.md)
 - [PR #493 multipage serial restore](followups/2026-12-23-pr493-multipage-restore/README.md)
 
+- [PR #493 growing serial capture restore](followups/2026-12-23-pr493-growing-restore/README.md)
+
 ## Scope
 
 Physical hardware, a browser-WASM guest, and full guest matrices were NOT RUN. The workbench browser run used an HTTP fixture. The firmware execution used the native Device Service.
