@@ -49,3 +49,8 @@ ainyan03 の新コメントは、`#475` を含む M5Unified 0.3.2 での CoreP4X
 - `evidence/serial-ready.txt`：起動直後のシリアル
 - `evidence/touch-results.json`：タッチ注入点とシリアル応答
 - `evidence/session-summary-redacted.json`：実行環境とセッション概要
+
+## 已发布回复
+
+- <https://github.com/m5stack/M5Unified/issues/472#issuecomment-7987446414>（1 条，日文；Issue 仍 `OPEN`，未关闭、未 push 上游、未改他人仓库）
+- 回复中引用的公开记录：commit `ccd9a2c70124b57fe4df1ceb2791b120c0a9705d`；原文见 `evidence/reply.md`
