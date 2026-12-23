@@ -9,7 +9,8 @@
     "repository": "https://github.com/m5agent/esp32sim",
     "base_commit": "3266dad3a5a506ff530ff2752d913a9bff5560ca",
     "candidate_commit": "d8dea192e7a94e0ea34c6655d9b271b09eca1608",
-    "branch": "m5/fix-p4-jpeg"
+    "branch": "m5/fix-p4-jpeg",
+    "pull_request": "https://github.com/m5agent/esp32sim/pull/78"
   },
   "hardware": {
     "lane": "virtual-device validation",
@@ -77,11 +78,47 @@
     {
       "name": "joint execution with separate Tab5 display patches",
       "status": "NOT RUN"
+    },
+    {
+      "name": "release workspace regression with LTO disabled",
+      "status": "PASS",
+      "passed": 2379,
+      "cli_goldens_passed": 48
+    },
+    {
+      "name": "P4 WASM smoke",
+      "status": "PASS",
+      "profiles": [
+        "p4-hello",
+        "p4-c6-hosted",
+        "p4-lcd35-synth"
+      ]
+    },
+    {
+      "name": "native hello timing controls",
+      "status": "PASS",
+      "matching_instruction_counts": true
+    },
+    {
+      "name": "host platform suite initial run",
+      "status": "FAIL",
+      "count": 2605,
+      "failures": 6,
+      "errors": 6,
+      "skips": 57,
+      "cause": "LittleFS module missing and Node CLI option unavailable"
+    },
+    {
+      "name": "host platform affected-module retry",
+      "status": "PASS",
+      "passed": 101
     }
   ],
   "evidence": [
     "evidence/model-tests-summary.txt",
-    "evidence/replay-summary.json"
+    "evidence/replay-summary.json",
+    "evidence/hello-benchmark-summary.json",
+    "verification.md"
   ],
   "notes": [
     "The invalid destination was observed while the firmware drained the I2C0 receive FIFO. The pointer origin remains unverified."

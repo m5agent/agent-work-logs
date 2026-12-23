@@ -18,3 +18,22 @@ The S3, C3, C6 and P4 hello demos each ran for 30 virtual seconds on both native
 ## Platform preflight
 
 The host platform checkout ran 2,605 Python tests. The initial run recorded 6 failures and 6 errors from a missing LittleFS verifier and the default Node version's rejection of `--experimental-default-type=module`. A targeted retry using LittleFS 0.19.0 and Node 22.23.5 passed all 101 tests in the five affected modules. Runtime coverage, the peripheral catalog, QEMU profiles and the generated project snapshot all passed their check commands.
+
+## Rust workspace regression
+
+The release workspace suite passed 2,379 tests with zero failures, including all 48 selected CLI golden cases. Cargo used two build jobs, two test threads and disabled LTO for this broad run. The exact firmware replay and hello controls used the default release build settings.
+
+```sh
+CARGO_BUILD_JOBS=2 CARGO_PROFILE_RELEASE_LTO=off RUST_TEST_THREADS=2 \
+  ESP32SIM_ROM_DIR="$CI_ROMS" cargo test --release --workspace -- --include-ignored --skip external_
+```
+
+## P4 WASM smoke
+
+The production WASM build completed at 7,905,629 bytes and passed the section check. The Node smoke runner passed the JIT handoff check and `p4-hello`, `p4-c6-hosted` and `p4-lcd35-synth`. The LCD35 case emitted 296 binary frames. The exact Breezy Island replay was native.
+
+```sh
+CARGO_BUILD_JOBS=2 tools/wasm-build.sh
+node tools/check-wasm-sections.mjs web/wasm/esp32sim.wasm
+ESP32SIM_ROM_DIR="$CI_ROMS" node tools/wasm-test.mjs p4-hello p4-c6-hosted p4-lcd35-synth
+```
