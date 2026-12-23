@@ -189,6 +189,106 @@
       ],
       "report": "review-fixes.md",
       "evidence": "evidence/review-fixes-replay-summary.json"
+    },
+    {
+      "source": {
+        "repository": "m5agent/esp32sim",
+        "base_commit": "f65983c20c3f57462ffbd8cf608a04be6b391872",
+        "candidate_commit": "edec1bcdfefd2c1b6d504a61868112931b49ba78",
+        "pull_request": 78
+      },
+      "execution": {
+        "fixture": "bus::tests::dma2d_m2m_keeps_completed_data_when_a_later_tx_descriptor_faults",
+        "guest_firmware": "MMIO model fixture uses synthetic descriptors",
+        "platform": "macOS ARM64",
+        "rust": "1.100.1",
+        "cargo_build_jobs": 2,
+        "rust_test_threads": 2,
+        "cargo_profile_release_lto": "off",
+        "focused_p4_test_binary_sha256": "15795c7d2a714a604568e4737ffeb04a00e5e056050a8cd7d290881c00627cec"
+      },
+      "checks": [
+        {
+          "name": "Baseline MMIO regression",
+          "status": "FAIL",
+          "destination": "0xdeadbeef",
+          "expected_destination": "0x11223344"
+        },
+        {
+          "name": "Updated MMIO regression",
+          "status": "PASS",
+          "destination": "0x11223344",
+          "tx_raw": "0x7",
+          "rx_raw": "0x0",
+          "rx_dw0": "0x80000004",
+          "tx_irq": true,
+          "rx_irq": false
+        },
+        {
+          "name": "RX2 routing fixture during implementation",
+          "status": "FAIL",
+          "reason": "The original fixture expected RX error from an invalid TX descriptor. It was updated to supply a valid TX descriptor and a CPU-owned RX descriptor."
+        },
+        {
+          "command": "cargo test --locked --release -p esp-periph dma2d",
+          "status": "PASS",
+          "passed": 10,
+          "failed": 0
+        },
+        {
+          "command": "cargo test --locked --release -p esp-periph i2c",
+          "status": "PASS",
+          "passed": 8,
+          "failed": 0
+        },
+        {
+          "command": "cargo test --locked --release -p esp32p4 --test jpeg",
+          "status": "PASS",
+          "passed": 9,
+          "failed": 0
+        },
+        {
+          "command": "cargo test --locked --release -p esp32p4 --lib dma2d",
+          "status": "PASS",
+          "passed": 4,
+          "failed": 0
+        },
+        {
+          "command": "cargo test --locked --release -p esp32s31 --lib dma2d",
+          "status": "PASS",
+          "passed": 1,
+          "failed": 0
+        },
+        {
+          "command": "cargo clippy --locked --workspace --all-targets -- -D warnings",
+          "status": "PASS"
+        },
+        {
+          "command": "cargo clippy --locked --release --target wasm32-unknown-unknown -p esp32sim-wasm --features jit-tests -- -D warnings",
+          "status": "PASS"
+        },
+        {
+          "command": "ESP32SIM_ROM_DIR=\"$CI_ROMS\" cargo test --locked --release --workspace -- --include-ignored --skip external_",
+          "status": "PASS",
+          "passed": 2388,
+          "failed": 0,
+          "cli_goldens_passed": 48
+        },
+        {
+          "command": "git diff --check on worktree, follow-up commit and PR range",
+          "status": "PASS"
+        },
+        {
+          "command": "node tools/check-evidence-privacy.mjs",
+          "status": "PASS"
+        },
+        {
+          "name": "Tab5 application replay, physical hardware, production WASM runtime smoke and host platform suite",
+          "status": "NOT RUN"
+        }
+      ],
+      "report": "dma2d-tx-successor-fault.md",
+      "evidence": "evidence/dma2d-tx-successor-fault-summary.json"
     }
   ]
 }
