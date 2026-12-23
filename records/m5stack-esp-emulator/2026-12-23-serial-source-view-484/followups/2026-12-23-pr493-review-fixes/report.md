@@ -14,13 +14,16 @@ The isolated Device Service ran stock MicroPython v1.26.1 on Chain Captain using
 
 ## Host contract attempts
 
-The first Node contract run stopped with an unhandled `AbortError` during the QEMU adapter teardown fixture. The fixture passed standalone, then the second full run stopped at its Unit-state assertion with a `null` observation. The follow-up commit does not change the QEMU runtime or its fixture. The serial controller contract passed standalone.
+The first Node contract run stopped with an unhandled `AbortError` during the QEMU adapter teardown fixture. The fixture passed standalone, then the second full run stopped at its Unit-state assertion with a `null` observation. The third run stopped at the Chromium PWM audio waveform assertion. The fourth run completed the chained tests through `FALLBACK_STYLES_PASS 6 devices`. Its outer shell rejected the exit-status assignment after npm completed. The fifth run used the same npm command directly and exited zero. The serial controller contract also passed standalone.
+
+The 57 focused Python tests passed. The full Python suite reported `Ran 2720 tests` and `OK (skipped=11)`. The four repository validators and PR scope check passed.
 
 ## Reproduction
 
 Use Node 22.23.5, Python 3.12.14 and Chromium. Set the native runtime and firmware inputs to the files matching the hashes in the evidence summary. Run from the platform checkout at the fixed commit.
 
 ```sh
+npm ci --prefix platform/tests
 python3 platform/tools/build_public_site.py --base-path /showcase/ --output "$SITE"
 M5_PUBLIC_SITE="$SITE" npm --prefix platform/tests test
 npm --prefix platform/tests run test:contracts
