@@ -1,0 +1,24 @@
+Build command (from scratch checkouts of PR head 1fe4e90 and base 2df4bfb):
+  arduino-cli compile --fqbn esp32:esp32:m5stack_dial --library <M5GFX checkout> --warnings none --build-path <dir> --output-dir <out> code/m5gfx_ledc_reinit.ino
+Result:
+  PR head: sketch uses 425831 bytes flash (32%), 23348 bytes RAM (7%); exit 0
+  Base:    sketch uses 425779 bytes flash (32%), 23348 bytes RAM (7%); exit 0
+Merged images:
+  head: 4194304 bytes sha256 03ece4530e1fbf10f3c1503f844f5fc29bf07222ee0c417b0fb5f9cd94440a3d
+  base: 4194304 bytes sha256 dd13585d00759addfee39de9822c0a7155542d3926a75620021df6b5234694da
+Device Service sessions (dial profile, esp32sim):
+  head session: 5440ac3a2c134864bb9c2e6c4a107eb6 - running, ready marker seen, frame drawn, stopped
+  base session: a6543b7be8404e01a165010e4f576aa1 - running, ready marker seen, frame drawn, stopped
+Serial observations:
+  head: display.init=1 board=12; after_display_init freq=44053 duty=255 func_sel=73 bus=10;
+        direct Light_PWM re-init 44100/20000/1200 all ok=1 with freq=44053/20000/1200,
+        duty=257, func_sel=73, bus=10; brightness=0 init ok=1 (ledcReadFreq=0 because duty=0);
+        restore 44100 ok=1 freq=44053 duty=257.
+  base: display.init=1 board=12; after_display_init freq=44053 duty=255 func_sel=73 bus=10;
+        direct Light_PWM re-init 44100/20000/1200 all ok=0, freq stuck 44053, duty 257,
+        func_sel=256 (SIG_GPIO_OUT_IDX), bus=10.
+Frames:
+  head: 240x240 PNG sha256 ddfd3b2f80e2cbe363ef4f76396a7eb4d9ce06fe96abf433d5c7659683f05533,
+        blue background with "M5GFX #475 REINIT".
+  base: 240x240 PNG sha256 4bf6fb04707daaa254f0d27219adbb5bfb282a2f495e0bf528cb7ee3efde5832,
+        all-black frame after failed re-init.

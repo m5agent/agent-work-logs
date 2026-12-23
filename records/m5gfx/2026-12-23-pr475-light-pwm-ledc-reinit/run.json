@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-23",
+  "kind": "pr_review",
+  "overall_status": "PARTIAL",
+  "title": "M5GFX #475: detach existing LEDC before re-attaching in Light_PWM::init() on Arduino 3.x+",
+  "source": {
+    "pull_request": "https://github.com/m5stack/M5GFX/pull/475",
+    "repository": "m5stack/M5GFX",
+    "base_commit": "2df4bfb927623d36b35537256c94d36ef9223fda",
+    "head_commit": "1fe4e90110d059cd3d0f389bc89fb56367f9d17c"
+  },
+  "hardware": {},
+  "firmware": {
+    "head_merged_sha256": "03ece4530e1fbf10f3c1503f844f5fc29bf07222ee0c417b0fb5f9cd94440a3d",
+    "base_merged_sha256": "dd13585d00759addfee39de9822c0a7155542d3926a75620021df6b5234694da"
+  },
+  "execution": {
+    "environment": "macOS arm64; arduino-cli 1.6.0; Arduino-ESP32 3.3.13 esp32:esp32:m5stack_dial; Device Service dial profile (esp32sim, m5stack-dial, 240x240 GC9A01, partial/display)",
+    "session_id_head": "5440ac3a2c134864bb9c2e6c4a107eb6",
+    "session_id_base": "a6543b7be8404e01a165010e4f576aa1"
+  },
+  "checks": [
+    {
+      "id": "diff-scope",
+      "status": "PASS",
+      "detail": "Only src/lgfx/v1/platforms/esp32/Light_PWM.inl (+33/-3); Arduino >=3.0.0 uses periman check + detach/re-attach, pre-3.x macro signature updated, ESP-IDF path unchanged"
+    },
+    {
+      "id": "code-correctness",
+      "status": "PASS",
+      "detail": "off_duty matches setBrightness invert formula; periman guard avoids initial spurious detach error; no other LGFX_LEDCINIT call sites affected"
+    },
+    {
+      "id": "build-head-base",
+      "status": "PASS",
+      "detail": "Arduino-ESP32 3.3.13 m5stack_dial probe builds for head and base; merged images 4 MiB"
+    },
+    {
+      "id": "virtual-device-reinit",
+      "status": "PASS",
+      "detail": "esp32sim dial: base re-init at 44100/20000/1200 returns ok=0, func_sel=256, freq stuck 44053; head returns ok=1, freq=44053/20000/1200, duty=257, func_sel=73"
+    },
+    {
+      "id": "virtual-device-frame",
+      "status": "PARTIAL",
+      "detail": "head 240x240 frame normal blue with text; base frame all-black after failed re-init; no analog brightness/glitch modeling"
+    },
+    {
+      "id": "pr-ci",
+      "status": "PASS",
+      "detail": "gh pr checks 475 all pass (Arduino 2.0.17/3.1.3/3.3.13/4.0.0, ESP-IDF 5.1.6-6.0.2, translation unit consistency)"
+    },
+    {
+      "id": "hardware-validation",
+      "status": "NOT RUN",
+      "detail": "No M5Dial hardware attached locally; brightness, transient glitch waveform and cross-board checks not measured"
+    }
+  ],
+  "evidence": [
+    "evidence/head-serial.log",
+    "evidence/base-serial.log",
+    "evidence/head-frame.png",
+    "evidence/base-frame.png",
+    "evidence/head-session-summary.json",
+    "evidence/base-session-summary.json",
+    "evidence/build-summary.txt",
+    "evidence/environment.txt",
+    "patches/0001-light-pwm-ledc-reinit.patch",
+    "code/m5gfx_ledc_reinit.ino"
+  ],
+  "notes": [
+    "PR left OPEN; one English comment posted; no close, no push to upstream, no changes to m5stack/M5GFX.",
+    "Reviewed read-only; evidence is virtual-device validation on the dial profile plus build verification.",
+    "Record references public repository links only; no local paths, internal endpoints, credentials or device identifiers."
+  ]
+}
