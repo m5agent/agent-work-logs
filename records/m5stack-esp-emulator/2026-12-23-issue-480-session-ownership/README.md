@@ -17,5 +17,6 @@ exported evidence and stopped the guest. The worker reported zero active leases.
 - [Virtual-device summary](evidence/native-summary.json)
 - [Reproduction runner](code/check.py)
 - [Final platform verification and pull request](follow-up.md)
+- [PR #492 review fixes and rerun](followups/2026-12-23-pr492-review-fixes/README.md)
 
 Physical hardware, browser WASM and the complete guest matrix were **NOT RUN**.
