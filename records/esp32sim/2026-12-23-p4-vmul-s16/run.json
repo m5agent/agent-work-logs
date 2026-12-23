@@ -1,0 +1,151 @@
+{
+  "schema_version": 1,
+  "kind": "code_change",
+  "date": "2026-12-23",
+  "overall_status": "PASS",
+  "title": "ESP32-P4 PIE v2.2 signed vector multiply and add",
+  "source": {
+    "issue": "https://github.com/m5agent/m5stack-esp-emulator/issues/474",
+    "repository": "https://github.com/m5agent/esp32sim",
+    "base_commit": "ee5179a690272eb9a785bd732a64aa4a861a5f42",
+    "head_commit": "ef68a43ae4baae008d5a18df343887c3148e835a"
+  },
+  "hardware": {
+    "validation": "virtual-device validation",
+    "devices": [
+      "m5stack-corep4x",
+      "m5stack-tab5"
+    ]
+  },
+  "firmware": {
+    "glassland3d": {
+      "sha256": "fe43f09cd65fd2445a6d52e3b0b30c2b203dcc3f12a68e699843c47592451199",
+      "bytes": 790592
+    },
+    "corep4x-1210": {
+      "sha256": "b48506ca087aef60db0a2420955d746bf82a68b881862cd9687e9d40494236f8",
+      "bytes": 16777216
+    },
+    "corep4x-1213": {
+      "sha256": "c6891593fb8c1f2871ff3bf5e0646c57242bf0c4f1ca5b14ea4a68732490846d",
+      "bytes": 16777216
+    },
+    "tab5-1210": {
+      "sha256": "dd41c81ffab19c642d1680d72854c67e4632051f355b0f93670240954cd1d4d8",
+      "bytes": 16777216
+    },
+    "tab5-1213": {
+      "sha256": "4a3df4bb891b5a95c564a9e3291c9b75b9477d52b74dcf3d4765b3fcb213ecd3",
+      "bytes": 16777216
+    }
+  },
+  "execution": {
+    "environment": "Native esp32sim CLI on Apple Silicon, Rust stable 1.100.1.",
+    "cli_args": "--boot rom --console both --max-seconds 5 --psram-mb 32 --no-dump --tft-png frame.png",
+    "modes": [
+      "jit",
+      "no-jit"
+    ],
+    "roms": {
+      "esp32p4_rev300_rom.elf": "90e723f71fe4701adee7e40bfab6971d8ecf5e356f4d5a81e77743248abc3a97",
+      "esp32p4_rev0_rom.elf": "948f2c7d108d04a9c3a982f9c1c498fb17f2c4a68abc51f87782592034d7ce44"
+    }
+  },
+  "checks": [
+    {
+      "check": "Glassland3D baseline",
+      "status": "FAIL",
+      "detail": "Illegal instruction at 0x48045d66 / 0x8bc79a1f in both modes"
+    },
+    {
+      "check": "Glassland3D multiply-only",
+      "status": "FAIL",
+      "detail": "Next illegal instruction at 0x48045d6a / 0x9ac7231b in both modes"
+    },
+    {
+      "check": "Glassland3D first scene",
+      "status": "PASS",
+      "detail": "Both modes, matching 480x480 PNG, 230400 non-black, 275 DSI scans"
+    },
+    {
+      "check": "TulipCC 4 firmware images x 2 modes",
+      "status": "PASS"
+    },
+    {
+      "check": "Xespv2p2 multiply encoding",
+      "status": "PASS",
+      "combinations": 8192
+    },
+    {
+      "check": "Xespv2p2 add encoding",
+      "status": "PASS",
+      "combinations": 1024
+    },
+    {
+      "check": "Espressif esp-emu instruction oracle",
+      "status": "PARTIAL",
+      "detail": "Default saturating/dynamic form corroborated. Explicit FLOOR encoding traps in the vendor emulator."
+    },
+    {
+      "check": "release CLI build",
+      "status": "PASS"
+    },
+    {
+      "check": "git diff --check, PR scope and tracked evidence privacy",
+      "status": "PASS"
+    },
+    {
+      "check": "rv32-final",
+      "status": "PASS",
+      "passed": 118,
+      "failed": 0,
+      "ignored": 2,
+      "filtered_out": 0
+    },
+    {
+      "check": "rv32-clippy",
+      "status": "PASS"
+    },
+    {
+      "check": "workspace-clippy",
+      "status": "PASS"
+    },
+    {
+      "check": "wasm-clippy",
+      "status": "PASS"
+    },
+    {
+      "check": "workspace-tests",
+      "status": "PASS",
+      "passed": 2408,
+      "failed": 0,
+      "ignored": 0,
+      "filtered_out": 38
+    },
+    {
+      "check": "physical hardware",
+      "status": "NOT RUN",
+      "detail": "Native virtual-device validation was the target."
+    },
+    {
+      "check": "browser WASM firmware replay",
+      "status": "NOT RUN",
+      "detail": "Native firmware replay was the target. WASM Clippy ran separately."
+    },
+    {
+      "check": "post-boot interaction",
+      "status": "NOT RUN",
+      "detail": "Acceptance was first frame and console prompt."
+    },
+    {
+      "check": "external developer-input objdump suites",
+      "status": "NOT RUN",
+      "detail": "Excluded by the repository CI command. The checked-in toolchain corpus ran."
+    }
+  ],
+  "evidence": [
+    "evidence/replays-summary.json",
+    "code/replay.py",
+    "code/vmul-s16.S"
+  ]
+}
