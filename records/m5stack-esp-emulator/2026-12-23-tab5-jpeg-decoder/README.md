@@ -17,3 +17,4 @@ Breezy Island Holiday v4.1.0 completed two JPEG decodes and showed a nonblack co
 - [PR #78 review fixes and 60-second replay](review-fixes.md)
 - [DMA2D descriptor re-review and final validation](dma2d-rereview.md)
 - [DMA2D TX successor fault reproduction and fix](dma2d-tx-successor-fault.md)
+- [DMA2D whole-pixel writeback on TX descriptor fault](dma2d-whole-pixel-writeback.md)

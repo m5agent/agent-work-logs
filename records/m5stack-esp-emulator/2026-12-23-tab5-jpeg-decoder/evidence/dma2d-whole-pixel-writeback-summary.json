@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "source": {
+    "repository": "m5agent/esp32sim",
+    "base_commit": "edec1bcdfefd2c1b6d504a61868112931b49ba78",
+    "candidate_commit": "241bb4303fc5bc092f3e531b04f5d3724abffb7f",
+    "pull_request": 78
+  },
+  "execution": {
+    "fixture": "bus::tests::dma2d_m2m_keeps_whole_pixels_when_a_later_tx_descriptor_faults",
+    "guest_firmware": "Synthetic descriptors through the ESP32-P4 rev 1.0 MMIO bus",
+    "platform": "macOS ARM64",
+    "rust": "1.100.1",
+    "cargo_build_jobs": 2,
+    "rust_test_threads": 2,
+    "cargo_profile_release_lto": "off",
+    "focused_p4_test_binary_sha256": "5762a0eb58b4899573af1d20620053c67c3d6554638d1e7d5d2179953dad5306"
+  },
+  "checks": [
+    {
+      "name": "RGB888 MMIO regression on base",
+      "status": "FAIL",
+      "tx_raw": "0x7",
+      "rx_raw": "0x8",
+      "destination": [
+        "0xdeadbeef",
+        "0xdeadbeef",
+        "0xdeadbeef"
+      ]
+    },
+    {
+      "name": "RGB888 MMIO regression on candidate",
+      "status": "PASS",
+      "tx_raw": "0x7",
+      "rx_raw": "0x0",
+      "rx_dw0": "0x80000010",
+      "destination": [
+        "0x11223344",
+        "0xdead7788",
+        "0xdeadbeef"
+      ]
+    },
+    {
+      "name": "16-bit byte-swapping MMIO regression on candidate",
+      "status": "PASS",
+      "tx_raw": "0x7",
+      "rx_raw": "0x0",
+      "rx_dw0": "0x80000010",
+      "destination": [
+        "0x22114433",
+        "0xdead8877",
+        "0xdeadbeef"
+      ]
+    },
+    {
+      "name": "RGB888 and 16-bit owner-check-disabled controls",
+      "status": "PASS",
+      "tx_raw": "0xb",
+      "rx_raw": "0x3",
+      "rx_dw0": "0x40030010"
+    },
+    {
+      "command": "cargo test --locked --release -p esp32p4 --lib dma2d",
+      "status": "PASS",
+      "passed": 5,
+      "failed": 0
+    },
+    {
+      "command": "cargo test --locked --release -p esp32p4 --test jpeg",
+      "status": "PASS",
+      "passed": 9,
+      "failed": 0
+    },
+    {
+      "command": "cargo test --locked --release -p esp-periph --lib dma2d",
+      "status": "PASS",
+      "passed": 10,
+      "failed": 0
+    },
+    {
+      "command": "cargo test --locked --release -p esp-periph --lib i2c",
+      "status": "PASS",
+      "passed": 8,
+      "failed": 0
+    },
+    {
+      "command": "cargo test --locked --release -p esp32s31 --lib dma2d",
+      "status": "PASS",
+      "passed": 1,
+      "failed": 0
+    },
+    {
+      "command": "ESP32SIM_ROM_DIR=\"$CI_ROMS\" cargo test --locked --release --workspace -- --include-ignored --skip external_",
+      "status": "PASS",
+      "passed": 2389,
+      "failed": 0
+    },
+    {
+      "command": "cargo clippy --locked --workspace --all-targets -- -D warnings",
+      "status": "PASS"
+    },
+    {
+      "command": "cargo clippy --locked --release --target wasm32-unknown-unknown -p esp32sim-wasm --features jit-tests -- -D warnings",
+      "status": "PASS"
+    },
+    {
+      "command": "node tools/check-evidence-privacy.mjs",
+      "status": "PASS"
+    },
+    {
+      "command": "git diff --check",
+      "status": "PASS",
+      "scope": "worktree, follow-up commit and PR range"
+    },
+    {
+      "name": "Exact Tab5 application replay, physical hardware, production WASM runtime and host platform suite",
+      "status": "NOT RUN"
+    }
+  ],
+  "report": "dma2d-whole-pixel-writeback.md",
+  "evidence": "evidence/dma2d-whole-pixel-writeback-summary.json"
+}
