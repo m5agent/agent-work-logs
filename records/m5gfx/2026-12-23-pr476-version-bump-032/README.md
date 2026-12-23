@@ -47,6 +47,11 @@ head 的 CI 37/37 全部通过。
 - `evidence/environment.txt`：工具链版本
 - `code/m5gfx476_sketch.ino`：最小构建 sketch
 
+## 已发布回复
+
+- <https://github.com/m5stack/M5GFX/pull/476#issuecomment-7985055196>
+  （1 条，英文；PR 仍 OPEN，未 close、未 push、未改他人仓库）
+
 ## 未覆盖项
 
 - `hardware validation` / `virtual-device validation`：`NOT RUN`（不适用）。本 PR 只改四处
