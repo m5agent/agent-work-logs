@@ -12,6 +12,7 @@
 - [Run metadata and coverage](run.json)
 - [Ten baseline and ten candidate firmware runs](evidence/firmware-replay-summary.json)
 - [Rust, Clippy, assembler, and source check summary](evidence/test-summary.json)
+- [PR #83 CFG readback correction](pr83-cfg-follow-up.md)
 
 ## Remaining coverage
 
