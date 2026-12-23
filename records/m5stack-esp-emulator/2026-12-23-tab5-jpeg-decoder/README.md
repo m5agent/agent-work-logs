@@ -12,3 +12,5 @@ Breezy Island Holiday v4.1.0 completed two JPEG decodes and showed a nonblack co
 - [Report and reproduction](report.md)
 - [Structured run](run.json)
 - [Execution summary](evidence/replay-summary.json)
+
+- [Additional verification](verification.md)
