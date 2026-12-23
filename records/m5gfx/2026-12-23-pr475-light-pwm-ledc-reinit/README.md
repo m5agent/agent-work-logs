@@ -35,6 +35,7 @@
 - `evidence/build-summary.txt`、`evidence/environment.txt`：构建、镜像 SHA-256 与环境摘要。
 - `patches/0001-light-pwm-ledc-reinit.patch`：PR diff（已对 base `2df4bfb` 通过 `git apply --check`）。
 - `code/m5gfx_ledc_reinit.ino`：最小复现 sketch。
+- 已发布回复：<https://github.com/m5stack/M5GFX/pull/475#issuecomment-7974142568>（1 条，英文；PR 仍 OPEN，未 close、未 push 上游）。
 
 ## 文件
 
