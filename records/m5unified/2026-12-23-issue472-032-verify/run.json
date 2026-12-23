@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-23",
+  "timezone": "UTC",
+  "kind": "issue_followup",
+  "overall_status": "PASS",
+  "title": "M5Unified #472 CoreP4X touch buttons verification on release 0.3.2",
+  "source": {
+    "repository": "m5stack/M5Unified",
+    "issue": "https://github.com/m5stack/M5Unified/issues/472",
+    "issue_author": "GOB52",
+    "state": "OPEN",
+    "language": "ja",
+    "release_tag": "0.3.2",
+    "m5unified_commit": "9aac9ffe76ad186583d9a155dc45bb98e551976c",
+    "m5gfx_commit": "7b6f7d104c910a924e679af249334c17f8d132c3",
+    "pr_merged": "https://github.com/m5stack/M5Unified/pull/475",
+    "verified_at": "2026-12-23T09:33:00Z"
+  },
+  "hardware": {
+    "status": "NOT RUN",
+    "reason": "No physical CoreP4X was used in this follow-up; physical touch direction and boundary rely on the maintainer's hardware report."
+  },
+  "firmware": {
+    "board": "M5CoreP4X",
+    "device_id": "corep4x",
+    "fqbn": "m5stack:esp32:m5stack_corep4x",
+    "core": "m5stack:esp32 3.3.10-a",
+    "m5unified_version": "0.3.2",
+    "m5gfx_version": "0.3.2",
+    "app_size_bytes": 536146,
+    "merged_size_bytes": 16777216,
+    "merged_sha256": "4c26533732164b71065da4c2c9bf1ba4a1185f404f69a1266c5882277e70de85"
+  },
+  "execution": {
+    "environment": "macOS arm64; arduino-cli 1.6.0; local Device Service (internal endpoint not published); esp32sim CoreP4X profile",
+    "commands": [
+      "arduino-cli compile --fqbn m5stack:esp32:m5stack_corep4x --libraries <libs> --output-dir <out> <sketch>",
+      "POST /api/v1/artifacts (16 MiB merged image)",
+      "POST /api/v1/firmware/import (device_id=corep4x)",
+      "POST /api/v1/sessions (device_id=corep4x, runtime=esp32sim, ready_marker=READY)",
+      "POST /api/v1/sessions/{id}/input (kind=touch, down/up at display coordinates)",
+      "GET /api/v1/sessions/{id}/serial",
+      "POST /api/v1/sessions/{id}/stop"
+    ],
+    "session_id": "9ceaff51be7c4319b0e379fc169b35b3",
+    "runtime": "esp32sim",
+    "runtime_commit": "3266dad3a5a506ff530ff2752d913a9bff5560ca",
+    "runtime_binary_sha256": "aa9274b8175f7053752f9112a653c6f0041353887ab48625002f6a8aa6fd1eef",
+    "board": "m5stack-corep4x",
+    "flash_bytes": 16777216,
+    "psram_bytes": 33554432
+  },
+  "checks": [
+    {
+      "layer": "code",
+      "status": "PASS",
+      "detail": "M5Unified 0.3.2 src/M5Unified.inl:3065-3069 adds board_M5CoreP4X tb_w=480/tb_y=480/tb_k=409; lines 3453-3455 add height=480 to setTouchButtonHeightByRatio()."
+    },
+    {
+      "layer": "build",
+      "status": "PASS",
+      "detail": "Probe built for m5stack:esp32:m5stack_corep4x with M5Unified 0.3.2 and M5GFX 0.3.2; merged SHA-256 4c26533732164b71065da4c2c9bf1ba4a1185f404f69a1266c5882277e70de85."
+    },
+    {
+      "layer": "virtual-device",
+      "status": "PASS",
+      "detail": "CoreP4X esp32sim serial shows BOARD 31, DISP 480 x 480, TOUCH 1, BTNH 120. Upper/center touches do not trigger buttons; bottom y=400 at x=80/240/400 triggers BtnA/BtnB/BtnC and releases to 0. Raw y increases toward the bottom."
+    },
+    {
+      "layer": "hardware",
+      "status": "NOT RUN",
+      "detail": "No physical CoreP4X run by m5agent; relies on the maintainer hardware confirmation."
+    },
+    {
+      "layer": "issue_state",
+      "status": "NOT RUN",
+      "detail": "Issue left OPEN; m5agent does not close external issues."
+    }
+  ],
+  "evidence": [
+    "evidence/builds.txt",
+    "evidence/source-facts.txt",
+    "evidence/serial-ready.txt",
+    "evidence/touch-results.json",
+    "evidence/session-summary-redacted.json",
+    "code/touchbtn.ino"
+  ],
+  "notes": [
+    "Follow-up to records/m5unified/2026-12-21-issue472-corep4x-touch-buttons/ and records/m5unified/2026-12-22-pr-475-corep4x-touch-buttons/.",
+    "Reply in Japanese; only one comment; no close, no upstream push, no modification of other repositories.",
+    "Virtual test validates the release 0.3.2 M5Unified touch-button mapping path; physical touch hardware is not claimed."
+  ]
+}

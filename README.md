@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [M5Unified #472 0.3.2 リリース後の CoreP4X 画面内タッチボタン確認](records/m5unified/2026-12-23-issue472-032-verify/README.md)
 - [ESP32-P4 signed vector arithmetic and PR #84 review fixes](records/esp32sim/2026-12-23-p4-vmul-s16/README.md)
 - [ESP32-P4 PIE decoder verification](records/esp32sim/2026-12-23-p4-pie-decoder/README.md)
 - [M5Unified #476 0.3.2 リリース後の CoreMatrix Port B/C 確認](records/m5unified/2026-12-23-issue476-032-verify/README.md)
