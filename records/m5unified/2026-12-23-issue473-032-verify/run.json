@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-23",
+  "kind": "issue_followup",
+  "overall_status": "PARTIAL",
+  "title": "M5Unified #473 M5Dial backlight drive capability verification on 0.3.2",
+  "source": {
+    "repository": "m5stack/M5Unified",
+    "issue": "https://github.com/m5stack/M5Unified/issues/473",
+    "state": "OPEN",
+    "language": "ja",
+    "release_tag": "0.3.2",
+    "m5gfx_commit": "7b6f7d104c910a924e679af249334c17f8d132c3",
+    "m5unified_commit": "9aac9ffe76ad186583d9a155dc45bb98e551976c",
+    "related_pr": "https://github.com/m5stack/M5GFX/pull/474"
+  },
+  "hardware": {
+    "status": "NOT RUN",
+    "reason": "No physical M5Dial was used; electrical NACK suppression, luminance and low-brightness turn-on remain unmeasured by m5agent."
+  },
+  "firmware": {
+    "board": "M5Dial",
+    "device_id": "dial",
+    "fqbn": "esp32:esp32:m5stack_dial",
+    "core": "esp32:esp32 3.3.13",
+    "m5gfx_version": "0.3.2",
+    "m5unified_version": "0.3.2",
+    "m5gfx_probe": {
+      "app_size_bytes": 425215,
+      "merged_size_bytes": 4194304,
+      "merged_sha256": "580275e3e8534bff821f74d1221054c4b406920ce8dec1fb1c59fe4b6f3d2a4a",
+      "session_id": "7633f3466b024578a5ecdc4381ff6863",
+      "frame_sha256": "588710d959ae6957dd0bce6c1367d97d4121e41c9eda9f8d659f8091531f884d"
+    },
+    "m5unified_probe": {
+      "app_size_bytes": 509375,
+      "merged_size_bytes": 4194304,
+      "merged_sha256": "68ff4ed07325d26b3f3d111dfc9d97a1c24230c6939cf3676fbd859e224f8b8b",
+      "session_id": "6fdc411c4318440eb9d768497d69f11e",
+      "frame_sha256": "7591589e4755d2cd45edfa2f8a7d30a5e67779179d2518ae1b6d5efa4c868424"
+    }
+  },
+  "execution": {
+    "environment": "macOS arm64; arduino-cli 1.6.0; local Device Service dial profile (esp32sim, m5stack-dial, 240x240 GC9A01)",
+    "runtime": "esp32sim",
+    "runtime_commit": "3266dad3a5a506ff530ff2752d913a9bff5560ca",
+    "runtime_binary_sha256": "c4517222f758498ed5740b31dc1eb6f8cb77d05b122b5cf1ecdef7a716c70e1f"
+  },
+  "checks": [
+    {
+      "layer": "code",
+      "status": "PASS",
+      "detail": "M5GFX 0.3.2 tag src/board_detect/m5/esp32s3_construct.inl:281-296 defines Light_M5Dial and sets GPIO_DRIVE_CAP_1 after Light_PWM::init succeeds."
+    },
+    {
+      "layer": "build",
+      "status": "PASS",
+      "detail": "Both M5GFX 0.3.2-only and M5Unified 0.3.2 + M5GFX 0.3.2 probes built for m5stack_dial with Arduino-ESP32 3.3.13."
+    },
+    {
+      "layer": "virtual-device",
+      "status": "PASS",
+      "detail": "Dial esp32sim serial shows display.init=1/m5.begin=1, board=12, drive_cap_err=0 drive_cap=1; both 240x240 frames rendered."
+    },
+    {
+      "layer": "hardware",
+      "status": "NOT RUN",
+      "detail": "No physical M5Dial; electrical NACK suppression, luminance and setBrightness(1) turn-on remain unverified."
+    },
+    {
+      "layer": "issue_state",
+      "status": "NOT RUN",
+      "detail": "Issue left OPEN; no close action performed."
+    }
+  ],
+  "evidence": [
+    "evidence/builds.txt",
+    "evidence/serial-m5gfx-032.log",
+    "evidence/serial-m5unified-032.log",
+    "evidence/frame-m5gfx-032.png",
+    "evidence/frame-m5unified-032.png",
+    "evidence/session-m5gfx-032-summary.json",
+    "evidence/session-m5unified-032-summary.json",
+    "code/dial_m5gfx.ino",
+    "code/dial_m5unified.ino"
+  ],
+  "notes": [
+    "Follow-up to records/m5unified/2026-12-21-issue473-dial-pwm-i2c-nack/ and records/m5gfx/2026-12-22-pr474-dial-backlight-drive-cap/.",
+    "Reply in Japanese; only one comment; no close, no push upstream, no modification of other repositories."
+  ]
+}

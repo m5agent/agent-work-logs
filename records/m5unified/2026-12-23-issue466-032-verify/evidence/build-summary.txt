@@ -1,0 +1,45 @@
+Environment: macOS arm64; ESP-IDF v6.1 (commit fff9895c82d744c7237be8847347bdd1b07c6643); IDF_COMPONENT_MANAGER=0
+Compiler: xtensa-esp32s3-elf-g++ (crosstool-NG esp-15.2.0_20251204) 15.2.0
+Target: esp32s3 (sdkconfig.defaults CONFIG_IDF_TARGET="esp32s3")
+Project: code/ with M5Unified 0.3.2 and M5GFX 0.3.2 shallow clones under components/
+Command: source <ESP-IDF v6.1>/export.sh && export IDF_COMPONENT_MANAGER=0 && idf.py build
+Result: exit 0, Project build complete
+
+Key sdkconfig:
+CONFIG_IDF_TARGET="esp32s3"
+CONFIG_LIBC_PICOLIBC=y
+CONFIG_LIBC_PICOLIBC_NEWLIB_COMPATIBILITY=y
+
+Compiler invocation for M5Unified.cpp (compile_commands.json):
+  compiler binary: xtensa-esp32s3-elf-g++ (xtensa-esp-elf 15.2.0+20251204)
+  flags response file: @<BUILD>/toolchain/cxxflags
+  standard: -std=gnu++26
+  cxxflags contents:
+    -mlongcalls
+    -fno-builtin-memcpy
+    -fno-builtin-memset
+    -fno-builtin-bzero
+    "-specs=<BUILD>/specs/picolibc.specs"
+    -fno-rtti
+
+picolibc specs include ordering (<BUILD>/specs/picolibc.specs, generated from toolchain picolibc.specs with --gc-sections removed):
+-isystem %{-picolibc-prefix=*:%*/picolibc/include/; -picolibc-buildtype=*:%R/../picolibc/include/%*; :%R/../picolibc/include} -isystem %{-picolibc-prefix=*:%*/picolibc/include/../xtensa-esp-elf/include/c++/%(version)/xtensa-esp-elf/%M; -picolibc-buildtype=*:%R/../picolibc/include/%*/../xtensa-esp-elf/include/c++/%(version)/xtensa-esp-elf/%M; :%R/../picolibc/include/../xtensa-esp-elf/include/c++/%(version)/xtensa-esp-elf/%M} %{-printf=*: -D_PICOLIBC_PRINTF='%*'} %{-scanf=*: -D_PICOLIBC_SCANF='%*'} %(picolibc_cpp)
+
+Build log highlights:
+1312:[1083/1100] Building CXX object esp-idf/M5GFX/CMakeFiles/__idf_M5GFX.dir/src/M5GFX.cpp.obj
+1319:[1090/1100] Building CXX object esp-idf/M5Unified/CMakeFiles/__idf_M5Unified.dir/src/M5Unified.cpp.obj
+1479:[157/158] Generating binary image from built executable
+1483:Successfully created ESP32-S3 image.
+1486:Bootloader binary size 0x5280 bytes. 0x2d80 bytes (36%) free.
+1503:[1098/1100] Linking CXX executable issue466_verify.elf
+1504:[1099/1100] Generating binary image from built executable
+1508:Successfully created ESP32-S3 image.
+1511:issue466_verify.bin binary size 0x6f2a0 bytes. Smallest app partition is 0x100000 bytes. 0x90d60 bytes (57%) free.
+1518:Project build complete. To flash, run:
+
+Artifacts:
+  M5Unified.cpp.obj size: 3122900 bytes
+  issue466_verify.bin: 455328 bytes
+  issue466_verify.bin SHA-256: 26c6817c7eb14560ee82fba5ac3ac9b5fbf3f13a89915d93b0e9b471e9b18092
+
+No hardware or virtual-device run was performed: compile-time issue with no runtime behavior to exercise.

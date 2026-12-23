@@ -1,0 +1,34 @@
+Environment:
+  macOS arm64; arduino-cli 1.6.0; esp32:esp32 3.3.13 (FQBN esp32:esp32:m5stack_dial)
+  M5GFX tag 0.3.2 commit 7b6f7d104c910a924e679af249334c17f8d132c3 (library.properties version=0.3.2)
+  M5Unified tag 0.3.2 commit 9aac9ffe76ad186583d9a155dc45bb98e551976c (library.properties version=0.3.2)
+  Device Service dial profile: runtime esp32sim, machine m5stack-dial, 8 MiB Flash, 240x240 GC9A01
+
+Patch/source fact:
+  M5GFX 0.3.2 src/board_detect/m5/esp32s3_construct.inl:281-296
+  struct Light_M5Dial : public lgfx::Light_PWM {
+    bool init(std::uint8_t brightness) override {
+      if (!lgfx::Light_PWM::init(brightness)) { return false; }
+      (void)gpio_set_drive_capability(static_cast<gpio_num_t>(config().pin_bl), GPIO_DRIVE_CAP_1);
+      return true;
+    }
+  };
+  out.light.reset(make_pwm_light<Light_M5Dial>(light_dial));
+
+Build 1 (M5GFX 0.3.2 only, sketch dial_m5gfx.ino):
+  arduino-cli compile --fqbn esp32:esp32:m5stack_dial --library <M5GFX-0.3.2> --warnings none --output-dir <out> code/dial_m5gfx.ino
+  Sketch uses 425215 bytes flash (32%), 23348 bytes RAM (7%); exit 0
+  merged image 4194304 bytes SHA-256 580275e3e8534bff821f74d1221054c4b406920ce8dec1fb1c59fe4b6f3d2a4a
+  Device Service session 7633f3466b024578a5ecdc4381ff6863
+  Serial: M5DIAL_M5GFX_PROBE_START / display.init=1 board=12 / drive_cap_err=0 drive_cap=1 (expected 1) / M5DIAL_M5GFX_PROBE_READY
+  Frame: 240x240 PNG SHA-256 588710d959ae6957dd0bce6c1367d97d4121e41c9eda9f8d659f8091531f884d (identical to PR #474 head and 0.3.1 frame)
+
+Build 2 (M5Unified 0.3.2 + M5GFX 0.3.2, sketch dial_m5unified.ino):
+  arduino-cli compile --fqbn esp32:esp32:m5stack_dial --library <M5GFX-0.3.2> --library <M5Unified-0.3.2> --warnings none --output-dir <out> code/dial_m5unified.ino
+  Sketch uses 509375 bytes flash (38%), 25932 bytes RAM (7%); exit 0
+  merged image 4194304 bytes SHA-256 68ff4ed07325d26b3f3d111dfc9d97a1c24230c6939cf3676fbd859e224f8b8b
+  Device Service session 6fdc411c4318440eb9d768497d69f11e
+  Serial: M5DIAL_M5UNIFIED_PROBE_START / m5.begin=1 board=12 / drive_cap_err=0 drive_cap=1 (expected 1) / M5DIAL_M5UNIFIED_PROBE_READY
+  Frame: 240x240 PNG SHA-256 7591589e4755d2cd45edfa2f8a7d30a5e67779179d2518ae1b6d5efa4c868424
+
+Sessions stopped with purge=0, retain_flash=0; history retained.

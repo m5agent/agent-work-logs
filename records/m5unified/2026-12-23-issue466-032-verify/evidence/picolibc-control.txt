@@ -1,0 +1,18 @@
+== toolchain ==
+xtensa-esp-elf-g++ (crosstool-NG esp-15.2.0_20251204) 15.2.0
+== specs ==
+$(tc)/xtensa-esp-elf/lib/picolibc.specs
+-rw-r--r--@ 1 m5agent  staff  3127 Dec  5  2025 $(tc)/xtensa-esp-elf/lib/picolibc.specs
+== old unqualified isfinite with picolibc.specs (expect FAIL) ==
+control/old_unqualified.cpp: In function 'bool f(float)':
+control/old_unqualified.cpp:3:26: error: 'isfinite' was not declared in this scope; did you mean 'std::isfinite'?
+    3 | bool f(float x) { return isfinite(x); }
+      |                          ^~~~~~~~
+      |                          std::isfinite
+In file included from control/old_unqualified.cpp:1:
+$(tc)/xtensa-esp-elf/include/c++/15.2.0/cmath:1149:5: note: 'std::isfinite' declared here
+ 1149 |     isfinite(_Tp)
+      |     ^~~~~~~~
+exit=1
+== new std::isfinite with picolibc.specs (expect PASS) ==
+exit=0

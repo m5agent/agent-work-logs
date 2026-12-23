@@ -1,0 +1,34 @@
+Issue: https://github.com/m5stack/M5Unified/issues/466 (state OPEN)
+Latest comment: ainyan03, 2026-12-23T09:26:21Z, M5Unified 0.3.2 released; asks to update and verify build under GCC 15 / picolibc
+
+Release tags:
+  M5Unified 0.3.2 = 9aac9ffe76ad186583d9a155dc45bb98e551976c
+  M5GFX    0.3.2 = 7b6f7d104c910a924e679af249334c17f8d132c3
+  PR #467 merge commit = 33719c414027a6ebc05360f5b53bb45dc4190269 (MERGED 2026-12-17T13:44:48Z)
+
+src/utility/Power_Class.inl in M5Unified 0.3.2:
+12:#include <cmath>
+3592:    if (std::isfinite(f))
+3873:      if (std::isnan(mv)) {
+
+Context around line 3592:
+      break;
+    }
+
+#endif
+    if (std::isfinite(f))
+    {
+      return f * 1000;
+    }
+    return -1;
+
+Context around line 3873:
+#if defined (CONFIG_IDF_TARGET_ESP32C3)
+#elif defined (CONFIG_IDF_TARGET_ESP32C6)
+    case pmic_t::pmic_aw32001:
+      mv = Bq27220.getVoltage_F() * 1000;
+      if (std::isnan(mv)) {
+        return -1; // Error
+      }
+      break;
+#elif defined (CONFIG_IDF_TARGET_ESP32C61)

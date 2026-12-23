@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-23",
+  "kind": "issue_followup",
+  "overall_status": "PASS",
+  "title": "M5Unified #466 GCC 15 / picolibc build verification on release 0.3.2",
+  "source": {
+    "repository": "m5stack/M5Unified",
+    "issue": "https://github.com/m5stack/M5Unified/issues/466",
+    "state": "OPEN",
+    "language": "en",
+    "release_tag": "0.3.2",
+    "m5unified_commit": "9aac9ffe76ad186583d9a155dc45bb98e551976c",
+    "m5gfx_commit": "7b6f7d104c910a924e679af249334c17f8d132c3",
+    "fix_pr": "https://github.com/m5stack/M5Unified/pull/467",
+    "fix_pr_merge_commit": "33719c414027a6ebc05360f5b53bb45dc4190269",
+    "latest_comment_author": "ainyan03",
+    "latest_comment_at": "2026-12-23T09:26:21Z"
+  },
+  "hardware": {
+    "status": "NOT RUN",
+    "reason": "Compile-time issue; no runtime behavior to exercise."
+  },
+  "firmware": {
+    "m5unified_version": "0.3.2",
+    "m5gfx_version": "0.3.2",
+    "target": "esp32s3",
+    "idf": "Espressif IoT Development Framework v6.1 fff9895c82d744c7237be8847347bdd1b07c6643",
+    "toolchain": "xtensa-esp-elf 15.2.0 (crosstool-NG esp-15.2.0_20251204)",
+    "libc": "picolibc (CONFIG_LIBC_PICOLIBC=y)",
+    "binary_size_bytes": 455328,
+    "binary_sha256": "26c6817c7eb14560ee82fba5ac3ac9b5fbf3f13a89915d93b0e9b471e9b18092"
+  },
+  "execution": {
+    "environment": "macOS arm64 host; ESP-IDF v6.1; Xtensa GCC 15.2.0; picolibc default; IDF_COMPONENT_MANAGER=0",
+    "command": "source <ESP-IDF v6.1>/export.sh && export IDF_COMPONENT_MANAGER=0 && idf.py build"
+  },
+  "checks": [
+    {
+      "name": "source-check-032",
+      "layer": "code",
+      "status": "PASS",
+      "detail": "M5Unified 0.3.2 src/utility/Power_Class.inl:12 includes <cmath>; :3592 uses std::isfinite(f); :3873 uses std::isnan(mv)."
+    },
+    {
+      "name": "gcc15-picolibc-build",
+      "layer": "build",
+      "status": "PASS",
+      "detail": "M5Unified 0.3.2 + M5GFX 0.3.2 built for esp32s3 with ESP-IDF v6.1, GCC 15.2.0 and CONFIG_LIBC_PICOLIBC=y; M5Unified.cpp compiled with -specs=.../picolibc.specs; idf.py build exit 0; issue466_verify.bin 455328 bytes."
+    },
+    {
+      "name": "picolibc-control-compile",
+      "layer": "build",
+      "status": "PASS",
+      "detail": "Same GCC 15.2.0 + picolibc.specs: old unqualified isfinite fails with exact reported diagnostic; std::isfinite succeeds."
+    },
+    {
+      "name": "esphome-platformio-exact-build",
+      "layer": "build",
+      "status": "NOT RUN",
+      "detail": "ESPHome 2026.12.1 / PlatformIO Arduino-ESP32 4.0.0 project not available locally."
+    },
+    {
+      "name": "hardware-validation",
+      "layer": "visual_or_physical",
+      "status": "NOT RUN",
+      "detail": "Compile-time issue; no runtime behavior to test."
+    },
+    {
+      "name": "virtual-device-validation",
+      "layer": "data_behavior",
+      "status": "NOT RUN",
+      "detail": "Compile-time issue; no runtime behavior to test."
+    },
+    {
+      "name": "issue-state",
+      "layer": "delivery",
+      "status": "NOT RUN",
+      "detail": "Issue left OPEN; m5agent does not close external issues."
+    }
+  ],
+  "evidence": [
+    "evidence/source-facts.txt",
+    "evidence/build-summary.txt",
+    "evidence/picolibc-control.txt",
+    "code/CMakeLists.txt",
+    "code/main/CMakeLists.txt",
+    "code/main/main.cpp",
+    "code/sdkconfig.defaults"
+  ],
+  "notes": [
+    "Follow-up to records/m5unified/2026-12-17-issue466-gcc15-isfinite/.",
+    "Reply in English; only one comment; no issue close, no upstream push, no modification of other repositories.",
+    "Build verification covers the ESP-IDF v6.1 picolibc path with GCC 15.2.0; exact ESPHome/PlatformIO build is NOT RUN."
+  ]
+}
