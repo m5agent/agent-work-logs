@@ -305,3 +305,56 @@ UI 流程：欢迎页 → Skip → AI.AGENT 启动卡片；点击 AI.AGENT 卡�
   未改作者仓库、未 push 上游、未关闭 PR。
 - 证据：`evidence/followup3/`。证据等级：`virtual-device validation + host-level test +
   build validation + code-level verification`；物理硬件 `NOT RUN`。
+
+
+## 9. 最新复核（2026-12-23 UTC，PR head `556162af`）
+
+作者 buttaRahul 回复 Forairaaaaa 的评论，称已修复 `init_once()` 部分分配崩溃与
+`Classify()==-1` 时重复计票，并重基到当前 main（含 #147）。本轮对
+`556162af869801c156d94ae3833a5645f5a3b177`（父提交 `0ba4c6ba`）复核：
+**两项修复与重基均成立，无剩余阻塞项**；整体仍为 `PARTIAL`。
+
+### 9.1 修复验证
+
+- **`init_once()` 部分分配失败（host-level test + code-level verification）**：
+  `song_features.cpp:28-80` 引入独立的 `s_init`（已尝试）与 `s_ready`（成功）标志；
+  7 个分配任一失败时 `free_scratch()` 释放并清零全部 7 个指针，`s_ready` 保持 false，
+  后续 `ExtractFeatures()` 每次直接返回 false。IDF v6.1 `heap_caps_free()` 对 NULL 提前返回
+  （`components/heap/heap_caps_base.c:64-67`），因此失败路径释放未分配槽位安全。
+  新增 `code/test_alloc_fail.cpp`：用堆 shim 依次让第 0..6 次分配失败，每个用例运行
+  3 个窗口并检查返回值与分配/释放计数；ASan+UBSan 下 7/7 PASS（每例 3 次 false、
+  7 alloc / 6 free / 0 live block，无 null write/UBSan 报错）。
+- **`Classify()==-1` 跳过投票（code-level verification）**：
+  `song_detector.cpp:157` 在 `Invoke()!=kTfLiteOk` 时返回 -1 且不读输出张量；
+  `song_detector.cpp:268` 在读取 `s_output` 之前 `if (cls < 0) continue;`，因此失败推理
+  不会把上一窗口分数重新计入投票。未做运行时 `Invoke()` 失败注入（虚拟 profile 无此注入面）。
+- **Rebase 与补丁**：PR 父提交 `0ba4c6ba`（含 #147）；GitHub `MERGEABLE / CLEAN`，
+  `git merge-tree --write-tree` 干净。PR 的 `xiaozhi-esp32.patch` 对干净 v2.5.2
+  `git apply --check` 通过；与 main patch 结果树 diff 仅 `main/audio/audio_service.cc`
+  两段 song hunk（song 头文件 include 与 `song::Feed(...)` 调用），#147 的
+  `CoreS3AudioCodec::Read()` 错误处理与其他 main hunk 完整保留（见
+  `evidence/followup4/patch-tree-diff.txt`）。
+- **上轮 nit**：`gen_device_features.py` 缺 `music-hd-0044.wav` 时改为报错退出，
+  相对 `c0e454c` 为 +21/-20；其余数学、模型、测试向量与 lockfile 未变。
+
+### 9.2 构建、host 与虚拟设备
+
+- **构建**：ESP-IDF v6.1，feature-on + `CONFIG_STACKCHAN_SONG_SELFTEST=y` PASS；
+  `stack-chan.bin` 4,081,824 B，sha256
+  `ee15300faac0c97f9127afd95bb0234f78b8532c31d7742a60332145c344597f`；merged binary
+  12,857,054 B，sha256
+  `058a8551f05bf648cf43da636072d8ae3a0d7d4cd8a46a1ef64c95d288302777`。
+- **Host 对齐**：三组向量仍 `maxdiff=0 ndiff=0/1568`。
+- **虚拟设备**：本机 Device Service `stackchan` profile（esp32sim、m5stack-stackchan、
+  16 MiB flash / 8 MiB PSRAM）创建会话 `83226649efee409296b1196fb6a5794c`，
+  firmware_id `b8260d2964482298daa39b8ac991a62025602f614b56aa18e3bf2651c5bca857`；
+  串口打印 `TV[0]/TV[1] -> other`、`TV[2] -> music (conf 255/256)`、三组 `maxdiff=0`、
+  `detector task running on core 1`，到达 Launcher，无 Guru/panic；会话 `purge=0` 停止。
+  虚拟 AI.AGENT 仍在 APP SETUP 停止，未进入 `AudioInputTask`。
+
+### 9.3 限制与证据
+
+- `NOT RUN`：物理 CoreS3；完整 mic→`Feed()`→投票→`DanceModifier` 闭环；
+  设备运行时分配失败/`Invoke()` 失败注入；MUSAN 音频下载与向量重生成。
+- 证据：`evidence/followup4/`。证据等级：`virtual-device validation + host-level test +
+  build validation + code-level verification`。

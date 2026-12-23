@@ -1,15 +1,53 @@
 # StackChan PR #149 本地音乐感应跳舞复核
 
-- 日期：`2026-12-19`（UTC）
-- 结果：`PARTIAL`（build + host-level test + virtual-device boot/self-test 通过；三次复核无剩余阻塞项；物理硬件 `NOT RUN`）
+- 日期：`2026-12-19`（初轮–三次复核）/ `2026-12-23`（最新复核，UTC）
+- 结果：`PARTIAL`（build + host-level test + virtual-device boot/self-test 通过；三次复核与最新复核均无剩余阻塞项；物理硬件 `NOT RUN`）
 - 工作类型：`pr_review`
 - 问题来源：https://github.com/m5stack/StackChan/pull/149
 - GitHub 回复：https://github.com/m5stack/StackChan/pull/149#issuecomment-7872490898
 - GitHub 回复（二次复核，`2026-12-19T19:09:08Z`）：https://github.com/m5stack/StackChan/pull/149#issuecomment-7873054828
 - GitHub 回复（三次复核，`2026-12-19T19:42:08Z`）：https://github.com/m5stack/StackChan/pull/149#issuecomment-7873520867
-- 源码版本：`m5stack/StackChan @ c0e454ce4830853318386899bc73fcbee2ef3711`（最新 PR head；父提交 `1f49cfe8a7e77130f996eaeeeef251fe644f9d7e`；首轮 head `3f4a975`，二次复核 head `a4a5588`）
+- 源码版本：最新 PR head `556162af869801c156d94ae3833a5645f5a3b177`（父提交/当前 main `0ba4c6ba3aa3d910c2240466132fadfcd0b8a7f5`，含 #147）；此前复核 head `c0e454c`（父 `1f49cfe`）、`a4a5588`、`3f4a975`
 - 上游依赖：`78/xiaozhi-esp32 @ v2.5.2`（`49b4380b`），`espressif__esp-tflite-micro 1.4.4`
 - 环境：macOS arm64；ESP-IDF v6.1；本机 Device Service `stackchan` profile（esp32sim、`m5stack-stackchan`、ESP32-S3、16 MiB Flash / 8 MiB PSRAM）
+
+## 最新复核（2026-12-23 UTC，PR head `556162af`）
+
+作者 buttaRahul 回复 Forairaaaaa 的评论，称已修复 `init_once()` 部分分配崩溃与
+`Classify()==-1` 时重复计票，并重基到当前 main（含 #147 `CoreS3AudioCodec::Read()` 错误处理）。
+m5agent 对 `556162af869801c156d94ae3833a5645f5a3b177` 复核：**两项修复与重基均成立，无剩余阻塞项**；
+整体仍为 `PARTIAL`（物理硬件、完整音频检测闭环与失败注入的运行时复现 `NOT RUN`）。
+
+已验证：
+
+- **`init_once()` 部分分配失败**：`song_features.cpp:28-80` 用 `s_init` 标记已尝试、`s_ready` 标记全部
+  缓冲就绪；任一分配失败调用 `free_scratch()` 释放并清零全部 7 个指针，`s_ready` 保持 false，
+  后续 `ExtractFeatures()` 持续返回 false。IDF `heap_caps_free(NULL)` 为安全 no-op
+  （`heap_caps_base.c:64-67`）。Host ASan/UBSan 注入每个分配失败（0..6 共 7 例），每例连续跑 3 个
+  窗口：均返回 false、7 次 alloc / 6 次 free / 0 live block，7/7 PASS。属于 host-level test +
+  code-level verification，不是 virtual-device validation。
+- **`Classify()==-1` 跳过投票**：`song_detector.cpp:157` 在 `Invoke()!=kTfLiteOk` 时返回 -1 且不读写
+  输出；`DetectorTask` 在 `song_detector.cpp:268` 以 `if (cls < 0) continue;` 跳过输出读取与投票，
+  失败推理不会复用上一窗口分数。此项为 code-level verification，未做运行时 Invoke 失败注入。
+- **Rebase 与补丁**：PR 父提交为 `0ba4c6ba`，GitHub `MERGEABLE / CLEAN`；`xiaozhi-esp32.patch`
+  对干净 v2.5.2 `git apply --check` 通过，且与 main patch 结果树相比仅 `audio_service.cc` 两段
+  song hunk 差异；#147 的 `CoreS3AudioCodec::Read()` 错误处理及其他 main hunk 完整保留。
+  本轮 head 相对上次复核 head 还包含上轮已核验的 `gen_device_features.py` 缺 PD 曲目报错改动
+  （+21/-20），数学、模型、测试向量与 lockfile 未变。
+- **构建与 host 对齐**：ESP-IDF v6.1 feature-on + SELFTEST 构建 PASS，`stack-chan.bin`
+  4,081,824 B（sha256 `ee15300faac0c97f9127afd95bb0234f78b8532c31d7742a60332145c344597f`），
+  merged 12,857,054 B（sha256 `058a8551f05bf648cf43da636072d8ae3a0d7d4cd8a46a1ef64c95d288302777`）；
+  host 特征对齐三组均 `maxdiff=0 ndiff=0/1568`。
+- **虚拟设备**：`stackchan` esp32sim 会话 `83226649efee409296b1196fb6a5794c`（firmware_id
+  `b8260d2964482298daa39b8ac991a62025602f614b56aa18e3bf2651c5bca857`）启动自检日志
+  `TV[2] ... -> music (conf 255/256)`、三组 `maxdiff=0`、`detector task running on core 1`，
+  到达 Launcher，无 Guru/panic，会话 `purge=0` 停止。
+
+`NOT RUN`：物理 CoreS3；完整 mic→`Feed()`→投票→`DanceModifier` 闭环（虚拟 AI.AGENT 仍在
+APP SETUP 停止）；在虚拟设备上注入分配失败/`Invoke()` 失败；MUSAN 向量重新生成。
+证据：`evidence/followup4/`（`build.txt`、`host-test.txt`、`host-test-alloc-fail.txt`、
+`patch-tree-diff.txt`、`virtual-sessions.txt`、`serial-selftest-excerpt.txt`、`frames/`）。
+证据等级：`virtual-device validation + host-level test + build validation + code-level verification`。
 
 ## 三次复核（follow-up 3，PR head `c0e454c`）
 
@@ -136,10 +174,11 @@ CoreS3/StackChan 上的真实音乐/语音/安静环境与跳舞动作 `NOT RUN`
 
 - `report.md`：完整复核报告
 - `run.json`：结构化记录
-- `code/`：host 特征提取器测试与最小 shim
+- `code/`：host 特征提取器对齐测试、分配失败注入测试（`test_alloc_fail.cpp`）与最小 shim
 - `evidence/`：host test、构建对比、串口摘录与虚拟设备截图
 - `evidence/followup/`：二次复核的构建/补丁/依赖证据、host test、三套虚拟设备会话与截图
 - `evidence/followup3/`：三次复核的补丁、依赖 lockfile、host test、虚拟设备自检串口与截图
+- `evidence/followup4/`：最新复核的 rebase/patch 对比、host 分配失败注入、虚拟设备自检串口与截图
 
 ## 未覆盖项
 
@@ -151,6 +190,7 @@ CoreS3/StackChan 上的真实音乐/语音/安静环境与跳舞动作 `NOT RUN`
   但未做运行期测量。
 - **训练管线 `NOT RUN`**：未下载 MUSAN、未重训或复现 `gen_device_features.py` 的
   `PARITY_OK`（只验证了设备 C 提取器对随附测试向量逐位一致）。
+- **失败注入运行时复现 `NOT RUN`**：`init_once()` 分配失败与 `Classify()==-1` 仅在 host shim / 源码级验证；虚拟 `stackchan` profile 不提供堆分配或 TFLite `Invoke()` 失败注入。
 - **授权/来源复核 `PARTIAL`**：三次复核确认 `NOTICE` 与 MUSAN `music/hd-classical/LICENSE`
   中 `music-hd-0044`（Peter Philips / Jon Sayles / Public Domain）一致，旧 `music-fma` 引用
   已移除；但未下载 MUSAN 音频重放或重跑 `gen_device_features.py`。

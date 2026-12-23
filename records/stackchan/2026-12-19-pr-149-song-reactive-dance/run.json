@@ -122,7 +122,8 @@
     "full mic->Feed->vote->DanceModifier path NOT RUN on virtual device because AI.AGENT requires network/app binding",
     "training pipeline and MUSAN license attribution NOT RUN/REVIEWED",
     "no upstream code changes, pushes or PR state changes",
-    "follow-up 3: no remaining blockers; MUSAN attribution reviewed against corpus LICENSE mapping; physical hardware still NOT RUN"
+    "follow-up 3: no remaining blockers; MUSAN attribution reviewed against corpus LICENSE mapping; physical hardware still NOT RUN",
+    "follow-up 4 (head 556162af): allocation-failure and Invoke-failure paths verified by host test / code-level only; physical hardware and full audio loop still NOT RUN"
   ],
   "followup": {
     "date": "2026-12-19",
@@ -281,6 +282,49 @@
       "comment_url": "https://github.com/m5stack/StackChan/pull/149#issuecomment-7873520867",
       "language": "en",
       "status": "POSTED"
+    }
+  },
+  "followup4": {
+    "date": "2026-12-23",
+    "head_commit": "556162af869801c156d94ae3833a5645f5a3b177",
+    "base_commit": "0ba4c6ba3aa3d910c2240466132fadfcd0b8a7f5",
+    "overall_status": "PARTIAL",
+    "blocking_findings": [],
+    "verified_fixes": [
+      "init_once() tracks attempted (s_init) and successful (s_ready) separately; any of 7 allocation failures calls free_scratch(), nulls all pointers and leaves s_ready=false so later ExtractFeatures() returns false",
+      "host ASan/UBSan allocation-failure injection: fail each allocation 0..6 in turn, 3 windows per case -> all return false, 7 allocs / 6 frees / 0 live blocks, 7/7 PASS",
+      "Classify() returns -1 on Invoke failure without reading output; DetectorTask skips the window with if (cls < 0) continue before reading s_output (code-level verification, not runtime injected)",
+      "rebased onto current main 0ba4c6b (includes #147); PR xiaozhi patch applies cleanly to vanilla v2.5.2 and differs from main-patched tree only by two audio_service.cc song hunks; #147 CoreS3AudioCodec::Read error handling preserved",
+      "feature-on + SELFTEST=y ESP-IDF v6.1 build PASS; stack-chan.bin 4,081,824 B; merged 12,857,054 B sha256 058a8551f05bf648cf43da636072d8ae3a0d7d4cd8a46a1ef64c95d288302777",
+      "host feature parity TV[0..2] maxdiff=0 ndiff=0/1568; stackchan virtual-device SELFTEST=y logs TV[2] music conf 255/256, maxdiff=0, detector task on core 1, no Guru/panic"
+    ],
+    "builds": {
+      "toolchain": "ESP-IDF v6.1",
+      "on_selftest": {
+        "status": "PASS",
+        "app_bytes": 4081824,
+        "app_sha256": "ee15300faac0c97f9127afd95bb0234f78b8532c31d7742a60332145c344597f",
+        "merged_bytes": 12857054,
+        "merged_sha256": "058a8551f05bf648cf43da636072d8ae3a0d7d4cd8a46a1ef64c95d288302777"
+      }
+    },
+    "execution": {
+      "environment": "macOS arm64; ESP-IDF v6.1; local Device Service stackchan profile (esp32sim, m5stack-stackchan, ESP32-S3, 16 MiB flash, 8 MiB PSRAM)",
+      "session_id": "83226649efee409296b1196fb6a5794c",
+      "firmware_id": "b8260d2964482298daa39b8ac991a62025602f614b56aa18e3bf2651c5bca857",
+      "serial_bytes": 17963,
+      "state": "stopped"
+    },
+    "limits": [
+      "virtual-device validation + host-level test + build validation + code-level verification; physical hardware NOT RUN",
+      "complete mic->Feed->vote->DanceModifier loop NOT RUN on virtual device because AI.AGENT stops at APP SETUP",
+      "allocation failure and Invoke failure runtime injection NOT RUN on device; allocation failure verified by host shim, Classify -1 by code-level verification",
+      "MUSAN audio download / gen_device_features.py rerun NOT RUN",
+      "no upstream code changes, pushes or PR state changes"
+    ],
+    "evidence": "evidence/followup4/",
+    "reply": {
+      "status": "PENDING"
     }
   }
 }

@@ -1,0 +1,23 @@
+diff -ru '--exclude=.git' /private/tmp/xiaozhi252-main/main/audio/audio_service.cc /private/tmp/xiaozhi252-new/main/audio/audio_service.cc
+--- /private/tmp/xiaozhi252-main/main/audio/audio_service.cc	2026-12-23 13:56:46.092106642 +0800
++++ /private/tmp/xiaozhi252-new/main/audio/audio_service.cc	2026-12-23 13:56:39.972489494 +0800
+@@ -26,6 +26,8 @@
+ #include "engines/lite_audio_engine.h"
+ #endif
+ 
++#include "stackchan/song/song_detector.h"  // on-device music detector mic tap
++
+ #define TAG "AudioService"
+ 
+ AudioService::AudioService() { event_group_ = xEventGroupCreate(); }
+@@ -328,6 +330,10 @@
+             int samples = 160;  // 10ms
+             std::vector<int16_t> data;
+             if (ReadAudioData(data, 16000, samples)) {
++                // Tap mic PCM for the on-device music detector (cheap, non-blocking). The
++                // codec may return interleaved mic + AEC reference (input_channels()==2);
++                // Feed keeps channel 0 so the detector always sees 16 kHz mono.
++                song::Feed(data.data(), data.size(), codec_->input_channels());
+                 audio_engine_->Feed(std::move(data));
+                 continue;
+             }

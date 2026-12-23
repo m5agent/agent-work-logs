@@ -1,0 +1,51 @@
+Follow-up 4 build, patch and rebase evidence (2026-12-23 UTC)
+============================================================
+Source: m5stack/StackChan PR #149 head 556162af869801c156d94ae3833a5645f5a3b177
+Base:   current main 0ba4c6ba3aa3d910c2240466132fadfcd0b8a7f5 (includes #147)
+Previous reviewed head: c0e454ce4830853318386899bc73fcbee2ef3711
+Environment: macOS arm64; ESP-IDF v6.1; target esp32s3; 16 MiB flash; 8 MiB PSRAM
+Upstream: 78/xiaozhi-esp32 v2.5.2 (49b4380)
+
+Diff scoped vs c0e454c (4 files):
+  firmware/main/stackchan/song/song_detector.cpp  (+3: skip vote on Classify<0)
+  firmware/main/stackchan/song/song_features.cpp  (+17/-2: s_ready + free_scratch)
+  firmware/patches/xiaozhi-esp32.patch            (rebase; adds #147 Read error handling)
+  firmware/tools/song-detector-training/gen_device_features.py (nit from prior round)
+No changes to song math, model, test vectors or lockfile.
+
+Mergeability:
+  Parent is 0ba4c6ba; GitHub API mergeable=MERGEABLE, mergeStateStatus=CLEAN.
+  git merge-tree --write-tree origin/main pr149: clean.
+
+Xiaozhi patch:
+  git apply --check of firmware/patches/xiaozhi-esp32.patch on clean
+  xiaozhi-esp32 v2.5.2: PASS.
+  Applied main's patch and the PR patch separately to clean v2.5.2 trees and
+  diffed the result trees (evidence/patch-tree-diff.txt): the only differences
+  are two hunks in main/audio/audio_service.cc:
+    +#include "stackchan/song/song_detector.h"
+    +song::Feed(data.data(), data.size(), codec_->input_channels());
+  All current main hunks, including #147 CoreS3AudioCodec::Read() error
+  handling, are preserved unchanged.
+
+Build (ESP-IDF v6.1, feature-on + SELFTEST=y, PASS):
+  stack-chan.bin: 4,081,824 B (0x3e48a0)
+  stack-chan.bin sha256: ee15300faac0c97f9127afd95bb0234f78b8532c31d7742a60332145c344597f
+  merged-binary.bin: 12,857,054 B (0xc42ede)
+  merged sha256: 058a8551f05bf648cf43da636072d8ae3a0d7d4cd8a46a1ef64c95d288302777
+  Device Service normalized firmware_id/sha256:
+    b8260d2964482298daa39b8ac991a62025602f614b56aa18e3bf2651c5bca857
+
+Init/alloc code check (code-level + host test):
+  song_features.cpp: s_init marks attempted, s_ready marks success; on any of
+  the 7 allocation failures free_scratch() frees and nulls all 7 pointers and
+  s_ready stays false; subsequent init_once() returns s_ready (false).
+  IDF heap_caps_free() returns early on NULL (heap_caps_base.c:64-67).
+  Host ASan/UBSan failure-injection test: 7/7 allocation failure cases return
+  false for 3 windows each, 6 frees, 0 live blocks.
+
+Failed inference code check (code-level verification):
+  Classify() returns -1 when Invoke()!=kTfLiteOk without reading/filling output.
+  DetectorTask checks `if (cls < 0) continue;` at song_detector.cpp:268 before
+  reading s_output; failed Invoke cannot re-vote previous scores.
+  Failed-Invoke path was not runtime-injected on device or host.

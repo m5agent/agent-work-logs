@@ -1,0 +1,27 @@
+Host-level tests for StackChan PR #149 head 556162af (2026-12-23 UTC)
+====================================================================
+Environment: macOS arm64, Apple clang/libc++ via g++ -O2/-O1 -std=c++17
+Source: m5stack/StackChan @ 556162af869801c156d94ae3833a5645f5a3b177
+        firmware/main/stackchan/song/song_features.cpp and song_test_vectors.h
+
+1. Feature-extractor parity (unchanged math/vectors)
+TV[0] maxdiff=0 ndiff=0/1568
+TV[1] maxdiff=0 ndiff=0/1568
+TV[2] maxdiff=0 ndiff=0/1568
+
+2. Partial-allocation failure test (host shim fails each of the 7
+   heap_caps_malloc calls in init_once() in turn; runs 3 windows per case;
+   compiled with -fsanitize=address,undefined)
+fail_alloc[0] returned_false_3x=1 allocs=7 frees=6 live=0 -> PASS
+fail_alloc[1] returned_false_3x=1 allocs=7 frees=6 live=0 -> PASS
+fail_alloc[2] returned_false_3x=1 allocs=7 frees=6 live=0 -> PASS
+fail_alloc[3] returned_false_3x=1 allocs=7 frees=6 live=0 -> PASS
+fail_alloc[4] returned_false_3x=1 allocs=7 frees=6 live=0 -> PASS
+fail_alloc[5] returned_false_3x=1 allocs=7 frees=6 live=0 -> PASS
+fail_alloc[6] returned_false_3x=1 allocs=7 frees=6 live=0 -> PASS
+allocation_failure_cases: 7/7 passed
+
+Host shim scope: only proves the init_once()/ExtractFeatures() control flow
+and free bookkeeping with malloc/free; ESP-IDF heap_caps_free(NULL) was
+checked in IDF source to be a safe no-op. This is host-level test evidence,
+not virtual-device validation.
