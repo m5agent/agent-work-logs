@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "execution": "repository checks on arm64 macOS",
+  "source_commit": "4a2a31cc96b26b741fa2684c7a29595dc27218e9",
+  "pull_request": "https://github.com/m5agent/esp32sim/pull/77",
+  "rustc": "1.100.1",
+  "build_jobs": 2,
+  "checks": [
+    {
+      "name": "WASM Clippy",
+      "status": "PASS",
+      "detail": "`cargo clippy --release --target wasm32-unknown-unknown -p esp32sim-wasm --features jit-tests -- -D warnings` exited 0."
+    },
+    {
+      "name": "Release workspace suite with LTO disabled",
+      "status": "PASS",
+      "detail": "`ESP32SIM_ROM_DIR=roms CARGO_PROFILE_RELEASE_LTO=false cargo test --release --workspace -- --include-ignored --skip external_` exited 0. 2,380 passed, 0 failed, 0 ignored, 38 filtered."
+    },
+    {
+      "name": "S3 native virtual quanta suite with LTO disabled",
+      "status": "PASS",
+      "detail": "`CARGO_PROFILE_RELEASE_LTO=false ESP32SIM_VQ_NATIVE=1 cargo test --release -p esp32s3 --test machine --test virtual_stops` exited 0. 48 passed, 0 failed, 0 ignored, 0 filtered."
+    },
+    {
+      "name": "Native workspace Clippy",
+      "status": "PASS",
+      "detail": "`cargo clippy --workspace --all-targets -- -D warnings` exited 0."
+    },
+    {
+      "name": "Stock release workspace suite",
+      "status": "PARTIAL",
+      "detail": "Stopped the fat-LTO compile after 14 minutes before any suite tests executed. The firmware replay and CPU benchmarks used stock release binaries."
+    }
+  ]
+}
