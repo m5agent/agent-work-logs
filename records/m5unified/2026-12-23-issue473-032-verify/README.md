@@ -45,6 +45,11 @@ NACK が解消したか、輝度低下や `setBrightness(1)` の点灯が問題�
 - 仮想 `dial` profile は電気結合・パッド駆動強度のアナログ効果・BM8563 の NACK を再現しない。
 - Issue のクローズ操作：実施していない（`OPEN` のまま）。
 
+## 已发布回复
+
+- <https://github.com/m5stack/M5Unified/issues/473#issuecomment-7987522690>（1 条，日文；Issue 仍 `OPEN`，未关闭、未 push 上游、未改他人仓库）
+- 回复中引用的公开记录：commit `96ef412780fc9f91d2d416f5c9080af53d9b3e37`；回复原文见 `evidence/reply.md`
+
 ## ファイル
 
 - `report.md`：詳細報告
@@ -55,3 +60,4 @@ NACK が解消したか、輝度低下や `setBrightness(1)` の点灯が問題�
 - `evidence/serial-m5gfx-032.log`、`evidence/serial-m5unified-032.log`：仮想 Dial のシリアル
 - `evidence/frame-m5gfx-032.png`、`evidence/frame-m5unified-032.png`：240x240 描画フレーム
 - `evidence/session-m5gfx-032-summary.json`、`evidence/session-m5unified-032-summary.json`：脱敏セッション摘要
+- `evidence/reply.md`：已发布的日文回复原文

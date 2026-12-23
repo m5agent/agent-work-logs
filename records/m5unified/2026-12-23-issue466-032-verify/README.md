@@ -45,3 +45,9 @@ M5GFX 0.3.2 を ESP-IDF v6.1（GCC 15.2.0、picolibc 既定）の `esp32s3` 向�
 - `evidence/source-facts.txt`：0.3.2 の関連ソース位置とリリース commit
 - `evidence/build-summary.txt`：ビルド環境、picolibc specs、コンパイルログ、成果物
 - `evidence/picolibc-control.txt`：GCC 15.2.0 + picolibc specs の対照コンパイル
+- `evidence/reply.md`：投稿した英文返信（1 条）
+
+## 已发布回复
+
+- <https://github.com/m5stack/M5Unified/issues/466#issuecomment-7987520343>（1 条，英文；Issue 仍 `OPEN`，未关闭、未 push 上游、未改他人仓库）
+- 回复中引用的公开记录：commit `96ef412780fc9f91d2d416f5c9080af53d9b3e37`
