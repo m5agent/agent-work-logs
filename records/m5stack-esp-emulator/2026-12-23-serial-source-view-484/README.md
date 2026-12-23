@@ -21,6 +21,7 @@ The rendered workbench passed the browser selection, clipboard and download chec
 - [Browser contract evidence summary](evidence/browser.summary.json)
 - [Native reproduction script](code/verify_serial_sources.py)
 - [PR #493 review fixes and validation](followups/2026-12-23-pr493-review-fixes/README.md)
+- [PR #493 live capture and clipboard follow-up](followups/2026-12-23-pr493-live-epoch-and-clipboard/README.md)
 
 ## Scope
 
