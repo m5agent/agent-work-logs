@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-23",
+  "kind": "pr_review",
+  "overall_status": "PARTIAL",
+  "title": "M5GFX #477: 0.3.2 release merge (develop -> master)",
+  "source": {
+    "repository": "m5stack/M5GFX",
+    "pull_request": "https://github.com/m5stack/M5GFX/pull/477",
+    "base_commit": "504242a08f9f0518455596316cd83e92c66aeb10",
+    "head_commit": "c2bf449bcbe5f378c75c0a4a3205f58f9d84a465"
+  },
+  "hardware": {
+    "status": "NOT RUN",
+    "reason": "No physical Core2 or StickS3 hardware was available for this release-merge smoke review."
+  },
+  "firmware": {},
+  "execution": {
+    "environment": "macOS arm64; Node v22.23.5; ESP-IDF v6.1; local Device Service with core2 and sticks3 esp32sim profiles; temporary read-only M5GFX clone; no upstream writes",
+    "commands": [
+      "git rev-list --count origin/master..HEAD; git rev-list --count HEAD..origin/master; git merge-base origin/master HEAD",
+      "git diff --stat origin/master HEAD",
+      "version consistency check over library.json, library.properties, idf_component.yml and src/lgfx/v1/gitTagVersion.h",
+      "git log --merges origin/master..HEAD (release-note PR reference cross-check)",
+      "cd extras/board_spec && npm run generate && npm run verify",
+      "idf.py set-target esp32 && idf.py build (core2 smoke project, ESP-IDF v6.1)",
+      "idf.py set-target esp32s3 && idf.py build (sticks3 smoke project, ESP-IDF v6.1)",
+      "python -m esptool --chip esp32/esp32s3 merge-bin ...",
+      "POST /api/v1/artifacts -> POST /api/v1/firmware -> POST /api/v1/sessions on local Device Service"
+    ],
+    "sessions": {
+      "core2": "e77aa5370d984fef8fe3cc6acdb648b6",
+      "sticks3": "8fb56d0c37cc46eea6eb1127fc1dd9ad"
+    }
+  },
+  "checks": [
+    {
+      "name": "Merge integrity (master vs develop)",
+      "status": "PASS",
+      "observed": "master = tag 0.3.1 = 504242a; head = c2bf449; master..develop 38 commits, develop..master 1 commit (the 0.3.1 release merge #455 with empty tree diff); no master-only file changes lost."
+    },
+    {
+      "name": "Version field consistency",
+      "status": "PASS",
+      "observed": "library.properties, library.json and idf_component.yml are 0.3.2; LGFX_VERSION_MAJOR/MINOR/PATCH = 1/3/2 (LOVYANGFX 1.3.2)."
+    },
+    {
+      "name": "Release note coverage",
+      "status": "PASS",
+      "observed": "All 16 merged PRs since 0.3.1 (#457-#475 excluding #476) are referenced in the PR body; the only merged PR not mentioned is #476, the version bump itself; no body reference is absent from merged history."
+    },
+    {
+      "name": "Host generate and verify at PR head",
+      "status": "PASS",
+      "observed": "Node v22.23.5: npm run generate produced no workspace drift; npm run verify passed Catalog check, Node tests and 34/34 C++ host tests."
+    },
+    {
+      "name": "ESP-IDF v6.1 smoke build",
+      "status": "PASS",
+      "observed": "core2 esp32 (16 MB) and sticks3 esp32s3 (8 MB) builds succeeded; merged images core2 4b1c9dd6...25fb5eaf (379504 B) and sticks3 3a856389...87904a4 (436192 B)."
+    },
+    {
+      "name": "Virtual-device smoke: core2",
+      "status": "PASS",
+      "observed": "esp32sim; serial '[Autodetect] M5StackCore2', 'M5GFX 0.3.2 LGFX 1.3.2', 'init=1 board=2 width=320 height=240'; frame 320x240 sha256 228871bf...d62eb3 shows M5GFX 0.3.2 / board=2 / 320x240."
+    },
+    {
+      "name": "Virtual-device smoke: sticks3",
+      "status": "PASS",
+      "observed": "esp32sim; serial '[Autodetect] board_M5StickS3', 'M5GFX 0.3.2 LGFX 1.3.2', 'init=1 board=26 width=135 height=240'; frame 135x240 sha256 b2931d70...ced2d2 shows M5GFX 0.3.2 / board=26 / 135x240."
+    },
+    {
+      "name": "CI at head c2bf449",
+      "status": "PASS",
+      "observed": "76/76 checks SUCCESS (Arduino and ESP-IDF build matrices, host, catalog, translation unit consistency)."
+    },
+    {
+      "name": "Hardware validation",
+      "status": "NOT RUN",
+      "observed": "No physical Core2 or StickS3 hardware."
+    },
+    {
+      "name": "Individual 0.3.2 fix verification",
+      "status": "NOT RUN",
+      "observed": "Release-tree smoke only; individual fixes (#457-#475) were not replayed."
+    },
+    {
+      "name": "ESP32-P4 DSI and new board runtime",
+      "status": "NOT RUN",
+      "observed": "Tab5 DSI buffer/page-flip changes were not run; PaperColor Max and M5Roller72 have no matching profile in the available virtual device catalog."
+    },
+    {
+      "name": "Tag creation and registry ingestion",
+      "status": "NOT RUN",
+      "observed": "No tag was created; Arduino Library Manager and ESP component registry ingestion happen after merge."
+    }
+  ],
+  "evidence": [
+    "evidence/pr-metadata.json",
+    "evidence/pr477.diff",
+    "evidence/merge-facts.txt",
+    "evidence/release-coverage.txt",
+    "evidence/host-verify.log",
+    "evidence/ci-status.json",
+    "evidence/ci-status.txt",
+    "evidence/environment.txt",
+    "evidence/build-summary.txt",
+    "evidence/virtual-device-summary.json",
+    "evidence/core2-serial.txt",
+    "evidence/core2-frame.png",
+    "evidence/core2-summary.json",
+    "evidence/sticks3-serial.txt",
+    "evidence/sticks3-frame.png",
+    "evidence/sticks3-summary.json",
+    "code/main.cpp",
+    "code/README.md",
+    "code/sdkconfig.defaults.core2",
+    "code/sdkconfig.defaults.sticks3"
+  ],
+  "notes": [
+    "No blocking issue found for the develop -> master 0.3.2 release merge.",
+    "No close, push, or change to the upstream repository; one review comment was published."
+  ]
+}

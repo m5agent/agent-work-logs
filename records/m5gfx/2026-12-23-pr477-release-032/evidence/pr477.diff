@@ -1,0 +1,4436 @@
+diff --git a/.github/workflows/ArduinoBuild.yml b/.github/workflows/ArduinoBuild.yml
+index f5a0e14..cc6b945 100644
+--- a/.github/workflows/ArduinoBuild.yml
++++ b/.github/workflows/ArduinoBuild.yml
+@@ -110,7 +110,7 @@ jobs:
+ 
+     steps:
+       - name: Checkout
+-        uses: actions/checkout@v4
++        uses: actions/checkout@v7
+ 
+       - name: Install arduino-cli
+         run: |
+diff --git a/.github/workflows/IDFBuild.yml b/.github/workflows/IDFBuild.yml
+index a671c2d..e88b7f1 100644
+--- a/.github/workflows/IDFBuild.yml
++++ b/.github/workflows/IDFBuild.yml
+@@ -72,7 +72,7 @@ jobs:
+ 
+     steps:
+       - name: Checkout
+-        uses: actions/checkout@v4
++        uses: actions/checkout@v7
+ 
+       - name: Build
+         working-directory: examples/Test/build_test
+diff --git a/.github/workflows/PushESPComponent.yml b/.github/workflows/PushESPComponent.yml
+index d40594d..418d1d0 100644
+--- a/.github/workflows/PushESPComponent.yml
++++ b/.github/workflows/PushESPComponent.yml
+@@ -10,7 +10,7 @@ jobs:
+     if: github.repository == 'm5stack/M5GFX'
+     runs-on: ubuntu-latest
+     steps:
+-      - uses: actions/checkout@v4
++      - uses: actions/checkout@v7
+         with:
+           submodules: 'recursive'
+       - name: Upload component to the component registry
+diff --git a/README.md b/README.md
+index ccf7756..f7fd150 100644
+--- a/README.md
++++ b/README.md
+@@ -29,6 +29,7 @@ Supported device
+ - M5CardputerADV
+ - M5VAMeter
+ - M5Tab5
++- M5Roller72
+ - ArduinoNessoN1
+ - UnitOLED
+ - UnitMiniOLED
+diff --git a/docs/M5Roller72.md b/docs/M5Roller72.md
+new file mode 100644
+index 0000000..46dedaf
+--- /dev/null
++++ b/docs/M5Roller72.md
+@@ -0,0 +1,68 @@
++# M5GFX for M5Stack Roller72
++
++M5GFX supports M5Stack Roller72 on ESP32-S3 as `board_M5Roller72` (board ID 37).
++The built-in display is a 135x240 ST7789V2 panel connected to the SPI bus with
++SCLK, MOSI and CS, plus DC and RST control lines. The board has no touch
++controller, and its display configuration disables panel pixel readback
++(`readable = false`).
++
++## Display setup
++
++At `setRotation(0)` the logical display is 240x135. Even rotations (0, 2, 4 and
++6) give 240x135, and odd rotations (1, 3, 5 and 7) give 135x240. Read `width()`
++and `height()` after selecting a rotation so that drawing stays within the
++current surface.
++
++The board setup controls the LCD power enable on GPIO45 and the active-low PWM
++backlight on GPIO7. During initialization M5GFX turns the backlight off while
++the panel is initialized and the initial frame is prepared, including the clear
++when requested. It waits for that frame to be sent, then restores the requested
++brightness.
++
++Board detection recognizes Roller72 through its internal I2C devices and panel
++ID. To skip detection and always initialize Roller72, set `fixed_board` before
++calling `init()`:
++
++```cpp
++#include <M5GFX.h>
++
++M5GFX display;
++
++void setup()
++{
++  m5gfx::detect_config_t config;
++  config.fixed_board = m5gfx::board_t::board_M5Roller72;
++  display.setDetectConfig(config);
++
++  if (!display.init())
++  {
++    return;
++  }
++
++  display.setRotation(0);
++  display.fillScreen(TFT_BLACK);
++}
++
++void loop()
++{
++}
++```
++
++`fixed_board` is never saved to NVS. Use `getBoard()` after `init()` to read the
++active board.
++
++## Desktop simulation
++
++The M5GFX SDL backend supports Roller72 as a 240x135 window titled `M5Roller72`.
++Build with `-DLGFX_SDL` and either use the `fixed_board` setting above or define
++`-DM5GFX_BOARD=board_M5Roller72`. The desktop backend exposes the Roller72 board
++identity and logical geometry for drawing and layout checks; it does not model
++the hardware pins, panel timing or backlight.
++
++## Peripherals
++
++The internal I2C bus uses SDA GPIO1 and SCL GPIO2. Roller72 sensors on that bus
++are the BMI270 at address 0x68, INA226 monitors at 0x40 and 0x41, and HUSB238 at
++0x08. Grove Port A uses SDA GPIO15 and SCL GPIO14, with its 5V rail switched by
++GPIO21. The user buttons are KEY1 on GPIO0, KEY2 on GPIO5 and KEY3 on GPIO6;
++GPIO0 is also the BOOT strapping pin.
+diff --git a/docs/devices/README.md b/docs/devices/README.md
+index c6a9c00..f94e3e9 100644
+--- a/docs/devices/README.md
++++ b/docs/devices/README.md
+@@ -5,6 +5,7 @@
+ - [Supported devices](../../README.md)
+ - [Device orientation](../device-orientation.md): upright reference directions grouped by family.
+ - [M5PaperS3](../M5PaperS3.md): includes historical setup instructions for v0.2.6 and earlier.
++- [M5Roller72](../M5Roller72.md): board selection, display setup and desktop simulation.
+ 
+ ## External displays
+ 
+diff --git a/extras/board_spec/boards/m5papercolormax.json b/extras/board_spec/boards/m5papercolormax.json
+new file mode 100644
+index 0000000..780b6ff
+--- /dev/null
++++ b/extras/board_spec/boards/m5papercolormax.json
+@@ -0,0 +1,399 @@
++{
++  "schema_version": 1,
++  "id": "m5papercolormax",
++  "name": "M5PaperColorMax",
++  "official_name": "M5Stack PaperColor Max",
++  "legacy_board_id": 36,
++  "chip": "esp32s3",
++  "spec": {
++    "display": {
++      "resolution": [
++        1200,
++        1600
++      ],
++      "touch": false
++    },
++    "storage": {
++      "psram_mb": 8,
++      "psram_mode": "opi",
++      "flash_mb": 16,
++      "sd": true
++    }
++  },
++  "pins": {
++    "1": {
++      "roles": [
++        "bus:internal_i2c.sda"
++      ],
++      "verified": {
++        "roles": "generated"
++      }
++    },
++    "2": {
++      "roles": [
++        "bus:internal_i2c.scl"
++      ],
++      "verified": {
++        "roles": "generated"
++      }
++    },
++    "3": {
++      "roles": [
++        "dev:btn_b.in"
++      ],
++      "note": "KEY1 (S2)."
++    },
++    "4": {
++      "roles": [
++        "dev:rtc.int"
++      ]
++    },
++    "6": {
++      "roles": [
++        "dev:epd.cs_slave"
++      ]
++    },
++    "7": {
++      "roles": [
++        "bus:sdmmc.clk",
++        "dev:sd.clk"
++      ],
++      "verified": {
++        "roles": "generated"
++      }
++    },
++    "8": {
++      "roles": [
++        "dev:imu.int"
++      ]
++    },
++    "9": {
++      "roles": [
++        "dev:btn_a.in"
++      ],
++      "note": "KEY2 (S3)."
++    },
++    "10": {
++      "roles": [
++        "dev:epd.rst"
++      ]
++    },
++    "11": {
++      "roles": [
++        "dev:epd.busy"
++      ]
++    },
++    "12": {
++      "roles": [
++        "dev:epd.dc"
++      ]
++    },
++    "13": {
++      "roles": [
++        "dev:epd.cs"
++      ]
++    },
++    "14": {
++      "roles": [
++        "bus:main_spi.sclk"
++      ],
++      "verified": {
++        "roles": "generated"
++      }
++    },
++    "15": {
++      "roles": [
++        "bus:sdmmc.cmd",
++        "dev:sd.cmd"
++      ],
++      "verified": {
++        "roles": "generated"
++      }
++    },
++    "16": {
++      "roles": [
++        "bus:sdmmc.d0",
++        "dev:sd.d0"
++      ],
++      "verified": {
++        "roles": "generated"
++      }
++    },
++    "17": {
++      "roles": [
++        "dev:sd.cd"
++      ]
++    },
++    "18": {
++      "roles": [],
++      "note": "IP2312U D1 charging status via Q5 (active low)."
++    },
++    "21": {
++      "roles": [
++        "bus:main_spi.mosi"
++      ],
++      "verified": {
++        "roles": "generated"
++      }
++    },
++    "26": {
++      "roles": [
++        "dev:psram.cs"
++      ]
++    },
++    "27": {
++      "roles": [
++        "dev:psram.d3"
++      ]
++    },
++    "28": {
++      "roles": [
++        "dev:psram.d2"
++      ]
++    },
++    "30": {
++      "roles": [
++        "dev:psram.clk"
++      ]
++    },
++    "31": {
++      "roles": [
++        "dev:psram.d1"
++      ]
++    },
++    "32": {
++      "roles": [
++        "dev:psram.d0"
++      ]
++    },
++    "33": {
++      "roles": [
++        "dev:psram.d4"
++      ]
++    },
++    "34": {
++      "roles": [
++        "dev:psram.d5"
++      ]
++    },
++    "35": {
++      "roles": [
++        "dev:psram.d6"
++      ]
++    },
++    "36": {
++      "roles": [
++        "dev:psram.d7"
++      ]
++    },
++    "37": {
++      "roles": [
++        "dev:psram.dqs"
++      ]
++    },
++    "38": {
++      "roles": [
++        "bus:audio.data_out",
++        "dev:speaker.data_out"
++      ]
++    },
++    "39": {
++      "roles": [
++        "bus:audio.ws"
++      ]
++    },
++    "40": {
++      "roles": [
++        "bus:audio.data_in",
++        "dev:mic.data_in"
++      ]
++    },
++    "41": {
++      "roles": [
++        "bus:audio.bck"
++      ]
++    },
++    "42": {
++      "roles": [
++        "bus:audio.mck"
++      ]
++    },
++    "45": {
++      "roles": [
++        "dev:speaker.enable"
++      ]
++    },
++    "46": {
++      "roles": [
++        "dev:epd.route"
++      ]
++    },
++    "47": {
++      "roles": [
++        "bus:main_spi.miso"
++      ],
++      "verified": {
++        "roles": "generated"
++      }
++    }
++  },
++  "buses": {
++    "internal_i2c": {
++      "kind": "i2c",
++      "signals": [
++        "sda",
++        "scl"
++      ],
++      "fixed": false,
++      "preferred_host": 1,
++      "freq": 100000,
++      "verified": {
++        "signals": "generated",
++        "preferred_host": "generated",
++        "freq": "generated"
++      }
++    },
++    "main_spi": {
++      "kind": "spi",
++      "signals": [
++        "sclk",
++        "mosi",
++        "miso"
++      ],
++      "fixed": false,
++      "preferred_host": "SPI2_HOST",
++      "freq": 20000000,
++      "freq_read": 1000000,
++      "verified": {
++        "signals": "generated",
++        "preferred_host": "generated",
++        "freq": "generated",
++        "freq_read": "generated"
++      }
++    },
++    "sdmmc": {
++      "kind": "sdmmc",
++      "signals": [
++        "clk",
++        "cmd",
++        "d0"
++      ],
++      "fixed": false
++    },
++    "audio": {
++      "kind": "i2s",
++      "signals": [
++        "mck",
++        "bck",
++        "ws",
++        "data_out",
++        "data_in"
++      ],
++      "fixed": false
++    }
++  },
++  "devices": {
++    "pmic": {
++      "kind": "pmic",
++      "part": "m5pm1",
++      "bus": "internal_i2c",
++      "pins": {
++        "gpio0": {
++          "roles": [],
++          "note": "TF card power enable."
++        },
++        "gpio1": {
++          "roles": [],
++          "note": "E-paper power enable."
++        },
++        "gpio2": {
++          "roles": [],
++          "note": "Active-low wake input from RX8130CE IRQ and the inverted BMI270 INT1."
++        },
++        "gpio3": {
++          "roles": [],
++          "note": "EXT 3.3 V power enable."
++        },
++        "gpio4": {
++          "roles": [],
++          "note": "ES8311 codec and microphone power enable."
++        },
++        "pwrkey": {
++          "roles": [
++            "dev:btn_pwr.in"
++          ]
++        }
++      }
++    },
++    "rtc": {
++      "kind": "rtc",
++      "part": "rx8130",
++      "bus": "internal_i2c"
++    },
++    "btn_a": {
++      "kind": "button",
++      "part": "button",
++      "spec": {
++        "active_low": true,
++        "pull": "external_up"
++      }
++    },
++    "btn_b": {
++      "kind": "button",
++      "part": "button",
++      "spec": {
++        "active_low": true,
++        "pull": "external_up"
++      }
++    },
++    "btn_pwr": {
++      "kind": "button",
++      "part": "button",
++      "spec": {
++        "active_low": true,
++        "pull": "pmic"
++      }
++    },
++    "psram": {
++      "kind": "psram",
++      "part": "psram"
++    },
++    "epd": {
++      "kind": "display",
++      "part": "pv61522",
++      "bus": "main_spi",
++      "spec": {
++        "width": 1200,
++        "height": 1600,
++        "readable": true,
++        "three_wire": false
++      },
++      "note": "G46 selects the panel (low) or EXT (high). G13 selects the left half and G6 the right half."
++    },
++    "sd": {
++      "kind": "sd",
++      "part": "sd_slot",
++      "bus": "sdmmc",
++      "verified": {
++        "bus": "generated"
++      }
++    },
++    "imu": {
++      "kind": "imu",
++      "part": "bmi270",
++      "i2c_addr": "0x68",
++      "bus": "internal_i2c"
++    },
++    "speaker": {
++      "kind": "speaker",
++      "bus": "audio",
++      "note": "ES8311 and AW8737A"
++    },
++    "mic": {
++      "kind": "mic",
++      "bus": "audio",
++      "note": "ES8311 analog microphone"
++    }
++  },
++  "connectors": {}
++}
+diff --git a/extras/board_spec/boards/m5roller72.json b/extras/board_spec/boards/m5roller72.json
+new file mode 100644
+index 0000000..37988ab
+--- /dev/null
++++ b/extras/board_spec/boards/m5roller72.json
+@@ -0,0 +1,318 @@
++{
++  "schema_version": 1,
++  "id": "m5roller72",
++  "name": "M5Roller72",
++  "official_name": "M5Stack Roller72",
++  "aliases": [
++    "roller72",
++    "m5roller72",
++    "roller 72"
++  ],
++  "legacy_board_id": 37,
++  "chip": "esp32s3",
++  "spec": {
++    "display": {
++      "resolution": [
++        135,
++        240
++      ],
++      "touch": false
++    },
++    "storage": {
++      "psram_mb": 0,
++      "flash_mb": 8
++    }
++  },
++  "pins": {
++    "0": {
++      "roles": [
++        "dev:btn_a.in"
++      ],
++      "note": "KEY1; also the BOOT strapping pin."
++    },
++    "1": {
++      "roles": [
++        "bus:internal_i2c.sda"
++      ],
++      "verified": {
++        "roles": "generated"
++      }
++    },
++    "2": {
++      "roles": [
++        "bus:internal_i2c.scl"
++      ],
++      "verified": {
++        "roles": "generated"
++      }
++    },
++    "3": {
++      "roles": [
++        "dev:imu.int"
++      ]
++    },
++    "5": {
++      "roles": [
++        "dev:btn_b.in"
++      ],
++      "note": "KEY2."
++    },
++    "6": {
++      "roles": [
++        "dev:btn_c.in"
++      ],
++      "note": "KEY3."
++    },
++    "7": {
++      "roles": [
++        "dev:backlight.pwm"
++      ],
++      "note": "LCD backlight through a PMOS stage, active low."
++    },
++    "8": {
++      "roles": [],
++      "note": "RS485 RX."
++    },
++    "9": {
++      "roles": [],
++      "note": "RS485 TX."
++    },
++    "10": {
++      "roles": [],
++      "note": "RS485 DIR."
++    },
++    "11": {
++      "roles": [],
++      "note": "RS485 power enable."
++    },
++    "12": {
++      "roles": [],
++      "note": "LIN UART TX."
++    },
++    "13": {
++      "roles": [],
++      "note": "LIN UART RX."
++    },
++    "14": {
++      "roles": [
++        "bus:port_a_i2c.scl",
++        "conn:port_a.1"
++      ],
++      "verified": {
++        "roles": "generated"
++      }
++    },
++    "15": {
++      "roles": [
++        "bus:port_a_i2c.sda",
++        "conn:port_a.2"
++      ],
++      "verified": {
++        "roles": "generated"
++      }
++    },
++    "16": {
++      "roles": [],
++      "note": "Charge status input (charger LED pin, active low)."
++    },
++    "17": {
++      "roles": [],
++      "note": "Charge enable."
++    },
++    "19": {
++      "roles": [],
++      "note": "Native USB D-."
++    },
++    "20": {
++      "roles": [],
++      "note": "Native USB D+."
++    },
++    "21": {
++      "roles": [],
++      "note": "Grove 5V enable."
++    },
++    "33": {
++      "roles": [],
++      "note": "25V motor rail enable."
++    },
++    "34": {
++      "roles": [],
++      "note": "Encoder signal input."
++    },
++    "38": {
++      "roles": [
++        "dev:lcd.cs"
++      ]
++    },
++    "39": {
++      "roles": [
++        "bus:main_spi.sclk"
++      ],
++      "verified": {
++        "roles": "generated"
++      }
++    },
++    "40": {
++      "roles": [
++        "bus:main_spi.mosi"
++      ],
++      "verified": {
++        "roles": "generated"
++      }
++    },
++    "41": {
++      "roles": [
++        "dev:lcd.dc"
++      ]
++    },
++    "42": {
++      "roles": [
++        "dev:lcd.rst"
++      ]
++    },
++    "45": {
++      "roles": [
++        "dev:lcd.power"
++      ],
++      "note": "LCD power enable (high enables the LDO)."
++    },
++    "47": {
++      "roles": [],
++      "note": "VSYS_5V rail enable; supplies charging, Grove 5V and LIN."
++    },
++    "48": {
++      "roles": [],
++      "note": "Encoder power enable."
++    }
++  },
++  "buses": {
++    "main_spi": {
++      "kind": "spi",
++      "signals": [
++        "sclk",
++        "mosi"
++      ],
++      "preferred_host": "SPI3_HOST",
++      "fixed": false,
++      "freq": 40000000,
++      "freq_read": 16000000,
++      "verified": {
++        "signals": "generated",
++        "preferred_host": "generated",
++        "freq": "generated",
++        "freq_read": "generated"
++      }
++    },
++    "internal_i2c": {
++      "kind": "i2c",
++      "signals": [
++        "sda",
++        "scl"
++      ],
++      "preferred_host": 1,
++      "fixed": false,
++      "freq": 400000,
++      "verified": {
++        "signals": "generated",
++        "preferred_host": "generated",
++        "freq": "generated"
++      }
++    },
++    "port_a_i2c": {
++      "kind": "i2c",
++      "signals": [
++        "sda",
++        "scl"
++      ],
++      "preferred_host": 0,
++      "fixed": false,
++      "verified": {
++        "signals": "generated",
++        "preferred_host": "generated"
++      }
++    }
++  },
++  "devices": {
++    "lcd": {
++      "kind": "display",
++      "part": "st7789v2",
++      "bus": "main_spi",
++      "spec": {
++        "width": 135,
++        "height": 240,
++        "offset_x": 52,
++        "offset_y": 40,
++        "rotation_offset": 1,
++        "invert": true,
++        "readable": false
++      }
++    },
++    "backlight": {
++      "kind": "backlight",
++      "spec": {
++        "freq": 256,
++        "channel": 7,
++        "invert": true,
++        "offset": 16
++      },
++      "verified": {
++        "spec": "generated"
++      }
++    },
++    "imu": {
++      "kind": "imu",
++      "part": "bmi270",
++      "bus": "internal_i2c",
++      "i2c_addr": "0x68"
++    },
++    "ina226_0": {
++      "kind": "sensor",
++      "bus": "internal_i2c",
++      "i2c_addr": "0x40",
++      "note": "INA226."
++    },
++    "ina226_1": {
++      "kind": "sensor",
++      "bus": "internal_i2c",
++      "i2c_addr": "0x41",
++      "note": "INA226."
++    },
++    "husb238": {
++      "kind": "sensor",
++      "bus": "internal_i2c",
++      "i2c_addr": "0x08",
++      "note": "HUSB238 USB PD sink controller."
++    },
++    "btn_a": {
++      "kind": "button",
++      "part": "button",
++      "spec": {
++        "active_low": true,
++        "pull": "external_up"
++      }
++    },
++    "btn_b": {
++      "kind": "button",
++      "part": "button",
++      "spec": {
++        "active_low": true,
++        "pull": "external_up"
++      }
++    },
++    "btn_c": {
++      "kind": "button",
++      "part": "button",
++      "spec": {
++        "active_low": true,
++        "pull": "external_up"
++      }
++    }
++  },
++  "connectors": {
++    "port_a": {
++      "type": "hy2_4p",
++      "standard": "port_i2c",
++      "note": "Grove Port A; its 5V rail is switched by GPIO21."
++    }
++  }
++}
+diff --git a/extras/board_spec/detector_order.json b/extras/board_spec/detector_order.json
+index 99e399b..dd569c4 100644
+--- a/extras/board_spec/detector_order.json
++++ b/extras/board_spec/detector_order.json
+@@ -35,6 +35,8 @@
+   "esp32s3_detectors_qfn56": {
+     "chip": "esp32s3", "source": "src/board_detect/m5/esp32s3.inl", "output": "esp32s3_detector_order.hpp",
+     "constraints": [
++      { "before": "papercolormax_detector", "after": "airq_detector", "reason": "Probe the Max I2C bus before AirQ drives G2 as LCD reset" },
++      { "before": "papercolormax_detector", "after": "dualkey_detector", "reason": "Probe the displayed board before DualKey NC pins" },
+       { "after": "airq_detector", "before": "pm1_ext_family_detector", "reason": "AirQ RST G2 and DC G3 overlap ChainCaptain and PaperColor internal I2C SCL and SDA" },
+       { "after": "atoms3_family_detector", "before": "cores3_family_detector", "reason": "AtomS3 MOSI G21 overlaps CoreS3 touch INT; probe CoreS3 first to avoid output contention" },
+       {"before": "dial_detector", "after": "capsule_detector", "reason": "Capsule SDA G8 is Dial LCD reset; probe Dial before toggling G8"},
+@@ -47,12 +49,18 @@
+       {"before": "atoms3_family_detector", "after": "dualkey_detector", "reason": "Probe displayed QFN56 boards before DualKey NC pins"},
+       {"before": "cardputer_family_detector", "after": "dualkey_detector", "reason": "Probe displayed QFN56 boards before DualKey NC pins"},
+       {"before": "airq_detector", "after": "dualkey_detector", "reason": "Probe displayed QFN56 boards before DualKey NC pins"},
+-      {"before": "stamplc_detector", "after": "dualkey_detector", "reason": "Probe displayed QFN56 boards before DualKey NC pins"}
++      {"before": "stamplc_detector", "after": "dualkey_detector", "reason": "Probe displayed QFN56 boards before DualKey NC pins"},
++      { "before": "roller72_detector", "after": "dial_detector", "reason": "Dial LCD CS G7 is the Roller72 active-low backlight and Dial LCD reset G8 is Roller72 RS485 RX" },
++      { "before": "roller72_detector", "after": "atoms3_family_detector", "reason": "AtomS3 MOSI G21 is the Roller72 Grove 5V enable" },
++      { "before": "roller72_detector", "after": "cardputer_family_detector", "reason": "Cardputer LCD reset G33 is the Roller72 25V motor rail enable" },
++      { "before": "roller72_detector", "after": "dualkey_detector", "reason": "Probe displayed QFN56 boards before DualKey NC pins" }
+     ],
+     "families": [
+       { "detector": "cores3_family_detector", "boards": ["m5stack_cores3", "m5stack_cores3se", "m5stack_stackchan"] },
+       { "detector": "dial_detector", "boards": ["m5dial"] },
++      { "detector": "roller72_detector", "boards": ["m5roller72"] },
+       { "detector": "pm1_family_detector", "boards": ["m5stopwatch", "m5papermono"] },
++      { "detector": "papercolormax_detector", "boards": ["m5papercolormax"] },
+       { "detector": "pm1_ext_family_detector", "boards": ["m5chaincaptain", "m5papercolor"] },
+       { "detector": "paper_family_detector", "boards": ["m5paperdiy", "m5papers3"] },
+       { "detector": "atoms3_family_detector", "boards": ["m5atoms3", "m5dinmeter", "m5atoms3lite", "m5atoms3u"] },
+diff --git a/extras/board_spec/generated/m5unified_pin_table/esp32s3.inl b/extras/board_spec/generated/m5unified_pin_table/esp32s3.inl
+index 8be5527..5a52096 100644
+--- a/extras/board_spec/generated/m5unified_pin_table/esp32s3.inl
++++ b/extras/board_spec/generated/m5unified_pin_table/esp32s3.inl
+@@ -16,10 +16,12 @@
+ { board_t::board_M5DinMeter, 12, 11, 15, 13 },
+ { board_t::board_M5DualKey, 255, 255, 255, 255 },
+ { board_t::board_M5PaperColor, 2, 3, 5, 4 },
++{ board_t::board_M5PaperColorMax, 2, 1, 255, 255 },
+ { board_t::board_M5PaperDIY, 42, 41, 255, 255 },
+ { board_t::board_M5PaperMono, 48, 47, 255, 255 },
+ { board_t::board_M5PaperS3, 42, 41, 1, 2 },
+ { board_t::board_M5PowerHub, 48, 45, 16, 15 },
++{ board_t::board_M5Roller72, 2, 1, 14, 15 },
+ { board_t::board_M5StackCoreS3, 11, 12, 1, 2 },
+ { board_t::board_M5StackCoreS3SE, 11, 12, 1, 2 },
+ { board_t::board_M5StackChan, 11, 12, 1, 2 },
+@@ -52,6 +54,7 @@
+ { board_t::board_M5Cardputer, 40, 14, 39, 255, 255, 12 },
+ { board_t::board_M5CardputerADV, 40, 14, 39, 255, 255, 12 },
+ { board_t::board_M5PaperColor, 15, 13, 14, 255, 255, 47 },
++{ board_t::board_M5PaperColorMax, 7, 15, 16, 255, 255, 255 },
+ { board_t::board_M5PaperDIY, 39, 38, 40, 255, 255, 47 },
+ { board_t::board_M5PaperMono, 13, 12, 11, 10, 9, 8 },
+ { board_t::board_M5PaperS3, 39, 38, 40, 255, 255, 47 },
+diff --git a/extras/board_spec/generated/m5unified_pin_table/esp32s3.json b/extras/board_spec/generated/m5unified_pin_table/esp32s3.json
+index 9d865ba..a37b8e5 100644
+--- a/extras/board_spec/generated/m5unified_pin_table/esp32s3.json
++++ b/extras/board_spec/generated/m5unified_pin_table/esp32s3.json
+@@ -831,6 +831,58 @@
+     "mbus_pin29": 255,
+     "mbus_pin30": 255
+   },
++  "m5papercolormax": {
++    "in_i2c_scl": 2,
++    "in_i2c_sda": 1,
++    "port_a_pin1": 255,
++    "port_a_pin2": 255,
++    "port_b_pin1": 255,
++    "port_b_pin2": 255,
++    "port_c_pin1": 255,
++    "port_c_pin2": 255,
++    "port_d_pin1": 255,
++    "port_d_pin2": 255,
++    "port_e_pin1": 255,
++    "port_e_pin2": 255,
++    "sd_mmc_clk": 7,
++    "sd_mmc_cmd": 15,
++    "sd_mmc_d0": 16,
++    "sd_mmc_d1": 255,
++    "sd_mmc_d2": 255,
++    "sd_mmc_d3": 255,
++    "rgb_led": 255,
++    "power_hold": 255,
++    "mbus_pin1": 255,
++    "mbus_pin2": 255,
++    "mbus_pin3": 255,
++    "mbus_pin4": 255,
++    "mbus_pin5": 255,
++    "mbus_pin6": 255,
++    "mbus_pin7": 255,
++    "mbus_pin8": 255,
++    "mbus_pin9": 255,
++    "mbus_pin10": 255,
++    "mbus_pin11": 255,
++    "mbus_pin12": 255,
++    "mbus_pin13": 255,
++    "mbus_pin14": 255,
++    "mbus_pin15": 255,
++    "mbus_pin16": 255,
++    "mbus_pin17": 255,
++    "mbus_pin18": 255,
++    "mbus_pin19": 255,
++    "mbus_pin20": 255,
++    "mbus_pin21": 255,
++    "mbus_pin22": 255,
++    "mbus_pin23": 255,
++    "mbus_pin24": 255,
++    "mbus_pin25": 255,
++    "mbus_pin26": 255,
++    "mbus_pin27": 255,
++    "mbus_pin28": 255,
++    "mbus_pin29": 255,
++    "mbus_pin30": 255
++  },
+   "m5paperdiy": {
+     "in_i2c_scl": 42,
+     "in_i2c_sda": 41,
+@@ -1039,6 +1091,58 @@
+     "mbus_pin29": 255,
+     "mbus_pin30": 255
+   },
++  "m5roller72": {
++    "in_i2c_scl": 2,
++    "in_i2c_sda": 1,
++    "port_a_pin1": 14,
++    "port_a_pin2": 15,
++    "port_b_pin1": 255,
++    "port_b_pin2": 255,
++    "port_c_pin1": 255,
++    "port_c_pin2": 255,
++    "port_d_pin1": 255,
++    "port_d_pin2": 255,
++    "port_e_pin1": 255,
++    "port_e_pin2": 255,
++    "sd_mmc_clk": 255,
++    "sd_mmc_cmd": 255,
++    "sd_mmc_d0": 255,
++    "sd_mmc_d1": 255,
++    "sd_mmc_d2": 255,
++    "sd_mmc_d3": 255,
++    "rgb_led": 255,
++    "power_hold": 255,
++    "mbus_pin1": 255,
++    "mbus_pin2": 255,
++    "mbus_pin3": 255,
++    "mbus_pin4": 255,
++    "mbus_pin5": 255,
++    "mbus_pin6": 255,
++    "mbus_pin7": 255,
++    "mbus_pin8": 255,
++    "mbus_pin9": 255,
++    "mbus_pin10": 255,
++    "mbus_pin11": 255,
++    "mbus_pin12": 255,
++    "mbus_pin13": 255,
++    "mbus_pin14": 255,
++    "mbus_pin15": 255,
++    "mbus_pin16": 255,
++    "mbus_pin17": 255,
++    "mbus_pin18": 255,
++    "mbus_pin19": 255,
++    "mbus_pin20": 255,
++    "mbus_pin21": 255,
++    "mbus_pin22": 255,
++    "mbus_pin23": 255,
++    "mbus_pin24": 255,
++    "mbus_pin25": 255,
++    "mbus_pin26": 255,
++    "mbus_pin27": 255,
++    "mbus_pin28": 255,
++    "mbus_pin29": 255,
++    "mbus_pin30": 255
++  },
+   "m5stack_cores3": {
+     "in_i2c_scl": 11,
+     "in_i2c_sda": 12,
+diff --git a/extras/board_spec/lib/emit/m5gfx_board_wiring.js b/extras/board_spec/lib/emit/m5gfx_board_wiring.js
+index 38015a0..78b4eb7 100644
+--- a/extras/board_spec/lib/emit/m5gfx_board_wiring.js
++++ b/extras/board_spec/lib/emit/m5gfx_board_wiring.js
+@@ -61,7 +61,7 @@ export function wiringFieldsForRole(board, sourceRole, parts) {
+   const sdId = Object.entries(board.devices ?? {}).find(([, device]) => device.kind === "sd")?.[0];
+   const kind = deviceRole && board.devices?.[deviceRole[1]]?.kind;
+   if (kind === "display" && deviceRole[1] === displayId) {
+-    const name = { dc: "display_dc", cs: "display_cs", rst: "display_rst", busy: "display_busy" }[deviceRole[2]];
++    const name = { dc: "display_dc", cs: "display_cs", rst: "display_rst", busy: "display_busy", cs_slave: "display_cs_slave", route: "display_route" }[deviceRole[2]];
+     if (name) fields.push(name);
+   }
+   if (kind === "sd" && deviceRole[1] === sdId && board.devices[sdId].bus === board.devices[displayId]?.bus) {
+@@ -109,6 +109,9 @@ export function emitM5GFXWiringForMapping(board, parts, mapping) {
+   const displayNames = displayBus?.kind === "parallel_epd"
+     ? PARALLEL_EPD_SIGNALS
+     : ["sclk", "mosi", "miso", ...(hasQuad ? quadNames : []), "dc", "cs", "rst", "busy"];
++  for (const signal of ["cs_slave", "route"]) {
++    if (assigned[`display_${signal}`] !== undefined) displayNames.push(signal);
++  }
+   const display = Object.fromEntries(displayNames.map((name) => [name, value(`display_${name}`)]));
+   const sdDevice = Object.values(board.devices ?? {}).find((device) => device.kind === "sd");
+   const sharesSdBus = sdDevice && sdDevice.bus === displayDevice?.bus;
+@@ -135,6 +138,7 @@ export function emitM5GFXWiringForMapping(board, parts, mapping) {
+     resetGpio = display.rst;
+   }
+   const hold = sharedSd ? [sharedSd.sd_cs, display.cs] : [display.cs ?? -1];
++  if (display.cs_slave !== undefined) hold.push(display.cs_slave);
+   return {
+     mapping,
+     display,
+diff --git a/extras/board_spec/parts/pv61522.json b/extras/board_spec/parts/pv61522.json
+new file mode 100644
+index 0000000..944fda6
+--- /dev/null
++++ b/extras/board_spec/parts/pv61522.json
+@@ -0,0 +1,68 @@
++{
++  "id": "pv61522",
++  "name": "PV61522",
++  "kind": "display",
++  "bus": {
++    "kind": "spi",
++    "modes": [
++      "4wire"
++    ]
++  },
++  "signals": {
++    "required": [
++      "cs",
++      "dc"
++    ],
++    "optional": [
++      "rst",
++      "busy",
++      "cs_slave",
++      "route"
++    ]
++  },
++  "spec_keys": {
++    "width": {
++      "type": "integer",
++      "minimum": 1,
++      "maximum": 4096,
++      "required": true,
++      "x-cpp-type": "int"
++    },
++    "height": {
++      "type": "integer",
++      "minimum": 1,
++      "maximum": 4096,
++      "required": true,
++      "x-cpp-type": "int"
++    },
++    "offset_x": {
++      "type": "integer",
++      "minimum": -4096,
++      "maximum": 4096,
++      "x-cpp-type": "int"
++    },
++    "offset_y": {
++      "type": "integer",
++      "minimum": -4096,
++      "maximum": 4096,
++      "x-cpp-type": "int"
++    },
++    "rotation_offset": {
++      "type": "integer",
++      "minimum": 0,
++      "maximum": 7,
++      "x-cpp-type": "int"
++    },
++    "invert": {
++      "type": "boolean",
++      "x-cpp-type": "int"
++    },
++    "readable": {
++      "type": "boolean",
++      "x-cpp-type": "int"
++    },
++    "three_wire": {
++      "type": "boolean"
++    }
++  }
++}
+diff --git a/extras/board_spec/schema/board.schema.json b/extras/board_spec/schema/board.schema.json
+index d224c6b..a3b8452 100644
+--- a/extras/board_spec/schema/board.schema.json
++++ b/extras/board_spec/schema/board.schema.json
+@@ -131,7 +131,7 @@
+       "type": "string",
+       "enum": ["display", "sd", "touch", "pmic", "io_expander", "sensor", "speaker", "mic", "imu", "rtc", "led_strip", "led", "vibration", "power_hold", "backlight", "camera", "transceiver", "regulator", "button", "usb_uart", "psram"],
+       "x-signals": {
+-        "display": ["cs", "dc", "rst", "busy", "backlight", "power"],
++        "display": ["cs", "dc", "rst", "busy", "backlight", "power", "cs_slave", "route"],
+         "sd": ["clk", "cmd", "d0", "d1", "d2", "d3", "cd", "wp"],
+         "touch": ["int", "rst"],
+         "pmic": ["int"],
+diff --git a/extras/board_spec/targets.json b/extras/board_spec/targets.json
+index dc0be04..509a984 100644
+--- a/extras/board_spec/targets.json
++++ b/extras/board_spec/targets.json
+@@ -105,6 +105,10 @@
+         "wiring_fields": ["display", "i2c", "hold", "backlight", "power"], "reset": "display_rst",
+         "specs_output": "esp32s3_specs.hpp"
+       },
++      "m5roller72": {
++        "wiring_fields": ["display", "i2c", "hold", "backlight"], "desc_internal_i2c": true, "reset": "display_rst",
++        "specs_output": "esp32s3_specs.hpp", "probe_pins": [45]
++      },
+       "m5airq": {
+         "wiring_fields": ["display", "hold", "power"], "reset": "display_rst",
+         "specs_output": "esp32s3_specs.hpp",
+@@ -153,6 +157,9 @@
+         "wiring_fields": ["display", "shared_sd", "i2c", "hold"], "desc_internal_i2c": true, "reset": "display_rst",
+         "specs_output": "esp32s3_specs.hpp"
+       },
++      "m5papercolormax": {
++        "wiring_fields": ["display", "i2c", "hold"], "desc_internal_i2c": true, "specs_output": "esp32s3_specs.hpp"
++      },
+       "m5papers3": {
+         "wiring_fields": ["display", "i2c", "power", "touch"], "desc_internal_i2c": true,
+         "specs_output": "esp32s3_specs.hpp"
+diff --git a/extras/board_spec/test/board_spec.test.js b/extras/board_spec/test/board_spec.test.js
+index 0cd9d0a..f186015 100644
+--- a/extras/board_spec/test/board_spec.test.js
++++ b/extras/board_spec/test/board_spec.test.js
+@@ -2579,7 +2579,7 @@ test("PaperS3 and PaperDIY generated setup preserves the legacy fields", async (
+ 
+   const detectorOrder = await fs.readFile(path.join(root, "../../src/board_detect/m5/generated/esp32s3_detector_order.hpp"), "utf8");
+ 
+-  assert.match(detectorOrder.replace(/\/\/[^\n]*/g, ""), /esp32s3_detectors_qfn56\[\][\s\S]*?&dial_detector,\s*&paper_family_detector,\s*&cores3_family_detector,\s*&atoms3_family_detector/);
++  assert.match(detectorOrder.replace(/\/\/[^\n]*/g, ""), /esp32s3_detectors_qfn56\[\][\s\S]*?&paper_family_detector,\s*&cores3_family_detector,\s*&roller72_detector,\s*&dial_detector,\s*&atoms3_family_detector/);
+   const setup = await fs.readFile(esp32s3SetupPath, "utf8");
+   assert.match(setup, /panel_papers3 =[\s\S]*?with_memory\(specs::papers3::panel_ed047tc1::memory_width[\s\S]*?with_bus_shared\(false\);/);
+   assert.match(setup, /touch_papers3 =\n\s*i2c_touch_default_addr\(\)/);
+diff --git a/extras/board_spec/test/detector_order.test.js b/extras/board_spec/test/detector_order.test.js
+index 9cfdfc3..8b20ec7 100644
+--- a/extras/board_spec/test/detector_order.test.js
++++ b/extras/board_spec/test/detector_order.test.js
+@@ -75,8 +75,8 @@ test("generated detector arrays follow catalog priority on every chip and packag
+   assert.deepEqual(validateSchema(groups, schema), []);
+   const priorities = detectorPriority(boards, groups);
+   assert.deepEqual(priorities.get("esp32s3_detectors_qfn56").ordered, [
+-    "dial_detector", "paper_family_detector", "cores3_family_detector", "atoms3_family_detector", "capsule_detector",
+-    "pm1_family_detector", "pm1_ext_family_detector", "airq_detector",
++    "paper_family_detector", "cores3_family_detector", "roller72_detector", "dial_detector", "atoms3_family_detector",
++    "capsule_detector", "pm1_family_detector", "papercolormax_detector", "pm1_ext_family_detector", "airq_detector",
+     "cardputer_family_detector", "stamplc_detector", "powerhub_detector", "dualkey_detector",
+   ]);
+   assert.deepEqual(priorities.get("esp32s3_detectors_lga56").ordered, [
+diff --git a/idf_component.yml b/idf_component.yml
+index b1bcdbf..2c594ef 100644
+--- a/idf_component.yml
++++ b/idf_component.yml
+@@ -2,4 +2,4 @@ description: Graphics library for M5Stack series
+ issues: https://github.com/m5stack/M5GFX/issues
+ repository: https://github.com/m5stack/M5GFX.git
+ url: https://github.com/m5stack/M5GFX.git
+-version: 0.3.1
++version: 0.3.2
+diff --git a/library.json b/library.json
+index cbcae86..a8270b9 100644
+--- a/library.json
++++ b/library.json
+@@ -10,7 +10,7 @@
+     "type": "git",
+     "url": "https://github.com/m5stack/M5GFX.git"
+   },
+-  "version": "0.3.1",
++  "version": "0.3.2",
+   "frameworks": ["arduino", "espidf", "*"],
+   "platforms": ["espressif32", "native"],
+   "headers": "M5GFX.h"
+diff --git a/library.properties b/library.properties
+index 54753bc..338c898 100644
+--- a/library.properties
++++ b/library.properties
+@@ -1,5 +1,5 @@
+ name=M5GFX
+-version=0.3.1
++version=0.3.2
+ author=M5Stack
+ maintainer=M5Stack
+ sentence=Library for M5Stack All Display
+diff --git a/src/M5GFX.cpp b/src/M5GFX.cpp
+index c49198d..5d9c632 100644
+--- a/src/M5GFX.cpp
++++ b/src/M5GFX.cpp
+@@ -76,6 +76,7 @@
+ #elif defined ( CONFIG_IDF_TARGET_ESP32S3 )
+ 
+ #include "lgfx/v1/panel/Panel_ED2208.hpp"
++#include "lgfx/v1/panel/Panel_PV61522.hpp"
+ 
+ #if defined (CONFIG_SPIRAM_MODE_OCT)
+  #if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(5, 0, 0)
+@@ -860,10 +861,18 @@ namespace m5gfx
+ #include "board_detect/detection_integration.inl"
+ 
+   bool M5GFX::_adopt_detected_parts(lgfx::IBus* bus, lgfx::Panel_Device* panel_part,
+-                                    lgfx::ILight* light, lgfx::ITouch* touch)
++                                    lgfx::ILight* light, lgfx::ITouch* touch
++#if defined (CONFIG_IDF_TARGET_ESP32P4)
++                                  , lgfx::Panel_DSI* dsi_panel
++#endif
++                                   )
+   {
+-    _bus_last.reset(bus);
++    // Panel first: a replaced panel's destructor may still use the old bus and light.
+     _panel_last.reset(panel_part);
++    _bus_last.reset(bus);
++#if defined (CONFIG_IDF_TARGET_ESP32P4)
++    _dsi_panel = dsi_panel;
++#endif
+     _light_last.reset(light);
+     _touch_last.reset(touch);
+     if (light != nullptr && panel_part != nullptr) { panel_part->setLight(light); }
+@@ -918,7 +927,11 @@ namespace m5gfx
+           [this](board_detect::m5::display_parts_t& parts, board_t representative_board)
+           {
+             return !reject_detected_setup(representative_board)
+-                && _adopt_detected_parts(parts.bus, parts.panel, parts.light, parts.touch);
++                && _adopt_detected_parts(parts.bus, parts.panel, parts.light, parts.touch
++#if defined (CONFIG_IDF_TARGET_ESP32P4)
++                                       , parts.dsi_panel
++#endif
++                                        );
+           });
+         if (!outcome.adopted) { return false; }
+         _board = _fixed_board;
+@@ -1002,7 +1015,11 @@ namespace m5gfx
+           [this](board_detect::m5::display_parts_t& parts, board_t representative_board)
+           {
+             return !reject_detected_setup(representative_board)
+-                && _adopt_detected_parts(parts.bus, parts.panel, parts.light, parts.touch);
++                && _adopt_detected_parts(parts.bus, parts.panel, parts.light, parts.touch
++#if defined (CONFIG_IDF_TARGET_ESP32P4)
++                                       , parts.dsi_panel
++#endif
++                                        );
+           });
+         if (!package.keep_panel_during_attempt || !result.adopted)
+         {
+@@ -1047,11 +1064,35 @@ namespace m5gfx
+ 
+   bool M5GFX::_init_adopted_panel(bool use_clear)
+   {
++#if defined (CONFIG_IDF_TARGET_ESP32P4)
++    if (_dsi_panel != nullptr && _dsi_panel == _panel_last.get() && _dsi_panel == panel()) {
++      auto detail = _dsi_panel->config_detail();
++      detail.fb_num = _buffer_count;
++      _dsi_panel->config_detail(detail);
++    }
++#endif
++#if defined (CONFIG_IDF_TARGET_ESP32S3)
++    // Roller72 powers its panel from G45 just before init, so the panel RAM
++    // holds noise. Keep the backlight off until the cleared frame is scanned out.
++    const bool hold_backlight = (_board == board_t::board_M5Roller72);
++    const uint8_t brightness = _brightness;
++    if (hold_backlight) { _brightness = 0; }
++#endif
+     // Detection and preparation have already handled reset. Construction
+     // and panel initialisation must not pulse it again.
+     if (false == LGFX_Device::init_impl(false, use_clear)) {
++#if defined (CONFIG_IDF_TARGET_ESP32S3)
++      if (hold_backlight) { _brightness = brightness; }
++#endif
+       return false;
+     }
++#if defined (CONFIG_IDF_TARGET_ESP32S3)
++    if (hold_backlight)
++    {
++      lgfx::delay(35);  // the cleared frame needs up to 30 ms to reach the screen
++      setBrightness(brightness);
++    }
++#endif
+ 
+ #if defined (CONFIG_IDF_TARGET_ESP32S3)
+     switch (_board) {
+@@ -1119,6 +1160,7 @@ namespace m5gfx
+     case board_M5Paper:        title = "M5Paper";        break;
+     case board_M5PaperS3:      title = "M5PaperS3";      break;
+     case board_M5PaperDIY:     title = "M5PaperDIY";     break;
++    case board_M5PaperColorMax: title = "M5PaperColorMax"; break;
+     case board_M5PaperColor:   title = "M5PaperColor";   break;
+     case board_M5PaperMono:    title = "M5PaperMono";    break;
+     case board_M5Tough:        title = "M5Tough";        break;
+@@ -1135,6 +1177,7 @@ namespace m5gfx
+     case board_M5Cardputer:    title = "M5Cardputer";    break;
+     case board_M5CardputerADV: title = "M5CardputerADV"; break;
+     case board_M5DinMeter:     title = "M5DinMeter";     break;
++    case board_M5Roller72:     title = "M5Roller72";     break;
+     case board_M5AirQ:         title = "M5AirQ";         break;
+     case board_M5VAMeter:      title = "M5VAMeter";      break;
+     case board_M5StamPLC:      title = "M5StamPLC";      break;
+@@ -1166,6 +1209,13 @@ namespace m5gfx
+       r = 0;
+       break;
+ 
++    case board_M5PaperColorMax:
++      w = 1200;
++      h = 1600;
++      pnl_cfg.offset_rotation = 0;
++      r = 0;
++      break;
++
+     case board_M5PaperColor:
+       w = 400;
+       h = 600;
+@@ -1198,6 +1248,7 @@ namespace m5gfx
+     case board_M5Cardputer:
+     case board_M5CardputerADV:
+     case board_M5DinMeter:
++    case board_M5Roller72:
+       w = 240;
+       h = 135;
+       pnl_cfg.offset_rotation = 0;
+@@ -1235,6 +1286,11 @@ namespace m5gfx
+       h = 240;
+       break;
+ 
++    case board_M5CoreP4X:
++      w = 480;
++      h = 480;
++      break;
++
+     case board_M5StamP4XHub:
+     case board_M5Tab5:
+     case board_M5Tab5X:
+@@ -1296,6 +1352,38 @@ namespace m5gfx
+ 
+ #endif  /// end of if defined (ESP_PLATFORM)
+ 
++  bool M5GFX::setDrawBufferIndex(size_t index)
++  {
++#if defined (CONFIG_IDF_TARGET_ESP32P4)
++    if (_dsi_panel != nullptr && _dsi_panel == _panel_last.get() && _dsi_panel == panel()) {
++      return _dsi_panel->setDrawBufferIndex(index);
++    }
++#endif
++    (void)index;
++    return false;
++  }
++
++  bool M5GFX::setVisibleBufferIndex(size_t index)
++  {
++#if defined (CONFIG_IDF_TARGET_ESP32P4)
++    if (_dsi_panel != nullptr && _dsi_panel == _panel_last.get() && _dsi_panel == panel()) {
++      return _dsi_panel->setVisibleBufferIndex(index);
++    }
++#endif
++    (void)index;
++    return false;
++  }
++
++  size_t M5GFX::getVisibleBufferIndex(void) const
++  {
++#if defined (CONFIG_IDF_TARGET_ESP32P4)
++    if (_dsi_panel != nullptr && _dsi_panel == _panel_last.get() && _dsi_panel == panel()) {
++      return _dsi_panel->getVisibleBufferIndex();
++    }
++#endif
++    return static_cast<size_t>(-1);
++  }
++
+   void M5GFX::progressBar(int x, int y, int w, int h, uint8_t val)
+   {
+     drawRect(x, y, w, h, 0x09F1);
+diff --git a/src/M5GFX.h b/src/M5GFX.h
+index ebc9273..8ba3f11 100644
+--- a/src/M5GFX.h
++++ b/src/M5GFX.h
+@@ -51,10 +51,21 @@
+ #include "lgfx/v1/LGFX_Sprite.hpp"
+ #include "lgfx/v1/LGFX_Button.hpp"
+ 
++#include <algorithm>
+ #include <cstdint>
+ #include <vector>
+ #include <memory>
+ 
++#if defined (CONFIG_IDF_TARGET_ESP32P4)
++namespace lgfx
++{
++inline namespace v1
++{
++  struct Panel_DSI;
++}
++}
++#endif
++
+ namespace m5gfx
+ {
+   using namespace lgfx;
+@@ -202,22 +213,32 @@ namespace m5gfx
+       int32_t cursor_x, cursor_y;
+     };
+ 
+-    std::shared_ptr<lgfx::Panel_Device> _panel_last;
+     std::shared_ptr<lgfx::ITouch> _touch_last;
+ #if defined ( ESP_PLATFORM )
+     std::shared_ptr<lgfx::IBus> _bus_last;
+     std::shared_ptr<lgfx::ILight> _light_last;
++#if defined ( CONFIG_IDF_TARGET_ESP32P4 )
++    lgfx::Panel_DSI* _dsi_panel = nullptr;
++#endif
+ #endif
++    // Declared after the bus and the light so it is destroyed first: the panel destructor
++    // may still use both (Panel_DSI turns the LCD off before stopping its video stream).
++    std::shared_ptr<lgfx::Panel_Device> _panel_last;
+     std::vector<DisplayState> _displayStateStack;
+     board_t _board_candidate = board_t::board_unknown;
+     detect_config_t _detect_config;
+     bool _detect_started = false;
+     board_t _fixed_board = board_t::board_unknown;
++    uint8_t _buffer_count = 1;
+ 
+     bool init_impl(bool use_reset, bool use_clear) override;
+     bool _init_adopted_panel(bool use_clear);
+     bool _adopt_detected_parts(lgfx::IBus* bus, lgfx::Panel_Device* panel_part,
+-                               lgfx::ILight* light, lgfx::ITouch* touch);
++                               lgfx::ILight* light, lgfx::ITouch* touch
++#if defined ( CONFIG_IDF_TARGET_ESP32P4 )
++                             , lgfx::Panel_DSI* dsi_panel = nullptr
++#endif
++                              );
+     void _set_backlight(lgfx::ILight* bl);
+     void _set_pwm_backlight(int16_t pin, uint8_t ch, uint32_t freq = 12000, bool invert = false, uint8_t offset = 0);
+ 
+@@ -238,6 +259,37 @@ namespace m5gfx
+     void setDetectConfig(const detect_config_t& config);
+     /// Returns the stored settings, as requested.
+     const detect_config_t& getDetectConfig(void) const { return _detect_config; }
++    /// Sets the frame buffer count requested for a detected panel (currently Panel_DSI only).
++    /// Must be called before init(); clamped to 1..3.
++    void setBufferCount(uint8_t count) { _buffer_count = std::max<uint8_t>(1, std::min<uint8_t>(count, 3)); }
++    /// Returns the requested frame buffer count. The allocated count is getBufferCount() of the panel;
++    /// cast getPanel() to lgfx::Panel_DSI* only when the board is known to use a DSI panel.
++    uint8_t getBufferCount(void) const { return _buffer_count; }
++    /// Select the buffer later drawing writes into. false when this is not the detected DSI panel
++    /// or the index is out of range. Does not change which buffer is shown.
++    bool setDrawBufferIndex(size_t index);
++    /// Select the buffer the panel scans. Returns false when this is not the detected DSI panel,
++    /// before a successful init, when index is out of range, when switching to another buffer while
++    /// refresh notice is unbound, on draw_bitmap failure (shown buffer record unchanged, though
++    /// pending wait count may be cleared and draw buffer may be written back), or when waiting for
++    /// the refresh notice times out (~100 ms; request accepted and recorded with pending range
++    /// written back before waiting when index is also the draw buffer — call again with the same
++    /// index and no intervening call for another valid index, even a failed one, to finish waiting).
++    /// When initialized and notice-bound, with no intervening call for another valid index between
++    /// setVisibleBufferIndex() and getVisibleBufferIndex(), a valid getVisibleBufferIndex()
++    /// (!= static_cast<size_t>(-1)) equal to index distinguishes timeout from no-change failure;
++    /// if waiting is abandoned, synchronization is lost and it is unknown when the previous buffer
++    /// is no longer scanned. Not safe from an ISR.
++    /// A raw write to the draw buffer (getBuffer()) must be passed to display(x, y, w, h) before showing that buffer. A raw write to another buffer must make that buffer the draw buffer first, then call display.
++    /// Do not call esp_lcd_dpi_panel_register_event_callbacks() on the panel handle while using
++    /// setVisibleBufferIndex(): it replaces the internal callback and causes waits to time out.
++    /// IDF without on_frame_buf_complete (5.5.0-5.5.4, 6.0.0-6.0.2), built for ESP32-P4 rev3+,
++    /// delivers the notice from VSYNC, so the previous buffer may still be scanned.
++    bool setVisibleBufferIndex(size_t index);
++    /// Recorded index of the buffer selected for scanning on the detected DSI panel, or
++    /// static_cast<size_t>(-1) when this is not the detected DSI panel or before a successful init.
++    /// Reflects the recorded selection, not a hardware readback of the buffer currently scanned.
++    size_t getVisibleBufferIndex(void) const;
+ 
+     void progressBar(int x, int y, int w, int h, uint8_t val);
+     void pushState(void);
+diff --git a/src/board_detect/m5/board_registry.inl b/src/board_detect/m5/board_registry.inl
+index e29a37b..a4431c5 100644
+--- a/src/board_detect/m5/board_registry.inl
++++ b/src/board_detect/m5/board_registry.inl
+@@ -8,6 +8,9 @@ inline namespace v1
+ {
+   struct IBus;
+   struct Panel_Device;
++#if defined (CONFIG_IDF_TARGET_ESP32P4)
++  struct Panel_DSI;
++#endif
+   struct ILight;
+   struct ITouch;
+ }
+@@ -27,6 +30,9 @@ namespace m5
+   {
+     lgfx::IBus* bus = nullptr;
+     lgfx::Panel_Device* panel = nullptr;
++#if defined (CONFIG_IDF_TARGET_ESP32P4)
++    lgfx::Panel_DSI* dsi_panel = nullptr;
++#endif
+     lgfx::ILight* light = nullptr;
+     lgfx::ITouch* touch = nullptr;
+   };
+diff --git a/src/board_detect/m5/construct_common.inl b/src/board_detect/m5/construct_common.inl
+index 229d910..0d0238d 100644
+--- a/src/board_detect/m5/construct_common.inl
++++ b/src/board_detect/m5/construct_common.inl
+@@ -407,7 +407,7 @@ namespace m5
+ 
+ #if defined (CONFIG_IDF_TARGET_ESP32P4)
+   template <class PanelT>
+-  lgfx::Panel_Device* make_dsi_panel(const dsi_panel_desc_t& desc, lgfx::IBus* bus)
++  lgfx::Panel_DSI* make_dsi_panel(const dsi_panel_desc_t& desc, lgfx::IBus* bus)
+   {
+     auto target = new PanelT();
+     auto detail = target->config_detail();
+@@ -419,7 +419,8 @@ namespace m5
+     detail.vsync_pulse_width = desc.vsync_pulse_width;
+     detail.vsync_front_porch = desc.vsync_front_porch;
+     target->config_detail(detail);
+-    return apply_panel_desc(target, desc.panel, bus);
++    apply_panel_desc(target, desc.panel, bus);
++    return target;
+   }
+ #endif
+ 
+@@ -479,9 +480,10 @@ namespace m5
+   }
+ #endif
+ 
++  template <class LightT = lgfx::Light_PWM>
+   lgfx::ILight* make_pwm_light(const pwm_light_desc_t& desc)
+   {
+-    auto target = new lgfx::Light_PWM();
++    auto target = new LightT();
+     auto cfg = target->config();
+     cfg.pin_bl = desc.pin;
+     cfg.freq = desc.freq;
+@@ -499,6 +501,10 @@ namespace m5
+   {
+     std::unique_ptr<lgfx::IBus> bus;
+     std::unique_ptr<lgfx::Panel_Device> panel;
++#if defined (CONFIG_IDF_TARGET_ESP32P4)
++    lgfx::Panel_DSI* dsi_panel = nullptr;
++    void set_dsi_panel(lgfx::Panel_DSI* p) { panel.reset(p); dsi_panel = p; }
++#endif
+     std::unique_ptr<lgfx::ILight> light;
+     std::unique_ptr<lgfx::ITouch> touch;
+ 
+@@ -513,6 +519,10 @@ namespace m5
+     if (parts == nullptr || !bus || !panel) { return false; }
+     parts->bus = bus.release();
+     parts->panel = panel.release();
++#if defined (CONFIG_IDF_TARGET_ESP32P4)
++    parts->dsi_panel = dsi_panel;
++    dsi_panel = nullptr;
++#endif
+     parts->light = light.release();
+     parts->touch = touch.release();
+     return true;
+diff --git a/src/board_detect/m5/esp32p4_construct.inl b/src/board_detect/m5/esp32p4_construct.inl
+index 1e12fd9..e515d49 100644
+--- a/src/board_detect/m5/esp32p4_construct.inl
++++ b/src/board_detect/m5/esp32p4_construct.inl
+@@ -49,7 +49,7 @@ namespace m5
+     out.bus.reset(make_dsi_bus(bus_corep4x));
+     if (!out.bus->init()) { return construct_status_t::no_display; }
+     lgfx::delay(50);
+-    out.panel.reset(make_dsi_panel<lgfx::Panel_ST7102>(panel_corep4x, out.bus.get()));
++    out.set_dsi_panel(make_dsi_panel<lgfx::Panel_ST7102>(panel_corep4x, out.bus.get()));
+     out.touch.reset(make_i2c_touch<lgfx::Touch_CST3530>(touch_corep4x));
+     out.panel->setTouch(out.touch.get());
+     out.light.reset(new Light_M5CoreP4X(corep4x_detail::i2c_port,
+@@ -185,19 +185,19 @@ namespace m5
+     if (found_gt911 || hit_ili9881)
+     {
+       out.touch.reset(make_i2c_touch<lgfx::Touch_GT911>(touch_tab5));
+-      out.panel.reset(make_dsi_panel<lgfx::Panel_ILI9881C>(panel_tab5_ili9881c, bus_dsi));
++      out.set_dsi_panel(make_dsi_panel<lgfx::Panel_ILI9881C>(panel_tab5_ili9881c, bus_dsi));
+     }
+     else if (hit_st7121)
+     {
+       ESP_LOGI(LIBRARY_NAME, "M5Tab5 detected ST7121 display");
+       out.touch.reset(make_i2c_touch<lgfx::Touch_ST7123>(touch_tab5));
+-      out.panel.reset(make_dsi_panel<lgfx::Panel_ST7121>(panel_tab5_st7121, bus_dsi));
++      out.set_dsi_panel(make_dsi_panel<lgfx::Panel_ST7121>(panel_tab5_st7121, bus_dsi));
+     }
+     else if (hit_st7123)
+     {
+       ESP_LOGI(LIBRARY_NAME, "M5Tab5 detected ST7123 display");
+       out.touch.reset(make_i2c_touch<lgfx::Touch_ST7123>(touch_tab5));
+-      out.panel.reset(make_dsi_panel<lgfx::Panel_ST7123>(panel_tab5_st7123, bus_dsi));
++      out.set_dsi_panel(make_dsi_panel<lgfx::Panel_ST7123>(panel_tab5_st7123, bus_dsi));
+     }
+     else
+     {
+@@ -351,11 +351,11 @@ namespace m5
+     out.touch.reset(make_i2c_touch<lgfx::Touch_ST7123>(touch_stampp4xhub));
+     if (hit_st7121)
+     {
+-      out.panel.reset(make_dsi_panel<lgfx::Panel_ST7121>(panel_stampp4xhub_st7121, bus_dsi));
++      out.set_dsi_panel(make_dsi_panel<lgfx::Panel_ST7121>(panel_stampp4xhub_st7121, bus_dsi));
+     }
+     else
+     {
+-      out.panel.reset(make_dsi_panel<lgfx::Panel_ST7123>(panel_stampp4xhub_st7123, bus_dsi));
++      out.set_dsi_panel(make_dsi_panel<lgfx::Panel_ST7123>(panel_stampp4xhub_st7123, bus_dsi));
+     }
+     out.panel->setTouch(out.touch.get());
+     out.light.reset(new Light_M5StamP4XHub(stampp4xhub_detail::i2c_port,
+diff --git a/src/board_detect/m5/esp32s3.inl b/src/board_detect/m5/esp32s3.inl
+index 0e73ad2..505f9fd 100644
+--- a/src/board_detect/m5/esp32s3.inl
++++ b/src/board_detect/m5/esp32s3.inl
+@@ -128,6 +128,32 @@ namespace m5
+     pins(wiring::dinmeter::hold), no_internal_i2c(), no_options(), pins(wiring::dinmeter::hold),
+   };
+ 
++  // LCD power enable.
++  static constexpr std::int8_t roller72_lcd_power_pin = 45;
++  static constexpr std::uint32_t roller72_lcd_power_on_ms = 10;
++  static const std::int8_t roller72_startup_pins[] = {
++    wiring::roller72::display_cs, roller72_lcd_power_pin,
++  };
++  static constexpr board_desc_t desc_roller72 = {
++    { id(lgfx::board_M5Roller72), "M5Roller72", 0 },
++    no_power(), gpio_reset(wiring::roller72::reset_gpio, 2, 10, reset_hold_when_skipped), no_shared_sd(),
++    display_pins(wiring::roller72::display_sclk, wiring::roller72::display_mosi,
++                 wiring::roller72::display_miso, wiring::roller72::display_dc,
++                 wiring::roller72::display_cs, wiring::roller72::display_rst,
++                 wiring::roller72::display_busy),
++    pins(wiring::roller72::hold),
++    internal_i2c(wiring::roller72::internal_i2c_sda, wiring::roller72::internal_i2c_scl,
++                 wiring::roller72::internal_i2c_port),
++    no_options(), pins(roller72_startup_pins),
++  };
++  static bool fixed_prepare_roller72(board_result_t& result, const prepare_ctx_t& ctx)
++  {
++    io::pin_high(roller72_lcd_power_pin);
++    io::pin_mode(roller72_lcd_power_pin, io::pin_mode_t::output);
++    io::delay_ms(roller72_lcd_power_on_ms);
++    return prepare(*result.desc, result, ctx);
++  }
++
+   static constexpr board_desc_t desc_airq = {
+     { id(lgfx::board_M5AirQ), "M5AirQ", 0 },
+     gpio_power(wiring::airq::power_gpio),
+@@ -337,6 +363,24 @@ namespace m5
+     no_options(), pins(wiring::papercolor::hold),
+   };
+ 
++  static const pmic_variant_t papercolormax_pmic_variants[] = {
++    pmic_variant_ack_only(pmic_ops::pm1_i2c_addr, 0, ops::list(pmic_ops::papercolormax_power_on),
++                          reg_bit(0, 0), reg_bit(0, 0), ops::no_ops(), ops::no_ops(), 0),
++  };
++  static constexpr board_desc_t desc_papercolormax = {
++    { id(lgfx::board_M5PaperColorMax), "M5PaperColorMax", 0 },
++    i2c_power_confirmed(pmic_ops::pm1_i2c_freq, papercolormax_pmic_variants, pmic_ops::pm1_devices),
++    no_reset(), no_shared_sd(), // RESET is behind the EXT switch; the panel resets under the route lock.
++    display_pins(wiring::papercolormax::display_sclk, wiring::papercolormax::display_mosi,
++                 wiring::papercolormax::display_miso, wiring::papercolormax::display_dc,
++                 wiring::papercolormax::display_cs, wiring::papercolormax::display_rst,
++                 wiring::papercolormax::display_busy),
++    pins(wiring::papercolormax::hold), internal_i2c(wiring::papercolormax::internal_i2c_sda,
++                            wiring::papercolormax::internal_i2c_scl,
++                            wiring::papercolormax::internal_i2c_port),
++    no_options(), no_pins(),
++  };
++
+   // Paper family: a parallel EPD on the LCD peripheral, so the description
+   // carries no SPI display pins. PaperS3 holds its power-off request line low
+   // after confirmation (PWROFF_PULSE, active low); PaperDIY powers the EPD
+@@ -411,6 +455,11 @@ namespace m5
+                  specs::stamplc::probe_st7789v2::mask,
+                  specs::stamplc::probe_st7789v2::values, 0),
+   };
++  static const spi_id_probe_t roller72_probes[] = {
++    spi_id_probe(specs::roller72::probe_st7789v2::cmd,
++                 specs::roller72::probe_st7789v2::mask,
++                 specs::roller72::probe_st7789v2::values, 0),
++  };
+ 
+   class pmic_id_detector_t final : public board_detector_t
+   {
+@@ -589,47 +638,74 @@ namespace m5
+     static const board_def_t* const members_[];
+   };
+ 
++  class papercolormax_detector_t final : public board_detector_t
++  {
++  public:
++    papercolormax_detector_t() : board_detector_t(members_) {}
++    bool signature(probe_ctx_t& ctx) const override
++    {
++      return probe_i2c_ack(ctx, wiring::papercolormax::internal_i2c_sda,
++                           wiring::papercolormax::internal_i2c_scl, pmic_ops::pm1_i2c_addr);
++    }
++    bool confirm(probe_ctx_t& ctx, board_result_t* result) const override
++    {
++      const int sda = wiring::papercolormax::internal_i2c_sda;
++      const int scl = wiring::papercolormax::internal_i2c_scl;
++      std::uint8_t pm1[2], bmi;
++      if (!result || !probe_i2c_read(ctx, sda, scl, pmic_ops::pm1_i2c_addr, 0, pm1, 2, 100000, 0)
++       || (pm1[0] | (pm1[1] << 8)) != pmic_ops::pm1_device_id
++       || !probe_i2c_ack(ctx, sda, scl, 0x32)
++       || !probe_i2c_read(ctx, sda, scl, 0x68, 0, &bmi, 1, 100000, 0) || bmi != 0x24)
++      { return false; }
++      result->assign(&desc_papercolormax);
++      return true;
++    }
++  private:
++    static const board_def_t* const members_[];
++  };
++  const board_def_t* const papercolormax_detector_t::members_[] = { &desc_papercolormax.def, nullptr };
++  static const papercolormax_detector_t papercolormax_detector;
++
+   class pm1_ext_family_detector_t final : public board_detector_t
+   {
+   public:
+     pm1_ext_family_detector_t() : board_detector_t(members_) {}
+     bool signature(probe_ctx_t& ctx) const override
+     {
+-      static constexpr std::uint8_t chain_addresses[] = { 0x32, 0x4F, 0x68, 0x6E };
+-      bool all_ack = true;
++      static constexpr std::uint8_t chain_addresses[] = { 0x32, 0x68, 0x6E };
++      bool chain_ack = true;
+       for (auto addr : chain_addresses)
+       {
+-        all_ack &= probe_i2c_ack(ctx, wiring::chaincaptain::internal_i2c_sda,
+-                                 wiring::chaincaptain::internal_i2c_scl, addr);
++        chain_ack &= probe_i2c_ack(ctx, wiring::chaincaptain::internal_i2c_sda,
++                                   wiring::chaincaptain::internal_i2c_scl, addr);
+       }
+-      if (all_ack)
++      const bool ioe_ack = probe_i2c_ack(ctx, wiring::chaincaptain::internal_i2c_sda,
++                                         wiring::chaincaptain::internal_i2c_scl,
++                                         pmic_ops::ioe1_i2c_addr);
++      if (chain_ack && ioe_ack)
+       {
+         candidate_ = candidate_t::chaincaptain;
+         return true;
+       }
+       static constexpr std::uint8_t paper_addresses[] = { 0x32, 0x44 };
+-      all_ack = true;
++      bool paper_ack = true;
+       for (auto addr : paper_addresses)
+       {
+-        all_ack &= probe_i2c_ack(ctx, wiring::papercolor::internal_i2c_sda,
+-                                 wiring::papercolor::internal_i2c_scl, addr);
++        paper_ack &= probe_i2c_ack(ctx, wiring::papercolor::internal_i2c_sda,
++                                   wiring::papercolor::internal_i2c_scl, addr);
+       }
+-      candidate_ = all_ack ? candidate_t::papercolor : candidate_t::none;
+-      return all_ack;
++      // After a power-on IOE1 answers hundreds of milliseconds later than the
++      // other devices. Without this match the scan would end with no retry.
++      // Check the PM1 ID here so that circuits without a PM1 do not cause retries.
++      candidate_ = paper_ack ? candidate_t::papercolor
++                 : chain_ack && pm1_present(ctx, 20) ? candidate_t::chaincaptain
++                                                     : candidate_t::none;
++      return candidate_ != candidate_t::none;
+     }
+     bool confirm(probe_ctx_t& ctx, board_result_t* result) const override
+     {
+       if (result == nullptr || candidate_ == candidate_t::none) { return false; }
+-      std::uint8_t pm1_id[2] = {};
+-      if (!probe_i2c_read(ctx, wiring::chaincaptain::internal_i2c_sda,
+-                          wiring::chaincaptain::internal_i2c_scl,
+-                          pmic_ops::pm1_i2c_addr, 0, pm1_id, sizeof(pm1_id),
+-                          pmic_ops::pm1_i2c_freq, 200)
+-       || (static_cast<std::uint16_t>(pm1_id[1]) << 8 | pm1_id[0])
+-            != pmic_ops::pm1_device_id)
+-      {
+-        return false;
+-      }
++      if (!pm1_present(ctx, 200)) { return false; }
+       if (candidate_ == candidate_t::chaincaptain)
+       {
+         std::uint8_t ioe_id[2] = {};
+@@ -647,12 +723,26 @@ namespace m5
+       // 0x44 on PaperColor is the SHT40 humidity sensor (no ID register).
+       if (!probe_i2c_ack(ctx, wiring::papercolor::internal_i2c_sda,
+                          wiring::papercolor::internal_i2c_scl, 0x44))
+-      { return false; }
++      {
++        // The PM1 on these pins excludes the later families. Retry for IOE1
++        // without letting them probe the pins of this board.
++        if (candidate_ == candidate_t::chaincaptain) { ctx.family_identified = true; }
++        return false;
++      }
+       result->assign(&desc_papercolor);
+       return true;
+     }
+ 
+   private:
++    static bool pm1_present(probe_ctx_t& ctx, std::uint32_t poll_ms)
++    {
++      std::uint8_t id[2] = {};
++      return probe_i2c_read(ctx, wiring::chaincaptain::internal_i2c_sda,
++                            wiring::chaincaptain::internal_i2c_scl,
++                            pmic_ops::pm1_i2c_addr, 0, id, sizeof(id),
++                            pmic_ops::pm1_i2c_freq, poll_ms)
++          && (static_cast<std::uint16_t>(id[1]) << 8 | id[0]) == pmic_ops::pm1_device_id;
++    }
+     enum class candidate_t : std::uint8_t { none, chaincaptain, papercolor };
+     static const board_def_t* const members_[];
+     mutable candidate_t candidate_ = candidate_t::none;
+@@ -934,6 +1024,53 @@ namespace m5
+   const board_def_t* const powerhub_detector_t::members_[] = { &desc_powerhub.def, nullptr };
+   static const powerhub_detector_t powerhub_detector;
+ 
++  class roller72_detector_t final : public board_detector_t
++  {
++  public:
++    roller72_detector_t() : board_detector_t(members_) {}
++    bool signature(probe_ctx_t& ctx) const override
++    {
++      const int sda = wiring::roller72::internal_i2c_sda;
++      const int scl = wiring::roller72::internal_i2c_scl;
++      return probe_i2c_ack(ctx, sda, scl, 0x40)
++          && probe_i2c_ack(ctx, sda, scl, 0x41)
++          && probe_i2c_ack(ctx, sda, scl, 0x68);
++    }
++    bool confirm(probe_ctx_t& ctx, board_result_t* result) const override
++    {
++      if (result == nullptr) { return false; }
++      const int sda = wiring::roller72::internal_i2c_sda;
++      const int scl = wiring::roller72::internal_i2c_scl;
++      // INA226-compatible monitors: the configuration register must be
++      // readable. Vendor IDs are not checked, so second-source parts pass.
++      for (const auto addr : { std::uint8_t(0x40), std::uint8_t(0x41) })
++      {
++        std::uint8_t config[2] = {};
++        if (!probe_i2c_read(ctx, sda, scl, addr, 0x00, config, sizeof(config), 100000, 0))
++        { return false; }
++      }
++      std::uint8_t bmi_id = 0;
++      if (!probe_i2c_read(ctx, sda, scl, 0x68, 0x00, &bmi_id, 1, 100000, 0)
++       || bmi_id != 0x24) { return false; }
++      ctx.family_identified = true;
++      io::pin_high(roller72_lcd_power_pin);
++      io::pin_mode(roller72_lcd_power_pin, io::pin_mode_t::output);
++      io::delay_ms(roller72_lcd_power_on_ms);
++      if (!probe_spi_id(ctx, desc_roller72, roller72_probes,
++                        sizeof(roller72_probes) / sizeof(roller72_probes[0]), result,
++                        specs::roller72::bus_three_wire))
++      {
++        ctx.transaction->restore_to_snapshot({ roller72_lcd_power_pin });
++        return false;
++      }
++      return true;
++    }
++  private:
++    static const board_def_t* const members_[];
++  };
++  const board_def_t* const roller72_detector_t::members_[] = { &desc_roller72.def, nullptr };
++  static const roller72_detector_t roller72_detector;
++
+   static const board_def_t* const dial_members[] = { &desc_dial.def, nullptr };
+   static constexpr spi_id_member_t dial_member_descs[] = {
+     { &desc_dial, dial_probes, sizeof(dial_probes) / sizeof(dial_probes[0]),
+@@ -1201,6 +1338,7 @@ namespace m5
+   construct_status_t construct_atoms3(const board_result_t& result, display_parts_t* parts);
+   construct_status_t construct_atoms3r(const board_result_t& result, display_parts_t* parts);
+   construct_status_t construct_dinmeter(const board_result_t& result, display_parts_t* parts);
++  construct_status_t construct_roller72(const board_result_t& result, display_parts_t* parts);
+   construct_status_t construct_airq(const board_result_t& result, display_parts_t* parts);
+   construct_status_t construct_stamplc(const board_result_t& result, display_parts_t* parts);
+   construct_status_t construct_dial(const board_result_t& result, display_parts_t* parts);
+@@ -1212,6 +1350,7 @@ namespace m5
+   construct_status_t construct_papermono(const board_result_t& result, display_parts_t* parts);
+   construct_status_t construct_chaincaptain(const board_result_t& result, display_parts_t* parts);
+   construct_status_t construct_papercolor(const board_result_t& result, display_parts_t* parts);
++  construct_status_t construct_papercolormax(const board_result_t& result, display_parts_t* parts);
+   construct_status_t construct_papers3(const board_result_t& result, display_parts_t* parts);
+   construct_status_t construct_paperdiy(const board_result_t& result, display_parts_t* parts);
+   construct_status_t construct_cores3(const board_result_t& result, display_parts_t* parts);
+@@ -1244,6 +1383,7 @@ namespace m5
+     { &desc_stamps3bat, construct_displayless, "board_M5StampS3Bat", nullptr },
+     { &desc_stamps3mini, construct_displayless, "board_M5StampS3Mini", nullptr },
+     { &desc_dinmeter, construct_dinmeter, "board_M5DinMeter", nullptr },
++    { &desc_roller72, construct_roller72, "board_M5Roller72", nullptr, fixed_prepare_roller72 },
+     { &desc_airq, construct_airq, "M5AirQ", nullptr, fixed_prepare_airq },
+     { &desc_stamplc, construct_stamplc, "board_M5StamPLC", nullptr },
+     { &desc_dial, construct_dial, "board_M5Dial", nullptr },
+@@ -1255,6 +1395,7 @@ namespace m5
+     { &desc_papermono, construct_papermono, "board_M5PaperMono", nullptr },
+     { &desc_chaincaptain, construct_chaincaptain, "board_M5ChainCaptain", nullptr },
+     { &desc_papercolor, construct_papercolor, "board_M5PaperColor", nullptr },
++    { &desc_papercolormax, construct_papercolormax, "board_M5PaperColorMax", nullptr },
+     { &desc_papers3, construct_papers3, "board_M5PaperS3", nullptr },
+     { &desc_paperdiy, construct_paperdiy, "board_M5PaperDIY", nullptr },
+   };
+diff --git a/src/board_detect/m5/esp32s3_construct.inl b/src/board_detect/m5/esp32s3_construct.inl
+index d405734..3e605d2 100644
+--- a/src/board_detect/m5/esp32s3_construct.inl
++++ b/src/board_detect/m5/esp32s3_construct.inl
+@@ -143,6 +143,39 @@ namespace m5
+     return construct_status(out.release_to(parts));
+   }
+ 
++  static constexpr spi_bus_desc_t bus_roller72 =
++    spi_bus(static_cast<spi_host_device_t>(specs::roller72::bus_host))
++      .with_freq(specs::roller72::bus_freq_write, specs::roller72::bus_freq_read)
++      .with_pins(wiring::roller72::display_sclk, wiring::roller72::display_mosi,
++                 wiring::roller72::display_miso, wiring::roller72::display_dc)
++      .with_three_wire(specs::roller72::bus_three_wire)
++      .with_dma_channel(SPI_DMA_CH_AUTO);
++  static constexpr panel_desc_t panel_roller72 =
++    panel()
++      .with_size(specs::roller72::panel_st7789v2::width,
++                 specs::roller72::panel_st7789v2::height)
++      .with_offset(specs::roller72::panel_st7789v2::offset_x,
++                   specs::roller72::panel_st7789v2::offset_y)
++      .with_pins(wiring::roller72::display_cs, wiring::roller72::display_rst)
++      .with_rotation(specs::roller72::panel_st7789v2::rotation_offset, 0)
++      .with_invert(specs::roller72::panel_st7789v2::invert)
++      .with_readable(specs::roller72::panel_st7789v2::readable)
++      .with_bus_shared(false);
++  static constexpr pwm_light_desc_t light_roller72 =
++    pwm_light(wiring::roller72::backlight_gpio, specs::roller72::backlight::freq,
++              specs::roller72::backlight::channel)
++      .with_invert(specs::roller72::backlight::invert)
++      .with_offset(specs::roller72::backlight::offset);
++
++  construct_status_t construct_roller72(const board_result_t&, display_parts_t* parts)
++  {
++    display_parts_owner_t out;
++    out.bus.reset(make_spi_bus(bus_roller72));
++    out.panel.reset(make_panel<Panel_ST7789>(panel_roller72, out.bus.get()));
++    out.light.reset(make_pwm_light(light_roller72));
++    return construct_status(out.release_to(parts));
++  }
++
+   static constexpr spi_bus_desc_t bus_airq =
+     spi_bus(static_cast<spi_host_device_t>(specs::airq::bus_host))
+       .with_freq(specs::airq::bus_freq_write, specs::airq::bus_freq_read)
+@@ -243,12 +276,24 @@ namespace m5
+                   specs::dial::touch::y_min, specs::dial::touch::y_max)
+       .with_rotation(specs::dial::touch::rotation_offset);
+ 
++  // Lower the backlight PWM GPIO drive capability on M5Dial (G9) to reduce
++  // switching-edge coupling onto the adjacent internal I2C lines (G11/G12).
++  struct Light_M5Dial : public lgfx::Light_PWM
++  {
++    bool init(std::uint8_t brightness) override
++    {
++      if (!lgfx::Light_PWM::init(brightness)) { return false; }
++      (void)gpio_set_drive_capability(static_cast<gpio_num_t>(config().pin_bl), GPIO_DRIVE_CAP_1);
++      return true;
++    }
++  };
++
+   construct_status_t construct_dial(const board_result_t&, display_parts_t* parts)
+   {
+     display_parts_owner_t out;
+     out.bus.reset(make_spi_bus(bus_dial));
+     out.panel.reset(make_panel<Panel_GC9A01>(panel_dial, out.bus.get()));
+-    out.light.reset(make_pwm_light(light_dial));
++    out.light.reset(make_pwm_light<Light_M5Dial>(light_dial));
+     out.touch.reset(make_i2c_touch<lgfx::Touch_FT5x06>(touch_dial));
+     out.panel->touch(out.touch.get());
+     return construct_status(out.release_to(parts));
+@@ -576,6 +621,40 @@ namespace m5
+ #endif
+   }
+ 
++  static constexpr spi_bus_desc_t bus_papercolormax =
++    spi_bus(static_cast<spi_host_device_t>(specs::papercolormax::bus_host))
++      .with_freq(specs::papercolormax::bus_freq_write, specs::papercolormax::bus_freq_read)
++      .with_pins(wiring::papercolormax::display_sclk, wiring::papercolormax::display_mosi,
++                 wiring::papercolormax::display_miso, wiring::papercolormax::display_dc)
++      .with_three_wire(specs::papercolormax::bus_three_wire)
++      .with_dma_channel(SPI_DMA_CH_AUTO);
++  static constexpr panel_desc_t panel_papercolormax =
++    panel().with_size(specs::papercolormax::panel_pv61522::width,
++                      specs::papercolormax::panel_pv61522::height)
++      .with_offset(specs::papercolormax::panel_pv61522::offset_x,
++                   specs::papercolormax::panel_pv61522::offset_y)
++      .with_pins(wiring::papercolormax::display_cs, wiring::papercolormax::display_rst,
++                 wiring::papercolormax::display_busy)
++      .with_rotation(specs::papercolormax::panel_pv61522::rotation_offset)
++      .with_invert(specs::papercolormax::panel_pv61522::invert)
++      .with_readable(specs::papercolormax::panel_pv61522::readable)
++      .with_bus_shared(true);
++
++  construct_status_t construct_papercolormax(const board_result_t&, display_parts_t* parts)
++  {
++#if !(defined(CONFIG_ESP32S3_SPIRAM_SUPPORT)) || !defined(CONFIG_SPIRAM_MODE_OCT)
++    (void)parts;
++    ESP_LOGE("M5GFX", "M5PaperColorMax need OPI-PSRAM enabled");
++    return construct_status_t::no_display;
++#else
++    display_parts_owner_t out;
++    out.bus.reset(make_spi_bus(bus_papercolormax));
++    auto* panel = new Panel_PV61522(wiring::papercolormax::display_cs_slave, wiring::papercolormax::display_route);
++    out.panel.reset(apply_panel_desc(panel, panel_papercolormax, out.bus.get()));
++    return construct_status(out.release_to(parts));
++#endif
++  }
++
+   static constexpr spi_bus_desc_t bus_papercolor =
+     spi_bus(static_cast<spi_host_device_t>(specs::papercolor::bus_host))
+       .with_freq(specs::papercolor::bus_freq_write, specs::papercolor::bus_freq_read)
+diff --git a/src/board_detect/m5/generated/detector_order_constraints.hpp b/src/board_detect/m5/generated/detector_order_constraints.hpp
+index 117164c..01c94b3 100644
+--- a/src/board_detect/m5/generated/detector_order_constraints.hpp
++++ b/src/board_detect/m5/generated/detector_order_constraints.hpp
+@@ -3,7 +3,7 @@
+ #pragma once
+ 
+ namespace m5gfx { namespace board_detect {
+-static constexpr unsigned max_detector_families = 12;
++static constexpr unsigned max_detector_families = 14;
+ struct detector_order_edge_t { board_id_t before; board_id_t after; };
+ // Each representative board ID orders the entire family, including all listed members.
+ static constexpr detector_order_edge_t detector_order_edges[] = {
+@@ -13,6 +13,8 @@ static constexpr detector_order_edge_t detector_order_edges[] = {
+   { 4, 6 }, // stickc_family_detector (board_M5StickCPlus, board_M5StickC) before coreink_detector (board_M5StackCoreInk): CoreInk SCLK G18 is StickC and StickC-Plus LCD RST
+   { 4, 142 }, // stickc_family_detector (board_M5StickCPlus, board_M5StickC) before atom_family_detector (board_M5AtomVoice, board_M5AtomMatrix, board_M5AtomLite, board_M5AtomU): Atom touch probing on G13 runs after StickC LCD SCLK
+   { 6, 142 }, // coreink_detector (board_M5StackCoreInk) before atom_family_detector (board_M5AtomVoice, board_M5AtomMatrix, board_M5AtomLite, board_M5AtomU): Atom touch probing runs after CoreInk display probing
++  { 36, 15 }, // papercolormax_detector (board_M5PaperColorMax) before airq_detector (board_M5AirQ): Probe the Max I2C bus before AirQ drives G2 as LCD reset
++  { 36, 147 }, // papercolormax_detector (board_M5PaperColorMax) before dualkey_detector (board_M5DualKey): Probe the displayed board before DualKey NC pins
+   { 32, 15 }, // pm1_ext_family_detector (board_M5ChainCaptain, board_M5PaperColor) before airq_detector (board_M5AirQ): AirQ RST G2 and DC G3 overlap ChainCaptain and PaperColor internal I2C SCL and SDA
+   { 10, 11 }, // cores3_family_detector (board_M5StackCoreS3, board_M5StackCoreS3SE, board_M5StackChan) before atoms3_family_detector (board_M5AtomS3, board_M5DinMeter, board_M5AtomS3Lite, board_M5AtomS3U): AtomS3 MOSI G21 overlaps CoreS3 touch INT; probe CoreS3 first to avoid output contention
+   { 12, 139 }, // dial_detector (board_M5Dial) before capsule_detector (board_M5Capsule): Capsule SDA G8 is Dial LCD reset; probe Dial before toggling G8
+@@ -26,6 +28,10 @@ static constexpr detector_order_edge_t detector_order_edges[] = {
+   { 14, 147 }, // cardputer_family_detector (board_M5Cardputer, board_M5CardputerADV, board_M5VAMeter) before dualkey_detector (board_M5DualKey): Probe displayed QFN56 boards before DualKey NC pins
+   { 15, 147 }, // airq_detector (board_M5AirQ) before dualkey_detector (board_M5DualKey): Probe displayed QFN56 boards before DualKey NC pins
+   { 21, 147 }, // stamplc_detector (board_M5StamPLC) before dualkey_detector (board_M5DualKey): Probe displayed QFN56 boards before DualKey NC pins
++  { 37, 12 }, // roller72_detector (board_M5Roller72) before dial_detector (board_M5Dial): Dial LCD CS G7 is the Roller72 active-low backlight and Dial LCD reset G8 is Roller72 RS485 RX
++  { 37, 11 }, // roller72_detector (board_M5Roller72) before atoms3_family_detector (board_M5AtomS3, board_M5DinMeter, board_M5AtomS3Lite, board_M5AtomS3U): AtomS3 MOSI G21 is the Roller72 Grove 5V enable
++  { 37, 14 }, // roller72_detector (board_M5Roller72) before cardputer_family_detector (board_M5Cardputer, board_M5CardputerADV, board_M5VAMeter): Cardputer LCD reset G33 is the Roller72 25V motor rail enable
++  { 37, 147 }, // roller72_detector (board_M5Roller72) before dualkey_detector (board_M5DualKey): Probe displayed QFN56 boards before DualKey NC pins
+   { 145, 18 }, // atomvoices3r_detector (board_M5AtomVoiceS3R) before atoms3r_detector (board_M5AtomS3R, board_M5AtomS3RCam, board_M5AtomS3RExt): Voice codec on G45/G0 is read before AtomS3R display probing can drive Voice I2S DOUT G48
+   { 145, 26 }, // atomvoices3r_detector (board_M5AtomVoiceS3R) before pmic_id_detector (board_M5StickS3, board_M5StampS3Bat): Voice codec is identified before the G47/G48 PM1 bus can touch Voice I2S DOUT G48
+   { 18, 26 }, // atoms3r_detector (board_M5AtomS3R, board_M5AtomS3RCam, board_M5AtomS3RExt) before pmic_id_detector (board_M5StickS3, board_M5StampS3Bat): AtomS3R display reset G48 must not receive the PM1 I2C probe first
+diff --git a/src/board_detect/m5/generated/esp32s3_board_data.hpp b/src/board_detect/m5/generated/esp32s3_board_data.hpp
+index 30a156d..cb049f4 100644
+--- a/src/board_detect/m5/generated/esp32s3_board_data.hpp
++++ b/src/board_detect/m5/generated/esp32s3_board_data.hpp
+@@ -217,6 +217,23 @@ namespace dinmeter {
+   constexpr bool touches_opi_pins = false;
+ } // namespace dinmeter
+ 
++namespace roller72 {
++  constexpr std::int8_t display_sclk = 39;
++  constexpr std::int8_t display_mosi = 40;
++  constexpr std::int8_t display_miso = -1;
++  constexpr std::int8_t display_dc = 41;
++  constexpr std::int8_t display_cs = 38;
++  constexpr std::int8_t display_rst = 42;
++  constexpr std::int8_t display_busy = -1;
++  constexpr std::int8_t internal_i2c_sda = 1;
++  constexpr std::int8_t internal_i2c_scl = 2;
++  constexpr std::int8_t internal_i2c_port = 1;
++  constexpr std::int8_t reset_gpio = 42;
++  constexpr std::int8_t backlight_gpio = 7;
++  constexpr std::int8_t hold[] = { 38 };
++  constexpr bool touches_opi_pins = false;
++} // namespace roller72
++
+ namespace airq {
+   constexpr detect_class_expected_t detect_class_expected = { 0x4ULL, 0x0ULL, 0x0ULL, 0x4ULL, 0x0ULL };
+   constexpr std::int8_t display_sclk = 5;
+@@ -397,6 +414,23 @@ namespace papercolor {
+   constexpr bool touches_opi_pins = false;
+ } // namespace papercolor
+ 
++namespace papercolormax {
++  constexpr std::int8_t display_sclk = 14;
++  constexpr std::int8_t display_mosi = 21;
++  constexpr std::int8_t display_miso = 47;
++  constexpr std::int8_t display_dc = 12;
++  constexpr std::int8_t display_cs = 13;
++  constexpr std::int8_t display_rst = 10;
++  constexpr std::int8_t display_busy = 11;
++  constexpr std::int8_t display_cs_slave = 6;
++  constexpr std::int8_t display_route = 46;
++  constexpr std::int8_t internal_i2c_sda = 1;
++  constexpr std::int8_t internal_i2c_scl = 2;
++  constexpr std::int8_t internal_i2c_port = 1;
++  constexpr std::int8_t hold[] = { 13, 6 };
++  constexpr bool touches_opi_pins = false;
++} // namespace papercolormax
++
+ namespace papers3 {
+   constexpr std::int8_t display_data0 = 6;
+   constexpr std::int8_t display_data1 = 14;
+@@ -847,6 +881,39 @@ namespace backlight {
+ 
+ } } } } } // namespace m5gfx::board_detect::m5::specs::dinmeter
+ 
++namespace m5gfx { namespace board_detect { namespace m5 { namespace specs { namespace roller72 {
++constexpr int bus_host = SPI3_HOST;
++constexpr std::uint32_t bus_freq_write = 40000000;
++constexpr std::uint32_t bus_freq_read = 16000000;
++constexpr bool bus_three_wire = true;
++
++namespace panel_st7789v2 {
++  constexpr int width = 135;
++  constexpr int height = 240;
++  constexpr int memory_width = setup_sentinel::keep_dimension;
++  constexpr int memory_height = setup_sentinel::keep_dimension;
++  constexpr int offset_x = 52;
++  constexpr int offset_y = 40;
++  constexpr int rotation_offset = 1;
++  constexpr int invert = 1;
++  constexpr int readable = 0;
++} // namespace panel_st7789v2
++
++namespace probe_st7789v2 {
++  constexpr std::uint8_t cmd = 0x4;
++  constexpr std::uint32_t mask = 0xFB;
++  constexpr std::uint32_t values[] = { 0x81 };
++} // namespace probe_st7789v2
++
++namespace backlight {
++  constexpr std::uint32_t freq = 256;
++  constexpr std::uint8_t channel = 7;
++  constexpr bool invert = true;
++  constexpr std::uint8_t offset = 16;
++} // namespace backlight
++
++} } } } } // namespace m5gfx::board_detect::m5::specs::roller72
++
+ namespace m5gfx { namespace board_detect { namespace m5 { namespace specs { namespace airq {
+ constexpr int bus_host = SPI2_HOST;
+ constexpr std::uint32_t bus_freq_write = 40000000;
+@@ -1194,6 +1261,32 @@ namespace pmic {
+ 
+ } } } } } // namespace m5gfx::board_detect::m5::specs::papercolor
+ 
++namespace m5gfx { namespace board_detect { namespace m5 { namespace specs { namespace papercolormax {
++constexpr int bus_host = SPI2_HOST;
++constexpr std::uint32_t bus_freq_write = 20000000;
++constexpr std::uint32_t bus_freq_read = 1000000;
++constexpr bool bus_three_wire = false;
++
++namespace panel_pv61522 {
++  constexpr int width = 1200;
++  constexpr int height = 1600;
++  constexpr int memory_width = setup_sentinel::keep_dimension;
++  constexpr int memory_height = setup_sentinel::keep_dimension;
++  constexpr int offset_x = setup_sentinel::keep_offset;
++  constexpr int offset_y = setup_sentinel::keep_offset;
++  constexpr int rotation_offset = setup_sentinel::keep_u8;
++  constexpr int invert = setup_sentinel::keep_i8;
++  constexpr int readable = 1;
++} // namespace panel_pv61522
++
++namespace pmic {
++  constexpr std::uint8_t i2c_addr = 0x6E;
++  constexpr std::uint32_t i2c_freq = 100000;
++  constexpr std::uint8_t id_reg = 0x0;
++} // namespace pmic
++
++} } } } } // namespace m5gfx::board_detect::m5::specs::papercolormax
++
+ namespace m5gfx { namespace board_detect { namespace m5 { namespace specs { namespace papers3 {
+ constexpr std::uint32_t bus_speed = 16000000;
+ constexpr std::uint8_t bus_width = 8;
+diff --git a/src/board_detect/m5/generated/esp32s3_detector_order.hpp b/src/board_detect/m5/generated/esp32s3_detector_order.hpp
+index a83eb71..0469a30 100644
+--- a/src/board_detect/m5/generated/esp32s3_detector_order.hpp
++++ b/src/board_detect/m5/generated/esp32s3_detector_order.hpp
+@@ -3,12 +3,14 @@
+ #pragma once
+ 
+ static const board_detector_t* const esp32s3_detectors_qfn56[] = {
+-  &dial_detector, // board_M5Dial
+   &paper_family_detector, // board_M5PaperDIY, board_M5PaperS3
+   &cores3_family_detector, // board_M5StackCoreS3, board_M5StackCoreS3SE, board_M5StackChan
++  &roller72_detector, // board_M5Roller72
++  &dial_detector, // board_M5Dial
+   &atoms3_family_detector, // board_M5AtomS3, board_M5DinMeter, board_M5AtomS3Lite, board_M5AtomS3U
+   &capsule_detector, // board_M5Capsule
+   &pm1_family_detector, // board_M5StopWatch, board_M5PaperMono
++  &papercolormax_detector, // board_M5PaperColorMax
+   &pm1_ext_family_detector, // board_M5ChainCaptain, board_M5PaperColor
+   &airq_detector, // board_M5AirQ
+   &cardputer_family_detector, // board_M5Cardputer, board_M5CardputerADV, board_M5VAMeter
+diff --git a/src/board_detect/m5/pmic_ops.hpp b/src/board_detect/m5/pmic_ops.hpp
+index f959b65..44e99fa 100644
+--- a/src/board_detect/m5/pmic_ops.hpp
++++ b/src/board_detect/m5/pmic_ops.hpp
+@@ -91,13 +91,17 @@ namespace pmic_ops
+     ops::i2c_bit_off(0, 0x13, 0x04),
+     ops::i2c_bit_on(0, 0x11, 0x04),
+   };
++  // IOE1 boots later than PM1: after a cold start it first answers at 0x4F
++  // about 700 ms after the application starts. This limit counts from the start
++  // of the wait, and the wait ends at the first ACK. On ToughC5,
++  // CoreMatrix and ChainCaptain, autodetection reads IOE1 before this wait;
++  // a fixed_board start does not.
++  static constexpr std::uint32_t ioe1_boot_timeout_ms = 2000;
+   static constexpr ops::op_t stopwatch_power_on[] = {
+     ops::i2c_write8(0, 0x09, 0x00), ops::i2c_write8(0, 0x0A, 0x00),
+     ops::i2c_bit_on(0, 0x06, 0x17),
+     ops::gpio_set_mode(39, ops::gpio_mode_t::output), ops::gpio_write_high(39),
+-    // IOE1 boots later than PM1. This power-stage wait starts a relative
+-    // 500 ms deadline for new probes; an in-flight I2C call may overrun it.
+-    ops::i2c_wait_ready(1, 500, 1),
++    ops::i2c_wait_ready(1, ioe1_boot_timeout_ms, 1),
+     ops::i2c_write8(1, 0x23, 0x00),
+     // Leave G1 unchanged until the touch model selects the USB destination.
+     ops::i2c_bit_off(1, 0x13, 0x9C),
+@@ -108,6 +112,7 @@ namespace pmic_ops
+     ops::i2c_bit_off(1, 0x06, 0x02),
+   };
+   static constexpr ops::op_t toughc5_power_on[] = {
++    ops::i2c_wait_ready(1, ioe1_boot_timeout_ms, 1),
+     ops::i2c_bit_on(1, 0x05, 0x18), ops::i2c_bit_off(1, 0x13, 0x18),
+     ops::i2c_bit_on(1, 0x03, 0x18), ops::i2c_bit_on(0, 0x06, 0x04),
+     ops::delay_ms(10), ops::i2c_write8(0, 0x09, 0x00),
+@@ -119,6 +124,7 @@ namespace pmic_ops
+   };
+   static constexpr ops::op_t corematrix_power_on[] = {
+     ops::i2c_write8(0, 0x09, 0x00), ops::i2c_write8(0, 0x0A, 0x00),
++    ops::i2c_wait_ready(1, ioe1_boot_timeout_ms, 1),
+     ops::i2c_write8(1, 0x23, 0x00), ops::i2c_bit_off(1, 0x13, 0x08),
+     ops::i2c_bit_on(1, 0x03, 0x08), ops::i2c_bit_on(1, 0x05, 0x08),
+     ops::delay_ms(20),
+@@ -167,9 +173,7 @@ namespace pmic_ops
+     ops::i2c_write8(0, 0x09, 0x00), ops::i2c_write8(0, 0x0A, 0x00),
+     ops::i2c_bit_on(0, 0x06, 0x17),
+     ops::gpio_set_mode(16, ops::gpio_mode_t::output), ops::gpio_write_high(16),
+-    // IOE1 boots later than PM1. This power-stage wait starts a relative
+-    // 500 ms deadline for new probes; an in-flight I2C call may overrun it.
+-    ops::i2c_wait_ready(1, 500, 1),
++    ops::i2c_wait_ready(1, ioe1_boot_timeout_ms, 1),
+     ops::i2c_bit_on(1, 0x03, 0x34), ops::i2c_bit_on(1, 0x04, 0x30),
+     ops::i2c_bit_on(1, 0x05, 0x04), ops::i2c_bit_on(1, 0x06, 0x30),
+     ops::i2c_bit_off(1, 0x13, 0x34), ops::i2c_bit_off(1, 0x14, 0x34),
+@@ -178,6 +182,7 @@ namespace pmic_ops
+   };
+   static constexpr ops::op_t chaincaptain_power_on[] = {
+     ops::i2c_write8(0, 0x09, 0x00), ops::i2c_write8(0, 0x0A, 0x00),
++    ops::i2c_wait_ready(1, ioe1_boot_timeout_ms, 1),
+     ops::i2c_write8(1, 0x23, 0x00),
+     ops::i2c_bit_off(1, 0x14, 0x08), ops::i2c_bit_on(1, 0x04, 0x08),
+     ops::i2c_bit_on(1, 0x06, 0x08), ops::i2c_bit_off(1, 0x13, 0x01),
+@@ -196,6 +201,12 @@ namespace pmic_ops
+     ops::i2c_bit_off(0, 0x13, 0x04), ops::i2c_bit_on(0, 0x11, 0x04),
+     ops::delay_ms(10),
+   };
++  // V0.4: PMG1 powers the panel; the other rails belong to M5Unified.
++  static constexpr ops::op_t papercolormax_power_on[] = {
++    ops::i2c_bit_off(0, 0x16, 0x0C), ops::i2c_bit_off(0, 0x13, 0x02),
++    ops::i2c_bit_on(0, 0x11, 0x02), ops::i2c_bit_on(0, 0x10, 0x02),
++    ops::delay_ms(100),
++  };
+   static constexpr ops::op_t papercolor_power_on[] = {
+     ops::i2c_write8(0, 0x0A, 0x00),
+     ops::i2c_bit_off(0, 0x16, 0xC3), ops::i2c_bit_on(0, 0x10, 0x09),
+diff --git a/src/lgfx/boards.hpp b/src/lgfx/boards.hpp
+index f8e6b03..3b3bf06 100644
+--- a/src/lgfx/boards.hpp
++++ b/src/lgfx/boards.hpp
+@@ -48,6 +48,8 @@ namespace lgfx // This should not be changed to "m5gfx"
+     , board_M5ToughC5 = 33
+     , board_M5PaperDIY = 34
+     , board_M5Tab5X = 35
++    , board_M5PaperColorMax = 36
++    , board_M5Roller72 = 37
+ 
+ /// non display boards
+     , board_M5AtomLite = 128
+diff --git a/src/lgfx/v1/gitTagVersion.h b/src/lgfx/v1/gitTagVersion.h
+index 27e686c..f1302ed 100644
+--- a/src/lgfx/v1/gitTagVersion.h
++++ b/src/lgfx/v1/gitTagVersion.h
+@@ -1,4 +1,4 @@
+ #define LGFX_VERSION_MAJOR 1
+ #define LGFX_VERSION_MINOR 3
+-#define LGFX_VERSION_PATCH 1
++#define LGFX_VERSION_PATCH 2
+ #define LOVYANGFX_VERSION F( LGFX_VERSION_MAJOR "." LGFX_VERSION_MINOR "." LGFX_VERSION_PATCH )
+diff --git a/src/lgfx/v1/lgfx_v1_panel.cpp b/src/lgfx/v1/lgfx_v1_panel.cpp
+index 018b16c..9f50b78 100644
+--- a/src/lgfx/v1/lgfx_v1_panel.cpp
++++ b/src/lgfx/v1/lgfx_v1_panel.cpp
+@@ -5,6 +5,7 @@
+ #include "panel/Panel_AMOLED.inl"
+ #include "panel/Panel_Device.inl"
+ #include "panel/Panel_ED2208.inl"
++#include "panel/Panel_PV61522.inl"
+ #include "panel/Panel_EPDiy.inl"
+ #include "panel/Panel_GDEW0154D67.inl"
+ #include "panel/Panel_GDEW0154M09.inl"
+diff --git a/src/lgfx/v1/misc/DataWrapper.hpp b/src/lgfx/v1/misc/DataWrapper.hpp
+index caf0e59..5795b52 100644
+--- a/src/lgfx/v1/misc/DataWrapper.hpp
++++ b/src/lgfx/v1/misc/DataWrapper.hpp
+@@ -24,6 +24,11 @@ Contributors:
+ #include <stdint.h>
+ #include <stddef.h>
+ #include <string.h>
++// DataWrapperT<FILE> below exists only if a FILE marker is defined, and the marker comes
++// from <stdio.h>. Include it here instead of relying on another header to pull it in.
++#if __has_include(<stdio.h>)
++ #include <stdio.h>
++#endif
+ #include "../../utility/pgmspace.h"
+ 
+ namespace lgfx
+@@ -100,7 +105,8 @@ namespace lgfx
+ 
+ //----------------------------------------------------------------------------
+ 
+-#if defined (__FILE_defined) || defined (_FILE_DEFINED) || defined (_FSTDIO)
++// picolibc (ESP-IDF 6's default C library) declares FILE with _FILE_DECLARED and none of the others.
++#if defined (__FILE_defined) || defined (_FILE_DEFINED) || defined (_FSTDIO) || defined (_FILE_DECLARED)
+   template <>
+   struct DataWrapperT<FILE> : public DataWrapper
+   {
+diff --git a/src/lgfx/v1/panel/Panel_FrameBufferBase.hpp b/src/lgfx/v1/panel/Panel_FrameBufferBase.hpp
+index a60087e..74a638c 100644
+--- a/src/lgfx/v1/panel/Panel_FrameBufferBase.hpp
++++ b/src/lgfx/v1/panel/Panel_FrameBufferBase.hpp
+@@ -17,6 +17,8 @@ Contributors:
+ /----------------------------------------------------------------------------*/
+ #pragma once
+ 
++#include <stddef.h>
++
+ #include "Panel_Device.hpp"
+ #include "../misc/range.hpp"
+ 
+@@ -62,8 +64,59 @@ namespace lgfx
+     void readRect(uint_fast16_t x, uint_fast16_t y, uint_fast16_t w, uint_fast16_t h, void* dst, pixelcopy_t* param) override;
+     void copyRect(uint_fast16_t dst_x, uint_fast16_t dst_y, uint_fast16_t w, uint_fast16_t h, uint_fast16_t src_x, uint_fast16_t src_y) override;
+ 
++    // Raw pointer to the frame buffer that drawing goes into (setDrawBufferIndex, default 0),
++    // or nullptr when the panel does not expose its frame buffer.
++    virtual void* getBuffer(void) const { return getBuffer(_draw_buffer); }
++    // Raw pointer to physical frame buffer `index` (0 .. getBufferCount() - 1), or nullptr
++    // when `index` is out of range or no buffer is available (e.g. before a successful init()).
++    // Valid from a successful init() until releaseBus() or panel destruction.
++    virtual void* getBuffer(size_t index) const { (void)index; return nullptr; }
++    // Number of frame buffers available through getBuffer(index); 0 if the panel does not expose them.
++    virtual size_t getBufferCount(void) const { return 0; }
++    // Select the buffer later drawing writes into. false, and the target is unchanged, when
++    // index is out of range or no buffer is available. Does not change which buffer is shown.
++    virtual bool setDrawBufferIndex(size_t index) { (void)index; return false; }
++    // Select the buffer the panel scans. Returns false in two cases:
++    //  1) Shown buffer record unchanged: unsupported panel, before a successful init, index out of
++    //     range, switching to another buffer while refresh notice is unbound, or draw_bitmap
++    //     failure (in the last two cases, pending wait count may be cleared and the draw buffer
++    //     may already be written back).
++    //  2) Request accepted and recorded (with any pending range written back before waiting when
++    //     index is also the draw buffer), but waiting for the refresh notice timed out (~100 ms):
++    //     call again with the same index (with no intervening call for another valid index, even
++    //     a failed one) to wait out the remaining notices, then write back any newly pending range
++    //     if it is also the draw buffer. When initialized and notice-bound, with no intervening
++    //     call for another valid index between setVisibleBufferIndex() and getVisibleBufferIndex(),
++    //     a valid getVisibleBufferIndex() (!= static_cast<size_t>(-1)) equal to index distinguishes
++    //     this case from (1). If waiting is abandoned, synchronization is lost and it is unknown
++    //     when the previous buffer is no longer scanned.
++    // Already shown with no wait pending: true (even if refresh notice is unbound), and if it is
++    // also the draw buffer, write the pending range back.
++    // Not safe from an ISR. A raw write to the draw buffer (getBuffer()) must be passed to
++    // display(x, y, w, h) before showing that buffer. A raw write to another buffer must make
++    // that buffer the draw buffer first, then call display.
++    // Do not call esp_lcd_dpi_panel_register_event_callbacks() on a panel while using
++    // setVisibleBufferIndex(): it replaces the callback this wait uses and causes waits to time out.
++    // IDF without on_frame_buf_complete (5.5.0-5.5.4, 6.0.0-6.0.2), built for ESP32-P4 rev3+,
++    // delivers the notice from VSYNC, so the previous buffer may still be scanned.
++    virtual bool setVisibleBufferIndex(size_t index) { (void)index; return false; }
++    // Recorded index of the buffer selected for scanning, or static_cast<size_t>(-1) when
++    // unsupported or no buffer is available (e.g. before a successful init).
++    // Reflects the last index recorded by setVisibleBufferIndex() (0 after init, including single-buffer
++    // panels), not a hardware readback of the buffer currently being scanned.
++    virtual size_t getVisibleBufferIndex(void) const { return static_cast<size_t>(-1); }
++
+   protected:
+     uint8_t** _lines_buffer = nullptr;
++    size_t _draw_buffer = 0;
++    // Row count and stride captured when _lines_buffer was allocated.
++    uint16_t _fb_lines = 0;
++    size_t _fb_stride = 0;
++
++    // Point each row of _lines_buffer at fb, using the allocation size above.
++    void _assign_lines_buffer(uint8_t* fb);
++    // Write the pending range back to the current buffer, then retarget drawing at index.
++    bool _set_draw_buffer(size_t index);
+     uint16_t _xpos, _ypos;
+ 
+     range_rect_t _range_mod;
+diff --git a/src/lgfx/v1/panel/Panel_FrameBufferBase.inl b/src/lgfx/v1/panel/Panel_FrameBufferBase.inl
+index 01e24e1..10825b0 100644
+--- a/src/lgfx/v1/panel/Panel_FrameBufferBase.inl
++++ b/src/lgfx/v1/panel/Panel_FrameBufferBase.inl
+@@ -95,6 +95,33 @@ namespace lgfx
+     return true;
+   }
+ 
++  void Panel_FrameBufferBase::_assign_lines_buffer(uint8_t* fb)
++  {
++    // Use the size recorded at allocation. A later change to _cfg must not walk past it.
++    for (uint16_t y = 0; y < _fb_lines; ++y) {
++      _lines_buffer[y] = fb;
++      fb += _fb_stride;
++    }
++  }
++
++  bool Panel_FrameBufferBase::_set_draw_buffer(size_t index)
++  {
++    if (_lines_buffer == nullptr || index >= getBufferCount()) {
++      return false;
++    }
++    auto* fb = static_cast<uint8_t*>(getBuffer(index));
++    if (fb == nullptr) {
++      return false;
++    }
++    // Base display only. Panel_LT8912B::display submits the visible buffer when use_draw_bitmap is set.
++    Panel_FrameBufferBase::display(0, 0, 0, 0);
++    if (index != _draw_buffer) {
++      _assign_lines_buffer(fb);
++      _draw_buffer = index;
++    }
++    return true;
++  }
++
+   void Panel_FrameBufferBase::setRotation(uint_fast8_t r)
+   {
+     r &= 7;
+diff --git a/src/lgfx/v1/panel/Panel_PV61522.hpp b/src/lgfx/v1/panel/Panel_PV61522.hpp
+new file mode 100644
+index 0000000..5eeb46d
+--- /dev/null
++++ b/src/lgfx/v1/panel/Panel_PV61522.hpp
+@@ -0,0 +1,63 @@
++#pragma once
++
++#include "Panel_HasBuffer.hpp"
++
++#if defined(CONFIG_IDF_TARGET_ESP32S3)
++#include <atomic>
++#include <freertos/FreeRTOS.h>
++#include <freertos/semphr.h>
++
++namespace lgfx { inline namespace v1 {
++
++  struct Panel_PV61522 : public Panel_HasBuffer
++  {
++    Panel_PV61522(int slave_cs, int route);
++    ~Panel_PV61522() override;
++    bool init(bool use_reset) override;
++    color_depth_t setColorDepth(color_depth_t) override;
++    // Pixel drawing only changes PSRAM. Only panel I/O claims the shared SPI route.
++    void beginTransaction() override {}
++    void endTransaction() override {}
++    void setInvert(bool invert) override { _invert = invert; }
++    void setSleep(bool) override {} // POF at the end of every synchronous refresh.
++    void setPowerSave(bool) override {}
++    void waitDisplay() override;
++    bool displayBusy() override { return _refreshing.load(); }
++    void display(uint_fast16_t, uint_fast16_t, uint_fast16_t, uint_fast16_t) override;
++    bool refresh();
++    // Read the panel's TCN75A through the PV61522.
++    bool readTemperature(float& celsius);
++    // JP2 uses raw SPI. The display D/C signal on G12 goes to JP3.
++    // Call around the entire EXT transaction (including use of shared RESET/BUSY).
++    // Returns false when the route is owned. End it on the task that acquired it.
++    bool beginExternal();
++    bool endExternal();
++    bool externalTransfer(const uint8_t* tx, size_t tx_len, uint8_t* rx, size_t rx_len);
++
++    void writeFillRectPreclipped(uint_fast16_t x, uint_fast16_t y, uint_fast16_t w, uint_fast16_t h, uint32_t color) override;
++    void writeImage(uint_fast16_t x, uint_fast16_t y, uint_fast16_t w, uint_fast16_t h, pixelcopy_t* pc, bool dma) override;
++    void writePixels(pixelcopy_t* pc, uint32_t count, bool dma) override;
++    void readRect(uint_fast16_t x, uint_fast16_t y, uint_fast16_t w, uint_fast16_t h, void* dst, pixelcopy_t* pc) override;
++    uint32_t readCommand(uint_fast16_t, uint_fast8_t, uint_fast8_t) override { return 0; }
++    uint32_t readData(uint_fast8_t, uint_fast8_t) override { return 0; }
++
++  private:
++    enum select_t { none = 0, master = 1, slave = 2, both = 3 };
++    size_t _get_buffer_length() const override { return size_t(_cfg.panel_width / 2) * _cfg.panel_height; }
++    void put(uint_fast16_t x, uint_fast16_t y, uint8_t color);
++    bool beginPanel();
++    void endPanel(uint32_t restore_clock = 0);
++    void select(select_t target);
++    void command(select_t target, uint8_t cmd, const uint8_t* data, size_t length);
++    bool waitLevel(bool high, uint32_t timeout_ms);
++    bool handshake(uint8_t cmd, const uint8_t* data, size_t len, uint32_t timeout_ms);
++    bool transfer();
++    void sendHalf(select_t target, size_t offset);
++    int _slave_cs, _route;
++    SemaphoreHandle_t _lock = nullptr;
++    std::atomic<bool> _refreshing{false};
++    bool _external = false;
++  };
++
++} }
++#endif
+diff --git a/src/lgfx/v1/panel/Panel_PV61522.inl b/src/lgfx/v1/panel/Panel_PV61522.inl
+new file mode 100644
+index 0000000..dbddac1
+--- /dev/null
++++ b/src/lgfx/v1/panel/Panel_PV61522.inl
+@@ -0,0 +1,343 @@
++#ifndef LGFX_V1_IMPLEMENTATION
++#error "Include this file from lgfx_v1_panel.cpp"
++#endif
++#include "Panel_PV61522.hpp"
++
++#if defined(CONFIG_IDF_TARGET_ESP32S3)
++#include "../Bus.hpp"
++#include "../platforms/common.hpp"
++#include <esp_log.h>
++
++namespace lgfx { inline namespace v1 {
++  namespace {
++    // Wire codes 0, 1, 2, 3, 5, 6. Code 4 is reserved.
++    constexpr swap565_t pv_colors[] = {
++      {0,0,0}, {255,255,255}, {255,255,0}, {255,0,0}, {0,0,0}, {0,0,255}, {0,255,0}
++    };
++    uint8_t pv_color_code(swap565_t c)
++    {
++      const int r = c.R8(), g = c.G8(), b = c.B8();
++      int best = INT32_MAX;
++      uint8_t result = 0;
++      for (uint8_t i = 0; i < 7; ++i) {
++        if (i == 4) continue;
++        int dr = r - pv_colors[i].R8(), dg = g - pv_colors[i].G8(), db = b - pv_colors[i].B8();
++        int distance = dr*dr + dg*dg + db*db;
++        if (distance < best) { best = distance; result = i; }
++      }
++      return result;
++    }
++  }
++
++  Panel_PV61522::Panel_PV61522(int slave_cs, int route) : _slave_cs(slave_cs), _route(route)
++  {
++    _epd_mode = epd_mode_t::epd_quality;
++    _auto_display = false;
++    setColorDepth(swap565_t::depth);
++  }
++
++  Panel_PV61522::~Panel_PV61522()
++  {
++    if (_lock) vSemaphoreDelete(_lock);
++    // Panel_HasBuffer owns _buf.
++  }
++
++  color_depth_t Panel_PV61522::setColorDepth(color_depth_t)
++  {
++    return _read_depth = _write_depth = swap565_t::depth;
++  }
++
++  bool Panel_PV61522::init(bool)
++  {
++    if (_cfg.panel_width != 1200 || _cfg.panel_height != 1600) return false;
++    if (!_lock) _lock = xSemaphoreCreateMutex();
++    if (!_buf) _buf = static_cast<uint8_t*>(heap_alloc_psram(_get_buffer_length()));
++    if (!_lock || !_buf) return false;
++    memset(_buf, 0x11, _get_buffer_length());
++    gpio_hi(_cfg.pin_cs);
++    gpio_hi(_slave_cs);
++    pinMode(_cfg.pin_cs, pin_mode_t::output);
++    pinMode(_slave_cs, pin_mode_t::output);
++    gpio_lo(_route);
++    pinMode(_route, pin_mode_t::output);
++    pinMode(_cfg.pin_busy, pin_mode_t::input);
++    setRotation(_rotation);
++    setWindow(0, 0, _width - 1, _height - 1);
++    return Panel_Device::init(false);
++  }
++
++  void Panel_PV61522::put(uint_fast16_t x, uint_fast16_t y, uint8_t code)
++  {
++    _rotate_pos(x, y);
++    auto& pair = _buf[size_t(y) * (_cfg.panel_width / 2) + x / 2];
++    pair = (x & 1) ? ((pair & 0xf0) | code) : ((pair & 0x0f) | (code << 4));
++  }
++
++  void Panel_PV61522::writeFillRectPreclipped(uint_fast16_t x, uint_fast16_t y, uint_fast16_t w,
++                                               uint_fast16_t h, uint32_t rawcolor)
++  {
++    if (!w || !h) return;
++    uint_fast16_t xe = x + w - 1, ye = y + h - 1;
++    _rotate_pos(x, y, xe, ye);
++    const uint8_t code = pv_color_code(swap565_t(rawcolor));
++    const size_t first = (x + 1) / 2, end = (xe + 1) / 2;
++    for (; y <= ye; ++y) {
++      auto row = _buf + size_t(y) * (_cfg.panel_width / 2);
++      if (x & 1) row[x / 2] = (row[x / 2] & 0xf0) | code;
++      memset(row + first, code * 0x11, end - first);
++      if (!(xe & 1)) row[xe / 2] = (row[xe / 2] & 0x0f) | (code << 4);
++    }
++  }
++
++  void Panel_PV61522::writeImage(uint_fast16_t x, uint_fast16_t y, uint_fast16_t w, uint_fast16_t h,
++                                  pixelcopy_t* pc, bool)
++  {
++    swap565_t colors[32];
++    const auto start = pc->src_x32;
++    for (uint_fast16_t row = 0; row < h; ++row) {
++      for (uint_fast16_t col = 0; col < w;) {
++        const uint32_t count = std::min<uint32_t>(32, w - col);
++        uint32_t pos = 0;
++        while (pos < count) {
++          auto end = pc->fp_copy(colors, pos, count, pc);
++          for (; pos < end; ++pos) put(x + col + pos, y + row, pv_color_code(colors[pos]));
++          if (pos < count) pos = pc->fp_skip(pos, count, pc);
++        }
++        col += count;
++      }
++      pc->src_x32 = start;
++      ++pc->src_y;
++    }
++  }
++
++  void Panel_PV61522::writePixels(pixelcopy_t* pc, uint32_t count, bool)
++  {
++    swap565_t colors[32];
++    while (count) {
++      const uint32_t n = std::min<uint32_t>(32, count);
++      pc->fp_copy(colors, 0, n, pc);
++      for (uint32_t i = 0; i < n; ++i) {
++        put(_xpos, _ypos, pv_color_code(colors[i]));
++        if (++_xpos > _xe) {
++          _xpos = _xs;
++          if (++_ypos > _ye) _ypos = _ys;
++        }
++      }
++      count -= n;
++    }
++  }
++
++  void Panel_PV61522::readRect(uint_fast16_t x, uint_fast16_t y, uint_fast16_t w, uint_fast16_t h,
++                                void* dst, pixelcopy_t* pc)
++  {
++    swap565_t colors[32];
++    auto prev = pc->src_data;
++    pc->src_data = colors;
++    uint32_t out = 0;
++    for (uint_fast16_t row = 0; row < h; ++row) {
++      for (uint_fast16_t col = 0; col < w;) {
++        const uint32_t count = std::min<uint32_t>(32, w - col);
++        for (uint32_t i = 0; i < count; ++i) {
++          uint_fast16_t px = x + col + i, py = y + row;
++          _rotate_pos(px, py);
++          uint8_t pair = _buf[size_t(py) * (_cfg.panel_width / 2) + px / 2];
++          colors[i] = pv_colors[(px & 1) ? (pair & 15) : (pair >> 4)];
++        }
++        pc->src_x32 = 0;
++        out = pc->fp_copy(dst, out, out + count, pc);
++        col += count;
++      }
++    }
++    pc->src_data = prev;
++  }
++
++  bool Panel_PV61522::beginExternal()
++  {
++    if (!_lock || xSemaphoreTake(_lock, 0) != pdTRUE) return false;
++    gpio_hi(_cfg.pin_cs);
++    gpio_hi(_slave_cs);
++    gpio_hi(_route);
++    _external = true;
++    return true;
++  }
++
++  bool Panel_PV61522::endExternal()
++  {
++    if (!_lock || xSemaphoreGetMutexHolder(_lock) != xTaskGetCurrentTaskHandle() || !_external) return false;
++    gpio_hi(_cfg.pin_cs);
++    gpio_hi(_cfg.pin_rst);
++    gpio_lo(_route);
++    _external = false;
++    xSemaphoreGive(_lock);
++    return true;
++  }
++
++  bool Panel_PV61522::externalTransfer(const uint8_t* tx, size_t tx_len, uint8_t* rx, size_t rx_len)
++  {
++    if (!_lock || xSemaphoreGetMutexHolder(_lock) != xTaskGetCurrentTaskHandle() || !_external
++     || (tx_len && !tx) || (rx_len && !rx)) return false;
++    _bus->beginTransaction();
++    gpio_lo(_cfg.pin_cs);
++    if (tx_len) _bus->writeBytes(tx, tx_len, true, false);
++    _bus->wait();
++    bool ok = true;
++    if (rx_len) {
++      _bus->beginRead();
++      ok = _bus->readBytes(rx, rx_len, false);
++      _bus->endRead();
++    }
++    _bus->wait();
++    gpio_hi(_cfg.pin_cs);
++    _bus->endTransaction();
++    return ok;
++  }
++
++  bool Panel_PV61522::beginPanel()
++  {
++    if (!_lock || xSemaphoreTake(_lock, 0) != pdTRUE) return false;
++    gpio_hi(_cfg.pin_cs);
++    gpio_hi(_slave_cs);
++    gpio_lo(_route);
++    return true;
++  }
++
++  void Panel_PV61522::endPanel(uint32_t restore_clock)
++  {
++    _bus->wait();
++    select(none);
++    _bus->endTransaction();
++    if (restore_clock) _bus->setClock(restore_clock);
++    xSemaphoreGive(_lock);
++  }
++
++  void Panel_PV61522::select(select_t target)
++  {
++    if (target & master) gpio_lo(_cfg.pin_cs); else gpio_hi(_cfg.pin_cs);
++    if (target & slave) gpio_lo(_slave_cs); else gpio_hi(_slave_cs);
++  }
++
++  void Panel_PV61522::command(select_t target, uint8_t cmd, const uint8_t* data, size_t length)
++  {
++    select(target);
++    _bus->writeCommand(cmd, 8);
++    if (length) _bus->writeBytes(data, length, true, false);
++    _bus->wait();
++    select(none);
++  }
++
++  bool Panel_PV61522::waitLevel(bool high, uint32_t timeout_ms)
++  {
++    const auto start = millis();
++    while (gpio_in(_cfg.pin_busy) != high) {
++      if (millis() - start >= timeout_ms) return false;
++      task_delay(1);
++    }
++    return true;
++  }
++
++  bool Panel_PV61522::handshake(uint8_t cmd, const uint8_t* data, size_t length, uint32_t timeout_ms)
++  {
++    if (!waitLevel(true, 1000)) return false;
++    command(both, cmd, data, length);
++    return waitLevel(false, 500) && waitLevel(true, timeout_ms);
++  }
++
++  void Panel_PV61522::sendHalf(select_t target, size_t offset)
++  {
++    const size_t stride = _cfg.panel_width / 2;
++    select(target);
++    _bus->writeCommand(0x10, 8); // DTM
++    for (unsigned y = 0; y < _cfg.panel_height; ++y) {
++      _bus->writeBytes(_buf + y * stride + offset, stride / 2, true, false);
++    }
++    _bus->wait();
++    select(none);
++  }
++
++  bool Panel_PV61522::transfer()
++  {
++    // GDEB0709E01 vendor sequence. TRES is the timing-controller setting,
++    // while each DTM receives 300 bytes on each of the 1600 physical rows.
++    static constexpr struct { select_t target; uint8_t cmd, len, data[9]; } setup[] = {
++      {master, 0x74, 9, {0xc0,0x1e,0x1e,0xce,0xce,0xce,0x15,0x15,0x55}},
++      {both,   0xf0, 6, {0x49,0x55,0x13,0x5d,0x05,0x10}},
++      {both,   0x00, 2, {0xdf,0x69}}, {both, 0x50, 1, {0xf7}},
++      {both,   0x60, 2, {0x03,0x03}}, {both, 0x86, 1, {0x10}},
++      {both,   0xe3, 1, {0x22}},      {both, 0xe0, 1, {0x01}},
++      {both,   0x61, 4, {0x04,0xb0,0x03,0x20}},
++      {master, 0x01, 6, {0x0f,0x00,0x28,0x2c,0x28,0x38}},
++      {master, 0xb6, 1, {0x07}},      {master, 0x06, 2, {0xe8,0x28}},
++      {master, 0xb7, 1, {0x01}},      {master, 0x05, 2, {0xe8,0x28}},
++      {master, 0xb0, 1, {0x01}},      {master, 0xb1, 1, {0x02}},
++    };
++    rst_control(true);  delay(24);
++    rst_control(false); delay(20);
++    rst_control(true);  delay(24);
++    if (!waitLevel(true, 3000)) return false;
++    for (const auto& reg : setup) command(reg.target, reg.cmd, reg.data, reg.len);
++    sendHalf(master, 0);
++    sendHalf(slave, _cfg.panel_width / 4);
++    if (!handshake(0x04, nullptr, 0, 10000)) return false;
++    delay(30);
++    const uint8_t refresh = 1, power_off = 0;
++    return handshake(0x12, &refresh, 1, 120000) && handshake(0x02, &power_off, 1, 30000);
++  }
++
++  bool Panel_PV61522::refresh()
++  {
++    if (!beginPanel()) return false;
++    _refreshing.store(true);
++    _bus->beginTransaction();
++    bool ok = transfer();
++    _refreshing.store(false);
++    endPanel();
++    if (!ok) ESP_LOGE("PV61522", "BUSY handshake timed out");
++    return ok;
++  }
++
++  void Panel_PV61522::waitDisplay()
++  {
++    while (_refreshing.load()) task_delay(1);
++  }
++
++  void Panel_PV61522::display(uint_fast16_t, uint_fast16_t, uint_fast16_t, uint_fast16_t)
++  {
++    refresh();
++  }
++
++  bool Panel_PV61522::readTemperature(float& celsius)
++  {
++    if (!beginPanel()) return false;
++    // R42/TSW selects the TCN75A temperature register at 0x48. R43/TSR
++    // reads it over the panel's dedicated I2C pins. Keep master CS low for
++    // both result bytes and use the specified 1 MHz sensor SPI clock.
++    const auto old_clock = _bus->getClock();
++    _bus->setClock(1000000);
++    _bus->beginTransaction();
++    bool ok = waitLevel(true, 3000);
++    if (ok) {
++      const uint8_t pointer[] = {0x40, 0, 0};
++      command(master, 0x42, pointer, sizeof pointer);
++      // These I2C transfers may finish before software samples BUSY low.
++      delay(20);
++      ok = waitLevel(true, 1000);
++    }
++    if (ok) {
++      select(master);
++      _bus->writeCommand(0x43, 8);
++      _bus->wait();
++      delay(20);
++      ok = waitLevel(true, 1000);
++      if (ok) {
++        uint8_t raw[2];
++        _bus->beginRead();
++        ok = _bus->readBytes(raw, sizeof raw, false);
++        _bus->endRead();
++        if (ok) celsius = static_cast<int16_t>((raw[0] << 8) | raw[1]) / 256.0f;
++      }
++    }
++    endPanel(old_clock);
++    return ok;
++  }
++} }
++#endif
+diff --git a/src/lgfx/v1/platforms/esp32/Bus_SPI.hpp b/src/lgfx/v1/platforms/esp32/Bus_SPI.hpp
+index 3ccbc55..e18f90f 100644
+--- a/src/lgfx/v1/platforms/esp32/Bus_SPI.hpp
++++ b/src/lgfx/v1/platforms/esp32/Bus_SPI.hpp
+@@ -136,9 +136,12 @@ namespace lgfx
+       bool use_lock = true;
+       uint8_t dma_channel = LGFX_ESP32_SPI_DMA_CH;
+ #if !defined (CONFIG_IDF_TARGET) || defined (CONFIG_IDF_TARGET_ESP32)
++     // ESP-IDF 6 keeps VSPI_HOST only in a chip-specific hal/spi_types.h that
++     // can be shadowed by the generic include path; SPI3_HOST is an enum value
++     // (not a macro), so check the IDF version instead of defined(SPI3_HOST).
+      #if defined (VSPI_HOST)
+        spi_host_device_t spi_host = VSPI_HOST;
+-     #elif defined (SPI3_HOST)
++     #elif defined (ESP_IDF_VERSION_MAJOR) && (ESP_IDF_VERSION_MAJOR >= 5)
+        spi_host_device_t spi_host = SPI3_HOST;
+      #else
+        spi_host_device_t spi_host = SPI2_HOST;
+@@ -271,6 +274,13 @@ namespace lgfx
+     static constexpr uint32_t dma_ext_align = 64;
+     // Whether external RAM may be a DMA source (decided in init; if false, external RAM goes through the CPU).
+     bool _psram_dma_ok = true;
++    // Whether external RAM may go to the DMA at the current write clock (updated in beginTransaction).
++    // On ESP32-S3 with 80 MHz quad PSRAM, the SPI DMA underflowed at an 80 MHz single-line write clock
++    // and not at 40 MHz, so with quad PSRAM external RAM goes through the CPU above that rate.
++    bool _psram_dma_rate_ok = true;
++    bool use_psram_dma(void) const { return _psram_dma_ok && _psram_dma_rate_ok; }
++    // Sends by the CPU in register-sized pieces, without the flip buffer that a getDMABuffer() buffer may share.
++    void write_bytes_by_register(const uint8_t* data, uint32_t length);
+     // Reset the GDMA channel before each transfer so leftover data from an earlier abort (underflow etc.) is not carried over.
+     // Leftovers corrupt the next transfer whatever its source, so this is done on every GDMA chip and every transfer,
+     // not only on chips that support external RAM.
+diff --git a/src/lgfx/v1/platforms/esp32/Bus_SPI.inl b/src/lgfx/v1/platforms/esp32/Bus_SPI.inl
+index ed49386..128130f 100644
+--- a/src/lgfx/v1/platforms/esp32/Bus_SPI.inl
++++ b/src/lgfx/v1/platforms/esp32/Bus_SPI.inl
+@@ -632,6 +632,21 @@ namespace lgfx
+       _clkdiv_read = FreqToClockDiv(freq_apb, _cfg.freq_read);
+       clkdiv_write = FreqToClockDiv(freq_apb, _cfg.freq_write);
+       _clkdiv_write = clkdiv_write;
++#if defined ( LGFX_PSRAM_DMA_CAPABLE ) && defined ( CONFIG_SPIRAM_MODE_QUAD )
++ #if defined ( CONFIG_SPIRAM_SPEED )
++      constexpr uint32_t psram_mhz = CONFIG_SPIRAM_SPEED;
++ #else
++      constexpr uint32_t psram_mhz = 40;   // speed unknown: assume the slower setting
++ #endif
++      // The limit is the SPI bit rate (output clock x data lines) at half the PSRAM clock in MHz:
++      // 40 Mbit/s (5 MB/s) for 80 MHz quad PSRAM. The divided output clock is compared, not the requested one.
++      uint32_t write_hz = freq_apb;
++      if (!(clkdiv_write & SPI_CLK_EQU_SYSCLK))
++      {
++        write_hz = freq_apb / (VALUE_GET_FIELD(clkdiv_write, SPI_CLKDIV_PRE) + 1u) / (VALUE_GET_FIELD(clkdiv_write, SPI_CLKCNT_N) + 1u);
++      }
++      _psram_dma_rate_ok = write_hz <= psram_mhz * 500000u / (_is_quad_spi ? 4u : 1u);
++#endif
+       dc_control(true);
+       pinMode(_cfg.pin_dc, pin_mode_t::output);
+     }
+@@ -1081,7 +1096,7 @@ namespace lgfx
+         if (esp_ptr_external_ram(data))
+         {
+           uint32_t head = (uint32_t)(-(intptr_t)data) & (dma_ext_align - 1);
+-          if (!_psram_dma_ok || head >= length || length - head < dma_ext_align) { writeBytes(data, length, dc, false); return; }
++          if (!use_psram_dma() || head >= length || length - head < dma_ext_align) { writeBytes(data, length, dc, false); return; }
+           // Write back before the head goes out: a write-back between the head and the DMA (up to
+           // ~0.6 ms for a dirty 300 KB sprite on ESP32-P4) stalls the bus mid-transfer, at a byte
+           // offset set by the buffer address rather than by pixel boundaries. Panels that buffer
+@@ -1275,6 +1290,19 @@ label_start:
+ 
+   }
+ 
++  void Bus_SPI::write_bytes_by_register(const uint8_t* data, uint32_t length)
++  {
++    // A longer non-DMA writeBytes copies through the flip buffer. Stage each piece so the
++    // word-rounded register copy stays in bounds.
++    for (uint32_t pos = 0; pos < length; pos += 64)
++    {
++      uint32_t piece[16];
++      uint32_t n = std::min<uint32_t>(length - pos, sizeof(piece));
++      memcpy(piece, data + pos, n);
++      writeBytes((const uint8_t*)piece, n, true, false);
++    }
++  }
++
+   void Bus_SPI::addDMAQueue(const uint8_t* data, uint32_t length)
+   {
+     if (!_cfg.dma_channel)
+@@ -1286,12 +1314,16 @@ label_start:
+     // Drain queued descriptors before CPU output: writeBytes() may reuse their flip buffer.
+     if (!heap_capable_dma(data)
+ #if defined ( LGFX_PSRAM_DMA_CAPABLE )
+-     || (!_psram_dma_ok && esp_ptr_external_ram(data))
++     || (!use_psram_dma() && esp_ptr_external_ram(data))
+ #endif
+        )
+     {
+       execDMAQueue();
+       wait();
++#if defined ( LGFX_PSRAM_DMA_CAPABLE )
++      // A getDMABuffer() buffer the caller is about to queue may share the flip buffer.
++      if (esp_ptr_external_ram(data)) { write_bytes_by_register(data, length); return; }
++#endif
+       writeBytes(data, length, true, false);
+       return;
+     }
+@@ -1354,6 +1386,25 @@ label_start:
+     // Unused on targets that start the queue some other way.
+     __attribute__((unused)) dma_desc_t* first = &_dma_queue[0];
+ #if defined ( LGFX_PSRAM_DMA_CAPABLE )
++    // The queue may have been built at a slower clock (setClock between transactions). If external RAM
++    // may not go to the DMA now and any descriptor holds it, the whole queue goes by the CPU, in order.
++    if (!use_psram_dma())
++    {
++      bool has_ext = false;
++      for (auto d = first; d; d = (dma_desc_t*)d->next)
++      {
++        if (d->buffer && esp_ptr_external_ram(d->buffer)) { has_ext = true; break; }
++      }
++      if (has_ext)
++      {
++        for (auto d = first; d; d = (dma_desc_t*)d->next)
++        {
++          if (d->buffer) { write_bytes_by_register((const uint8_t*)d->buffer, d->dw0.length); }
++        }
++        _dma_queue_bytes = 0;
++        return;
++      }
++    }
+     // If the first descriptor is in external RAM, align its start to a DMA block boundary (same reason as writeBytes).
+     // The head is sent by the CPU and the descriptor's start and length are trimmed. A short descriptor is sent whole by the CPU.
+     for (;;)
+@@ -1362,19 +1413,10 @@ label_start:
+       if (!buf || !esp_ptr_external_ram(buf)) { break; }
+       uint32_t head = (uint32_t)(-(intptr_t)buf) & (dma_ext_align - 1);
+       uint32_t len = first->dw0.length;
+-      if (_psram_dma_ok && head == 0 && len >= dma_ext_align) { break; }
+-      if (!_psram_dma_ok || head >= len || len - head < dma_ext_align)   // a short descriptor goes whole to the CPU
++      if (use_psram_dma() && head == 0 && len >= dma_ext_align) { break; }
++      if (!use_psram_dma() || head >= len || len - head < dma_ext_align)   // a short descriptor goes whole to the CPU
+       {
+-        // Send in register-sized pieces: a longer non-DMA writeBytes copies through
+-        // the flip buffer, which a later queued getDMABuffer() buffer may share.
+-        // Stage each piece so the word-rounded register copy stays in bounds.
+-        for (uint32_t pos = 0; pos < len; pos += 64)
+-        {
+-          uint32_t piece[16];
+-          uint32_t n = std::min<uint32_t>(len - pos, sizeof(piece));
+-          memcpy(piece, buf + pos, n);
+-          writeBytes((const uint8_t*)piece, n, true, false);
+-        }
++        write_bytes_by_register(buf, len);
+         _dma_queue_bytes -= len;
+         if (first->dw0.suc_eof) { _dma_queue_bytes = 0; return; }   // everything was sent by the CPU
+         first = (dma_desc_t*)first->next;
+diff --git a/src/lgfx/v1/platforms/esp32/Light_PWM.inl b/src/lgfx/v1/platforms/esp32/Light_PWM.inl
+index 803100d..142d927 100644
+--- a/src/lgfx/v1/platforms/esp32/Light_PWM.inl
++++ b/src/lgfx/v1/platforms/esp32/Light_PWM.inl
+@@ -31,6 +31,14 @@ Contributors:
+  #if __has_include(<esp_arduino_version.h>)
+   #include <esp_arduino_version.h>
+  #endif
++ #if defined ( ESP_ARDUINO_VERSION )
++  #if ESP_ARDUINO_VERSION >= ESP_ARDUINO_VERSION_VAL(3, 0, 0)
++   #if __has_include(<esp32-hal-periman.h>)
++    #include <esp32-hal-periman.h>
++    #define LGFX_LEDC_HAS_PERIMAN 1
++   #endif
++  #endif
++ #endif
+ #else
+  #include <driver/ledc.h>
+ #endif
+@@ -39,12 +47,34 @@ Contributors:
+ 
+  #if defined ESP_ARDUINO_VERSION // use ledc* functions shipped with arduino-esp32 core
+   #if ESP_ARDUINO_VERSION >= ESP_ARDUINO_VERSION_VAL(3, 0, 0)
+-   #define LGFX_LEDCINIT(pin_bl, freq, bits, pwm_channel) ledcAttach(pin_bl, freq, bits)
++   static inline bool lgfx_ledc_init(uint8_t pin_bl, uint32_t freq, uint8_t bits, bool invert)
++   {
++    // Arduino 3.x+ rejects ledcAttach() on a pin already registered as LEDC in
++    // periman, while lgfx::pinMode() disconnects the GPIO matrix without
++    // updating periman. Clear the channel duty to the off level before
++    // detaching so the subsequent ledcAttach() (which reloads ledc_get_duty())
++    // does not briefly output the previous brightness before setBrightness().
++    const uint32_t off_duty = invert ? (1u << bits) : 0u;
++   #if defined ( LGFX_LEDC_HAS_PERIMAN )
++    // Check periman first so the initial init() does not emit a spurious error
++    // log from ledcDetach().
++    if (perimanGetPinBusType(pin_bl) == ESP32_BUS_TYPE_LEDC)
++    {
++      ledcWrite(pin_bl, off_duty);
++      ledcDetach(pin_bl);
++    }
++   #else
++    ledcWrite(pin_bl, off_duty);
++    ledcDetach(pin_bl);
++   #endif
++    return ledcAttach(pin_bl, freq, bits);
++   }
++   #define LGFX_LEDCINIT(pin_bl, freq, bits, pwm_channel, invert) lgfx_ledc_init(pin_bl, freq, bits, invert)
+    #define LGFX_LEDCWRITE(pin_bl, pwm_channel, duty) ledcWrite(pin_bl, duty)
+   #endif
+  #endif
+  #if !defined LGFX_LEDCINIT // pre-3.x cores, including 1.x where ESP_ARDUINO_VERSION is absent
+-  #define LGFX_LEDCINIT(pin_bl, freq, bits, pwm_channel) ( ledcSetup(pwm_channel, freq, bits) > 0 && (ledcAttachPin(pin_bl, pwm_channel), true) )
++  #define LGFX_LEDCINIT(pin_bl, freq, bits, pwm_channel, invert) ( ledcSetup(pwm_channel, freq, bits) > 0 && (ledcAttachPin(pin_bl, pwm_channel), true) )
+   #define LGFX_LEDCWRITE(pin_bl, pwm_channel, duty) ledcWrite(pwm_channel, duty)
+  #endif
+ 
+@@ -84,7 +114,7 @@ namespace lgfx
+ 
+ #if defined ( ARDUINO )
+ 
+-    bool result = LGFX_LEDCINIT(_cfg.pin_bl, _cfg.freq, PWM_BITS, _cfg.pwm_channel);
++    bool result = LGFX_LEDCINIT(_cfg.pin_bl, _cfg.freq, PWM_BITS, _cfg.pwm_channel, _cfg.invert);
+ 
+ #else // esp-idf
+ 
+diff --git a/src/lgfx/v1/platforms/esp32/common.inl b/src/lgfx/v1/platforms/esp32/common.inl
+index 095f304..6d99817 100644
+--- a/src/lgfx/v1/platforms/esp32/common.inl
++++ b/src/lgfx/v1/platforms/esp32/common.inl
+@@ -129,6 +129,9 @@ Contributors:
+  #define LGFX_LP_I2C_NUM 0
+ #endif
+ 
++#if __has_include(<esp_idf_version.h>)
++ #include <esp_idf_version.h>
++#endif
+ #include <initializer_list>
+ 
+ // Some ESP-IDF gpio_ll.h versions (e.g. ESP32-C5 in IDF 5.5) leave struct members out of an initializer,
+@@ -967,9 +970,12 @@ namespace lgfx
+ #endif
+ 
+ #if !defined (CONFIG_IDF_TARGET) || defined (CONFIG_IDF_TARGET_ESP32)
++ // ESP-IDF 6 keeps VSPI_HOST only in a chip-specific hal/spi_types.h that
++ // can be shadowed by the generic include path; SPI3_HOST is an enum value
++ // (not a macro), so check the IDF version instead of defined(SPI3_HOST).
+  #if defined (VSPI_HOST)
+    static constexpr int default_spi_host = VSPI_HOST;
+- #elif defined (SPI3_HOST)
++ #elif defined (ESP_IDF_VERSION_MAJOR) && (ESP_IDF_VERSION_MAJOR >= 5)
+    static constexpr int default_spi_host = SPI3_HOST;
+  #else
+    static constexpr int default_spi_host = SPI2_HOST;
+diff --git a/src/lgfx/v1/platforms/esp32p4/Panel_DSI.hpp b/src/lgfx/v1/platforms/esp32p4/Panel_DSI.hpp
+index 0c1fc54..79f3212 100644
+--- a/src/lgfx/v1/platforms/esp32p4/Panel_DSI.hpp
++++ b/src/lgfx/v1/platforms/esp32p4/Panel_DSI.hpp
+@@ -23,6 +23,7 @@ Contributors:
+ 
+ #include <esp_lcd_mipi_dsi.h>
+ #include <esp_ldo_regulator.h>
++#include <freertos/semphr.h>
+ 
+ #include "../../panel/Panel_FrameBufferBase.hpp"
+ 
+@@ -34,6 +35,7 @@ namespace lgfx
+  {
+ //----------------------------------------------------------------------------
+   struct Bus_DSI;
++  struct dpi_refresh_ctx_t;
+ 
+   struct Panel_DSI : public Panel_FrameBufferBase
+   {
+@@ -51,15 +53,49 @@ namespace lgfx
+       uint16_t vsync_back_porch = 1;
+       uint16_t vsync_pulse_width = 1;
+       uint16_t vsync_front_porch = 1;
++
++      uint8_t fb_num = 1;
+     };
+ 
++    Panel_DSI(void) = default;
++    // Deletes the DPI panel and frees its buffers. Keeps them if the delete fails or releaseBus() ran first.
++    ~Panel_DSI(void) override;
++    Panel_DSI(const Panel_DSI&) = delete;
++    Panel_DSI& operator=(const Panel_DSI&) = delete;
++
+     bool init(bool use_reset) override;
+ 
++    // Releases the bus only. The DPI panel stays and is not deleted later,
++    // because deleting it reads the DSI bus that is gone by then.
++    void releaseBus(void) override;
++
+     color_depth_t setColorDepth(color_depth_t depth) override;
+ 
+     const config_detail_t& config_detail(void) const { return _config_detail; }
+     void config_detail(const config_detail_t& config_detail) { _config_detail = config_detail; };
+ 
++    using Panel_FrameBufferBase::getBuffer;
++    void* getBuffer(size_t index) const override { return (index < 3) ? _frame_buffers[index] : nullptr; }
++    size_t getBufferCount(void) const override
++    {
++      size_t count = 0;
++      while (count < 3 && _frame_buffers[count] != nullptr) { ++count; }
++      return count;
++    }
++    bool setDrawBufferIndex(size_t index) override { return _set_draw_buffer(index); }
++    bool setVisibleBufferIndex(size_t index) override;
++    size_t getVisibleBufferIndex(void) const override { return (getPanelHandle() != nullptr && getBufferCount() > 0) ? _visible_buffer : static_cast<size_t>(-1); }
++
++    // Underlying esp_lcd DPI panel handle, or nullptr before a successful init().
++    // Calling init() again on an initialized panel returns false and keeps the handle and buffers.
++    // Choose the scanned buffer only with setVisibleBufferIndex. Driving it through IDF directly desynchronizes that index.
++    // Do not register DPI event callbacks on this handle via esp_lcd_dpi_panel_register_event_callbacks() while using
++    // setVisibleBufferIndex(): it overwrites the internal callback and makes synchronous waits time out (~100 ms).
++    // The handle is owned by this panel: do not delete it. The destructor deletes it and frees the frame buffers.
++    // Copies started on this handle from your own buffer (esp_lcd_panel_draw_bitmap with DMA2D) must finish
++    // before the panel is destroyed.
++    esp_lcd_panel_handle_t getPanelHandle(void) const { return (_lines_buffer != nullptr) ? _disp_panel_handle : nullptr; }
++
+     void setInvert(bool invert) override;
+     void setSleep(bool flg_sleep) override;
+     void setPowerSave(bool flg_idle) override;
+@@ -95,10 +131,23 @@ namespace lgfx
+ 
+     bool init_dpi(Bus_DSI* bus);
+     bool init_panel(void);
++    void release_panel(void);
+ 
+     config_detail_t _config_detail;
+ 
+     esp_lcd_panel_handle_t _disp_panel_handle = nullptr;
++    void* _frame_buffers[3] = {};
++    // Freed only after the DPI panel is deleted. Until then the DPI ISR writes isr_core and Gives sem.
++    // A failed register leaves this allocated and _refresh_bound false, so the switch does not run.
++    // The ISR is the DMA-done path after it starts scanning cur_fb_index, except IDF
++    // without on_frame_buf_complete (5.5.0-5.5.4, 6.0.0-6.0.2) built for P4 rev3+,
++    // where the notice is VSYNC and the previous buffer may still be scanned.
++    dpi_refresh_ctx_t* _refresh_ctx = nullptr;
++    bool _refresh_bound = false;
++    // Set by releaseBus() while the DPI panel exists. Never cleared: that panel is never deleted.
++    bool _dpi_bus_released = false;
++    size_t _visible_buffer = 0;
++    uint8_t _visible_waits_left = 0;
+   };
+ 
+ //----------------------------------------------------------------------------
+diff --git a/src/lgfx/v1/platforms/esp32p4/Panel_DSI.inl b/src/lgfx/v1/platforms/esp32p4/Panel_DSI.inl
+index d44fcc1..4fd1a5a 100644
+--- a/src/lgfx/v1/platforms/esp32p4/Panel_DSI.inl
++++ b/src/lgfx/v1/platforms/esp32p4/Panel_DSI.inl
+@@ -25,8 +25,13 @@ Contributors:
+ 
+ #include "../common.hpp"
+ 
++#include <algorithm>
++#include <type_traits>
++#include <esp_attr.h>
++#include <esp_heap_caps.h>
+ #include <esp_lcd_panel_ops.h>
+ #include <esp_lcd_panel_io.h>
++#include <freertos/idf_additions.h>
+ #if __has_include(<esp_idf_version.h>)
+  #include <esp_idf_version.h>
+ #endif
+@@ -36,6 +41,172 @@ namespace lgfx
+  inline namespace v1
+  {
+ //----------------------------------------------------------------------------
++
++  // esp_lcd renamed on_refresh_done to on_frame_buf_complete (backported 5.5.5, 6.0.3, 6.1).
++  // Detect by member presence. Panel_LT8912B.inl (same translation unit) uses these too.
++  template <typename T, typename = void>
++  struct has_on_frame_buf_complete : std::false_type {};
++  template <typename T>
++  struct has_on_frame_buf_complete<T, decltype(void(&T::on_frame_buf_complete))> : std::true_type {};
++
++  template <typename T, typename Fn>
++  static void assign_refresh_done_callback(T& callbacks, Fn fn, std::true_type) { callbacks.on_frame_buf_complete = fn; }
++  template <typename T, typename Fn>
++  static void assign_refresh_done_callback(T& callbacks, Fn fn, std::false_type) { callbacks.on_refresh_done = fn; }
++
++  // Internal RAM. Free only after the DPI interrupt is gone. Until then a late ISR writes isr_core and Gives sem.
++  struct dpi_refresh_ctx_t {
++    SemaphoreHandle_t sem;
++    volatile int8_t isr_core; // -1 until the first ISR
++  };
++
++  // user_ctx is that block, not the panel. The ISR does not touch the panel.
++  static bool IRAM_ATTR dpi_on_refresh_done(esp_lcd_panel_handle_t, esp_lcd_dpi_panel_event_data_t*, void* user_ctx)
++  {
++    auto ctx = static_cast<dpi_refresh_ctx_t*>(user_ctx);
++    if (!ctx || !ctx->sem) {
++      return false;
++    }
++    ctx->isr_core = static_cast<int8_t>(xPortGetCoreID());
++    BaseType_t woken = pdFALSE;
++    xSemaphoreGiveFromISR(ctx->sem, &woken);
++    return woken == pdTRUE;
++  }
++
++  // A failed register keeps the block and leaves bound false, so the switch does not run.
++  // Re-init reuses the block. Free only when the semaphore was never created.
++  static void dpi_bind_refresh(esp_lcd_panel_handle_t handle, dpi_refresh_ctx_t*& ctx, bool& bound)
++  {
++    bound = false;
++    if (!ctx) {
++      auto mem = static_cast<dpi_refresh_ctx_t*>(heap_caps_malloc(sizeof(dpi_refresh_ctx_t), MALLOC_CAP_INTERNAL));
++      if (!mem) {
++        return;
++      }
++      mem->sem = xSemaphoreCreateBinary();
++      mem->isr_core = -1;
++      if (!mem->sem) {
++        heap_caps_free(mem);
++        return;
++      }
++      ctx = mem;
++    }
++    if (!handle || !ctx->sem) {
++      return;
++    }
++    ctx->isr_core = -1;
++    esp_lcd_dpi_panel_event_callbacks_t callbacks = {};
++    assign_refresh_done_callback(callbacks, dpi_on_refresh_done, has_on_frame_buf_complete<esp_lcd_dpi_panel_event_callbacks_t>{});
++    if (esp_lcd_dpi_panel_register_event_callbacks(handle, &callbacks, ctx) == ESP_OK) {
++      bound = true;
++    }
++  }
++
++  // Delete a DPI panel. The delete result alone decides; on failure the panel and its interrupt remain.
++  // IDF 6.x refuses the delete while DMA2D is enabled, so disable it first. Its result is not checked:
++  // it fails when DMA2D was never enabled, and the delete then goes on.
++  // A copy still pending from the public handle is the caller's to finish first: IDF 6.1 then fails
++  // both calls and the panel stays, but IDF 6.0 frees the copy and deletes the panel anyway.
++  static bool dpi_delete_panel(esp_lcd_panel_handle_t handle)
++  {
++  #if defined (ESP_IDF_VERSION_VAL) && (ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(6, 0, 0))
++    (void)esp_lcd_dpi_panel_disable_dma2d(handle);
++  #endif
++    return esp_lcd_panel_del(handle) == ESP_OK;
++  }
++
++  // Only after the DPI panel is deleted: its ISR uses the block until then.
++  static void dpi_free_refresh(dpi_refresh_ctx_t*& ctx)
++  {
++    if (ctx) {
++      if (ctx->sem) {
++        vSemaphoreDelete(ctx->sem);
++      }
++      heap_caps_free(ctx);
++      ctx = nullptr;
++    }
++  }
++
++  // One wait only when this task is pinned to the core the ISR last ran on.
++  // Unpinned, not yet recorded, or another core: the first notice can still be the previous scan.
++  static int dpi_notice_count(const dpi_refresh_ctx_t* ctx)
++  {
++    if (ctx == nullptr || ctx->isr_core < 0) {
++      return 2;
++    }
++    const BaseType_t core = xTaskGetCoreID(nullptr);
++    if (core == tskNO_AFFINITY || static_cast<int8_t>(core) != ctx->isr_core) {
++      return 2;
++    }
++    return 1;
++  }
++
++  // `count` takes share one 100 ms budget. On timeout, left is how many notices are still due.
++  static bool dpi_take_notices(SemaphoreHandle_t sem, int count, uint8_t& left)
++  {
++    const TickType_t start = xTaskGetTickCount();
++    const TickType_t budget = pdMS_TO_TICKS(100);
++    for (int i = 0; i < count; ++i) {
++      const TickType_t elapsed = xTaskGetTickCount() - start;
++      const TickType_t remain = (elapsed >= budget) ? 0 : (budget - elapsed);
++      if (xSemaphoreTake(sem, remain) != pdTRUE) {
++        left = static_cast<uint8_t>(count - i);
++        return false;
++      }
++    }
++    left = 0;
++    return true;
++  }
++
++  // Non-virtual write-back: Panel_LT8912B::display also submits the scanned buffer.
++  static bool dpi_set_visible_buffer(Panel_FrameBufferBase& panel, size_t& visible, size_t index,
++                                      bool index_is_draw, esp_lcd_panel_handle_t handle,
++                                      dpi_refresh_ctx_t* ctx, bool bound, uint8_t& waits_left)
++  {
++    if (panel.getBufferCount() == 0 || handle == nullptr || index >= panel.getBufferCount()) {
++      return false;
++    }
++    void* fb = panel.getBuffer(index);
++    if (fb == nullptr) {
++      return false;
++    }
++    SemaphoreHandle_t sem = (bound && ctx) ? ctx->sem : nullptr;
++    // Timeout left notices for this index. Do not draw again. Flush only after they arrive.
++    if (waits_left > 0 && index == visible) {
++      if (sem == nullptr || !dpi_take_notices(sem, waits_left, waits_left)) {
++        return false;
++      }
++      if (index_is_draw) {
++        panel.Panel_FrameBufferBase::display(0, 0, 0, 0);
++      }
++      return true;
++    }
++    waits_left = 0;
++    if (index_is_draw) {
++      panel.Panel_FrameBufferBase::display(0, 0, 0, 0);
++    }
++    if (index == visible) {
++      return true;
++    }
++    if (sem == nullptr) {
++      return false;
++    }
++    const auto& cfg = panel.config();
++    if (esp_lcd_panel_draw_bitmap(handle, 0, 0, cfg.panel_width, cfg.panel_height, fb) != ESP_OK) {
++      return false;
++    }
++    // Drain after draw_bitmap. Its cache write-back takes a few ms, and a DMA-done
++    // IRQ in that window signals the old scan. Taking earlier returns while that scan runs.
++    (void)xSemaphoreTake(sem, 0);
++    const int waits = dpi_notice_count(ctx);
++    if (!dpi_take_notices(sem, waits, waits_left)) {
++      visible = index;
++      return false;
++    }
++    visible = index;
++    return true;
++  }
++
+   bool Panel_DSI::init_panel(void)
+   {
+     auto bus = getBusDSI();
+@@ -93,7 +264,7 @@ namespace lgfx
+   #else
+     dpi_config.pixel_format = LCD_COLOR_PIXEL_FORMAT_RGB565;
+   #endif
+-    dpi_config.num_fbs = 1; // drawing goes straight into this buffer; there is no page flip
++    dpi_config.num_fbs = _config_detail.fb_num;
+     dpi_config.video_timing.h_size = _cfg.panel_width;
+     dpi_config.video_timing.v_size = _cfg.panel_height;
+     dpi_config.video_timing.hsync_back_porch  = _config_detail.hsync_back_porch;
+@@ -122,9 +293,65 @@ namespace lgfx
+     return color_depth_t::rgb565_nonswapped;
+   }
+ 
++  Panel_DSI::~Panel_DSI(void)
++  {
++    release_panel();
++  }
++
++  void Panel_DSI::releaseBus(void)
++  {
++    if (_disp_panel_handle != nullptr) {
++      _dpi_bus_released = true;
++    }
++    Panel_FrameBufferBase::releaseBus();
++  }
++
++  // Keeps the DPI panel and what its interrupt uses when it cannot be stopped safely or deleted.
++  // Uses the bus and the light, so both must outlive the panel: declare the panel after them.
++  void Panel_DSI::release_panel(void)
++  {
++    // Aliases into the DPI panel's memory. Not usable after this, deleted or not.
++    for (auto& fb : _frame_buffers) {
++      fb = nullptr;
++    }
++    _config_detail.buffer = nullptr;
++    if (_disp_panel_handle != nullptr) {
++      bool lcd_off = false;
++      if (!_dpi_bus_released) {
++        // Turn the LCD off before its video stream stops. Removing the DPI clock from a panel that is
++        // still displaying leaves the liquid crystal undriven (seen as a fading, burn-in-like image).
++        if (_light) {
++          _light->setBrightness(0);
++        }
++        lcd_off = write_params(CMD_DISPOFF);
++        vTaskDelay(pdMS_TO_TICKS(20));
++        lcd_off = write_params(CMD_SLPIN) && lcd_off;
++        vTaskDelay(pdMS_TO_TICKS(120)); // ILI9881C: 120 ms to enter Sleep In after SLPIN
++      }
++      // If a command could not be sent, keep the video stream running rather than stop it.
++      // A sent command is not read back: this assumes the panel accepts standard DCS commands here.
++      if (!lcd_off || !dpi_delete_panel(_disp_panel_handle)) {
++        // The line table is ours only, not used by the interrupt.
++        if (_lines_buffer != nullptr) {
++          heap_free(_lines_buffer);
++          _lines_buffer = nullptr;
++        }
++        return;
++      }
++      _disp_panel_handle = nullptr;
++    }
++    dpi_free_refresh(_refresh_ctx);
++    _refresh_bound = false;
++    if (_lines_buffer != nullptr) {
++      heap_free(_lines_buffer);
++      _lines_buffer = nullptr;
++    }
++  }
++
+   bool Panel_DSI::init(bool use_reset)
+   {
+-    if (_lines_buffer != nullptr) return false;
++    // A DPI panel left by a failed delete still holds its interrupt. Do not create another.
++    if (_lines_buffer != nullptr || _disp_panel_handle != nullptr) return false;
+ 
+     if (!Panel_FrameBufferBase::init(use_reset))
+     {
+@@ -141,14 +368,52 @@ namespace lgfx
+     if (reset_delay) {
+       vTaskDelay(pdMS_TO_TICKS(reset_delay));
+     }
++
++    _config_detail.fb_num = std::max<uint8_t>(1, std::min<uint8_t>(_config_detail.fb_num, 3));
++    for (auto& fb : _frame_buffers) {
++      fb = nullptr;
++    }
++    _config_detail.buffer = nullptr;
++
+     if (init_dpi(bus) && init_panel())
+     {
+-        esp_lcd_dpi_panel_get_frame_buffer(_disp_panel_handle, 1, &(_config_detail.buffer));
++      // In ESP-IDF 5.x, esp_lcd_dpi_panel_get_frame_buffer reads one extra va_arg past the last output pointer (not read in 6.x).
++      esp_err_t ret;
++      switch (_config_detail.fb_num) {
++      case 1:
++        ret = esp_lcd_dpi_panel_get_frame_buffer(_disp_panel_handle, 1, &_frame_buffers[0],
++                                                 static_cast<void**>(nullptr));
++        break;
++      case 2:
++        ret = esp_lcd_dpi_panel_get_frame_buffer(_disp_panel_handle, 2, &_frame_buffers[0], &_frame_buffers[1],
++                                                 static_cast<void**>(nullptr));
++        break;
++      default:
++        ret = esp_lcd_dpi_panel_get_frame_buffer(_disp_panel_handle, 3, &_frame_buffers[0], &_frame_buffers[1],
++                                                 &_frame_buffers[2], static_cast<void**>(nullptr));
++        break;
++      }
++      bool ok = (ret == ESP_OK);
++      for (uint8_t i = 0; i < _config_detail.fb_num; ++i) {
++        if (_frame_buffers[i] == nullptr) {
++          ok = false;
++        }
++      }
++      if (ok) {
++        _config_detail.buffer = _frame_buffers[0];
++      } else {
++        for (auto& fb : _frame_buffers) {
++          fb = nullptr;
++        }
++      }
+     }
+ 
+     auto ptr = (uint8_t*)_config_detail.buffer;
+ // printf ("ptr : %08x \n", (uintptr_t)ptr);
+-    if (ptr == nullptr) { return false; }
++    if (ptr == nullptr) {
++      release_panel();
++      return false;
++    }
+ 
+ 
+ //--------------------------------------------------------------------------------
+@@ -159,22 +424,33 @@ namespace lgfx
+     uint8_t** lineArray = (uint8_t**)heap_alloc_dma(la_size);
+ 
+ // printf ("lineArray ptr : %08x \n", (uintptr_t)lineArray);
+-    if ( nullptr == lineArray ) { return false; }
++    if ( nullptr == lineArray ) {
++      release_panel();
++      return false;
++    }
+     memset(lineArray, 0, la_size);
+ 
+-    const size_t line_length = ((_cfg.panel_width * _write_bits >> 3) + 3) & ~3;
+-
+     _lines_buffer = lineArray;
+-
+-    for (int y = 0; y < height; y ++)
+-    {
+-      lineArray[y] = ptr;
+-      ptr = ptr + line_length;
++    _draw_buffer = 0;
++    _visible_buffer = 0;
++    _visible_waits_left = 0;
++    _fb_lines = static_cast<uint16_t>(_cfg.panel_height);
++    _fb_stride = ((_cfg.panel_width * _write_bits >> 3) + 3) & ~3;
++    _assign_lines_buffer(ptr);
++    if (getBufferCount() >= 2) {
++      dpi_bind_refresh(_disp_panel_handle, _refresh_ctx, _refresh_bound);
+     }
+ 
+     return true;
+   }
+ 
++  bool Panel_DSI::setVisibleBufferIndex(size_t index)
++  {
++    return dpi_set_visible_buffer(*this, _visible_buffer, index, index == _draw_buffer,
++                                  getPanelHandle(), _refresh_ctx, _refresh_bound,
++                                  _visible_waits_left);
++  }
++
+ //----------------------------------------------------------------------------
+ 
+   bool Panel_DSI::write_params(uint32_t cmd, const uint8_t* data, size_t length)
+diff --git a/src/lgfx/v1/platforms/esp32p4/Panel_LT8912B.hpp b/src/lgfx/v1/platforms/esp32p4/Panel_LT8912B.hpp
+index 5ff4909..608fbe7 100644
+--- a/src/lgfx/v1/platforms/esp32p4/Panel_LT8912B.hpp
++++ b/src/lgfx/v1/platforms/esp32p4/Panel_LT8912B.hpp
+@@ -36,6 +36,7 @@ namespace lgfx
+  {
+ //----------------------------------------------------------------------------
+   class Bus_DSI;
++  struct dpi_refresh_ctx_t;
+ 
+   namespace detail
+   {
+@@ -69,7 +70,8 @@ namespace lgfx
+       // The bridge is reached through lgfx::i2c on this hardware port (software
+       // I2C ports, negative numbers, are not supported here). When the port is
+       // already open (e.g. the board's internal bus) it is used as it is and left
+-      // open; otherwise the panel opens it with these pins and closes it on release.
++      // open; otherwise the panel opens it with these pins and closes it on release
++      // (kept open, with the DPI panel, when that panel cannot be deleted).
+       // lgfx::i2c has no reference count: whoever opened the port has to outlive
+       // the other users. An application that drives the bus through the ESP-IDF
+       // driver at the same time should hand its handle over in i2c_master_bus
+@@ -89,9 +91,15 @@ namespace lgfx
+     };
+ 
+     Panel_LT8912B(void) { _cfg.bus_shared = false; }
++    // Deletes the DPI panel and frees its buffers. Keeps them if the delete fails or releaseBus() ran first.
+     ~Panel_LT8912B(void) override;
++    Panel_LT8912B(const Panel_LT8912B&) = delete;
++    Panel_LT8912B& operator=(const Panel_LT8912B&) = delete;
+ 
+     bool init(bool use_reset) override;
++    // Releases the bus only. The DPI panel stays and is not deleted later,
++    // because deleting it reads the DSI bus that is gone by then.
++    void releaseBus(void) override;
+     void waitDisplay(void) override;
+     bool displayBusy(void) override { return false; }
+     void display(uint_fast16_t x, uint_fast16_t y, uint_fast16_t w, uint_fast16_t h) override;
+@@ -103,8 +111,28 @@ namespace lgfx
+     const config_detail_t& config_detail(void) const { return _config_detail; }
+     void config_detail(const config_detail_t& config_detail) { _config_detail = config_detail; }
+ 
+-    esp_lcd_panel_handle_t getPanelHandle(void) const { return _panel_handle; }
+-    void* getFrameBuffer(size_t index = 0) const { return index < 3 ? _frame_buffers[index] : nullptr; }
++    using Panel_FrameBufferBase::getBuffer;
++    void* getBuffer(size_t index) const override { return (index < 3) ? _frame_buffers[index] : nullptr; }
++    size_t getBufferCount(void) const override
++    {
++      size_t count = 0;
++      while (count < 3 && _frame_buffers[count] != nullptr) { ++count; }
++      return count;
++    }
++    bool setDrawBufferIndex(size_t index) override { return _set_draw_buffer(index); }
++    bool setVisibleBufferIndex(size_t index) override;
++    size_t getVisibleBufferIndex(void) const override { return (getPanelHandle() != nullptr && getBufferCount() > 0) ? _visible_buffer : static_cast<size_t>(-1); }
++
++    // Choose the scanned buffer only with setVisibleBufferIndex. Driving it through IDF directly desynchronizes that index.
++    // Do not register DPI event callbacks on this handle via esp_lcd_dpi_panel_register_event_callbacks() while using
++    // setVisibleBufferIndex() or waitDisplay(): it overwrites the internal callback and makes synchronous waits time out (~100 ms).
++    // nullptr unless init() succeeded (a panel kept after a failed delete is not exposed).
++    // The handle is owned by this panel: do not delete it. The destructor deletes it and frees the frame buffers.
++    // Copies started on this handle from your own buffer (esp_lcd_panel_draw_bitmap with DMA2D) must finish
++    // before the panel is destroyed.
++    esp_lcd_panel_handle_t getPanelHandle(void) const { return (_lines_buffer != nullptr) ? _panel_handle : nullptr; }
++    // Same as getBuffer(index); use getBuffer in new code.
++    void* getFrameBuffer(size_t index = 0) const { return getBuffer(index); }
+ 
+     Bus_DSI* getBusDSI(void) const
+     {
+@@ -120,10 +148,6 @@ namespace lgfx
+     bool setup_framebuffer(void);
+     void release_panel(void);
+ 
+-    static bool on_refresh_done(esp_lcd_panel_handle_t panel,
+-                                esp_lcd_dpi_panel_event_data_t* edata,
+-                                void* user_ctx);
+-
+     const uint8_t* getInitCommands(uint8_t listno) const override
+     {
+       using namespace detail;
+@@ -246,7 +270,17 @@ namespace lgfx
+     bool _i2c_port_owned = false; // this panel opened the lgfx::i2c port below and closes it on release
+     int _i2c_port_opened = 0;
+     void* _frame_buffers[3] = {};
+-    SemaphoreHandle_t _refresh_done_sem = nullptr;
++    // Freed only after DPI delete succeeds. A failed delete leaves the ISR, so this stays.
++    // A failed register leaves this allocated and _refresh_bound false, so the switch does not run.
++    // The ISR is the DMA-done path after it starts scanning cur_fb_index, except IDF
++    // without on_frame_buf_complete (5.5.0-5.5.4, 6.0.0-6.0.2) built for P4 rev3+,
++    // where the notice is VSYNC and the previous buffer may still be scanned.
++    dpi_refresh_ctx_t* _refresh_ctx = nullptr;
++    bool _refresh_bound = false;
++    // Set by releaseBus() while the DPI panel exists. Never cleared: that panel is never deleted.
++    bool _dpi_bus_released = false;
++    size_t _visible_buffer = 0;
++    uint8_t _visible_waits_left = 0;
+   };
+ 
+ //----------------------------------------------------------------------------
+diff --git a/src/lgfx/v1/platforms/esp32p4/Panel_LT8912B.inl b/src/lgfx/v1/platforms/esp32p4/Panel_LT8912B.inl
+index b7dbae4..0892bff 100644
+--- a/src/lgfx/v1/platforms/esp32p4/Panel_LT8912B.inl
++++ b/src/lgfx/v1/platforms/esp32p4/Panel_LT8912B.inl
+@@ -355,10 +355,14 @@ static esp_err_t panel_lt8912b_del(esp_lcd_panel_t *panel)
+     if (lt8912b->reset_gpio_num >= 0) {
+         gpio_reset_pin(static_cast<gpio_num_t>(lt8912b->reset_gpio_num));
+     }
+-    lt8912b->del(panel);
++    // Keep this context when DPI delete fails. It still holds the original del.
++    esp_err_t ret = lt8912b->del(panel);
++    if (ret != ESP_OK) {
++        return ret;
++    }
+     std::free(lt8912b);
+     g_lt8912b_context = nullptr;
+-    return ESP_OK;
++    return ret;
+ }
+ 
+ static esp_err_t panel_lt8912b_reset(esp_lcd_panel_t *panel)
+@@ -770,19 +774,6 @@ namespace lgfx
+  {
+ //----------------------------------------------------------------------------
+ 
+-  // esp_lcd renamed the DSI callback on_refresh_done to on_frame_buf_complete and
+-  // deprecated the old name. The rename was backported (5.5.5, 6.0.3, 6.1), so
+-  // it is detected by member presence rather than by ESP-IDF version.
+-  template <typename T, typename = void>
+-  struct has_on_frame_buf_complete : std::false_type {};
+-  template <typename T>
+-  struct has_on_frame_buf_complete<T, decltype(void(&T::on_frame_buf_complete))> : std::true_type {};
+-
+-  template <typename T, typename Fn>
+-  static void assign_refresh_done_callback(T& callbacks, Fn fn, std::true_type) { callbacks.on_frame_buf_complete = fn; }
+-  template <typename T, typename Fn>
+-  static void assign_refresh_done_callback(T& callbacks, Fn fn, std::false_type) { callbacks.on_refresh_done = fn; }
+-
+   static constexpr const char* TAG = "Panel_LT8912B";
+ 
+   // esp_lcd panel IO over lgfx::i2c, so the bridge shares the port with whatever
+@@ -884,6 +875,14 @@ namespace lgfx
+     release_panel();
+   }
+ 
++  void Panel_LT8912B::releaseBus(void)
++  {
++    if (_panel_handle) {
++      _dpi_bus_released = true;
++    }
++    Panel_FrameBufferBase::releaseBus();
++  }
++
+   color_depth_t Panel_LT8912B::setColorDepth(color_depth_t depth)
+   {
+     (void)depth;
+@@ -1017,32 +1016,32 @@ namespace lgfx
+     apply_idf551_dsi_compat(dsi_bus, &dpi_config, bus->config().lane_mbps);
+ #endif
+ 
++    // In ESP-IDF 5.x, esp_lcd_dpi_panel_get_frame_buffer reads one extra va_arg past the last output pointer (not read in 6.x).
+     switch (_config_detail.fb_num) {
+     case 1:
+-      ret = esp_lcd_dpi_panel_get_frame_buffer(_panel_handle, 1, &_frame_buffers[0]);
++      ret = esp_lcd_dpi_panel_get_frame_buffer(_panel_handle, 1, &_frame_buffers[0],
++                                               static_cast<void**>(nullptr));
+       break;
+     case 2:
+-      ret = esp_lcd_dpi_panel_get_frame_buffer(_panel_handle, 2, &_frame_buffers[0], &_frame_buffers[1]);
++      ret = esp_lcd_dpi_panel_get_frame_buffer(_panel_handle, 2, &_frame_buffers[0], &_frame_buffers[1],
++                                               static_cast<void**>(nullptr));
+       break;
+     default:
+       ret = esp_lcd_dpi_panel_get_frame_buffer(_panel_handle, 3, &_frame_buffers[0], &_frame_buffers[1],
+-                                               &_frame_buffers[2]);
++                                               &_frame_buffers[2], static_cast<void**>(nullptr));
+       break;
+     }
+-    if (ret != ESP_OK || !_frame_buffers[0]) {
++    for (uint8_t i = 0; i < _config_detail.fb_num; ++i) {
++      if (!_frame_buffers[i]) {
++        ret = ESP_FAIL;
++      }
++    }
++    if (ret != ESP_OK) {
+       ESP_LOGE(TAG, "get framebuffer failed: %s", esp_err_to_name(ret));
+       return false;
+     }
+ 
+-    if (!_refresh_done_sem) {
+-      _refresh_done_sem = xSemaphoreCreateBinary();
+-    }
+-    if (_refresh_done_sem) {
+-      esp_lcd_dpi_panel_event_callbacks_t callbacks = {};
+-      assign_refresh_done_callback(callbacks, on_refresh_done, has_on_frame_buf_complete<esp_lcd_dpi_panel_event_callbacks_t>{});
+-
+-      (void)esp_lcd_dpi_panel_register_event_callbacks(_panel_handle, &callbacks, this);
+-    }
++    dpi_bind_refresh(_panel_handle, _refresh_ctx, _refresh_bound);
+ 
+     return true;
+   }
+@@ -1062,19 +1061,21 @@ namespace lgfx
+     }
+     std::fill_n(line_array, height, nullptr);
+ 
+-    const size_t line_length = ((_cfg.panel_width * _write_bits >> 3) + 3) & ~3;
+-    for (int y = 0; y < height; ++y) {
+-      line_array[y] = fb;
+-      fb += line_length;
+-    }
+     _lines_buffer = line_array;
++    _draw_buffer = 0;
++    _visible_buffer = 0;
++    _visible_waits_left = 0;
++    _fb_lines = static_cast<uint16_t>(height);
++    _fb_stride = ((_cfg.panel_width * _write_bits >> 3) + 3) & ~3;
++    _assign_lines_buffer(fb);
+     return true;
+   }
+ 
+ 
+   bool Panel_LT8912B::init(bool use_reset)
+   {
+-    if (_lines_buffer) {
++    // A DPI panel left by a failed delete still holds its interrupt. Do not create another.
++    if (_lines_buffer || _panel_handle) {
+       return false;
+     }
+ 
+@@ -1104,15 +1105,24 @@ namespace lgfx
+   void Panel_LT8912B::display(uint_fast16_t x, uint_fast16_t y, uint_fast16_t w, uint_fast16_t h)
+   {
+     Panel_FrameBufferBase::display(x, y, w, h);
+-    if (_config_detail.use_draw_bitmap && _panel_handle && _frame_buffers[0]) {
+-      (void)esp_lcd_panel_draw_bitmap(_panel_handle, 0, 0, _cfg.panel_width, _cfg.panel_height, _frame_buffers[0]);
++    // Submit the scanned buffer, not the one drawing may be filling.
++    void* shown = getBuffer(_visible_buffer);
++    if (_config_detail.use_draw_bitmap && _panel_handle && shown) {
++      (void)esp_lcd_panel_draw_bitmap(_panel_handle, 0, 0, _cfg.panel_width, _cfg.panel_height, shown);
+     }
+   }
+ 
++  bool Panel_LT8912B::setVisibleBufferIndex(size_t index)
++  {
++    return dpi_set_visible_buffer(*this, _visible_buffer, index, index == _draw_buffer,
++                                  getPanelHandle(), _refresh_ctx, _refresh_bound,
++                                  _visible_waits_left);
++  }
++
+   void Panel_LT8912B::waitDisplay(void)
+   {
+-    if (_refresh_done_sem) {
+-      (void)xSemaphoreTake(_refresh_done_sem, pdMS_TO_TICKS(100));
++    if (_refresh_bound && _refresh_ctx && _refresh_ctx->sem) {
++      (void)xSemaphoreTake(_refresh_ctx->sem, pdMS_TO_TICKS(100));
+     }
+   }
+ 
+@@ -1123,37 +1133,32 @@ namespace lgfx
+     }
+   }
+ 
+-  bool IRAM_ATTR Panel_LT8912B::on_refresh_done(esp_lcd_panel_handle_t panel,
+-                                                esp_lcd_dpi_panel_event_data_t* edata,
+-                                                void* user_ctx)
+-  {
+-    (void)panel;
+-    (void)edata;
+-
+-    auto self = static_cast<Panel_LT8912B*>(user_ctx);
+-    if (!self || !self->_refresh_done_sem) {
+-      return false;
+-    }
+-
+-    BaseType_t high_task_woken = pdFALSE;
+-    xSemaphoreGiveFromISR(self->_refresh_done_sem, &high_task_woken);
+-    return high_task_woken == pdTRUE;
+-  }
+-
++  // Leaves everything in place when the DPI panel cannot be deleted: its interrupt may still run,
++  // and the panel callbacks still use the I/O handles.
+   void Panel_LT8912B::release_panel(void)
+   {
+-    if (_refresh_done_sem) {
+-      vSemaphoreDelete(_refresh_done_sem);
+-      _refresh_done_sem = nullptr;
++    // Aliases into the DPI panel's memory. Not usable after this, deleted or not.
++    for (auto& fb : _frame_buffers) {
++      fb = nullptr;
++    }
++    if (_panel_handle) {
++      // Success frees the DMA channel and the interrupt (IDF dpi_panel_del).
++      if (_dpi_bus_released || !dpi_delete_panel(_panel_handle)) {
++        // The line table is ours only, not used by the interrupt.
++        if (_lines_buffer) {
++          heap_free(_lines_buffer);
++          _lines_buffer = nullptr;
++        }
++        return;
++      }
++      _panel_handle = nullptr;
+     }
++    dpi_free_refresh(_refresh_ctx);
++    _refresh_bound = false;
+     if (_lines_buffer) {
+       heap_free(_lines_buffer);
+       _lines_buffer = nullptr;
+     }
+-    if (_panel_handle) {
+-      esp_lcd_panel_del(_panel_handle);
+-      _panel_handle = nullptr;
+-    }
+     if (_io_avi) {
+       esp_lcd_panel_io_del(_io_avi);
+       _io_avi = nullptr;
+@@ -1171,9 +1176,6 @@ namespace lgfx
+       lgfx::i2c::release(_i2c_port_opened); // only the port this panel opened
+       _i2c_port_owned = false;
+     }
+-    for (auto& fb : _frame_buffers) {
+-      fb = nullptr;
+-    }
+   }
+ 
+ //----------------------------------------------------------------------------
+diff --git a/test/board_detect/README.md b/test/board_detect/README.md
+index 2d45d1f..b240a25 100644
+--- a/test/board_detect/README.md
++++ b/test/board_detect/README.md
+@@ -20,7 +20,7 @@ required. `BoardDetect.yml` runs the same command independently of catalog CI.
+ | `pin_coverage_*.cpp` | Every generated detector family list across all eight chip catalogs; ordered member IDs must match the catalog. Real GPIO/pull/SPI probes, hardware-I2C pad events, and every member hint; signature/confirm operations must belong to the transaction snapshot (including S3 conditional pads) and the family's catalog-derived pin union. prepare/refine are outside this check. Atom touch/LED stubs record pads from the production constants. |
+ | `airq_generated.cpp` | Physical pull combinations independently constrain the generated AirQ detect-class gate |
+ | `c6_display.cpp` | UnitC6L bus/ID/hint matrix, weak evidence, persistence, NessoN1 ID order and short circuit |
+-| `s3_families.cpp` | PM1 pre-power subdivision and PaperMono-only refinement; Cardputer/ADV/VAMeter evidence and preference table; Paper retry; CoreS3/SE/StackChan camera/release/firmware decisions; fixed CoreS3 startup and actual LCD read pins; scoped I2C closure |
++| `s3_families.cpp` | PM1 pre-power subdivision and PaperMono-only refinement; Cardputer/ADV/VAMeter evidence and preference table; Paper retry; CoreS3/SE/StackChan camera/release/firmware decisions; fixed CoreS3 startup and actual LCD read pins; scoped I2C closure; Roller72 I2C identity and panel gating |
+ | `esp32_families.cpp` | AXP pre-power table and Station exclusion; Core2/Tough refinement and read-only observation; Atom touch evidence and one measurement per boot; Stack physical gates and LCD confirmation; fixed Core2/Tough startup; actual shared StickC ID read and scoped I2C closure |
+ | `spi_variants.cpp` | First-attempt hint restriction, retry and final scan, per-member OPI exclusion, fixed selected-panel observation and slow-read fallback |
+ | `integration.cpp` | Real attempt runner, transactions, adoption/construction failure, provisional preference yield, power recovery, identified-family stop and rollback, fixed retries, pending refinement, optional observation and confirmed/strict reset-operation failures |
+diff --git a/test/board_detect/fixtures/c5.txt b/test/board_detect/fixtures/c5.txt
+index d0de9ce..fefed0c 100644
+--- a/test/board_detect/fixtures/c5.txt
++++ b/test/board_detect/fixtures/c5.txt
+@@ -9,7 +9,7 @@ entry construct_displayless board_M5StampC5 0 0
+ power -1 1 100000 0 0 0 1
+ device 100000 0 110 0 1 1
+ device 100000 0 79 0 1 1
+-variant 110 0 0 0 0 0 0 0 0 0 0 [6:1,5,24,24;6:1,19,0,24;6:1,3,24,24;6:0,6,4,4;0:10;4:0,9,0,255;4:0,10,0,255;6:0,6,23,23;4:1,35,0,255;6:1,20,0,2;6:1,4,2,2;6:0,17,4,4;6:0,22,0,48;6:0,16,4,4;6:0,19,0,4;][6:1,5,0,8;0:2;6:1,5,8,8;0:10;6:0,17,0,4;][6:0,17,4,4;]
++variant 110 0 0 0 0 0 0 0 0 0 0 [7:1,2000,1;6:1,5,24,24;6:1,19,0,24;6:1,3,24,24;6:0,6,4,4;0:10;4:0,9,0,255;4:0,10,0,255;6:0,6,23,23;4:1,35,0,255;6:1,20,0,2;6:1,4,2,2;6:0,17,4,4;6:0,22,0,48;6:0,16,4,4;6:0,19,0,4;][6:1,5,0,8;0:2;6:1,5,8,8;0:10;6:0,17,0,4;][6:0,17,4,4;]
+ reset 2 -1 2 10 0 0
+ sd -1 -1 -1 -1 -1
+ display 9 7 8 26 25 -1 -1
+diff --git a/test/board_detect/fixtures/c61.txt b/test/board_detect/fixtures/c61.txt
+index efe92d7..3a915a2 100644
+--- a/test/board_detect/fixtures/c61.txt
++++ b/test/board_detect/fixtures/c61.txt
+@@ -2,7 +2,7 @@
+ power -1 1 100000 0 0 0 1
+ device 100000 0 110 0 1 1
+ device 100000 0 79 0 1 1
+-variant 110 0 0 0 0 0 0 0 0 0 0 [4:0,9,0,255;4:0,10,0,255;4:1,35,0,255;6:1,19,0,8;6:1,3,8,8;6:1,5,8,8;0:20;][][]
++variant 110 0 0 0 0 0 0 0 0 0 0 [4:0,9,0,255;4:0,10,0,255;7:1,2000,1;4:1,35,0,255;6:1,19,0,8;6:1,3,8,8;6:1,5,8,8;0:20;][][]
+ reset 0 -1 0 0 0 0
+ sd -1 -1 -1 -1 -1
+ display -1 -1 -1 -1 -1 -1 -1
+diff --git a/test/board_detect/fixtures/s3.txt b/test/board_detect/fixtures/s3.txt
+index d44856f..c29ee01 100644
+--- a/test/board_detect/fixtures/s3.txt
++++ b/test/board_detect/fixtures/s3.txt
+@@ -129,6 +129,13 @@ sd -1 -1 -1 -1 -1
+ display 6 5 -1 4 7 8 -1
+ i2c -1 -1 -1 hold [7,] ops [7,] options[]
+ entry construct_dinmeter board_M5DinMeter 0 0
++37 M5Roller72 0
++power -1 1 0 0 0 0 0
++reset 1 42 2 10 2 0
++sd -1 -1 -1 -1 -1
++display 39 40 -1 41 38 42 -1
++i2c 1 2 1 hold [38,] ops [38,45,] options[]
++entry construct_roller72 board_M5Roller72 0 1
+ 15 M5AirQ 0
+ power 46 1 0 0 0 0 0
+ reset 1 2 2 10 1 0
+@@ -184,7 +191,7 @@ entry construct_sticks3 board_M5StickS3 0 0
+ power -1 1 100000 0 0 0 1
+ device 100000 0 110 0 1 1
+ device 100000 0 79 0 1 1
+-variant 110 0 0 0 0 0 0 0 0 0 0 [4:0,9,0,255;4:0,10,0,255;6:0,6,23,23;1:39,0;2:39;7:1,500,1;4:1,35,0,255;6:1,19,0,156;6:1,3,156,156;6:1,5,152,152;0:10;6:1,5,0,24;0:8;6:1,5,24,24;0:2;6:1,20,0,2;6:1,4,2,2;6:1,6,0,2;][][]
++variant 110 0 0 0 0 0 0 0 0 0 0 [4:0,9,0,255;4:0,10,0,255;6:0,6,23,23;1:39,0;2:39;7:1,2000,1;4:1,35,0,255;6:1,19,0,156;6:1,3,156,156;6:1,5,152,152;0:10;6:1,5,0,24;0:8;6:1,5,24,24;0:2;6:1,20,0,2;6:1,4,2,2;6:1,6,0,2;][][]
+ reset 0 -1 0 0 0 0
+ sd -1 -1 -1 -1 -1
+ display 40 41 -1 -1 39 -1 -1
+@@ -194,7 +201,7 @@ entry construct_stopwatch board_M5StopWatch 0 0
+ power -1 1 100000 0 0 0 1
+ device 100000 0 110 0 1 1
+ device 100000 0 79 0 1 1
+-variant 110 0 0 0 0 0 0 0 0 0 0 [4:0,9,0,255;4:0,10,0,255;6:0,6,23,23;1:16,0;2:16;7:1,500,1;6:1,3,52,52;6:1,4,48,48;6:1,5,4,4;6:1,6,48,48;6:1,19,0,52;6:1,20,0,52;6:1,5,0,48;0:8;6:1,5,48,48;0:2;][][]
++variant 110 0 0 0 0 0 0 0 0 0 0 [4:0,9,0,255;4:0,10,0,255;6:0,6,23,23;1:16,0;2:16;7:1,2000,1;6:1,3,52,52;6:1,4,48,48;6:1,5,4,4;6:1,6,48,48;6:1,19,0,52;6:1,20,0,52;6:1,5,0,48;0:8;6:1,5,48,48;0:2;][][]
+ reset 0 -1 0 0 0 0
+ sd -1 -1 -1 -1 -1
+ display 15 14 -1 17 16 -1 18
+@@ -219,6 +226,15 @@ sd -1 -1 -1 -1 -1
+ display 15 13 14 43 44 12 11
+ i2c 3 2 1 hold [47,44,] ops [47,44,] options[]
+ entry construct_papercolor board_M5PaperColor 0 0
++36 M5PaperColorMax 0
++power -1 1 100000 0 0 0 1
++device 100000 0 110 0 1 1
++variant 110 0 0 0 0 0 0 0 0 0 0 [6:0,22,0,12;6:0,19,0,2;6:0,17,2,2;6:0,16,2,2;0:100;][][]
++reset 0 -1 0 0 0 0
++sd -1 -1 -1 -1 -1
++display 14 21 47 12 13 10 11
++i2c 1 2 1 hold [13,6,] ops [] options[]
++entry construct_papercolormax board_M5PaperColorMax 0 0
+ 19 M5PaperS3 0
+ power 44 0 0 0 0 0 0
+ reset 0 -1 0 0 0 0
+diff --git a/test/board_detect/generated/detector_probe_pins.hpp b/test/board_detect/generated/detector_probe_pins.hpp
+index 5e6c81d..8d9076c 100644
+--- a/test/board_detect/generated/detector_probe_pins.hpp
++++ b/test/board_detect/generated/detector_probe_pins.hpp
+@@ -28,7 +28,9 @@ static const expected_detector_pins_t expected_detector_pins[] = {
+ static const expected_detector_pins_t expected_detector_pins[] = {
+   { &cores3_family_detector, "cores3_family_detector", { 3, 4, 11, 12, 15, 16, 21, 35, 36, 37, 38, 39, 40, 41, 42, 45, 46, 47, 48 }, { 10, 17, 27 } },
+   { &dial_detector, "dial_detector", { 4, 5, 6, 7, 8, 9, 11, 12, 14, 46 }, { 12 } },
++  { &roller72_detector, "roller72_detector", { 1, 2, 7, 38, 39, 40, 41, 42, 45 }, { 37 } },
+   { &pm1_family_detector, "pm1_family_detector", { 4, 13, 14, 15, 16, 17, 18, 39, 40, 41, 42, 45, 46, 47, 48 }, { 30, 29 } },
++  { &papercolormax_detector, "papercolormax_detector", { 1, 2, 6, 10, 11, 12, 13, 14, 21, 46, 47 }, { 36 } },
+   { &pm1_ext_family_detector, "pm1_ext_family_detector", { 2, 3, 11, 12, 13, 14, 15, 16, 43, 44, 45, 46, 47 }, { 32, 28 } },
+   { &paper_family_detector, "paper_family_detector", { 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 41, 42, 44, 45, 46, 48 }, { 34, 19 } },
+   { &atoms3_family_detector, "atoms3_family_detector", { 4, 5, 6, 7, 8, 9, 12, 15, 16, 17, 21, 33, 34, 41, 46 }, { 11, 13, 137, 138 } },
+diff --git a/test/board_detect/ops_host.cpp b/test/board_detect/ops_host.cpp
+index a2b33d3..1bce67a 100644
+--- a/test/board_detect/ops_host.cpp
++++ b/test/board_detect/ops_host.cpp
+@@ -502,44 +502,45 @@ static void wait_finished(const bdops::i2c_device_t& device,
+ 
+ static void test_pm1_member_boot_wait()
+ {
++  const unsigned limit = pmicops::ioe1_boot_timeout_ms;
++  // IOE1 has been measured to need about 700 ms after a cold start.
++  assert(limit >= 1000);
+   const std::int8_t pins[] = { 39, 16 };
+   const bdops::gpio_scope_t scope = { 49, pins, 2 };
+-  const bdops::op_list_t sequences[] = {
+-    bdops::list(pmicops::stopwatch_power_on), bdops::list(pmicops::papermono_power_on)
++  // Writes on success, and the writes and operation index where a timeout stops.
++  const struct { bdops::op_list_t ops; unsigned writes, writes_before, wait_index; } sequences[] = {
++    { bdops::list(pmicops::stopwatch_power_on), 12, 3, 5 },
++    { bdops::list(pmicops::papermono_power_on), 11, 3, 5 },
++    { bdops::list(pmicops::toughc5_power_on), 14, 0, 0 },
++    { bdops::list(pmicops::corematrix_power_on), 6, 2, 2 },
++    { bdops::list(pmicops::chaincaptain_power_on), 8, 2, 2 },
+   };
+   for (const auto& sequence : sequences)
+   {
+-    for (unsigned ready_at : { 0u, 230u, 499u, 500u, 501u })
++    for (unsigned ready_at : { 0u, 230u, 700u, limit - 1, limit, limit + 1 })
+     {
+       fake_t fake;
+       fake.check_ioe_wait = true;
+       fake.ioe_ready_at = ready_at;
+       const auto result = bdops::run_ops(ports, 1, pmicops::pm1_family_devices, 2,
+-                                        sequence.data, sequence.size, scope, nullptr,
++                                        sequence.ops.data, sequence.ops.size, scope, nullptr,
+                                         wait_finished);
+-      const bool success = ready_at < 500;
++      const bool success = ready_at < limit;
+       assert((result.status == bdops::op_status_t::ok) == success);
+       assert(fake.wait_notifications == 1 && fake.wait_succeeded == success);
+-      assert(fake.wait_elapsed == (success ? ready_at : 500));
++      assert(fake.wait_elapsed == (success ? ready_at : limit));
+       // PM1 writes precede the wait; no IOE1 access precedes readiness.
+-      assert(fake.writes.size() == (success ? (sequence.data == pmicops::stopwatch_power_on ? 12u : 11u) : 3u));
+-      if (!success) { assert(result.status == bdops::op_status_t::timeout && result.failed_index == 5); }
++      assert(fake.writes.size() == (success ? sequence.writes : sequence.writes_before));
++      if (!success) { assert(result.status == bdops::op_status_t::timeout && result.failed_index == sequence.wait_index); }
+     }
+   }
+-  // Shared devices do not add a boot wait to other PM1/IOE1 users.
+-  fake_t chain;
+-  chain.ready_failures = 1000;
+-  auto result = bdops::run_ops(ports, 1, pmicops::pm1_family_devices, 2,
+-                               pmicops::chaincaptain_power_on,
+-                               sizeof(pmicops::chaincaptain_power_on) / sizeof(pmicops::chaincaptain_power_on[0]),
+-                               scope, nullptr, wait_finished);
+-  assert(result.status == bdops::op_status_t::ok && chain.ready_attempts == 0 && chain.wait_notifications == 0);
++  // A board without IOE1 does not wait.
+   fake_t stick;
+   stick.ready_failures = 1000;
+-  result = bdops::run_ops(ports, 1, pmicops::pm1_devices, 1,
+-                         pmicops::sticks3_power_on,
+-                         sizeof(pmicops::sticks3_power_on) / sizeof(pmicops::sticks3_power_on[0]),
+-                         scope, nullptr, wait_finished);
++  const auto result = bdops::run_ops(ports, 1, pmicops::pm1_devices, 1,
++                                     pmicops::sticks3_power_on,
++                                     sizeof(pmicops::sticks3_power_on) / sizeof(pmicops::sticks3_power_on[0]),
++                                     scope, nullptr, wait_finished);
+   assert(result.status == bdops::op_status_t::ok && stick.ready_attempts == 0 && stick.wait_notifications == 0);
+ }
+ 
+diff --git a/test/board_detect/s3_families.cpp b/test/board_detect/s3_families.cpp
+index b8e6be9..c566861 100644
+--- a/test/board_detect/s3_families.cpp
++++ b/test/board_detect/s3_families.cpp
+@@ -18,6 +18,107 @@ static probe_ctx_t context() {
+   return c;
+ }
+ 
++static void papercolor_variants() {
++  // Only the soldered devices respond. Register 0 distinguishes the BMI270 and PM1.
++  for (auto missing : {0, 0x6e, 0x32, 0x68, -1, -2}) {
++    host_hardware::reset();
++    host_probes::reset();
++    host_probes::expected_sda = 1;
++    host_probes::expected_scl = 2;
++    host_hardware::wire = [&](int addr, int reg, std::uint8_t *data, std::size_t len, bool write) {
++      assert(!write && (addr == 0x6e || addr == 0x32 || addr == 0x68));
++      if (addr == missing) return false;
++      if (len == 2) { assert(reg == 0 && addr == 0x6e); data[0] = 0x50; data[1] = missing == -1 ? 0 : 0x20; }
++      if (len == 1) { assert(reg == 0 && addr == 0x68); data[0] = missing == -2 ? 0 : 0x24; }
++      return true;
++    };
++    auto ctx = context();
++    board_result_t result;
++    bool found = papercolormax_detector.signature(ctx) && papercolormax_detector.confirm(ctx, &result);
++    assert(found == (missing == 0));
++    if (found) {
++      assert(result.def->id == 36);
++      assert(prepare_detail::list_contains(result.desc->hold_high_pins, 13));
++      assert(prepare_detail::list_contains(result.desc->hold_high_pins, 6));
++      std::uint8_t regs[256] = {};
++      host_hardware::wire = [&](int addr, int reg, std::uint8_t* data, std::size_t len, bool write) {
++        assert(addr == 0x6e && reg >= 0 && len == 1);
++        if (write) regs[reg] = *data;
++        else *data = regs[reg];
++        return true;
++      };
++      assert(prepare(*result.desc, result, ctx));
++      assert(!(result.prepared & prepared_power_failed));
++      assert((regs[0x10] & regs[0x11] & 0x02) != 0);
++    }
++    ++cases;
++  }
++  host_probes::reset();
++  int active_sda = -1;
++  host_probes::expected_i2c = [&](int sda, int scl, std::uint8_t) { assert(scl == 2); active_sda = sda; };
++  host_hardware::wire = [&](int addr, int, std::uint8_t *data, std::size_t len, bool write) {
++    if (active_sda != 3 || write) return false;
++    if (addr == 0x6e && len == 2) { data[0] = 0x50; data[1] = 0x20; }
++    return addr == 0x6e || addr == 0x32 || addr == 0x44;
++  };
++  auto ctx = context();
++  board_result_t result;
++  assert(!papercolormax_detector.signature(ctx));
++  assert(pm1_ext_family_detector.signature(ctx) && pm1_ext_family_detector.confirm(ctx, &result));
++  assert(result.def->id == 28);
++  host_probes::reset();
++  host_hardware::reset();
++  ++cases;
++}
++
++static void pm1_ext_table() {
++  // ChainCaptain, with IOE1 answering or still booting, and PaperColor with and
++  // without answers at the ChainCaptain addresses. IOE1 counts as present
++  // when its register read succeeds; the value is not checked.
++  enum pm1_t { pm1_ok, other_id, read_fails };
++  struct row_t { pm1_t pm1; bool imu, ioe_ack, ioe_read, sht; bool signature, confirmed; board_id_t board; bool identified; };
++  static const row_t rows[] = {
++    { pm1_ok, true, true, true, false, true, true, desc_chaincaptain.def.id, false },
++    { pm1_ok, true, false, false, false, true, false, 0, true },   // cold start: retry
++    { pm1_ok, true, false, true, false, true, true, desc_chaincaptain.def.id, false },  // IOE1 up by the confirmation
++    { pm1_ok, true, true, false, true, true, true, desc_papercolor.def.id, false },
++    { pm1_ok, true, false, false, true, true, true, desc_papercolor.def.id, false },
++    { pm1_ok, false, false, false, true, true, true, desc_papercolor.def.id, false },
++    { pm1_ok, false, true, true, false, false, false, 0, false },
++    { pm1_ok, false, false, false, false, false, false, 0, false },
++    { other_id, true, false, false, false, false, false, 0, false },  // not a PM1: no retry
++    { read_fails, true, false, false, false, false, false, 0, false },
++  };
++  for (const auto& row : rows) {
++    host_hardware::reset();
++    host_probes::reset();
++    host_probes::expected_sda = 3;
++    host_probes::expected_scl = 2;
++    host_hardware::wire = [&](int addr, int, std::uint8_t* data, std::size_t len, bool write) {
++      assert(!write);
++      switch (addr) {
++      case 0x32: return true;
++      case 0x6e: if (len != 2) return true;
++                 data[0] = 0x50; data[1] = row.pm1 == other_id ? 0 : 0x20;
++                 return row.pm1 != read_fails;
++      case 0x68: return row.imu;
++      case 0x44: return row.sht;
++      case 0x4f: return len == 2 ? row.ioe_read : row.ioe_ack;
++      default: assert(false); return false;
++      }
++    };
++    auto ctx = context();
++    board_result_t result;
++    assert(pm1_ext_family_detector.signature(ctx) == row.signature);
++    assert(pm1_ext_family_detector.confirm(ctx, &result) == row.confirmed);
++    assert(!row.confirmed || result.def->id == row.board);
++    assert(ctx.family_identified == row.identified);
++    ++cases;
++  }
++  host_probes::reset();
++  host_hardware::reset();
++}
++
+ static void pm1_table() {
+   // 0 = no StopWatch touch, 1 = CST820 at 0x15, 2 = CST9217 at 0x5A.
+   for (int sw = 0; sw < 3; ++sw)
+@@ -512,6 +613,115 @@ static void fixed_core_s3() {
+   ++cases;
+ }
+ 
++static void roller72_table() {
++  const auto reset_host = []() {
++    host_hardware::reset();
++    host_probes::reset();
++    host_probes::expected_sda = 1;
++    host_probes::expected_scl = 2;
++  };
++  // A read of bad_addr fails (INA226) or returns a wrong chip ID (BMI270).
++  // config is the INA226 configuration value; it is not checked.
++  const auto devices = [](int missing, int bad_addr,
++                          std::uint16_t config) {
++    return [=](int addr, int reg, std::uint8_t *data, std::size_t len,
++               bool write) -> bool {
++      assert(!write);
++      assert(addr == 0x40 || addr == 0x41 || addr == 0x68);
++      if (addr == missing) return false;
++      if (reg < 0) return true;
++      assert(reg == 0x00);
++      std::uint8_t bytes[2] = {};
++      if (addr == 0x40 || addr == 0x41) {
++        if (len != 2 || addr == bad_addr) return false;
++        bytes[0] = std::uint8_t(config >> 8);
++        bytes[1] = std::uint8_t(config);
++      } else {
++        if (len != 1) return false;
++        bytes[0] = addr == bad_addr ? 0x00 : 0x24;
++      }
++      for (std::size_t i = 0; i < len; ++i) data[i] = bytes[i];
++      return true;
++    };
++  };
++  const auto panel_returns = [](std::uint32_t id) {
++    return [id](int sclk, int mosi, int miso, int dc, int cs,
++                std::uint8_t cmd) -> std::uint32_t {
++      assert(sclk == 39 && mosi == 40 && miso == 40 && dc == 41 && cs == 38);
++      assert(cmd == specs::roller72::probe_st7789v2::cmd);
++      return id;
++    };
++  };
++
++  reset_host();
++  host_hardware::wire = devices(-1, -1, 0x4127);
++  host_probes::spi = panel_returns(specs::roller72::probe_st7789v2::values[0]);
++  {
++    auto ctx = context();
++    board_result_t result;
++    assert(roller72_detector.signature(ctx));
++    assert(roller72_detector.confirm(ctx, &result));
++    assert(result.def->id == 37);
++    assert(ctx.family_identified);
++    assert(host_probes::spi_calls == 1);
++    assert(host_hardware::gpio[45].mode == 3 && host_hardware::gpio[45].high);
++    ++cases;
++  }
++
++  for (int missing : {0x40, 0x41, 0x68}) {
++    reset_host();
++    host_hardware::wire = devices(missing, -1, 0x4127);
++    auto ctx = context();
++    assert(!roller72_detector.signature(ctx));
++    assert(host_probes::spi_calls == 0);
++    ++cases;
++  }
++
++  // A second-source INA226 with other vendor IDs and another reset value.
++  reset_host();
++  host_hardware::wire = devices(-1, -1, 0x0000);
++  host_probes::spi = panel_returns(specs::roller72::probe_st7789v2::values[0]);
++  {
++    auto ctx = context();
++    board_result_t result;
++    assert(roller72_detector.confirm(ctx, &result));
++    assert(result.def->id == 37);
++    ++cases;
++  }
++
++  for (int bad_addr : {0x40, 0x41, 0x68}) {
++    reset_host();
++    host_hardware::wire = devices(-1, bad_addr, 0x4127);
++    host_probes::spi = [](int, int, int, int, int, std::uint8_t) -> std::uint32_t {
++      assert(false);
++      return specs::roller72::probe_st7789v2::values[0];
++    };
++    auto ctx = context();
++    board_result_t result;
++    assert(roller72_detector.signature(ctx));
++    assert(!roller72_detector.confirm(ctx, &result));
++    assert(!ctx.family_identified);
++    assert(host_probes::spi_calls == 0);
++    ++cases;
++  }
++
++  reset_host();
++  host_hardware::wire = devices(-1, -1, 0x4127);
++  host_probes::spi = panel_returns(0);
++  {
++    auto ctx = context();
++    board_result_t result;
++    assert(roller72_detector.signature(ctx));
++    assert(!roller72_detector.confirm(ctx, &result));
++    assert(ctx.family_identified);
++    assert(host_probes::spi_calls == 1);
++    assert(host_hardware::gpio[45].mode == 0 && !host_hardware::gpio[45].high);
++    ++cases;
++  }
++  host_probes::reset();
++  host_hardware::reset();
++}
++
+ int main() {
+   assert(find_board(esp32s3_boards, desc_cores3.def.id)->fixed_prepare == cores3_detail::fixed_prepare);
+   assert(find_board(esp32s3_boards, desc_cores3se.def.id)->fixed_prepare ==
+@@ -526,6 +736,8 @@ int main() {
+                                       pins(wiring::detection::opi_pins), true);
+   assert(transaction.valid());
+   tx = &transaction;
++  papercolor_variants();
++  pm1_ext_table();
+   pm1_table();
+   paper_refinement();
+   cardputer_table();
+@@ -533,5 +745,6 @@ int main() {
+   cores3_table();
+   cores3_transport();
+   fixed_core_s3();
++  roller72_table();
+   std::printf("S3 families: %u cases passed\n", cases);
+ }
+diff --git a/test/board_detect/support/display_backend.hpp b/test/board_detect/support/display_backend.hpp
+index 1fbdef2..ce8395e 100644
+--- a/test/board_detect/support/display_backend.hpp
++++ b/test/board_detect/support/display_backend.hpp
+@@ -45,6 +45,9 @@ construct_status_t construct_dial(const board_result_t &, display_parts_t *) {
+ construct_status_t construct_dinmeter(const board_result_t &, display_parts_t *) {
+   std::abort();
+ }
++construct_status_t construct_roller72(const board_result_t &, display_parts_t *) {
++  std::abort();
++}
+ construct_status_t construct_nesson1(const board_result_t &, display_parts_t *) {
+   std::abort();
+ }
+@@ -54,6 +57,9 @@ construct_status_t construct_paper(const board_result_t &, display_parts_t *) {
+ construct_status_t construct_papercolor(const board_result_t &, display_parts_t *) {
+   std::abort();
+ }
++construct_status_t construct_papercolormax(const board_result_t &, display_parts_t *) {
++  std::abort();
++}
+ construct_status_t construct_paperdiy(const board_result_t &, display_parts_t *) {
+   std::abort();
+ }
+@@ -142,12 +148,16 @@ inline const char *name(m5gfx::board_detect::m5::construct_fn_t function) {
+     return "construct_dial";
+   if (function == construct_dinmeter)
+     return "construct_dinmeter";
++  if (function == construct_roller72)
++    return "construct_roller72";
+   if (function == construct_nesson1)
+     return "construct_nesson1";
+   if (function == construct_paper)
+     return "construct_paper";
+   if (function == construct_papercolor)
+     return "construct_papercolor";
++  if (function == construct_papercolormax)
++    return "construct_papercolormax";
+   if (function == construct_paperdiy)
+     return "construct_paperdiy";
+   if (function == construct_papermono)
+diff --git a/test/board_detect/support/dsi_devices.hpp b/test/board_detect/support/dsi_devices.hpp
+index b5a4dec..212a67f 100644
+--- a/test/board_detect/support/dsi_devices.hpp
++++ b/test/board_detect/support/dsi_devices.hpp
+@@ -10,6 +10,7 @@ inline void reset(bool answers) {
+ }
+ }
+ namespace lgfx {
++inline namespace v1 {
+ struct Bus_DSI : IBus {
+   struct config_t {
+     int bus_id = 0, lane_num = 0, lane_mbps = 0, ldo_chan_id = 0, ldo_voltage_mv = 0;
+@@ -28,26 +29,27 @@ struct Bus_DSI : IBus {
+     *data = host_dsi::ili9881 ? (reg == 0 ? 0x98 : reg == 1 ? 0x81 : 0) : 0;
+   }
+ };
+-struct DsiPanel : Panel_Device {
++struct Panel_DSI : Panel_Device {
+   struct detail_t {
+     int dpi_freq_mhz = 0, hsync_back_porch = 0, hsync_pulse_width = 0,
+         hsync_front_porch = 0, vsync_back_porch = 0, vsync_pulse_width = 0,
+-        vsync_front_porch = 0;
++        vsync_front_porch = 0, fb_num = 1;
+   };
+   detail_t detail;
+   detail_t config_detail() const { return detail; }
+   void config_detail(const detail_t &value) { detail = value; }
+ };
+-struct Panel_ST7102 : DsiPanel {};
++struct Panel_ST7102 : Panel_DSI {};
+ struct Touch_CST3530 : ITouch {};
+-struct Panel_ILI9881C : DsiPanel { int kind() const override { return 1; } };
+-struct Panel_ST7121 : DsiPanel { int kind() const override { return 2; } };
+-struct Panel_ST7123 : DsiPanel { int kind() const override { return 3; } };
++struct Panel_ILI9881C : Panel_DSI { int kind() const override { return 1; } };
++struct Panel_ST7121 : Panel_DSI { int kind() const override { return 2; } };
++struct Panel_ST7123 : Panel_DSI { int kind() const override { return 3; } };
+ struct Touch_ST7123 : ITouch {
+   static constexpr std::uint8_t default_addr = 0x55;
+   int kind() const override { return 4; }
+ };
+ }
++}
+ 
+ namespace m5gfx {
+ struct Light_M5CoreP4X : lgfx::ILight {

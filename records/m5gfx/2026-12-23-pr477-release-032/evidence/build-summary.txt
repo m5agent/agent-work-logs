@@ -1,0 +1,69 @@
+Build and run record — M5GFX PR #477 (0.3.2 release merge)
+
+Sources
+- Library : m5stack/M5GFX develop c2bf449bcbe5f378c75c0a4a3205f58f9d84a465
+            (= PR #477 head; base master 504242a08f9f0518455596316cd83e92c66aeb10)
+- Tree    : fresh clone kept read-only for the library; git status --porcelain empty.
+            The throw-away ESP-IDF build projects copy the example harness and replace
+            only main.cpp; library sources untouched.
+
+Harness (identical for both targets; code/main.cpp)
+  M5GFX::init(), print init/board/width/height and LGFX version, brightness 200,
+  fill dark blue, draw red left half and white border, print the same values as text,
+  then idle.
+
+Build (ESP-IDF v6.1, local toolchain)
+  . $IDF_PATH/export.sh
+  idf.py set-target esp32    # core2
+  idf.py set-target esp32s3  # sticks3
+  idf.py build
+  sdkconfig.defaults: CONFIG_ESPTOOLPY_FLASHSIZE_16MB (core2) / _8MB (sticks3)
+
+Merge to a bootable image
+  core2   : python -m esptool --chip esp32   merge-bin -o core2-smoke.bin   --flash-mode dio --flash-freq 80m --flash-size 16MB 0x1000 bootloader.bin 0x8000 partition-table.bin 0x10000 app.bin
+  sticks3 : python -m esptool --chip esp32s3 merge-bin -o sticks3-smoke.bin --flash-mode dio --flash-freq 80m --flash-size 8MB  0x0    bootloader.bin 0x8000 partition-table.bin 0x10000 app.bin
+
+Artifacts
+- core2   app 7d457f8e2df22da85a4addbaadc4f5e5d62ddb9fb4740c187cefdc8c8bb1fafd
+          merged 4b1c9dd66ee8845db68dd978d28d3053b78fdfa46dd160cf9049725c25fb5eaf (379504 B)
+- sticks3 app 2f2a4702d437ce89837e4306fc6142444ecca6f05ed69e7ec9c447477f1bc003
+          merged 3a856389709d60d5762544770d4951d02b27fb1c173a82c4bc823a11287904a4 (436192 B)
+
+Run (local Device Service)
+  POST /api/v1/artifacts -> POST /api/v1/firmware {kind:merged} -> POST /api/v1/sessions
+  core2   : device core2,   runtime esp32sim, session e77aa5370d984fef8fe3cc6acdb648b6
+  sticks3 : device sticks3, runtime esp32sim, session 8fb56d0c37cc46eea6eb1127fc1dd9ad
+  Waited for state=running and the serial marker, then read the serial log and one frame
+  per session.
+
+Observed markers
+  core2   : "I (124) board_detect_m5: ILI9342 read-back DDh:7f CBh:7f ID4:1342 -> ILI9342C"
+            "I (124) M5GFX: [Autodetect] M5StackCore2"
+            "smoke: M5GFX 0.3.2 LGFX 1.3.2"
+            "init=1 board=2 width=320 height=240"
+  sticks3 : "I (308) M5GFX: [Autodetect] board_M5StickS3"
+            "smoke: M5GFX 0.3.2 LGFX 1.3.2"
+            "init=1 board=26 width=135 height=240"
+
+Frames
+  core2   320x240 PNG sha256 228871bf4335e42dae515800c68ce16225b5fa61bc76fa0ac5a7f3d118d62eb3
+  sticks3 135x240 PNG sha256 b2931d703822db18685bc5b8e38372b2b3b33edd140d03fb9dd61d7f01ced2d2
+  Both show the red left half, dark blue right half, white border and the
+  "M5GFX 0.3.2 / init=1 / board=N / WxH" label.
+
+Host-level checks (PR head)
+  extras/board_spec with Node v22.23.5:
+  npm run generate (no workspace drift), npm run verify
+  -> Catalog check: passed, Node tests: passed, C++ host tests: 34 passed
+  (evidence/host-verify.log)
+
+Upstream CI at head c2bf449
+  76/76 checks SUCCESS (evidence/ci-status.txt), all build / host / catalog jobs.
+
+Boundaries
+- Smoke test only: proves board detection + display init + drawing still work on these
+  two profiles. It does not exercise the individual 0.3.2 changes.
+- ESP32-P4 DSI buffer/page-flip changes (#457, #458, #460, #461) were not run on Tab5.
+- New boards PaperColor Max (#464) and M5Roller72 (#471, #472) have no matching virtual
+  device profile and were only built/static-checked here.
+- No physical hardware.
