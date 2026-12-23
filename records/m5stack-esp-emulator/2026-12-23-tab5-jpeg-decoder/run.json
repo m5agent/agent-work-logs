@@ -410,6 +410,115 @@
       ],
       "report": "dma2d-whole-pixel-writeback.md",
       "evidence": "evidence/dma2d-whole-pixel-writeback-summary.json"
+    },
+    {
+      "kind": "virtual-device validation",
+      "head": "16205983613eb98cb1f601ae0d1014704ec6a369",
+      "baseline": "241bb4303fc5bc092f3e531b04f5d3724abffb7f",
+      "environment": {
+        "platform": "macOS arm64",
+        "rustc": "1.100.1",
+        "CARGO_BUILD_JOBS": 2,
+        "RUST_TEST_THREADS": 2,
+        "CARGO_PROFILE_RELEASE_LTO": "off",
+        "ROM_release": "20260528"
+      },
+      "checks": [
+        {
+          "name": "six-byte exact fill on baseline",
+          "status": "FAIL"
+        },
+        {
+          "name": "six-byte exact fill and seven-byte control on candidate",
+          "status": "PASS"
+        },
+        {
+          "name": "p4-dma2d",
+          "command": "cargo test --locked --release -p esp32p4 --lib dma2d",
+          "status": "PASS",
+          "passed": 6,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "name": "p4-jpeg",
+          "command": "cargo test --locked --release -p esp32p4 --test jpeg",
+          "status": "PASS",
+          "passed": 9,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "name": "shared-dma2d",
+          "command": "cargo test --locked --release -p esp-periph dma2d",
+          "status": "PASS",
+          "passed": 10,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "name": "shared-i2c",
+          "command": "cargo test --locked --release -p esp-periph i2c",
+          "status": "PASS",
+          "passed": 8,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "name": "s31-dma2d",
+          "command": "cargo test --locked --release -p esp32s31 --lib dma2d",
+          "status": "PASS",
+          "passed": 1,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "name": "workspace",
+          "command": "ESP32SIM_ROM_DIR=\"$CI_ROMS\" cargo test --locked --release --workspace -- --include-ignored --skip external_",
+          "status": "PASS",
+          "passed": 2390,
+          "failed": 0,
+          "ignored": 0,
+          "cli_goldens_passed": 48
+        },
+        {
+          "name": "clippy-native",
+          "command": "cargo clippy --locked --workspace --all-targets -- -D warnings",
+          "status": "PASS"
+        },
+        {
+          "name": "clippy-wasm",
+          "command": "cargo clippy --locked --release --target wasm32-unknown-unknown -p esp32sim-wasm --features jit-tests -- -D warnings",
+          "status": "PASS"
+        },
+        {
+          "name": "privacy",
+          "command": "node tools/check-evidence-privacy.mjs",
+          "status": "PASS"
+        },
+        {
+          "command": "git diff --check HEAD^ HEAD; git diff --check <PR-base>...HEAD",
+          "status": "PASS"
+        },
+        {
+          "command": "check_pr_scope.py --base ee5179a690272eb9a785bd732a64aa4a861a5f42 --head HEAD",
+          "status": "PASS",
+          "new_evidence_bytes": 0
+        },
+        {
+          "name": "Supplied reviewer MMIO probe",
+          "status": "PASS",
+          "passed": 4,
+          "failed": 0,
+          "matrix_combinations": 80
+        },
+        {
+          "name": "Application replay, physical hardware, production WASM runtime, host platform suite",
+          "status": "NOT RUN"
+        }
+      ],
+      "report": "dma2d-rx-descriptor-completion.md",
+      "evidence": "evidence/dma2d-rx-descriptor-completion-summary.json"
     }
   ]
 }
