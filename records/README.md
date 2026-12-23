@@ -19,6 +19,7 @@
 | 日期 | 对象 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
 | 2026-12-23 | ESP Emulator | #484 串口分源查看与原始下载 | PASS（原生虚拟设备串口与浏览器交互验证） | [记录](m5stack-esp-emulator/2026-12-23-serial-source-view-484/README.md) |
+| 2026-12-23 | ESP Emulator | Tab5 original-firmware JPEG decoding | `PARTIAL` (JPEG DMA2D PASS, I2C0 store fault persists) | [Record](m5stack-esp-emulator/2026-12-23-tab5-jpeg-decoder/README.md) |
 | 2026-12-22 | M5Stack 企业知识库 | 3.9.2 全量备份和授权恢复对照 | PARTIAL（两个恢复目录的 23 张逻辑表一致，保留首次核对失败及实物未测范围） | [记录](m5stack-knowledge-base/2026-12-22-verified-backup-recovery/README.md) |
 | 2026-12-23 | ESP Emulator | TabChess 0.7.1 在 Tab5 上 60 s 全黑帧归因（issue #485 补充复现） | `REVIEW`（virtual-device validation + code-level verification：同 ST7123 带参 DCS 短写缺口；仅补 #485 证据；真机与修复后回归 NOT RUN） | [记录](m5stack-esp-emulator/2026-12-23-tabchess-st7123-no-frame-attribution/README.md) |
 | 2026-12-22 | M5Stack 企业知识库 | 3.9.1 产品附件检索、文件名与原文回读 | PARTIAL（5,363 组双通道核对无误发，11 项协议上下文仍需复核，混合负载未达标） | [记录](m5stack-knowledge-base/2026-12-22-product-file-evidence/README.md) |

@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-23",
+  "kind": "code_change",
+  "overall_status": "PARTIAL",
+  "title": "ESP32-P4 baseline JPEG decode via DMA2D",
+  "source": {
+    "issue": "https://github.com/m5agent/m5stack-esp-emulator/issues/490",
+    "repository": "https://github.com/m5agent/esp32sim",
+    "base_commit": "3266dad3a5a506ff530ff2752d913a9bff5560ca",
+    "candidate_commit": "d8dea192e7a94e0ea34c6655d9b271b09eca1608",
+    "branch": "m5/fix-p4-jpeg"
+  },
+  "hardware": {
+    "lane": "virtual-device validation",
+    "board": "m5stack-tab5-auto",
+    "chip": "ESP32-P4 rev < 3",
+    "flash_mib": 16,
+    "psram_mib": 32
+  },
+  "firmware": {
+    "name": "Breezy Island Holiday v4.1.0",
+    "artifact_id": "job-b8fbe6d26a30",
+    "bytes": 7152368,
+    "sha256": "2da1fd989c41f90a0809af52e34a6d64d260c7db09e3d00f8739c2810e615b23",
+    "flash_sha256": "f2101427145c9e17732ff5870835fb2fc6af0db1284f9cea27b26cfd43f2a5ee",
+    "rom_sha256": "948f2c7d108d04a9c3a982f9c1c498fb17f2c4a68abc51f87782592034d7ce44",
+    "idf_reported": "v5.5.4-dirty"
+  },
+  "execution": {
+    "environment": "native ARM64, Rust stable 1.100.1",
+    "candidate_guest_budget_seconds": 12,
+    "candidate_stop": "software reset",
+    "candidate_guest_seconds": 7.295,
+    "runtime_build_jobs": 2,
+    "debug": "jpeg,dma2d,i2c"
+  },
+  "checks": [
+    {
+      "name": "release build",
+      "status": "PASS"
+    },
+    {
+      "name": "P4 JPEG model integration",
+      "status": "PASS",
+      "passed": 5
+    },
+    {
+      "name": "native workspace and WASM Clippy",
+      "status": "PASS"
+    },
+    {
+      "name": "baseline reproduces two JPEG timeouts and Original Store access fault",
+      "status": "PASS"
+    },
+    {
+      "name": "candidate original firmware JPEG DMA2D transfers",
+      "status": "PASS",
+      "complete_decodes": 2,
+      "jpeg_timeouts": 0
+    },
+    {
+      "name": "candidate original firmware crash-free run",
+      "status": "FAIL",
+      "pc": "0x4ff03766",
+      "mtval": "0x006f4d5f"
+    },
+    {
+      "name": "candidate virtual display before software reset",
+      "status": "PASS",
+      "nonblack_pixels": 921600
+    },
+    {
+      "name": "physical Tab5 and matched-ELF symbolization",
+      "status": "NOT RUN"
+    },
+    {
+      "name": "joint execution with separate Tab5 display patches",
+      "status": "NOT RUN"
+    }
+  ],
+  "evidence": [
+    "evidence/model-tests-summary.txt",
+    "evidence/replay-summary.json"
+  ],
+  "notes": [
+    "The invalid destination was observed while the firmware drained the I2C0 receive FIFO. The pointer origin remains unverified."
+  ]
+}

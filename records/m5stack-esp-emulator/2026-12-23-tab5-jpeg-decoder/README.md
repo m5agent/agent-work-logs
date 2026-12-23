@@ -1,0 +1,14 @@
+# Tab5 hardware JPEG decoder
+
+- Date `2026-12-23`
+- Result `PARTIAL`
+- Work type `code_change`
+- Environment `virtual-device validation`, native ARM64 esp32sim, Tab5 with 16 MiB Flash and 32 MiB PSRAM
+- Source `m5agent/esp32sim` at `d8dea192e7a94e0ea34c6655d9b271b09eca1608`, based on `3266dad3a5a506ff530ff2752d913a9bff5560ca`
+- Issue [m5stack-esp-emulator #490](https://github.com/m5agent/m5stack-esp-emulator/issues/490)
+
+Breezy Island Holiday v4.1.0 completed two JPEG decodes and showed a nonblack cottage frame. The separate I2C0 receive store fault still interrupted the run after 7.295 seconds of virtual time. Physical Tab5 validation and matched-ELF symbolization were NOT RUN.
+
+- [Report and reproduction](report.md)
+- [Structured run](run.json)
+- [Execution summary](evidence/replay-summary.json)
