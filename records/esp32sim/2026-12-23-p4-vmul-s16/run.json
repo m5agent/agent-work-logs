@@ -147,5 +147,91 @@
     "evidence/replays-summary.json",
     "code/replay.py",
     "code/vmul-s16.S"
+  ],
+  "follow_up_executions": [
+    {
+      "date": "2026-12-23",
+      "source": {
+        "previous_head": "ef68a43ae4baae008d5a18df343887c3148e835a",
+        "head_commit": "ee4c5090c9ed9661ccd85915fdb84be49fd58f5f",
+        "pull_request": "https://github.com/m5agent/esp32sim/pull/84"
+      },
+      "execution": {
+        "validation": "virtual-device validation",
+        "runtime_sha256": "df34ceb1aceffa93f4cdca848c1e4029497b4740159a33ecfe08b31032d48edb",
+        "virtual_device_runs": 10,
+        "rust_stable": "1.100.1",
+        "cargo_build_jobs": 2,
+        "workspace_test_threads": 2,
+        "workspace_release_profile": {
+          "lto": "off",
+          "codegen_units": 8,
+          "debug": 0
+        }
+      },
+      "checks": [
+        {
+          "check": "old-head reproduction",
+          "status": "FAIL",
+          "detail": "CFG read held rm_exc, and vxrm=8 incorrectly set rm_exc"
+        },
+        {
+          "check": "review firmware probes on fixed head",
+          "status": "PASS",
+          "detail": "Two consecutive CFG reads, exact follow-up, 16 dynamic vxrm values and 7 explicit rounding modes in JIT and interpreter"
+        },
+        {
+          "check": "same firmware replay",
+          "status": "PASS",
+          "detail": "Glassland3D first scene and four TulipCC REPLs in both execution modes"
+        },
+        {
+          "check": "cargo +stable test --locked -p riscv-rv32",
+          "status": "PASS",
+          "passed": 120,
+          "failed": 0,
+          "ignored": 2,
+          "filtered_out": 0
+        },
+        {
+          "check": "cargo +stable clippy --locked -p riscv-rv32 --all-targets -- -D warnings",
+          "status": "PASS"
+        },
+        {
+          "check": "cargo +stable clippy --locked --workspace --all-targets -- -D warnings",
+          "status": "PASS",
+          "detail": "Cargo reports one unused manifest dependency in esp32sim-wasm"
+        },
+        {
+          "check": "cargo +stable clippy --locked --release --target wasm32-unknown-unknown -p esp32sim-wasm --features jit-tests -- -D warnings",
+          "status": "PASS"
+        },
+        {
+          "check": "ESP32SIM_ROM_DIR=$ROMS cargo +stable test --locked --release --workspace -- --include-ignored --skip external_",
+          "status": "PASS",
+          "passed": 2410,
+          "failed": 0,
+          "ignored": 0,
+          "filtered_out": 38
+        },
+        {
+          "check": "git diff --check and tracked evidence privacy",
+          "status": "PASS"
+        },
+        {
+          "check": "physical hardware, browser-WASM and post-boot interaction",
+          "status": "NOT RUN",
+          "detail": "Native CLI boot and first render acceptance"
+        }
+      ],
+      "evidence": [
+        "review-fix.md",
+        "evidence/review-fix-replays-summary.json",
+        "evidence/review-fix-probes-summary.json",
+        "code/review-probes/rm-exc-only.S",
+        "code/review-probes/probe-uart.S",
+        "code/review-probes/explicit-rounding.S"
+      ]
+    }
   ]
 }

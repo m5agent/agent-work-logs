@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [ESP32-P4 signed vector arithmetic and PR #84 review fixes](records/esp32sim/2026-12-23-p4-vmul-s16/README.md)
 - [ESP32-P4 PIE decoder verification](records/esp32sim/2026-12-23-p4-pie-decoder/README.md)
 - [ESP32-P4 Tab5 hardware JPEG decoding on the original Breezy Island firmware](records/m5stack-esp-emulator/2026-12-23-tab5-jpeg-decoder/README.md)
 - [Device Service #480 会话所有权与凭据轮换验证](records/m5stack-esp-emulator/2026-12-23-issue-480-session-ownership/README.md)

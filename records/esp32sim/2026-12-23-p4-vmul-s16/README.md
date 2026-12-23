@@ -11,6 +11,10 @@
 
 The CoreP4X emulator now reaches a rendered Glassland3D v1.19.0 scene within five emulated seconds. Both execution modes produced the same 480×480 PNG with all 230,400 pixels non-black and 275 DSI scans. The captured scene is upside down in the raw PNG. Validation covers first render and boot to the TulipCC prompt.
 
+## Review follow-up
+
+The [PR #84 follow-up](review-fix.md) records the CFG and rounding fixes, the esp-emu instruction comparison and the ten firmware replays on the updated runtime.
+
 ## Files
 
 - [Validation report](report.md)
