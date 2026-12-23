@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "kind": "code_change",
+  "date": "2026-12-23",
+  "title": "PR 493 workbench serial recovery after a failed read",
+  "source": {
+    "repository": "https://github.com/m5agent/m5stack-esp-emulator",
+    "pr": "https://github.com/m5agent/m5stack-esp-emulator/pull/493",
+    "issue": "https://github.com/m5agent/m5stack-esp-emulator/issues/484",
+    "base_commit": "8cb7537879fe2b4d86a501a3276be038b28c3076",
+    "commit": "d80a4cfccc821bdf315ed4fd82660d49f40ad921"
+  },
+  "hardware": {
+    "virtual_device": "chain-captain",
+    "tab5_restart": "persisted session fixture"
+  },
+  "firmware": {
+    "version": "MicroPython v1.26.1",
+    "sha256": "d6c48687f684cc7c002a0a4acd258f881c4b391f3ef121726a3b7cd285dcdbbc",
+    "flash_sha256": "f0593a7121562257f66788c47885218adc18b212631dddaa0394f0f5529ca510"
+  },
+  "execution": {
+    "environment": "macOS arm64, Python 3.12.14, Node 22.23.5, Chromium 156.0.8078.4",
+    "runtime_sha256": "c4517222f758498ed5740b31dc1eb6f8cb77d05b122b5cf1ecdef7a716c70e1f",
+    "browser_fixture": "Exported workbench with HTTP serial fixtures",
+    "guest_replay": "Exported workbench connected to a successor native Device Service serving the retained guest capture"
+  },
+  "checks": [
+    {
+      "scope": "Reviewer baseline Chromium abort",
+      "status": "FAIL",
+      "commit": "8cb7537879fe2b4d86a501a3276be038b28c3076"
+    },
+    {
+      "scope": "Chain Captain end-to-end baseline with the first serial read aborted",
+      "status": "FAIL",
+      "commit": "8cb7537879fe2b4d86a501a3276be038b28c3076"
+    },
+    {
+      "scope": "Chromium workbench fixtures",
+      "status": "PASS",
+      "count": 37
+    },
+    {
+      "scope": "Node contract suite",
+      "status": "PASS"
+    },
+    {
+      "scope": "Focused Python serial, Device Service and Tab5",
+      "status": "PASS",
+      "count": 306
+    },
+    {
+      "scope": "First full Python platform run using the system Node 26",
+      "status": "FAIL",
+      "count": 2734,
+      "skipped": 11,
+      "failures": 4,
+      "detail": "Node 26 rejects the experimental default module type flag"
+    },
+    {
+      "scope": "Node 22 rerun of the failed profile and browser subprocess tests",
+      "status": "PASS",
+      "count": 3
+    },
+    {
+      "scope": "Python full platform suite with Node 22",
+      "status": "PASS",
+      "count": 2734,
+      "seconds": 295.504,
+      "skipped": 11
+    },
+    {
+      "scope": "Runtime coverage, peripheral catalog, QEMU profiles, snapshot and PR scope",
+      "status": "PASS"
+    },
+    {
+      "scope": "Persisted Tab5 HTTP fixture, epochs 3 and 0",
+      "status": "PASS"
+    },
+    {
+      "scope": "Chain Captain native serial and end-to-end Chromium restart",
+      "status": "PASS"
+    },
+    {
+      "scope": "Physical hardware, live Tab5 firmware, browser-WASM firmware and full guest matrices",
+      "status": "NOT RUN"
+    }
+  ],
+  "evidence": [
+    "evidence/chromium.summary.json",
+    "evidence/chain-captain.summary.json",
+    "evidence/chain-captain-restart.summary.json"
+  ]
+}
