@@ -11,7 +11,7 @@
 
 ## 结果与证据等级
 
-- 证据等级：`virtual-device validation` + `host-level test`（配置/完整构建）+ `code-level verification`
+- 证据等级：`virtual-device validation` + `host-level test`（配置/完整构建，含仓库 dev core 构建）+ `code-level verification`
 - 结论：`PARTIAL`（虚拟设备与构建 PASS；实机与 HA/音频/语音/音乐 NOT RUN）
 
 ## 改动范围
@@ -59,6 +59,14 @@ esphome -s stopwatch_repo allen1279960730/esphome-yaml \
 - 会话 2：`8ec6839bbd304b57bc80f50c0f0060af`，引导卡 → 右侧箭头 Launcher `HA Bot` → 再右侧箭头 `Music` → 左侧箭头返回 → 中心点击 `HA Bot` 页面；全部帧哈希与状态已归档。停止 `DELETE ?purge=0`。
 - 串口关键标记：`M5PM1 initialized at address 0x6E`、`HAL-Display display init`、`CST820 detected`、`HAL-Audio i2s init`、Mooncake 2.3.3 banner、`setup() finished successfully`；未见 boot crash、reset loop 或 error 级应用日志。
 
+## 仓库 dev core 构建（host-level test）
+
+用 PR 所在仓库当前 `dev` core（`2027.1.0-dev`，使用 PR 所在仓库的 ESPHome 源码运行）对同一配套包与 PR head 组件执行 `esphome config` 与 `esphome compile`：
+
+- `INFO Configuration is valid!`
+- `INFO Successfully compiled program.`；app `4,128,123 B`（Flash 79.7%，RAM 43.7%），`firmware.factory.bin` 生成成功；见 `evidence/build-dev-core-summary.txt`。
+- 该构建产物未上传虚拟设备运行；2026.12.2 与 2027.1.0-dev 之外版本 `NOT RUN`。
+
 ## 代码级发现（非阻塞健壮性）
 
 1. `esphome/components/stopwatch_hw/watch/hal/hal_display.cpp:182-189`：`_display->init()` 失败后执行 `_display.reset()`，随后仍无条件调用 `_display->setAutoDisplay(false)`，会解引用空指针；失败应 `mark_failed()` 并返回。
@@ -70,7 +78,7 @@ esphome -s stopwatch_repo allen1279960730/esphome-yaml \
 - **实机 `NOT RUN`**：无 StopWatch 实机；真实 CO5300、背光、ES8311 扬声器/麦克风、CST9217 多指触摸、按键、IMU/RTC 与功耗未验证。
 - **HA/语音/音乐/摄像头/闹钟/秒表 `NOT RUN`**：仅验证启动与 Launcher/导航；网络与音频链路未做闭环。
 - **CST9217 路径 `NOT RUN`**：虚拟 profile 使用 CST820。
-- **ESPHome 版本兼容**：2026.12.2 验证；更高版本及仓库 dev core（2027.1.0-dev）单独记录于后续 section（若已执行）。
+- **ESPHome 版本兼容**：2026.12.2 已验证配置/构建/虚拟启动；仓库当前 dev core（2027.1.0-dev）已验证配置/构建，但该构建产物未做虚拟启动；更高版本 `NOT RUN`。
 
 ## 回滚
 
