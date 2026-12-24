@@ -65,3 +65,8 @@
 - 说明：当前 `CMakeLists.txt` 在 IDF>=6 的 `COMPONENT_REQUIRES` 已包含
   `esp_driver_i2s`，默认组件构建仍能找到 `<driver/i2s*.h>`；本 PR 的 fallback 针对
   不暴露该组件头文件的构建路径。
+
+## 已发布回复
+
+- <https://github.com/m5stack/M5GFX/pull/478#issuecomment-8031513939>
+  （1 条，英文；PR 保持 OPEN，未 close、未 push、未改他人仓库）
