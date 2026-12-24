@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [M5Stack 协议预览与 ESPHome 示例一致性核对](records/nuxt-m5-docs/2026-12-24-protocol-consistency/README.md)
 - [UIFlow2 Atomic GPS Base 教程工程链接返回 404](records/uiflow2/2026-12-24-atom-gps-project/README.md)
 - [UIFlow2 示例内容和控制器错配复现](records/uiflow2/2026-12-24-example-mismatch/README.md)
 - [M5Stack 三语教程与资料链接的六组型号错配](records/nuxt-m5-docs/2026-12-24-tutorial-links/README.md)

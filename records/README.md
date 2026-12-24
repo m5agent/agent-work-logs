@@ -18,6 +18,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
+| 2026-12-24 | nuxt-m5-docs | 协议预览与 ESPHome 示例一致性 | FAIL（移动浏览器模拟复现三组问题） | [记录](nuxt-m5-docs/2026-12-24-protocol-consistency/README.md) |
 | 2026-12-24 | UIFlow2 | Atomic GPS Base 工程下载 | FAIL（链接 404，虚拟 AtomS3 读回对照件） | [记录](uiflow2/2026-12-24-atom-gps-project/README.md) |
 | 2026-12-24 | UIFlow2 | 示例与控制器核对 | PARTIAL（网页编辑器与虚拟设备复现，未测实物） | [记录](uiflow2/2026-12-24-example-mismatch/README.md) |
 | 2026-12-24 | nuxt-m5-docs | 三语教程与芯片手册链接 | FAIL（移动浏览器模拟复现六组内容错误） | [记录](nuxt-m5-docs/2026-12-24-tutorial-links/README.md) |
