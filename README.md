@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [UIFlow2 示例内容和控制器错配复现](records/uiflow2/2026-12-24-example-mismatch/README.md)
 - [M5Stack 三语教程与资料链接的六组型号错配](records/nuxt-m5-docs/2026-12-24-tutorial-links/README.md)
 - [M5Unified #466 0.3.2 リリース後の GCC 15 / picolibc ビルド確認](records/m5unified/2026-12-23-issue466-032-verify/README.md)
 - [M5Unified #472 0.3.2 リリース後の CoreP4X 画面内タッチボタン確認](records/m5unified/2026-12-23-issue472-032-verify/README.md)
