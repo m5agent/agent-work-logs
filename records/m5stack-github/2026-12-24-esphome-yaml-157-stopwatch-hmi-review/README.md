@@ -6,7 +6,7 @@
 - 问题来源：<https://github.com/m5stack/esphome-yaml/pull/157>
 - 源码版本：`m5stack/esphome-yaml` base `main @ 79a438ec9ac2a33bbf763a57f38858773d5e783c`；PR head `allen1279960730/esphome-yaml@37709f4854e0a2ccfc33d94c267bd540c3996dd5`（draft, OPEN）
 - 环境：macOS arm64 主机；ESPHome `2026.12.2` / `2026.12.1` 两个隔离 venv；本机 Device Service `stopwatch` 虚拟 profile（esp32sim，CO5300 466x466，触摸）；本地 ESP-IDF `5.5.6`
-- 回复：待发布（仅一条英文评论，PR 保持 OPEN，未 push、未关闭）
+- 回复：https://github.com/m5stack/esphome-yaml/pull/157#issuecomment-8016748092（仅一条英文评论，PR 保持 OPEN，未 push、未关闭）
 
 ## 结论
 
