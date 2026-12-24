@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-24",
+  "kind": "pr_review",
+  "overall_status": "PARTIAL",
+  "title": "m5stack/esphome #11 [stopwatch_hw][watch_mic] Add M5Stack StopWatch HMI support",
+  "source": {
+    "repository": "https://github.com/m5stack/esphome",
+    "pull_request": "https://github.com/m5stack/esphome/pull/11",
+    "pr_state_at_review": "OPEN",
+    "pr_author": "allen1279960730",
+    "base_commit": "b6b50b38f1c0fae5a229a6d6b3e259cb206ccc50",
+    "head_commit": "592608b3a41f70accf621ac0e087635c5eb4e960",
+    "head_repository": "allen1279960730/esphome",
+    "companion_package": "allen1279960730/esphome-yaml@StopWatch @ 528494b1569b3bbeeddd8fa09de4d00bb862364e"
+  },
+  "hardware": {
+    "physical_hardware": "NOT RUN",
+    "reason": "No M5Stack StopWatch hardware available; runtime behavior was exercised on the local stopwatch virtual-device profile"
+  },
+  "firmware": {
+    "build": "PASS",
+    "esphome_version": "2026.12.2",
+    "idf_version": "5.5.6",
+    "config_hash": "0xee06c931",
+    "app_size_bytes": 4131639,
+    "ota_slot_bytes": 5177344,
+    "flash_percent": 79.8,
+    "ram_percent": 43.7,
+    "factory_bin_bytes": 4262832,
+    "factory_bin_sha256": "14e9485619f83b21c9a0f3b377effdad0b891f360d3813d0f1818869dbe8a210",
+    "warnings": [
+      "ESP-IDF 5.5.6 is not the recommended framework version",
+      "GPIO46 strapping pin",
+      "GPIO45 strapping pin"
+    ]
+  },
+  "virtual_device": {
+    "status": "PASS",
+    "device_id": "stopwatch",
+    "runtime": "esp32sim",
+    "display": "CO5300 466x466 touch",
+    "peripheral_status": "simulated",
+    "sessions": [
+      {
+        "session_id": "1ddf622665c84af4bb0dd016d8637308",
+        "result": "PASS",
+        "serial_bytes": 48250,
+        "notes": "boot to guide card; right-arrow touch -> launcher HA Bot; center tap -> HA Bot page showing HA offline; stopped with purge=0"
+      },
+      {
+        "session_id": "8ec6839bbd304b57bc80f50c0f0060af",
+        "result": "PASS",
+        "notes": "guide -> launcher HA Bot -> Music -> launcher HA Bot -> HA Bot page; stopped with purge=0"
+      }
+    ],
+    "frames": {
+      "guide": "5fccaf94840b8c0f6eff690e0ef15968812f0a82d201ab9928e74610719bc828",
+      "launcher": "b3c462b9cb30472b059a80f2d380d04a9a4c4105a096261d1ee87fe393f0fa5d",
+      "music": "872c70b7d30f40af02aa66d5af3d7c671f4002754b119db828a70b50d820083b",
+      "ha_bot": "c62a41d1a7a5089d35fd69ec1b62edad9680e372befe0f4679a743ba9621e0d4"
+    },
+    "serial_markers": [
+      "M5PM1 initialized at address 0x6E",
+      "HAL-Display display init",
+      "CST820 detected",
+      "HAL-Audio i2s init",
+      "Mooncake 2.3.3",
+      "setup() finished successfully"
+    ],
+    "notes": "No boot crash, reset loop or error-level application log observed. CST9217 path not exercised."
+  },
+  "execution": {
+    "environment": "macOS arm64; isolated Python 3.13 venv with ESPHome 2026.12.2; ESP-IDF 5.5.6; local Device Service stopwatch esp32sim profile",
+    "evidence_level": "virtual-device validation + host-level test + code-level verification"
+  },
+  "checks": [
+    {
+      "layer": "host_level_test",
+      "name": "esphome config (ESPHome 2026.12.2)",
+      "status": "PASS",
+      "detail": "Configuration is valid; warnings for ESP-IDF version and GPIO46/45 strapping",
+      "evidence": ["evidence/config-summary.txt"]
+    },
+    {
+      "layer": "build",
+      "name": "esphome compile (ESPHome 2026.12.2)",
+      "status": "PASS",
+      "detail": "Complete build PASS; RAM 43.7%, Flash 79.8%; firmware.factory.bin 4262832 B",
+      "evidence": ["evidence/build-summary.txt"]
+    },
+    {
+      "layer": "virtual_device",
+      "name": "stopwatch esp32sim boot and touch navigation",
+      "status": "PASS",
+      "detail": "setup() finished successfully; guide, launcher, Music and HA Bot frames; touch injection accepted",
+      "evidence": [
+        "evidence/session-summary.txt",
+        "evidence/serial-excerpt.txt",
+        "evidence/frame-guide.png",
+        "evidence/frame-launcher.png",
+        "evidence/frame-music.png",
+        "evidence/frame-ha-bot.png"
+      ]
+    },
+    {
+      "layer": "code_review",
+      "name": "initialization failure robustness",
+      "status": "PARTIAL",
+      "detail": "hal_display.cpp:182-189 null-dereferences _display after init failure; hal_ioe.cpp:51-95 null _ioe and unbounded L3B_EN retry loop; voice_assistant override is a 2026.12.2 copy without tests",
+      "evidence": ["report.md"]
+    }
+  ],
+  "limitations": [
+    "Physical hardware NOT RUN",
+    "Home Assistant, voice assistant, audio/music playback and recording, camera, alarm and stopwatch app flows NOT RUN",
+    "CST9217 multi-touch path NOT RUN (virtual profile uses CST820)",
+    "ESPHome versions newer than 2026.12.2 not verified for the voice_assistant override"
+  ]
+}

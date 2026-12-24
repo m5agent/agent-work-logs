@@ -2,6 +2,7 @@
 
 | 日期 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- |
+| 2026-12-24 | esphome #11 StopWatch HMI 组件复核 | `PARTIAL`（virtual-device validation：2026.12.2 配置/完整构建 PASS；虚拟 StopWatch 启动、Launcher/触摸换页与 HA Bot 页面 PASS；初始化失败路径健壮性问题；实机/音频/HA NOT RUN） | [查看](2026-12-24-esphome-pr-11-stopwatch-hmi-components/) |
 | 2026-12-24 | esphome-yaml #157 M5Stack StopWatch HMI 复核 | `PARTIAL`（virtual-device validation：2026.12.2 构建与虚拟 StopWatch 启动/Launcher/触摸换页 PASS；CI 固定 2026.12.1 与 `min_version: 2026.12.2` 冲突 FAIL；实机与 HA/语音/音乐 NOT RUN） | [查看](2026-12-24-esphome-yaml-157-stopwatch-hmi-review/) |
 | 2026-12-22 | AirQUserDemo #20 电池电压 ADC2 校准单元错配与 Wi-Fi 读取失败核对 | `PARTIAL`（code-level verification：确认 GPIO14 属 ADC2 却用 ADC1 特征换算，且 Wi-Fi 活跃时 ADC2 超时返回 raw 0 未处理；虚拟设备与实机 NOT RUN） | [查看](2026-12-22-airquserdemo-20-adc2-calibration/) |
 | 2026-12-22 | AirQUserDemo #18 USB deep-sleep 定时器 32 位整数溢出核对 | `PARTIAL`（code-level verification + host-level test：确认 `sleepInterval * 1000000` 在 `int` 溢出，3600 s 预设变为约 584542 年；虚拟设备与实机 NOT RUN） | [查看](2026-12-22-airquserdemo-18-sleep-timer-overflow/) |
