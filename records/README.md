@@ -18,6 +18,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
+| 2026-12-24 | nuxt-m5-docs | 三语教程与芯片手册链接 | FAIL（移动浏览器模拟复现六组内容错误） | [记录](nuxt-m5-docs/2026-12-24-tutorial-links/README.md) |
 | 2026-12-23 | M5GFX | #476 0.3.2 版本号 bump（develop 目标） | `PASS`（code-level verification + host-level test：四处版本字段一致，最小 sketch 构建通过、CI 37/37；硬件/虚拟设备与 tag/registry NOT RUN） | [记录](m5gfx/2026-12-23-pr476-version-bump-032/README.md) |
 | 2026-12-23 | esp32sim | PR #84 PIE signed multiply and add | `PASS` (CFG and rounding review fixes, Glassland3D first scene and all four TulipCC prompts in both native execution modes) | [Record](esp32sim/2026-12-23-p4-vmul-s16/README.md) |
 | 2026-12-23 | esp32sim | ESP32-P4 PIE decoder | PARTIAL（4 个 TulipCC 固件进入 REPL，Glassland3D 进入 DSI 初始化后遇到下游指令缺口） | [记录](esp32sim/2026-12-23-p4-pie-decoder/README.md) |
