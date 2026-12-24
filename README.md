@@ -949,3 +949,4 @@ agent-work-logs/
 - [M5Unified PR #470 M5Roller72 board support review](records/m5unified/2026-12-18-pr-470-m5roller72/README.md) · 2026-12-18 · PARTIAL
 - [StackFlow issue #27 JSON string/unescape/base64 reproduction](records/m5stack-github/2026-12-20-stackflow-27-json-unescape-base64/README.md) · 2026-12-20 · PARTIAL
 - [M5Unified #471 playRaw follow-up](records/m5unified/2026-12-21-issue471-playraw-followup/README.md) · 2026-12-21 · PARTIAL
+- [M5GFX PR #478 IDF6 I2S header fallback review](records/m5gfx/2026-12-24-pr478-idf6-i2s-headers/README.md) · 2026-12-24 · PASS

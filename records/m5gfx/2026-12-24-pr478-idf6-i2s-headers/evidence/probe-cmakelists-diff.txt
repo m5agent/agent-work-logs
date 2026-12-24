@@ -1,0 +1,17 @@
+PR head: 2cd41e3eb1519811207877f7461ad2daadd07c46
+Base: c2bf449bcbe5f378c75c0a4a3205f58f9d84a465
+
+Test-only modification to a copy of M5GFX CMakeLists.txt (simulates build without esp_driver_i2s include path):
+--- repo/CMakeLists.txt	2026-12-24 19:19:44.444958887 +0800
++++ libs/M5GFX-head/CMakeLists.txt	2026-12-24 19:24:59.825224039 +0800
+@@ -34,7 +34,7 @@
+ # were only reached through esp_lcd. Without <driver/i2c_master.h> or <driver/lp_io.h>, the low power I2C port or its pad
+ # handling on ESP32-P4 would drop out of the build silently.
+ if (IDF_VERSION_MAJOR GREATER_EQUAL 6)
+-    set(COMPONENT_REQUIRES nvs_flash efuse esp_lcd driver esp_timer esp_mm esp_driver_ledc esp_driver_i2s hal esp_psram
++    set(COMPONENT_REQUIRES nvs_flash efuse esp_lcd driver esp_timer esp_mm esp_driver_ledc hal esp_psram
+                            esp_driver_gpio esp_driver_i2c esp_driver_spi esp_driver_dma)
+ elseif (IDF_VERSION_MAJOR GREATER_EQUAL 5)
+     set(COMPONENT_REQUIRES nvs_flash efuse driver esp_timer esp_lcd esp_psram)
+
+Note: same single-token removal applied to libs/M5GFX-base/CMakeLists.txt; neither upstream repository nor worktree source files were modified.
