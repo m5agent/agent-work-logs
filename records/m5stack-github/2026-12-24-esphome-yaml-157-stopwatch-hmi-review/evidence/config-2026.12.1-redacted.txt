@@ -1,0 +1,42 @@
+INFO ESPHome 2026.12.1
+INFO Reading configuration examples/hmi/stopwatch-hmi.factory.yaml...
+INFO Updating https://github.com/allen1279960730/esphome-yaml@feat/stopwatch-hmi
+Failed config
+
+esphome: None
+  name: m5-stopwatch
+  friendly_name: M5Stack StopWatch HMI
+  name_add_mac_suffix: True
+  build_flags: 
+    - -DLV_DRAW_SW_SUPPORT_A8=1
+    - -DLV_DRAW_SW_SUPPORT_RGB565A8=1
+  includes: 
+    - ../include/stopwatch_board.h
+    - ../include/stopwatch_network.h
+    - ../include/stopwatch_ui.h
+  on_boot: 
+    - priority: 790
+      then: 
+        - lambda: |-
+            if (!id(watch_bus).is_failed())
+              stopwatch::init_board(id(watch_bus).get_port(), [](bool on) { if (on) id(watch_pa).turn_on(); else id(watch_pa).turn_off(); });
+    - priority: 760
+      then: 
+        - lambda: stopwatch::start_services();
+    - priority: 300
+      then: 
+        - lambda: id(watch_wifi).set_enable_on_boot(stopwatch::wifi_enabled());
+    - priority: -100
+      then: 
+        - lambda: |-
+            watchha::bind(id(target_light), id(target_fan), id(target_climate),
+                          id(target_media_player), id(target_camera), id(target_watch_speaker));
+        - lambda: stopwatch::sync_wifi(*id(watch_wifi));
+        - lambda: |-
+            if (!id(watch_display).is_failed() && !id(watch_lvgl).is_failed() && stopwatch::ready())
+              stopwatch::start_ui(id(watch_lvgl).get_screen_active());
+  
+  Your ESPHome version is too old. Please update to at least 2026.12.2.
+  min_version: 2026.12.2
+  project: 
+    name: m5stack.stopwatch-hmi

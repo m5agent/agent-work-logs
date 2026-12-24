@@ -1,0 +1,808 @@
+INFO ESPHome 2026.12.2
+INFO Reading configuration examples/hmi/stopwatch-hmi.factory.yaml...
+INFO Cloning https://github.com/allen1279960730/esphome-yaml@feat/stopwatch-hmi
+INFO Fetching feat/stopwatch-hmi
+WARNING The selected framework version is not the recommended one. If there are connectivity or build issues please remove the manual version.
+WARNING The selected framework version is not the recommended one. If there are connectivity or build issues please remove the manual version.
+INFO Downloading https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,500
+INFO Downloading https://fonts.gstatic.com/s/roboto/v51/KFOMCnqEu92Fr1ME7kSn66aGLdTylUAMQXC89YmC2DPNWub2bWmT.ttf
+INFO Downloading https://fonts.googleapis.com/css2?family=Noto Sans SC:ital,wght@0,500
+INFO Downloading https://fonts.gstatic.com/s/notosanssc/v41/k3kCo84MPvpLmixcA63oeAL7Iqp5IZJF9bmaG-3FnYw.ttf
+WARNING GPIO46 is a strapping pin and should only be used for I/O with care.
+Attaching external pullup/down resistors to strapping pins can cause unexpected failures.
+See https://esphome.io/guides/faq/#why-am-i-getting-a-warning-about-strapping-pins
+WARNING GPIO45 is a strapping pin and should only be used for I/O with care.
+Attaching external pullup/down resistors to strapping pins can cause unexpected failures.
+See https://esphome.io/guides/faq/#why-am-i-getting-a-warning-about-strapping-pins
+WARNING 'provisioning' is configured with a WiFi access point and no station credentials. The access point shuts down when the provisioning window closes, so if it is the device's only network connection, the device will be unreachable until it is power-cycled.
+substitutions:
+  stopwatch_repo: allen1279960730/esphome-yaml
+  stopwatch_ref: feat/stopwatch-hmi
+  stopwatch_image_base_url: https://raw.githubusercontent.com/allen1279960730/esphome-yaml/refs/heads/feat/stopwatch-hmi/img/stopwatch-hmi
+esphome:
+  name: m5-stopwatch
+  friendly_name: M5Stack StopWatch HMI
+  name_add_mac_suffix: true
+  build_flags:
+    - -DLV_DRAW_SW_SUPPORT_A8=1
+    - -DLV_DRAW_SW_SUPPORT_RGB565A8=1
+  includes:
+    - <repo>/examples/hmi/../../common/stopwatch-hmi/board/../include/stopwatch_board.h
+    - <repo>/examples/hmi/../../common/stopwatch-hmi/board/../include/stopwatch_network.h
+    - <repo>/examples/hmi/../../common/stopwatch-hmi/board/../include/stopwatch_ui.h
+  on_boot:
+    - priority: 790.0
+      then:
+        - lambda: !lambda |-
+            if (!id(watch_bus).is_failed())
+              stopwatch::init_board(id(watch_bus).get_port(), [](bool on) { if (on) id(watch_pa).turn_on(); else id(watch_pa).turn_off(); });
+    - priority: 760.0
+      then:
+        - lambda: !lambda |-
+            stopwatch::start_services();
+    - priority: 300.0
+      then:
+        - lambda: !lambda |-
+            id(watch_wifi).set_enable_on_boot(stopwatch::wifi_enabled());
+    - priority: -100.0
+      then:
+        - lambda: !lambda |-
+            watchha::bind(id(target_light), id(target_fan), id(target_climate),
+                          id(target_media_player), id(target_camera), id(target_watch_speaker));
+        - lambda: !lambda |-
+            stopwatch::sync_wifi(*id(watch_wifi));
+        - lambda: !lambda |-
+            if (!id(watch_display).is_failed() && !id(watch_lvgl).is_failed() && stopwatch::ready())
+              stopwatch::start_ui(id(watch_lvgl).get_screen_active());
+  min_version: 2026.12.2
+  project:
+    name: m5stack.stopwatch-hmi
+    version: 2026.12.23
+  build_path: build/m5-stopwatch
+  platformio_options: {}
+  environment_variables: {}
+  includes_c: []
+  libraries: []
+  friendly_name_separator: ' '
+  merge_warnings: true
+  debug_scheduler: false
+  suspend_loop: false
+  areas: []
+  devices: []
+esp32:
+  board: esp32-s3-devkitc-1
+  flash_size: 16MB
+  partitions: <repo>/examples/hmi/../../common/stopwatch-hmi/board/partitions.csv
+  framework:
+    type: esp-idf
+    version: 5.5.6
+    advanced:
+      loop_task_stack_size: 20480
+      compiler_optimization: SIZE
+      enable_idf_experimental_features: false
+      enable_lwip_assert: true
+      ignore_efuse_custom_mac: false
+      ignore_efuse_mac_crc: false
+      sram1_as_iram: false
+      enable_lwip_mdns_queries: true
+      enable_lwip_bridge_interface: false
+      enable_lwip_tcpip_core_locking: true
+      enable_lwip_check_thread_safety: true
+      disable_libc_locks_in_iram: true
+      disable_vfs_support_termios: true
+      disable_vfs_support_select: true
+      disable_vfs_support_dir: true
+      freertos_in_iram: false
+      ringbuf_in_iram: false
+      heap_in_iram: false
+      execute_from_psram: false
+      enable_ota_rollback: true
+      enable_ota_downgrade_protection: false
+      use_full_certificate_bundle: false
+      include_builtin_idf_components: []
+      enable_full_printf: false
+      disable_debug_stubs: true
+      disable_ocd_aware: true
+      disable_usb_serial_jtag_secondary: true
+      disable_dev_null_vfs: true
+      disable_mbedtls_peer_cert: true
+      disable_mbedtls_pkcs7: true
+      disable_mbedtls_tls: true
+      disable_mbedtls_tls_server: true
+      disable_mbedtls_tls_extras: true
+      enable_mbedtls_tls13: false
+      disable_regi2c_in_iram: true
+      adc_oneshot_in_iram: false
+      disable_fatfs: true
+    sdkconfig_options:
+      CONFIG_SPIRAM_USE_CAPS_ALLOC: n
+      CONFIG_SPIRAM_USE_MALLOC: y
+      CONFIG_SPIRAM_MALLOC_ALWAYSINTERNAL: '4096'
+      CONFIG_SPIRAM_MALLOC_RESERVE_INTERNAL: '32768'
+      CONFIG_FATFS_LFN_HEAP: y
+      CONFIG_FREERTOS_HZ: '1000'
+      CONFIG_MCUI_RENDER_VECTOR: y
+      CONFIG_FREERTOS_TASK_NOTIFICATION_ARRAY_ENTRIES: '2'
+      CONFIG_LWIP_MAX_SOCKETS: '19'
+    log_level: ERROR
+    components: []
+  watchdog_timeout: 5s
+  variant: ESP32S3
+  cpu_frequency: 240MHZ
+psram:
+  mode: octal
+  speed: 80MHZ
+  enable_ecc: false
+  disabled: false
+  ignore_not_found: true
+preferences:
+  flash_write_interval: 1s
+logger:
+  level: INFO
+  hardware_uart: USB_SERIAL_JTAG
+  baud_rate: 115200
+  tx_buffer_size: 512
+  deassert_rts_dtr: false
+  boot_log_buffer_size: 0
+  boot_logs: {}
+  task_log_buffer_size: 768
+  logs: {}
+  runtime_tag_levels: false
+  boot_log_level: WARN
+wifi:
+  id: watch_wifi
+  post_connect_roaming: false
+  power_save_mode: NONE
+  reboot_timeout: 0s
+  ap:
+    ap_timeout: 30s
+    ap_mode: FALLBACK
+  domain: <mdns-domain>
+  fast_connect:
+    enabled: false
+    storage: flash
+  lease_cache:
+    enabled: false
+  enable_btm: false
+  enable_rrm: false
+  enable_sae_pk: false
+  passive_scan: false
+  enable_on_boot: true
+  min_auth_mode: WPA2
+  use_address: <device-mdns-host>
+captive_portal:
+  compression: gzip
+network:
+  enable_ipv6: false
+  min_ipv6_addr_count: 0
+  enable_ipv4: true
+mdns:
+  disabled: false
+  services: []
+api:
+  id: native_api
+  port: 6053
+  encryption: {}
+  reboot_timeout: 0s
+  max_connections: 3
+  homeassistant_services: true
+  homeassistant_states: true
+  keepalive: 60s
+  batch_delay: 100ms
+  custom_services: false
+  listen_backlog: 4
+  max_send_queue: 8
+provisioning:
+  timeout: 15min
+interval:
+  - interval: 250ms
+    then:
+      - lambda: !lambda |-
+          stopwatch::sync_wifi(*id(watch_wifi));
+    startup_delay: 0s
+  - interval: 8ms
+    then:
+      - lambda: !lambda |-
+          stopwatch::tick(id(watch_lvgl), id(menu_label), id(connection_dot), id(menu_clock), id(menu_progress));
+    startup_delay: 0s
+  - interval: 40ms
+    then:
+      - lambda: !lambda |-
+          watchha::poll();
+    startup_delay: 0s
+i2c:
+  - id: watch_bus
+    sda: 47
+    scl: 48
+    frequency: 100000.0
+    scan: false
+    sda_pullup_enabled: true
+    scl_pullup_enabled: true
+output:
+  - platform: gpio
+    id: watch_pa
+    pin:
+      number: 14
+      mode:
+        output: true
+        input: false
+        open_drain: false
+        pullup: false
+        pulldown: false
+      inverted: false
+      ignore_pin_validation_error: false
+      ignore_strapping_warning: false
+      drive_strength: 20.0
+      hold_state: false
+stopwatch_hw:
+  i2c_id: watch_bus
+  expander_addresses:
+    - 0x4F
+    - 0x6F
+  i2s:
+    mclk_pin: 18
+    bclk_pin: 17
+    din_pin: 16
+    lrclk_pin: 15
+    dout_pin: 21
+  rtc_address: 0x32
+  imu_address: 0x68
+  camera_frame_interval: 33ms
+  camera_stale_timeout: 7s
+  guide_duration: 5s
+  menu_labels:
+    - HA Bot
+    - Music
+    - Settings
+    - Light
+    - AC
+    - Camera
+    - Fan
+    - Alarm
+    - Stopwatch
+  settings_labels:
+    - Brightness
+    - Screen off
+    - Screensaver
+    - Buttons
+    - Wi-Fi
+    - Volume
+  mode_labels:
+    - Cool
+    - Heat
+    - Dry
+    - Auto
+  mode_colors:
+    - 0x7CCAFF
+    - 0xFFAC78
+    - 0x6FE2DB
+    - 0xBCADFF
+  progress_colors:
+    - 0x393F49
+    - 0x91DBB5
+  status_colors:
+    - 0xFF626C
+    - 0x54E3A1
+  accent_colors:
+    - 0x77E5FF
+    - 0xFF9DB6
+    - 0xADC1FF
+    - 0xFFD17B
+    - 0x7CCAFF
+    - 0x9BE4B8
+    - 0x68EBCC
+  image_url: https://raw.githubusercontent.com/allen1279960730/esphome-yaml/refs/heads/feat/stopwatch-hmi/img/stopwatch-hmi/dashboard.png
+  ui_font:
+    family: Roboto
+    weight: 500
+    italic: false
+    refresh: 1d
+    type: gfonts
+  fallback_font:
+    family: Noto Sans SC
+    weight: 500
+    italic: false
+    refresh: 1d
+    type: gfonts
+  chinese_glyphs: true
+  fonts:
+    ArcClockFont:
+      size: 28
+      height: 33
+      ascender: 26
+      glyphs: ' -.0123456789:ALOP'
+    LauncherTitleFont:
+      size: 24
+      height: 27
+      ascender: 22
+      glyphs: ' !"#$$%&''()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`abcdefghijklmnopqrstuvwxyz{|}~'
+    StopwatchButtonFont:
+      size: 24
+      height: 29
+      ascender: 23
+      glyphs: 0123456789ADEFHILMNOPRSTUW
+    StopwatchElapsedFont:
+      size: 48
+      height: 55
+      ascender: 43
+      glyphs: .123456789:O
+    UiCommissioner108:
+      size: 100
+      height: 98
+      ascender: 84
+      glyphs: '(0123456789:'
+    UiMontserrat16:
+      size: 16
+      height: 18
+      ascender: 15
+      glyphs: ' %-.0123456789:XYZ'
+    UiMontserrat24:
+      size: 24
+      height: 27
+      ascender: 22
+      glyphs: ' !-./0123456789:?ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz'
+    UiMontserrat28:
+      size: 28
+      height: 30
+      ascender: 25
+      glyphs: ' !-./0123456789:?ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz'
+    UiMontserrat36:
+      size: 36
+      height: 40
+      ascender: 33
+      glyphs: '0123456789:'
+    g20:
+      size: 20
+      glyphs: ' !"#$$%&''()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`abcdefghijklmnopqrstuvwxyz{|}~°·“”…›、。！，？'
+    g24:
+      size: 24
+      glyphs: ' !"#$$%&''()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`abcdefghijklmnopqrstuvwxyz{|}~°·“”…›、。！，？'
+    g36:
+      size: 36
+      glyphs: ' ABCFHLMSaceghilmnoprstuw'
+    g43:
+      size: 43
+      glyphs: ' %0123456789ABCHNOaefglnorstuw°'
+    g59:
+      size: 59
+      glyphs: '%0123456789:'
+  sound_url: https://raw.githubusercontent.com/allen1279960730/esphome-yaml/refs/heads/feat/stopwatch-hmi/sound/stopwatch-hmi/startup.wav
+display:
+  - platform: stopwatch_hw
+    id: watch_display
+    model: CO5300
+    clk_pin: 40
+    data_pins:
+      - 41
+      - 42
+      - 46
+      - 45
+    cs_pin: 39
+    te_pin: 38
+    data_rate: 80000000.0
+    width: 468
+    height: 466
+    offset_x: 6
+    auto_clear_enabled: false
+    update_interval: 4294967295ms
+touchscreen:
+  - platform: stopwatch_hw
+    id: watch_touch
+    display: watch_display
+    interrupt_pin: 13
+    update_interval: 8ms
+    max_age: 50ms
+    on_touch:
+      then:
+        - lambda: !lambda |-
+            stopwatch::touch(touch.x, touch.y);
+    on_update:
+      then:
+        - lambda: !lambda |-
+            if (!touches.empty() && touches[0].state == esphome::touchscreen::STATE_UPDATED)
+              stopwatch::touch(touches[0].x, touches[0].y);
+    on_release:
+      then:
+        - lambda: !lambda |-
+            stopwatch::release();
+binary_sensor:
+  - platform: gpio
+    id: button_a
+    internal: true
+    pin:
+      number: 2
+      mode:
+        input: true
+        pullup: true
+        output: false
+        open_drain: false
+        pulldown: false
+      inverted: true
+      ignore_pin_validation_error: false
+      ignore_strapping_warning: false
+      drive_strength: 20.0
+      hold_state: false
+    use_interrupt: false
+    trigger_on_initial_state: true
+    on_state:
+      - then:
+          - lambda: !lambda |-
+              stopwatch::button_a.store(x);
+    disabled_by_default: false
+    interrupt_type: ANY
+    name: button_a
+  - platform: gpio
+    id: button_b
+    internal: true
+    pin:
+      number: 1
+      mode:
+        input: true
+        pullup: true
+        output: false
+        open_drain: false
+        pulldown: false
+      inverted: true
+      ignore_pin_validation_error: false
+      ignore_strapping_warning: false
+      drive_strength: 20.0
+      hold_state: false
+    use_interrupt: false
+    trigger_on_initial_state: true
+    on_state:
+      - then:
+          - lambda: !lambda |-
+              stopwatch::button_b.store(x);
+    disabled_by_default: false
+    interrupt_type: ANY
+    name: button_b
+microphone:
+  - platform: watch_mic
+    id: watch_microphone
+    min_bits_per_sample: 16
+    max_bits_per_sample: 16
+    min_channels: 1
+    max_channels: 1
+    min_sample_rate: 16000
+    max_sample_rate: 16000
+speaker:
+  - platform: watch_mic
+    id: watch_speaker
+    min_bits_per_sample: 16
+    max_bits_per_sample: 16
+    min_channels: 1
+    max_channels: 1
+    min_sample_rate: 16000
+    max_sample_rate: 16000
+time:
+  - platform: homeassistant
+    id: ha_time
+    on_time_sync:
+      - then:
+          - lambda: !lambda |-
+              watchha::scheduleRtcSync();
+    update_interval: 15min
+text:
+  - platform: template
+    id: target_light
+    name: Light Entity ID
+    mode: TEXT
+    entity_category: config
+    max_length: 100
+    optimistic: true
+    restore_value: true
+    initial_value: ''
+    disabled_by_default: false
+    min_length: 0
+    update_interval: 60s
+  - platform: template
+    id: target_fan
+    name: Fan Entity ID
+    mode: TEXT
+    entity_category: config
+    max_length: 100
+    optimistic: true
+    restore_value: true
+    initial_value: ''
+    disabled_by_default: false
+    min_length: 0
+    update_interval: 60s
+  - platform: template
+    id: target_climate
+    name: AC Entity ID
+    mode: TEXT
+    entity_category: config
+    max_length: 100
+    optimistic: true
+    restore_value: true
+    initial_value: ''
+    disabled_by_default: false
+    min_length: 0
+    update_interval: 60s
+  - platform: template
+    id: target_media_player
+    name: Music Entity ID
+    mode: TEXT
+    entity_category: config
+    max_length: 100
+    optimistic: true
+    restore_value: true
+    initial_value: ''
+    disabled_by_default: false
+    min_length: 0
+    update_interval: 60s
+  - platform: template
+    id: target_watch_speaker
+    name: Watch Speaker Entity ID
+    mode: TEXT
+    entity_category: config
+    max_length: 100
+    optimistic: true
+    restore_value: true
+    initial_value: ''
+    disabled_by_default: false
+    min_length: 0
+    update_interval: 60s
+  - platform: template
+    id: target_camera
+    name: Camera Entity ID
+    mode: TEXT
+    entity_category: config
+    max_length: 100
+    optimistic: true
+    restore_value: true
+    initial_value: ''
+    disabled_by_default: false
+    min_length: 0
+    update_interval: 60s
+sendspin:
+  id: watch_hub
+  task_stack_in_psram: true
+media_source:
+  - platform: sendspin
+    id: watch_stream
+    codecs:
+      - flac
+      - pcm
+    sample_rate: 44100
+    bits_per_sample: 16
+    buffer_size: 384000
+    task_stack_in_psram: true
+    initial_static_delay: 0ms
+    static_delay_adjustable: true
+    fixed_delay: 0us
+media_player:
+  - platform: watch_mic
+    id: watch_music
+    stream: watch_stream
+    name: Watch Speaker
+    disabled_by_default: false
+voice_assistant:
+  id: assist
+  microphone:
+    - microphone: watch_microphone
+      gain_factor: 1
+      bits_per_sample: 16
+      channels:
+        - 0
+  speaker: watch_speaker
+  noise_suppression_level: 1
+  auto_gain: 12
+  on_listening:
+    then:
+      - lambda: !lambda |-
+          watchha::listening();
+  on_intent_end:
+    then:
+      - lambda: !lambda |-
+          watchha::intentDone();
+  on_end:
+    then:
+      - lambda: !lambda |-
+          watchha::speechEnd();
+  on_tts_start:
+    then:
+      - lambda: !lambda |-
+          watchha::reply(x);
+  on_error:
+    then:
+      - lambda: !lambda |-
+          watchha::error(code);
+  use_wake_word: false
+  conversation_timeout: 300s
+  tts_playback_start_timeout: 15000ms
+  volume_multiplier: 1.0
+lvgl:
+  - id: watch_lvgl
+    displays:
+      - watch_display
+    touchscreens:
+      - touchscreen_id: watch_touch
+        long_press_repeat_time: 100ms
+        long_press_time: 400ms
+    buffer_size: 0.125
+    draw_rounding: 2
+    byte_order: little_endian
+    refresh_interval: 12ms
+    resume_on_input: false
+    pages:
+      - id: watch_surface
+        bg_color: 0
+        scrollable: false
+        widgets:
+          - label:
+              id: menu_clock
+              align: LV_ALIGN_TOP_MID
+              y: 20
+              text: ''
+              text_color: 16120319
+              hidden: true
+          - obj:
+              id: menu_progress
+              align: LV_ALIGN_CENTER
+              y: 194
+              width: 140
+              height: 8
+              bg_opa: 0.0
+              border_width: 0
+              pad_all: 0
+              scrollable: false
+              hidden: true
+              layout:
+                type: flex
+                pad_column: 7
+                flex_flow: LV_FLEX_FLOW_ROW
+                flex_align_main: LV_FLEX_ALIGN_CENTER
+                flex_align_cross: LV_FLEX_ALIGN_CENTER
+                flex_align_track: LV_FLEX_ALIGN_START
+              widgets:
+                - obj:
+                    width: 6
+                    height: 6
+                    radius: 3
+                    bg_color: 3751753
+                    border_width: 0
+                    scrollable: false
+                - obj:
+                    width: 6
+                    height: 6
+                    radius: 3
+                    bg_color: 3751753
+                    border_width: 0
+                    scrollable: false
+                - obj:
+                    width: 6
+                    height: 6
+                    radius: 3
+                    bg_color: 3751753
+                    border_width: 0
+                    scrollable: false
+                - obj:
+                    width: 6
+                    height: 6
+                    radius: 3
+                    bg_color: 3751753
+                    border_width: 0
+                    scrollable: false
+                - obj:
+                    width: 6
+                    height: 6
+                    radius: 3
+                    bg_color: 3751753
+                    border_width: 0
+                    scrollable: false
+                - obj:
+                    width: 6
+                    height: 6
+                    radius: 3
+                    bg_color: 3751753
+                    border_width: 0
+                    scrollable: false
+                - obj:
+                    width: 6
+                    height: 6
+                    radius: 3
+                    bg_color: 3751753
+                    border_width: 0
+                    scrollable: false
+                - obj:
+                    width: 6
+                    height: 6
+                    radius: 3
+                    bg_color: 3751753
+                    border_width: 0
+                    scrollable: false
+                - obj:
+                    width: 6
+                    height: 6
+                    radius: 3
+                    bg_color: 3751753
+                    border_width: 0
+                    scrollable: false
+          - obj:
+              id: connection_dot
+              align: LV_ALIGN_CENTER
+              y: 106
+              width: 18
+              height: 18
+              radius: 9
+              border_width: 0
+              bg_opa: 1.0
+              bg_color: 16736876
+              hidden: true
+              scrollable: false
+          - label:
+              id: menu_label
+              align: LV_ALIGN_CENTER
+              y: 153
+              text: ''
+              text_color: 16120319
+              hidden: true
+        skip: false
+    update_interval: 1s
+    color_depth: 16
+    default_font: montserrat_14
+    full_refresh: false
+    update_when_display_idle: false
+    log_level: WARN
+    check_args: false
+    page_wrap: true
+    transparency_key: 1024
+    encoders: []
+    keypads: []
+    paused: false
+    debug_outline: false
+select:
+  - platform: template
+    id: screen_off
+    name: Screen off
+    entity_category: config
+    options:
+      - 15 s
+      - 30 s
+      - 1 min
+      - Always on
+    update_interval: 1s
+    lambda: !lambda |-
+      return id(screen_off).at(stopwatch::screen_off.load());
+    set_action:
+      then:
+        - lambda: !lambda |-
+            stopwatch::set_delay(id(screen_off), x, stopwatch::screen_off);
+    disabled_by_default: false
+    optimistic: false
+  - platform: template
+    id: screensaver
+    name: Screensaver
+    entity_category: config
+    options:
+      - 30 s
+      - 1 min
+      - 30 min
+      - 60 min
+    update_interval: 1s
+    lambda: !lambda |-
+      return id(screensaver).at(stopwatch::screensaver.load());
+    set_action:
+      then:
+        - lambda: !lambda |-
+            stopwatch::set_delay(id(screensaver), x, stopwatch::screensaver);
+    disabled_by_default: false
+    optimistic: false
+external_components:
+  - source:
+      url: https://github.com/allen1279960730/esphome-yaml
+      ref: feat/stopwatch-hmi
+      path: common/stopwatch-hmi/include
+      type: git
+    components:
+      - stopwatch_hw
+      - watch_mic
+    refresh: 0s
+dashboard_import:
+  package_import_url: github://allen1279960730/esphome-yaml/common/stopwatch-hmi/stopwatch-hmi-base.yaml@feat/stopwatch-hmi
+  import_full_config: false
+ota:
+  - platform: web_server
+
+INFO Configuration is valid!

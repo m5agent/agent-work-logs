@@ -52,6 +52,7 @@
 - [M5Stack 三语教程与资料链接的六组型号错配](records/nuxt-m5-docs/2026-12-24-tutorial-links/README.md)
 - [M5Unified #466 0.3.2 リリース後の GCC 15 / picolibc ビルド確認](records/m5unified/2026-12-23-issue466-032-verify/README.md)
 - [M5Unified #472 0.3.2 リリース後の CoreP4X 画面内タッチボタン確認](records/m5unified/2026-12-23-issue472-032-verify/README.md)
+- [esphome-yaml #157 M5Stack StopWatch HMI 复核（2026.12.2 构建与虚拟设备启动通过；CI 固定 2026.12.1 阻塞）](records/m5stack-github/2026-12-24-esphome-yaml-157-stopwatch-hmi-review/README.md)
 - [ESP32-P4 signed vector arithmetic and PR #84 review fixes](records/esp32sim/2026-12-23-p4-vmul-s16/README.md)
 - [ESP32-P4 PIE decoder verification](records/esp32sim/2026-12-23-p4-pie-decoder/README.md)
 - [M5Unified #476 0.3.2 リリース後の CoreMatrix Port B/C 確認](records/m5unified/2026-12-23-issue476-032-verify/README.md)

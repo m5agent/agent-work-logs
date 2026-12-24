@@ -1,0 +1,173 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-24",
+  "kind": "pr_review",
+  "overall_status": "PARTIAL",
+  "title": "m5stack/esphome-yaml #157 M5Stack StopWatch HMI with LVGL launcher",
+  "source": {
+    "repository": "https://github.com/m5stack/esphome-yaml",
+    "pull_request": "https://github.com/m5stack/esphome-yaml/pull/157",
+    "pr_state_at_review": "OPEN (draft)",
+    "pr_author": "allen1279960730",
+    "base_commit": "79a438ec9ac2a33bbf763a57f38858773d5e783c",
+    "head_commit": "37709f4854e0a2ccfc33d94c267bd540c3996dd5",
+    "head_repository": "allen1279960730/esphome-yaml",
+    "reply": "pending"
+  },
+  "hardware": {
+    "physical_hardware": "NOT RUN",
+    "reason": "No M5Stack StopWatch hardware available; runtime behavior was exercised on the local stopwatch virtual-device profile"
+  },
+  "firmware": {
+    "build": "PASS",
+    "esphome_version": "2026.12.2",
+    "idf_version": "5.5.6",
+    "app_size_bytes": 4123707,
+    "ota_slot_bytes": 5177344,
+    "flash_percent": 79.6,
+    "ram_percent": 43.7,
+    "factory_bin_bytes": 4254896,
+    "factory_bin_sha256": "9bedf77a611730e6954f4893448a66fcd7dbab1d9b2867bd953b2792d516e98c",
+    "warnings": [
+      "GPIO46 strapping pin",
+      "GPIO45 strapping pin",
+      "provisioning AP without station credentials"
+    ]
+  },
+  "virtual_device": {
+    "status": "PASS",
+    "device_id": "stopwatch",
+    "runtime": "esp32sim",
+    "display": "CO5300 466x466 touch",
+    "session_id": "a0363d40028d4d07952f393a6b737c2f",
+    "normalized_firmware_sha256": "fce33330be0737175043d14ce3cc24874e93062a10809741a5cd226eecebe035",
+    "frames": {
+      "launcher": "b3c462b9cb30472b059a80f2d380d04a9a4c4105a096261d1ee87fe393f0fa5d",
+      "ha_bot": "c62a41d1a7a5089d35fd69ec1b62edad9680e372befe0f4679a743ba9621e0d4",
+      "music": "dbb70150155c20b3f7360336f3c27841bdc648ac84be7627a73334ac24ab4018"
+    },
+    "notes": "Booted to setup() finished successfully; initial launcher frame; right-arrow touch changes to Music; center tap opens HA Bot page. Session stopped with purge=0."
+  },
+  "execution": {
+    "environment": "macOS arm64; isolated Python 3.13 venvs with ESPHome 2026.12.1 and 2026.12.2; ESP-IDF 5.5.6; local Device Service",
+    "session_id": "a0363d40028d4d07952f393a6b737c2f"
+  },
+  "checks": [
+    {
+      "layer": "host_level_test",
+      "name": "esphome config on CI-pinned 2026.12.1",
+      "status": "FAIL",
+      "detail": "exit 2: Your ESPHome version is too old. Please update to at least 2026.12.2.",
+      "evidence": [
+        "evidence/config-2026.12.1-redacted.txt"
+      ]
+    },
+    {
+      "layer": "host_level_test",
+      "name": "esphome config on 2026.12.2",
+      "status": "PASS",
+      "detail": "Configuration is valid; warnings for GPIO46/45 strapping and provisioning AP window",
+      "evidence": [
+        "evidence/config-2026.12.2-redacted.txt"
+      ]
+    },
+    {
+      "layer": "build",
+      "name": "esphome compile on 2026.12.2",
+      "status": "PASS",
+      "detail": "Successfully compiled; RAM 43.7%, Flash 79.6%; firmware.factory.bin 4254896 B",
+      "evidence": [
+        "evidence/build-summary.txt",
+        "evidence/session-summary.txt"
+      ]
+    },
+    {
+      "layer": "host_level_test",
+      "name": "firmware_ci.py discover",
+      "status": "PASS",
+      "detail": "24 firmware targets discovered including m5stack-stopwatch-hmi",
+      "evidence": [
+        "evidence/ci-targets.txt"
+      ]
+    },
+    {
+      "layer": "virtual_device",
+      "name": "StopWatch profile boot and launcher",
+      "status": "PASS",
+      "detail": "Booted to setup() finished successfully; CST820 detected; launcher frame rendered; touch navigation to Music and HA Bot pages",
+      "evidence": [
+        "evidence/serial-excerpt.txt",
+        "evidence/frame-launcher.png",
+        "evidence/frame-music.png",
+        "evidence/frame-ha-bot.png",
+        "evidence/session-summary.txt"
+      ]
+    },
+    {
+      "layer": "physical_hardware",
+      "name": "physical hardware validation",
+      "status": "NOT RUN",
+      "detail": "No physical StopWatch available",
+      "evidence": []
+    },
+    {
+      "layer": "data_behavior",
+      "name": "Home Assistant / voice / music / camera integration",
+      "status": "NOT RUN",
+      "detail": "Virtual session did not connect to Home Assistant; only launcher UI and navigation validated",
+      "evidence": []
+    }
+  ],
+  "findings": [
+    "Blocking: .ci/docker/Dockerfile pins ESPHome 2026.12.1, but stopwatch-hmi-base.yaml requires min_version 2026.12.2 and bridge.py patches exact 2026.12.2 sources. The registered target is built by default, so main CI will fail after merge unless the Docker image pin is upgraded.",
+    "The PR is from a fork, so the firmware workflow is skipped on the PR and does not show this failure.",
+    "On ESPHome 2026.12.2 the firmware build and virtual StopWatch boot/launcher/touch path pass."
+  ],
+  "evidence": [
+    {
+      "file": "evidence/build-summary.txt",
+      "sha256": "7c5585636e7b495ca0d43a2efd62b7c78f1a4deec79b3d11d88ad9b107b6a9f6"
+    },
+    {
+      "file": "evidence/ci-targets.txt",
+      "sha256": "1a6dc02549863f2243f7c30e47362767bea2815d28cff70f9b03d4a3702c198b"
+    },
+    {
+      "file": "evidence/config-2026.12.1-redacted.txt",
+      "sha256": "d0e71b3c690bd6d8828e7414dcea2806989519999fb808259d3a1d7d1d167c6c"
+    },
+    {
+      "file": "evidence/config-2026.12.2-redacted.txt",
+      "sha256": "72c245aec45109c844a3cbee2546a0bb482a5bf3fc6b793a856636c91b5726f8"
+    },
+    {
+      "file": "evidence/frame-ha-bot.png",
+      "sha256": "c62a41d1a7a5089d35fd69ec1b62edad9680e372befe0f4679a743ba9621e0d4"
+    },
+    {
+      "file": "evidence/frame-launcher.png",
+      "sha256": "b3c462b9cb30472b059a80f2d380d04a9a4c4105a096261d1ee87fe393f0fa5d"
+    },
+    {
+      "file": "evidence/frame-music.png",
+      "sha256": "dbb70150155c20b3f7360336f3c27841bdc648ac84be7627a73334ac24ab4018"
+    },
+    {
+      "file": "evidence/repro.md",
+      "sha256": "42b80205c6b446f40d7461348f0906d36ae8e2f6ffbbbed3e8fbfb48f7694034"
+    },
+    {
+      "file": "evidence/serial-excerpt.txt",
+      "sha256": "27ee895f06cdc0013058cdb4e7698dc6c173b94f95d28e3801785f04a8aa1d1a"
+    },
+    {
+      "file": "evidence/session-summary.txt",
+      "sha256": "b96246ad669b7d350712d18e2aee7b8a72729c486548ae4261cee5afa668978f"
+    }
+  ],
+  "notes": [
+    "Read-only review; PR left OPEN, no push, no upstream changes.",
+    "Reported app size 4123707 B differs by 232 B from the PR body's 4123475 B; same ESPHome 2026.12.2/IDF 5.5.6 toolchain.",
+    "Runtime-generated Sendspin PSK/client_id omitted from public serial excerpt."
+  ]
+}
