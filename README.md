@@ -233,6 +233,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 链接 |
 | --- | --- | --- | --- | --- |
+| 2026-12-25 | nuxt-m5-docs | 文档 Skill 自动刷新 | PASS（虚拟机与 Hub 回读） | [查看](records/nuxt-m5-docs/2026-11-18-documentation-skill-refresh/followups/2026-12-25-assistant-local-refresh/) |
 | 2026-12-23 | M5GFX | #476 0.3.2 版本号 bump（develop 目标） | `PASS`（code-level verification + host-level test：四处版本字段一致，最小 sketch 构建通过、CI 37/37；硬件/虚拟设备与 tag/registry NOT RUN） | [查看](records/m5gfx/2026-12-23-pr476-version-bump-032/) |
 | 2026-12-23 | ESP Emulator | #487 Cardputer and Cardputer-ADV shared SPI3 with SD attached | `PARTIAL` (native repair validated on both boards) | [Record](records/m5stack-esp-emulator/2026-12-23-issue487-cardputer-spi3-sd/README.md) |
 | 2026-12-18 | nuxt-m5-docs | 文档 Skill 自动刷新 | PASS（虚拟机与 Hub 回读） | [查看](records/nuxt-m5-docs/2026-11-18-documentation-skill-refresh/followups/2026-12-18-assistant-local-refresh/) |
