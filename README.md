@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [ESP Emulator 模拟器 Pages 更新和浏览器回归](records/m5stack-esp-emulator/2026-12-25-pages-refresh/README.md)
 - [虚拟设备截图和串口记录的联合复核](records/firmware-review-service/2026-12-25-dsh-agent-evidence/README.md)
 - [模拟器画面中的故障提示与操作标签](records/firmware-review-service/2026-12-25-frame-classification/README.md)
 - [公开产品文档检索的六种策略对照](records/m5stack-knowledge-base/2026-12-24-retrieval-panel/README.md)
