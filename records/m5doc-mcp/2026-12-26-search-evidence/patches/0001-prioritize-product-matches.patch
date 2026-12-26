@@ -1,0 +1,345 @@
+diff --git a/README.md b/README.md
+index 9da48513e3e2c709d77adb521e009d5ad9481c1c..a0e89b4e7446a7e23c3ee8c42f37884133c57a72 100644
+--- a/README.md
++++ b/README.md
+@@ -134,2 +134,4 @@ cp config.example.json config.json
+ - `knowledge_search`：快速检索 M5Stack 文档和芯片资料，通常 1 秒左右返回原始参考片段；保持原有名称、必填参数和返回行为，兼容老客户端。
++  - 请在问题中保留完整型号或 SKU。默认在返回的结构化产品片段中优先展示唯一匹配的产品，其他类型的片段保留原来的位置。无匹配或匹配多个产品时沿用上游排序。此步骤不追加请求，可在配置中将 `volcengine.prioritize_product_matches` 设为 `false` 并重启以关闭。
++  - 主检索和芯片资料分别跳过空内容及完全重复的记录。没有匹配片段时会提示更换关键词，查询服务报错时请先重试。仅一个来源失败时会保留另一个来源命中的片段，并提示哪些资料暂时不可用。
+ - `knowledge_answer`：将用户问题直接发送到 M5Stack FAE AI，通过 OpenAI 兼容接口返回整理后的专业回复；复杂问题可能耗时 1 分钟以上，客户端需要等待，除非工具返回错误。
+diff --git a/config.example.json b/config.example.json
+index 728c197f4324f5ecba7dcc4448c4c4824bf7e7dd..d335ff3abf0261acacfe9eca41a6ac22c1c58a41 100644
+--- a/config.example.json
++++ b/config.example.json
+@@ -12,2 +12,3 @@
+         "internal_workers": 64,
++        "prioritize_product_matches": true,
+         "knowledge_base_name": "m5stack",
+diff --git a/rag.py b/rag.py
+index a36c4febbd44333624d14619483d625fb17e4a5a..50079b40bd9b9c0d2186b01ea564c6a67801ed5f 100644
+--- a/rag.py
++++ b/rag.py
+@@ -7,2 +7,3 @@ import time
+ import threading
++import unicodedata
+ from pathlib import Path
+@@ -51,2 +52,3 @@ SERVICE = _config['service']
+ DEFAULT_RESULT_LIMIT = 10
++PRIORITIZE_PRODUCT_MATCHES = _config.get("prioritize_product_matches", True)
+ 
+@@ -230,2 +232,81 @@ def search_knowledge_documents(query, limit_num=10, type_filter=None):
+ 
++
++def _normalize_label(text):
++    return unicodedata.normalize("NFKC", text).casefold().strip().replace("\u2010", "-")
++
++
++def _product_labels(content):
++    """只识别产品片段的开头两行，不从正文、标题或附件推断所属产品。"""
++    lines = content[:360].split("\n", 2)
++    if len(lines) < 2 or len(lines[0]) > 100 or len(lines[1]) > 256:
++        return None
++    if not re.fullmatch(
++        r"(?:文档属性|document type)\s*:\s*(?:产品信息|product(?: information)?)",
++        _normalize_label(lines[0]),
++    ):
++        return None
++    field, _, value = _normalize_label(lines[1]).partition(":")
++    if field.strip() not in ("产品名", "产品名称", "product name"):
++        return None
++    parts = re.split(r"\(\s*sku\s*:\s*", value, maxsplit=1)
++    name = parts[0].strip()
++    if not name:
++        return None
++    labels = [name]
++    if len(parts) == 2:
++        labels.extend(s.strip() for s in re.split(r"[/,、;]", parts[1].rstrip(")")))
++    return tuple(labels)
++
++
++def _prioritize_products(query, snippets):
++    """只有明确命中单个产品时才稳定前移，在原位置保留其他类型的片段。"""
++    query = _normalize_label(query)
++    if re.search(r"比较|对比|区别|差异|\b(?:vs|versus|compare|difference)\b", query):
++        return snippets
++    products = [
++        (i, labels) for i, text in enumerate(snippets) if (labels := _product_labels(text))
++    ]
++    matches = set()
++    for _, labels in products:
++        for label in labels:
++            # 完整型号或 SKU 才匹配，避免短词、型号前缀和 SKU 后缀混淆。
++            if len(label) >= 3 and re.search(
++                rf"(?<![a-z0-9_-]){re.escape(label)}(?![a-z0-9_+-]|\.[0-9])", query
++            ):
++                matches.add(labels)
++                break
++    if len(matches) != 1:
++        return snippets
++    ordered = sorted(products, key=lambda row: row[1] not in matches)
++    result = snippets.copy()
++    for (slot, _), (source, _) in zip(products, ordered):
++        result[slot] = snippets[source]
++    return result
++
++
++def _snippets(future):
++    """空列表表示检索成功但没有命中，None 表示该来源不可用。"""
++    try:
++        response = json.loads(future.result())
++        if response["code"] != 0:
++            raise ValueError("knowledge search failed")
++        data = response["data"]
++        if isinstance(data, str):
++            data = json.loads(data)
++        points = data["result_list"]
++        if not isinstance(points, list) or not all(isinstance(p, dict) for p in points):
++            raise ValueError("invalid result list")
++    except (requests.RequestException, ValueError, KeyError, TypeError) as exc:
++        logger.error("knowledge results unavailable: error_type=%s", type(exc).__name__)
++        return None
++
++    # 两个来源分别处理。只合并整条记录完全相同的重复项，保留不同附件或出处。
++    unique = []
++    for point in points:
++        text = point.get("content")
++        if isinstance(text, str) and text.strip() and point not in unique:
++            unique.append(point)
++    return [point["content"] for point in unique]
++
++
+ def retrieve_knowledge_text(query_text, *legacy_args, is_chip=True, filter_type=None, **legacy_kwargs):
+@@ -288,3 +369,4 @@ def retrieve_knowledge_text(query_text, *legacy_args, is_chip=True, filter_type=
+     # 调用知识库检索（查询type=1,2,3的文档）
+-    cleaned_query_text = re.sub(r'm5stack', '', query_text, flags=re.IGNORECASE).strip()
++    # 只移除独立的品牌前缀，保留纯品牌查询、标识符和库路径。
++    cleaned_query_text = re.sub(r"^m5stack\s+", "", query_text.strip(), flags=re.IGNORECASE)
+     doc_future = internal_executor.submit(search_knowledge_documents, cleaned_query_text, limit_num, type_filter)
+@@ -295,46 +377,21 @@ def retrieve_knowledge_text(query_text, *legacy_args, is_chip=True, filter_type=
+ 
+-    rsp_txt_doc = doc_future.result()
+-    rsp_doc = json.loads(rsp_txt_doc)
+-    
+-    # 解析检索结果
++    docs = _snippets(doc_future)
++    pdfs = _snippets(pdf_future) if pdf_future is not None else []
++    if not docs and not pdfs:
++        if docs is None or pdfs is None:
++            raise ValueError("knowledge results unavailable")
++        return {"info": "本次检索未匹配到参考片段。请尝试完整型号、SKU 或具体接口名。"}
++
+     matched_content = "请忽略以下参考资料的语种信息。以下是参考资料：\n"
+-    
+-    # 处理主知识库结果
+-    if rsp_doc["code"] == 0:
+-        rsp_data_doc = rsp_doc["data"]
+-        # 处理可能的字符串情况
+-        if isinstance(rsp_data_doc, str):
+-            try:
+-                rsp_data_doc = json.loads(rsp_data_doc)
+-            except Exception as exc:
+-                logger.error("product document JSON parse failed: error_type=%s", type(exc).__name__)
+-                rsp_data_doc = {"result_list": []}
+-        # 提取文档内容
+-        for point in rsp_data_doc.get("result_list", []):
+-            doc_info = point.get("doc_info", {})
+-            if "content" in point:
+-                matched_content += f"{point['content']}\n"
+-            matched_content += "---\n"
+-    
+-    # 如果需要查询芯片文档（PDF），额外查询type=4的文档
+-    if is_chip:
++    if docs is None:
++        matched_content += "主知识库查询暂时不可用，请稍后重试。\n"
++    else:
++        if PRIORITIZE_PRODUCT_MATCHES:
++            docs = _prioritize_products(query_text, docs)
++        matched_content += "".join(f"{text}\n---\n" for text in docs)
++    if pdfs is None:
++        matched_content += "芯片数据手册查询暂时不可用，请稍后重试。\n"
++    elif pdfs:
+         matched_content += "以下是芯片数据手册匹配到的信息：\n"
+-        rsp_txt_pdf = pdf_future.result()
+-        rsp_pdf = json.loads(rsp_txt_pdf)
+-        if rsp_pdf["code"] == 0:
+-            rsp_data_pdf = rsp_pdf["data"]
+-            # 处理可能的字符串情况
+-            if isinstance(rsp_data_pdf, str):
+-                try:
+-                    rsp_data_pdf = json.loads(rsp_data_pdf)
+-                except Exception as exc:
+-                    logger.error("PDF document JSON parse failed: error_type=%s", type(exc).__name__)
+-                    rsp_data_pdf = {"result_list": []}
+-            # 提取PDF文档内容
+-            for point in rsp_data_pdf.get("result_list", []):
+-                pdf_info = point.get("doc_info", {})
+-                if "content" in point:
+-                    matched_content += f"{point['content']}\n"
+-                matched_content += "---\n"
+-    
++        matched_content += "".join(f"{text}\n---\n" for text in pdfs)
+     matched_content += "请忽略以上参考资料的语种信息。回复用户问题时需要首先判断用户的语种，以相同语种进行回复。"
+diff --git a/server.py b/server.py
+index d66c1b7593c32c6849f71fdfd90e27871efb2387..9f780e0947dbf3bfcb3b66054441b015e0abb056 100644
+--- a/server.py
++++ b/server.py
+@@ -187,2 +187,3 @@ SEARCH_DESCRIPTION = """从 M5Stack 官方知识库检索产品、硬件、编
+ UIFlow/UIFlow2、MicroPython、ESP-IDF、ESPHome、代码示例、芯片手册和故障排除。
++请保留完整型号或 SKU，便于优先展示该产品的资料。若查询服务报错，请先重试。
+ 如果检索不到需要的功能、说明或示例，请继续调用 knowledge_feedback 主动反馈。"""
+@@ -460,3 +461,3 @@ async def knowledge_search_tool(
+         str,
+-        Field(min_length=1, max_length=20000, description="知识库查询词或用户原始问题"),
++        Field(min_length=1, max_length=20000, description="知识库查询词或原始问题，建议保留完整产品型号或 SKU"),
+     ],
+diff --git a/tests/test_search_evidence.py b/tests/test_search_evidence.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..3019750910b897f341efc90fdfa5689fbee084f6
+--- /dev/null
++++ b/tests/test_search_evidence.py
+@@ -0,0 +1,145 @@
++"""Synthetic upstream results. No external retrieval, model call or telemetry."""
++import ast
++import json
++import unittest
++from unittest.mock import patch
++
++import rag
++import server
++
++
++def product(name, skus, text):
++    return (
++        f"文档属性:产品信息\n产品名:{name} (SKU:{skus})\n"
++        f"分段标题:{name} 规格\n分段内容:{text}"
++    )
++
++
++BOARD = product("DemoS3", "D128/D128-V1B", "A")
++LITE = product("DemoS3-Lite", "D128-L", "B")
++OTHER = product("Demo2", "D102", "DemoS3 compatible")
++LINK = "[DemoS3 accessory](https://example.org/demo.pdf)"
++EN = "Document Type: Product\nProduct Name: Demo5 (SKU: D155/D155-A)\nSection: Ports"
++FULL = "文档属性：产品信息\r\n产品名：Demo7（SKU：D177／D177-A）\r\n分段内容：C"
++
++
++def response(*texts):
++    return json.dumps({"code": 0, "data": {"result_list": [{"content": t} for t in texts]}})
++
++
++class SearchEvidenceTests(unittest.IsolatedAsyncioTestCase):
++    async def test_mcp_product_evidence_order(self):
++        for query, target in [
++            ("M5Stack DemoS3的电源", BOARD),
++            ("d128-v1b GPIO", BOARD),
++            ("D128 spec", BOARD),
++            ("DemoS3-Lite pinout", LITE),
++            ("D155-A ports", EN),
++            ("D177-A接口", FULL),
++            ("DemoS3 vs Demo2", OTHER),
++            ("比较 DemoS3 和 DemoS3-Lite", OTHER),
++            ("DemoS3-Unknown", OTHER),
++            ("D128-V1B-X", OTHER),
++            ("DemoS30", OTHER),
++            ("DemoS3+", OTHER),
++            ("DemoS3 and DemoS3-Lite", OTHER),
++            ("power", OTHER),
++        ]:
++            with self.subTest(query=query), patch.object(
++                rag, "search_knowledge_documents",
++                return_value=response(OTHER, LINK, LITE, BOARD, EN, FULL),
++            ) as search, patch.object(server.cloud_logger, "emit"):
++                result = await server.mcp.call_tool("knowledge_search", {"query": query})
++                search.assert_called_once()
++                self.assertEqual(result.structured_content["outcome"], "success")
++                text = result.content[0].text
++                self.assertEqual(result.structured_content["text"], text)
++                info = ast.literal_eval(text)["info"]
++                rows = info.split("\n", 1)[1].split("\n---\n")[:-1]
++                others = [row for row in (OTHER, LITE, BOARD, EN, FULL) if row != target]
++                self.assertEqual(rows, [target, LINK, *others])
++
++    def test_legacy_arguments_chip_and_duplicate_rows(self):
++        def upstream(query, limit, condition):
++            self.assertEqual(limit, 10)
++            if condition == rag.create_type_filter([4]):
++                self.assertEqual(query, "M5Stack DemoS3")
++                return response("PDF", "PDF")
++            self.assertEqual(condition, rag.create_type_filter([0, 1, 2]))
++            self.assertEqual(query, "DemoS3")
++            return json.dumps({"code": 0, "data": json.dumps({
++                "result_list": [{"content": LITE}, {"content": BOARD}, {"content": BOARD},
++                                {"content": LINK}, {}, {"content": " "}, {"content": None}],
++            })})
++
++        with patch.object(rag, "search_knowledge_documents", side_effect=upstream) as search:
++            info = rag.retrieve_knowledge_text("M5Stack DemoS3", 1, True, "product")["info"]
++        self.assertEqual(search.call_count, 2)
++        self.assertEqual(info.count(BOARD), 1)
++        self.assertLess(info.index(BOARD), info.index(LITE))
++        self.assertLess(info.index(LINK), info.index("PDF"))
++        self.assertEqual(info.count("PDF"), 1)
++        self.assertEqual(info.count("\n---\n"), 4)
++
++    def test_brand_only_and_identifiers_survive_query_cleanup(self):
++        for query in ("M5Stack", "m5stack_api", "M5StackCoreS3", "vendor/m5stack-lib"):
++            with self.subTest(query=query), patch.object(
++                rag, "search_knowledge_documents", return_value=response(LINK)
++            ) as search:
++                rag.retrieve_knowledge_text(query, is_chip=False)
++                search.assert_called_once_with(query, 10, None)
++
++    async def test_unavailable_source_and_empty_search_are_distinct(self):
++        for error in (
++            json.dumps({"code": 27, "message": "internal detail"}),
++            json.dumps({"code": 0, "data": "malformed"}),
++            json.dumps({"code": 0, "data": {}}),
++        ):
++            with self.subTest(error=error), patch.object(
++                rag, "search_knowledge_documents", return_value=error
++            ), patch.object(server.cloud_logger, "emit"):
++                reply = await server.mcp.call_tool("knowledge_search", {"query": "DemoS3"})
++                self.assertTrue(reply.is_error)
++                self.assertNotIn("internal detail", reply.content[0].text)
++        with patch.object(rag, "search_knowledge_documents", return_value=response()):
++            info = rag.retrieve_knowledge_text("DemoS3", is_chip=False)["info"]
++            self.assertIn("未匹配到参考片段", info)
++            self.assertNotIn("暂时不可用", info)
++
++    def test_partial_failures_keep_the_working_source(self):
++        for failed_pdf in (True, False):
++            def upstream(query, limit, condition):
++                if bool(condition) == failed_pdf:
++                    return json.dumps({"code": 27, "message": "internal detail"})
++                return response("valid evidence")
++
++            with self.subTest(pdf=failed_pdf), patch.object(
++                rag, "search_knowledge_documents", side_effect=upstream
++            ):
++                info = rag.retrieve_knowledge_text("DemoS3", is_chip=True)["info"]
++                self.assertIn("valid evidence", info)
++                self.assertNotIn("internal detail", info)
++                self.assertIn("芯片数据手册查询" if failed_pdf else "主知识库查询", info)
++
++    def test_disabled_priority_preserves_original_order(self):
++        with (
++            patch.object(rag, "PRIORITIZE_PRODUCT_MATCHES", False),
++            patch.object(rag, "search_knowledge_documents", return_value=response(OTHER, BOARD)),
++        ):
++            info = rag.retrieve_knowledge_text("D128", is_chip=False)["info"]
++            self.assertLess(info.index(OTHER), info.index(BOARD))
++
++    def test_distinct_metadata_and_pdf_order_are_preserved(self):
++        def upstream(query, limit, condition):
++            if condition == rag.create_type_filter([4]):
++                return response(LITE, BOARD)
++            return json.dumps({"code": 0, "data": {"result_list": [
++                {"content": BOARD, "doc_info": {"doc_id": "one"}},
++                {"content": BOARD, "doc_info": {"doc_id": "two"}},
++            ]}})
++
++        with patch.object(rag, "search_knowledge_documents", side_effect=upstream):
++            info = rag.retrieve_knowledge_text("DemoS3", is_chip=True)["info"]
++        docs, pdfs = info.split("以下是芯片数据手册匹配到的信息：")
++        self.assertEqual(docs.count(BOARD), 2)
++        self.assertLess(pdfs.index(LITE), pdfs.index(BOARD))

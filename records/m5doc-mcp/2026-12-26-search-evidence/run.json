@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-26",
+  "kind": "code_change",
+  "overall_status": "PASS",
+  "title": "m5doc_mcp 产品片段排序与来源状态的合成回放",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "https://github.com/yuyun2000/m5doc_mcp",
+    "base_commit": "4889e0d286ef637eb6541773e1cf18c3b55599c8",
+    "candidate_commit": "9c25d80cd94103494fda1103f3a5ac012976c4ef",
+    "patch": "patches/0001-prioritize-product-matches.patch"
+  },
+  "hardware": {},
+  "firmware": {},
+  "execution": {
+    "environment": "macOS 26.5.1 arm64, Python 3.12.14, Git 2.55.0, uv 0.12.13",
+    "packages": {
+      "mcp": "2.0.0",
+      "volcengine": "1.0.123",
+      "requests": "2.34.2",
+      "uvicorn": "0.58.0"
+    },
+    "protocol": "MCP 2025-11-25, HTTP loopback",
+    "validation": "hardware validation",
+    "scope": "Host-side Python application and synthetic upstream. No embedded device or production service.",
+    "task_id": "",
+    "session_id": "",
+    "started_utc": "2026-12-26T06:33:15.543753+00:00",
+    "completed_utc": "2026-12-26T06:33:20.000256+00:00",
+    "command": "python -B code/replay.py SOURCE_REPOSITORY_DIRECTORY",
+    "inputs": "Synthetic fixture and checked-in configuration template only"
+  },
+  "checks": [
+    [
+      "build",
+      "PASS",
+      "Both versions compiled six modules. Unit tests passed 25/25 and 32/32."
+    ],
+    [
+      "transport",
+      "PASS",
+      "19 comparison calls and 20 upstream requests per version plus 4 independent calls and 6 requests."
+    ],
+    [
+      "device_response",
+      "PASS",
+      "Health, tool list, document and PDF filters, and structured and text fields matched."
+    ],
+    [
+      "baseline_behavior",
+      "FAIL",
+      "Top position 0/6, identifiers preserved 0/4, no explicit source warnings."
+    ],
+    [
+      "data_behavior",
+      "PASS",
+      "Candidate top position 6/6, controls stable 8/8, identifiers preserved 4/4, attachments retained in slot two 19/19."
+    ],
+    [
+      "source_status",
+      "PASS",
+      "Candidate distinguished empty, unavailable, and both partial cases."
+    ],
+    [
+      "patch",
+      "PASS",
+      "git apply --check succeeded. Five patched file hashes matched the candidate commit."
+    ],
+    [
+      "visual_or_physical",
+      "NOT RUN",
+      "No board, firmware or peripheral involved."
+    ],
+    [
+      "live_retrieval",
+      "NOT RUN",
+      "Real-world recall, answer accuracy and latency outside fixture scope."
+    ],
+    [
+      "delivery",
+      "PARTIAL",
+      "Patch and replay included. Merge and deployment unverified."
+    ]
+  ],
+  "evidence": [
+    "evidence/replay-summary.json"
+  ],
+  "artifacts": [
+    {
+      "path": "code/replay.py",
+      "bytes": 11062,
+      "sha256": "e02d07bdb829279a1608e22dc65a642d4b81d750375fc230d5e5002d025c130d"
+    },
+    {
+      "path": "code/requirements.txt",
+      "bytes": 775,
+      "sha256": "4c7ffadb94bf07684482b7c15bbede10dcdfb3c2b44d756504d2c29ec22b4bff"
+    },
+    {
+      "path": "patches/0001-prioritize-product-matches.patch",
+      "bytes": 17355,
+      "sha256": "bece367494342c5d244529259e4e2f0c906ed575c5fe7ec5da3587a8fbcb1c97"
+    },
+    {
+      "path": "evidence/replay-summary.json",
+      "bytes": 2743,
+      "sha256": "d1444a722ec674d5989e9186bf4a4f00b306e97cb88a3b6f2f2b0afa31371153"
+    }
+  ],
+  "notes": [
+    "The overall status describes the candidate on synthetic inputs only.",
+    "The initial combined test harness reused one SDK session manager and failed. Final HTTP replays isolate application lifetimes.",
+    "No external scheduling or device session was required."
+  ]
+}
