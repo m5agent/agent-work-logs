@@ -14,3 +14,7 @@
 - [修复、复现及未覆盖项](report.md)
 - [固件和检查清单](run.json) · [原生会话摘要](evidence/native-summary.json)
 - [控制器数据](evidence/controller-summary.json) · [UART 脚本](evidence/uart.script) · [四组 Hello 对照](evidence/hello-summary.json)
+
+## 交付与完整回归
+
+[运行时 #85](https://github.com/m5agent/esp32sim/pull/85) 和 [平台 #498](https://github.com/m5agent/m5stack-esp-emulator/pull/498) 已合入。平台锁的标签已从远端重新拉取，解析到上述受测提交，原服务补丁可以直接应用。Rust release 测试通过 2,439 项，按仓库约定过滤 38 项外部输入测试。WASM 首次缺少指定的 MicroPython 镜像，按仓库脚本校验镜像后重跑 13 个示例均通过。两个目标应用的验证仍仅限原生服务。详见[交付与 CI 结果](evidence/delivery-summary.json)。
