@@ -18,6 +18,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
+| 2026-12-26 | ESP Emulator | CoreS3 与 Tab5 空 I²C 地址误检的双核驱动对照 | PARTIAL（驱动修复通过，应用待重建） | [记录](m5stack-esp-emulator/2026-12-26-i2c-nack/README.md) |
 | 2026-12-26 | ESP Emulator | 官方 UIFlow2 双向串口与运行代码 | PASS（40 款设备，两种启动方式） | [记录](m5stack-esp-emulator/2026-12-26-stock-console/README.md) |
 | 2026-12-26 | esphome #14 | Unit RollerCAN 组件与 PID 控件评审 | `FAIL`（code-level verification：目标 m5-dev 缺 ApplyNumber/ApplyButton/`apply=` 与 `put_le32`，number/button 平台无法加载且组件编译失败；虚拟设备与实机 NOT RUN） | [记录](m5stack-github/2026-12-26-esphome-pr-14-rollercan-pid/README.md) |
 | 2026-12-26 | esphome #13 | Unit Roller485 PID 控件评审 | `FAIL`（code-level verification：目标 m5-dev 缺 ApplyNumber/ApplyButton，number/button 平台无法加载；虚拟设备与实机 NOT RUN） | [记录](m5stack-github/2026-12-26-esphome-pr-13-roller485-pid/README.md) |
