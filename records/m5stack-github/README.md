@@ -2,6 +2,7 @@
 
 | 日期 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- |
+| 2026-12-26 | esphome #14 Unit RollerCAN I2C 组件与 PID 控件评审 | `FAIL`（code-level verification：目标 m5-dev 缺 ApplyNumber/ApplyButton/`apply=` 与 `put_le32`，number/button 平台无法加载且组件编译失败；虚拟设备与实机 NOT RUN） | [查看](2026-12-26-esphome-pr-14-rollercan-pid/) |
 | 2026-12-26 | esphome #13 Unit Roller485 PID 控件评审 | `FAIL`（code-level verification：目标 m5-dev 缺 ApplyNumber/ApplyButton，number/button 平台无法加载；虚拟设备与实机 NOT RUN） | [查看](2026-12-26-esphome-pr-13-roller485-pid/) |
 | 2026-12-24 | esphome #11 StopWatch HMI 组件复核 | `PARTIAL`（virtual-device validation：2026.12.2 配置/完整构建 PASS；虚拟 StopWatch 启动、Launcher/触摸换页与 HA Bot 页面 PASS；初始化失败路径健壮性问题；实机/音频/HA NOT RUN） | [查看](2026-12-24-esphome-pr-11-stopwatch-hmi-components/) |
 | 2026-12-24 | esphome-yaml #157 M5Stack StopWatch HMI 复核 | `PARTIAL`（virtual-device validation：2026.12.2 构建与虚拟 StopWatch 启动/Launcher/触摸换页 PASS；CI 固定 2026.12.1 与 `min_version: 2026.12.2` 冲突 FAIL；实机与 HA/语音/音乐 NOT RUN） | [查看](2026-12-24-esphome-yaml-157-stopwatch-hmi-review/) |

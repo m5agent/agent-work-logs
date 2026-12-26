@@ -1,0 +1,23 @@
+GitHub Actions run: https://github.com/m5stack/esphome/actions/runs/51914279917
+PR: https://github.com/m5stack/esphome/pull/14
+Observed 2026-12-26 after PR opened.
+
+Failing checks relevant to the component:
+- Build PR branch for memory impact (job 160506755694): fail
+- Test components batch (m5_unit_rollercan) (job 160506755759): fail
+- Run C++ unit tests (job 160506755730): fail
+- Run script/clang-tidy for ESP32 IDF (job 160506755757): fail
+- Run script/ci-custom (job 160506755544): fail
+- Check lint and formatting (job 160506755530): fail
+- Check pylint (job 160506755585): fail
+
+Passing related checks at observation time:
+- Build target branch for memory impact: pass
+- Check import esphome.__main__ time: pass
+- Multiple clang-tidy targets (ESP32 S3, Arduino, C6, P4, ESP8266, RP2, ZEPHYR, LibreTiny): pass
+- Note: some unrelated checks (External component comment, label) fail for workflow/secrets
+  reasons on fork PRs; those are not attributed to the component.
+
+Local reproduction in evidence/local-repro.txt nails the two root causes:
+- Python platform imports fail with missing number.ApplyNumber / button.ApplyButton.
+- C++ compile fails with undeclared put_le32 in m5_unit_rollercan.cpp:307,321-323.

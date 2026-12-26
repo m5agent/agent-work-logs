@@ -1,0 +1,69 @@
+Environment:
+- checkout: m5stack/esphome PR #14 head de2b39d3bece9d0399162826ead05eac9673bb0b
+- base: m5-dev e373ddcfe19e00bdc3915162489988971fc1f1ae (ESPHome 2026.11.0-dev)
+- python: 3.12 venv with repository requirements
+- target: m5stack-cores3, esp32-idf
+
+1) PID number YAML (hub + number.speed_kp):
+$ python -m esphome config pid-number.yaml
+INFO ESPHome 2026.11.0-dev
+INFO Reading configuration ...
+ERROR Unable to load component m5_unit_rollercan.number:
+  File "esphome/components/m5_unit_rollercan/number/__init__.py", line 55, in <module>
+    number.ApplyNumber,
+AttributeError: module 'esphome.components.number' has no attribute 'ApplyNumber'
+Failed config
+
+Platform not found: 'number.m5_unit_rollercan'
+EXIT=2
+
+2) restore_pid button YAML (hub + button.restore_pid):
+$ python -m esphome config pid-button.yaml
+ERROR Unable to load component m5_unit_rollercan.button:
+  File "esphome/components/m5_unit_rollercan/button/__init__.py", line 23, in <module>
+    button.ApplyButton, icon="mdi:restore", entity_category=ENTITY_CATEGORY_CONFIG
+AttributeError: module 'esphome.components.button' has no attribute 'ApplyButton'
+Failed config
+
+Platform not found: 'button.m5_unit_rollercan'
+EXIT=2
+
+3) Host C++ unit test runner on unmodified PR:
+$ script/cpp_unit_test.py m5_unit_rollercan
+ERROR Unable to load component m5_unit_rollercan.number:
+AttributeError: module 'esphome.components.number' has no attribute 'ApplyNumber'
+Error compiling unit tests for m5_unit_rollercan, number.m5_unit_rollercan, ...:
+'NoneType' object has no attribute 'to_code'
+EXIT=1
+
+4) Component build test:
+$ script/test_build_components.py -c m5_unit_rollercan -t esp32-idf
+FAILED [m5_unit_rollercan] [test-pid-only] [esp32-idf] (exit 2; same ApplyNumber config failure)
+FAILED total; build never reached C++ compilation due to config failure.
+
+5) Probe firmware compile without number/button platforms (hub + 6 sensors +
+   status/pid_result text sensors + two switches + mode select + RGB light):
+$ python -m esphome compile rollercan-probe.yaml
+/.../m5_unit_rollercan.cpp:307:3: error: 'put_le32' was not declared in this scope
+  307 |   put_le32(data + (reg - base), static_cast<uint32_t>(raw));
+      |   ^~~~~~~~
+/.../m5_unit_rollercan.cpp:321:5: error: 'put_le32' was not declared in this scope
+  321 |     put_le32(data, 1500000);
+      |     ^~~~~~~~
+/.../m5_unit_rollercan.cpp:322:5: error: 'put_le32' was not declared in this scope
+/.../m5_unit_rollercan.cpp:323:5: error: 'put_le32' was not declared in this scope
+ERROR ninja all size failed with exit code 1
+
+6) Base API check:
+- number.ApplyNumber: absent in esphome/components/number/__init__.py
+- button.ApplyButton: absent in esphome/components/button/__init__.py
+- esphome/core/entity_helpers.py:483 SubEntities.__call__(self, key, setter, *args, **kwargs)
+  (no generic apply= forwarding; number.new_number / button.new_button do not accept apply=)
+- esphome/core/helpers.h has encode_value_le() at line 1039 but no put_le32()
+- PR references: number/__init__.py:55 (ApplyNumber), :95 (apply=), button/__init__.py:23
+  (ApplyButton), :39 (apply=), m5_unit_rollercan.cpp:307,321-323 (put_le32)
+
+7) Device Service profile check (live GET /api/v1/devices and /api/v1/units):
+- cores3 profile present; units catalog includes rollercan (U188, I2C 0x64,
+  model_status=implemented, model_completeness=partial).
+- No device session created: probe image could not be compiled (step 5).

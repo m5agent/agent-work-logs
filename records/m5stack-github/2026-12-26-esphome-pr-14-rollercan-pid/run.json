@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-26",
+  "kind": "pr_review",
+  "overall_status": "FAIL",
+  "title": "m5stack/esphome #14 Unit RollerCAN I2C component with PID controls review",
+  "source": {
+    "issue": "",
+    "pull_request": "https://github.com/m5stack/esphome/pull/14",
+    "repository": "m5stack/esphome",
+    "base_commit": "e373ddcfe19e00bdc3915162489988971fc1f1ae",
+    "head_commit": "de2b39d3bece9d0399162826ead05eac9673bb0b",
+    "base_branch": "m5-dev",
+    "author": "allen1279960730",
+    "state": "open"
+  },
+  "hardware": {},
+  "firmware": {
+    "component": "m5_unit_rollercan",
+    "build_target": "esp32-idf",
+    "esphome_base_version": "2026.11.0-dev"
+  },
+  "execution": {
+    "environment": "ESPHome 2026.11.0-dev from PR checkout, Python 3.12 venv; local config validation, host test runner, component build test and esp32-idf probe compile; GitHub Actions run 51914279917",
+    "task_id": "",
+    "session_id": ""
+  },
+  "checks": [
+    {
+      "name": "base_api_check",
+      "status": "PASS",
+      "evidence": "evidence/local-repro.txt",
+      "detail": "m5-dev base lacks number.ApplyNumber and button.ApplyButton; SubEntities/new_number/new_button reject apply=; helpers.h lacks put_le32"
+    },
+    {
+      "name": "pid_number_config_validation",
+      "status": "FAIL",
+      "evidence": "evidence/local-repro.txt",
+      "detail": "AttributeError: module 'esphome.components.number' has no attribute 'ApplyNumber'; Platform not found: 'number.m5_unit_rollercan'"
+    },
+    {
+      "name": "restore_pid_button_config_validation",
+      "status": "FAIL",
+      "evidence": "evidence/local-repro.txt",
+      "detail": "AttributeError: module 'esphome.components.button' has no attribute 'ApplyButton'; Platform not found: 'button.m5_unit_rollercan'"
+    },
+    {
+      "name": "cpp_unit_tests_runner",
+      "status": "FAIL",
+      "evidence": "evidence/local-repro.txt",
+      "detail": "script/cpp_unit_test.py fails during platform load with ApplyNumber AttributeError before compiling C++"
+    },
+    {
+      "name": "component_build_esp32_idf",
+      "status": "FAIL",
+      "evidence": "evidence/local-repro.txt",
+      "detail": "test-pid-only config fails with exit 2 at ApplyNumber/Platform not found; minimal probe without number/button fails compiling m5_unit_rollercan.cpp with undeclared put_le32"
+    },
+    {
+      "name": "probe_compile_esp32_idf",
+      "status": "FAIL",
+      "evidence": "evidence/local-repro.txt",
+      "detail": "CoreS3 esp32-idf probe compile: error 'put_le32' was not declared in this scope at m5_unit_rollercan.cpp:307,321-323"
+    },
+    {
+      "name": "ci_checks",
+      "status": "FAIL",
+      "evidence": "evidence/ci-failures.txt",
+      "detail": "Actions run 51914279917: memory impact, components batch m5_unit_rollercan, C++ unit tests, clang-tidy ESP32 IDF, ci-custom, lint/format and pylint failed; some other checks unrelated workflow failures not attributed"
+    },
+    {
+      "name": "vendor_protocol_static_check",
+      "status": "PASS",
+      "detail": "Register map, endianness and PID Kp/Ki/Kd scaling checked against M5Unit-RollerCAN-Internal-FW V3/V4 sources and V3.1 I2C protocol doc plus M5Unit-Roller library; runtime not verified"
+    },
+    {
+      "name": "virtual_device_validation",
+      "status": "NOT RUN",
+      "detail": "Device Service live catalog has rollercan (U188, I2C 0x64, model implemented/partial), but probe firmware failed to compile so no session/image could be created"
+    },
+    {
+      "name": "hardware_validation",
+      "status": "NOT RUN",
+      "detail": "No physical Unit RollerCAN on this host"
+    }
+  ],
+  "evidence": [
+    "evidence/ci-failures.txt",
+    "evidence/local-repro.txt"
+  ],
+  "notes": [
+    "Blocking defect 1: PR #14 at de2b39d3 uses number.ApplyNumber, button.ApplyButton and apply= sub-entity syntax absent from target m5-dev base e373ddc.",
+    "Blocking defect 2: m5_unit_rollercan.cpp uses put_le32, which is absent from target base esphome/core/helpers.h (only encode_value_le exists).",
+    "PR body reports testing with ESPHome 2026.12.1, while this repository base reports 2026.11.0-dev.",
+    "Suggested fix: use local C++ subclasses for PID numbers and restore button with target sub_numbers/sub_buttons signatures; replace put_le32 with base-compatible little-endian writes; rerun tests/builds on m5-dev."
+  ]
+}
