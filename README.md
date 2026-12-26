@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [m5stack/esphome #13 Unit Roller485 PID 控件评审（目标分支缺 ApplyNumber/ApplyButton，配置校验与组件构建阻塞）](records/m5stack-github/2026-12-26-esphome-pr-13-roller485-pid/README.md)
 - [m5doc_mcp 产品检索排序、标识符与来源异常回放](records/m5doc-mcp/2026-12-26-search-evidence/README.md)
 - [ESP Emulator 模拟器 Pages 更新和浏览器回归](records/m5stack-esp-emulator/2026-12-25-pages-refresh/README.md)
 - [虚拟设备截图和串口记录的联合复核](records/firmware-review-service/2026-12-25-dsh-agent-evidence/README.md)
