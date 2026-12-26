@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-26",
+  "kind": "issue",
+  "overall_status": "PASS",
+  "title": "M5Tab5-UserDemo #25 Tab5 build configuration reproduction",
+  "source": {
+    "issue": "https://github.com/m5stack/M5Tab5-UserDemo/issues/25",
+    "pull_request": "",
+    "repository": "m5stack/M5Tab5-UserDemo",
+    "base_commit": "5bff566f0166032a9c1c5a23644a7ae075028091"
+  },
+  "hardware": {},
+  "firmware": {
+    "app_bin_sha256": "0f8b962b5cc56b0c35f00a134a2023fece2397147a8c55380327de23a19f6f3b",
+    "app_elf_sha256": "e0849ccee98271e360699127a3fd70a483891d88012109d02d0de79f7ebf4b47",
+    "app_bin_size": 5385984,
+    "min_chip_rev_full": 100,
+    "config": "CONFIG_ESP32P4_SELECTS_REV_LESS_V3=y, ESP_HOSTED_MEMPOOL_PREFER_SPIRAM=y, CACHE_L2_CACHE_LINE_SIZE=64"
+  },
+  "execution": {
+    "environment": "macOS host; ESP-IDF v5.5.7; riscv32-esp-elf-gcc 14.2.0",
+    "task_id": "",
+    "session_id": ""
+  },
+  "checks": [
+    {
+      "name": "Reproduce Tab5 configure failure",
+      "status": "PASS",
+      "detail": "Existing Tab5X sdkconfig switched to rev <3.0 / min v1.0 fails at main/CMakeLists.txt:74 with the reported error"
+    },
+    {
+      "name": "Configure with PREFER_SPIRAM and 64-byte L2 line",
+      "status": "PASS",
+      "detail": "idf.py reconfigure exited 0 with hosted buffers in PSRAM and 64-byte L2 cache line"
+    },
+    {
+      "name": "Full Tab5 firmware build",
+      "status": "PASS",
+      "detail": "idf.py build exited 0; m5stack_tab5.bin 0x521f00 bytes, 49% free in app partition"
+    },
+    {
+      "name": "Hardware/virtual-device runtime",
+      "status": "NOT RUN",
+      "detail": "Failure is at CMake configure; no firmware exists to flash and runtime is not affected by this build-config question"
+    }
+  ],
+  "evidence": [
+    "evidence/repro-summary.md",
+    "evidence/configure-failure.log",
+    "evidence/sdkconfig-before-revision.txt",
+    "evidence/sdkconfig-failure.txt",
+    "evidence/sdkconfig-workaround.txt"
+  ],
+  "notes": [
+    "README fresh-sdkconfig recipe is incomplete: idf.py menuconfig generates the sdkconfig from Tab5X defaults before the UI, so switching chip revision leaves the saved ESP-Hosted and L2 cache line values at Tab5X settings."
+  ]
+}

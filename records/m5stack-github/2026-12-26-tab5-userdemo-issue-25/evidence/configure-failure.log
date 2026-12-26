@@ -1,0 +1,25 @@
+$ cd platforms/tab5
+$ # sdkconfig was first generated from sdkconfig.defaults (Tab5X defaults),
+$ # then the chip revision settings were changed to rev <3.0 / minimum v1.0.
+$ idf.py reconfigure
+...
+CMake Error at main/CMakeLists.txt:74 (message):
+  Tab5 (ESP32-P4 revision < 3.0) has too little internal RAM for the
+  ESP-Hosted buffers.  In menuconfig enable 'Prefer SPIRAM for transport
+  buffer allocations' and set 'L2 cache line size' to 64 Bytes.
+
+exit code: 2
+
+$ # enabling CONFIG_ESP_HOSTED_MEMPOOL_PREFER_SPIRAM=y and
+$ # CONFIG_CACHE_L2_CACHE_LINE_64B=y in the same sdkconfig:
+$ idf.py reconfigure
+-- Configuring done
+-- Generating done
+-- Build files have been written to: .../build
+exit code: 0
+
+$ idf.py build
+...
+m5stack_tab5.bin binary size 0x521f00 bytes. Smallest app partition is 0xa00000 bytes. 0x4de100 bytes (49%) free.
+Project build complete.
+exit code: 0

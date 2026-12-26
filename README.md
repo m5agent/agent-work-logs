@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [M5Tab5-UserDemo #25 Tab5 构建配置复现（README fresh sdkconfig 流程保留 Tab5X 的 ESP-Hosted/L2 配置；按提示补齐后构建通过）](records/m5stack-github/2026-12-26-tab5-userdemo-issue-25/README.md)
 - [m5stack/esphome #13 Unit Roller485 PID 控件评审（目标分支缺 ApplyNumber/ApplyButton，配置校验与组件构建阻塞）](records/m5stack-github/2026-12-26-esphome-pr-13-roller485-pid/README.md)
 - [m5doc_mcp 产品检索排序、标识符与来源异常回放](records/m5doc-mcp/2026-12-26-search-evidence/README.md)
 - [ESP Emulator 模拟器 Pages 更新和浏览器回归](records/m5stack-esp-emulator/2026-12-25-pages-refresh/README.md)

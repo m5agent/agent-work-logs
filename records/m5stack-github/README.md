@@ -2,6 +2,7 @@
 
 | 日期 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- |
+| 2026-12-26 | M5Tab5-UserDemo #25 Tab5 构建配置复现 | `PASS`（host-level test：复现 `main/CMakeLists.txt:74` 配置失败；补齐 ESP-Hosted PSRAM 与 64B L2 行后 configure 与完整构建通过；实机/虚拟设备 NOT RUN） | [查看](2026-12-26-tab5-userdemo-issue-25/) |
 | 2026-12-26 | esphome #14 Unit RollerCAN I2C 组件与 PID 控件评审 | `FAIL`（code-level verification：目标 m5-dev 缺 ApplyNumber/ApplyButton/`apply=` 与 `put_le32`，number/button 平台无法加载且组件编译失败；虚拟设备与实机 NOT RUN） | [查看](2026-12-26-esphome-pr-14-rollercan-pid/) |
 | 2026-12-26 | esphome #13 Unit Roller485 PID 控件评审 | `FAIL`（code-level verification：目标 m5-dev 缺 ApplyNumber/ApplyButton，number/button 平台无法加载；虚拟设备与实机 NOT RUN） | [查看](2026-12-26-esphome-pr-13-roller485-pid/) |
 | 2026-12-24 | esphome #11 StopWatch HMI 组件复核 | `PARTIAL`（virtual-device validation：2026.12.2 配置/完整构建 PASS；虚拟 StopWatch 启动、Launcher/触摸换页与 HA Bot 页面 PASS；初始化失败路径健壮性问题；实机/音频/HA NOT RUN） | [查看](2026-12-24-esphome-pr-11-stopwatch-hmi-components/) |
