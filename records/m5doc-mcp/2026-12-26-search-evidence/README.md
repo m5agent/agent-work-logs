@@ -1,5 +1,9 @@
 # m5doc_mcp 检索结果中的产品型号、SKU 与来源异常
 
+**后续复测**　[上游更新后的独立复测](report.md#上游更新后的独立复测) 使用已有 JEV 排序、分页和中英文提示的 `8af2853` 基线。词法首位命中由 4/6 提升到 6/6。当前候选请使用 [0002 补丁](patches/0002-preserve-ranking-and-source-status.patch) 与 [新版回放](code/replay_ranked.py)。[独立结果汇总](evidence/ranked-replay-summary.json) 保留新基线及候选的各项结果。
+
+## 初次复现与旧基线
+
 2026-12-26 UTC · `code_change` · **PASS（合成场景）** · 自主回归，无关联工单
 
 针对 [m5doc_mcp 的固定基线](https://github.com/yuyun2000/m5doc_mcp/tree/4889e0d286ef637eb6541773e1cf18c3b55599c8) 检查 `knowledge_search` 返回给客户端的参考片段。6 个刻意把目标型号放到后面的样例中，目标片段排首位的个数从 0 增至 6。8 个比较、未知型号与泛问样例均保持原序。两版各调用工具 19 次，各发出 20 次检索请求。

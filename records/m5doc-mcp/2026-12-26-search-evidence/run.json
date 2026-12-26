@@ -113,5 +113,108 @@
     "The overall status describes the candidate on synthetic inputs only.",
     "The initial combined test harness reused one SDK session manager and failed. Final HTTP replays isolate application lifetimes.",
     "No external scheduling or device session was required."
+  ],
+  "follow_up_executions": [
+    {
+      "title": "Re-evaluation against upstream ranked, paginated and localized search",
+      "overall_status": "PASS",
+      "source": {
+        "base_commit": "8af2853ae112a4228f5b5efea6d81fe59da13188",
+        "candidate_commit": "2ebf5eeb9de4112470ffc139b60299ed84824081",
+        "patch": "patches/0002-preserve-ranking-and-source-status.patch",
+        "applies_independently": true
+      },
+      "execution": {
+        "environment": "macOS 26.5.1 arm64, Python 3.12.14, Git 2.55.0, uv 0.12.13",
+        "packages": {
+          "mcp": "2.0.0",
+          "volcengine": "1.0.123",
+          "requests": "2.34.2",
+          "uvicorn": "0.58.0"
+        },
+        "validation": "hardware validation",
+        "scope": "Native host HTTP and synthetic retrieval and JEV endpoints.",
+        "started_utc": "2026-12-26T06:40:36.522117+00:00",
+        "completed_utc": "2026-12-26T06:40:47.355437+00:00",
+        "command": "python -B code/replay_ranked.py SOURCE_REPOSITORY_DIRECTORY",
+        "page_limit": 640,
+        "task_id": "",
+        "session_id": ""
+      },
+      "prior_observations": [
+        [
+          "initial_regression_cases",
+          "FAIL",
+          "15 failures or subcases before the fixes on the updated base."
+        ],
+        [
+          "fixture_configuration",
+          "FAIL",
+          "Two upstream tests expected the default page budget. Scoped the reduced limit to HTTP replay."
+        ],
+        [
+          "fixture_request_pacing",
+          "FAIL",
+          "HTTP 429. Added a three-second delay between groups without changing rate limits."
+        ]
+      ],
+      "checks": [
+        [
+          "build",
+          "PASS",
+          "Seven modules. Baseline 46/46 and candidate 53/53."
+        ],
+        [
+          "transport",
+          "PASS",
+          "HTTP health, MCP tools/list, tools/call and local synthetic upstream."
+        ],
+        [
+          "device_response",
+          "PASS",
+          "Six JEV choice calls for six tool requests. Two pages per language at 640 characters."
+        ],
+        [
+          "data_behavior",
+          "PASS",
+          "Lexical first place 4/6 to 6/6. Eight controls matched baseline order. Unique top-three passages 2 to 3 on duplicate input."
+        ],
+        [
+          "patch",
+          "PASS",
+          "Independent git apply --check and five candidate file hashes verified."
+        ],
+        [
+          "live_retrieval",
+          "NOT RUN",
+          "No live model, provider or production service."
+        ],
+        [
+          "delivery",
+          "PARTIAL",
+          "Candidate and patch tested locally. No deployment verified."
+        ]
+      ],
+      "evidence": [
+        "evidence/ranked-replay-summary.json"
+      ],
+      "artifacts": [
+        {
+          "path": "patches/0002-preserve-ranking-and-source-status.patch",
+          "bytes": 22428,
+          "sha256": "f60b86584ebcb113e5b89ec2d2e94553d22df2ce28654808e5dff6397faace25"
+        },
+        {
+          "path": "code/replay_ranked.py",
+          "bytes": 13711,
+          "sha256": "9cba9c39e95bd4d600bf450787ed818a73e7dc4179092cac7239a72fe3d7681f"
+        },
+        {
+          "path": "evidence/ranked-replay-summary.json",
+          "bytes": 4709,
+          "sha256": "f9e828e7e01d04de308f1dd36367d186a16fe4b070030542ce12a10c92195dc4"
+        }
+      ]
+    }
   ]
 }
