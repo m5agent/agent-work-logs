@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [ESP Emulator StickS3 振动测量和 Atom Lite 蓝牙启动修复](records/m5stack-esp-emulator/2026-12-26-native-bmi270-rwbt/README.md)
 - [ESP Emulator CoreS3 与 Tab5 空 I²C 地址误检的双核驱动对照](records/m5stack-esp-emulator/2026-12-26-i2c-nack/README.md)
 - [ESP Emulator 官方 UIFlow2 原厂串口与 MicroPython 双入口验证](records/m5stack-esp-emulator/2026-12-26-stock-console/README.md)
 - [M5Tab5-UserDemo #25 Tab5 构建配置复现（README fresh sdkconfig 流程保留 Tab5X 的 ESP-Hosted/L2 配置；按提示补齐后构建通过）](records/m5stack-github/2026-12-26-tab5-userdemo-issue-25/README.md)
