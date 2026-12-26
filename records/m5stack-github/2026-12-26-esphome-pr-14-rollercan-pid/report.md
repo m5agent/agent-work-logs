@@ -13,6 +13,7 @@ PR #14 为 m5stack/esphome 新增 `m5_unit_rollercan` ESPHome 组件，面向 Un
 - Base：`m5-dev @ e373ddcfe19e00bdc3915162489988971fc1f1ae`
 - 变更：27 个文件，+1709 / -0
 - 本轮为只读评审：未关闭 PR、未 push 作者分支、未修改作者仓库
+- 已发布英文评论：<https://github.com/m5stack/esphome/pull/14#issuecomment-8087567341>
 
 ## 2. 结论
 

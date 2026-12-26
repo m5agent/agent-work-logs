@@ -69,6 +69,7 @@ PR 正文说明作者在 ESPHome 2026.12.1 上验证，而本仓库 `m5-dev` bas
 - 未验证电机转动、带载稳定性、堵转、温升、LED 光学、CAN 帧层与电气特性。
 - 未验证 Flash 持久化（组件设计不写 `0xF0`，需实机确认）。
 - 只读评审：未修改 PR、未 push 作者分支、未关闭 PR。
+- 已发英文评论：<https://github.com/m5stack/esphome/pull/14#issuecomment-8087567341>
 
 ## 文件
 
