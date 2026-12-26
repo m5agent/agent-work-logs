@@ -94,5 +94,70 @@
     "Blocking defect 2: m5_unit_rollercan.cpp uses put_le32, which is absent from target base esphome/core/helpers.h (only encode_value_le exists).",
     "PR body reports testing with ESPHome 2026.12.1, while this repository base reports 2026.11.0-dev.",
     "Suggested fix: use local C++ subclasses for PID numbers and restore button with target sub_numbers/sub_buttons signatures; replace put_le32 with base-compatible little-endian writes; rerun tests/builds on m5-dev."
+  ],
+  "followups": [
+    {
+      "date": "2026-12-26",
+      "head_commit": "be70ff7130284ebeb97d9f8bece56f4dd4db605b",
+      "overall_status": "PASS",
+      "summary": "Prior ApplyNumber/ApplyButton/apply= and put_le32 blockers resolved on m5-dev base; config validation, host C++ unit tests, full CoreS3 esp32-idf build and virtual-device CoreS3 + RollerCAN run pass; physical hardware NOT RUN.",
+      "checks": [
+        {
+          "name": "full_config_validation",
+          "status": "PASS",
+          "evidence": "evidence/followup-be70ff7.txt",
+          "detail": "hub + number.speed_kp/position_ki + button.restore_pid/reset_stall + text_sensor.pid_result: esphome config exit 0"
+        },
+        {
+          "name": "cpp_unit_tests_local",
+          "status": "PASS",
+          "evidence": "evidence/followup-be70ff7.txt",
+          "detail": "script/cpp_unit_test.py m5_unit_rollercan: 41 tests from 8 suites passed, including button.m5_unit_rollercan and number.m5_unit_rollercan"
+        },
+        {
+          "name": "probe_build_esp32_idf",
+          "status": "PASS",
+          "evidence": "evidence/followup-be70ff7.txt",
+          "detail": "CoreS3 esp32-idf probe compile exit 0; firmware.factory.bin SHA256 a47ea08a55b9977aa9cf504c59edee78aab2bae0fab8b4820f4a6400a2a72a58"
+        },
+        {
+          "name": "ci_cpp_unit_tests_and_build",
+          "status": "PASS",
+          "evidence": "evidence/followup-be70ff7.txt",
+          "detail": "Actions run 51918318245: Run C++ unit tests, all clang-tidy jobs and Build PR branch for memory impact succeeded"
+        },
+        {
+          "name": "ci_component_batch",
+          "status": "PARTIAL",
+          "evidence": "evidence/followup-be70ff7.txt",
+          "detail": "Test components batch (m5_unit_rollercan): 3 configs validated and compiled (3 passed, 0 failed); job red only at final ccache -s step (ccache: command not found, exit 127)"
+        },
+        {
+          "name": "ci_failure_attribution",
+          "status": "PASS",
+          "evidence": "evidence/followup-be70ff7.txt",
+          "detail": "Confirmed label/external-comment failures are missing GitHub App workflow inputs; ci-custom/pylint/lint failures are existing sths34pf80/m5ioe1/m5_unit_step16 issues; pytest missing DOMAIN list excludes m5_unit_rollercan; device-builder failure is xiao_ble manifest mismatch; failing logs contain no m5_unit_rollercan errors"
+        },
+        {
+          "name": "virtual_device_validation",
+          "status": "PASS",
+          "evidence": "evidence/followup-be70ff7.txt",
+          "detail": "CoreS3 esp32sim + virtual Unit RollerCAN (U188, I2C 0x64, PORT.A): boot Status Standby, control writes returned 1, PID write/restore 12-byte readback verified, serial PID_RESULT_STATE=Light-load PID verified; session stopped purge=0"
+        },
+        {
+          "name": "hardware_validation",
+          "status": "NOT RUN",
+          "detail": "No physical Unit RollerCAN on this host; motor motion, load stability, stall/thermal, LED optics, CAN transport and Flash persistence NOT RUN"
+        },
+        {
+          "name": "documentation",
+          "status": "NOT RUN",
+          "detail": "esphome.io documentation still listed as outstanding in PR body"
+        }
+      ],
+      "evidence": [
+        "evidence/followup-be70ff7.txt"
+      ]
+    }
   ]
 }

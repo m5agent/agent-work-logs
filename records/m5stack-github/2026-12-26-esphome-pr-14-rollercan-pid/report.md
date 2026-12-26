@@ -126,3 +126,46 @@ PYTHONPATH=. python -m esphome compile rollercan-probe.yaml
 - 未验证电机转动、负载稳定性、堵转、温升、编码器、LED 光学、CAN 帧层与电气特性。
 - 未验证 Flash 持久化（组件不写 0xF0，符合 PR 说明，但需实机确认）。
 - 虚拟设备与硬件验证均 `NOT RUN`。
+
+
+## Follow-up（2026-12-26，PR head `be70ff7130284ebeb97d9f8bece56f4dd4db605b`）
+
+- 结论：先前两项阻塞（`ApplyNumber`/`ApplyButton`/`apply=` 与 `put_le32`）已在目标 base
+  `m5-dev @ e373ddcf` 上解除；本次复核未发现新的组件级阻塞问题。证据等级为
+  `virtual-device validation` + host 单测 + code-level verification + CI 日志核对。
+- 代码核对：`number/__init__.py` 与 `button/__init__.py` 改用组件自有
+  `M5UnitRollerCANPIDNumber` / `M5UnitRollerCANRestorePIDButton`，并按 base 的
+  `sub_numbers` / `new_button` 签名接入；`m5_unit_rollercan.cpp` 用本地
+  `encode_pid_value()` 显式写入 4 字节小端值，读回使用 `encode_value_le<uint32_t>`；
+  button 单测位于 `tests/components/m5_unit_rollercan/button/` 并被官方 runner 发现。
+- 本地验证（PR head checkout，Python 3.13 venv，ESPHome `2026.11.0-dev`）：
+  - 完整配置（CoreS3 + esp32-idf + hub + PID number + restore/reset button + `pid_result`）
+    `esphome config` exit 0，`INFO Configuration is valid!`。
+  - `script/cpp_unit_test.py m5_unit_rollercan` exit 0：41 tests / 8 suites 全部通过。
+  - CoreS3 esp32-idf 探针固件 `esphome compile` exit 0，生成 `firmware.factory.bin`
+    （324496 字节，SHA256 `a47ea08a55b9977aa9cf504c59edee78aab2bae0fab8b4820f4a6400a2a72a58`）。
+- 虚拟设备验证（Device Service esp32sim，CoreS3 + 虚拟 Unit RollerCAN U188，I2C 0x64，PORT.A）：
+  - 固件 SHA256 `ed2caba7c99a178c26feab36766d3f29f80e590d99811f600f465d8117ce6348`，
+    会话 ID SHA256 `38e1aeb0cc3c0037d7f07d7378c34b4adf92d1eaad21089e096ee8e0eff116a4`，
+    会话以 `purge=0` 停止并保留历史。
+  - 启动日志：`[D][m5_unit_rollercan]: Status Standby (system status 0, error code 0)`。
+  - 探针写入：目标速度/位置/最大电流/位置环电流/电机开关/模式/堵转保护/LED 全部返回 1；
+    `PID_SPEED=1`、`PID_RESTORE=1`（两者均经组件内 12 字节 PID 组回读校验），
+    `PID_RESULT_STATE=Light-load PID verified`，最后 `DONE`。
+  - esp32sim 的 Unit 状态只能通过 guest I2C 观测，以上证据为 guest 串口与组件回读校验结果；
+    虚拟模型仅覆盖 I2C 0x64 挂载，不包含 CAN。
+- CI run <https://github.com/m5stack/esphome/actions/runs/51918318245>：
+  - `Run C++ unit tests`（job 160519579690）、全部 10 个 clang-tidy job、
+    `Build PR branch for memory impact`（job 160519579688）均成功。
+  - `Test components batch (m5_unit_rollercan)`（job 160519579749）的
+    test / test-pid-only / test-restore-only 三组配置均通过校验与编译
+    （`Test Summary: 3 passed, 0 failed`），仅末尾 `ccache -s` 报
+    `ccache: command not found`（exit 127）。
+  - 其余失败 job：label / External component comment 在 GitHub App 认证步骤因工作流输入为空失败；
+    ci-custom / pylint / lint 报既有组件（`sths34pf80`、`m5ioe1`、`m5_unit_step16` 等）问题；
+    pytest 的 `test_every_component_defines_its_domain` 缺失列表不含 `m5_unit_rollercan`；
+    device-builder 为 `xiao_ble` manifest 不同步。这些失败日志检索 `m5_unit_rollercan` 均无命中。
+  - macOS pytest job 在取证时仍排队。
+- 未覆盖项：硬件验证 `NOT RUN`（本机无实体 Unit RollerCAN）；电机实际转动、带载稳定性、
+  堵转/温升、LED 光学、CAN 帧层与电气特性、Flash 持久化均未验证；PR 正文中的 esphome.io
+  文档仍未提交。证据见 `evidence/followup-be70ff7.txt`。

@@ -78,3 +78,23 @@ PR 正文说明作者在 ESPHome 2026.12.1 上验证，而本仓库 `m5-dev` bas
 - `evidence/local-repro.txt`：本地配置校验、组件构建与编译复现
 - `evidence/ci-failures.txt`：GitHub Actions 失败摘要
 - `code/README.md`：复现命令说明
+
+
+## Follow-up 2026-12-26 (PR head `be70ff7130284ebeb97d9f8bece56f4dd4db605b`)
+
+- 结果：`PASS`（先前两项阻塞已解除；配置校验、host C++ 单测、CI 组件构建与 CoreS3 + RollerCAN 虚拟设备运行验证均通过；硬件验证 `NOT RUN`）
+- 作者提交 `72c02d2` / `be70ff7` 将 `ApplyNumber` / `ApplyButton` 与 `apply=` 替换为组件自有实体子类
+  `M5UnitRollerCANPIDNumber` / `M5UnitRollerCANRestorePIDButton`，并用本地 `encode_pid_value()` 显式小端写入替代
+  `put_le32`；button 单测移到 `tests/components/m5_unit_rollercan/button/`。
+- 本地目标 base `e373ddcf` 复跑：含 number/button/text_sensor 的完整配置 `esphome config` exit 0；
+  `script/cpp_unit_test.py m5_unit_rollercan` 41 tests / 8 suites 全部通过；CoreS3 esp32-idf 探针固件编译 exit 0。
+- 虚拟设备验证：CoreS3 esp32sim 挂载虚拟 Unit RollerCAN（U188，I2C 0x64，PORT.A），固件启动后
+  `Status Standby (system status 0, error code 0)`，目标速度/位置/电流/模式/堵转/LED/电机写入均返回 1，
+  `write_pid` 与 `restore_pid` 的 12 字节回读校验通过，串口输出 `PID_RESULT_STATE=Light-load PID verified`；
+  会话以 `purge=0` 停止并保留历史。固件 SHA256 `a47ea08a...`，会话 ID SHA256 `38e1aeb0...`。
+- CI run `51918318245`：`Run C++ unit tests`、全部 clang-tidy、`Build PR branch for memory impact` 通过；
+  `Test components batch (m5_unit_rollercan)` 校验与编译 3/3 通过，仅末尾 `ccache: command not found` 失败；
+  其余失败 job 已核对为工作流配置/既有组件问题，日志中无 `m5_unit_rollercan` 报错。
+- 仍未覆盖：实体 Unit RollerCAN 硬件验证，以及电机转动、带载稳定性、堵转/温升、LED 光学、CAN 传输与 Flash 持久化；
+  虚拟模型仅覆盖 I2C 0x64 挂载。PR 正文中的 esphome.io 文档仍未提交。
+- 证据：`evidence/followup-be70ff7.txt`

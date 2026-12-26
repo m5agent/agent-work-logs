@@ -1,0 +1,61 @@
+Follow-up review at PR head be70ff7130284ebeb97d9f8bece56f4dd4db605b
+Base: m5-dev e373ddcfe19e00bdc3915162489988971fc1f1ae (unchanged)
+Collected: 2026-12-26 (UTC)
+
+Source checks on head be70ff7:
+- number/__init__.py defines M5UnitRollerCANPIDNumber and uses number.sub_numbers(config, parent=hub) with the register as an extra constructor argument and add_pid_number setter; no ApplyNumber or apply= usage.
+- button/__init__.py defines M5UnitRollerCANRestorePIDButton and uses button.new_button(conf) + cg.register_parented; no ApplyButton or apply= usage.
+- number/m5_unit_rollercan_number.h adds M5UnitRollerCANPIDNumber::control(float) calling parent_->write_pid(reg_, value).
+- button/m5_unit_rollercan_button.h adds M5UnitRollerCANRestorePIDButton::press_action() calling parent_->restore_pid().
+- m5_unit_rollercan.cpp replaces put_le32 with local encode_pid_value() writing bytes 0..3 in little-endian order; PID readback uses encode_value_le<uint32_t>.
+- Button tests moved under tests/components/m5_unit_rollercan/button/; C++ unit test discovery includes button.m5_unit_rollercan.
+
+Local verification (PR head checkout, Python 3.13 venv, ESPHome 2026.11.0-dev):
+- Full config (m5stack-cores3, esp32-idf, i2c id i2c_bus sda 2 scl 1, hub + number.speed_kp/position_ki + button.restore_pid/reset_stall + text_sensor.pid_result):
+  `python -m esphome config common.yaml` -> exit 0, "INFO Configuration is valid!"
+- Host C++ unit tests:
+  `script/cpp_unit_test.py m5_unit_rollercan` -> exit 0, "Running 41 tests from 8 test suites", "PASSED 41 tests".
+  Unit test build list: button.m5_unit_rollercan, m5_unit_rollercan, number.m5_unit_rollercan, select.m5_unit_rollercan, sensor.m5_unit_rollercan, switch.m5_unit_rollercan, text_sensor.m5_unit_rollercan.
+- Full probe firmware build:
+  `python -m esphome compile virtual.yaml` (CoreS3, esp32-idf, hub + all sensor/text_sensor/switch/select/light/number/button entities) -> exit 0.
+  firmware.factory.bin: 324496 bytes, SHA256 a47ea08a55b9977aa9cf504c59edee78aab2bae0fab8b4820f4a6400a2a72a58.
+
+Virtual-device validation (CoreS3 + Unit RollerCAN, esp32sim):
+- Attachment: virtual Unit rollercan (U188, I2C 0x64) on PORT.A, pins yellow=2 white=1.
+- Session id SHA256: 38e1aeb0cc3c0037d7f07d7378c34b4adf92d1eaad21089e096ee8e0eff116a4
+- Firmware id/SHA256: ed2caba7c99a178c26feab36766d3f29f80e590d99811f600f465d8117ce6348
+- Artifact SHA256: a47ea08a55b9977aa9cf504c59edee78aab2bae0fab8b4820f4a6400a2a72a58
+- Serial markers (guest runtime):
+  [D][m5_unit_rollercan]: Status Standby (system status 0, error code 0)
+  [I][probe]: TARGET_SPEED=1
+  [I][probe]: TARGET_POS=1
+  [I][probe]: MAX_CUR=1
+  [I][probe]: POS_CUR=1
+  [I][probe]: MOTOR_ON=1
+  [I][probe]: MODE_POS=1
+  [I][probe]: STALL_PROT=1
+  [I][probe]: LED=1
+  [I][probe]: MOTOR_OFF=1
+  [I][probe]: PID_SPEED=1
+  [I][probe]: PID_RESTORE=1
+  [I][probe]: PID_RESULT_STATE=Light-load PID verified
+  [I][probe]: DONE
+- write_pid() returns true only after verify_pid() reads back the complete 12-byte PID group; restore_pid() verifies both groups the same way. The probe called both paths and observed the verified result text.
+- Session stopped with purge=0; history retained.
+- Note: esp32sim Unit state is observable through guest I2C only; the evidence above is guest serial output and the component's readback validation against the virtual unit.
+
+GitHub Actions run 51918318245 at head be70ff7:
+- Run C++ unit tests (job 160519579690): SUCCESS.
+- All clang-tidy jobs (10 jobs in run): SUCCESS.
+- Build PR branch for memory impact (job 160519579688): SUCCESS.
+- Test components batch (m5_unit_rollercan) (job 160519579749): validation and compilation passed for test, test-pid-only, test-restore-only; logs show "Test Summary: 3 passed, 0 failed". Job failed only at final Print ccache statistics step with "ccache: command not found" (exit 127).
+- Label and External component comment jobs failed at GitHub App authentication step because workflow inputs are empty.
+- ci-custom/pylint/lint failures reference existing components such as sths34pf80, m5ioe1 and m5_unit_step16; pytest test_every_component_defines_its_domain missing-DOMAIN list does not include m5_unit_rollercan; downstream device-builder failure is xiao_ble manifest mismatch.
+- Log search for m5_unit_rollercan in those failing job logs returned no matches.
+- macOS pytest jobs were still queued at collection time.
+
+Limits:
+- hardware validation: NOT RUN (no physical Unit RollerCAN on this host).
+- Physical motor rotation, load stability, stall/thermal behavior, LED optics, CAN transport and Flash persistence: NOT RUN.
+- Virtual model covers the I2C 0x64 attachment only, not CAN.
+- esphome.io documentation is still outstanding per the PR body.
