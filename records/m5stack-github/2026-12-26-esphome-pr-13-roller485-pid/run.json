@@ -81,5 +81,52 @@
     "Blocking defect at PR head 386344518192be75120c8660d9893ff173325fcd: target m5-dev base e373ddc has no number.ApplyNumber or button.ApplyButton, and its SubEntities/new_number/new_button APIs do not accept the apply= usage in the PR.",
     "Suggested fix: use C++ subclasses like M5UnitRoller485Number and M5UnitRoller485ResetStallButton with the existing sub_numbers/sub_buttons call signatures.",
     "The PR author reports testing with upstream ESPHome 2026.12.1, while this repository base reports 2026.11.0-dev."
+  ],
+  "followups": [
+    {
+      "date": "2026-12-26",
+      "head_commit": "fdab70de76e325af5ebfc569a3e329e5d62ef48c",
+      "overall_status": "PARTIAL",
+      "summary": "Prior ApplyNumber/ApplyButton and apply= blockers resolved on m5-dev base; configuration validation, component C++ unit tests and esp32-idf component build pass; runtime validation NOT RUN.",
+      "checks": [
+        {
+          "name": "full_config_validation",
+          "status": "PASS",
+          "evidence": "evidence/followup-fdab70d.txt",
+          "detail": "hub + number.speed_ki + button.restore_pid + text_sensor.pid_result: esphome config exit 0"
+        },
+        {
+          "name": "button_only_config_validation",
+          "status": "PASS",
+          "evidence": "evidence/followup-fdab70d.txt",
+          "detail": "hub + button.restore_pid: esphome config exit 0"
+        },
+        {
+          "name": "cpp_unit_tests_ci",
+          "status": "PASS",
+          "evidence": "evidence/followup-fdab70d.txt",
+          "detail": "Run C++ unit tests job 160519667944 passed: 39 tests from 8 suites, including 15 RollerPidTest tests"
+        },
+        {
+          "name": "component_build_ci",
+          "status": "PASS",
+          "evidence": "evidence/followup-fdab70d.txt",
+          "detail": "Test components batch (m5_unit_roller485) job 160519667934: validation 3 passed/0 failed and esp32-idf compilation OK; job red only at final ccache -s step (exit 127)"
+        },
+        {
+          "name": "virtual_device_validation",
+          "status": "NOT RUN",
+          "detail": "No validated Unit Roller485 virtual peripheral path exercised"
+        },
+        {
+          "name": "hardware_validation",
+          "status": "NOT RUN",
+          "detail": "No physical Unit Roller485 on this host"
+        }
+      ],
+      "evidence": [
+        "evidence/followup-fdab70d.txt"
+      ]
+    }
   ]
 }

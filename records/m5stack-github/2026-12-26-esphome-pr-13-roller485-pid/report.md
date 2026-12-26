@@ -82,3 +82,25 @@
 - 修复 API 后仍需在目标分支复跑 PR 自带 C++ 单测、组件构建与配置校验，再按需进行
   CoreS3/虚拟设备验证；PID 实际控制效果与 Flash 持久化仍需实机验证。
 - 只读评审，无代码修改、无仓库改动、无 push。
+
+## Follow-up（2026-12-26，PR head `fdab70de76e325af5ebfc569a3e329e5d62ef48c`）
+
+- 作者提交修复：移除 `ApplyNumber` / `ApplyButton` 与 `apply=`，新增
+  `M5UnitRoller485PIDNumber` / `M5UnitRoller485RestorePIDButton` C++ 子类，并按目标
+  base 的 `number.sub_numbers` / `button.new_button` 签名接入。
+- 本地复跑（同一 base `e373ddcf` checkout）：完整配置（hub + `speed_ki` +
+  `restore_pid` + `pid_result`）与仅 `restore_pid` 配置均通过 `esphome config`
+  （exit 0）。
+- CI run <https://github.com/m5stack/esphome/actions/runs/51918306867>：
+  - `Run C++ unit tests`（job 160519667944）通过：39 tests from 8 suites passed，
+    含 15 个 `RollerPidTest` 用例；构建单元包含 `button.m5_unit_roller485` 与
+    `number.m5_unit_roller485`。
+  - 全部 clang-tidy job 通过；`Build PR branch for memory impact`（job 160519667911）
+    通过，日志含 `m5_unit_roller485` esp32-idf 测试构建 1 passed。
+  - `Test components batch (m5_unit_roller485)`（job 160519667934）：日志显示
+    `Testing components: m5_unit_roller485`、校验 `3 passed, 0 failed`、编译通过且
+    测试镜像 `OK`；失败仅发生在最后一步 `ccache: command not found`（exit 127）。
+  - 其余失败 job（lint / ci-custom / pylint / pytest / device-builder 与两个工作流配置
+    job）日志中未出现 `m5_unit_roller485` 报错。
+- 更新后的验证结果：配置校验 `PASS`、组件 C++ 单测 `PASS`、组件 esp32-idf 构建 `PASS`；
+  虚拟设备与实机验证仍 `NOT RUN`（无 Roller485 虚拟外设路径与本机实体硬件）。

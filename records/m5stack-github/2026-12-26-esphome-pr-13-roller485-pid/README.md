@@ -35,3 +35,12 @@ memory-impact 构建也以同一错误失败。仅 hub + `pid_result` text senso
 - 虚拟设备验证 `NOT RUN`：组件在目标分支上无法通过配置校验，无法构建包含新实体的固件；没有 Roller485 外设模型/可运行固件路径可继续。
 - 硬件验证 `NOT RUN`：本机无实体 Unit Roller485，PID 写入、安全条件、部分恢复失败路径和 Flash 持久化未在实机或虚拟设备上执行。
 - PR 正文声称的 21 个 host 单测与 5 个 YAML 代码生成，作者环境（ESPHome 2026.12.1）与本仓库 `m5-dev` base（2026.11.0-dev）不同，本机在目标分支上未能编译其 C++ 单测。
+
+## Follow-up 2026-12-26 (PR head `fdab70de76e325af5ebfc569a3e329e5d62ef48c`)
+
+- 结果：`PARTIAL`（先前阻塞项已解除；配置校验与 CI 组件构建/C++ 单测通过，虚拟设备与实机 `NOT RUN`）
+- 作者新提交 `fdab70d` 将 `ApplyNumber` / `ApplyButton` 替换为组件自有 C++ 子类，并改用目标分支的 `number.sub_numbers` / `button.new_button` 签名。
+- 本地在目标 base `e373ddcf` 的 PR checkout 上复跑：含 `speed_ki` + `restore_pid` + `pid_result` 的完整配置与仅 `restore_pid` 配置均 `esphome config` exit 0。
+- CI run `51918306867`：`Run C++ unit tests` 通过（39 tests passed），全部 clang-tidy 通过，`Build PR branch for memory impact` 通过；`Test components batch (m5_unit_roller485)` 的校验 3/3 与编译均成功，仅末尾 `ccache: command not found` 失败；其余失败 job 日志中无 `m5_unit_roller485` 相关报错。
+- 仍未覆盖：虚拟设备验证（无 Roller485 虚拟外设路径）与硬件验证（本机无实机 Unit Roller485）；PID 写入/回读、安全互锁与部分恢复行为尚未在运行时验证。
+- 证据：`evidence/followup-fdab70d.txt`

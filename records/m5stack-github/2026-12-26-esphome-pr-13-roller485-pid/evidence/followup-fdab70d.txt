@@ -1,0 +1,26 @@
+Follow-up review at PR head fdab70de76e325af5ebfc569a3e329e5d62ef48c
+Base: m5-dev e373ddcfe19e00bdc3915162489988971fc1f1ae (unchanged)
+Collected: 2026-12-26 (UTC)
+
+Source checks on head fdab70d:
+- button/__init__.py defines M5UnitRoller485RestorePIDButton and calls button.new_button(conf), then cg.register_parented(var, hub). No ApplyButton or apply= usage.
+- number/__init__.py defines M5UnitRoller485PIDNumber and uses number.sub_numbers(config, parent=hub) with setter lambdas add_target_number / add_pid_number and passes the register as an extra constructor argument. No ApplyNumber or apply= usage.
+- button/m5_unit_roller485_button.h adds M5UnitRoller485RestorePIDButton::press_action() calling parent_->restore_pid().
+- number/m5_unit_roller485_number.h adds M5UnitRoller485PIDNumber::control(float) calling parent_->write_pid(reg_, value).
+
+Local config validation (repo checkout at pr13head, Python 3.13 venv):
+- Full config with m5_unit_roller485 hub + number.speed_ki + button.restore_pid + text_sensor.pid_result:
+  `python -m esphome config full.yaml` -> exit 0, "INFO Configuration is valid!"
+- Button-only config with hub + button.restore_pid:
+  `python -m esphome config buttononly.yaml` -> exit 0, "INFO Configuration is valid!"
+
+GitHub Actions run 51918306867 at head fdab70d:
+- Run C++ unit tests (job 160519667944): SUCCESS. Log shows 39 tests from 8 suites passed, including 15 RollerPidTest tests, and component discovery includes button.m5_unit_roller485 and number.m5_unit_roller485.
+- clang-tidy jobs: all SUCCESS (ESP8266, ESP32 Arduino, ZEPHYR, RP2, host, LibreTiny, ESP32 IDF, ESP32 S3, ESP32 P4, ESP32 C6).
+- Build PR branch for memory impact (job 160519667911): SUCCESS. Log includes m5_unit_roller485 esp32-idf test build and 1 passed, 0 failed.
+- Test components batch (m5_unit_roller485) (job 160519667934): FAILURE only at the final "Print ccache statistics" step with `ccache: command not found` (exit 127). Earlier log shows "Testing components: m5_unit_roller485", "Test Summary: 3 passed, 0 failed", "Config validation passed! Starting compilation...", and the compiled test image "OK".
+- Other failing jobs at this run: lint/ci-custom/pylint/pytest/device-builder and two workflow-config jobs. Log search for `roller485` in jobs 160519667698, 160519667790, 160519667731, 160519667882, 160519667977 returned no matches.
+
+Runtime validation:
+- virtual-device validation: NOT RUN (no validated Unit Roller485 virtual peripheral path available for this component; no virtual-device run performed).
+- hardware validation: NOT RUN (no physical Unit Roller485 on this host).
