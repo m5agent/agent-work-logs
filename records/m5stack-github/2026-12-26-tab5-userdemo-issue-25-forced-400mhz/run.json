@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-26",
+  "kind": "issue",
+  "overall_status": "PASS",
+  "title": "M5Tab5-UserDemo #25 forced 400MHz boot assert reproduction",
+  "source": {
+    "issue": "https://github.com/m5stack/M5Tab5-UserDemo/issues/25",
+    "pull_request": "",
+    "repository": "m5stack/M5Tab5-UserDemo",
+    "base_commit": "5bff566f0166032a9c1c5a23644a7ae075028091"
+  },
+  "hardware": {},
+  "firmware": {
+    "app_bin_sha256": "04726d5d6b666b9ce1adf4f651ce0ff4d3206634f70238d08889d61309641132",
+    "config": "CONFIG_ESP32P4_SELECTS_REV_LESS_V3=y, CONFIG_ESP32P4_REV_MIN_100=y, CONFIG_ESP_FORCE_400MHZ_ON_REV_LESS_V3=y, CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_400=y"
+  },
+  "execution": {
+    "environment": "ESP-IDF v5.5.7; Device Service tab5 esp32sim (gt911-ili9881c)",
+    "session_id": "5b53d473882b4f1598e51ae530841825"
+  },
+  "checks": [
+    {
+      "name": "Build forced-400 rev<3.0 Tab5 firmware",
+      "status": "PASS",
+      "detail": "idf.py build exited 0 with 400MHz selected"
+    },
+    {
+      "name": "Virtual-device boot",
+      "status": "PASS",
+      "detail": "Serial reproduced assert failed: esp_clk_init clk.c:164 (res)"
+    },
+    {
+      "name": "Physical hardware 400MHz qualification",
+      "status": "NOT RUN",
+      "detail": "Requires M5Stack/Espressif qualification and physical Tab5"
+    }
+  ],
+  "evidence": [
+    "evidence/serial-assert-summary.txt",
+    "evidence/config-400mhz-summary.txt"
+  ],
+  "notes": [
+    "ESP_FORCE_400MHZ_ON_REV_LESS_V3 has no runtime consumer in ESP-IDF v5.5.7; rev<3.0 rtc_clk only maps 90/180/360MHz."
+  ]
+}
