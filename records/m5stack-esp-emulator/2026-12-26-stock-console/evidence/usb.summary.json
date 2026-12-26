@@ -1,0 +1,174 @@
+{
+  "lane": "virtual-device validation",
+  "runtime": {
+    "commit": "3266dad3a5a506ff530ff2752d913a9bff5560ca",
+    "service_patch_sha256": "f933d1aef36af10832015d259951295bf6a52639d8f09d859a724433f326eace",
+    "binary_sha256": "13a30d4807b663cd0fdd8e637242073b8a1eef7caab343667280e2b1f5377c7d",
+    "p4_binary_sha256": "ccde1eeff7ac338190ec75cd25c2449a0e0a1be0a7801cd75989824d2eabc3e0"
+  },
+  "rust_library_tests": {
+    "passed": 705,
+    "failed": 0,
+    "ignored": 0,
+    "command": "cargo test --locked --lib -p esp-soc -p esp-periph -p esp32p4 -p esp32sim -- --include-ignored",
+    "rom_inputs": "ESP32SIM_ROM_DIR with ESP32-C3 rev3 and ESP32-S3 rev0 mask ROM ELFs"
+  },
+  "transport": "On the isolated native Device Service, the test adapter sent three length-prefixed commands per write to the real runtime socket. Each CDC transfer was followed by frame and guest-progress, with independent request IDs. The adapter checked frame byte length and guest-progress success within two seconds. The measured wait covers these two replies only.",
+  "prior_failures": [
+    {
+      "observation": "Tab5 stock UIFlow upload did not produce a REPL on UART0, USB Serial/JTAG, or the high-speed OTG20 controller.",
+      "device": "tab5",
+      "firmware_sha256": "ac0e5824cd21c7b457faab0b70b7e0a08495ba222b4a2c39b92017f2dd99192e",
+      "service_patch_sha256": "f472ec077c426f533904e6a3ca07a6661b83e2941f2ba724061ae2f2814b772a",
+      "binary_sha256": "132e52f4e13040726b074e2afeed34a53e839a692bae0a9bb89bbe9920fea3e2"
+    },
+    {
+      "observation": "The first OTG11 trial timed out on the first GET_DESCRIPTOR during startup. A second attempt succeeded. The final P4 service allows 1 s for each control transaction instead of 250 ms.",
+      "device": "tab5",
+      "firmware_sha256": "ac0e5824cd21c7b457faab0b70b7e0a08495ba222b4a2c39b92017f2dd99192e",
+      "service_patch_sha256": "403bea4335239e2c1710e569d5a34387f84be72405f5af571291a068e9263a66",
+      "binary_sha256": "c0990afe459f6e8bed67a76f8963f519700d88bce640880c90d69b93187f7743"
+    },
+    {
+      "observation": "Before the queue change CoreS3 omitted frame and guest-progress replies in 3/3 test batches with a two-second wait, while the CDC request itself completed.",
+      "device": "cores3",
+      "firmware_sha256": "9867ac7fc10f1a419a932c8369c80dbae2aa88faa2d53f22e66dfb2c9620f091",
+      "service_patch_sha256": "67d065432fbb066aa6f619ae20c674ed84e0a98c07bdc497ca740db481a5bbce",
+      "binary_sha256": "8a06024f59925bcbef3d1874a72bcdc82db4c278d49c9f5318c8b824e34d8d31"
+    }
+  ],
+  "inputs": [
+    "CDC open",
+    "Ctrl+C Ctrl+C CR",
+    "print(\"STOCK_CDC_PROBE\",21*2) + CR",
+    "CR Ctrl+C Ctrl+A",
+    "import network\nprint('CDC_RAW_NET',7 * 6,network.WLAN(network.STA_IF).isconnected()) + Ctrl+D",
+    "Ctrl+B",
+    "CDC close"
+  ],
+  "limitations": [
+    "No physical device test.",
+    "The Wi-Fi result is from the guest station API. Cloud account pairing and remote command delivery were not asserted by these tests.",
+    "This protocol test measured the runtime socket. It did not exercise browser rendering."
+  ],
+  "results": [
+    {
+      "device": "cores3",
+      "board": "m5stack-cores3",
+      "startup": "upload",
+      "raw_file_sha256": "60441fe0dc16ab08865ad3cb4f83bd246a6efae61536103bd915109786bd3833",
+      "normalized_firmware_sha256": "9867ac7fc10f1a419a932c8369c80dbae2aa88faa2d53f22e66dfb2c9620f091",
+      "runtime_sha256": "13a30d4807b663cd0fdd8e637242073b8a1eef7caab343667280e2b1f5377c7d",
+      "cdc": {
+        "vid": 12346,
+        "pid": 33050,
+        "bulk_in": 130,
+        "bulk_out": 2
+      },
+      "serial_markers": [
+        "KeyboardInterrupt",
+        ">>> ",
+        "STOCK_CDC_PROBE 42",
+        "raw REPL",
+        "OKCDC_RAW_NET 42 True"
+      ],
+      "frame_bytes": 153605,
+      "evidence_zip_sha256": "8661a4d0e729fba0fdfba76a9722fc7941466b0a4a32945a9b33924aad491c68",
+      "cleanup": "stopped, purge=0",
+      "max_frame_and_progress_wait_ms": 22,
+      "frame_and_progress_pairs": 26
+    },
+    {
+      "device": "tab5",
+      "board": "m5stack-tab5-auto",
+      "startup": "upload",
+      "raw_file_sha256": "979fb10cf27af7f3211e416531c255ffeaaa3415f22c35f41fa06811149733a8",
+      "normalized_firmware_sha256": "ac0e5824cd21c7b457faab0b70b7e0a08495ba222b4a2c39b92017f2dd99192e",
+      "runtime_sha256": "ccde1eeff7ac338190ec75cd25c2449a0e0a1be0a7801cd75989824d2eabc3e0",
+      "cdc": {
+        "vid": 12346,
+        "pid": 33146,
+        "bulk_in": 130,
+        "bulk_out": 2
+      },
+      "serial_markers": [
+        "KeyboardInterrupt",
+        ">>> ",
+        "STOCK_CDC_PROBE 42",
+        "raw REPL",
+        "OKCDC_RAW_NET 42 True"
+      ],
+      "frame_bytes": 1843205,
+      "evidence_zip_sha256": "211551f20fbe21501ab2a3a56b55275707a6a9829bdbcaab9c2ba4b28e4aae41",
+      "cleanup": "stopped, purge=0",
+      "max_frame_and_progress_wait_ms": 5,
+      "frame_and_progress_pairs": 26
+    },
+    {
+      "device": "cardputer",
+      "board": "m5stack-cardputer",
+      "startup": "upload",
+      "raw_file_sha256": "a35c937a2e5c8893192667e116ac1953d6624c5ded5ce788589ff402416159c8",
+      "normalized_firmware_sha256": "a5e119e5d864159b046daf717b2b9f9c7b6672b8b8ee28f9323c50f47b5cc74a",
+      "runtime_sha256": "13a30d4807b663cd0fdd8e637242073b8a1eef7caab343667280e2b1f5377c7d",
+      "cdc": {
+        "vid": 12346,
+        "pid": 33242,
+        "bulk_in": 130,
+        "bulk_out": 2
+      },
+      "serial_markers": [
+        "KeyboardInterrupt",
+        ">>> ",
+        "STOCK_CDC_PROBE 42",
+        "raw REPL",
+        "OKCDC_RAW_NET 42 True"
+      ],
+      "frame_bytes": 64805,
+      "evidence_zip_sha256": "cab7d5e12b9013d582ca48a731e976c8409abb7b8366aa5e0d61ad66df2c4110",
+      "cleanup": "stopped, purge=0",
+      "max_frame_and_progress_wait_ms": 19,
+      "frame_and_progress_pairs": 26
+    },
+    {
+      "device": "cores3",
+      "board": "m5stack-cores3",
+      "startup": "cloud",
+      "raw_file_sha256": "60441fe0dc16ab08865ad3cb4f83bd246a6efae61536103bd915109786bd3833",
+      "normalized_firmware_sha256": "9867ac7fc10f1a419a932c8369c80dbae2aa88faa2d53f22e66dfb2c9620f091",
+      "runtime_sha256": "13a30d4807b663cd0fdd8e637242073b8a1eef7caab343667280e2b1f5377c7d",
+      "cdc": {
+        "vid": 12346,
+        "pid": 33050,
+        "bulk_in": 130,
+        "bulk_out": 2
+      },
+      "serial_markers": [
+        "KeyboardInterrupt",
+        ">>> ",
+        "STOCK_CDC_PROBE 42",
+        "raw REPL",
+        "OKCDC_RAW_NET 42 True"
+      ],
+      "frame_bytes": 153605,
+      "evidence_zip_sha256": "f2d6d57beda3228a46536099465844c7de6917a26b94836db26c7396e7792b81",
+      "cleanup": "stopped, purge=0",
+      "max_frame_and_progress_wait_ms": 20,
+      "frame_and_progress_pairs": 6
+    }
+  ],
+  "cleanup": {
+    "owned_sessions": 18,
+    "stopped": 18,
+    "private_service_listener_stopped": true
+  },
+  "results_summary": {
+    "device_sessions": 4,
+    "friendly_repl_and_raw_repl_pass": 4,
+    "connected_in_guest_after_repl": 4,
+    "batches": 84,
+    "frame_and_guest_progress_replies": 84,
+    "missing_replies": 0,
+    "max_batch_wait_ms": 22
+  }
+}
