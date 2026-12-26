@@ -1,0 +1,49 @@
+Environment:
+- checkout: m5stack/esphome PR #13 head 386344518192be75120c8660d9893ff173325fcd
+- base: m5-dev e373ddcfe19e00bdc3915162489988971fc1f1ae (ESPHome 2026.11.0-dev)
+- python: 3.13 venv with requirements.txt
+
+1) PID number YAML (hub + number.speed_ki):
+$ python -m esphome config /tmp/pr13-pid.yaml
+INFO ESPHome 2026.11.0-dev
+INFO Reading configuration /tmp/pr13-pid.yaml...
+ERROR Unable to load component m5_unit_roller485.number:
+  File "repo/esphome/components/m5_unit_roller485/number/__init__.py", line 55, in <module>
+    number.ApplyNumber,
+AttributeError: module 'esphome.components.number' has no attribute 'ApplyNumber'
+Failed config
+
+Platform not found: 'number.m5_unit_roller485'
+EXIT=2
+
+2) restore_pid button YAML (hub + button.restore_pid):
+$ python -m esphome config /tmp/pr13-button.yaml
+INFO ESPHome 2026.11.0-dev
+INFO Reading configuration /tmp/pr13-button.yaml...
+ERROR Unable to load component m5_unit_roller485.button:
+  File "repo/esphome/components/m5_unit_roller485/button/__init__.py", line 23, in <module>
+    button.ApplyButton, icon="mdi:restore", entity_category=ENTITY_CATEGORY_CONFIG
+AttributeError: module 'esphome.components.button' has no attribute 'ApplyButton'
+Failed config
+
+Platform not found: 'button.m5_unit_roller485'
+EXIT=2
+
+3) Hub + pid_result text sensor only:
+$ python -m esphome config /tmp/pr13-hub.yaml
+...
+INFO Configuration is valid!
+EXIT=0
+
+4) Base API check:
+number has ApplyNumber: False
+button has ApplyButton: False
+esphome/core/entity_helpers.py:483 SubEntities.__call__(self, key, setter, *args, **kwargs)
+esphome/components/number/__init__.py:316 new_number(config, *args, min_value, max_value, step)
+esphome/components/button/__init__.py:152 new_button(config, *args)
+
+5) Host C++ unit test runner on unmodified PR:
+$ python script/cpp_unit_test.py m5_unit_roller485
+... AttributeError ... no attribute 'ApplyNumber'
+Error compiling unit tests ... 'NoneType' object has no attribute 'to_code'
+EXIT=2
