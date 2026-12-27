@@ -1,0 +1,152 @@
+diff --git a/extras/board_spec/boards/m5stopwatch.json b/extras/board_spec/boards/m5stopwatch.json
+index 34546c5b..21b6ac26 100644
+--- a/extras/board_spec/boards/m5stopwatch.json
++++ b/extras/board_spec/boards/m5stopwatch.json
+@@ -13,8 +13,8 @@
+   "spec": {
+     "display": {
+       "resolution": [
+-        468,
+-        468
++        466,
++        466
+       ],
+       "touch": true
+     },
+@@ -314,8 +314,8 @@
+       "part": "co5300",
+       "bus": "main_spi",
+       "spec": {
+-        "width": 468,
+-        "height": 468,
++        "width": 466,
++        "height": 466,
+         "offset_x": 6,
+         "offset_y": 0,
+         "rotation_offset": 0,
+@@ -335,9 +335,9 @@
+           "i2c_addr": "0x15",
+           "spec": {
+             "x_min": 0,
+-            "x_max": 233,
++            "x_max": 465,
+             "y_min": 0,
+-            "y_max": 233,
++            "y_max": 465,
+             "rotation_offset": 0
+           }
+         },
+@@ -346,9 +346,9 @@
+           "i2c_addr": "0x5A",
+           "spec": {
+             "x_min": 0,
+-            "x_max": 466,
++            "x_max": 465,
+             "y_min": 0,
+-            "y_max": 466,
++            "y_max": 465,
+             "rotation_offset": 0
+           }
+         }
+diff --git a/src/board_detect/m5/esp32s3_construct.inl b/src/board_detect/m5/esp32s3_construct.inl
+index 3e605d29..1d4b0413 100644
+--- a/src/board_detect/m5/esp32s3_construct.inl
++++ b/src/board_detect/m5/esp32s3_construct.inl
+@@ -461,7 +461,7 @@ namespace m5
+   // CST9217 (0x5A). Both share the same reset, interrupt, and I2C pins.
+   static constexpr std::uint8_t stopwatch_cst9217_addr = 0x5A;
+   static constexpr i2c_touch_desc_t touch_stopwatch_cst9217 =
+-    touch_stopwatch.with_addr(stopwatch_cst9217_addr).with_range(0, 466, 0, 466);
++    touch_stopwatch.with_addr(stopwatch_cst9217_addr).with_range(0, 465, 0, 465);
+ 
+ #if !defined(M5GFX_AUTODETECT_TEST_STOPWATCH_NO_DISPLAY)
+   static bool stopwatch_touch_is_cst9217(void)
+diff --git a/src/board_detect/m5/generated/esp32s3_board_data.hpp b/src/board_detect/m5/generated/esp32s3_board_data.hpp
+index cb049f40..668a9845 100644
+--- a/src/board_detect/m5/generated/esp32s3_board_data.hpp
++++ b/src/board_detect/m5/generated/esp32s3_board_data.hpp
+@@ -1135,8 +1135,8 @@ constexpr std::uint32_t bus_freq_read = 1000000;
+ constexpr bool bus_three_wire = true;
+ 
+ namespace panel_co5300 {
+-  constexpr int width = 468;
+-  constexpr int height = 468;
++  constexpr int width = 466;
++  constexpr int height = 466;
+   constexpr int memory_width = setup_sentinel::keep_dimension;
+   constexpr int memory_height = setup_sentinel::keep_dimension;
+   constexpr int offset_x = 6;
+@@ -1156,9 +1156,9 @@ namespace touch {
+   constexpr std::uint8_t i2c_addr = 0x15;
+   constexpr std::uint32_t i2c_freq = 400000;
+   constexpr int x_min = 0;
+-  constexpr int x_max = 233;
++  constexpr int x_max = 465;
+   constexpr int y_min = 0;
+-  constexpr int y_max = 233;
++  constexpr int y_max = 465;
+   constexpr int rotation_offset = 0;
+ } // namespace touch
+ 
+diff --git a/src/lgfx/v1/panel/Panel_AMOLED.inl b/src/lgfx/v1/panel/Panel_AMOLED.inl
+index 6fa85e79..c60bf7dc 100644
+--- a/src/lgfx/v1/panel/Panel_AMOLED.inl
++++ b/src/lgfx/v1/panel/Panel_AMOLED.inl
+@@ -634,6 +634,7 @@ namespace lgfx
+          : _panel(panel)
+         {
+             assert(_panel);
++            config(_panel->config());
+             setTouch(_panel->getTouch());
+         }
+ 
+@@ -671,6 +672,13 @@ namespace lgfx
+ 
+             if (0 < w && 0 < h)
+             {
++                uint_fast8_t r = _internal_rotation;
++                if (r)
++                {
++                    if ((1u << r) & 0b10010110) { y = _height - (y + h); }
++                    if (r & 2)                  { x = _width  - (x + w); }
++                    if (r & 1) { std::swap(x, y);  std::swap(w, h); }
++                }
+                 _range_mod.left   = std::min<int_fast16_t>(_range_mod.left  , x        );
+                 _range_mod.right  = std::max<int_fast16_t>(_range_mod.right , x + w - 1);
+                 _range_mod.top    = std::min<int_fast16_t>(_range_mod.top   , y        );
+@@ -681,7 +689,8 @@ namespace lgfx
+             uint16_t xs = _range_mod.left  & ~1; // Make even
+             uint16_t ys = _range_mod.top   & ~1; // Make even
+             uint16_t xe = _range_mod.right  | 1;
+-            uint16_t ye = _range_mod.bottom | 1;
++            uint16_t ye = std::min<int_fast16_t>(_range_mod.bottom | 1, _cfg.panel_height - 1);
++            if (ys > ye) return;
+ 
+             uint16_t w1 = xe - xs + 1 ; // Corrected width
+             uint16_t h1 = ye - ys + 1;  // Corrected height
+@@ -691,7 +700,6 @@ namespace lgfx
+             _panel->setWindow(xs, ys, xe, ye);
+             uint8_t bpp = _write_bits >> 3; // bytes per pixel
+             size_t wb = w1 * bpp; // bytes per line
+-            size_t stride = _cfg.panel_width * bpp; // bytes per line in framebuffer
+             auto bus = _panel->getBus();
+             uint8_t* buf[2];
+             buf[0] = bus->getDMABuffer(wb);
+@@ -723,13 +731,12 @@ namespace lgfx
+             }
+ 
+             _panel->start_qspi();
+-            int fbpos = ys * stride + (xs * bpp);
++            size_t x_ofs = xs * bpp;
+ 
+-            for( int i = 0; i < h1; i++)
++            for (int i = 0; i < h1; i++)
+             {
+-                auto lb = buf[i & 1];//s->getDMABuffer(wb);
+-                memcpy(lb,  &_frame_buffer[fbpos], wb);
+-                fbpos += stride; // next line
++                auto lb = buf[i & 1];
++                memcpy(lb, _lines_buffer[ys + i] + x_ofs, wb);
+                 bus->writeBytes(lb, wb, false, true);
+             }
+ //*/

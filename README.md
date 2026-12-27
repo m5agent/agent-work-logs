@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [M5GFX #479 M5StopWatch 466x466 面板、触摸范围与 Panel_AMOLED_Framebuffer 修复复核](records/m5gfx/2026-12-27-pr479-stopwatch-466-framebuffer/README.md)
 - [ESP Emulator StickS3 振动测量和 Atom Lite 蓝牙启动修复](records/m5stack-esp-emulator/2026-12-26-native-bmi270-rwbt/README.md)
 - [ESP Emulator CoreS3 与 Tab5 空 I²C 地址误检的双核驱动对照](records/m5stack-esp-emulator/2026-12-26-i2c-nack/README.md)
 - [ESP Emulator 官方 UIFlow2 原厂串口与 MicroPython 双入口验证](records/m5stack-esp-emulator/2026-12-26-stock-console/README.md)
@@ -960,3 +961,4 @@ agent-work-logs/
 - [StackFlow issue #27 JSON string/unescape/base64 reproduction](records/m5stack-github/2026-12-20-stackflow-27-json-unescape-base64/README.md) · 2026-12-20 · PARTIAL
 - [M5Unified #471 playRaw follow-up](records/m5unified/2026-12-21-issue471-playraw-followup/README.md) · 2026-12-21 · PARTIAL
 - [M5GFX PR #478 IDF6 I2S header fallback review](records/m5gfx/2026-12-24-pr478-idf6-i2s-headers/README.md) · 2026-12-24 · PASS
+- [M5GFX PR #479 StopWatch 466x466 panel/touch/framebuffer review](records/m5gfx/2026-12-27-pr479-stopwatch-466-framebuffer/README.md) · 2026-12-27 · PASS

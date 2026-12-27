@@ -1,0 +1,56 @@
+Build and run summary - M5GFX PR #479
+
+Environment: macOS arm64; ESP-IDF v6.1; xtensa-esp-elf 15.2.0; Node v22.23.5 (host checks)
+Library sources (unmodified):
+- base:       m5stack/M5GFX 96100cf6d4af2399fb9ed56b1429ef7822b6571d
+- commit 1:   m5stack/M5GFX 4532b7e68b29cc4eb81e354fa10b11edd39c4804
+              (M5StopWatch CO5300 466x466 + touch range 465)
+- PR head:    m5stack/M5GFX c54b82212dfe4ac0fd90d99d187816e9d411e426
+              (Panel_AMOLED_Framebuffer stride/rotation/clamp + touch calibration after config)
+
+Harness (same main.cpp for all three builds):
+  M5GFX::init(); print init/board/width/height/LGFX version;
+  rotation 0: full-screen 16-px red/green vertical stripes, border, horizontal blue/yellow lines; flush; capture;
+  rotation 1: four rotated rectangles; flush; capture;
+  rotation 0: poll getTouchRaw/getTouch and print raw/mapped coordinates on touch changes.
+
+Build:
+  . $IDF_PATH/export.sh
+  idf.py set-target esp32s3
+  idf.py build
+  sdkconfig.defaults: CONFIG_SPIRAM=y, CONFIG_SPIRAM_MODE_OCT=y, CONFIG_SPIRAM_SPEED_80M=y,
+                      CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y, CONFIG_ESPTOOLPY_FLASHMODE_DIO=y
+Merge:
+  python -m esptool --chip esp32s3 merge-bin -o <merged>.bin --flash-mode dio --flash-freq 80m --flash-size 16MB     0x0 bootloader.bin 0x8000 partition-table.bin 0x10000 app.bin
+
+Artifacts (merged, 16 MiB layout):
+- base:     482080 bytes  SHA256 cc5ede8dc4dde7afc81f5d616983f1439e9f920bbda3843c2dd657215045aea4
+- commit 1: 482080 bytes  SHA256 b58e76ce1b85c399439be11ba4af9851f834d847b6063fed904bebd4416ca7b6
+- PR head:  482144 bytes  SHA256 7fa190b15af1c5a50fdf793ed6e05426849ba814ae2d8786988526a43f0702fa
+
+Virtual device runs (Device Service stopwatch profile, runtime=esp32sim):
+- every run: [Autodetect] board_M5StopWatch; init=1 board=30; LGFX 1.3.2; frames captured 466x466
+- base:     width=468 height=468
+- commit 1: width=466 height=466
+- PR head:  width=466 height=466
+- Touch injection via Device Service input endpoint; raw/mapped values recorded in evidence/serial-*-summary.txt
+  and evidence/virtual-device-summary.json.
+
+Host checks (PR head):
+- sh test/board_detect/run.sh -> passed; C++ test programs: 34 passed (more suites in evidence/host-verify.log)
+- extras/board_spec: npm test -> 238 tests, 233 pass, 5 skipped, 0 fail;
+  npm run check -> check passed: 66 board(s), 93 resolved combination(s);
+  npm run generate -> regenerated sources, git status clean (no drift)
+
+Upstream CI at head c54b822:
+- 39/40 checks SUCCESS; 1 FAILURE: "esp32:esp32:esp32p4 (3.1.3)" job fails in
+  "Configure arduino-cli" with "arduino-cli: command not found" before compiling (CI environment failure,
+  unrelated to the diff). See evidence/ci-status-summary.txt.
+
+Boundaries:
+- Hardware validation NOT RUN; no physical M5StopWatch used.
+- StopWatch virtual profile models CST820 touch at I2C 0x15 only; CST9217 at 0x5A not modeled.
+- Explicit partial-region display(x,y,w,h) rotation transform and out-of-range ye clamp are verified
+  by code inspection against Panel_FrameBufferBase::display, not by runtime observation.
+- Captured 466x466 frame is the virtual profile's panel geometry; M5GFX width/height and stroke
+  positions are checked in that coordinate space.

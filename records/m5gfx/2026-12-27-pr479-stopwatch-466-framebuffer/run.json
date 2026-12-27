@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-27",
+  "kind": "pr_review",
+  "overall_status": "PASS",
+  "title": "M5GFX #479: M5StopWatch CO5300 466x466, touch range 465, and Panel_AMOLED_Framebuffer fixes",
+  "source": {
+    "repository": "m5stack/M5GFX",
+    "pull_request": "https://github.com/m5stack/M5GFX/pull/479",
+    "base_commit": "96100cf6d4af2399fb9ed56b1429ef7822b6571d",
+    "head_commit": "c54b82212dfe4ac0fd90d99d187816e9d411e426",
+    "state_at_run": "OPEN, MERGEABLE, 0 comments, 0 reviews, 39/40 CI checks pass (1 arduino-cli environment failure before build)"
+  },
+  "hardware": {
+    "status": "NOT RUN",
+    "reason": "No physical M5StopWatch; author-reported hardware measurements were not independently reproduced."
+  },
+  "firmware": {
+    "toolchain": "ESP-IDF v6.1 + xtensa-esp-elf 15.2.0",
+    "targets": ["esp32s3"],
+    "library": "M5GFX base 96100cf6, commit 4532b7e6, PR head c54b8221; library sources unmodified",
+    "probe_source": "code/main/main.cpp",
+    "images": {
+      "base_merged_sha256": "cc5ede8dc4dde7afc81f5d616983f1439e9f920bbda3843c2dd657215045aea4",
+      "base_merged_bytes": 482080,
+      "mid_merged_sha256": "b58e76ce1b85c399439be11ba4af9851f834d847b6063fed904bebd4416ca7b6",
+      "mid_merged_bytes": 482080,
+      "head_merged_sha256": "7fa190b15af1c5a50fdf793ed6e05426849ba814ae2d8786988526a43f0702fa",
+      "head_merged_bytes": 482144,
+      "head_firmware_sha256": "ae4d08dbe9874e365d1106eccaf5ca6b1923a801fe28b99dd6f583747a27746f"
+    }
+  },
+  "execution": {
+    "environment": "macOS arm64; local Device Service stopwatch profile, runtime=esp32sim (466x466 CO5300, CST820 at I2C 0x15); virtual device only",
+    "sessions": {
+      "base": "4e8df0a10f274aeeb80c615833780053",
+      "mid": "16c0ab2ad79f4188b863c6e06a996656",
+      "head": "a027e031c7e949cd9da77d7506347600"
+    },
+    "markers": {
+      "base": "PR479 init=1 board=30 width=468 height=468; touch raw=100,150 mapped=102,153; raw=465,0 mapped=476,0",
+      "mid": "PR479 init=1 board=30 width=466 height=466; touch raw=100,150 mapped=51,77",
+      "head": "PR479 init=1 board=30 width=466 height=466; touch raw=100,150 mapped=100,150; raw=233,348 mapped=232,348"
+    }
+  },
+  "checks": [
+    {
+      "id": "host-brd-detect",
+      "status": "PASS",
+      "detail": "sh test/board_detect/run.sh passed; C++ test programs: 34 passed."
+    },
+    {
+      "id": "host-board-spec",
+      "status": "PASS",
+      "detail": "npm test: 238 tests, 233 pass, 5 skipped, 0 fail; npm run check: 66 boards, 93 combinations; npm run generate: no worktree drift."
+    },
+    {
+      "id": "virtual-head-panel-466",
+      "status": "PASS",
+      "detail": "PR head on StopWatch esp32sim: [Autodetect] board_M5StopWatch; width=466 height=466; frames 466x466."
+    },
+    {
+      "id": "virtual-head-framebuffer-stride",
+      "status": "PASS",
+      "detail": "PR head full-width stripe/border frame 0/2330 sampled mismatches, all sampled rows first red at x=2; rotation 1 rectangles 0 mismatch, 3800 nonblack pixels. Commit 1 only (same 466 width, old stride) had 1788/2330 mismatches with first red columns 10/100/300/132/454."
+    },
+    {
+      "id": "virtual-head-touch-calibration",
+      "status": "PASS",
+      "detail": "PR head CST820 raw->mapped within 1 px at five points (100,150->100,150; 233,348->232,348; 400,420->399,419; 0,465->0,465; 465,0->465,0). Commit 1 was half-scaled (100,150->51,77); base mapped 465,0->476,0."
+    },
+    {
+      "id": "upstream-ci",
+      "status": "PARTIAL",
+      "detail": "39/40 checks SUCCESS. esp32:esp32:esp32p4 (3.1.3) failed in Configure arduino-cli with 'arduino-cli: command not found' (exit 127) before compilation; environment failure unrelated to diff."
+    },
+    {
+      "id": "cst9217-runtime",
+      "status": "NOT RUN",
+      "detail": "StopWatch virtual profile models CST820 at 0x15 only; CST9217 0x5A range change was code-level checked only."
+    },
+    {
+      "id": "hardware-validation",
+      "status": "NOT RUN",
+      "detail": "No physical M5StopWatch."
+    }
+  ],
+  "evidence": [
+    "evidence/build-summary.txt",
+    "evidence/virtual-device-summary.json",
+    "evidence/frame-analysis.txt",
+    "evidence/frames/head-stage0.png",
+    "evidence/frames/head-stage1.png",
+    "evidence/frames/mid-stage0.png",
+    "evidence/frames/mid-stage1.png",
+    "evidence/frames/base-stage0.png",
+    "evidence/frames/base-stage1.png",
+    "evidence/serial-head-summary.txt",
+    "evidence/serial-mid-summary.txt",
+    "evidence/serial-base-summary.txt",
+    "evidence/host-verify.log",
+    "evidence/ci-status-summary.txt",
+    "evidence/pr-metadata.json",
+    "evidence/pr479.diff"
+  ],
+  "notes": [
+    "Read-only review: PR left OPEN, no upstream code pushed, no repository modified.",
+    "Explicit partial-region display(x,y,w,h) rotation transform and out-of-range ye clamp verified by code inspection against Panel_FrameBufferBase::display; runtime covered rotation-1 drawing and full-frame flush.",
+    "Author-reported hardware verification not independently reproduced."
+  ]
+}
