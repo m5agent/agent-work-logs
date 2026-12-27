@@ -70,4 +70,4 @@ host 检查通过：`test/board_detect/run.sh` 含 34 个 C++ 测试通过；`ex
 
 ## 已发布回复
 
-- 待发布回复后补充链接。
+- <https://github.com/m5stack/M5GFX/pull/479#issuecomment-8123990289>（1 条，英文；PR 保持 OPEN，未 close、未 push、未改他人仓库）
