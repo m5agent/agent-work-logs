@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-28",
+  "kind": "issue",
+  "title": "Cardputer K132 板型模型忽略 GPIO38 普通 GPIO 背光输出",
+  "overall_status": "PARTIAL",
+  "source": {
+    "issue": "https://github.com/m5agent/m5stack-esp-emulator/issues/501",
+    "repository": "https://github.com/m5agent/m5stack-esp-emulator",
+    "firmware_review_job": "job-32c696ba2349",
+    "runtime_commit": "3266dad3a5a506ff530ff2752d913a9bff5560ca",
+    "runtime_binary_sha256": "c4517222f758498ed5740b31dc1eb6f8cb77d05b122b5cf1ecdef7a716c70e1f"
+  },
+  "hardware": {
+    "validation": "NOT RUN",
+    "reason": "Native virtual-device validation on m5stack-cardputer and m5stack-cardputer-adv profiles"
+  },
+  "firmware": {
+    "name": "Bruce Pocket: Music, Notes & Files",
+    "version": "1.0.2",
+    "version_id": "2137342728881213441",
+    "device_declared": ["Cardputer", "Cardputer-Adv"],
+    "bin_name": "Bruce-CardputerADV.bin",
+    "bin_bytes": 4123392,
+    "bin_sha256": "a9a75a85ae1e6767dacb504b3fb2f9200ddd0ce6077909dc10936f681037af18",
+    "normalized_8mib_flash_sha256": "e4a9b8381d89aca51a96dd965a4b403cfe236942558c5fa7d7b7c0c3baa264c6"
+  },
+  "execution": {
+    "environment": "Native esp32sim CLI, deployed review runtime commit 3266dad3",
+    "task_id": "job-32c696ba2349",
+    "session_id": "redacted, digest and QOM summary in evidence",
+    "evidence": "virtual-device validation"
+  },
+  "checks": [
+    {
+      "name": "review session boot and input",
+      "status": "PASS",
+      "detail": "Serial reaches [boot] running and first-mainMenu; input selected Music; guest_health=PASS, reset_count=0, no panic"
+    },
+    {
+      "name": "review session frame",
+      "status": "FAIL",
+      "detail": "240x135 PNG, 174 bytes, 1 color, 0 non-black pixels"
+    },
+    {
+      "name": "m5stack-cardputer repro with 64 MiB SD",
+      "status": "FAIL",
+      "detail": "RAMWR=1221627 pixels=192073023 backlight=false, 0 non-black pixels"
+    },
+    {
+      "name": "m5stack-cardputer repro without SD",
+      "status": "FAIL",
+      "detail": "RAMWR=1221611 pixels=192071909 backlight=false, 0 non-black pixels; excludes #487 SD routing"
+    },
+    {
+      "name": "m5stack-cardputer-adv control with 64 MiB SD",
+      "status": "PASS",
+      "detail": "RAMWR=1221639 pixels=192073047 MADCTL=0x60 backlight=true, 5813 non-black pixels"
+    },
+    {
+      "name": "MMIO GPIO38 trace",
+      "status": "PASS",
+      "detail": "GPIO38 output enabled and set high via GPIO_ENABLE1_W1TS/GPIO_OUT1_W1TS; no LEDC MMIO access"
+    },
+    {
+      "name": "physical Cardputer K132 and Cardputer-Adv",
+      "status": "NOT RUN"
+    },
+    {
+      "name": "post-fix runtime rerun and review service rerun",
+      "status": "NOT RUN"
+    },
+    {
+      "name": "QEMU and browser runtime",
+      "status": "NOT RUN"
+    }
+  ]
+}

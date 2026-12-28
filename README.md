@@ -966,3 +966,4 @@ agent-work-logs/
 - [M5Unified #471 playRaw follow-up](records/m5unified/2026-12-21-issue471-playraw-followup/README.md) · 2026-12-21 · PARTIAL
 - [M5GFX PR #478 IDF6 I2S header fallback review](records/m5gfx/2026-12-24-pr478-idf6-i2s-headers/README.md) · 2026-12-24 · PASS
 - [M5GFX PR #479 StopWatch 466x466 panel/touch/framebuffer review](records/m5gfx/2026-12-27-pr479-stopwatch-466-framebuffer/README.md) · 2026-12-27 · PASS
+- [Cardputer K132 GPIO38 背光模型缺口 #501](records/m5stack-esp-emulator/2026-12-28-issue501-cardputer-k132-backlight/README.md) · 2026-12-28 · PARTIAL
