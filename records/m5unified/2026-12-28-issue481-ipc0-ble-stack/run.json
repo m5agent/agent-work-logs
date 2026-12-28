@@ -1,0 +1,114 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-28",
+  "timezone": "UTC",
+  "kind": "issue_triage",
+  "overall_status": "PASS",
+  "title": "M5Unified #481 M5Stack board package 3.3.10 BLE init ipc0 stack overflow verification",
+  "source": {
+    "repository": "m5stack/M5Unified",
+    "issue": "https://github.com/m5stack/M5Unified/issues/481",
+    "issue_author": "hsw",
+    "state": "OPEN",
+    "language": "en",
+    "verified_at": "2026-12-28T10:23:00Z"
+  },
+  "hardware": {
+    "status": "NOT RUN",
+    "reason": "No physical M5PaperColor was used; random 1-in-120 interrupt-race crash was not stress-tested on hardware."
+  },
+  "firmware": {
+    "board": "M5PaperColor (virtual profile)",
+    "device_id": "papercolor",
+    "probe": "Minimal BLEDevice::init() sketch printing CONFIG_ESP_IPC_TASK_STACK_SIZE and ipc0 uxTaskGetStackHighWaterMark()",
+    "runs": [
+      {
+        "core": "m5stack:esp32 3.3.10-a",
+        "fqbn": "m5stack:esp32:m5stack_papercolor",
+        "artifact_sha256": "972c397ceee0a6747c3f54c016698ab478d543a2149be136db31f6034d0ae006",
+        "artifact_size_bytes": 654832,
+        "normalized_firmware_sha256": "eedadda68c07f1c4a4fe4123f44346c46f0aadf9acb40367fe2a5516df9cb951",
+        "normalized_size_bytes": 16777216,
+        "sdkconfig_ipc_task_stack_size": 1024,
+        "ipc0_free_stack_watermark_bytes": 76
+      },
+      {
+        "core": "esp32:esp32 3.3.13",
+        "fqbn": "esp32:esp32:esp32s3:FlashSize=16M",
+        "artifact_sha256": "f6495d6d9945375b47f96bba799a651847ca8b3b2fdf8af120f1758cfb11b201",
+        "artifact_size_bytes": 633696,
+        "normalized_firmware_sha256": "fedc5bd2032edfa3548a016f2e20ce7e57c3d769de2e743956935770774e961f",
+        "normalized_size_bytes": 16777216,
+        "sdkconfig_ipc_task_stack_size": 2048,
+        "ipc0_free_stack_watermark_bytes": 1184
+      }
+    ]
+  },
+  "execution": {
+    "environment": "macOS arm64; arduino-cli 1.6.0; local Device Service (internal endpoint not published); esp32sim papercolor profile",
+    "commands": [
+      "arduino-cli compile --fqbn m5stack:esp32:m5stack_papercolor --output-dir <out> code/ble_ipc_probe.ino",
+      "arduino-cli compile --fqbn esp32:esp32:esp32s3:FlashSize=16M --output-dir <out2> code/ble_ipc_probe.ino",
+      "esptool --chip esp32s3 merge-bin ... --flash-size 16MB",
+      "POST /api/v1/artifacts; POST /api/v1/firmware/import (device_id=papercolor)",
+      "POST /api/v1/sessions (device_id=papercolor, runtime=esp32sim, firmware_id=...)",
+      "GET /api/v1/sessions/{id}/serial",
+      "POST /api/v1/sessions/{id}/stop"
+    ],
+    "sessions": [
+      {
+        "core": "m5stack:esp32 3.3.10-a",
+        "session_id": "6303c86a6cb54b98a14ec44a6ac56916"
+      },
+      {
+        "core": "esp32:esp32 3.3.13",
+        "session_id": "5c2b3b0749f047c1b5f330d3a1b327fc"
+      }
+    ],
+    "runtime": "esp32sim",
+    "runtime_commit": "34bbe61f3d6f1f06a0e7b1b77314521205d61a97",
+    "runtime_binary_sha256": "e3be5b61ee5076b606594d01d7e196de74fb5942af58569dfaa7642fd0ee81be",
+    "board": "m5stack-papercolor",
+    "flash_bytes": 16777216,
+    "psram_bytes": 8388608
+  },
+  "checks": [
+    {
+      "layer": "code",
+      "status": "PASS",
+      "detail": "Installed m5stack:esp32 3.3.10-a esp32s3-libs sdkconfig.h has CONFIG_ESP_IPC_TASK_STACK_SIZE=1024 in all five variants; esp32:esp32 3.3.13 has 2048 in all five variants."
+    },
+    {
+      "layer": "build",
+      "status": "PASS",
+      "detail": "Minimal BLE probe compiled with both cores; 16 MiB flash images imported for papercolor with compatibility PASS."
+    },
+    {
+      "layer": "virtual-device",
+      "status": "PASS",
+      "detail": "Same minimal sketch on virtual M5PaperColor: m5stack 3.3.10-a prints CONFIG_ESP_IPC_TASK_STACK_SIZE=1024 and ipc0 free stack watermark 76 bytes after BLEDevice::init(); esp32 3.3.13 prints 2048 and 1184 bytes."
+    },
+    {
+      "layer": "hardware",
+      "status": "NOT RUN",
+      "detail": "No physical M5PaperColor run; random 1-in-120 BLE init crash not stress-tested."
+    },
+    {
+      "layer": "issue_state",
+      "status": "NOT RUN",
+      "detail": "Issue left OPEN; m5agent does not close external issues or push upstream changes."
+    }
+  ],
+  "evidence": [
+    "evidence/sdkconfig-comparison.txt",
+    "evidence/serial-m5stack-3.3.10.txt",
+    "evidence/serial-esp32-3.3.13.txt",
+    "evidence/reply.md",
+    "code/ble_ipc_probe.ino"
+  ],
+  "notes": [
+    "Board package update is maintainer action: package index latest is 3.3.10/3.3.10-a, while upstream fix landed before arduino-esp32 3.3.11.",
+    "Virtual-device run uses the generic ESP32-S3 Dev Module definition for arduino-esp32 3.3.13 because the m5stack_papercolor board definition only exists in the M5Stack package; the probe does not use board-specific peripherals.",
+    "Reply in English; only one comment; no close, no upstream push."
+  ]
+}
