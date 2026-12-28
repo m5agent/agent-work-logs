@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [ESP Emulator 原生运行时升级与官方 UIFlow2 工作台回归](records/m5stack-esp-emulator/2026-12-28-native-stock-runtime/README.md)
 - [ESP Emulator 浏览器版 Atom Lite 蓝牙启动与 StickS3 振动测量](records/m5stack-esp-emulator/2026-12-28-browser-bmi270-rwbt/README.md)
 - [m5stack/esphome #16 Unit 8Encoder 组件评审（虚拟 CoreS3 验证 8 路计数、按键与开关；无阻塞问题）](records/m5stack-github/2026-12-28-esphome-pr-16-m5stack-8encoder/README.md)
 - [m5stack/esphome #15 Unit/Module AIN4-20mA 组件评审（虚拟 AtomS3R 读取、校准写入与回读通过；校准范围建议 4–20 mA）](records/m5stack-github/2026-12-28-esphome-pr-15-ain4-20ma/README.md)
