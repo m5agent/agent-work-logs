@@ -4,7 +4,7 @@
 - 结果：`PARTIAL`（`virtual-device validation` + `host-level test` + `code-level verification` 通过；发现 1 项本 PR 引入的 CI 阻塞项需修复；实机 `NOT RUN`）
 - 工作类型：`pr_review`
 - 问题来源：https://github.com/m5stack/esphome/pull/17
-- 已发布回复：待发布
+- 已发布回复：https://github.com/m5stack/esphome/pull/17#issuecomment-8136832579
 - 源码版本：`m5stack/esphome @ 33899011c468870c6a5b0b08a1208966fd8c192f`（PR head），base `m5-dev @ e373ddcfe19e00bdc3915162489988971fc1f1ae`
 - 环境：macOS arm64；CPython 3.13.15；ESPHome 2026.11.0-dev；ESP-IDF 5.5.6；本机 Device Service（`cores3` esp32sim profile + `8angle` Unit 模型，`port-a`，SDA=GPIO2/SCL=GPIO1，0x43）
 
