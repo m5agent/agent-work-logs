@@ -4,6 +4,7 @@
 - 结果：`PASS`（`virtual-device validation` + `host-level test` + `code-level verification`；实机 `NOT RUN`）
 - 工作类型：`pr_review`
 - 问题来源：https://github.com/m5stack/esphome/pull/16
+- 已发布回复：https://github.com/m5stack/esphome/pull/16#issuecomment-8136642008
 - 源码版本：`m5stack/esphome @ ed45c00dc0db8e776b770b846ebc660c484bd737`（PR head），base `m5-dev @ e373ddcfe19e00bdc3915162489988971fc1f1ae`
 - 环境：macOS arm64；CPython 3.13.15；ESPHome 2026.11.0-dev；ESP-IDF 5.5.6；本机 Device Service（`cores3` esp32sim profile + `8encoder` Unit 模型，`port-a`，SDA=GPIO2/SCL=GPIO1，0x41）
 
