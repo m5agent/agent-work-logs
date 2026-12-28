@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-29",
+  "kind": "pr_review",
+  "overall_status": "PARTIAL",
+  "title": "StackChan #143 Pomodoro input gate across close and reopen",
+  "source": {
+    "issue": "",
+    "pull_request": "https://github.com/m5stack/StackChan/pull/143",
+    "repository": "m5stack/StackChan",
+    "base_commit": "1f49cfe8a7e77130f996eaeeeef251fe644f9d7e",
+    "comment": "https://github.com/m5stack/StackChan/pull/143#issuecomment-8158923948"
+  },
+  "hardware": {},
+  "firmware": {
+    "commit": "4f7e30ea5396f7da0220b8a8e9c41247e9992e52",
+    "includes": [
+      "4f7e30e fix: guard Pomodoro input across close and reopen",
+      "4e59634 chore: merge main into feat/pomodoro"
+    ],
+    "soc": "ESP32-S3",
+    "flash_size": 16777216,
+    "app_bytes": 3791344,
+    "assets_bytes": 2455981,
+    "merged_bytes": 12941741,
+    "merged_sha256": "ca26ff5df4a2442ffaad859d69440b6eb80c3e475b55da7d4591d9095f660035",
+    "toolchain": "ESP-IDF v6.1"
+  },
+  "execution": {
+    "environment": "macOS arm64; local Device Service stackchan profile (esp32sim, ILI9342 320x240, BMI270 modelled)",
+    "task_id": "",
+    "session_id": "a9c79a60f87e46bcb1ab15a6073e074f"
+  },
+  "checks": [
+    {
+      "name": "firmware build",
+      "status": "PASS",
+      "detail": "idf.py build; app 3,791,344 B (0x39d9f0), assets 2,455,981 B; no warning in modified app_pomodoro files"
+    },
+    {
+      "name": "host tests",
+      "status": "PASS",
+      "detail": "ctest 3/3 (motion_math_test, pomodoro_test, reply_audio_metrics_test); none targets the new input-gate flags"
+    },
+    {
+      "name": "_accept_input atomicity and pending reset/toggle clearing",
+      "status": "REVIEW",
+      "detail": "code-level: app_pomodoro.h:52 atomic bool; app_pomodoro.cpp:156-159 clear then enable; :172-176 / :293-297 atomic reads; Signal emit/disconnect mutex excludes stale callbacks; exact close/reopen race not runtime reproducible"
+    },
+    {
+      "name": "closed-app shake does not reset next session",
+      "status": "PASS",
+      "detail": "virtual-device: Focus 24:59 -> close to launcher -> two injected shakes (HAL-IMU Shake Detected!) -> reopen shows 24:26 Focus, not 25:00 Idle"
+    },
+    {
+      "name": "exact close-window input race",
+      "status": "NOT RUN",
+      "detail": "HTTP input injection is serialized and old view/IMU callbacks are removed on close; cannot deterministically force the millisecond window"
+    },
+    {
+      "name": "physical StackChan/CoreS3",
+      "status": "NOT RUN",
+      "detail": "no physical unit this round"
+    },
+    {
+      "name": "chime acoustics, servos, LEDs, full 25/5/15 cycle, AI speaker contention",
+      "status": "NOT RUN",
+      "detail": "not re-run this round; profile has no speaker PCM capture"
+    }
+  ],
+  "evidence": [
+    "evidence/01-boot.png",
+    "evidence/03-pomodoro-open.png",
+    "evidence/04-focus.png",
+    "evidence/06-launcher-after-close.png",
+    "evidence/07-reopened-after-shake.png",
+    "evidence/build-summary.txt",
+    "evidence/host-ctest.txt",
+    "evidence/serial-summary.txt",
+    "evidence/crash-summary.json"
+  ],
+  "notes": [
+    "Evidence class: virtual-device validation for the closed-app input-gate regression path; code-level verification for atomicity and stale pending request clearing.",
+    "4f7e30e also merges main (4e59634); the host test list now has 3/3 tests including reply_audio_metrics_test."
+  ]
+}
