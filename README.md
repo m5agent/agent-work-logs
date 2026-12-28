@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [m5stack/esphome #15 Unit/Module AIN4-20mA 组件评审（虚拟 AtomS3R 读取、校准写入与回读通过；校准范围建议 4–20 mA）](records/m5stack-github/2026-12-28-esphome-pr-15-ain4-20ma/README.md)
 - [M5GFX #479 M5StopWatch 466x466 面板、触摸范围与 Panel_AMOLED_Framebuffer 修复复核](records/m5gfx/2026-12-27-pr479-stopwatch-466-framebuffer/README.md)
 - [ESP Emulator StickS3 振动测量和 Atom Lite 蓝牙启动修复](records/m5stack-esp-emulator/2026-12-26-native-bmi270-rwbt/README.md)
 - [ESP Emulator CoreS3 与 Tab5 空 I²C 地址误检的双核驱动对照](records/m5stack-esp-emulator/2026-12-26-i2c-nack/README.md)

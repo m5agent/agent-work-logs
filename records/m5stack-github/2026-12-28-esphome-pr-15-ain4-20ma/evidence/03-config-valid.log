@@ -1,0 +1,167 @@
+INFO ESPHome 2026.11.0-dev
+INFO Reading configuration ain4-atoms3r-probe.yaml...
+esphome:
+  name: ain4-pr15-probe
+  on_boot:
+    - priority: -100.0
+      then:
+        - delay: 12s
+        - logger.log:
+            format: TEST_MARK calibrate_start
+            tag: main
+            args: []
+            level: DEBUG
+        - m5stack_ain4_20ma.calibrate:
+            id: ain
+            channel: 0
+            reference_current: 12.0
+        - logger.log:
+            format: TEST_MARK calibrate_done
+            tag: main
+            args: []
+            level: DEBUG
+  min_version: 2026.11.0-dev
+  build_path: build/ain4-pr15-probe
+  friendly_name: ''
+  platformio_options: {}
+  build_flags: []
+  environment_variables: {}
+  includes: []
+  includes_c: []
+  libraries: []
+  name_add_mac_suffix: false
+  merge_warnings: true
+  debug_scheduler: false
+  suspend_loop: false
+  areas: []
+  devices: []
+esp32:
+  board: esp32-s3-devkitc-1
+  variant: ESP32S3
+  flash_size: 8MB
+  framework:
+    type: esp-idf
+    version: 5.5.6
+    sdkconfig_options: {}
+    log_level: ERROR
+    advanced:
+      compiler_optimization: SIZE
+      enable_idf_experimental_features: false
+      enable_lwip_assert: true
+      ignore_efuse_custom_mac: false
+      ignore_efuse_mac_crc: false
+      sram1_as_iram: false
+      enable_lwip_dhcp_server: false
+      enable_lwip_mdns_queries: true
+      enable_lwip_bridge_interface: false
+      enable_lwip_tcpip_core_locking: true
+      enable_lwip_check_thread_safety: true
+      disable_libc_locks_in_iram: true
+      disable_vfs_support_termios: true
+      disable_vfs_support_select: true
+      disable_vfs_support_dir: true
+      freertos_in_iram: false
+      ringbuf_in_iram: false
+      heap_in_iram: false
+      execute_from_psram: false
+      loop_task_stack_size: 8192
+      enable_ota_rollback: false
+      enable_ota_downgrade_protection: false
+      use_full_certificate_bundle: false
+      include_builtin_idf_components: []
+      enable_full_printf: false
+      disable_debug_stubs: true
+      disable_ocd_aware: true
+      disable_usb_serial_jtag_secondary: true
+      disable_dev_null_vfs: true
+      disable_mbedtls_peer_cert: true
+      disable_mbedtls_pkcs7: true
+      disable_mbedtls_tls: true
+      disable_mbedtls_tls_server: true
+      disable_mbedtls_tls_extras: true
+      disable_regi2c_in_iram: true
+      adc_oneshot_in_iram: false
+      disable_fatfs: true
+    components: []
+  watchdog_timeout: 5s
+  cpu_frequency: 240MHZ
+logger:
+  level: DEBUG
+  hardware_uart: UART0
+  baud_rate: 115200
+  tx_buffer_size: 512
+  deassert_rts_dtr: false
+  task_log_buffer_size: 768
+  logs: {}
+  runtime_tag_levels: false
+i2c:
+  - id: i2c_bus
+    sda: 2
+    scl: 1
+    scan: true
+    frequency: 100000.0
+    sda_pullup_enabled: true
+    scl_pullup_enabled: true
+sensor:
+  - platform: m5stack_ain4_20ma
+    id: ain
+    i2c_id: i2c_bus
+    address: 0x55
+    update_interval: 2s
+    channel_0:
+      current:
+        name: AIN4 Loop Current
+        id: ain_current
+        on_value:
+          - then:
+              - logger.log:
+                  format: PROBE_CURRENT_MA=%.2f
+                  args:
+                    - !lambda |-
+                      x
+                  tag: main
+                  level: DEBUG
+        disabled_by_default: false
+        force_update: false
+        unit_of_measurement: mA
+        icon: mdi:current-dc
+        accuracy_decimals: 2
+        device_class: current
+        state_class: measurement
+      adc:
+        name: AIN4 Loop ADC Raw
+        id: ain_adc
+        on_value:
+          - then:
+              - logger.log:
+                  format: PROBE_ADC_RAW=%.0f
+                  args:
+                    - !lambda |-
+                      x
+                  tag: main
+                  level: DEBUG
+        disabled_by_default: false
+        force_update: false
+        icon: mdi:counter
+        accuracy_decimals: 0
+        state_class: measurement
+        entity_category: diagnostic
+interval:
+  - interval: 3s
+    then:
+      - lambda: !lambda |-
+          uint8_t cal[2] = {0, 0};
+          uint8_t fw = 0;
+          uint8_t cur[2] = {0, 0};
+          uint8_t adc[2] = {0, 0};
+          bool okc = id(ain).read_register(0x30, cal, 2) == esphome::i2c::ERROR_OK;
+          bool okf = id(ain).read_register(0xFE, &fw, 1) == esphome::i2c::ERROR_OK;
+          bool okcur = id(ain).read_register(0x20, cur, 2) == esphome::i2c::ERROR_OK;
+          bool okadc = id(ain).read_register(0x00, adc, 2) == esphome::i2c::ERROR_OK;
+          ESP_LOGI("probe", "REG_READBACK cal_raw=%u fw=%u cur_raw=%u adc_raw=%u ok=%d%d%d%d",
+                   static_cast<unsigned>(cal[0] | (cal[1] << 8)), static_cast<unsigned>(fw),
+                   static_cast<unsigned>(cur[0] | (cur[1] << 8)),
+                   static_cast<unsigned>(adc[0] | (adc[1] << 8)), okc, okf, okcur, okadc);
+    startup_delay: 0s
+
+INFO Configuration is valid!

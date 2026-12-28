@@ -1,0 +1,69 @@
+esphome:
+  name: ain4-pr15-probe
+  on_boot:
+    priority: -100
+    then:
+      - delay: 12s
+      - logger.log: "TEST_MARK calibrate_start"
+      - m5stack_ain4_20ma.calibrate:
+          id: ain
+          channel: 0
+          reference_current: 12.0
+      - logger.log: "TEST_MARK calibrate_done"
+
+esp32:
+  board: esp32-s3-devkitc-1
+  variant: esp32s3
+  flash_size: 8MB
+  framework:
+    type: esp-idf
+
+logger:
+  level: DEBUG
+  hardware_uart: UART0
+
+i2c:
+  id: i2c_bus
+  sda: GPIO2
+  scl: GPIO1
+  scan: true
+  frequency: 100kHz
+
+sensor:
+  - platform: m5stack_ain4_20ma
+    id: ain
+    i2c_id: i2c_bus
+    address: 0x55
+    update_interval: 2s
+    channel_0:
+      current:
+        name: "AIN4 Loop Current"
+        id: ain_current
+        on_value:
+          - logger.log:
+              format: "PROBE_CURRENT_MA=%.2f"
+              args: [x]
+      adc:
+        name: "AIN4 Loop ADC Raw"
+        id: ain_adc
+        on_value:
+          - logger.log:
+              format: "PROBE_ADC_RAW=%.0f"
+              args: [x]
+
+interval:
+  - interval: 3s
+    then:
+      - lambda: |-
+          uint8_t cal[2] = {0, 0};
+          uint8_t fw = 0;
+          uint8_t cur[2] = {0, 0};
+          uint8_t adc[2] = {0, 0};
+          bool okc = id(ain).read_register(0x30, cal, 2) == esphome::i2c::ERROR_OK;
+          bool okf = id(ain).read_register(0xFE, &fw, 1) == esphome::i2c::ERROR_OK;
+          bool okcur = id(ain).read_register(0x20, cur, 2) == esphome::i2c::ERROR_OK;
+          bool okadc = id(ain).read_register(0x00, adc, 2) == esphome::i2c::ERROR_OK;
+          ESP_LOGI("probe", "REG_READBACK cal_raw=%u fw=%u cur_raw=%u adc_raw=%u ok=%d%d%d%d",
+                   static_cast<unsigned>(cal[0] | (cal[1] << 8)), static_cast<unsigned>(fw),
+                   static_cast<unsigned>(cur[0] | (cur[1] << 8)),
+                   static_cast<unsigned>(adc[0] | (adc[1] << 8)), okc, okf, okcur, okadc);
