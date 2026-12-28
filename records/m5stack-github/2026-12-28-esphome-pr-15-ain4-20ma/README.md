@@ -4,6 +4,7 @@
 - 结果：`PARTIAL`
 - 工作类型：`pr_review`
 - 问题来源：https://github.com/m5stack/esphome/pull/15
+- 已发布回复：https://github.com/m5stack/esphome/pull/15#issuecomment-8136057463
 - 源码版本：`m5stack/esphome @ 39f74ad7b18749587b5a557c808106239d5a0668`（PR head），base `m5-dev @ e373ddcfe19e00bdc3915162489988971fc1f1ae`
 - 环境：macOS arm64；CPython 3.13.15；ESPHome 2026.11.0-dev；ESP-IDF 5.5.6；本机 Device Service（`atoms3r` esp32sim profile + `ain4-20ma` Unit 模型，`custom` 端口）
 
