@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-28",
+  "kind": "pr_review",
+  "overall_status": "PASS",
+  "title": "m5stack/esphome#16 [m5stack_8encoder] Add M5Stack Unit 8Encoder support",
+  "source": {
+    "issue": "",
+    "pull_request": "https://github.com/m5stack/esphome/pull/16",
+    "repository": "m5stack/esphome",
+    "base_branch": "m5-dev",
+    "base_commit": "e373ddcfe19e00bdc3915162489988971fc1f1ae",
+    "head_commit": "ed45c00dc0db8e776b770b846ebc660c484bd737",
+    "author": "allen1279960730"
+  },
+  "hardware": {},
+  "firmware": {
+    "board": "m5stack-cores3",
+    "framework": "esp-idf 5.5.6",
+    "factory_bin_sha256": "44b2be6deacd99cb61fc35815b548dd764a2880c11b0da51e2251370d90ea13a",
+    "factory_bin_size": 312912,
+    "imported_firmware_id": "eb55d702dc6be7d602cf75b6a62f69dc3d3ff7f24ba245084a502aa065e2db58"
+  },
+  "execution": {
+    "environment": "macOS arm64; CPython 3.13.15; ESPHome 2026.11.0-dev; ESP-IDF 5.5.6; local Device Service esp32sim cores3 profile with 8encoder Unit model on port-a (SDA=GPIO2, SCL=GPIO1, address 0x41)",
+    "session_id": "28efdf39dd684973a63d4bc32fb0ceb0 (A); 926fc530bb9c41fd83f90bc2544f2dd5 (B)"
+  },
+  "checks": [
+    {
+      "name": "protocol cross-check",
+      "result": "PASS",
+      "detail": "0x00..0x1F int32 LE counters, 0x50..0x57 active-low buttons, 0x60 switch, 0xFE firmware and STOP-before-read match official encoder8.py driver and Device Service model"
+    },
+    {
+      "name": "config validation",
+      "result": "PASS",
+      "detail": "esphome config valid for PR example and docs example without hub id; duplicate channel rejected with expected message"
+    },
+    {
+      "name": "schema pytest",
+      "result": "PASS",
+      "detail": "37 passed"
+    },
+    {
+      "name": "cpp unit tests",
+      "result": "PASS",
+      "detail": "2 tests passed (bounds/reverse and rollover/recovery)"
+    },
+    {
+      "name": "component config runner",
+      "result": "PASS",
+      "detail": "script/test_build_components.py -e config -c m5stack_8encoder -t esp32-idf: 1 passed, 0 failed"
+    },
+    {
+      "name": "ruff",
+      "result": "PASS",
+      "detail": "ruff check and ruff format --check passed"
+    },
+    {
+      "name": "full firmware compile",
+      "result": "PASS",
+      "detail": "cores3 ESP-IDF probe compiled; factory.bin 312912 bytes sha256 44b2be6deacd99cb61fc35815b548dd764a2880c11b0da51e2251370d90ea13a"
+    },
+    {
+      "name": "virtual device session A",
+      "result": "PASS",
+      "detail": "fw=1; buttons 10101010, switch on; encoder deltas +5,-10,+1,-1,clamp 100,clamp -100,no-change,+1"
+    },
+    {
+      "name": "virtual device session B",
+      "result": "PASS",
+      "detail": "fw=1; buttons 01010101, switch off; encoder deltas identical to A"
+    },
+    {
+      "name": "CI component batch triage",
+      "result": "PASS",
+      "detail": "validation/compile step 1 passed, 0 failed; job failed only at post-step ccache command not found"
+    },
+    {
+      "name": "CI other failures triage",
+      "result": "REVIEW",
+      "detail": "base lp5562 pytest imports, 34 pre-existing components missing DOMAIN, pre-existing lint/pylint/ci-custom files, xiao_ble manifest downstream, missing App credential configuration; no m5stack_8encoder reference"
+    },
+    {
+      "name": "clang-format",
+      "result": "NOT RUN",
+      "detail": "no clang-format binary in local review environment; CI lint failed on pre-existing files without this component"
+    },
+    {
+      "name": "physical hardware validation",
+      "result": "NOT RUN",
+      "detail": "no physical Unit 8Encoder on this host"
+    }
+  ],
+  "evidence": [
+    "evidence/01-pr-metadata.txt",
+    "evidence/02-protocol-crosscheck.md",
+    "evidence/03-config-valid.log",
+    "evidence/04-static-checks.txt",
+    "evidence/05-build-summary.txt",
+    "evidence/06-session-a-serial.log",
+    "evidence/07-session-b-serial.log",
+    "evidence/08-virtual-device-summary.md",
+    "evidence/09-ci-triage.md",
+    "code/enc8-cores3.yaml",
+    "code/run_pr16.py",
+    "code/session-requests.json"
+  ],
+  "notes": [
+    "No blocking defect found at PR head ed45c00dc0db8e776b770b846ebc660c484bd737.",
+    "RGB LED control is explicitly out of scope for this component.",
+    "esp32sim Unit inputs are fixed at session creation; button/switch values came from fixtures while counter changes were written over guest I2C to modeled counter registers.",
+    "Physical hardware, live input edges, invalid-register warning branches and I2C fault recovery remain NOT RUN."
+  ]
+}
