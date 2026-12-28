@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-28",
+  "kind": "pr_review",
+  "overall_status": "PARTIAL",
+  "title": "m5stack/esphome#17 [m5stack_8angle] Add knob-controlled virtual lights",
+  "source": {
+    "issue": "",
+    "pull_request": "https://github.com/m5stack/esphome/pull/17",
+    "repository": "m5stack/esphome",
+    "base_branch": "m5-dev",
+    "base_commit": "e373ddcfe19e00bdc3915162489988971fc1f1ae",
+    "head_commit": "33899011c468870c6a5b0b08a1208966fd8c192f",
+    "author": "allen1279960730"
+  },
+  "hardware": {},
+  "firmware": {
+    "board": "m5stack-cores3",
+    "framework": "esp-idf 5.5.6",
+    "factory_bin_sha256": "60ff5a61550fff24b887787bb2649cee69191f8a8451a6ab89e143e8f3e24be4",
+    "factory_bin_size": 320080,
+    "imported_firmware_id": "55a36a13b02059bd7c9cbbb927123f9c06fd5322eea7a9c9fc42260ecd4dad7c"
+  },
+  "execution": {
+    "environment": "macOS arm64; CPython 3.13.15; ESPHome 2026.11.0-dev; ESP-IDF 5.5.6; local Device Service esp32sim cores3 profile with 8angle Unit model on port-a (SDA=GPIO2, SCL=GPIO1, address 0x43)",
+    "session_id": "716604117d3a4e84b437f88627cb033c (ON); 7ce516df25d845dcb50cd5c6e0fa95c2 (OFF)"
+  },
+  "checks": [
+    {
+      "name": "protocol and source review",
+      "result": "PASS",
+      "detail": "0x43 ADC12 little-endian reads, switch priority, brightness formula, fade enforcement and exclusive config validation match expected behavior"
+    },
+    {
+      "name": "config validation",
+      "result": "PASS",
+      "detail": "probe config valid; 5 negative cases rejected with intended messages"
+    },
+    {
+      "name": "component config runner",
+      "result": "PASS",
+      "detail": "esp32-idf, esp8266-ard, rp2040-ard each 1 passed, 0 failed"
+    },
+    {
+      "name": "cpp unit tests",
+      "result": "PASS",
+      "detail": "2 tests passed: TransactionsSwitchPriorityAndRecovery, EnforcesOffDuringFade"
+    },
+    {
+      "name": "ruff and clang-format",
+      "result": "PASS",
+      "detail": "ruff check, ruff format --check and clang-format --dry-run --Werror passed"
+    },
+    {
+      "name": "full firmware compile",
+      "result": "PASS",
+      "detail": "cores3 ESP-IDF probe compiled; factory.bin 320080 bytes sha256 60ff5a61550fff24b887787bb2649cee69191f8a8451a6ab89e143e8f3e24be4"
+    },
+    {
+      "name": "virtual device session ON",
+      "result": "PASS",
+      "detail": "switch-pressed=true; channels publish 0/25/50/75/100/67/33/17%; remote brightness 0.37 persists with unchanged physical input; RGB readback 00000000"
+    },
+    {
+      "name": "virtual device session OFF",
+      "result": "PASS",
+      "detail": "switch-pressed=false; all lights stay off; remote turn_on rejected with remote/current off; RGB readback 00000000"
+    },
+    {
+      "name": "CI clang-tidy ESP32 IDF",
+      "result": "FAIL",
+      "detail": "PR-attributable failure: new test_virtual_lights.cpp compiled without USE_M5STACK_8ANGLE_VIRTUAL_LIGHTS macro, causing unknown type errors in guarded header declarations"
+    },
+    {
+      "name": "CI component batch triage",
+      "result": "PASS",
+      "detail": "component test config compiled (componenttestesp32idf: OK); job failed only at post-step ccache command not found"
+    },
+    {
+      "name": "CI other failures triage",
+      "result": "REVIEW",
+      "detail": "pytest/lint/ci-custom/pylint/device-builder failing logs contain no m5stack_8angle or virtual_lights references; pre-existing base or downstream issues"
+    },
+    {
+      "name": "physical hardware validation",
+      "result": "NOT RUN",
+      "detail": "no physical Unit 8Angle on this host"
+    }
+  ],
+  "evidence": [
+    "evidence/01-pr-metadata.txt",
+    "evidence/02-code-review.md",
+    "evidence/03-config-validation.md",
+    "evidence/04-static-checks.txt",
+    "evidence/05-build-summary.txt",
+    "evidence/06-session-on-serial.log",
+    "evidence/07-session-off-serial.log",
+    "evidence/08-virtual-device-summary.md",
+    "evidence/09-ci-triage.md",
+    "code/angle8-cores3.yaml",
+    "code/run_pr17.py",
+    "code/session-requests.json"
+  ],
+  "notes": [
+    "Functional behavior validated on virtual CoreS3 with 8angle Unit model; no functional blocking defect found.",
+    "One PR-attributable CI failure requires a fix: define USE_M5STACK_8ANGLE_VIRTUAL_LIGHTS in test_virtual_lights.cpp before including virtual_lights.h (or otherwise make the guarded declarations visible to clang-tidy).",
+    "esp32sim Unit inputs are fixed at session creation; live knob/switch edges and invalid/failed I2C injection remain NOT RUN and are covered only by host unit tests.",
+    "Physical hardware validation NOT RUN."
+  ]
+}

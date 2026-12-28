@@ -1,0 +1,155 @@
+esphome:
+  name: angle8-pr17-probe
+  on_boot:
+    priority: -100
+    then:
+      - delay: 8s
+      - logger.log: "TEST_MARK action_start"
+      - lambda: |-
+          auto call = id(knob1).turn_on();
+          call.set_brightness(0.37f);
+          call.set_transition_length(0);
+          call.set_save(false);
+          call.perform();
+          ESP_LOGI("probe", "REMOTE_TURNON ch1 on=%d bri=%.3f", id(knob1).remote_values.is_on(), id(knob1).remote_values.get_brightness());
+      - delay: 2s
+      - lambda: |-
+          ESP_LOGI("probe", "AFTER_ACTION ch1 on=%d bri=%.3f ch4 on=%d bri=%.3f",
+                   id(knob1).remote_values.is_on(), id(knob1).remote_values.get_brightness(),
+                   id(knob4).remote_values.is_on(), id(knob4).remote_values.get_brightness());
+      - logger.log: "TEST_MARK action_done"
+
+esp32:
+  board: m5stack-cores3
+  framework:
+    type: esp-idf
+
+logger:
+  level: DEBUG
+  hardware_uart: UART0
+
+i2c:
+  id: i2c_bus
+  sda: GPIO2
+  scl: GPIO1
+  scan: false
+  frequency: 100kHz
+
+m5stack_8angle:
+  id: angle
+  i2c_id: i2c_bus
+  virtual_lights:
+    update_interval: 50ms
+
+light:
+  - platform: m5stack_8angle
+    type: virtual
+    m5stack_8angle_id: angle
+    channel: 1
+    id: knob1
+    name: "Knob 1"
+    default_transition_length: 0s
+    restore_mode: ALWAYS_OFF
+    on_state:
+      - lambda: |-
+          ESP_LOGI("probe", "LIGHT_EVT ch1 on=%d bri=%.3f", id(knob1).remote_values.is_on(), id(knob1).remote_values.get_brightness());
+  - platform: m5stack_8angle
+    type: virtual
+    m5stack_8angle_id: angle
+    channel: 2
+    id: knob2
+    name: "Knob 2"
+    default_transition_length: 0s
+    restore_mode: ALWAYS_OFF
+    on_state:
+      - lambda: |-
+          ESP_LOGI("probe", "LIGHT_EVT ch2 on=%d bri=%.3f", id(knob2).remote_values.is_on(), id(knob2).remote_values.get_brightness());
+  - platform: m5stack_8angle
+    type: virtual
+    m5stack_8angle_id: angle
+    channel: 3
+    id: knob3
+    name: "Knob 3"
+    default_transition_length: 0s
+    restore_mode: ALWAYS_OFF
+    on_state:
+      - lambda: |-
+          ESP_LOGI("probe", "LIGHT_EVT ch3 on=%d bri=%.3f", id(knob3).remote_values.is_on(), id(knob3).remote_values.get_brightness());
+  - platform: m5stack_8angle
+    type: virtual
+    m5stack_8angle_id: angle
+    channel: 4
+    id: knob4
+    name: "Knob 4"
+    default_transition_length: 0s
+    restore_mode: ALWAYS_OFF
+    on_state:
+      - lambda: |-
+          ESP_LOGI("probe", "LIGHT_EVT ch4 on=%d bri=%.3f", id(knob4).remote_values.is_on(), id(knob4).remote_values.get_brightness());
+  - platform: m5stack_8angle
+    type: virtual
+    m5stack_8angle_id: angle
+    channel: 5
+    id: knob5
+    name: "Knob 5"
+    default_transition_length: 0s
+    restore_mode: ALWAYS_OFF
+    on_state:
+      - lambda: |-
+          ESP_LOGI("probe", "LIGHT_EVT ch5 on=%d bri=%.3f", id(knob5).remote_values.is_on(), id(knob5).remote_values.get_brightness());
+  - platform: m5stack_8angle
+    type: virtual
+    m5stack_8angle_id: angle
+    channel: 6
+    id: knob6
+    name: "Knob 6"
+    default_transition_length: 0s
+    restore_mode: ALWAYS_OFF
+    on_state:
+      - lambda: |-
+          ESP_LOGI("probe", "LIGHT_EVT ch6 on=%d bri=%.3f", id(knob6).remote_values.is_on(), id(knob6).remote_values.get_brightness());
+  - platform: m5stack_8angle
+    type: virtual
+    m5stack_8angle_id: angle
+    channel: 7
+    id: knob7
+    name: "Knob 7"
+    default_transition_length: 0s
+    restore_mode: ALWAYS_OFF
+    on_state:
+      - lambda: |-
+          ESP_LOGI("probe", "LIGHT_EVT ch7 on=%d bri=%.3f", id(knob7).remote_values.is_on(), id(knob7).remote_values.get_brightness());
+  - platform: m5stack_8angle
+    type: virtual
+    m5stack_8angle_id: angle
+    channel: 8
+    id: knob8
+    name: "Knob 8"
+    default_transition_length: 0s
+    restore_mode: ALWAYS_OFF
+    on_state:
+      - lambda: |-
+          ESP_LOGI("probe", "LIGHT_EVT ch8 on=%d bri=%.3f", id(knob8).remote_values.is_on(), id(knob8).remote_values.get_brightness());
+
+interval:
+  - interval: 4s
+    then:
+      - lambda: |-
+          uint8_t sw = 0xEE;
+          uint8_t adc[2] = {0xEE, 0xEE};
+          uint8_t rgb[4] = {0xEE, 0xEE, 0xEE, 0xEE};
+          bool oks = id(angle).read_register(0x20, &sw, 1) == esphome::i2c::ERROR_OK;
+          bool oka = id(angle).read_register(0x00, adc, 2) == esphome::i2c::ERROR_OK;
+          bool okr = id(angle).read_register(0x30, rgb, 4) == esphome::i2c::ERROR_OK;
+          ESP_LOGI("probe", "READBACK sw=%u adc12_0=%u ok=%d%d rgb0=%02X%02X%02X%02X okr=%d",
+                   (unsigned)sw, (unsigned)(adc[0] | (adc[1] << 8)), oks, oka,
+                   rgb[0], rgb[1], rgb[2], rgb[3], okr);
+          ESP_LOGI("probe", "STATES ch1=%d/%.3f ch2=%d/%.3f ch3=%d/%.3f ch4=%d/%.3f ch5=%d/%.3f ch6=%d/%.3f ch7=%d/%.3f ch8=%d/%.3f",
+                   id(knob1).remote_values.is_on(), id(knob1).remote_values.get_brightness(),
+                   id(knob2).remote_values.is_on(), id(knob2).remote_values.get_brightness(),
+                   id(knob3).remote_values.is_on(), id(knob3).remote_values.get_brightness(),
+                   id(knob4).remote_values.is_on(), id(knob4).remote_values.get_brightness(),
+                   id(knob5).remote_values.is_on(), id(knob5).remote_values.get_brightness(),
+                   id(knob6).remote_values.is_on(), id(knob6).remote_values.get_brightness(),
+                   id(knob7).remote_values.is_on(), id(knob7).remote_values.get_brightness(),
+                   id(knob8).remote_values.is_on(), id(knob8).remote_values.get_brightness());
