@@ -18,6 +18,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
+| 2026-12-28 | ESP Emulator | 浏览器版蓝牙启动与振动测量 | PASS（两份原版固件，virtual-device validation） | [记录](m5stack-esp-emulator/2026-12-28-browser-bmi270-rwbt/README.md) |
 | 2026-12-28 | esphome #16 | Unit 8Encoder 组件新增评审 | `PASS`（virtual-device validation：8 路计数/按键/开关、回绕与裁剪 PASS；实机、实时边沿与 RGB NOT RUN） | [记录](m5stack-github/2026-12-28-esphome-pr-16-m5stack-8encoder/README.md) |
 | 2026-12-28 | esphome #15 | Unit/Module AIN4-20mA 组件新增评审 | `PARTIAL`（virtual-device validation：三组注入读取与 0x30 校准写入/回读 PASS；通道 1–3、告警分支、实机与 flash 掉电保持 NOT RUN） | [记录](m5stack-github/2026-12-28-esphome-pr-15-ain4-20ma/README.md) |
 | 2026-12-26 | ESP Emulator | StickS3 振动测量和 Atom Lite 蓝牙启动修复 | PASS（原生启动和测量范围） | [记录](m5stack-esp-emulator/2026-12-26-native-bmi270-rwbt/README.md) |
