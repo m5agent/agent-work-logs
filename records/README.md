@@ -18,6 +18,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
+| 2026-12-29 | m5stack-schematics-text | StickS3 接口编号及显示方向 | PARTIAL（virtual-device validation） | [记录](m5stack-schematics-text/2026-12-29-sticks3-contacts/README.md) |
 | 2026-12-29 | m5stack-schematics-text | CardputerZero 状态指示和应用安装路径 | PARTIAL（virtual-device validation） | [记录](m5stack-schematics-text/2026-12-29-cardputerzero-indicators/README.md) |
 | 2026-12-29 | M5-Git-Doc | StackChan 容量说明及重新生成校验 | PASS（virtual-device validation） | [记录](M5-Git-Doc/2026-12-29-stackchan-capacity/README.md) |
 | 2026-12-29 | m5stack-schematics-text | StackChan 电压采样路径、串口方向与安装包 | PARTIAL（virtual-device validation） | [记录](m5stack-schematics-text/2026-12-29-stackchan-power/README.md) |
