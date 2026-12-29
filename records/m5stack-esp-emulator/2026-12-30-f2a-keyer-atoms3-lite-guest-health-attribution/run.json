@@ -1,0 +1,142 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-30",
+  "kind": "firmware_review_attribution",
+  "overall_status": "REVIEW",
+  "title": "F2A Keyer Link 1.09（AtomS3-Lite）模拟器启动失败归因",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "m5agent/m5stack-esp-emulator",
+    "base_commit": "3266dad3a5a506ff530ff2752d913a9bff5560ca"
+  },
+  "hardware": {},
+  "firmware": {
+    "name": "F2A Keyer Link",
+    "version": "1.09",
+    "m5burner_version_id": "2138059751244337153",
+    "file_name": "F2A_Keyer_Link_v1.09.bin",
+    "bytes": 749888,
+    "sha256": "5f9e37fc2ef2ebf1d47f32c92dd73300e8efdd199045987b5ac8d8d54319f8bf",
+    "device_id": "atoms3-lite",
+    "device_code": "ATOMS3_LITE",
+    "sku": "C124",
+    "runtime": "esp32sim",
+    "runtime_commit": "3266dad3a5a506ff530ff2752d913a9bff5560ca",
+    "runtime_binary_sha256": "c4517222f758498ed5740b31dc1eb6f8cb77d05b122b5cf1ecdef7a716c70e1f",
+    "rom_sha256": "c0ce0f338d1de1bdc6efbef1591779a2a42c1ab7d759d3c6ae8ae63a7dd34cfd",
+    "composed_image_sha256": "d690d29e7d8b0223db6e94d4092cb79dcf2d8f7530fb23d5588f633a5f65ae53"
+  },
+  "execution": {
+    "environment": "macOS arm64; read-only attribution of an existing firmware-review job; Device Service esp32sim (atoms3-lite)",
+    "task_id": "job-f48e5d1cd5b4",
+    "session_id": "1c1743c42e6948a2bc4904dc3ff05782",
+    "review_lane": "SIM_PARTIAL",
+    "review_status": "manual_review",
+    "error_code": "E_SIM_GUEST_HEALTH_UNVERIFIED",
+    "observation_seconds": 60.098065291997045,
+    "review_service_commit": "ee2d788"
+  },
+  "checks": [
+    {
+      "name": "firmware_identity",
+      "level": "artifact",
+      "status": "PASS",
+      "detail": "749888 bytes and SHA-256 5f9e37fc… match the declared artifact"
+    },
+    {
+      "name": "image_and_partition_parse",
+      "level": "artifact",
+      "status": "PASS",
+      "detail": "8 MiB image; bootloader, partition table and app0 valid (IDF v5.3.2-174-g083aad99cf-dirty); app1 empty; partitions fit; SPIFFS UNFORMATTED empty and non-blocking"
+    },
+    {
+      "name": "virtual_flash",
+      "level": "transport",
+      "status": "PASS",
+      "detail": "session-isolated flash transport; flash diff changed_bytes=0"
+    },
+    {
+      "name": "emulator_host_health",
+      "level": "device_response",
+      "status": "PASS",
+      "detail": "esp32sim runtime running; stderr only normal virtual AP/network/ROM/capture/script lines; no assertion or illegal instruction; no device add/remove"
+    },
+    {
+      "name": "guest_crash_and_reset",
+      "level": "device_response",
+      "status": "PASS",
+      "detail": "crash diagnostics no_evidence; panic_count=0, reset_count=0, reboot_requests=0, no core dump; serial 556 B ROM/bootloader only ending at entry 0x403c88ac"
+    },
+    {
+      "name": "virtual_observation",
+      "level": "device_response",
+      "status": "PASS",
+      "detail": "60.098 s observation, 14 running samples, final session running, no crash or reset"
+    },
+    {
+      "name": "guest_progress_sustained",
+      "level": "device_response",
+      "status": "PASS",
+      "detail": "core 0 retired 1987309942 -> 2017872530 -> 2045268429; virtual_time_ns 75500562916 -> 76660574116 -> 77700582650; reset_count=0; satisfies progress_receipt"
+    },
+    {
+      "name": "application_led_activity",
+      "level": "device_response",
+      "status": "PASS",
+      "detail": "QOM led-frames 5 -> 250, LED RGB [[0,0,0]] -> [[40,0,40]], onboard led-rgb 0 -> 2621480; soc instructions/cycle advance"
+    },
+    {
+      "name": "guest_health_gate",
+      "level": "review",
+      "status": "FAIL",
+      "detail": "app_liveness_receipt with display=false accepts only serial_output_continued; firmware uses USB MIDI+CDC and prints no serial, so app_liveness NOT VERIFIED and guest_health downgraded to NOT VERIFIED/cpu_progress_only (service/app.py:6662-6678, service/guest_evidence.py:147-161)"
+    },
+    {
+      "name": "failure_attribution_lists",
+      "level": "review",
+      "status": "PASS",
+      "detail": "emulator_or_transport, firmware, unknown and evidence_collection lists are all empty"
+    },
+    {
+      "name": "duplicate_issue_check",
+      "level": "review",
+      "status": "PASS",
+      "detail": "searched cpu_progress_only, guest health, app liveness, E_SIM_GUEST_HEALTH_UNVERIFIED, AtomS3-Lite, atoms3-lite LED, serial silent, displayless, LED frames; only closed #496 is related by error code but differs in symptom and root cause"
+    },
+    {
+      "name": "physical_hardware_and_custom_board",
+      "level": "visual_or_physical",
+      "status": "NOT RUN",
+      "detail": "real AtomS3-Lite and dedicated F2A Keyer Link board not exercised; board not on sale and firmware states AtomS3-Lite alone will not work"
+    },
+    {
+      "name": "emulator_fix_and_regression",
+      "level": "delivery",
+      "status": "NOT RUN",
+      "detail": "no emulator code changed, nothing pushed to the emulator repository, no issue created or closed"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "evidence/summary.json",
+      "note": "derived summary; host paths, worker/lease IDs and endpoints removed"
+    },
+    {
+      "path": "evidence/serial.log",
+      "note": "full serial log, 556 bytes"
+    }
+  ],
+  "notes": [
+    "Failure is attributed to the review-side guest health gate (app_liveness on a displayless device accepts only serial output), not to emulator/model gaps, QEMU assertion, boot race, image parsing or firmware crash.",
+    "Virtual device booted and stayed running for 60.098 s with sustained retired-instruction progress and QOM LED updates; no panic or reset.",
+    "Firmware uses USB MIDI+CDC with no application serial output; manual review message asks for 60 s observation and sustained guest progress, both already satisfied by evidence.",
+    "No emulator issue was created or commented, no emulator code was changed, and nothing was pushed to the emulator repository."
+  ],
+  "delivery": {
+    "new_issue_created": false,
+    "issue_comment": "",
+    "issue_closed": false,
+    "emulator_code_changed": false
+  }
+}
