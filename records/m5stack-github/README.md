@@ -2,6 +2,7 @@
 
 | 日期 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- |
+| 2026-12-29 | M5HAL #6 v2 API 更新（ESP-IDF v6 SPI 修复、流式显示、触摸与板卡）评审 | `PARTIAL`（virtual-device validation + host-level test + build：CoreS3 AutoBoard/显示/背光在虚拟设备 PASS；框架 fake 613/613、静态检查、IDF 6.1 构建 PASS；macOS 上 StreamRxDeadline 2 个新用例时序敏感失败；实机 NOT RUN） | [查看](2026-12-29-m5hal-pr-6-v2-api/) |
 | 2026-12-26 | M5Tab5-UserDemo #25 Tab5 构建配置复现 | `PASS`（host-level test：复现 `main/CMakeLists.txt:74` 配置失败；补齐 ESP-Hosted PSRAM 与 64B L2 行后 configure 与完整构建通过；实机/虚拟设备 NOT RUN） | [查看](2026-12-26-tab5-userdemo-issue-25/) |
 | 2026-12-26 | esphome #14 Unit RollerCAN I2C 组件与 PID 控件评审 | `FAIL`（code-level verification：目标 m5-dev 缺 ApplyNumber/ApplyButton/`apply=` 与 `put_le32`，number/button 平台无法加载且组件编译失败；虚拟设备与实机 NOT RUN） | [查看](2026-12-26-esphome-pr-14-rollercan-pid/) |
 | 2026-12-26 | esphome #13 Unit Roller485 PID 控件评审 | `FAIL`（code-level verification：目标 m5-dev 缺 ApplyNumber/ApplyButton，number/button 平台无法加载；虚拟设备与实机 NOT RUN） | [查看](2026-12-26-esphome-pr-13-roller485-pid/) |

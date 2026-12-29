@@ -1,0 +1,15 @@
+Host: macOS arm64, Apple clang 21.0.0, PlatformIO Core 6.19 / native env, M5Utility main 1a910036 (0.3.x).
+Commands and results:
+- pio test -e test_native -e test_native_ndebug: 2311 test cases, 2307 succeeded, 2 failed, 1 skipped.
+  Failures: test/v2/native/remote/test_mux_remote/test_mux_remote_streams.cpp:142
+  StreamRxDeadline.Unmonitored and StreamRxDeadline.Monitored (TIMEOUT_ERROR).
+  Rerun of only test_mux_remote: 312 test cases, 2 failed, 309 succeeded.
+  Timing observation from a temporary instrumented build (reverted): std::this_thread::sleep_for(65ms)
+  took about 104ms on this macOS host, so the request's 100ms admission (request_wait from timeout_ms=100)
+  expired before the first server poll; the server then returned TIMEOUT_ERROR. PR CI passed the same test on Linux.
+- Full framework fake suite (15 envs, as in build-check-pio.yml): 613 test cases, 613 succeeded.
+- Static checks: 4 check-*.py scripts exit 0; variant-selection stub PASS; resource-domain stub PASS;
+  v0 non-ESP rejection fence PASS; I2C concrete backend hook access fence PASS.
+- Local ESP-IDF 6.1 esp32s3 component build (test/idf_component_build, hermetic EXTRA_COMPONENT_DIRS): PASS.
+- Local ESP-IDF 6.1 esp32s3 probe build (code/fw-probe): PASS.
+- PR CI final: 45/45 checks passed (all IDF 5.1/5.5/6.0 targets, consumer, native/fuzz/format/arduino/coexistence/remote harness).

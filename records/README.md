@@ -18,6 +18,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
+| 2026-12-29 | M5HAL #6 | v2 API 更新评审（ESP-IDF v6 SPI 修复、流式显示、触摸与板卡） | `PARTIAL`（virtual-device validation：CoreS3 AutoBoard/显示/背光 PASS；框架 fake 613/613、静态检查与 IDF 6.1 构建 PASS；macOS 新 mux_remote 用例时序敏感失败；实机 NOT RUN） | [记录](m5stack-github/2026-12-29-m5hal-pr-6-v2-api/README.md) |
 | 2026-12-28 | ESP Emulator | 原生运行时升级与官方 UIFlow2 工作台回归 | PARTIAL（40 款 UIFlow2 与两项修复通过，两份旧版应用仍复位） | [记录](m5stack-esp-emulator/2026-12-28-native-stock-runtime/README.md) |
 | 2026-12-28 | ESP Emulator | 浏览器版蓝牙启动与振动测量 | 部署 PASS，兼容诊断 PARTIAL（两次单独复测通过） | [记录](m5stack-esp-emulator/2026-12-28-browser-bmi270-rwbt/README.md) |
 | 2026-12-28 | esphome #16 | Unit 8Encoder 组件新增评审 | `PASS`（virtual-device validation：8 路计数/按键/开关、回绕与裁剪 PASS；实机、实时边沿与 RGB NOT RUN） | [记录](m5stack-github/2026-12-28-esphome-pr-16-m5stack-8encoder/README.md) |

@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.16)
+if(NOT DEFINED M5HAL_DIR OR NOT DEFINED M5UTILITY_DIR)
+    message(FATAL_ERROR "Pass -DM5HAL_DIR=<M5HAL checkout> and -DM5UTILITY_DIR=<M5Utility checkout>")
+endif()
+set(EXTRA_COMPONENT_DIRS "${M5HAL_DIR}" "${M5UTILITY_DIR}")
+include($ENV{IDF_PATH}/tools/cmake/project.cmake)
+project(m5hal_probe)

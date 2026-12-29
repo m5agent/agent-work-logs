@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-29",
+  "kind": "pr_review",
+  "overall_status": "PARTIAL",
+  "title": "M5HAL #6 v2 API update review",
+  "source": {
+    "issue": "",
+    "pull_request": "https://github.com/m5stack/M5HAL/pull/6",
+    "repository": "m5stack/M5HAL",
+    "base_commit": "f48949bd44d7e28011f67908df618849dd3b55be",
+    "head_commit": "1469663a5dac43d2b3322db71f66971ac9b3debe",
+    "author": "ainyan03"
+  },
+  "hardware": {},
+  "firmware": {
+    "probe_merged_bin_sha256": "56517bf0b842cf95989217c6ea0537291c6856a49aa1c0c1b0d62a553b17e35f",
+    "probe_merged_bin_bytes": 447232,
+    "normalized_firmware_sha256": "ffafd2a029f4b39386671c028fd9798de06a91738a7c4ab807c382885206eeed",
+    "device_id": "cores3",
+    "runtime": "esp32sim"
+  },
+  "execution": {
+    "environment": "macOS arm64, Apple clang 21.0.0, PlatformIO native, ESP-IDF 6.1, M5Utility main 1a910036, Device Service cores3 esp32sim",
+    "task_id": "",
+    "session_id": "<redacted>"
+  },
+  "checks": [
+    {
+      "name": "upstream sync files byte-identical",
+      "status": "PASS",
+      "detail": "322/322 files at LovyanHAL 67357f2; 14/14 fixed ABI hashes"
+    },
+    {
+      "name": "host test_native + test_native_ndebug",
+      "status": "PARTIAL",
+      "detail": "2311 cases: 2307 passed, 2 failed, 1 skipped; failures StreamRxDeadline.Unmonitored/Monitored on macOS"
+    },
+    {
+      "name": "framework fake tests (15 envs)",
+      "status": "PASS",
+      "detail": "613/613 cases passed"
+    },
+    {
+      "name": "static checks and contract fences",
+      "status": "PASS",
+      "detail": "4 check scripts + variant/resource/v0/I2C fences"
+    },
+    {
+      "name": "local ESP-IDF 6.1 esp32s3 component build",
+      "status": "PASS",
+      "detail": "test/idf_component_build"
+    },
+    {
+      "name": "local CoreS3 probe build",
+      "status": "PASS",
+      "detail": "merged bin sha256 56517bf0..."
+    },
+    {
+      "name": "virtual-device cores3 probe",
+      "status": "PASS",
+      "detail": "AutoBoard detected CoreS3; fillRect/backlight OK; 320x240 non-blank frame"
+    },
+    {
+      "name": "hardware validation",
+      "status": "NOT RUN",
+      "detail": "no physical devices used"
+    },
+    {
+      "name": "PR CI (final)",
+      "status": "PASS",
+      "detail": "45/45 checks passed"
+    }
+  ],
+  "evidence": [
+    "evidence/pr-metadata.txt",
+    "evidence/native-tests-redacted.log",
+    "evidence/mux-remote-rerun.log",
+    "evidence/framework-fake-tests-redacted.log",
+    "evidence/static-checks.txt",
+    "evidence/static-checks-contract.txt",
+    "evidence/upstream-sync.txt",
+    "evidence/idf6.1-esp32s3-build-redacted.log",
+    "evidence/fw-probe-build-redacted.log",
+    "evidence/virtual-device-probe-summary.txt",
+    "evidence/virtual-device-serial-summary.txt",
+    "evidence/virtual-device-session-summary.json",
+    "evidence/virtual-device-frame.png",
+    "evidence/virtual-device-frame-sha256.txt",
+    "evidence/ci-checks.txt",
+    "evidence/host-test-summary.txt"
+  ],
+  "notes": [
+    "StreamRxDeadline failures reproduced on macOS; instrumentation showed sleep_for(65ms) took ~104ms, exceeding 100ms admission before first poll.",
+    "Virtual-device run covered only CoreS3 AutoBoard/display/backlight; touch input and other boards not exercised.",
+    "Review was read-only; no push, no close."
+  ]
+}
