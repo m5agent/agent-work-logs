@@ -58,3 +58,7 @@
   时提前返回、无 DMA 发起且画布不变。
 - 其他具体面板实现（SPI LCD、EPD、M5HDMI 等）未逐一运行时覆盖；本地构建仅 ESP-IDF v6.1
   esp32s3，其他工具链构建由 PR CI 覆盖。
+
+## 已发布回复
+
+- <https://github.com/m5stack/M5GFX/pull/482#issuecomment-8188735984>（1 条，英文；PR 保持 OPEN，未 close、未 push、未改他人仓库）
