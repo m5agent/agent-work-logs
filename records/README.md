@@ -18,6 +18,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
+| 2026-12-29 | m5stack-schematics-text | 图纸与接线端子复核 | PARTIAL（虚拟机，USB1 待核） | [记录](m5stack-schematics-text/2026-12-29-connector-replay/README.md) |
 | 2026-12-29 | M5Module-4-20mA | I²C 时钟参数完整传递 | PASS（virtual-device validation，7 项） | [记录](M5Module-4-20mA/2026-12-29-clock-frequency/README.md) |
 | 2026-12-29 | UIFlow2 | StickS3 加速度单位和读数回归 | PASS（virtual-device validation，三组输入） | [记录](uiflow-micropython/2026-12-29-sticks3-imu-units/README.md) |
 | 2026-12-29 | M5HAL #6 | v2 API 更新评审（ESP-IDF v6 SPI 修复、流式显示、触摸与板卡） | `PARTIAL`（virtual-device validation：CoreS3 AutoBoard/显示/背光 PASS；框架 fake 613/613、静态检查与 IDF 6.1 构建 PASS；macOS 新 mux_remote 用例时序敏感失败；实机 NOT RUN） | [记录](m5stack-github/2026-12-29-m5hal-pr-6-v2-api/README.md) |

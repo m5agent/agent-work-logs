@@ -247,6 +247,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 链接 |
 | --- | --- | --- | --- | --- |
+| 2026-12-29 | m5stack-schematics-text | 图纸与接线端子复核 | PARTIAL（虚拟机，USB1 待核） | [记录](records/m5stack-schematics-text/2026-12-29-connector-replay/README.md) |
 | 2026-12-29 | M5Module-4-20mA | I²C 时钟参数完整传递 | PASS（virtual-device validation，7 项） | [记录](records/M5Module-4-20mA/2026-12-29-clock-frequency/README.md) |
 | 2026-12-29 | UIFlow2 | StickS3 加速度单位和读数回归 | PASS（virtual-device validation，三组输入） | [记录](records/uiflow-micropython/2026-12-29-sticks3-imu-units/README.md) |
 | 2026-12-25 | nuxt-m5-docs | 文档 Skill 自动刷新 | PASS（虚拟机与 Hub 回读） | [查看](records/nuxt-m5-docs/2026-11-18-documentation-skill-refresh/followups/2026-12-25-assistant-local-refresh/) |
