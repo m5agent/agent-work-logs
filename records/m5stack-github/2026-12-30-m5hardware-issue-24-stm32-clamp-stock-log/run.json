@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-30",
+  "kind": "issue_followup_review",
+  "overall_status": "REVIEW",
+  "title": "M5_Hardware #24 Voice Pyramid STM32 clamp question and stock probe logging",
+  "source": {
+    "issue": "https://github.com/m5stack/M5_Hardware/issues/24",
+    "pull_request": "",
+    "repository": "m5stack/M5_Hardware",
+    "base_commit": "474c5e498428eec6858982a409cc14f008bc7fd8"
+  },
+  "hardware": {},
+  "firmware": {},
+  "execution": {
+    "environment": "macOS host; read-only public source inspection; local Device Service device list read-only",
+    "task_id": "",
+    "session_id": ""
+  },
+  "checks": [
+    {"name": "build", "status": "NOT RUN", "note": "no build requested"},
+    {"name": "flash", "status": "NOT RUN", "note": "no hardware"},
+    {"name": "transport", "status": "NOT RUN", "note": "no live I2C bus"},
+    {"name": "device_response", "status": "NOT RUN", "note": "no physical or virtual Pyramid dock"},
+    {"name": "data_behavior", "status": "NOT RUN", "note": "no physical or virtual Pyramid dock"},
+    {"name": "visual_or_physical", "status": "NOT RUN", "note": "no bus or rail measurement"},
+    {"name": "review", "status": "PASS", "note": "STM32 boot pin behavior, stock demo probe/logging path, and ESP-IDF probe error semantics cross-checked at pinned commits"}
+  ],
+  "evidence": [
+    "evidence/stm32-clamp-and-stock-probe.md"
+  ],
+  "notes": [
+    "STM32 PA11/PA12 stay high-Z until MX_I2C2_Init; firmware never drives them low outside I2C transactions, and reset state is high-Z rather than clamped.",
+    "STM32 I2C slave can stretch SCL only after address match at 0x1A; it cannot block the other four devices before any transaction.",
+    "Stock xiaozhi I2cDetect prints the full 0x00-0x7F table (ACK/TIMEOUT/NAK), retries 20x250 ms with ESP_LOGW, and shows/logs 'Echo Pyramid not connected' on failure; it only initializes Pyramid devices after all five addresses ACK.",
+    "ESP-IDF probe returns ESP_ERR_NOT_FOUND for NAK and ESP_ERR_TIMEOUT for a clamped/timed-out bus; reset reason 11 is ESP_RST_USB and only describes the USB boot.",
+    "Author's seated all-NAK root cause remains unidentified; per-address error codes, G38/G39 idle levels, and stock scan log requested."
+  ]
+}

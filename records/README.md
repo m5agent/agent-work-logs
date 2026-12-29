@@ -18,6 +18,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
+| 2026-12-30 | m5stack/M5_Hardware | #24 STM32 总线钳位与 stock 探测日志核对 | `REVIEW`（code-level verification；实机与虚拟设备 NOT RUN） | [记录](m5stack-github/2026-12-30-m5hardware-issue-24-stm32-clamp-stock-log/README.md) |
 | 2026-12-29 | m5stack-schematics-text | 原理图清单与发布结果 | PARTIAL（virtual-device validation） | [记录](m5stack-schematics-text/2026-12-29-manifest-replay/README.md) |
 | 2026-12-29 | M5-Git-Doc | 海拔和传感器示例 | PARTIAL（virtual-device validation） | [记录](M5-Git-Doc/2026-12-29-arduino-reference/README.md) |
 | 2026-12-29 | m5stack-schematics-text | U233 和 4Relay 控制器型号 | PARTIAL（virtual-device validation） | [记录](m5stack-schematics-text/2026-12-29-u233/README.md) |
