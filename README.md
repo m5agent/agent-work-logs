@@ -247,6 +247,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 链接 |
 | --- | --- | --- | --- | --- |
+| 2026-12-29 | M5Unit-METER | VMeter、AMeter 示例与 AtomS3 结构尺寸 | PARTIAL（virtual-device validation） | [记录](records/M5Unit-METER/2026-12-29-buffer-and-docs/README.md) |
 | 2026-12-29 | M5Unified | Atom Lite 两种主机与三个外设 | PARTIAL（virtual-device validation） | [记录](records/M5Unified/2026-12-29-atom-and-units/README.md) |
 | 2026-12-29 | m5doc_mcp | 多语页面与公开检索的交叉核对 | PARTIAL（virtual-device validation） | [记录](records/m5doc_mcp/2026-12-29-document-readback/README.md) |
 | 2026-12-29 | M5Unified | RTC 低电压标志与电池电量换算 | PARTIAL（virtual-device validation） | [记录](records/M5Unified/2026-12-29-power-rtc/README.md) |
