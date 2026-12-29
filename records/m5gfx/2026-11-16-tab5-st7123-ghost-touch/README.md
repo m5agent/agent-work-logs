@@ -377,3 +377,38 @@ GDB 邮箱，无 0x43 扩展器与 reset 线模型）。
 
 第二十四轮回复：[issuecomment-8185476224](https://github.com/m5stack/M5GFX/issues/418#issuecomment-8185476224)
 （英文，单条；issue 保持开启，未推送上游代码，未关闭 issue）。
+
+## 追加：第二台单元使用态任务表与运行时窗口（2026-12-29，第二十五轮）
+
+作者给出第二台 Tab5 在“使用态”（camera controller set、面板自身网络客户端在线、背光关、
+无手指）下 Wi‑Fi 与 USB Ethernet 两组数据：每组 4 次任务表读取（窗口开头/结尾各两次、
+间隔 30 s，总 8 次），以及 ~400 s（6.2 个 65 s 周期）内 `getTouchRaw()` >20 ms 计数、
+keep-alive 读取数、双轨帧计数和每分钟控制调用。相机控制器为回放真实控制器流量的替身。
+
+- **Step 1 已回答使用态排序**：两网络下 28/25 个任务的 core/priority 未变，`zt` 仍
+  core 0 prio 1、`loopTask` core 1 prio 1、`touch_keep` core 0 prio 2；无读数出现优先级
+  提升或任务迁移。活跃客户端任务中 `ccu_status` 在 core 0 prio 2（与 `touch_keep` 同级），
+  `ccu_stream`/`ccu_ctl` 在 core 0 prio 3（高于 `touch_keep`），Ethernet 下 `usbh_cdc`
+  (core 0, 24)、`usb_lib` (0, 5) 也高于 `touch_keep`，未绑定的 `_usbh_ecm_task` (5)
+  与 Wi‑Fi 的 `sdio_*`/`rpc_*` (23) 可落任核。份额仍非单次连续运行的上界。
+- **Step 2 未经过脆弱路径（关键）**：作者给出的 7 次控制调用为 232–241 us（Wi‑Fi）与
+  232–234 us（Ethernet），与既有口径中“只有 `0x0010`、`with_coord=0`”的 0.23 ms 一致；
+  完整三次读（`0x0010` + `0x0009` + 70 B `0x0014`）此前为 2.18–2.20 ms。按作者自己
+  在 11-16 轮建立的行为，`with_coord` 置位后粘滞，直到 LCD_RST 低脉冲才清；控制调用横跨
+  ~400 s 全为该时长（且未说明窗口中有 LCD_RST 脉冲），故该窗口内 `with_coord` 应为 0，
+  `0x0009`/`0x0014` 读取没有执行。因此 0 次 >20 ms、183/208 次 keep-alive 读取均 <20 ms、
+  0 个双轨帧，只覆盖 `0x0010` 门控读，未测到 0x0014 70 B 报表读被抢占的路径（正是
+  148 ms 停顿在 199/200 次产生双轨帧的路径）。
+- 驱动门控：M5GFX 0.3.2 / `7b6f7d1` 的 `Touch_ST7123.inl:132-141`，仅当
+  `adv_info.with_coord` 为真才读 `0x0009` 和 `0x0014`。
+- 复测所需：确认窗口内 `with_coord`/`0x0014` 读取次数；若为 0，先在保持无手指状态前
+  触发一次坐标（轻触后松开或等首个坐标/自由运行点）锁存 `with_coord`，确认控制调用回到
+  ~2.2 ms，再重跑 Step 2 并记录 >20 ms 与双轨帧；若要限制同核高优先级任务的单次长占，
+  需给出这些任务的最长连续运行或 >20 ms 调用内的任务耗时。
+
+证据：[evidence/followup-unit2-in-service-state.md](evidence/followup-unit2-in-service-state.md)。
+证据等级：作者 `hardware validation`（任务表 8 次读取、400 s 调用日志）+ 本记录
+`code-level verification`（驱动门控与既有口径算术）；我侧物理 Tab5 `NOT RUN`；虚拟设备
+`NOT RUN`（现查 `/api/v1/devices` 的 `tab5_enabled: true`、`features.qom: true`、
+`variants: auto/gt911-ili9881c/st7123`，但 warning 仍为 ST7123 触摸是固件 GDB 邮箱而非
+I2C 芯片模型，且无法复现该固件 28 任务集/`touch_keep`/`zt`，也未获该固件镜像）。
