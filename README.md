@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [M5Tab5-UserDemo #26 原版 Tab5 sdkconfig 选择与分目录构建复核（README 新命令构建通过，配置隔离与虚拟启动验证；无阻断问题）](records/m5stack-github/2026-12-29-tab5-userdemo-pr-26/README.md)
 - [ESP Emulator 原生运行时升级与官方 UIFlow2 工作台回归](records/m5stack-esp-emulator/2026-12-28-native-stock-runtime/README.md)
 - [ESP Emulator 浏览器版 Atom Lite 蓝牙启动与 StickS3 振动测量](records/m5stack-esp-emulator/2026-12-28-browser-bmi270-rwbt/README.md)
 - [m5stack/esphome #16 Unit 8Encoder 组件评审（虚拟 CoreS3 验证 8 路计数、按键与开关；无阻塞问题）](records/m5stack-github/2026-12-28-esphome-pr-16-m5stack-8encoder/README.md)

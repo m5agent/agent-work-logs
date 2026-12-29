@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-29",
+  "kind": "pr_review",
+  "overall_status": "PASS",
+  "title": "M5Tab5-UserDemo PR #26 original Tab5 sdkconfig selection review",
+  "source": {
+    "issue": "",
+    "pull_request": "https://github.com/m5stack/M5Tab5-UserDemo/pull/26",
+    "repository": "m5stack/M5Tab5-UserDemo",
+    "base_commit": "5bff566f0166032a9c1c5a23644a7ae075028091",
+    "head_commit": "bf0a332b0a5c1af62c224b2d0a64af3d80b4db16"
+  },
+  "hardware": {},
+  "firmware": {
+    "device_id": "tab5",
+    "tab5_app_bin_sha256": "6def7b93ef29969080c7a84c682bafa13cf8562ca7fbb05ce41a0f5a8e2b62d5",
+    "tab5_elf_sha256": "6ff50523d833773f9bf3c84e1ad359dd812383cc94318ad8da66efe543dec61a",
+    "tab5_bootloader_sha256": "9408cd988f63c9ccd4e82b0441f1418e082ed3bd883bd4aa78d001748b607a67",
+    "tab5x_app_bin_sha256": "458b3a97ad3c0e44d7aa6744739b1f9543fc0b8cf5eb4715e1167f30dba2046a",
+    "tab5x_elf_sha256": "e532dd10942c9ab1d418e6d320aaae91509a51e9fb0bbf9d149cd2d8c8767f04",
+    "tab5x_bootloader_sha256": "4a39c0a9733d711d4a0f0d116bdb2a1ea9e73e5c1e13e25266f82fea3b0d4cfa",
+    "normalized_firmware_id": "462f8aeff2d777c94f26304cc89cd6411ae481f45b22c8347acaadf7c057518d",
+    "tab5_min_chip_rev_full": 100,
+    "tab5_max_chip_rev_full": 199,
+    "tab5x_min_chip_rev_full": 301,
+    "tab5x_max_chip_rev_full": 399
+  },
+  "execution": {
+    "environment": "macOS host; ESP-IDF v5.5.7 (90072eb93770b5edeea9fe97456a240fc71645fd); riscv32-esp-elf-gcc 14.4.0; local Device Service tab5 profile (esp32sim 34bbe61f3d6f, m5stack-tab5-auto)",
+    "task_id": "",
+    "session_id": "d5fe10afdd9f406a8791eb209343ec49"
+  },
+  "checks": [
+    {
+      "name": "Original Tab5 build with README defaults overlay",
+      "status": "PASS",
+      "detail": "exit 0; rev min 100 / max 199, 360 MHz CPU, 200 MHz PSRAM, 64 B L2 line, ESP-Hosted buffers in PSRAM; app 0x522060 bytes, 49% free"
+    },
+    {
+      "name": "Tab5X default build",
+      "status": "PASS",
+      "detail": "exit 0; rev min 301 / max 399, 400 MHz CPU, 250 MHz PSRAM, 128 B L2 line, ESP-Hosted buffers in internal RAM; app 0x529b90 bytes, 48% free"
+    },
+    {
+      "name": "Existing incompatible root sdkconfig isolation",
+      "status": "PASS",
+      "detail": "Tab5 build succeeded while an incompatible platforms/tab5/sdkconfig remained in place; its SHA-256 was unchanged"
+    },
+    {
+      "name": "Cross-board configuration preservation",
+      "status": "PASS",
+      "detail": "build-tab5/sdkconfig and build-tab5x/sdkconfig hashes unchanged after Tab5 build, Tab5X build, Tab5 rebuild and cached reconfigure"
+    },
+    {
+      "name": "Invalid configuration CMake guard",
+      "status": "PASS",
+      "detail": "configure exit 2 at main/CMakeLists.txt:73 with updated README pointer message"
+    },
+    {
+      "name": "Virtual Tab5 boot to launcher",
+      "status": "PASS",
+      "detail": "imported PR-head Tab5 firmware booted to running state and rendered launcher frame; panic_count 0, task_watchdog_reports 0"
+    },
+    {
+      "name": "Tab5X runtime",
+      "status": "NOT RUN",
+      "detail": "Only rev <3.0 virtual tab5 profile is available locally"
+    },
+    {
+      "name": "Physical hardware and runtime peripherals",
+      "status": "NOT RUN",
+      "detail": "No physical Tab5/Tab5X; PR does not change runtime code"
+    }
+  ],
+  "evidence": [
+    "evidence/build-summary.md",
+    "evidence/build-tab5-configure-excerpt.log",
+    "evidence/build-tab5x-configure-excerpt.log",
+    "evidence/sdkconfig-tab5-relevant.txt",
+    "evidence/sdkconfig-tab5x-relevant.txt",
+    "evidence/guard-failure.log",
+    "evidence/virtual-device-summary.md",
+    "evidence/tab5-serial-excerpt.txt",
+    "evidence/tab5-crash-summary.json",
+    "evidence/tab5-launcher-panel.png"
+  ],
+  "notes": [
+    "No blocking issues found; README commands, defaults overlay, separate build directories and updated CMake guard messages all match the PR description."
+  ]
+}
