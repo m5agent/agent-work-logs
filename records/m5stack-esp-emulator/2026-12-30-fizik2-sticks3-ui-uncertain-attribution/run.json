@@ -1,0 +1,139 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-30",
+  "kind": "firmware_review_attribution",
+  "overall_status": "REVIEW",
+  "title": "fizik2.0 1.0（StickS3）模拟器 UI 判定不确定归因",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "m5agent/m5stack-esp-emulator",
+    "base_commit": "3266dad3a5a506ff530ff2752d913a9bff5560ca"
+  },
+  "hardware": {},
+  "firmware": {
+    "name": "fizik2.0",
+    "version": "1.0",
+    "m5burner_version_id": "2137993685390495746",
+    "file_name": "StickS3_CupsEarth.bin",
+    "bytes": 591376,
+    "sha256": "1592d78bcdb59be16fbefc43325d9b41354fc4e15da4a31966e59ef03509891a",
+    "device_id": "sticks3",
+    "device_code": "STICKS3",
+    "sku": "K150",
+    "runtime": "esp32sim",
+    "runtime_commit": "3266dad3a5a506ff530ff2752d913a9bff5560ca",
+    "runtime_binary_sha256": "c4517222f758498ed5740b31dc1eb6f8cb77d05b122b5cf1ecdef7a716c70e1f",
+    "rom_sha256": "c0ce0f338d1de1bdc6efbef1591779a2a42c1ab7d759d3c6ae8ae63a7dd34cfd",
+    "composed_image_sha256": "cd320dbfa287a7ddabe81bc733d1fff4557012c9f203690db9bd94c062913b10"
+  },
+  "execution": {
+    "environment": "macOS arm64; read-only attribution of an existing firmware-review job; Device Service esp32sim (sticks3)",
+    "task_id": "job-7e7a9be94d7c",
+    "session_id": "85d189755a6e40abb10e6553f44c6a33",
+    "review_lane": "SIM_PARTIAL",
+    "review_status": "manual_review",
+    "error_code": "E_SIM_UI_UNCERTAIN",
+    "observation_seconds": 60.17936645797454
+  },
+  "checks": [
+    {
+      "name": "firmware_identity",
+      "level": "artifact",
+      "status": "PASS",
+      "detail": "591376 bytes and SHA-256 1592d78b… match the declared artifact"
+    },
+    {
+      "name": "image_and_partition_parse",
+      "level": "artifact",
+      "status": "PASS",
+      "detail": "8 MiB image; bootloader, partition table and app0 valid; app1 empty; partitions fit; SPIFFS UNFORMATTED but non-blocking"
+    },
+    {
+      "name": "virtual_flash",
+      "level": "transport",
+      "status": "PASS",
+      "detail": "session-isolated flash transport; changed_bytes=0 over the 60 s window"
+    },
+    {
+      "name": "guest_boot_and_application",
+      "level": "device_response",
+      "status": "PASS",
+      "detail": "serial detected M5StickS3 (board 26), PSRAM enabled, reached 'StickS3 Cups/Earth ready'; no panic or reset"
+    },
+    {
+      "name": "virtual_observation",
+      "level": "device_response",
+      "status": "PASS",
+      "detail": "60.18 s observation, 14 running samples, 14 distinct non-black frame hashes; guest_health and app_liveness PASS"
+    },
+    {
+      "name": "panel_and_soc_progress",
+      "level": "model",
+      "status": "PASS",
+      "detail": "QOM panel.frames 322978 -> 7432873, soc cycle/instructions/interrupts/exceptions increased, no device add/remove"
+    },
+    {
+      "name": "input_path_reached",
+      "level": "device_response",
+      "status": "PASS",
+      "detail": "key a and key b both accepted with visible_pixel_change=true; semantic verification NOT RUN"
+    },
+    {
+      "name": "frame_review_state",
+      "level": "review",
+      "status": "FAIL",
+      "detail": "dsh-agent read_image returned state=uncertain; frame has no text/title; error E_SIM_UI_UNCERTAIN originates from this review-side branch"
+    },
+    {
+      "name": "failure_attribution_lists",
+      "level": "review",
+      "status": "PASS",
+      "detail": "emulator_or_transport, firmware, unknown and evidence_collection lists are all empty"
+    },
+    {
+      "name": "duplicate_issue_check",
+      "level": "review",
+      "status": "PASS",
+      "detail": "searched E_SIM_UI_UNCERTAIN, StickS3, fizik, screenshot/OCR; no matching issue; attribution is not emulator-side so no issue or comment"
+    },
+    {
+      "name": "physical_sticks3_validation",
+      "level": "visual_or_physical",
+      "status": "NOT RUN",
+      "detail": "real StickS3 display and button interaction not exercised"
+    },
+    {
+      "name": "emulator_fix_and_regression",
+      "level": "delivery",
+      "status": "NOT RUN",
+      "detail": "no emulator code changed, nothing pushed to the emulator repository, no issue created or closed"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "evidence/summary.json",
+      "note": "derived summary; host paths, worker/service IDs and endpoints removed"
+    },
+    {
+      "path": "evidence/serial.log",
+      "note": "full serial log, 5884 bytes"
+    },
+    {
+      "path": "evidence/frame.png",
+      "note": "reviewed boot screenshot, 1034 bytes, 135x240"
+    }
+  ],
+  "notes": [
+    "Failure is attributed to the review-side frame recognition returning uncertain on a text-free animation frame, not to emulator/model gaps, QEMU assertion, boot race, image parsing or firmware crash.",
+    "Virtual device booted, stayed running for 60.18 s and produced 14 distinct non-black frames with advancing QOM panel and SoC counters.",
+    "No crash evidence, reset_count=0, flash changed_bytes=0, both key probes changed visible pixels.",
+    "No emulator issue was created or commented, no emulator code was changed, and nothing was pushed to the emulator repository."
+  ],
+  "delivery": {
+    "new_issue_created": false,
+    "issue_comment": "",
+    "issue_closed": false,
+    "emulator_code_changed": false
+  }
+}
