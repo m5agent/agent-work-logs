@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-30",
+  "kind": "issue_followup_review",
+  "overall_status": "REVIEW",
+  "title": "M5_Hardware #24 shared-path fault interpretation and rail test points after single-supply stock all-NAK",
+  "source": {
+    "issue": "https://github.com/m5stack/M5_Hardware/issues/24",
+    "pull_request": "",
+    "repository": "m5stack/M5_Hardware",
+    "base_commit": "474c5e498428eec6858982a409cc14f008bc7fd8"
+  },
+  "hardware": {},
+  "firmware": {
+    "stm32": "m5stack/M5Echo-Pyramid-Internal-FW@0cef572224ff065069a60928ae99b9caf41a5495",
+    "official_driver": "m5stack/M5Echo-Pyramid@773d837cb1e30452a6e4e8b02de1ad6b97eeffd2",
+    "stock_source": "78/xiaozhi-esp32@ae51d13ab735ebd7f0e969808cc199721557c1f6",
+    "idf": "ESP-IDF 5.5.5"
+  },
+  "execution": {
+    "environment": "macOS host; read-only public schematic and source inspection; local Device Service device list read-only",
+    "task_id": "",
+    "session_id": ""
+  },
+  "checks": [
+    {"name": "build", "status": "NOT RUN", "note": "no build requested"},
+    {"name": "flash", "status": "NOT RUN", "note": "no hardware"},
+    {"name": "transport", "status": "NOT RUN", "note": "no live I2C bus or rail measurement"},
+    {"name": "device_response", "status": "NOT RUN", "note": "no physical or virtual Pyramid dock"},
+    {"name": "data_behavior", "status": "NOT RUN", "note": "no physical or virtual Pyramid dock"},
+    {"name": "visual_or_physical", "status": "NOT RUN", "note": "no rail, continuity, or bus waveform observation"},
+    {"name": "review", "status": "PASS", "note": "power tree, I2C pull-ups, J5/J3 pinout, STM32 boot/bus behavior, stock probe semantics, and expected rail values cross-checked at pinned versions"}
+  ],
+  "evidence": [
+    "evidence/shared-bus-and-rail-evidence.md"
+  ],
+  "notes": [
+    "Five dock I2C targets span three supply domains (SYS_3V3, AUDIO_VDD, USB_5V); only a shared J5/bus/host-3V3 path fault explains deterministic all-five NAK.",
+    "Idle-high SDA/SCL plus clean ESP_ERR_NOT_FOUND on every address matches an open SDA/SCL path; a clamped bus would give ESP_ERR_TIMEOUT or false ACK.",
+    "STM32 boot failure alone would leave the other four chips ACKing; check J3 pin 4 NRST near 3.3 V and measure rail values at dock side while seated.",
+    "Idle-high lines do not prove dock 4.7k pull-ups are connected because ESP32 internal ~45k pull-up holds the lines high undocked.",
+    "Earlier working stock demo vs current deterministic failure likely differs in physical seating/contact state; record whether supply and seating conditions matched.",
+    "Seated all-NAK root cause remains open pending author measurements."
+  ]
+}
