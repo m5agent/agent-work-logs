@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-29",
+  "kind": "issue_followup_review",
+  "overall_status": "REVIEW",
+  "title": "M5_Hardware #24 Voice Pyramid seated all-NAK I2C bus analysis",
+  "source": {
+    "issue": "https://github.com/m5stack/M5_Hardware/issues/24",
+    "pull_request": "",
+    "repository": "m5stack/M5_Hardware",
+    "base_commit": "474c5e498428eec6858982a409cc14f008bc7fd8"
+  },
+  "hardware": {},
+  "firmware": {},
+  "execution": {
+    "environment": "macOS host; read-only public repo clones; schematic PDF inspection; local Device Service device list read-only",
+    "task_id": "",
+    "session_id": ""
+  },
+  "checks": [
+    {"name": "build", "status": "NOT RUN", "note": "no build requested"},
+    {"name": "flash", "status": "NOT RUN", "note": "no hardware"},
+    {"name": "transport", "status": "NOT RUN", "note": "no live I2C bus"},
+    {"name": "device_response", "status": "NOT RUN", "note": "no physical or virtual Pyramid dock"},
+    {"name": "data_behavior", "status": "NOT RUN", "note": "no physical or virtual Pyramid dock"},
+    {"name": "visual_or_physical", "status": "NOT RUN", "note": "no rail/bus measurement"},
+    {"name": "review", "status": "PASS", "note": "schematic, STM32 firmware, stock xiaozhi and ESP-IDF I2C probe behavior cross-checked"}
+  ],
+  "evidence": [
+    "evidence/seated-i2c-evidence.md"
+  ],
+  "notes": [
+    "STM32 PA11/PA12 are high-Z at reset and configured open-drain AF with pull-up in MX_I2C2_Init; it never holds the bus low outside transfers.",
+    "Pyramid I2C pull-ups R22/R23 4.7k go to MAIN_3V3, which is the AtomS3R 3V3 pin; live whenever ESP32 runs.",
+    "Stock xiaozhi probes immediately but scans at 100 kHz, retries 20x250 ms, and never initializes Si5351/audio until all five devices ACK.",
+    "No seat-detect GPIO; presence is only observable via I2C ACKs.",
+    "Author's root cause not identified; reset reason/panic, raw probe error codes and I2C config requested."
+  ]
+}
