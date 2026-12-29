@@ -412,3 +412,6 @@ keep-alive 读取数、双轨帧计数和每分钟控制调用。相机控制器
 `NOT RUN`（现查 `/api/v1/devices` 的 `tab5_enabled: true`、`features.qom: true`、
 `variants: auto/gt911-ili9881c/st7123`，但 warning 仍为 ST7123 触摸是固件 GDB 邮箱而非
 I2C 芯片模型，且无法复现该固件 28 任务集/`touch_keep`/`zt`，也未获该固件镜像）。
+
+第二十五轮回复：[issuecomment-8195187891](https://github.com/m5stack/M5GFX/issues/418#issuecomment-8195187891)
+（英文，单条；issue 保持开启，未推送上游代码，未关闭 issue）。
