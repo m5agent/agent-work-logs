@@ -247,6 +247,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 链接 |
 | --- | --- | --- | --- | --- |
+| 2026-12-29 | M5GFX | 字形查找与行距 | PARTIAL（virtual-device validation） | [记录](records/M5GFX/2026-12-29-font-metrics/README.md) |
 | 2026-12-29 | m5stack-schematics-text | K125 和 A149 音频时钟 | PARTIAL（virtual-device validation） | [记录](records/m5stack-schematics-text/2026-12-29-audio-clocks/README.md) |
 | 2026-12-29 | M5Unit-METER | VMeter、AMeter 示例与 AtomS3 结构尺寸 | PARTIAL（virtual-device validation） | [记录](records/M5Unit-METER/2026-12-29-buffer-and-docs/README.md) |
 | 2026-12-29 | M5Unified | Atom Lite 两种主机与三个外设 | PARTIAL（virtual-device validation） | [记录](records/M5Unified/2026-12-29-atom-and-units/README.md) |
