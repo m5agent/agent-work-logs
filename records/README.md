@@ -18,6 +18,10 @@
 
 | 日期 | 对象 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
+| 2026-12-29 | M5Unit-Roller | Roller485 速度环电流与输入电压单位 | PASS（virtual-device validation） | [记录](M5Unit-Roller/2026-12-29-roller485-units/README.md) |
+| 2026-12-29 | esphome-yaml | CoreS3 语音卫星配置升级与启动回放 | PASS（virtual-device validation） | [记录](esphome-yaml/2026-12-29-cores3-satellite/README.md) |
+| 2026-12-29 | m5stack-knowledge-base | USB 连接器位号检索 | PARTIAL（virtual-device validation） | [记录](m5stack-knowledge-base/2026-12-29-usb-reference/README.md) |
+| 2026-12-29 | m5doc_mcp | 检索结果中的附件类型与分页 | PASS（virtual-device validation） | [记录](m5doc_mcp/2026-12-29-attachment-roles/README.md) |
 | 2026-12-29 | m5stack-schematics-text | 图纸与接线端子复核 | PARTIAL（虚拟机，USB1 待核） | [记录](m5stack-schematics-text/2026-12-29-connector-replay/README.md) |
 | 2026-12-29 | M5Module-4-20mA | I²C 时钟参数完整传递 | PASS（virtual-device validation，7 项） | [记录](M5Module-4-20mA/2026-12-29-clock-frequency/README.md) |
 | 2026-12-29 | UIFlow2 | StickS3 加速度单位和读数回归 | PASS（virtual-device validation，三组输入） | [记录](uiflow-micropython/2026-12-29-sticks3-imu-units/README.md) |
