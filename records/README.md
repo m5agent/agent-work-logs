@@ -18,6 +18,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
+| 2026-12-29 | M5Unit-RTC | 自定义引脚 RTC 模式 | PARTIAL（virtual-device validation） | [记录](M5Unit-RTC/2026-12-29-controller/README.md) |
 | 2026-12-29 | m5doc_mcp | 标题与 PDF 资料的离线回放 | PARTIAL（virtual-device validation） | [记录](m5doc_mcp/2026-12-29-reference-inputs/README.md) |
 | 2026-12-29 | M5Unit-Miniscale-Internal-FW | 称重固件平均滤波除零复现 | PARTIAL（virtual-device validation） | [记录](M5Unit-Miniscale-Internal-FW/2026-12-29-average/README.md) |
 | 2026-12-29 | m5stack-schematics-text | Grove 连接与传感器寻址 | PARTIAL（virtual-device validation） | [记录](m5stack-schematics-text/2026-12-29-grove-env/README.md) |
