@@ -450,3 +450,6 @@ I2C 芯片模型，且无法复现该固件 28 任务集/`touch_keep`/`zt`，也
 设备 `NOT RUN`（现查 `/api/v1/devices` 的 `tab5_enabled: true`、`features.qom: true`、
 `variants: auto/gt911-ili9881c/st7123`，warning 仍为 ST7123 触摸是固件 GDB 邮箱而非
 I2C 芯片模型，且无法复现 28 任务集/`touch_keep`/`zt` 与强制构建，也未获固件镜像）。
+
+第二十六轮回复：[issuecomment-8202000268](https://github.com/m5stack/M5GFX/issues/418#issuecomment-8202000268)
+（英文，单条；issue 保持开启，未推送上游代码，未关闭 issue）。
