@@ -247,6 +247,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 链接 |
 | --- | --- | --- | --- | --- |
+| 2026-12-29 | m5stack-schematics-text | DualKey 电池标注和串口回放 | PARTIAL（virtual-device validation） | [记录](records/m5stack-schematics-text/2026-12-29-dualkey/README.md) |
 | 2026-12-29 | m5stack-schematics-text | Joystick2 引脚及输入回放 | PARTIAL（virtual-device validation） | [记录](records/m5stack-schematics-text/2026-12-29-joystick2/README.md) |
 | 2026-12-29 | M5Unit-RTC | 自定义引脚 RTC 模式 | PARTIAL（virtual-device validation） | [记录](records/M5Unit-RTC/2026-12-29-controller/README.md) |
 | 2026-12-29 | m5doc_mcp | 标题与 PDF 资料的离线回放 | PARTIAL（virtual-device validation） | [记录](records/m5doc_mcp/2026-12-29-reference-inputs/README.md) |
