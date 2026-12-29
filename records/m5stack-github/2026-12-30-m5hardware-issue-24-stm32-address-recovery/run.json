@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-30",
+  "kind": "issue_followup_review",
+  "overall_status": "REVIEW",
+  "title": "M5_Hardware #24 STM32 I2C address recovery and other dock chip address persistence",
+  "source": {
+    "issue": "https://github.com/m5stack/M5_Hardware/issues/24",
+    "pull_request": "",
+    "repository": "m5stack/M5_Hardware",
+    "base_commit": "474c5e498428eec6858982a409cc14f008bc7fd8"
+  },
+  "hardware": {},
+  "firmware": {
+    "stm32_firmware": "m5stack/M5Echo-Pyramid-Internal-FW@0cef572224ff065069a60928ae99b9caf41a5495",
+    "pyramid_driver": "m5stack/M5Echo-Pyramid@773d837cb1e30452a6e4e8b02de1ad6b97eeffd2",
+    "stock_source": "78/xiaozhi-esp32@ae51d13ab735ebd7f0e969808cc199721557c1f6"
+  },
+  "execution": {
+    "environment": "macOS host; read-only public source and schematic inspection; local Device Service device list read-only",
+    "task_id": "",
+    "session_id": ""
+  },
+  "checks": [
+    {"name": "build", "status": "NOT RUN", "note": "no build requested"},
+    {"name": "flash", "status": "NOT RUN", "note": "no hardware"},
+    {"name": "transport", "status": "NOT RUN", "note": "no live I2C or SWD"},
+    {"name": "device_response", "status": "NOT RUN", "note": "no physical or virtual Pyramid dock"},
+    {"name": "data_behavior", "status": "NOT RUN", "note": "no physical or virtual Pyramid dock"},
+    {"name": "visual_or_physical", "status": "NOT RUN", "note": "no hardware measurement or board swap"},
+    {"name": "review", "status": "PASS", "note": "STM32 address flash layout, restore paths, other chip address strap sources, SWD header and stock failure path cross-checked at pinned versions"}
+  ],
+  "evidence": [
+    "evidence/stm32-address-recovery-evidence.md"
+  ],
+  "notes": [
+    "STM32 I2C address byte lives in internal flash page 15 at 0x08007800, not ESP32 NVS; erased 0xFF falls back to 0x1A on boot.",
+    "If addressable, identify STM32 by reading 0xFE==0x02 or 0xFF, then write [0xFF, 0x1A]; do not blindly write 0xFF to every address.",
+    "If unreachable, use J3 ISP SWD header to erase page 15 or reflash the STM32 image; no button or power-cycle sequence clears the flash byte.",
+    "ES8311/ES7210/AW87559/Si5351 addresses are hardware strapped/fixed (0x18/0x40/0x5B/0x60) with no software-persisted address register.",
+    "All five clean NAKs including four fixed-address chips cannot be explained by an STM32 0xFF change; check single-supply setup, J5 contact, rails and swap Atom/dock.",
+    "Seated all-NAK root cause remains open."
+  ]
+}
