@@ -60,3 +60,8 @@
 - 渲染颜色准确度/主观效果：`NOT RUN`；host harness 只比较输出 wire code、流状态与回归一致性，
   不测量真实色域或抖动视觉质量，调色板数值本身需要实机确认。
 - 仓库内没有随 PR 新增针对该抖动实现的回归测试；本次用外部 host harness 覆盖。
+
+## 已发布回复
+
+- <https://github.com/m5stack/M5GFX/pull/481#issuecomment-8178768465>
+  （1 条，英文；PR 保持 OPEN，未 close、未 push、未改他人仓库）
