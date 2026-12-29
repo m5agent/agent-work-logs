@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-29",
+  "kind": "issue",
+  "overall_status": "REVIEW",
+  "title": "M5_Hardware #24 Voice Pyramid 音频电源轨与时序核对",
+  "source": {
+    "issue": "https://github.com/m5stack/M5_Hardware/issues/24",
+    "pull_request": "",
+    "repository": "m5stack/M5_Hardware",
+    "base_commit": "474c5e498428eec6858982a409cc14f008bc7fd8",
+    "referenced_sources": [
+      {
+        "repository": "m5stack/M5Echo-Pyramid-Internal-FW",
+        "commit": "0cef572224ff065069a60928ae99b9caf41a5495"
+      },
+      {
+        "repository": "m5stack/M5Echo-Pyramid",
+        "commit": "773d837cb1e30452a6e4e8b02de1ad6b97eeffd2"
+      }
+    ]
+  },
+  "hardware": {
+    "product": "Voice Pyramid (A167)",
+    "host": "AtomS3R (not physically available)"
+  },
+  "firmware": {
+    "stm32_firmware_commit": "0cef572224ff065069a60928ae99b9caf41a5495",
+    "driver_library_commit": "773d837cb1e30452a6e4e8b02de1ad6b97eeffd2"
+  },
+  "execution": {
+    "environment": "macOS host, read-only GitHub clones, PyMuPDF protocol text extraction, Device Service device-list query",
+    "task_id": "",
+    "session_id": ""
+  },
+  "checks": [
+    {
+      "name": "issue_state_and_language",
+      "status": "PASS",
+      "detail": "m5stack/M5_Hardware#24 is OPEN, has 0 comments, author Yalaha-Technical is external, body is English"
+    },
+    {
+      "name": "audio_power_rail_schematic",
+      "status": "PASS",
+      "detail": "USB_IN -> U6 AW32901FCR (nEN via R21 0ohm to GND, OVLO to GND) -> USB_5V; USB_5V -> L2 -> U9 TPS7A2033PDBVR (EN tied to IN) -> AUDIO_VDD; no STM32 enable net"
+    },
+    {
+      "name": "audio_chip_power_sources",
+      "status": "PASS",
+      "detail": "ES8311/ES7210 from AUDIO_VDD; AW87559 from USB_5V; SI5351 from SYS_3V3"
+    },
+    {
+      "name": "stm32_audio_control",
+      "status": "PASS",
+      "detail": "STM32G030F6P6 PB7=SPK_RST -> AW87559 RSTN; PA3 samples USB_5V via ADC_CH3; no rail enable control"
+    },
+    {
+      "name": "stm32_boot_state_and_reset_pulse",
+      "status": "PASS",
+      "detail": "gpio.c sets SPK_RST high at init; main.c handles 0xA0=0x01 by driving PB7 low for SPK_RESTART_TIME=100 ms then high"
+    },
+    {
+      "name": "official_reference_sequence",
+      "status": "PASS",
+      "detail": "M5EchoPyramid::begin: SI5351 -> initI2S (setMCLK, delay 10 ms) -> ES7210 -> ES8311 -> STM32 (write 0xA0=1, delay 100 ms) -> AW87559 (delay 10 ms, ID 0x5A, enable SW/boost/PA)"
+    },
+    {
+      "name": "hardware_validation",
+      "status": "NOT RUN",
+      "detail": "no Voice Pyramid + AtomS3R hardware on hand"
+    },
+    {
+      "name": "virtual_device_validation",
+      "status": "NOT RUN",
+      "detail": "Device Service lists atoms3r profile (simulated/display) but no Voice Pyramid dock profile/peripheral models for ES8311/ES7210/SI5351/AW87559/STM32G030 or audio rail sequencing"
+    },
+    {
+      "name": "custom_firmware_reset_root_cause",
+      "status": "NOT RUN",
+      "detail": "requires author boot log, reset reason, panic backtrace and I2C probe trace; hypothesis of gated audio rail is ruled out by schematic"
+    }
+  ],
+  "evidence": [
+    "evidence/schematic-and-source-evidence.md",
+    "evidence/device-service-check.txt"
+  ],
+  "notes": [
+    "Code-level verification only: published Voice Pyramid schematic sheets 1 and 2 plus official STM32 firmware and official M5Echo-Pyramid driver library at fixed commits.",
+    "Issue #24 remains OPEN; one English reply posted by m5agent.",
+    "No repository changes were pushed; no issue state was changed."
+  ],
+  "replies": []
+}

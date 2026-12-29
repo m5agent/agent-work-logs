@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [M5_Hardware #24 Voice Pyramid 音频电源轨与时序核对（确认无 STM32 电源门控，仅 AW87559 RSTN 100 ms 复位脉冲；实机与虚拟设备 NOT RUN）](records/m5stack-github/2026-12-29-m5hardware-issue-24-pyramid-audio-rail/README.md)
 - [M5Tab5-UserDemo #26 原版 Tab5 sdkconfig 选择与分目录构建复核（README 新命令构建通过，配置隔离与虚拟启动验证；无阻断问题）](records/m5stack-github/2026-12-29-tab5-userdemo-pr-26/README.md)
 - [ESP Emulator 原生运行时升级与官方 UIFlow2 工作台回归](records/m5stack-esp-emulator/2026-12-28-native-stock-runtime/README.md)
 - [ESP Emulator 浏览器版 Atom Lite 蓝牙启动与 StickS3 振动测量](records/m5stack-esp-emulator/2026-12-28-browser-bmi270-rwbt/README.md)
