@@ -18,6 +18,8 @@
 
 | 日期 | 对象 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
+| 2026-12-29 | m5doc_mcp | 产品来源与检索边界 | PARTIAL（virtual-device validation） | [记录](m5doc_mcp/2026-12-29-product-citations/README.md) |
+| 2026-12-29 | M5Module-DualKmeter-13.2 | Dual Kmeter 与电源驱动 | PARTIAL（virtual-device validation） | [记录](M5Module-DualKmeter-13.2/2026-12-29-wire-and-adc/README.md) |
 | 2026-12-29 | M5Unit-Sonic | Wire 总线频率及距离返回值 | PARTIAL（virtual-device validation） | [记录](M5Unit-Sonic/2026-12-29-wire-clock/README.md) |
 | 2026-12-29 | m5stack-schematics-text | DualKey 电池标注和串口回放 | PARTIAL（virtual-device validation） | [记录](m5stack-schematics-text/2026-12-29-dualkey/README.md) |
 | 2026-12-29 | m5stack-schematics-text | Joystick2 引脚及输入回放 | PARTIAL（virtual-device validation） | [记录](m5stack-schematics-text/2026-12-29-joystick2/README.md) |
