@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-29",
+  "kind": "pr_review",
+  "overall_status": "PASS",
+  "title": "M5GFX #481: PV61522 mode-aware dithering review",
+  "source": {
+    "repository": "m5stack/M5GFX",
+    "pull_request": "https://github.com/m5stack/M5GFX/pull/481",
+    "base_commit": "51114dee0a17cf212f521151754777d6287c2b19",
+    "head_commit": "28f98e810bc09ddface3308f1db2e9dd132a4bc4",
+    "state_at_run": "OPEN, MERGEABLE, 0 comments, 0 reviews, 38/38 CI checks SUCCESS"
+  },
+  "hardware": {
+    "status": "NOT RUN",
+    "reason": "No physical M5PaperColorMax / PV61522 panel available."
+  },
+  "firmware": {
+    "targets": ["esp32s3"],
+    "panel": "Panel_PV61522 (1200x1600, board_M5PaperColorMax)",
+    "build_checks": {
+      "local_sourcecheck": "PASS",
+      "local_arduino_s3_sketch": "PASS (program 527287 B, globals 24224 B)",
+      "upstream_ci": "38/38 SUCCESS"
+    }
+  },
+  "execution": {
+    "environment": "macOS arm64; Apple clang 21.0.0 g++ -std=c++11 -O2 host harness; Arduino CLI 1.6.0 + M5Stack esp32 3.3.10-a; SDL2 2.32.72",
+    "virtual_device": "NOT RUN: 45 live profiles, no papercolor-max/PV61522/1200x1600 profile; papercolor profile is 400x600 E Ink Spectra 6 via Panel_ED2208"
+  },
+  "checks": [
+    {
+      "id": "host-harness",
+      "status": "PASS",
+      "detail": "Actual PR head Panel_PV61522.inl and Panel_PV61522_dither.inl compiled with host stubs; 476 checks, 0 failures."
+    },
+    {
+      "id": "luts",
+      "status": "PASS",
+      "detail": "pv_fast_lut (4096), pv_smooth_lut (257), pv_rcp_lut (254) match documented formulas."
+    },
+    {
+      "id": "nearest-mapping-65536",
+      "status": "PASS",
+      "detail": "All 65,536 RGB565 inputs match the original Panel_PV61522 nearest-color mapping."
+    },
+    {
+      "id": "stream-continuity",
+      "status": "PASS",
+      "detail": "quality/text/fast: full image == row-by-row == horizontal chunks 7/32/64 == two adjacent equal-width images, byte-identical output."
+    },
+    {
+      "id": "rotation-equivalence",
+      "status": "PASS",
+      "detail": "Rotations 0..3 produce identical logical wire codes for quality/text/fast; untouched pixels stay sentinel."
+    },
+    {
+      "id": "writePixels-parity",
+      "status": "PASS",
+      "detail": "writePixels matches writeImage for quality/text/fast/fastest."
+    },
+    {
+      "id": "transparency",
+      "status": "PASS",
+      "detail": "Transparent pixels remain reserved-code sentinel; opaque pixels all written with valid codes; later rows recover in full-image and single-row chunk paths."
+    },
+    {
+      "id": "mode-switch-and-flush",
+      "status": "PASS",
+      "detail": "writeFillRectPreclipped, setEpdMode+draw, and setRotation flush open streams identically to explicit flush; basic fill uses nearest mapping."
+    },
+    {
+      "id": "text-protection",
+      "status": "PASS",
+      "detail": "Black/white edge pixels stay exact black/white."
+    },
+    {
+      "id": "alloc-failure-fallback",
+      "status": "PASS",
+      "detail": "Failing 2nd/3rd PSRAM allocation frees partial buffers, falls back to nearest mapping, and leaks nothing; normal buffers are 9612 + 9600 = 19212 B (18.76 KiB)."
+    },
+    {
+      "id": "local-sourcecheck",
+      "status": "PASS",
+      "detail": "SDL backend inl source check: 4 hubs, 3 standalone sources, 50 .inl, OK."
+    },
+    {
+      "id": "local-arduino-build",
+      "status": "PASS",
+      "detail": "Minimal M5GFX sketch builds for m5stack:esp32:m5stack_papercolor (ESP32-S3)."
+    },
+    {
+      "id": "upstream-ci",
+      "status": "PASS",
+      "detail": "38/38 checks SUCCESS: Arduino 21/21, ESP-IDF 15/15, SourceCheck 1/1, WeCom digest 1/1."
+    },
+    {
+      "id": "virtual-device-validation",
+      "status": "NOT RUN",
+      "detail": "Live profile list (45 profiles) has no papercolor-max/PV61522/1200x1600 profile; papercolor is 400x600 E Ink Spectra 6 via Panel_ED2208, a different panel path."
+    },
+    {
+      "id": "hardware-validation",
+      "status": "NOT RUN",
+      "detail": "No physical M5PaperColorMax/PV61522 device; waveforms, optical output and color calibration unverified."
+    }
+  ],
+  "evidence": [
+    "evidence/pr-metadata.json",
+    "evidence/pr-diff-stat.txt",
+    "evidence/ci-checks.tsv",
+    "evidence/ci-summary.txt",
+    "evidence/device-profiles-summary.txt",
+    "evidence/host-harness-output.txt",
+    "evidence/sourcecheck.txt",
+    "evidence/arduino-build.txt"
+  ],
+  "notes": [
+    "Read-only review: PR left OPEN, no upstream code pushed or modified, no close action.",
+    "Host harness compiles the actual PR head panel and dither sources; exteral bus, FreeRTOS, PSRAM allocator and pixelcopy are minimal stubs. It is not virtual-device validation.",
+    "epd_quality is the panel default mode; merging changes default PaperColor Max image rendering from nearest-color mapping to error diffusion, which should be confirmed visually on hardware.",
+    "No in-repo regression tests were added by the PR; consider adding host regression coverage for the streaming/transparency state machine."
+  ]
+}

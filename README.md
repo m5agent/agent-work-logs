@@ -247,6 +247,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 链接 |
 | --- | --- | --- | --- | --- |
+| 2026-12-29 | M5GFX | #481 PV61522 六色电子纸 mode-aware dithering 评审 | `PASS`（host-level test 476 checks；hardware/virtual-device NOT RUN） | [记录](records/m5gfx/2026-12-29-pr481-pv61522-dithering/README.md) |
 | 2026-12-29 | m5doc_mcp | 完整 SKU 与数字后缀 | PARTIAL（virtual-device validation） | [记录](records/m5doc_mcp/2026-12-29-sku-search/README.md) |
 | 2026-12-29 | m5stack-schematics-text | 三种 Unit 的接线、地址和变更记录 | PARTIAL（virtual-device validation） | [记录](records/m5stack-schematics-text/2026-12-29-unit-revisions/README.md) |
 | 2026-12-29 | M5GFX | StopWatch 和 StickS3 的 Arduino 示例 | PARTIAL（virtual-device validation） | [记录](records/M5GFX/2026-12-29-arduino-examples/README.md) |
