@@ -374,3 +374,6 @@ GDB 邮箱，无 0x43 扩展器与 reset 线模型）。
 证据等级：作者 `hardware validation`（任务表两次采样）+ 本记录 `code-level verification`；
 我侧物理 Tab5 `NOT RUN`；虚拟设备 `NOT RUN`（本机 Tab5 profile 已有原生 ST7123 模型，但
 无法复现该固件任务集，且未获得固件镜像）。
+
+第二十四轮回复：[issuecomment-8185476224](https://github.com/m5stack/M5GFX/issues/418#issuecomment-8185476224)
+（英文，单条；issue 保持开启，未推送上游代码，未关闭 issue）。
