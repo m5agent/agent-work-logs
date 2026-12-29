@@ -38,4 +38,5 @@
 
 ## 已发布回复
 
-- 待发布后回填公开 issue 评论永久链接。
+- <https://github.com/m5stack/M5_Hardware/issues/24#issuecomment-8193876739>
+  （1 条，英文，仅回答本轮新增的 STM32 总线钳位与 stock 探测日志问题；issue 仍 OPEN，未 close、未 push 外部仓库、未改他人仓库）
