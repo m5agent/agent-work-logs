@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-30",
+  "kind": "issue_followup_review",
+  "overall_status": "REVIEW",
+  "title": "M5_Hardware #24 stock console destination and pre-I2C boot order",
+  "source": {
+    "issue": "https://github.com/m5stack/M5_Hardware/issues/24",
+    "pull_request": "",
+    "repository": "m5stack/M5_Hardware",
+    "base_commit": "474c5e498428eec6858982a409cc14f008bc7fd8"
+  },
+  "hardware": {},
+  "firmware": {
+    "stock_source": "78/xiaozhi-esp32@ae51d13ab735ebd7f0e969808cc199721557c1f6",
+    "idf": "ESP-IDF 5.5.7 local source tree"
+  },
+  "execution": {
+    "environment": "macOS host; read-only public source inspection; local Device Service device list read-only",
+    "task_id": "",
+    "session_id": ""
+  },
+  "checks": [
+    {"name": "build", "status": "NOT RUN", "note": "no build requested"},
+    {"name": "flash", "status": "NOT RUN", "note": "no hardware"},
+    {"name": "transport", "status": "NOT RUN", "note": "no live USB Serial/JTAG or I2C bus"},
+    {"name": "device_response", "status": "NOT RUN", "note": "no physical or virtual Pyramid dock"},
+    {"name": "data_behavior", "status": "NOT RUN", "note": "no physical or virtual Pyramid dock"},
+    {"name": "visual_or_physical", "status": "NOT RUN", "note": "no display or bus level observation"},
+    {"name": "review", "status": "PASS", "note": "stock console Kconfig defaults, ROM secondary console, board constructor order, and I2C bus/probe configuration cross-checked at pinned versions"}
+  ],
+  "evidence": [
+    "evidence/stock-console-boot-order-evidence.md"
+  ],
+  "notes": [
+    "Stock xiaozhi does not override ESP-IDF console settings; ESP32-S3 default is UART0 primary plus USB Serial/JTAG secondary, with ROM output mirrored to the secondary console.",
+    "The factory 8 MB image's actual sdkconfig cannot be verified from the repository; zero bytes during reset indicates either a non-default console build or a non-working USB-JTAG/reset path under dual power.",
+    "Stock CheckPyramidConnection shows 'Echo Pyramid not connected' on the LCD after 20 failed scans, so the screen itself distinguishes scan success from failure without serial.",
+    "Stock constructor calls InitializeI2c() first after the boot button member initializer, with no delay or peripheral init before it; codec/dock bus is I2C_NUM_1 and internal bus is I2C_NUM_0.",
+    "Seated all-NAK root cause remains open."
+  ]
+}
