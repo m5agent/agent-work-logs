@@ -53,6 +53,10 @@
 - 虚拟设备验证：`NOT RUN`（Device Service 的 `atoms3r` profile 为 esp32sim simulated/display，无 Voice Pyramid 底座、五个 I2C 从机或音频轨模型，无法执行该 I2C 探测路径）。
 - 入座全 NAK 的根因仍未定位；需要作者的预初始化 GPIO 采样、同机 stock 扫描表，以及可选的第一次探测波形。
 
+## 已发布回复
+
+- <https://github.com/m5stack/M5_Hardware/issues/24#issuecomment-8196582870>（1 条英文评论，引用公开工作记录 commit `42dd26c8ed863acfdcbb85bdfa5d8e7eb9e4d30f`）
+
 ## 回滚与影响
 
 只读核对，无代码改动，无回滚项。

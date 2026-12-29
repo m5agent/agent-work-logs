@@ -40,4 +40,5 @@
 
 ## 已发布回复
 
-- 待发布后回填（本轮仅 1 条英文评论；issue 保持 OPEN，未改他人仓库）
+- <https://github.com/m5stack/M5_Hardware/issues/24#issuecomment-8196582870>
+  （1 条，英文，仅回答本轮新增的 SDA 空闲低、引脚归属/变体、下一步判别与 stock 日志出口问题；issue 仍 OPEN，未 close、未 push 外部仓库、未改他人仓库）
