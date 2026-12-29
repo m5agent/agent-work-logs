@@ -18,6 +18,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
+| 2026-12-29 | m5doc_mcp | 多语页面与公开检索的交叉核对 | PARTIAL（virtual-device validation） | [记录](m5doc_mcp/2026-12-29-document-readback/README.md) |
 | 2026-12-29 | M5Unified | RTC 低电压标志与电池电量换算 | PARTIAL（virtual-device validation） | [记录](M5Unified/2026-12-29-power-rtc/README.md) |
 | 2026-12-29 | M5GFX | #481 PV61522 六色电子纸 mode-aware dithering 评审 | `PASS`（host-level test 476 checks；hardware/virtual-device NOT RUN） | [记录](m5gfx/2026-12-29-pr481-pv61522-dithering/README.md) |
 | 2026-12-29 | m5doc_mcp | 完整 SKU 与数字后缀 | PARTIAL（virtual-device validation） | [记录](m5doc_mcp/2026-12-29-sku-search/README.md) |
