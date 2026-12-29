@@ -247,6 +247,8 @@
 
 | 日期 | 对象 | 主题 | 结果 | 链接 |
 | --- | --- | --- | --- | --- |
+| 2026-12-29 | m5stack-schematics-text | AtomS3R 连接器和 M12 模组 | PARTIAL（virtual-device validation） | [记录](records/m5stack-schematics-text/2026-12-29-atom-headers/README.md) |
+| 2026-12-29 | M5Hat-Mini-EncoderC | Mini EncoderC 总线选择 | PARTIAL（virtual-device validation） | [记录](records/M5Hat-Mini-EncoderC/2026-12-29-bus-selection/README.md) |
 | 2026-12-29 | m5stack-schematics-text | RollerCAN 收发器标注 | PARTIAL（virtual-device validation） | [记录](records/m5stack-schematics-text/2026-12-29-u188/README.md) |
 | 2026-12-29 | M5-RoverC | 双通道脉宽写入 | PARTIAL（virtual-device validation） | [记录](records/M5-RoverC/2026-12-29-pulse-encoding/README.md) |
 | 2026-12-29 | M5GFX | 字形查找与行距 | PARTIAL（virtual-device validation） | [记录](records/M5GFX/2026-12-29-font-metrics/README.md) |
