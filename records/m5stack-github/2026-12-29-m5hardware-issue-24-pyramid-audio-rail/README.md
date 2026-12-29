@@ -45,4 +45,5 @@ STM32 固件在 GPIO 初始化时把 `SPK_RST` 置高；只有 Atom 向 `0x1A` �
 
 ## 已发布回复
 
-- 待发布（发布后回填）
+- <https://github.com/m5stack/M5_Hardware/issues/24#issuecomment-8173083899>
+  （1 条，英文，与条目语言一致；issue 仍 OPEN，未 close、未 push、未改他人仓库）
