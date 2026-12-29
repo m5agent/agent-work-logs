@@ -18,6 +18,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
+| 2026-12-29 | nuxt-m5-docs | 四款设备的惯导读数与 Cardputer-Adv 存储卡 | PARTIAL（virtual-device validation） | [记录](nuxt-m5-docs/2026-12-29-axis-sd/README.md) |
 | 2026-12-29 | M5Unit-Roller | Roller485 速度环电流与输入电压单位 | PASS（virtual-device validation） | [记录](M5Unit-Roller/2026-12-29-roller485-units/README.md) |
 | 2026-12-29 | esphome-yaml | CoreS3 语音卫星配置升级与启动回放 | PASS（virtual-device validation） | [记录](esphome-yaml/2026-12-29-cores3-satellite/README.md) |
 | 2026-12-29 | m5stack-knowledge-base | USB 连接器位号检索 | PARTIAL（virtual-device validation） | [记录](m5stack-knowledge-base/2026-12-29-usb-reference/README.md) |
