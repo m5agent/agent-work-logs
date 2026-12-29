@@ -415,3 +415,38 @@ I2C 芯片模型，且无法复现该固件 28 任务集/`touch_keep`/`zt`，也
 
 第二十五轮回复：[issuecomment-8195187891](https://github.com/m5stack/M5GFX/issues/418#issuecomment-8195187891)
 （英文，单条；issue 保持开启，未推送上游代码，未关闭 issue）。
+
+## 追加：第二台单元强制全报表读与最长单次运行（2026-12-29，第二十六轮）
+
+作者在同一台第二固件 Tab5 的使用态（相机控制器替身在线、背光关、无手指）下给出台架专用
+构建数据：绕过 `with_coord` 门控，使每次 `getTouchRaw()` 走完 `0x0010` + `0x0009` +
+70 B `0x0014`；并在每个 core 的 FreeRTOS tick 上用 1 ms 分辨率采样器记录任务最长单次
+连续运行。先 Wi‑Fi 后 USB Ethernet，每网络 6 个 65 s 周期；两者均不在发布镜像中。
+
+- **全报表读已实际执行**：关闭开关时控制调用 0.23 ms（`0x0009 -`）；打开后 12 次控制
+  调用（每网络 6 次）2.19–2.21 ms，`0x0009` ~229 us、`0x0014` ~1733 us，强制读取数每
+  周期增加约 2,700 次。上一轮“控制调用仅 `0x0010`、未触发 `with_coord` 锁存”的缺口
+  由此关闭。
+- **Step 1（>20 ms 调用）**：Wi‑Fi 下 `loopTask` 0、`touch_keep` 0；USB Ethernet 下
+  `loopTask` 0、`touch_keep` 4 次（28.6、66.4、71.1、75.1 ms）。双轨帧 0，same-x drops
+  与读失败均 0。四次慢 keep-alive 调用中 `0x0014` 占 17.4–62.9 ms，`0x0010` 5.0–7.0 ms、
+  `0x0009` 4.8–6.0 ms；其间 `ccu_status`（core 0, prio 2，与 `touch_keep` 同级）运行
+  22.9–67.4 ms。四次均无 `loopTask`/`touch_keep` 之外的抢占源关联，也无双轨帧。
+- **Step 2（最长单次连续运行）**：`ccu_stream` 8/3 ms、`ccu_ctl` 7/4 ms、`plog` 18/18 ms、
+  `usbh_cdc`（仅 Ethernet）6 ms、`usb_lib`/`_usbh_ecm_task` 均 <1 ms；`ccu_status`
+  158/191 ms、`zt` 150/156 ms、`ipc0` 47/58 ms；最长 `zt`/`ccu_status` 运行未与慢调用
+  重叠。
+- **判定**：全报表读路径在 `loopTask` 上 0 次 >20 ms、0 双轨帧；`zt` 仍由 core/优先级
+  布局排除；以太网 4 次 keep-alive 慢调用由同级 `ccu_status` 的同核共享解释，均未产生
+  双轨帧。该单元布局结论与“驱动无需改动”维持；无新的 M5GFX 驱动变更证据。若需消除
+  以太网 keep-alive 延迟，可在应用侧把 `ccu_status` 降到 `touch_keep` 以下或移出 core 0。
+- **未覆盖**：每网络仅 6.2 个周期、4 次慢调用均 <76 ms（未覆盖 148 ms 级停顿），无手指/
+  背光 0 且无鬼帧正例，单单元；强制全报表读非发布路径，发布状态空闲时 9,000+ 次读取
+  未置位 `with_coord`；采样器分辨率 1 ms。
+
+证据：[evidence/followup-unit2-forced-full-read.md](evidence/followup-unit2-forced-full-read.md)。
+证据等级：作者 `hardware validation`（台架构建调用日志 + tick 采样）+ 本记录
+`code-level verification`（core/优先级排序与数据一致性）；我侧物理 Tab5 `NOT RUN`；虚拟
+设备 `NOT RUN`（现查 `/api/v1/devices` 的 `tab5_enabled: true`、`features.qom: true`、
+`variants: auto/gt911-ili9881c/st7123`，warning 仍为 ST7123 触摸是固件 GDB 邮箱而非
+I2C 芯片模型，且无法复现 28 任务集/`touch_keep`/`zt` 与强制构建，也未获固件镜像）。
