@@ -247,6 +247,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 链接 |
 | --- | --- | --- | --- | --- |
+| 2026-12-29 | m5stack-schematics-text | 原理图清单与发布结果 | PARTIAL（virtual-device validation） | [记录](records/m5stack-schematics-text/2026-12-29-manifest-replay/README.md) |
 | 2026-12-29 | M5-Git-Doc | 海拔和传感器示例 | PARTIAL（virtual-device validation） | [记录](records/M5-Git-Doc/2026-12-29-arduino-reference/README.md) |
 | 2026-12-29 | m5stack-schematics-text | U233 和 4Relay 控制器型号 | PARTIAL（virtual-device validation） | [记录](records/m5stack-schematics-text/2026-12-29-u233/README.md) |
 | 2026-12-29 | m5doc_mcp | 产品来源与检索边界 | PARTIAL（virtual-device validation） | [记录](records/m5doc_mcp/2026-12-29-product-citations/README.md) |
