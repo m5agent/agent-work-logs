@@ -351,3 +351,26 @@ GDB 邮箱，无 0x43 扩展器与 reset 线模型）。
 
 第二十一轮回复：[issuecomment-6966686967](https://github.com/m5stack/M5GFX/issues/418#issuecomment-6966686967)
 （英文，单条；issue 保持开启，未推送上游代码，未关闭 issue）。
+
+## 追加：第二台单元任务表核对（2026-12-29，第二十四轮）
+
+作者给出第二台 Tab5（带 `touch_keep` 的第二固件）两次 `uxTaskGetSystemState()` 任务表
+（间隔 30 s，28 任务相同）：
+
+- `loopTask` 在 core 1、优先级 1（17.2% core 1）；`touch_keep` 在 core 0、优先级 2
+  （0.1% core 0）；`zt` 在 core 0、优先级 1（0.4% core 0）。无 I2C 任务，两读共用一个
+  FreeRTOS mutex；两次采样均未见优先级提升。
+- 判定：`zt` 因核心隔离不能抢占 `loopTask`，因优先级低于 `touch_keep` 不能抢占
+  keep-alive 读，第一轮要求的三任务运行时排序前提在该单元成立。互斥量优先级继承只会
+  在 `loopTask` 持锁时把它提到 2，不改变该排序。
+- 未收口：快照取自 setup 屏（无 camera controller、网络客户端空闲），core 0 优先级 3 的
+  `ccu_ctl`/`ccu_stream`/`plog` 与 core 1 的 `arduino_events`/`spk_task` 高于相应读任务；
+  六个未绑定优先级 23 的 Wi-Fi 任务（USB Ethernet 下为 `usbh_cdc`/`usb_lib`/
+  `_usbh_ecm_task`）也高于读任务，0.0% 份额只覆盖 30 s 窗口。`zt` 0.4% ≈ 120 ms/30 s，
+  未覆盖 146 ms pass，但当前布局下 pass 不再进入触摸事务。运行时慢调用/双轨帧/tick
+  数据仍未给出，列形自由运行 burst 与任务布局无关。
+
+证据：[evidence/followup-unit2-task-table.md](evidence/followup-unit2-task-table.md)。
+证据等级：作者 `hardware validation`（任务表两次采样）+ 本记录 `code-level verification`；
+我侧物理 Tab5 `NOT RUN`；虚拟设备 `NOT RUN`（本机 Tab5 profile 已有原生 ST7123 模型，但
+无法复现该固件任务集，且未获得固件镜像）。
