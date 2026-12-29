@@ -45,4 +45,5 @@
 
 ## 已发布回复
 
-- 待发布后回填
+- <https://github.com/m5stack/M5_Hardware/issues/24#issuecomment-8202395721>
+  （1 条，英文，仅回答本轮新增的共享通路判别、STM32 未启动总线行为与测量点问题；issue 仍 OPEN，未 close、未 push 外部仓库、未改他人仓库）
