@@ -37,3 +37,8 @@
 - 实机验证：`NOT RUN`（本机无 AtomS3R + Voice Pyramid，无法复现双供电与 USB Serial/JTAG 0 字节现象）。
 - 虚拟设备验证：`NOT RUN`（`atoms3r` profile 未建模 Echo Pyramid 底座与五个 I2C 从机，无法执行该 I2C 路径）。
 - 出厂 8 MB stock 镜像的实际 sdkconfig 未核对；入座全 NAK 根因仍未定位。
+
+## 已发布回复
+
+- <https://github.com/m5stack/M5_Hardware/issues/24#issuecomment-8199055213>
+  （1 条，英文，仅回答本轮新增的 stock console 出口与 `InitializeI2c()` 前启动顺序问题；issue 仍 OPEN，未 close、未 push 外部仓库、未改他人仓库）
