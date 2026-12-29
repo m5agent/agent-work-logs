@@ -51,4 +51,5 @@
 
 ## 已发布回复
 
-- 待发布（见本轮 issue 评论）
+- <https://github.com/m5stack/M5_Hardware/issues/24#issuecomment-8188286740>
+  （1 条，英文；仅回答本轮新增的电压门控与 STM32 寄存器问题；issue 仍 OPEN，未 close、未 push 外部仓库）
