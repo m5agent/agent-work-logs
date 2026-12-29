@@ -1,0 +1,142 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-30",
+  "kind": "pr_review",
+  "overall_status": "PARTIAL",
+  "title": "M5Cardputer PR #20: example rotation for M5GFX 0.3 and Backspace after the Fn layer",
+  "source": {
+    "repository": "m5stack/M5Cardputer",
+    "pull_request": "https://github.com/m5stack/M5Cardputer/pull/20",
+    "base_commit": "3723771759bd9f329b12aa5a889cba6d36917683",
+    "head_commit": "c25611147f116e058e60fb0cda122d1c73b0c651",
+    "author": "socaseinpoint",
+    "language": "en"
+  },
+  "hardware": {},
+  "firmware": {
+    "board": "M5Cardputer / M5Cardputer-ADV",
+    "target": "esp32s3",
+    "framework": "Arduino-ESP32 m5stack:esp32 3.3.10-a",
+    "libraries": {
+      "M5GFX": "0.3.2 (also 0.2.36 and 0.2.10)",
+      "M5Unified": "0.3.2 (also 0.2.29 and 0.2.8)",
+      "M5Cardputer": "PR head c2561114 (A/B also master/base, tag 1.1.1, tag 1.2.0)"
+    },
+    "fqbn": "m5stack:esp32:m5stack_cardputer",
+    "probe_images": {
+      "rot_head032": "210b3355ef2fb31d8707ed593cdb2dc1e47f2fa15f679078d1cb731d51f32195",
+      "rot_base032": "dc629b73c89abb402e21f15057dbd4ff2b7112211147272489f0c7681b950f10",
+      "rot_head0236": "5584aa3777975186dd3dd9bb3fd702b90effd876d7b7b1d9c4fb98ea4d0d6445",
+      "rot_base0236": "4d29d824aefdba68b2a77e06add891130ce0a113faccca4c53d9636f7a39720b",
+      "rot_head0210": "ea58d0079b55728bba414f9bfff1a5b07f6b29a23a7e0d14fce9c259e57c3e8f",
+      "rot_base0210": "f9fe20de7020b4d1c4f45e7532c06782edca21175d83ef9cfef2be795a3436ed",
+      "bs_head032": "05a71e2eeae23d41b0b8fec8f84e018c9b6bcf73296db2cb661f062d226dcc49",
+      "bs_base032": "c5c7bf6a8d3e3aa6969883eb4697e02be9a42e9572e4e29d7ba10e78ca9db588"
+    }
+  },
+  "execution": {
+    "environment": "macOS; arduino-cli 1.6.0; local esp32sim virtual-device service; cardputer and cardputer-adv profiles; no physical hardware",
+    "runtime": "esp32sim",
+    "input": "keyboard clicks a, b, Backspace then chord Fn+Backspace",
+    "commands": [
+      "arduino-cli compile --fqbn m5stack:esp32:m5stack_cardputer --libraries <libs> <probe or example>",
+      "upload probe merged image; compose kind=merged for cardputer/cardputer-adv; create session; wait for PROBE marker; inject inputs; read serial and frame; stop session"
+    ],
+    "task_id": "",
+    "session_id": ""
+  },
+  "checks": [
+    {
+      "name": "pr_scope",
+      "status": "PASS",
+      "detail": "12 files changed (+4/-15), all under examples/; 11 setRotation(1) removals and 4 status.del->status.backspace sites; no library source change"
+    },
+    {
+      "name": "rotation_runtime_cardputer_032",
+      "status": "PASS",
+      "detail": "virtual Cardputer board=14, M5GFX 0.3.2: head no setRotation -> width=240 height=135 rotation=0; base setRotation(1) -> width=135 height=240 rotation=1"
+    },
+    {
+      "name": "rotation_runtime_cardputer_adv_032",
+      "status": "PASS",
+      "detail": "virtual Cardputer-ADV board=24, M5GFX 0.3.2: head no setRotation -> width=240 height=135 rotation=0; base setRotation(1) -> width=135 height=240 rotation=1"
+    },
+    {
+      "name": "rotation_compat_older_m5gfx",
+      "status": "PASS",
+      "detail": "virtual Cardputer, M5GFX 0.2.36 and 0.2.10: head without setRotation still width=240 height=135 rotation=1, same as base"
+    },
+    {
+      "name": "backspace_runtime_cardputer_and_adv",
+      "status": "PASS",
+      "detail": "With real Keyboard.cpp path: head status.backspace deletes on plain Backspace (ab->a) and Fn+Backspace only sets del; base status.del leaves ab after plain Backspace and deletes only on Fn+Backspace"
+    },
+    {
+      "name": "host_build_changed_examples",
+      "status": "PARTIAL",
+      "detail": "7 of 12 changed examples built PASS on m5stack:esp32:m5stack_cardputer with M5GFX/M5Unified 0.3.2 (SSHClient, button, buzzer, inputText, REPL, ir_nec, multiPress); 5 NOT RUN due to review timeout (singlePress, usbKeyboard, mic, mic_wav_record, sdcard); see evidence/compile-summary.txt"
+    },
+    {
+      "name": "version_dependency_tag_111_vs_120",
+      "status": "PASS",
+      "detail": "PR head inputText fails to compile against tag 1.1.1 (KeysState has no member named backspace) and passes against tag 1.2.0"
+    },
+    {
+      "name": "release_metadata_check",
+      "status": "PASS",
+      "detail": "Tag 1.2.0 and master still declare version 1.1.1 in library.json and library.properties; Arduino Library Manager lists versions only to 1.1.1"
+    },
+    {
+      "name": "physical_hardware_validation",
+      "status": "NOT RUN",
+      "detail": "No physical Cardputer or Cardputer-ADV used; virtual display/keyboard only"
+    },
+    {
+      "name": "full_example_ui_runtime",
+      "status": "NOT RUN",
+      "detail": "Did not run complete SSHClient/REPL/inputText UI flows; probes used real keyboard driver with the same status checks"
+    },
+    {
+      "name": "remaining_rotation_only_examples_runtime",
+      "status": "NOT RUN",
+      "detail": "Remaining rotation-only examples were not all started on the virtual device; author reports all 12 built for m5stack-stamps3"
+    },
+    {
+      "name": "remaining_example_builds",
+      "status": "NOT RUN",
+      "detail": "singlePress, usbKeyboard, mic, mic_wav_record and sdcard were not built before the review timed out; author reports 12/12 built for m5stack-stamps3, not re-verified here"
+    },
+    {
+      "name": "stamps3_build",
+      "status": "NOT RUN",
+      "detail": "Did not repeat the author's m5stack-stamps3 build target"
+    }
+  ],
+  "evidence": [
+    "evidence/code-scan.txt",
+    "evidence/compile-summary.txt",
+    "evidence/probe-binary-sha256.txt",
+    "evidence/probe-meta.json",
+    "evidence/serial-cardputer-rot_head032.log",
+    "evidence/serial-cardputer-rot_base032.log",
+    "evidence/serial-cardputer-rot_head0236.log",
+    "evidence/serial-cardputer-rot_base0236.log",
+    "evidence/serial-cardputer-rot_head0210.log",
+    "evidence/serial-cardputer-rot_base0210.log",
+    "evidence/serial-cardputer-adv-rot_head032.log",
+    "evidence/serial-cardputer-adv-rot_base032.log",
+    "evidence/serial-cardputer-bs_head032.log",
+    "evidence/serial-cardputer-bs_base032.log",
+    "evidence/serial-cardputer-adv-bs_head032.log",
+    "evidence/serial-cardputer-adv-bs_base032.log",
+    "evidence/frames/",
+    "code/rotation.ino",
+    "code/backspace.ino"
+  ],
+  "notes": [
+    "PR is open and mergeable; no prior comments or reviews at review time.",
+    "Main review task timed out; this is a partial-verification record, remaining checks need manual continuation.",
+    "mic_wav_record intentionally keeps status.del because there it deletes an SD file; with the Fn-layer mapping this now requires Fn+Backspace.",
+    "Version metadata mismatch on tag 1.2.0 is confirmed; whether to fix it in this PR or a separate release commit is a maintainer decision."
+  ]
+}

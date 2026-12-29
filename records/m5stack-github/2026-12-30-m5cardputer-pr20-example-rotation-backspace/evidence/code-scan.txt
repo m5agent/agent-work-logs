@@ -1,0 +1,46 @@
+PR: https://github.com/m5stack/M5Cardputer/pull/20
+Base: master 3723771759bd9f329b12aa5a889cba6d36917683
+Head: c25611147f116e058e60fb0cda122d1c73b0c651
+Diff: 12 files changed, 4 insertions(+), 15 deletions(-), all under examples/; no src/ changes.
+
+Rotation removals (11 examples):
+examples/Advanced/SSHClient/SSHClient.ino
+examples/Basic/button/button.ino
+examples/Basic/buzzer/buzzer.ino
+examples/Basic/ir_nec/ir_nec.ino
+examples/Basic/keyboard/inputText/inputText.ino
+examples/Basic/keyboard/multiPress/multiPress.ino
+examples/Basic/keyboard/singlePress/singlePress.ino
+examples/Basic/keyboard/usbKeyboard/usbKeyboard.ino
+examples/Basic/mic/mic.ino
+examples/Basic/mic_wav_record/mic_wav_record.ino
+examples/Basic/sdcard/sdcard.ino
+Remaining setRotation calls under examples/ at PR head: none.
+
+Backspace field changes at PR head:
+examples/Basic/keyboard/inputText/inputText.ino:53  if (status.backspace) {
+examples/UI/REPL/ReplView.cpp:156               if (status.backspace) {
+examples/Advanced/SSHClient/SSHClient.ino:141   if (status.backspace && commandBuffer.length() > 2) {
+examples/Advanced/SSHClient/SSHClient.ino:234   if (status.backspace && currentInput.length() > 0) {
+Intentionally unchanged:
+examples/Basic/mic_wav_record/mic_wav_record.ino:236 if (status.del) {  // SD.remove(filePath)
+
+Keyboard API at PR head (src/utility/Keyboard/):
+Keyboard.h KeysState has both bool backspace and bool del.
+Keyboard.cpp:169-170 Fn-layer KEY_DELETE sets status.del.
+Keyboard.cpp:253-254 plain KEY_BACKSPACE sets status.backspace.
+Tag 1.1.1 Keyboard.h has only bool del (no backspace field).
+
+M5GFX Cardputer rotation facts:
+0.2.10 src/M5GFX.cpp: board_M5Cardputer default r=1, w=240, h=135.
+0.2.36 src/M5GFX.cpp: board_M5Cardputer default r=1, w=240, h=135.
+0.3.0/0.3.2 src/M5GFX.cpp: board_M5Cardputer/board_M5CardputerADV default r=0 with pnl_cfg.offset_rotation=1; rotation 0 is landscape/upright.
+M5GFX commit a1e39fe ("fix: align display rotations for tested devices") included in tags 0.3.0, 0.3.1, 0.3.2.
+
+Release metadata check:
+tag 1.1.1 = e0232804763d3e42d7e9be90e43cf6e1c9e7565b (2025-09-28)
+tag 1.2.0 = 2d4fa6646e4e5b47e0af96214b003aa7b15b8d81 (2026-06-08), merge of PR #15 (Fn layer)
+tag 1.2.0 library.json version = 1.1.1; library.properties version = 1.1.1
+master (3723771) library.json version = 1.1.1; library.properties version = 1.1.1
+arduino-cli lib search M5Cardputer -> Versions: [1.0.0, 1.0.1, 1.0.2, 1.0.3, 1.1.0, 1.1.1]
+=> 1.2.0 tag exists but was skipped by Library Manager because version metadata still says 1.1.1.
