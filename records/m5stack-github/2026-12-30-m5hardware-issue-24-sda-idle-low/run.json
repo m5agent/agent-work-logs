@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-30",
+  "kind": "issue_followup_review",
+  "overall_status": "REVIEW",
+  "title": "M5_Hardware #24 Voice Pyramid undocked SDA idle-low reading and stock log location",
+  "source": {
+    "issue": "https://github.com/m5stack/M5_Hardware/issues/24",
+    "pull_request": "",
+    "repository": "m5stack/M5_Hardware",
+    "base_commit": "474c5e498428eec6858982a409cc14f008bc7fd8"
+  },
+  "hardware": {},
+  "firmware": {},
+  "execution": {
+    "environment": "macOS host; read-only public source and schematic inspection; local Device Service device list read-only",
+    "task_id": "",
+    "session_id": ""
+  },
+  "checks": [
+    {"name": "build", "status": "NOT RUN", "note": "no build requested"},
+    {"name": "flash", "status": "NOT RUN", "note": "no hardware"},
+    {"name": "transport", "status": "NOT RUN", "note": "no live I2C bus"},
+    {"name": "device_response", "status": "NOT RUN", "note": "no physical or virtual Pyramid dock"},
+    {"name": "data_behavior", "status": "NOT RUN", "note": "no physical or virtual Pyramid dock"},
+    {"name": "visual_or_physical", "status": "NOT RUN", "note": "no bus level or runtime measurement"},
+    {"name": "review", "status": "PASS", "note": "ESP-IDF probe/GPIO semantics, AtomS3R and AtomS3 schematic pin mapping, and stock console defaults cross-checked at pinned versions"}
+  ],
+  "evidence": [
+    "evidence/sda-idle-and-console-evidence.md"
+  ],
+  "notes": [
+    "Clean all-NAK results imply SDA was high at the ACK slot during probe; a clamped-low SDA would time out or yield a false ACK, not consistent ESP_ERR_NOT_FOUND.",
+    "ESP-IDF 5.5.5 new I2C master init configures open-drain pins with input and pull-up and leaves the bus released; NACK handling issues STOP and waits for bus idle.",
+    "AtomS3R GPIO38 (U1 pin 43) goes only to J6 pin 2 and GPIO39 (U1 pin 44) only to J6 pin 1; onboard I2C is GPIO0/GPIO45. Original AtomS3 shares G38/G39 with onboard MPU-6886 (0x68).",
+    "Stock xiaozhi prints the I2C scan table with printf; board config does not override IDF console, so output is mirrored to USB Serial/JTAG on AtomS3R USB-C at 115200 8N1.",
+    "Seated all-NAK root cause remains open; requested pre-init GPIO sampling, a same-unit stock scan table, and optional scope capture."
+  ]
+}
