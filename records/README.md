@@ -18,6 +18,8 @@
 
 | 日期 | 对象 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
+| 2026-12-29 | m5doc_mcp | 完整 SKU 与数字后缀 | PARTIAL（virtual-device validation） | [记录](m5doc_mcp/2026-12-29-sku-search/README.md) |
+| 2026-12-29 | m5stack-schematics-text | 三种 Unit 的接线、地址和变更记录 | PARTIAL（virtual-device validation） | [记录](m5stack-schematics-text/2026-12-29-unit-revisions/README.md) |
 | 2026-12-29 | M5GFX | StopWatch 和 StickS3 的 Arduino 示例 | PARTIAL（virtual-device validation） | [记录](M5GFX/2026-12-29-arduino-examples/README.md) |
 | 2026-12-29 | esphome.io | Local wake word configuration | PARTIAL（virtual-device validation） | [记录](esphome.io/2026-12-29-micro-wake-word/README.md) |
 | 2026-12-29 | m5stack-schematics-text | StopWatch 后部插座、检测信号与 RTC | PARTIAL（virtual-device validation） | [记录](m5stack-schematics-text/2026-12-29-stopwatch-ext/README.md) |
