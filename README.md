@@ -247,6 +247,8 @@
 
 | 日期 | 对象 | 主题 | 结果 | 链接 |
 | --- | --- | --- | --- | --- |
+| 2026-12-29 | esphome.io | Local wake word configuration | PARTIAL（virtual-device validation） | [记录](records/esphome.io/2026-12-29-micro-wake-word/README.md) |
+| 2026-12-29 | m5stack-schematics-text | StopWatch 后部插座、检测信号与 RTC | PARTIAL（virtual-device validation） | [记录](records/m5stack-schematics-text/2026-12-29-stopwatch-ext/README.md) |
 | 2026-12-29 | m5stack-schematics-text | Unit ENV-Pro 的 SDO 网络和总线地址 | PARTIAL（virtual-device validation） | [记录](records/m5stack-schematics-text/2026-12-29-env-pro/README.md) |
 | 2026-12-29 | m5doc_mcp | 文档 MCP 客户端注册与只读检索 | PARTIAL（virtual-device validation） | [记录](records/m5doc_mcp/2026-12-29-documentation-client/README.md) |
 | 2026-12-29 | m5stack-schematics-text | StickS3 接口编号及显示方向 | PARTIAL（virtual-device validation） | [记录](records/m5stack-schematics-text/2026-12-29-sticks3-contacts/README.md) |
