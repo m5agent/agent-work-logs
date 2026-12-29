@@ -1,0 +1,9 @@
+Device: stopwatch / esp32sim; firmware base merged sha256 d480c817b34b0ed89225d120ff5d79bc5778f39d2e229cceb46e55f6827b8243
+First panic after "PR482 RUN scroll_edge_sprite":
+Guru Meditation Error: Core 0 panic'ed (StoreProhibited).
+Backtrace symbols (xtensa-esp32s3-elf-addr2line on base ELF):
+0x4201b1d1: lgfx::v1::Panel_Sprite::writeFillRectPreclipped(unsigned int, unsigned int, unsigned int, unsigned int, unsigned long) at src/lgfx/v1/LGFX_Sprite.inl:212
+0x42029868: lgfx::v1::LGFXBase::writeFillRectPreclipped(long, long, long, long) (inlined by) lgfx::v1::LGFXBase::scroll(int, int) at src/lgfx/v1/LGFXBase.cpp:1818
+0x420114be: run_scroll_edge_sprite() at main/main.cpp:209
+0x420118a0: app_main at main/main.cpp:363
+Cause: base reaches writeFillRectPreclipped(sx, dst_y, dx, h) with h == 0; Panel_Sprite's multi-pixel path does `while (--h)` on unsigned h, wrapping 0 -> 65535 and walking past the sprite buffer.

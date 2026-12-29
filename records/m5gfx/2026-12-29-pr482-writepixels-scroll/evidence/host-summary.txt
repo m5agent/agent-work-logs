@@ -1,0 +1,18 @@
+Host-level ASan A/B (Apple clang, -std=c++14 -O1 -fsanitize=address)
+base commit: 51114dee0a17cf212f521151754777d6287c2b19
+head commit: 7704769d248e3880407e4da8298e6f3d0facd802
+
+head:
+- write_valid PASS; write_zero PASS; write_negative PASS
+- scroll_edge PASS; scroll_edge_rot PASS; scroll_beyond_clip PASS
+- scroll_fb PASS; scroll_normal PASS (NORMAL_SCROLL_DIGEST 65a5ddb5)
+
+base:
+- write_valid PASS
+- write_zero: ASan BUS in pixelcopy_t::copy_rgb_fast via Panel_Sprite::writePixels (LGFX_Sprite.inl:401), exit 134
+- write_negative: ASan heap-buffer-overflow WRITE of size 2 in copy_rgb_fast via Panel_Sprite::writePixels, exit 134
+- scroll_edge (rot=0): ASan heap-buffer-overflow WRITE of size 6 in Panel_Sprite::writeFillRectPreclipped via LGFXBase::scroll (LGFXBase.cpp:1818), exit 134
+- scroll_edge_rot (rot=1): PASS (rotated panel swaps zero-width fill so the stray row is not written)
+- scroll_beyond_clip: FAIL failures=360 (scroll rect outside the active clip rect not cleared)
+- scroll_fb: FAIL failures=4269 (stray row below scroll rect + clip-rect stale pixels)
+- scroll_normal PASS (NORMAL_SCROLL_DIGEST 65a5ddb5 — identical to head for normal paths)

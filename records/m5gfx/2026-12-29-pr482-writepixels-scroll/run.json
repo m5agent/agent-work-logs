@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-29",
+  "kind": "pr_review",
+  "overall_status": "PASS",
+  "title": "M5GFX #482: writePixels() len <= 0 early return and full-size scroll() edge fixes",
+  "source": {
+    "repository": "m5stack/M5GFX",
+    "pull_request": "https://github.com/m5stack/M5GFX/pull/482",
+    "base_commit": "51114dee0a17cf212f521151754777d6287c2b19",
+    "head_commit": "7704769d248e3880407e4da8298e6f3d0facd802",
+    "state_at_run": "OPEN, MERGEABLE, CLEAN, 0 comments, 0 reviews, 38/38 CI checks pass"
+  },
+  "hardware": {
+    "status": "NOT RUN",
+    "reason": "No physical device; electrical/panel waveforms not measured."
+  },
+  "firmware": {
+    "toolchain": "ESP-IDF v6.1 + xtensa-esp32s3-elf 15.2.0",
+    "targets": [
+      "esp32s3"
+    ],
+    "library": "M5GFX base 51114dee and PR head 7704769d; library sources unmodified",
+    "probe_source": "code/fw/main.cpp",
+    "images": {
+      "base_merged_sha256": "d480c817b34b0ed89225d120ff5d79bc5778f39d2e229cceb46e55f6827b8243",
+      "base_merged_bytes": 495424,
+      "head_merged_sha256": "c77254805d8fb8c3792582376ea0fa8bbd1ef469f63ee35ee0702e178ba067b7",
+      "head_merged_bytes": 495680
+    }
+  },
+  "execution": {
+    "environment": "macOS arm64; ESP-IDF v6.1; Apple clang 21.0.0 host ASan; Device Service stopwatch profile, runtime=esp32sim (466x466 CO5300, framebuffer panel)",
+    "task_id": "",
+    "session_id": "",
+    "sessions": {
+      "base": "858bef802c3f4fc0b5f49017cb612869",
+      "head": "8ff18aad412d48b7a7d5fe0cf77c5c30"
+    },
+    "markers": {
+      "base": "PR482 RUN scroll_edge_sprite -> Guru Meditation StoreProhibited; write_valid/scroll_normal_display PASS; scroll_edge_display/scroll_beyond_clip_display/scroll_beyond_clip_sprite FAIL; no DONE",
+      "head": "PR482 SUMMARY tests=8 fail=0; PR482 DONE"
+    }
+  },
+  "checks": [
+    {
+      "id": "host-write-valid-normal-scroll",
+      "status": "PASS",
+      "detail": "head and base both PASS; NORMAL_SCROLL_DIGEST 65a5ddb5 identical."
+    },
+    {
+      "id": "host-write-nonpositive",
+      "status": "PASS",
+      "detail": "head PASS for len=0 and len=-1 on 3 depths x 8 rotations x sprite/framebuffer; base ASan BUS (write_zero) and heap-buffer-overflow (write_negative)."
+    },
+    {
+      "id": "host-scroll-edges",
+      "status": "PASS",
+      "detail": "head PASS scroll_edge/scroll_edge_rot/scroll_beyond_clip/scroll_fb; base ASan heap-buffer-overflow at LGFXBase.cpp:1818 and 360/4269 assertion failures."
+    },
+    {
+      "id": "virtual-head-stopwatch",
+      "status": "PASS",
+      "detail": "8/8 in-firmware checks pass; final frame 466x466 has 8 green bars; summary markers tests=8 fail=0, DONE."
+    },
+    {
+      "id": "virtual-base-stopwatch",
+      "status": "FAIL",
+      "detail": "scroll_edge_display FAIL (3 stray white pixels at y=90), scroll_beyond_clip_display FAIL (4400 mismatches), scroll_beyond_clip_sprite FAIL (18), then panic StoreProhibited in Panel_Sprite::writeFillRectPreclipped via LGFXBase::scroll:1818."
+    },
+    {
+      "id": "upstream-ci",
+      "status": "PASS",
+      "detail": "38/38 checks pass."
+    },
+    {
+      "id": "hardware-validation",
+      "status": "NOT RUN",
+      "detail": "No physical hardware."
+    },
+    {
+      "id": "lcd-panel-transaction-runtime",
+      "status": "NOT RUN",
+      "detail": "Virtual run used M5StopWatch framebuffer panel; LCD startWrite/endWrite path code-level only."
+    }
+  ],
+  "evidence": [
+    "evidence/pr482-metadata.json",
+    "evidence/pr482.diff",
+    "evidence/ci-summary.txt",
+    "evidence/build-summary.txt",
+    "evidence/host-summary.txt",
+    "evidence/host/",
+    "evidence/virtual-device-summary.json",
+    "evidence/device-profile.txt",
+    "evidence/serial-head-summary.txt",
+    "evidence/serial-base-summary.txt",
+    "evidence/device/head/serial.log",
+    "evidence/device/head/frame-final.png",
+    "evidence/device/base/serial.log",
+    "evidence/device/base/frame-at-crash.png",
+    "evidence/base-crash-symbolization.txt"
+  ],
+  "notes": [
+    "PR stays OPEN; no code pushed to upstream and no close action.",
+    "Base panic reproduced the zero-height sprite fill bug fixed by the scroll commit.",
+    "Normal writePixels and normal scroll behavior match between base and head."
+  ]
+}

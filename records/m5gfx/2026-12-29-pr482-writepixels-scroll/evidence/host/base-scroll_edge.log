@@ -1,0 +1,54 @@
+=================================================================
+==61544==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x61d00000088a at pc 0x00010538abb4 bp 0x00016b14a730 sp 0x00016b149ee0
+WRITE of size 6 at 0x61d00000088a thread T0
+    #0 0x00010538abb0 in __asan_memcpy+0x330 (libclang_rt.asan_osx_dynamic.dylib:arm64e+0x3ebb0)
+    #1 0x000104cc0768 in lgfx::v1::Panel_Sprite::writeFillRectPreclipped(unsigned short, unsigned short, unsigned short, unsigned short, unsigned int) LGFX_Sprite.inl:212
+    #2 0x000104cb6d3c in lgfx::v1::LGFXBase::scroll(short, short) LGFXBase.cpp:1818
+    #3 0x000104cda448 in test_scroll_edge(int) host_test.cpp:235
+    #4 0x000104cd5414 in main host_test.cpp
+    #5 0x00018ec2bdfc in start+0x1b4c (dyld:arm64e+0x1fdfc)
+
+0x61d00000088a is located 8 bytes after 2050-byte region [0x61d000000080,0x61d000000882)
+allocated by thread T0 here:
+    #0 0x00010538d164 in malloc+0x78 (libclang_rt.asan_osx_dynamic.dylib:arm64e+0x41164)
+    #1 0x000104cbfab0 in lgfx::v1::SpriteBuffer::reset(unsigned long, lgfx::v1::AllocationSource) SpriteBuffer.inl
+    #2 0x000104cbf478 in lgfx::v1::Panel_Sprite::createSprite(int, int, lgfx::v1::color_conv_t*, bool) LGFX_Sprite.inl:76
+    #3 0x000104cc3150 in lgfx::v1::LGFX_Sprite::createSprite(int, int) LGFX_Sprite.hpp:173
+    #4 0x000104cde0c4 in create_sprite(TestSprite&, lgfx::v1::color_depth_t, int, int, int) host_test.cpp:106
+    #5 0x000104cda258 in test_scroll_edge(int) host_test.cpp:226
+    #6 0x000104cd5414 in main host_test.cpp
+    #7 0x00018ec2bdfc in start+0x1b4c (dyld:arm64e+0x1fdfc)
+
+SUMMARY: AddressSanitizer: heap-buffer-overflow LGFX_Sprite.inl:212 in lgfx::v1::Panel_Sprite::writeFillRectPreclipped(unsigned short, unsigned short, unsigned short, unsigned short, unsigned int)
+Shadow bytes around the buggy address:
+  0x61d000000600: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x61d000000680: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x61d000000700: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x61d000000780: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x61d000000800: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+=>0x61d000000880: 02[fa]fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x61d000000900: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x61d000000980: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x61d000000a00: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x61d000000a80: fd fd fd fd fd fd fd fd fd fd fd fd fd fd fd fd
+  0x61d000000b00: fd fd fd fd fd fd fd fd fd fd fd fd fd fd fd fd
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==61544==ABORTING
