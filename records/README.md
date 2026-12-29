@@ -18,6 +18,8 @@
 
 | 日期 | 对象 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
+| 2026-12-29 | M5-Git-Doc | 海拔和传感器示例 | PARTIAL（virtual-device validation） | [记录](M5-Git-Doc/2026-12-29-arduino-reference/README.md) |
+| 2026-12-29 | m5stack-schematics-text | U233 和 4Relay 控制器型号 | PARTIAL（virtual-device validation） | [记录](m5stack-schematics-text/2026-12-29-u233/README.md) |
 | 2026-12-29 | m5doc_mcp | 产品来源与检索边界 | PARTIAL（virtual-device validation） | [记录](m5doc_mcp/2026-12-29-product-citations/README.md) |
 | 2026-12-29 | M5Module-DualKmeter-13.2 | Dual Kmeter 与电源驱动 | PARTIAL（virtual-device validation） | [记录](M5Module-DualKmeter-13.2/2026-12-29-wire-and-adc/README.md) |
 | 2026-12-29 | M5Unit-Sonic | Wire 总线频率及距离返回值 | PARTIAL（virtual-device validation） | [记录](M5Unit-Sonic/2026-12-29-wire-clock/README.md) |
