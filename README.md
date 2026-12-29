@@ -247,6 +247,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 链接 |
 | --- | --- | --- | --- | --- |
+| 2026-12-29 | M5Unit-Miniscale-Internal-FW | 称重固件平均滤波除零复现 | PARTIAL（virtual-device validation） | [记录](records/M5Unit-Miniscale-Internal-FW/2026-12-29-average/README.md) |
 | 2026-12-29 | m5stack-schematics-text | Grove 连接与传感器寻址 | PARTIAL（virtual-device validation） | [记录](records/m5stack-schematics-text/2026-12-29-grove-env/README.md) |
 | 2026-12-29 | m5stack-schematics-text | AtomS3R 连接器和 M12 模组 | PARTIAL（virtual-device validation） | [记录](records/m5stack-schematics-text/2026-12-29-atom-headers/README.md) |
 | 2026-12-29 | M5Hat-Mini-EncoderC | Mini EncoderC 总线选择 | PARTIAL（virtual-device validation） | [记录](records/M5Hat-Mini-EncoderC/2026-12-29-bus-selection/README.md) |
