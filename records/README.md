@@ -18,6 +18,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
+| 2026-12-30 | M5GFX | #481 PV61522 空窗口与窄后续行修复复核 | `PASS`（host-level test 490 checks；virtual-device/hardware NOT RUN） | [记录](m5gfx/2026-12-30-pr481-pv61522-followup/README.md) |
 | 2026-12-30 | M5Unified | #483 电量分段线性曲线评审 | `PARTIAL`（virtual-device validation + host-level test） | [记录](m5unified/2026-12-30-pr-483-battery-curve/README.md) |
 | 2026-12-30 | m5stack/M5_Hardware | #24 STM32 总线钳位与 stock 探测日志核对 | `REVIEW`（code-level verification；实机与虚拟设备 NOT RUN） | [记录](m5stack-github/2026-12-30-m5hardware-issue-24-stm32-clamp-stock-log/README.md) |
 | 2026-12-29 | m5stack-schematics-text | 原理图清单与发布结果 | PARTIAL（virtual-device validation） | [记录](m5stack-schematics-text/2026-12-29-manifest-replay/README.md) |

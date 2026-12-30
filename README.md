@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [M5GFX #481 PV61522 空窗口与窄后续行修复复核（e91cd1a 已修复两项问题与四个次要项；host 490 checks 通过，virtual-device/hardware NOT RUN）](records/m5gfx/2026-12-30-pr481-pv61522-followup/README.md)
 - [StackChan #151 后续：测试固件 OTA 安装/恢复与数据保留（OTA 与仅 app 分区更新保留 NVS/assets；云端 agent 数据需避免 unbind/factory reset；无测试固件与内部排期信息；实机与虚拟设备 NOT RUN）](records/stackchan/2026-12-30-issue-151-data-preservation-followup/README.md)
 - [M5_Hardware #24 Voice Pyramid STM32 总线钳位与 stock 探测日志核对（STM32 启动/复位不会拉低总线；stock demo 会记录并显示探测失败；实机与虚拟设备 NOT RUN）](records/m5stack-github/2026-12-30-m5hardware-issue-24-stm32-clamp-stock-log/README.md)
 - [M5_Hardware #24 Voice Pyramid 音频电源轨与时序核对（确认无 STM32 电源门控，仅 AW87559 RSTN 100 ms 复位脉冲；实机与虚拟设备 NOT RUN）](records/m5stack-github/2026-12-29-m5hardware-issue-24-pyramid-audio-rail/README.md)
@@ -273,6 +274,7 @@
 | 2026-12-29 | m5doc_mcp | 多语页面与公开检索的交叉核对 | PARTIAL（virtual-device validation） | [记录](records/m5doc_mcp/2026-12-29-document-readback/README.md) |
 | 2026-12-29 | M5Unified | RTC 低电压标志与电池电量换算 | PARTIAL（virtual-device validation） | [记录](records/M5Unified/2026-12-29-power-rtc/README.md) |
 | 2026-12-29 | M5GFX | #481 PV61522 六色电子纸 mode-aware dithering 评审 | `PASS`（host-level test 476 checks；hardware/virtual-device NOT RUN） | [记录](records/m5gfx/2026-12-29-pr481-pv61522-dithering/README.md) |
+| 2026-12-30 | M5GFX | #481 PV61522 空窗口与窄后续行修复复核 | `PASS`（host-level test 490 checks；virtual-device/hardware NOT RUN） | [记录](records/m5gfx/2026-12-30-pr481-pv61522-followup/README.md) |
 | 2026-12-29 | m5doc_mcp | 完整 SKU 与数字后缀 | PARTIAL（virtual-device validation） | [记录](records/m5doc_mcp/2026-12-29-sku-search/README.md) |
 | 2026-12-29 | m5stack-schematics-text | 三种 Unit 的接线、地址和变更记录 | PARTIAL（virtual-device validation） | [记录](records/m5stack-schematics-text/2026-12-29-unit-revisions/README.md) |
 | 2026-12-29 | M5GFX | StopWatch 和 StickS3 的 Arduino 示例 | PARTIAL（virtual-device validation） | [记录](records/M5GFX/2026-12-29-arduino-examples/README.md) |

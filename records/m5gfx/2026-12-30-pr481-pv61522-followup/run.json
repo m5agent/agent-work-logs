@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-30",
+  "kind": "pr_review",
+  "overall_status": "PASS",
+  "title": "M5GFX #481: PV61522 review follow-up on empty windows and narrow rows",
+  "source": {
+    "repository": "m5stack/M5GFX",
+    "pull_request": "https://github.com/m5stack/M5GFX/pull/481",
+    "review_comment": "https://github.com/m5stack/M5GFX/pull/481#issuecomment-8182450151",
+    "base_commit": "51114dee0a17cf212f521151754777d6287c2b19",
+    "old_head_commit": "28f98e810bc09ddface3308f1db2e9dd132a4bc4",
+    "head_commit": "e91cd1a976bad2e4b753e6cda471d1d22c25e2ca",
+    "state_at_run": "OPEN, MERGEABLE, 2 comments"
+  },
+  "hardware": {
+    "status": "NOT RUN",
+    "reason": "No physical M5PaperColorMax / PV61522 panel available."
+  },
+  "firmware": {
+    "targets": ["esp32s3"],
+    "panel": "Panel_PV61522 (1200x1600, board_M5PaperColorMax)",
+    "build_checks": {
+      "host_harness_compile": "PASS",
+      "upstream_ci": "PASS: 37/37 SUCCESS"
+    }
+  },
+  "execution": {
+    "environment": "macOS arm64; Apple clang 21.0.0 g++ -std=c++11 -O2 host harness",
+    "virtual_device": "NOT RUN: 45 live profiles, no papercolor-max/PV61522/1200x1600 profile; papercolor profile is 400x600 E Ink Spectra 6 via Panel_ED2208"
+  },
+  "checks": [
+    {
+      "id": "fixed-head-full-harness",
+      "status": "PASS",
+      "detail": "e91cd1a Panel_PV61522.inl and Panel_PV61522_dither.inl with host stubs: 490 checks, 0 failures (476 previous + 14 new)."
+    },
+    {
+      "id": "empty-window-writePixels",
+      "status": "PASS",
+      "detail": "e91cd1a returns immediately for window 1200..1199 and out-of-range unsigned end; buffer unchanged. On 28f98e8 the same test hangs and is terminated by 3s timeout (exit 124)."
+    },
+    {
+      "id": "narrow-followup-row",
+      "status": "PASS",
+      "detail": "e91cd1a writeImage(X,y,W,1) then writeImage(X,y+1,w2,1), 0<w2<W: quality/text/fast row1 matches standalone dithered row (diff_vs_standalone=0) and differs from nearest (2/1/1). On 28f98e8 diff_vs_nearest=0 and 6 checks fail."
+    },
+    {
+      "id": "psram-fallback-log",
+      "status": "PASS",
+      "detail": "Each failed PSRAM allocation init emits exactly one ESP_LOGW in e91cd1a."
+    },
+    {
+      "id": "fp-skip-guard",
+      "status": "PASS",
+      "detail": "Null and non-advancing fp_skip both stop pv_fetch_chunk safely in e91cd1a."
+    },
+    {
+      "id": "review-comment-minor-items",
+      "status": "PASS",
+      "detail": "e91cd1a updates black-penalty comment, adds draw-time mode comment in Panel_PV61522.hpp, and documents luma weighting; code-level diff verified."
+    },
+    {
+      "id": "virtual-device-validation",
+      "status": "NOT RUN",
+      "detail": "Live profile list (45 profiles) has no papercolor-max/PV61522/1200x1600 profile; papercolor is 400x600 E Ink Spectra 6 via Panel_ED2208."
+    },
+    {
+      "id": "hardware-validation",
+      "status": "NOT RUN",
+      "detail": "No physical M5PaperColorMax/PV61522 device; waveforms, optical output and color calibration unverified."
+    },
+    {
+      "id": "upstream-ci",
+      "status": "PASS",
+      "detail": "37/37 checks SUCCESS, including Arduino matrix, ESP-IDF matrix and translation unit consistency."
+    }
+  ],
+  "evidence": [
+    "evidence/reviewer-comment-8182450151.json",
+    "evidence/pr-head-history.txt",
+    "evidence/fix-commit-e91cd1a.diff",
+    "evidence/host-fixed-all.txt",
+    "evidence/host-fixed-narrow.txt",
+    "evidence/host-old-empty-timeout.txt",
+    "evidence/host-old-narrow.txt",
+    "evidence/pr-checks.txt",
+    "evidence/device-profiles-summary.txt"
+  ],
+  "notes": [
+    "Read-only follow-up: PR left OPEN, no upstream code pushed or modified.",
+    "Host harness compiles the actual commit panel and dither sources; external bus, FreeRTOS, PSRAM allocator and pixelcopy are minimal stubs. It is not virtual-device validation."
+  ]
+}
