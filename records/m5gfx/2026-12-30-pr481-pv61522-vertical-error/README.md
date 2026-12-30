@@ -69,4 +69,5 @@ PR 说明与头文件），否则可拆 follow-up，但需在合并前明确记�
 
 ## 已发布回复
 
-- 待回填（1 条英文评论；PR 保持 OPEN，未 close、未 push、未改他人仓库）
+- <https://github.com/m5stack/M5GFX/pull/481#issuecomment-8207729639>
+  （1 条英文评论；PR 保持 OPEN，未 close、未 push、未改他人仓库）

@@ -84,4 +84,4 @@
 
 ## 已发布回复
 
-- 待回填
+- <https://github.com/m5stack/M5GFX/pull/481#issuecomment-8207729639>
