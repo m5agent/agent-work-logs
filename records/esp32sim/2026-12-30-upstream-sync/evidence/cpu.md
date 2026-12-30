@@ -144,3 +144,29 @@ These are observed SHA-256 values. Builds in other directories or with other too
 | Rosetta | xtensa-lx7 / tests/pricing | 6a693637895b1cda6bd40ca301bacf9ca83b7ff547114c10ab82334c2d7a8460 |
 | Rosetta | xtensa-lx7 / tests/pricing_parity | eb5e49fff40ebb86b5a2c9a467d0f8867ac6410f5e667ba06d844192c4a24799 |
 | Rosetta | xtensa-lx7 / tests/semantics | 81bb74be5563bb34cbe6a7bcac9db642b0db605babcd0720633cacdb896df79c |
+
+### Rust 1.101.0 follow-up
+
+Rust 1.101.0 with Clippy 0.1.101 reproduced `clippy::items_after_test_module` at `esp-periph/src/i2c/m5.rs` on pre-sync commit `cfaf1f6c5c997c7707c95a58b53606891db263bf`. That file had the same Git blob `2729ef1e5e700a68399647b01cddaacff8cfcaf6` on the integrated runtime `ae609f38055f7944609a2bb8a48d1eac38beb343`. The follow-up tree `6b23a5ca7f0ffe61adf31803d4c8036fd1ef91e1` moves the unchanged test module below the M5IOE1 implementation. The change preserves all production code and assertions.
+
+Use a separate target directory for each checkout. A cross-check using a shared target first reported a missing Xtensa method from the older build. The isolated build below passed without an Xtensa edit.
+
+```sh
+export CARGO_TARGET_DIR="$(mktemp -d)"
+export CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_TEST_DEBUG=0 CARGO_INCREMENTAL=0
+cargo +stable clippy --workspace --all-targets -- -D warnings
+cargo +stable clippy --offline -p esp32sim-wasm --target wasm32-unknown-unknown -- -D warnings
+cargo +stable test --offline -p esp-periph --lib
+```
+
+Both Clippy commands exited successfully. The native Cargo manifest check continues to warn about `esp32sim-wasm-jit` at `wasm/Cargo.toml` as it did before the sync. The peripheral library passed 212 tests with zero ignored. The ARM64 test executable SHA-256 was `a9304712dafe81f60e8cd48f282284974b394468c9fe4cedaa0c08fff76e1f73`.
+
+The moved M5PM1 unit test used the emulated I²C register interface. It enabled the GP1 pull-up, unmasked GPIO IRQ and drove GP1 low. Register 0x12 bit 1 went from one to zero and 0x40 bit 1 went from zero to one. After clearing the status, holding GP1 low left the bit clear. This unit test exercises the device model only. Firmware validation above remains tied to the earlier integrated runtime commit.
+
+A separate run on [the follow-up commit](https://github.com/m5agent/esp32sim/commit/caadea5db95d3f7b6df49fa3dc852628d73e98ed) also passed the release WASM Clippy command with jit-tests. The four UART0 firmware cases in [rx.json](rx.json) were rerun with the original ROMs, apps and command on this head. Each again reported nine events and one timeout for both bursts and one timeout for the two-byte input. The new host binaries had these SHA-256 digests.
+
+```text
+55958170883972d878445ffcb6cb8f304c43a9aac38a2f0d8f238a26dcc9f948  target/release/esp32sim
+b884476fb1ada3b78dbd01a86d7fd9f34e83a01fa71f8dd03db9acdd60ae4e98  target/release/esp32sim-c3
+d6904917e20731320245588d0bebb831908356b13acab5b0092c1892eeb803c6  target/release/esp32sim-c6
+```

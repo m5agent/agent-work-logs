@@ -29,6 +29,8 @@ The first export omitted the fixture inputs, and Cardputer timed out before its 
 
 An additional Rust 1.101.0 check passed WASM Clippy. Native all-target Clippy on the pinned revision reported items_after_test_module in esp-periph/src/i2c/m5.rs, an unchanged file from the base. This affects the test layout. The native Clippy pass above is for Rust 1.100.1.
 
+[The test-only follow-up](evidence/cpu.md#rust-11010-follow-up) at `caadea5db95d3f7b6df49fa3dc852628d73e98ed` passed both Rust 1.101.0 Clippy gates, 212 peripheral tests and a fresh four-chip UART firmware run. The platform source pin under test remains `ae609f38`.
+
 ## CPU samples and limitations
 
 Build `cargo build --release -p esp32sim --bins` at both commits with the release settings above. Use the [recorded arguments](evidence/bench.json) with the same images and ROMs. The baseline is fork-base and the candidate is sim. Three alternating pairs matched both instruction counts and the stdout SHA-256 in every workload. Median host user CPU seconds were 0.79 → 0.77 for S3 hello, 8.29 → 0.13 for C3 hello, 3.56 → 0.12 for C6 hello and 4.93 → 4.54 for pocket-tank. The hello runs cover 30 emulated seconds, pocket-tank two. The host was shared. The idle-heavy C3/C6 results should not be extrapolated to application throughput, wall-clock latency or silicon.
