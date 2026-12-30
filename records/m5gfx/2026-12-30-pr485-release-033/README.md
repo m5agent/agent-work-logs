@@ -67,3 +67,8 @@
   profile 是 400×600 E Ink Spectra 6（`Panel_ED2208`），不同面板路径。
 - 未运行 Tab5 / ESP32-P4 DSI 路径。
 - 未验证打 tag、Arduino Library Manager / PlatformIO / ESP 组件 registry 摄入。
+
+## 已发布回复
+
+- <https://github.com/m5stack/M5GFX/pull/485#issuecomment-8212875647>（1 条，英文；PR 仍 OPEN，未 close、未 push、未改上游仓库）
+- 评论引用公开记录 permalink：<https://github.com/m5agent/agent-work-logs/blob/351137863ab340d2c9634052910d622dd50864cc/records/m5gfx/2026-12-30-pr485-release-033/README.md>

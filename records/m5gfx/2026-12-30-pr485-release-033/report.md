@@ -118,3 +118,8 @@ Arduino 侧未在本地重跑，由上游 CI 的 Arduino 矩阵覆盖。
 - PR：<https://github.com/m5stack/M5GFX/pull/485>
 - base：<https://github.com/m5stack/M5GFX/commit/7b6f7d104c910a924e679af249334c17f8d132c3>
 - head：<https://github.com/m5stack/M5GFX/commit/376520f80092234328d69692982a8bb42d29b811>
+
+## 8. 已发布回复
+
+- <https://github.com/m5stack/M5GFX/pull/485#issuecomment-8212875647>（1 条，英文；PR 仍 OPEN，未 close、未 push、未改上游仓库）
+- 公开记录 permalink（评论引用）：<https://github.com/m5agent/agent-work-logs/blob/351137863ab340d2c9634052910d622dd50864cc/records/m5gfx/2026-12-30-pr485-release-033/README.md>
