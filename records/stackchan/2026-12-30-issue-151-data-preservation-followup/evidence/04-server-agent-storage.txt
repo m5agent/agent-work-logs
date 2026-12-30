@@ -1,0 +1,28 @@
+Repository: m5stack/StackChan @ 0ba4c6ba3aa3d910c2240466132fadfcd0b8a7f5
+
+== server/internal/model/xiaozhi/agent.go ==
+90  type Agent struct {
+100     Memory              string     `json:"memory"`
+101     Character           string     `json:"character"`
+102     LongMemorySwitch    int        `json:"long_memory_switch"`
+109     MemoryUpdatedAt     time.Time  `json:"memory_updated_at"`
+113     MemoryType          string     `json:"memory_type"`
+
+== server/internal/service/agent.go ==
+18  // RestoreDefaultAgent / Restore to template agent when unbinding
+19  func RestoreDefaultAgent(mac string) (bool, error) {
+24      devices, err := xiaozhi.GetDevices(nil, nil, &mac, nil, nil, nil)
+35      agentID := (*devices)[0].AgentID
+37      return RestoreDefaultAgentByAgentID(agentID, mac)
+38  }
+
+== server/internal/controller/stackchandevice/stackchandevice_v2_unbind_device.go ==
+22  // UnbindDevice Unbind device from StackChan side
+23  func (c *ControllerV2) UnbindDevice(ctx context.Context, req *v2.UnbindDeviceReq) ...
+32      restoreResponse, err := service.RestoreDefaultAgent(mac)
+40      /// xiaozhi Unbind Device
+41      unbindResponse, err := xiaozhi.UnbindDevice(&mac)
+
+Server-side agent data is keyed to the bound device/account; unbind resets the agent to the
+default template. Conversation/chat APIs are exposed through the StackChan server and app
+(server/README.MD, app/lib/util/XiaoZhi_util.dart).

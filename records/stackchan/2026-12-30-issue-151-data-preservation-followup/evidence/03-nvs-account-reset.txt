@@ -1,0 +1,28 @@
+Repository: m5stack/StackChan @ 0ba4c6ba3aa3d910c2240466132fadfcd0b8a7f5
+
+== firmware/main/hal/hal_account.cpp ==
+16  static const std::string_view _setting_ns              = "account";
+17  static const std::string_view _setting_username_key    = "username";
+18  static const std::string_view _setting_device_name_key = "device_name";
+...
+182     Settings settings(_setting_ns.data(), true);
+183     settings.SetString(_setting_username_key.data(), username);
+184     settings.SetString(_setting_device_name_key.data(), device_name);
+...
+238         Settings settings(_setting_ns.data(), true);
+239         settings.SetString(_setting_username_key.data(), "Account Info");
+240         settings.SetString(_setting_device_name_key.data(), "");
+
+== firmware/main/apps/app_setup/workers/account.cpp ==
+70  _btn_unbind->label().setText("Unbind and factory reset");
+...
+125 _worker_reset = std::make_unique<FactoryResetWorker>([]() {
+129     bool result = GetHAL().unbindAccount([&](std::string_view msg) {
+
+== firmware/main/hal/hal.cpp ==
+236 void Hal::factoryReset()
+237 {
+238     mclog::tagInfo(_tag, "start factory reset");
+239     ESP_ERROR_CHECK(nvs_flash_erase());
+240     reboot();
+241 }

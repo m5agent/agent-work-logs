@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [StackChan #151 后续：测试固件 OTA 安装/恢复与数据保留（OTA 与仅 app 分区更新保留 NVS/assets；云端 agent 数据需避免 unbind/factory reset；无测试固件与内部排期信息；实机与虚拟设备 NOT RUN）](records/stackchan/2026-12-30-issue-151-data-preservation-followup/README.md)
 - [M5_Hardware #24 Voice Pyramid STM32 总线钳位与 stock 探测日志核对（STM32 启动/复位不会拉低总线；stock demo 会记录并显示探测失败；实机与虚拟设备 NOT RUN）](records/m5stack-github/2026-12-30-m5hardware-issue-24-stm32-clamp-stock-log/README.md)
 - [M5_Hardware #24 Voice Pyramid 音频电源轨与时序核对（确认无 STM32 电源门控，仅 AW87559 RSTN 100 ms 复位脉冲；实机与虚拟设备 NOT RUN）](records/m5stack-github/2026-12-29-m5hardware-issue-24-pyramid-audio-rail/README.md)
 - [M5Tab5-UserDemo #26 原版 Tab5 sdkconfig 选择与分目录构建复核（README 新命令构建通过，配置隔离与虚拟启动验证；无阻断问题）](records/m5stack-github/2026-12-29-tab5-userdemo-pr-26/README.md)

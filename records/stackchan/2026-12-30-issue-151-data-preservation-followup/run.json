@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-30",
+  "kind": "issue",
+  "overall_status": "REVIEW",
+  "title": "StackChan #151 follow-up: data-preserving OTA/test firmware install and restore",
+  "source": {
+    "issue": "https://github.com/m5stack/StackChan/issues/151",
+    "reply": "",
+    "public_snapshot_commit": "",
+    "pull_request": "",
+    "repository": "m5stack/StackChan",
+    "base_commit": "0ba4c6ba3aa3d910c2240466132fadfcd0b8a7f5",
+    "related": [
+      "records/stackchan/2026-12-30-issue-151-battery-cold-boot/",
+      "https://github.com/m5stack/M5Unified/pull/381",
+      "https://zenn.dev/maruhana/articles/stackchan-battery-boot-debug"
+    ]
+  },
+  "hardware": {
+    "device": "M5Stack StackChan K151 (CoreS3)",
+    "present": false,
+    "notes": "No StackChan/K151 available; no hardware OTA/restore/battery-cold-boot validation"
+  },
+  "firmware": {
+    "version": "public source main @ 0ba4c6ba3aa3d910c2240466132fadfcd0b8a7f5",
+    "source_commit": "0ba4c6ba3aa3d910c2240466132fadfcd0b8a7f5",
+    "build": "NOT RUN",
+    "flash": "NOT RUN"
+  },
+  "execution": {
+    "environment": "macOS; read-only GitHub API and shallow local clone inspection; local Device Service capability query; no firmware build/flash/OTA",
+    "task_id": "",
+    "session_id": ""
+  },
+  "checks": [
+    {
+      "name": "Issue state and latest comment",
+      "command": "gh api repos/m5stack/StackChan/issues/151 and /comments",
+      "status": "PASS",
+      "detail": "OPEN, 2 comments; latest is JP1RAP comment 8206339851 at 2026-12-30T01:38:55Z; prior m5agent reply is comment 8205670167; a new reply is due"
+    },
+    {
+      "name": "Partition layout separates NVS/assets from OTA app slots",
+      "command": "nl -ba firmware/partitions.csv",
+      "status": "PASS",
+      "detail": "nvs 0x9000/0x4000, ota_0 0x20000/0x4f0000, ota_1 0x4f0000, assets SPIFFS 0xA00000/4M"
+    },
+    {
+      "name": "OTA update path writes app image only",
+      "command": "nl -ba firmware/main/hal/hal_ota.cpp; grep -n esp_https_ota firmware/main/hal/utils/ota/ota.c",
+      "status": "PASS",
+      "detail": "hal_ota.cpp checks version and calls Ota::Upgrade; ota.c uses esp_https_ota_begin/perform/finish; no nvs_flash_erase or unbind in the OTA path"
+    },
+    {
+      "name": "Local NVS account and factory reset behavior",
+      "command": "nl -ba firmware/main/hal/hal_account.cpp; nl -ba firmware/main/hal/hal.cpp; nl -ba firmware/main/apps/app_setup/workers/account.cpp",
+      "status": "PASS",
+      "detail": "account namespace stores username/device_name; Unbind & Reset calls unbindAccount; factoryReset calls nvs_flash_erase()"
+    },
+    {
+      "name": "Server-side agent data and unbind reset",
+      "command": "nl -ba server/internal/model/xiaozhi/agent.go; nl -ba server/internal/service/agent.go; nl -ba server/internal/controller/stackchandevice/stackchandevice_v2_unbind_device.go",
+      "status": "PASS",
+      "detail": "Agent model has memory/character/long_memory_switch/memory_type; device unbind calls RestoreDefaultAgent(mac) to restore the default template"
+    },
+    {
+      "name": "Local virtual-device capability check",
+      "command": "GET /api/v1/devices (local Device Service)",
+      "status": "PASS",
+      "detail": "stackchan profile exists (esp32sim, flash/serial/network/display), but no patched test firmware exists and its power model does not model SY7088 inrush/AXP2101 under-voltage"
+    },
+    {
+      "name": "Hardware validation",
+      "command": "not attempted",
+      "status": "NOT RUN",
+      "detail": "No StackChan K151 available; no OTA/restore or battery cold-boot test"
+    },
+    {
+      "name": "Virtual-device validation",
+      "command": "not attempted",
+      "status": "NOT RUN",
+      "detail": "No test firmware with the fix; virtual power model cannot express the failure path; no simulated OTA/restore run"
+    }
+  ],
+  "evidence": [
+    "evidence/01-issue-thread.md",
+    "evidence/02-ota-partitions.txt",
+    "evidence/03-nvs-account-reset.txt",
+    "evidence/04-server-agent-storage.txt",
+    "evidence/05-virtual-profile.txt",
+    "evidence/06-reply.md"
+  ],
+  "notes": [
+    "Reply answers only the new follow-up questions in English; the prior root-cause analysis is referenced, not repeated.",
+    "No issue close, no push to m5stack/StackChan, no firmware build or device operation performed."
+  ]
+}

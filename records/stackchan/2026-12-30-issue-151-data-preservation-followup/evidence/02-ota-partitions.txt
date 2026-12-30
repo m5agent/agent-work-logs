@@ -1,0 +1,31 @@
+Repository: m5stack/StackChan @ 0ba4c6ba3aa3d910c2240466132fadfcd0b8a7f5
+
+== firmware/partitions.csv ==
+1  # ESP-IDF Partition Table
+2  # Name,   Type, SubType, Offset,  Size, Flags
+3  nvs,      data, nvs,     0x9000,    0x4000,
+4  otadata,  data, ota,     0xd000,    0x2000,
+5  phy_init, data, phy,     0xf000,    0x1000,
+6  ota_0,    app,  ota_0,   0x20000,   0x4f0000,
+7  ota_1,    app,  ota_1,   ,          0x4f0000,
+8  assets,   data, spiffs,  0xA00000,  4M,
+9  coredump, data, coredump,,          0x10000,
+
+== firmware/main/hal/hal_ota.cpp (UPDATE FLOW) ==
+14  bool Hal::updateFirmware(std::function<void(std::string_view)> onLog)
+18      Ota ota;
+19      const auto check = ota.CheckVersion();
+26      if (!ota.HasNewVersion()) {
+27          ota.MarkCurrentVersionValid();
+33      const std::string &firmware_url     = ota.GetFirmwareUrl();
+50      bool upgrade_success       = Ota::Upgrade(firmware_url, ...);
+71      mclog::tagInfo(_tag, "firmware upgrade successful, rebooting");
+74      reboot();
+
+== firmware/main/hal/utils/ota/ota.c ==
+90      esp_err_t err = esp_https_ota_begin(ota_config, &https_ota_handle);
+97          err = esp_https_ota_perform(https_ota_handle);
+123     esp_err_t ota_finish_err = esp_https_ota_finish(https_ota_handle);
+130  void start_ota_update(const char *url, void (*on_progress)(int progress))
+
+No nvs_flash_erase(), factoryReset, or account unbind in the OTA update path.
