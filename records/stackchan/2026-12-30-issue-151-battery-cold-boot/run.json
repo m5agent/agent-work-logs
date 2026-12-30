@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-30",
+  "kind": "issue",
+  "overall_status": "REVIEW",
+  "title": "StackChan #151: battery-only cold boot flashes screen then powers off due to unthrottled BOOST_EN enable in Aw9523 init",
+  "source": {
+    "issue": "https://github.com/m5stack/StackChan/issues/151",
+    "reply": "pending",
+    "public_snapshot_commit": "pending",
+    "pull_request": "",
+    "repository": "m5stack/StackChan",
+    "base_commit": "0ba4c6ba3aa3d910c2240466132fadfcd0b8a7f5",
+    "firmware_v162_commit": "0808a479697b2ad8ce4d5edc3eba243ada8d39bc",
+    "related": [
+      "https://github.com/m5stack/M5Unified/pull/381",
+      "https://zenn.dev/maruhana/articles/stackchan-battery-boot-debug"
+    ]
+  },
+  "hardware": {
+    "device": "M5Stack StackChan K151 (CoreS3)",
+    "present": false,
+    "notes": "Hardware test center has no StackChan/K151 target; battery cold-boot reproduction and rail measurement NOT RUN"
+  },
+  "firmware": {
+    "version": "1.6.2 (public source)",
+    "source_commit": "0808a479697b2ad8ce4d5edc3eba243ada8d39bc",
+    "main_commit": "0ba4c6ba3aa3d910c2240466132fadfcd0b8a7f5",
+    "build": "NOT RUN",
+    "flash": "NOT RUN"
+  },
+  "execution": {
+    "environment": "macOS; read-only GitHub API/raw file inspection; shallow local clone of m5stack/StackChan; local Device Service capability query; hardware test center overview/nodes read-only",
+    "task_id": "",
+    "session_id": ""
+  },
+  "checks": [
+    {
+      "name": "Issue state and existing replies",
+      "command": "gh api repos/m5stack/StackChan/issues/151 and /comments",
+      "status": "PASS",
+      "detail": "OPEN, 0 comments, external author JP1RAP, created 2026-12-30T01:03:40Z; no prior reply, reply is due"
+    },
+    {
+      "name": "Official firmware Aw9523 init sequence (main)",
+      "command": "nl -ba firmware/main/hal/board/stackchan.cc | sed -n '218,230p'",
+      "status": "PASS",
+      "detail": "WriteReg 0x03 (P1=0b10001111, bit7 BOOST_EN) precedes CONFIG_P1 register 0x05; board constructor calls InitializeAw9523 at lines 678-690"
+    },
+    {
+      "name": "Official firmware v1.6.2 comparison",
+      "command": "raw GitHub firmware/main/hal/board/stackchan.cc at 0808a479",
+      "status": "PASS",
+      "detail": "v1.6.2 commit has identical Aw9523 constructor lines 218-230; PROJECT_VER 1.6.2 at firmware/CMakeLists.txt:10"
+    },
+    {
+      "name": "AXP2101 PMIC init review",
+      "command": "nl -ba firmware/main/hal/board/stackchan.cc | sed -n '74,119p'",
+      "status": "PASS",
+      "detail": "Pmic constructor does not write AXP2101 register 0x23 (DCDC under-voltage power-off remains default)"
+    },
+    {
+      "name": "M5Unified PR #381 scope",
+      "command": "gh pr view 381 --repo m5stack/M5Unified; gh pr diff 381 --repo m5stack/M5Unified",
+      "status": "PASS",
+      "detail": "MERGED 2026-09-30 (ec073a14398a548df5bc237e489f7da5d09f68da); adds BUS_OUT_EN (P0_1) precharge and AXP2101 DCDC UVP disable in M5Unified; StackChan firmware uses its own ESP-IDF Pmic/Aw9523 classes and does not link M5Unified"
+    },
+    {
+      "name": "Public Zenn investigation",
+      "command": "web_fetch https://zenn.dev/maruhana/articles/stackchan-battery-boot-debug",
+      "status": "PASS",
+      "detail": "NVS breadcrumb narrowed battery cold-boot failure to AW9523 P1_7 (BOOST_EN) rising edge; I2C pulse precharge produced 3/3 successful battery cold boots; commenters report shipped v1.5.1 reproduction"
+    },
+    {
+      "name": "Local virtual device capability",
+      "command": "GET /api/v1/devices (local Device Service); esp-emulator source inspection",
+      "status": "PASS",
+      "detail": "stackchan profile exists (esp32sim, display/touch/network), but STACKCHAN_UNIFIED_QOM fixes vbat-mv=4000, vin-mv=5000, charging=True and no SY7088 inrush/battery droop/PMIC latch model; cannot reproduce the failure"
+    },
+    {
+      "name": "Hardware test center inventory",
+      "command": "GET /api/v1/overview and /api/v1/nodes (hardware test center)",
+      "status": "PASS",
+      "detail": "5 nodes, 4 online (matrix, corep4, sticks3, stopwatch), 1 offline unassigned; no StackChan/K151 target"
+    },
+    {
+      "name": "Hardware reproduction",
+      "command": "not attempted",
+      "status": "NOT RUN",
+      "detail": "No StackChan K151 available; no oscilloscope rail measurement"
+    },
+    {
+      "name": "Virtual-device reproduction",
+      "command": "not attempted after capability check",
+      "status": "NOT RUN",
+      "detail": "Simulator power model cannot express boost inrush / battery sag / PMIC under-voltage power-off; running firmware would not reproduce the symptom"
+    }
+  ],
+  "evidence": [
+    "evidence/01-issue-thread.md",
+    "evidence/02-firmware-main.txt",
+    "evidence/03-firmware-v162.txt",
+    "evidence/04-m5unified-pr381.md",
+    "evidence/05-zenn-investigation.md",
+    "evidence/06-virtual-profile.md",
+    "evidence/07-hardware-center.md",
+    "evidence/08-reply.md"
+  ],
+  "notes": [
+    "Reply posted in English (matching issue language) with conclusion, evidence class, code locations, workaround, and NOT RUN limits.",
+    "Issue remains OPEN; no changes to m5stack/StackChan; no firmware build or hardware operation performed."
+  ]
+}

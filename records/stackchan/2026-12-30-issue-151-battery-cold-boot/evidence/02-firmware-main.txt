@@ -1,0 +1,99 @@
+=== m5stack/StackChan main @ 0ba4c6ba3aa3d910c2240466132fadfcd0b8a7f5 ===
+Repository: https://github.com/m5stack/StackChan
+File: firmware/main/hal/board/stackchan.cc
+
+--- firmware/main/hal/board/stackchan.cc:74-119 (Pmic) ---
+    74	class Pmic : public Axp2101 {
+    75	public:
+    76	    /**
+    77	     * @brief axp2101 charge currnet voltage parameters.
+    78	     */
+    79	    typedef enum __xpowers_axp2101_chg_curr {
+    80	        XPOWERS_AXP2101_CHG_CUR_0MA,
+    81	        XPOWERS_AXP2101_CHG_CUR_100MA = 4,
+    82	        XPOWERS_AXP2101_CHG_CUR_125MA,
+    83	        XPOWERS_AXP2101_CHG_CUR_150MA,
+    84	        XPOWERS_AXP2101_CHG_CUR_175MA,
+    85	        XPOWERS_AXP2101_CHG_CUR_200MA,
+    86	        XPOWERS_AXP2101_CHG_CUR_300MA,
+    87	        XPOWERS_AXP2101_CHG_CUR_400MA,
+    88	        XPOWERS_AXP2101_CHG_CUR_500MA,
+    89	        XPOWERS_AXP2101_CHG_CUR_600MA,
+    90	        XPOWERS_AXP2101_CHG_CUR_700MA,
+    91	        XPOWERS_AXP2101_CHG_CUR_800MA,
+    92	        XPOWERS_AXP2101_CHG_CUR_900MA,
+    93	        XPOWERS_AXP2101_CHG_CUR_1000MA,
+    94	    } xpowers_axp2101_chg_curr_t;
+    95
+    96	    // Power Init
+    97	    Pmic(i2c_master_bus_handle_t i2c_bus, uint8_t addr) : Axp2101(i2c_bus, addr)
+    98	    {
+    99	        uint8_t data = ReadReg(0x90);
+   100	        data |= 0b10110100;
+   101	        WriteReg(0x90, data);
+   102	        // WriteReg(0x99, (0b11110 - 5));
+   103	        WriteReg(0x97, (0b11110 - 2));
+   104	        WriteReg(0x69, 0b00110101);
+   105	        WriteReg(0x30, 0b111111);
+   106	        WriteReg(0x90, 0xBF);
+   107	        WriteReg(0x94, 33 - 5);
+   108	        WriteReg(0x95, 33 - 5);
+   109	        WriteReg(0x27, 0x00);
+   110
+   111	        auto ret = setChargerConstantCurr(XPOWERS_AXP2101_CHG_CUR_700MA);
+   112	        if (!ret) {
+   113	            ESP_LOGE(TAG, "Set charge current failed");
+   114	        } else {
+   115	            ESP_LOGI(TAG, "Set charge current success");
+   116	        }
+   117
+   118	        SetBrightness(0);
+   119	    }
+
+--- firmware/main/hal/board/stackchan.cc:218-230 (Aw9523) ---
+   218	class Aw9523 : public I2cDevice {
+   219	public:
+   220	    // Exanpd IO Init
+   221	    Aw9523(i2c_master_bus_handle_t i2c_bus, uint8_t addr) : I2cDevice(i2c_bus, addr)
+   222	    {
+   223	        WriteReg(0x02, 0b00000111);  // P0
+   224	        WriteReg(0x03, 0b10001111);  // P1
+   225	        WriteReg(0x04, 0b00011000);  // CONFIG_P0
+   226	        WriteReg(0x05, 0b00001100);  // CONFIG_P1
+   227	        WriteReg(0x11, 0b00010000);  // GCR P0 port is Push-Pull mode.
+   228	        WriteReg(0x12, 0b11111111);  // LEDMODE_P0
+   229	        WriteReg(0x13, 0b11111111);  // LEDMODE_P1
+   230	    }
+
+--- firmware/main/hal/board/stackchan.cc:515-526 (init functions) ---
+   515	    void InitializeAxp2101()
+   516	    {
+   517	        ESP_LOGI(TAG, "Init AXP2101");
+   518	        pmic_ = new Pmic(i2c_bus_, 0x34);
+   519	    }
+   520
+   521	    void InitializeAw9523()
+   522	    {
+   523	        ESP_LOGI(TAG, "Init AW9523");
+   524	        aw9523_ = new Aw9523(i2c_bus_, 0x58);
+   525	        vTaskDelay(pdMS_TO_TICKS(50));
+   526	    }
+
+--- firmware/main/hal/board/stackchan.cc:678-690 (board constructor) ---
+   678	    M5StackCoreS3Board()
+   679	    {
+   680	        InitializeI2c();
+   681	        InitializeAxp2101();
+   682	        InitializePowerSaveTimer();
+   683	        InitializeAw9523();
+   684	        I2cDetect();
+   685	        InitializeFt6336();
+   686	        InitializeSpi();
+   687	        InitializeIli9342Display();
+   688	        InitializeCamera();
+   689	        StartTouchpadTimer();
+   690	        GetBacklight()->RestoreBrightness();
+
+Permalinks:
+https://github.com/m5stack/StackChan/blob/0ba4c6ba3aa3d910c2240466132fadfcd0b8a7f5/firmware/main/hal/board/stackchan.cc#L218-L230
+https://github.com/m5stack/StackChan/blob/0ba4c6ba3aa3d910c2240466132fadfcd0b8a7f5/firmware/main/hal/board/stackchan.cc#L678-L690
