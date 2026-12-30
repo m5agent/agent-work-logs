@@ -1,0 +1,91 @@
+diff --git a/src/lgfx/v1/lgfx_fonts.cpp b/src/lgfx/v1/lgfx_fonts.cpp
+index 7321e828..175ac2bd 100644
+--- a/src/lgfx/v1/lgfx_fonts.cpp
++++ b/src/lgfx/v1/lgfx_fonts.cpp
+@@ -167,13 +167,13 @@ namespace lgfx
+   {
+     (void)metrics;
+     auto info = reinterpret_cast<const glcd_fontinfo_t*>(widthtbl);
+-    if (c < pgm_read_byte(&info->start) || pgm_read_byte(&info->end) < c)
++    if (!style->cp437 && (c >= 176) && (c <= pgm_read_byte(&info->end)))
+     {
+-      return drawCharDummy(gfx, x, y, this->width, this->height, style, filled_x);
++      c = (c + 1) & 255; // Handle 'classic' charset behavior
+     }
+-    if (!style->cp437 && (c >= 176))
++    if (c < pgm_read_byte(&info->start) || pgm_read_byte(&info->end) < c)
+     {
+-      c++; // Handle 'classic' charset behavior
++      return drawCharDummy(gfx, x, y, this->width, this->height, style, filled_x);
+     }
+ 
+     c -= pgm_read_byte(&info->start);
+@@ -357,12 +357,12 @@ namespace lgfx
+     const int_fast16_t fontHeight = this->height;
+ 
+     auto info = reinterpret_cast<const glcd_fontinfo_t*>(widthtbl);
+-    if (info->start > uniCode || uniCode > info->end) { return drawCharDummy(gfx, x, y, width, fontHeight, style, filled_x); }
+-
+-    if (!style->cp437 && (uniCode >= 176))
++    if (!style->cp437 && (uniCode >= 176) && (uniCode <= info->end))
+     {
+-      uniCode++; // Handle 'classic' charset behavior
++      uniCode = (uniCode + 1) & 255; // Handle 'classic' charset behavior
+     }
++    if (info->start > uniCode || uniCode > info->end) { return drawCharDummy(gfx, x, y, width, fontHeight, style, filled_x); }
++
+     uniCode -= info->start;
+     int_fast8_t w = (width + 7) >> 3;
+     auto font_addr = (const uint8_t*) &chartbl[uniCode * w * fontHeight];
+@@ -386,8 +386,9 @@ namespace lgfx
+     const int_fast8_t bytesize = (this->width + 7) >> 3;
+     const int_fast8_t fontHeight = this->height;
+     const int_fast8_t fontWidth = (c < 0x0100) ? this->halfwidth : this->width;
+-    auto it = std::lower_bound(this->indextbl, &this->indextbl[this->indexsize], c);
+-    if (*it != c) return drawCharDummy(gfx, x, y, fontWidth, fontHeight, style, filled_x);
++    auto end = &this->indextbl[this->indexsize];
++    auto it = std::lower_bound(this->indextbl, end, c);
++    if (it == end || *it != c) return drawCharDummy(gfx, x, y, fontWidth, fontHeight, style, filled_x);
+ 
+     const uint8_t* font_addr = &this->chartbl[std::distance(this->indextbl, it) * fontHeight * bytesize];
+     return draw_char_bmp(gfx, x, y, style, font_addr, fontWidth, fontHeight, bytesize, 0);
+diff --git a/src/lgfx/v1/platforms/esp32/Bus_SPI.inl b/src/lgfx/v1/platforms/esp32/Bus_SPI.inl
+index 128130fa..1a095d80 100644
+--- a/src/lgfx/v1/platforms/esp32/Bus_SPI.inl
++++ b/src/lgfx/v1/platforms/esp32/Bus_SPI.inl
+@@ -1337,7 +1337,7 @@ label_start:
+     if (_dma_queue_capacity < new_size)
+     {
+       _dma_queue_capacity = new_size + 8;
+-      auto new_queue = (dma_desc_t*)heap_caps_malloc(sizeof(dma_desc_t) * _dma_queue_capacity, MALLOC_CAP_DMA);
++      auto new_queue = (dma_desc_t*)heap_caps_aligned_alloc(alignof(dma_desc_t), sizeof(dma_desc_t) * _dma_queue_capacity, MALLOC_CAP_DMA);
+       if (index)
+       {
+         memcpy(new_queue, _dma_queue, sizeof(dma_desc_t) * index);
+@@ -1739,7 +1739,7 @@ label_start:
+   {
+     if (_dmadesc) heap_caps_free(_dmadesc);
+     _dmadesc_size = len;
+-    _dmadesc = (dma_desc_t*)heap_caps_malloc(sizeof(dma_desc_t) * len, MALLOC_CAP_DMA);
++    _dmadesc = (dma_desc_t*)heap_caps_aligned_alloc(alignof(dma_desc_t), sizeof(dma_desc_t) * len, MALLOC_CAP_DMA);
+   }
+ 
+   void Bus_SPI::_spi_dma_reset(void)
+@@ -1859,7 +1859,7 @@ label_start:
+     {
+       if (_sct_desc) { heap_caps_free(_sct_desc); _sct_desc = nullptr; }
+       if (_sct_conf) { heap_caps_free(_sct_conf); _sct_conf = nullptr; }
+-      _sct_desc = (dma_desc_t*)heap_caps_malloc(sizeof(dma_desc_t) * need, MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL);
++      _sct_desc = (dma_desc_t*)heap_caps_aligned_alloc(alignof(dma_desc_t), sizeof(dma_desc_t) * need, MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL);
+       _sct_conf = (uint32_t*)heap_caps_malloc(sct_conf_bytes * ((need >> 1) + 1), MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL);
+       if (!_sct_desc || !_sct_conf) { _sct_desc_capacity = 0; return false; }
+       _sct_desc_capacity = need;
+@@ -1904,7 +1904,7 @@ label_start:
+     {
+       if (_sct_desc) { heap_caps_free(_sct_desc); _sct_desc = nullptr; }
+       if (_sct_conf) { heap_caps_free(_sct_conf); _sct_conf = nullptr; }
+-      _sct_desc = (dma_desc_t*)heap_caps_malloc(sizeof(dma_desc_t) * need, MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL);
++      _sct_desc = (dma_desc_t*)heap_caps_aligned_alloc(alignof(dma_desc_t), sizeof(dma_desc_t) * need, MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL);
+       _sct_conf = (uint32_t*)heap_caps_malloc(sct_conf_bytes * ((need >> 1) + 1), MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL);
+       if (!_sct_desc || !_sct_conf) { _sct_desc_capacity = 0; return false; }
+       _sct_desc_capacity = need;

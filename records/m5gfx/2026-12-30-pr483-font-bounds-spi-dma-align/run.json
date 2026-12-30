@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-30",
+  "kind": "pr_review",
+  "overall_status": "PASS",
+  "title": "M5GFX #483: font table bounds checks and SPI DMA descriptor alignment",
+  "source": {
+    "repository": "m5stack/M5GFX",
+    "pull_request": "https://github.com/m5stack/M5GFX/pull/483",
+    "base_commit": "72a8bb701eb2dd8ac94e08557aa69ad43a6413be",
+    "head_commit": "f2ae0a088771ec07dc617ca1e7ae437d099059d4",
+    "state_at_run": "OPEN, 0 comments, 0 reviews, 38/38 CI checks pass"
+  },
+  "hardware": {
+    "status": "NOT RUN",
+    "reason": "No physical device; panel timing, DMA waveforms and AXI error interrupts not measured."
+  },
+  "firmware": {
+    "toolchain": "ESP-IDF v6.1",
+    "targets": [
+      "esp32s3 (firmware run on virtual StickS3)",
+      "esp32p4 (build/static check)",
+      "esp32s31 preview (build/static check)"
+    ],
+    "library": "M5GFX base 72a8bb70 and PR head f2ae0a08; library sources unmodified",
+    "probe_source": "code/fw/main.cpp",
+    "images": {
+      "head_app_sha256": "262e0e8cb360171132c37451c1635c2b864903cc2ba30a58642700cbb5bf284c",
+      "head_app_bytes": 429648,
+      "head_merged_sha256": "ed5b18baf981e3e0aaf7e2a4759c153324ab0d8c6d2d3364f6a317cc5d72be4a",
+      "head_merged_bytes": 495184,
+      "base_app_sha256": "5a3d5201e254d99fb41db12d854a57504e5026bd00fc3c754db00e4d2edd3f4a",
+      "base_app_bytes": 429616,
+      "base_merged_sha256": "8c81d0314548d3193ec1a005e3774f396cb1846fa1fe218be8d4f49194cea081",
+      "base_merged_bytes": 495152
+    }
+  },
+  "execution": {
+    "environment": "macOS arm64; ESP-IDF v6.1; Apple clang 21.0.0 host ASan; Device Service sticks3 profile, runtime=esp32sim (ESP32-S3-PICO-1-N8R8, ST7789P3 135x240)",
+    "task_id": "",
+    "session_id": "",
+    "sessions": {
+      "base": "030628f772fa4159922394a1ff98a2c7",
+      "head": "6e158dadfbeb451e963a1a3fc52491d4"
+    },
+    "markers": {
+      "base": "PR483 SUMMARY fail=4; PR483 DONE; SPI_DMA_FILL PASS; normal_mix hash bfd957ff",
+      "head": "PR483 SUMMARY fail=0; PR483 DONE; all font checks PASS; SPI_DMA_FILL PASS; normal_mix hash bfd957ff"
+    }
+  },
+  "checks": [
+    {
+      "id": "host-font-bounds-normal",
+      "status": "PASS",
+      "detail": "head and base PASS with identical hashes for font0_fe, font0_ascii, ascii8x16_fe, shift_mapping, bdf_valid, normal_mix."
+    },
+    {
+      "id": "host-font-bounds-oob",
+      "status": "PASS",
+      "detail": "head PASS 5/5 out-of-bounds edge tests; base ASan global-buffer-overflow at lgfx_fonts.cpp:223 (GLCD), :309 (FixedBMP), :390 (BDF), exit 134."
+    },
+    {
+      "id": "virtual-head-sticks3",
+      "status": "PASS",
+      "detail": "M5GFX autodetect board_M5StickS3; all font checks PASS; SPI_DMA_FILL PASS; SUMMARY fail=0; DONE; final frame 135x240 green bars sha256 88e4158775e23eb9dd3766bcf597b1d3a1b53858db508002eb515c50ca2fba10."
+    },
+    {
+      "id": "virtual-base-sticks3",
+      "status": "FAIL",
+      "detail": "SUMMARY fail=4: font0_ff hash 1c85693a vs 76efddc5, glcd_custom_end 2894c008 vs 6d69f5d5, ascii8x16_ff 4fe3b0da vs 76efddc5, fixed_custom_end d6615352 vs cd8aef09; normal_mix identical bfd957ff; SPI_DMA_FILL PASS."
+    },
+    {
+      "id": "target-build-p4-s31",
+      "status": "PASS",
+      "detail": "head builds for esp32p4 and esp32s31 preview; static_assert alignof(dma_descriptor_align8_t)==8 and LGFX_SPI_DMA_DESC_ALIGN8 defined; S31 obj references heap_caps_aligned_alloc."
+    },
+    {
+      "id": "idf-alignment-code-check",
+      "status": "PASS",
+      "detail": "ESP-IDF v6.1 S31 internal SRAM is not L1-cached (no SOC_CACHE_INTERNAL_MEM_VIA_L1CACHE), so MALLOC_CAP_DMA guarantees only 4-byte alignment; explicit alignof(dma_desc_t)=8 matches IDF SPI driver DMA_DESC_MEM_ALIGN_SIZE=8."
+    },
+    {
+      "id": "upstream-ci",
+      "status": "PASS",
+      "detail": "38/38 checks pass."
+    },
+    {
+      "id": "hardware-validation",
+      "status": "NOT RUN",
+      "detail": "No physical hardware."
+    },
+    {
+      "id": "axi-out-dscr-err-runtime",
+      "status": "NOT RUN",
+      "detail": "No ESP32-S31 device profile; P4 profiles use MIPI DSI panels and P4 internal SRAM is L1-cached, so the 4-byte aligned AXI descriptor failure could not be reproduced at runtime."
+    }
+  ],
+  "evidence": [
+    "evidence/pr483-metadata.json",
+    "evidence/pr483.diff",
+    "evidence/ci-summary.txt",
+    "evidence/device-profile.txt",
+    "evidence/build-summary.txt",
+    "evidence/toolchain.txt",
+    "evidence/target-check.txt",
+    "evidence/idf-alignment-notes.txt",
+    "evidence/host-summary.txt",
+    "evidence/host/head-full.txt",
+    "evidence/host/base-full.txt",
+    "evidence/device/head/session-summary.json",
+    "evidence/device/head/serial.log",
+    "evidence/device/head/frame-final.png",
+    "evidence/device/base/session-summary.json",
+    "evidence/device/base/serial.log",
+    "evidence/device/base/frame-final.png"
+  ],
+  "notes": [
+    "PR stays OPEN; no code pushed to upstream and no close action.",
+    "Base font OOB reads produce visible differing hashes on the virtual StickS3; head wraps 0xFF to glyph 0 and rejects after-end increment for custom fonts.",
+    "Bus_SPI AXI 8-byte alignment verified by target builds and IDF source check; runtime OUT_DSCR_ERR not reproduced because no ESP32-S31 profile exists and P4 uses DSI/cached internal SRAM.",
+    "Non-blocking doc nit: Bus_SPI.hpp:29 comment still states MALLOC_CAP_DMA allocations satisfy the alignment."
+  ]
+}

@@ -1,0 +1,35 @@
+ESP-IDF v6.1 source facts used for the Bus_SPI alignment analysis (paths relative to IDF tree):
+
+components/esp_hw_support/heap_align_hw.c:27-76
+  CAPS_NEEDING_ALIGNMENT includes MALLOC_CAP_DMA and MALLOC_CAP_DMA_DESC_AXI.
+  The requested alignment is raised to max(cache line alignment, requested alignment).
+components/hal/cache_hal.c:315-329
+  cache_hal_get_cache_line_size(CACHE_LL_LEVEL_INT_MEM) returns 0 when
+  SOC_CACHE_INTERNAL_MEM_VIA_L1CACHE is not defined.
+components/soc/esp32p4/include/soc/soc_caps.h:189
+  #define SOC_CACHE_INTERNAL_MEM_VIA_L1CACHE 1 (P4 internal RAM is L1-cached)
+components/soc/esp32s31/include/soc/soc_caps.h
+  SOC_CACHE_INTERNAL_MEM_VIA_L1CACHE not defined (S31 internal RAM is not L1-cached)
+components/esp_hal_dma/esp32p4/include/hal/gdma_channel.h
+components/esp_hal_dma/esp32s31/include/hal/gdma_channel.h
+  ESP32-P4 and ESP32-S31 have SOC_GDMA_BUS_AXI for SPI2.
+components/esp_hal_dma/include/hal/dma_types.h:38-54
+  dma_descriptor_align8_t is aligned(8), 16 bytes; dma_descriptor_t is aligned(4), 12 bytes.
+components/heap/heap_caps.c:557-577
+  heap_caps_aligned_alloc validates alignment/size and calls heap_caps_aligned_alloc_base;
+  heap_caps_aligned_free() calls heap_caps_free().
+components/esp_driver_spi/include/esp_private/spi_common_internal.h:29-33
+  DMA_DESC_MEM_ALIGN_SIZE is 8 when SPI2 bus is AXI, else 4.
+components/esp_driver_spi/src/gpspi/spi_common.c:369-370
+  IDF allocates its own AXI SPI descriptors with heap_caps_aligned_calloc(DMA_DESC_MEM_ALIGN_SIZE, ...).
+
+M5GFX PR #483 head code:
+src/lgfx/v1/platforms/esp32/Bus_SPI.hpp:28-31,105-109
+  LGFX_SPI_DMA_DESC_ALIGN8 set for AXI SPI2 targets; dma_desc_t = dma_descriptor_align8_t.
+src/lgfx/v1/platforms/esp32/Bus_SPI.inl:1340,1742,1862,1907
+  All four descriptor/queue allocations use heap_caps_aligned_alloc(alignof(dma_desc_t), ..., MALLOC_CAP_DMA ...).
+src/lgfx/v1/platforms/esp32/Bus_SPI.inl:1345,1740,1860,1861,1905,1906
+  frees remain heap_free()/heap_caps_free() (heap_free wraps heap_caps_free in platforms/esp32/common.hpp:186).
+src/lgfx/v1/platforms/esp32/Bus_SPI.hpp:29
+  Existing comment still says "MALLOC_CAP_DMA allocations satisfy the alignment (IDF aligns them to the cache line)."
+  This comment is stale relative to the new explicit aligned allocation.

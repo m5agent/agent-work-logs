@@ -1,0 +1,24 @@
+Host-level ASan A/B (Apple clang 21.0.0, -std=c++14 -g -O1 -fsanitize=address -fno-omit-frame-pointer)
+base commit: 72a8bb701eb2dd8ac94e08557aa69ad43a6413be
+head commit: f2ae0a088771ec07dc617ca1e7ae437d099059d4
+
+Test list (each in a separate process):
+font0_ff, font0_fe, font0_ascii, glcd_custom_end, ascii8x16_ff, ascii8x16_fe,
+fixed_custom_end, bdf_oob, bdf_valid, shift_mapping, normal_mix
+
+head: 11/11 PASS (exit 0)
+- font0_ff / ascii8x16_ff: 0xFF without cp437 renders glyph 0 (hash equal to 0x00 with cp437)
+- glcd_custom_end / fixed_custom_end: c=200 with end=200 renders the dummy box, not an out-of-table glyph
+- bdf_oob: codepoint larger than all indices renders the dummy box
+- font0_fe / ascii8x16_fe / font0_ascii / shift_mapping / bdf_valid / normal_mix: PASS
+  (normal_mix hash 2ed51903, bdf_valid hash bb914d3e)
+
+base:
+- font0_ff: ASan global-buffer-overflow READ in GLCDfont::drawChar (lgfx_fonts.cpp:223), exit 134
+- glcd_custom_end: ASan global-buffer-overflow READ in GLCDfont::drawChar (lgfx_fonts.cpp:223), exit 134
+- ascii8x16_ff: ASan global-buffer-overflow READ in draw_char_bmp (lgfx_fonts.cpp:309), exit 134
+- fixed_custom_end: ASan global-buffer-overflow READ in draw_char_bmp (lgfx_fonts.cpp:309), exit 134
+- bdf_oob: ASan global-buffer-overflow READ in BDFfont::drawChar (lgfx_fonts.cpp:390), exit 134
+- font0_fe / font0_ascii / ascii8x16_fe / shift_mapping / bdf_valid / normal_mix: PASS with hashes identical to head
+
+Full per-test logs: evidence/host/head-full.txt and evidence/host/base-full.txt
