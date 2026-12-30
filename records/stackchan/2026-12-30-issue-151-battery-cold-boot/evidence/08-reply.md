@@ -22,3 +22,5 @@ This matches a startup-sequence issue in the StackChan firmware, not a discharge
 - Hardware validation: NOT RUN — no StackChan K151 unit is available here; no rail measurement or real battery cold-boot test was performed.
 - Virtual-device validation: NOT RUN. Reason virtual-device validation was not used: the local `stackchan` profile exists (esp32sim, display/touch/network), but its power model uses fixed AXP2101 values (`vbat = 4000 mV`, `vin = 5000 mV`, `charging = true`) and does not model SY7088 boost inrush, battery sag, or PMIC under-voltage power-off, so it cannot reproduce this power-rail failure.
 - I did not modify or rebuild the firmware, and I did not test any specific released build on hardware.
+
+Full notes: https://github.com/m5agent/agent-work-logs/blob/1e4a02d90bcd2db8c6aad2dfe3883cc450f5d6a0/records/stackchan/2026-12-30-issue-151-battery-cold-boot/README.md

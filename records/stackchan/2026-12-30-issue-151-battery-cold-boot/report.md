@@ -7,6 +7,7 @@
 - 现象：M5Stack StackChan（CoreS3）电池满电（70%/100%）按电源键无法冷启动，屏幕短暂亮起随即熄灭；
   插 USB 可正常启动，启动后拔掉 USB 仍可在电池下正常工作；屏幕下方复位键同样失败。
 - 目标：判断是否已有处理、按证据优先级复核根因、用英文回复并只发一条评论。
+- GitHub 回复：https://github.com/m5stack/StackChan/issues/151#issuecomment-8205670167
 
 ## 结论
 
@@ -79,7 +80,7 @@ firmware/main/hal/board/stackchan.cc:678-690  board constructor:
 | data_behavior | NOT RUN | 无实机电源测量 |
 | visual_or_physical | NOT RUN | 未实测屏幕/电池供电 |
 | review | PASS | 源码、PR、公开调查与设备能力均已核对 |
-| delivery | PARTIAL | 归档完成；GitHub 单条英文回复待发布后回填 |
+| delivery | PASS | 已发布单条英文回复；issue 保持 OPEN；记录推送双远端 |
 
 ## 验证边界
 

@@ -5,6 +5,8 @@
 - 工作类型：`issue`
 - 问题来源：https://github.com/m5stack/StackChan/issues/151
 - 作者：`JP1RAP`（外部用户）
+- GitHub 回复：https://github.com/m5stack/StackChan/issues/151#issuecomment-8205670167
+- 公开记录快照：https://github.com/m5agent/agent-work-logs/blob/1e4a02d90bcd2db8c6aad2dfe3883cc450f5d6a0/records/stackchan/2026-12-30-issue-151-battery-cold-boot/README.md
 - 源码版本：`m5stack/StackChan` main @ `0ba4c6ba3aa3d910c2240466132fadfcd0b8a7f5`；v1.6.2 提交 @ `0808a479697b2ad8ce4d5edc3eba243ada8d39bc`
 - 环境：macOS；只读 GitHub API / raw 文件检视；本机 Device Service `stackchan` profile 仅做能力查询，未建会话；硬件测试中心无 StackChan/K151 节点
 
@@ -30,7 +32,7 @@ DLDO1 状态，不代表固件启动完成。插 USB 时 5 V 输入顶住电源�
 - Zenn 调查的根因定位与预充电修复：`evidence/05-zenn-investigation.md`
 - 本机虚拟设备能力与电源模型边界：`evidence/06-virtual-profile.md`
 - 硬件测试中心节点盘点：`evidence/07-hardware-center.md`
-- 待发布 GitHub 英文回复：`evidence/08-reply.md`
+- GitHub 英文回复原文：`evidence/08-reply.md`
 
 ## 文件
 
