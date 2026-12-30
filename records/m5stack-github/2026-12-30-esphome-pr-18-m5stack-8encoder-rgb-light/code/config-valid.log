@@ -1,0 +1,286 @@
+INFO ESPHome 2026.11.0-dev
+INFO Reading configuration enc8-rgb-cores3.yaml...
+esphome:
+  name: enc8-rgb-pr18-probe
+  on_boot:
+    - priority: -100.0
+      then:
+        - delay: 8s
+        - logger.log:
+            format: TEST_MARK rgb_start
+            args: []
+            tag: main
+            level: DEBUG
+        - lambda: !lambda |-
+            auto apply = [](esphome::light::LightState *light, float r, float g, float b, float bri) {
+              auto call = light->turn_on();
+              call.set_color_mode(esphome::light::ColorMode::RGB);
+              call.set_red(r);
+              call.set_green(g);
+              call.set_blue(b);
+              call.set_brightness(bri);
+              call.set_transition_length(0);
+              call.set_save(false);
+              call.perform();
+            };
+            apply(id(rgb1), 1.0f, 0.0f, 0.0f, 1.0f);
+            apply(id(rgb2), 0.0f, 1.0f, 0.0f, 1.0f);
+            apply(id(rgb3), 0.0f, 0.0f, 1.0f, 1.0f);
+            apply(id(rgb4), 1.0f, 1.0f, 0.0f, 1.0f);
+            apply(id(rgb5), 0.0f, 1.0f, 1.0f, 1.0f);
+            apply(id(rgb6), 1.0f, 0.0f, 1.0f, 1.0f);
+            apply(id(rgb7), 1.0f, 1.0f, 1.0f, 1.0f);
+            apply(id(rgb8), 1.0f, 1.0f, 1.0f, 0.5f);
+            apply(id(rgb9), 1.0f, 0.25f, 0.0f, 1.0f);
+            ESP_LOGI("probe", "APPLY_DONE");
+        - delay: 1s
+        - lambda: !lambda |-
+            uint8_t rgb[27] = {0};
+            auto err = id(enc).read_register(0x70, rgb, 27);
+            for (uint8_t i = 0; i < 9; i++) {
+              ESP_LOGI("probe", "RGB_CH%u=%02X%02X%02X", static_cast<unsigned>(i + 1),
+                       rgb[i * 3], rgb[i * 3 + 1], rgb[i * 3 + 2]);
+            }
+            ESP_LOGI("probe", "RGB_READBACK ok=%d", err == esphome::i2c::ERROR_OK);
+        - delay: 2s
+        - lambda: !lambda |-
+            auto off1 = id(rgb1).turn_off();
+            off1.set_transition_length(0);
+            off1.set_save(false);
+            off1.perform();
+            auto off9 = id(rgb9).turn_off();
+            off9.set_transition_length(0);
+            off9.set_save(false);
+            off9.perform();
+            ESP_LOGI("probe", "OFF_DONE");
+        - delay: 1s
+        - lambda: !lambda |-
+            uint8_t rgb[27] = {0};
+            auto err = id(enc).read_register(0x70, rgb, 27);
+            ESP_LOGI("probe", "RGB_AFTER_OFF ok=%d ch1=%02X%02X%02X ch9=%02X%02X%02X ch2=%02X%02X%02X",
+                     err == esphome::i2c::ERROR_OK,
+                     rgb[0], rgb[1], rgb[2], rgb[24], rgb[25], rgb[26], rgb[3], rgb[4], rgb[5]);
+        - logger.log:
+            format: TEST_MARK rgb_done
+            args: []
+            tag: main
+            level: DEBUG
+  min_version: 2026.11.0-dev
+  build_path: build/enc8-rgb-pr18-probe
+  friendly_name: ''
+  platformio_options: {}
+  build_flags: []
+  environment_variables: {}
+  includes: []
+  includes_c: []
+  libraries: []
+  name_add_mac_suffix: false
+  merge_warnings: true
+  debug_scheduler: false
+  suspend_loop: false
+  areas: []
+  devices: []
+esp32:
+  board: m5stack-cores3
+  framework:
+    type: esp-idf
+    version: 5.5.6
+    sdkconfig_options: {}
+    log_level: ERROR
+    advanced:
+      compiler_optimization: SIZE
+      enable_idf_experimental_features: false
+      enable_lwip_assert: true
+      ignore_efuse_custom_mac: false
+      ignore_efuse_mac_crc: false
+      sram1_as_iram: false
+      enable_lwip_dhcp_server: false
+      enable_lwip_mdns_queries: true
+      enable_lwip_bridge_interface: false
+      enable_lwip_tcpip_core_locking: true
+      enable_lwip_check_thread_safety: true
+      disable_libc_locks_in_iram: true
+      disable_vfs_support_termios: true
+      disable_vfs_support_select: true
+      disable_vfs_support_dir: true
+      freertos_in_iram: false
+      ringbuf_in_iram: false
+      heap_in_iram: false
+      execute_from_psram: false
+      loop_task_stack_size: 8192
+      enable_ota_rollback: false
+      enable_ota_downgrade_protection: false
+      use_full_certificate_bundle: false
+      include_builtin_idf_components: []
+      enable_full_printf: false
+      disable_debug_stubs: true
+      disable_ocd_aware: true
+      disable_usb_serial_jtag_secondary: true
+      disable_dev_null_vfs: true
+      disable_mbedtls_peer_cert: true
+      disable_mbedtls_pkcs7: true
+      disable_mbedtls_tls: true
+      disable_mbedtls_tls_server: true
+      disable_mbedtls_tls_extras: true
+      disable_regi2c_in_iram: true
+      adc_oneshot_in_iram: false
+      disable_fatfs: true
+    components: []
+  flash_size: 4MB
+  watchdog_timeout: 5s
+  variant: ESP32S3
+  cpu_frequency: 240MHZ
+logger:
+  level: DEBUG
+  hardware_uart: UART0
+  baud_rate: 115200
+  tx_buffer_size: 512
+  deassert_rts_dtr: false
+  task_log_buffer_size: 768
+  logs: {}
+  runtime_tag_levels: false
+i2c:
+  - id: i2c_bus
+    sda: 2
+    scl: 1
+    scan: false
+    frequency: 100000.0
+    sda_pullup_enabled: true
+    scl_pullup_enabled: true
+m5stack_8encoder:
+  - id: enc
+    i2c_id: i2c_bus
+    update_interval: 20ms
+    address: 0x41
+light:
+  - platform: m5stack_8encoder
+    m5stack_8encoder_id: enc
+    channel: 1
+    id: rgb1
+    name: RGB 1
+    disabled_by_default: false
+    resume_effect: false
+    gamma_correct: 2.8
+    default_transition_length: 1s
+    flash_transition_length: 0s
+  - platform: m5stack_8encoder
+    m5stack_8encoder_id: enc
+    channel: 2
+    id: rgb2
+    name: RGB 2
+    disabled_by_default: false
+    resume_effect: false
+    gamma_correct: 2.8
+    default_transition_length: 1s
+    flash_transition_length: 0s
+  - platform: m5stack_8encoder
+    m5stack_8encoder_id: enc
+    channel: 3
+    id: rgb3
+    name: RGB 3
+    disabled_by_default: false
+    resume_effect: false
+    gamma_correct: 2.8
+    default_transition_length: 1s
+    flash_transition_length: 0s
+  - platform: m5stack_8encoder
+    m5stack_8encoder_id: enc
+    channel: 4
+    id: rgb4
+    name: RGB 4
+    disabled_by_default: false
+    resume_effect: false
+    gamma_correct: 2.8
+    default_transition_length: 1s
+    flash_transition_length: 0s
+  - platform: m5stack_8encoder
+    m5stack_8encoder_id: enc
+    channel: 5
+    id: rgb5
+    name: RGB 5
+    disabled_by_default: false
+    resume_effect: false
+    gamma_correct: 2.8
+    default_transition_length: 1s
+    flash_transition_length: 0s
+  - platform: m5stack_8encoder
+    m5stack_8encoder_id: enc
+    channel: 6
+    id: rgb6
+    name: RGB 6
+    disabled_by_default: false
+    resume_effect: false
+    gamma_correct: 2.8
+    default_transition_length: 1s
+    flash_transition_length: 0s
+  - platform: m5stack_8encoder
+    m5stack_8encoder_id: enc
+    channel: 7
+    id: rgb7
+    name: RGB 7
+    disabled_by_default: false
+    resume_effect: false
+    gamma_correct: 2.8
+    default_transition_length: 1s
+    flash_transition_length: 0s
+  - platform: m5stack_8encoder
+    m5stack_8encoder_id: enc
+    channel: 8
+    id: rgb8
+    name: RGB 8
+    disabled_by_default: false
+    resume_effect: false
+    gamma_correct: 2.8
+    default_transition_length: 1s
+    flash_transition_length: 0s
+  - platform: m5stack_8encoder
+    m5stack_8encoder_id: enc
+    channel: 9
+    id: rgb9
+    name: Switch RGB
+    disabled_by_default: false
+    resume_effect: false
+    gamma_correct: 2.8
+    default_transition_length: 1s
+    flash_transition_length: 0s
+sensor:
+  - platform: m5stack_8encoder
+    m5stack_8encoder_id: enc
+    channel: 1
+    name: Encoder 1
+    on_value:
+      - then:
+          - logger.log:
+              format: ENC1=%.0f
+              args:
+                - !lambda |-
+                  x
+              tag: main
+              level: DEBUG
+    disabled_by_default: false
+    force_update: false
+    unit_of_measurement: steps
+    icon: mdi:rotate-right
+    accuracy_decimals: 0
+    state_class: measurement
+    min_value: -2147483648
+    max_value: 2147483647
+    publish_initial_value: false
+    initial_value: 0
+binary_sensor:
+  - platform: m5stack_8encoder
+    m5stack_8encoder_id: enc
+    name: Switch
+    on_state:
+      - then:
+          - logger.log:
+              format: SW=%d
+              args:
+                - !lambda |-
+                  x
+              tag: main
+              level: DEBUG
+    disabled_by_default: false
+    type: switch
+
+INFO Configuration is valid!

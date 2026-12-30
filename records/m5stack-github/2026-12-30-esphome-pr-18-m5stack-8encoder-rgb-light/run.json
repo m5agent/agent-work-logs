@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-30",
+  "kind": "pr_review",
+  "overall_status": "PASS",
+  "title": "m5stack/esphome#18 [m5stack_8encoder] Add RGB light support",
+  "source": {
+    "issue": "",
+    "pull_request": "https://github.com/m5stack/esphome/pull/18",
+    "repository": "m5stack/esphome",
+    "base_branch": "feat-unit-8encoder",
+    "base_commit": "a0ee50d78f660ffa436e75ed16c1fbd50924caf5",
+    "head_commit": "57125b0f73998fd0a185ebe0d31957142a3a3149",
+    "author": "allen1279960730"
+  },
+  "hardware": {},
+  "firmware": {
+    "board": "m5stack-cores3",
+    "framework": "esp-idf 5.5.6",
+    "factory_bin_sha256": "a2dbf03a66e5102a9c5b18c95ffe091d70b4b94fcd6bfa198ec90aa88fde9bae",
+    "factory_bin_size": 320272,
+    "imported_firmware_id": "6e30701d66a7f3be262363b04a8403fe850a7b7e98ad7716b8f52e1f886c3f0b"
+  },
+  "execution": {
+    "environment": "macOS arm64; CPython 3.13.15; ESPHome 2026.11.0-dev; ESP-IDF 5.5.6; local Device Service esp32sim cores3 profile with 8encoder Unit model on port-a (SDA=GPIO2, SCL=GPIO1, address 0x41)",
+    "session_id": "1dbab0a1464442edafe950c3217327ec"
+  },
+  "checks": [
+    {
+      "name": "protocol and code review",
+      "result": "PASS",
+      "detail": "RGB register 0x70..0x8A (9x3 bytes), channel mapping 0x70+(ch-1)*3, RGB byte order and range 1..9 match official driver and Unit model"
+    },
+    {
+      "name": "config validation",
+      "result": "PASS",
+      "detail": "probe config valid; channel 0, channel 10, missing channel and duplicate hub/channel rejected"
+    },
+    {
+      "name": "schema pytest",
+      "result": "PASS",
+      "detail": "51 passed"
+    },
+    {
+      "name": "cpp unit tests",
+      "result": "PASS",
+      "detail": "2 existing encoder tests passed"
+    },
+    {
+      "name": "component config runner",
+      "result": "PASS",
+      "detail": "script/test_build_components.py -e config -c m5stack_8encoder -t esp32-idf: 1 passed, 0 failed"
+    },
+    {
+      "name": "ruff, ci-custom, clang-format",
+      "result": "PASS",
+      "detail": "ruff check/format, ci-custom and clang-format dry-run passed"
+    },
+    {
+      "name": "full firmware compile",
+      "result": "PASS",
+      "detail": "CoreS3 ESP-IDF probe compiled; factory.bin 320272 bytes"
+    },
+    {
+      "name": "virtual device RGB register validation",
+      "result": "PASS",
+      "detail": "9 channels read back FF0000/00FF00/0000FF/FFFF00/00FFFF/FF00FF/FFFFFF/242424/FF0500; channels 1 and 9 cleared to 000000 on turn_off while channel 2 stayed 00FF00"
+    },
+    {
+      "name": "I2C write failure path",
+      "result": "NOT RUN",
+      "detail": "fault injection not available; warning branch checked by source review"
+    },
+    {
+      "name": "CI triage",
+      "result": "PASS",
+      "detail": "PR-scoped clang-tidy/build/pytest checks passed; batch job failed at post-step ccache 127; other failures are pre-existing base issues, RP2 download 503 or missing repository App credential configuration"
+    },
+    {
+      "name": "physical hardware validation",
+      "result": "NOT RUN",
+      "detail": "no physical Unit 8Encoder on this host"
+    }
+  ],
+  "evidence": [
+    "evidence/01-pr-metadata.txt",
+    "evidence/02-protocol-and-code-review.md",
+    "evidence/03-config-validation.md",
+    "evidence/04-static-checks.txt",
+    "evidence/05-build-summary.txt",
+    "evidence/06-session-serial.log",
+    "evidence/07-virtual-device-summary.md",
+    "evidence/08-ci-triage.md",
+    "code/enc8-rgb-cores3.yaml",
+    "code/neg-channel0.yaml",
+    "code/neg-channel10.yaml",
+    "code/neg-dup.yaml",
+    "code/neg-nochannel.yaml",
+    "code/run_pr18.py",
+    "code/session-requests.json"
+  ],
+  "notes": [
+    "No blocking defect found at PR head 57125b0f73998fd0a185ebe0d31957142a3a3149.",
+    "Channels 1-8 map to encoder LEDs; channel 9 maps to the slide switch LED at 0x88..0x8A.",
+    "Default ESPHome gamma correction (2.8) explains 0x24 for white at brightness 0.5 and 0x05 for red component 0.25.",
+    "Physical hardware, WS2812C optical behavior, live external RGB injection and I2C fault injection remain NOT RUN."
+  ]
+}

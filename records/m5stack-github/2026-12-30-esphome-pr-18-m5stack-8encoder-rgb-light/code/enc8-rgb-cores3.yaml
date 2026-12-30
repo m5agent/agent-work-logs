@@ -1,0 +1,144 @@
+esphome:
+  name: enc8-rgb-pr18-probe
+  on_boot:
+    priority: -100
+    then:
+      - delay: 8s
+      - logger.log: "TEST_MARK rgb_start"
+      - lambda: |-
+          auto apply = [](esphome::light::LightState *light, float r, float g, float b, float bri) {
+            auto call = light->turn_on();
+            call.set_color_mode(esphome::light::ColorMode::RGB);
+            call.set_red(r);
+            call.set_green(g);
+            call.set_blue(b);
+            call.set_brightness(bri);
+            call.set_transition_length(0);
+            call.set_save(false);
+            call.perform();
+          };
+          apply(id(rgb1), 1.0f, 0.0f, 0.0f, 1.0f);
+          apply(id(rgb2), 0.0f, 1.0f, 0.0f, 1.0f);
+          apply(id(rgb3), 0.0f, 0.0f, 1.0f, 1.0f);
+          apply(id(rgb4), 1.0f, 1.0f, 0.0f, 1.0f);
+          apply(id(rgb5), 0.0f, 1.0f, 1.0f, 1.0f);
+          apply(id(rgb6), 1.0f, 0.0f, 1.0f, 1.0f);
+          apply(id(rgb7), 1.0f, 1.0f, 1.0f, 1.0f);
+          apply(id(rgb8), 1.0f, 1.0f, 1.0f, 0.5f);
+          apply(id(rgb9), 1.0f, 0.25f, 0.0f, 1.0f);
+          ESP_LOGI("probe", "APPLY_DONE");
+      - delay: 1s
+      - lambda: |-
+          uint8_t rgb[27] = {0};
+          auto err = id(enc).read_register(0x70, rgb, 27);
+          for (uint8_t i = 0; i < 9; i++) {
+            ESP_LOGI("probe", "RGB_CH%u=%02X%02X%02X", static_cast<unsigned>(i + 1),
+                     rgb[i * 3], rgb[i * 3 + 1], rgb[i * 3 + 2]);
+          }
+          ESP_LOGI("probe", "RGB_READBACK ok=%d", err == esphome::i2c::ERROR_OK);
+      - delay: 2s
+      - lambda: |-
+          auto off1 = id(rgb1).turn_off();
+          off1.set_transition_length(0);
+          off1.set_save(false);
+          off1.perform();
+          auto off9 = id(rgb9).turn_off();
+          off9.set_transition_length(0);
+          off9.set_save(false);
+          off9.perform();
+          ESP_LOGI("probe", "OFF_DONE");
+      - delay: 1s
+      - lambda: |-
+          uint8_t rgb[27] = {0};
+          auto err = id(enc).read_register(0x70, rgb, 27);
+          ESP_LOGI("probe", "RGB_AFTER_OFF ok=%d ch1=%02X%02X%02X ch9=%02X%02X%02X ch2=%02X%02X%02X",
+                   err == esphome::i2c::ERROR_OK,
+                   rgb[0], rgb[1], rgb[2], rgb[24], rgb[25], rgb[26], rgb[3], rgb[4], rgb[5]);
+      - logger.log: "TEST_MARK rgb_done"
+
+esp32:
+  board: m5stack-cores3
+  framework:
+    type: esp-idf
+
+logger:
+  level: DEBUG
+  hardware_uart: UART0
+
+i2c:
+  id: i2c_bus
+  sda: GPIO2
+  scl: GPIO1
+  scan: false
+  frequency: 100kHz
+
+m5stack_8encoder:
+  id: enc
+  i2c_id: i2c_bus
+
+light:
+  - platform: m5stack_8encoder
+    m5stack_8encoder_id: enc
+    channel: 1
+    id: rgb1
+    name: "RGB 1"
+  - platform: m5stack_8encoder
+    m5stack_8encoder_id: enc
+    channel: 2
+    id: rgb2
+    name: "RGB 2"
+  - platform: m5stack_8encoder
+    m5stack_8encoder_id: enc
+    channel: 3
+    id: rgb3
+    name: "RGB 3"
+  - platform: m5stack_8encoder
+    m5stack_8encoder_id: enc
+    channel: 4
+    id: rgb4
+    name: "RGB 4"
+  - platform: m5stack_8encoder
+    m5stack_8encoder_id: enc
+    channel: 5
+    id: rgb5
+    name: "RGB 5"
+  - platform: m5stack_8encoder
+    m5stack_8encoder_id: enc
+    channel: 6
+    id: rgb6
+    name: "RGB 6"
+  - platform: m5stack_8encoder
+    m5stack_8encoder_id: enc
+    channel: 7
+    id: rgb7
+    name: "RGB 7"
+  - platform: m5stack_8encoder
+    m5stack_8encoder_id: enc
+    channel: 8
+    id: rgb8
+    name: "RGB 8"
+  - platform: m5stack_8encoder
+    m5stack_8encoder_id: enc
+    channel: 9
+    id: rgb9
+    name: "Switch RGB"
+
+sensor:
+  - platform: m5stack_8encoder
+    m5stack_8encoder_id: enc
+    channel: 1
+    name: "Encoder 1"
+    on_value:
+      - logger.log:
+          format: "ENC1=%.0f"
+          args: [x]
+
+binary_sensor:
+  - platform: m5stack_8encoder
+    m5stack_8encoder_id: enc
+    type: switch
+    name: "Switch"
+    on_state:
+      - logger.log:
+          format: "SW=%d"
+          args: [x]
