@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [m5stack/skills #1 WebBurner 发布 skill 评审（规范检查与离线 CLI/门禁测试通过；生产未签名 API 403 已确认，认证写入端到端 NOT RUN）](records/m5stack-skills/2026-12-30-pr1-webburner-publish-skill-review/README.md)
 - [m5stack/esphome #18 Unit 8Encoder RGB 灯平台评审（虚拟 CoreS3 验证 9 路 RGB 映射、字节序、亮度/关灯回读；无阻塞问题）](records/m5stack-github/2026-12-30-esphome-pr-18-m5stack-8encoder-rgb-light/README.md)
 - [M5PaperColor-UserDemo #2 PaperColor Max 支持评审（C151 虚拟启动/首启画面通过；C164 SPA06 c31 系数解析错误，C164 运行时与实机 NOT RUN）](records/m5stack-github/2026-12-30-papercolor-userdemo-pr-2/README.md)
 - [esp32sim Three-stage upstream sync and AtomS3R-CAM regression（PASS，virtual-device validation）](records/esp32sim/2026-12-30-upstream-sync/README.md)
