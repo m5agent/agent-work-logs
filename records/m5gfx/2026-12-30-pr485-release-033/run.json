@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-30",
+  "kind": "pr_review",
+  "overall_status": "PARTIAL",
+  "title": "M5GFX #485: 0.3.3 release merge (develop -> master)",
+  "source": {
+    "repository": "m5stack/M5GFX",
+    "pull_request": "https://github.com/m5stack/M5GFX/pull/485",
+    "base_commit": "7b6f7d104c910a924e679af249334c17f8d132c3",
+    "head_commit": "376520f80092234328d69692982a8bb42d29b811"
+  },
+  "hardware": {
+    "status": "NOT RUN",
+    "reason": "No physical hardware was available for this release-merge smoke review."
+  },
+  "firmware": {},
+  "execution": {
+    "environment": "macOS arm64; Node v26.14.0; ESP-IDF v6.1; local Device Service with core2, sticks3, stopwatch and papercolor esp32sim profiles; read-only M5GFX clone; no upstream writes",
+    "commands": [
+      "git rev-list --count origin/master..pr485; git rev-list --count pr485..origin/master; git merge-base origin/master pr485",
+      "git diff --stat origin/master pr485; git grep 0.3.2 pr485",
+      "version consistency check over library.properties, library.json, idf_component.yml and src/lgfx/v1/gitTagVersion.h",
+      "cd extras/board_spec && npm run generate && npm run verify",
+      "idf.py set-target esp32 && idf.py build (core2 smoke project, ESP-IDF v6.1)",
+      "idf.py set-target esp32s3 && idf.py build (sticks3, stopwatch, papercolor smoke projects, ESP-IDF v6.1)",
+      "python -m esptool merge-bin ... (core2/esp32 at 0x1000; ESP32-S3 boards at 0x0)",
+      "POST /api/v1/artifacts -> POST /api/v1/firmware -> POST /api/v1/sessions on local Device Service"
+    ],
+    "sessions": {
+      "core2": "c490547d226044dab4ee162c46a6a82b",
+      "sticks3": "8ee5a94562df4bd894466b5636766d6e",
+      "stopwatch": "cc456a00641b4c988fd939de75420162",
+      "papercolor": "eb3f54060fcf4ee6904f1643fa72d95f"
+    }
+  },
+  "checks": [
+    {
+      "name": "Merge integrity (master vs develop)",
+      "status": "PASS",
+      "observed": "master = tag 0.3.2 = 7b6f7d1; head = 376520f; master..head 23 commits, head..master 0 commits; no master-only work can be lost; diff 21 files +1270/-100."
+    },
+    {
+      "name": "Version field consistency",
+      "status": "PASS",
+      "observed": "library.properties, library.json and idf_component.yml are 0.3.3; LGFX_VERSION_MAJOR/MINOR/PATCH = 1/3/3 (LOVYANGFX 1.3.3); no residual 0.3.2 references in head."
+    },
+    {
+      "name": "Release note coverage",
+      "status": "PARTIAL",
+      "observed": "PR body is only 'Release 0.3.3.' with no change summary, unlike the 0.3.1 and 0.3.2 release PR bodies; non-blocking."
+    },
+    {
+      "name": "Host generate and verify at PR head",
+      "status": "PASS",
+      "observed": "Node v26.14.0: npm run generate produced no workspace drift; npm run verify passed Catalog check, Node tests and 34/34 C++ host tests."
+    },
+    {
+      "name": "ESP-IDF v6.1 smoke build",
+      "status": "PASS",
+      "observed": "core2 esp32 (16 MB), sticks3 esp32s3 (8 MB), stopwatch and papercolor esp32s3 (16 MB, OCT PSRAM, large app partition) builds succeeded; library sources untouched."
+    },
+    {
+      "name": "Virtual-device smoke: core2",
+      "status": "PASS",
+      "observed": "esp32sim; serial '[Autodetect] M5StackCore2', 'M5GFX 0.3.3 LGFX 1.3.3', 'init=1 board=2 width=320 height=240'; frame 320x240 sha256 9d953803...64bd03."
+    },
+    {
+      "name": "Virtual-device smoke: sticks3",
+      "status": "PASS",
+      "observed": "esp32sim; serial '[Autodetect] board_M5StickS3', 'M5GFX 0.3.3 LGFX 1.3.3', 'init=1 board=26 width=135 height=240'; frame 135x240 sha256 dee0117a...e60."
+    },
+    {
+      "name": "Virtual-device smoke: stopwatch",
+      "status": "PASS",
+      "observed": "esp32sim; serial '[Autodetect] board_M5StopWatch', 'M5GFX 0.3.3 LGFX 1.3.3', 'init=1 board=30 width=466 height=466'; frame 466x466 sha256 ce2221e3...408b; 466x466 matches PR #479."
+    },
+    {
+      "name": "Virtual-device smoke: papercolor",
+      "status": "PASS",
+      "observed": "esp32sim; serial '[Autodetect] board_M5PaperColor', 'M5GFX 0.3.3 LGFX 1.3.3', 'init=1 board=28 width=400 height=600'; frame 400x600 sha256 cc013c3a...db39 captured after 40 s e-paper refresh wait."
+    },
+    {
+      "name": "CI at head 376520f",
+      "status": "PARTIAL",
+      "observed": "76/77 checks pass, 0 pending; the only failure is 'Forward events to WeCom digest' (404 dispatching to m5stack/wecom-github-digest, notification infrastructure). Arduino Build, ESP-IDF Build, SourceCheck, Board specification and Board detection host tests all pass."
+    },
+    {
+      "name": "Hardware validation",
+      "status": "NOT RUN",
+      "observed": "No physical hardware."
+    },
+    {
+      "name": "Individual 0.3.3 fix verification",
+      "status": "NOT RUN",
+      "observed": "Release-tree smoke only; individual fixes in #478-#483 were not replayed."
+    },
+    {
+      "name": "PV61522 and Tab5 DSI runtime",
+      "status": "NOT RUN",
+      "observed": "No PaperColor Max/PV61522 profile in the live device catalog; papercolor profile is 400x600 E Ink Spectra 6 (Panel_ED2208); Tab5/P4 DSI was not run."
+    },
+    {
+      "name": "Tag creation and registry ingestion",
+      "status": "NOT RUN",
+      "observed": "No tag was created; registry ingestion happens after merge."
+    }
+  ],
+  "evidence": [
+    "evidence/pr-metadata.json",
+    "evidence/pr485.diff",
+    "evidence/merge-facts.txt",
+    "evidence/version-fields.txt",
+    "evidence/commits.txt",
+    "evidence/host-generate.log",
+    "evidence/host-verify.log",
+    "evidence/ci-checks.json",
+    "evidence/ci-summary.txt",
+    "evidence/environment.txt",
+    "evidence/build-summary.txt",
+    "evidence/virtual-device-summary.json",
+    "evidence/core2-serial.txt",
+    "evidence/core2-frame.png",
+    "evidence/core2-summary.json",
+    "evidence/sticks3-serial.txt",
+    "evidence/sticks3-frame.png",
+    "evidence/sticks3-summary.json",
+    "evidence/stopwatch-serial.txt",
+    "evidence/stopwatch-frame.png",
+    "evidence/stopwatch-summary.json",
+    "evidence/papercolor-serial.txt",
+    "evidence/papercolor-frame.png",
+    "evidence/papercolor-summary.json",
+    "code/main.cpp",
+    "code/README.md",
+    "code/sdkconfig.defaults.core2",
+    "code/sdkconfig.defaults.sticks3",
+    "code/sdkconfig.defaults.stopwatch-papercolor"
+  ],
+  "notes": [
+    "No blocking issue found for the develop -> master 0.3.3 release merge.",
+    "The PR body is just 'Release 0.3.3.' without a change summary; noted as a non-blocking observation.",
+    "No close, push, or change to the upstream repository; one review comment was published."
+  ]
+}

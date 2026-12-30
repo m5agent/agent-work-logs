@@ -1,0 +1,1856 @@
+diff --git a/extras/board_spec/boards/m5stopwatch.json b/extras/board_spec/boards/m5stopwatch.json
+index 34546c5..21b6ac2 100644
+--- a/extras/board_spec/boards/m5stopwatch.json
++++ b/extras/board_spec/boards/m5stopwatch.json
+@@ -13,8 +13,8 @@
+   "spec": {
+     "display": {
+       "resolution": [
+-        468,
+-        468
++        466,
++        466
+       ],
+       "touch": true
+     },
+@@ -314,8 +314,8 @@
+       "part": "co5300",
+       "bus": "main_spi",
+       "spec": {
+-        "width": 468,
+-        "height": 468,
++        "width": 466,
++        "height": 466,
+         "offset_x": 6,
+         "offset_y": 0,
+         "rotation_offset": 0,
+@@ -335,9 +335,9 @@
+           "i2c_addr": "0x15",
+           "spec": {
+             "x_min": 0,
+-            "x_max": 233,
++            "x_max": 465,
+             "y_min": 0,
+-            "y_max": 233,
++            "y_max": 465,
+             "rotation_offset": 0
+           }
+         },
+@@ -346,9 +346,9 @@
+           "i2c_addr": "0x5A",
+           "spec": {
+             "x_min": 0,
+-            "x_max": 466,
++            "x_max": 465,
+             "y_min": 0,
+-            "y_max": 466,
++            "y_max": 465,
+             "rotation_offset": 0
+           }
+         }
+diff --git a/idf_component.yml b/idf_component.yml
+index 2c594ef..da6c596 100644
+--- a/idf_component.yml
++++ b/idf_component.yml
+@@ -2,4 +2,4 @@ description: Graphics library for M5Stack series
+ issues: https://github.com/m5stack/M5GFX/issues
+ repository: https://github.com/m5stack/M5GFX.git
+ url: https://github.com/m5stack/M5GFX.git
+-version: 0.3.2
++version: 0.3.3
+diff --git a/library.json b/library.json
+index a8270b9..c872a83 100644
+--- a/library.json
++++ b/library.json
+@@ -10,7 +10,7 @@
+     "type": "git",
+     "url": "https://github.com/m5stack/M5GFX.git"
+   },
+-  "version": "0.3.2",
++  "version": "0.3.3",
+   "frameworks": ["arduino", "espidf", "*"],
+   "platforms": ["espressif32", "native"],
+   "headers": "M5GFX.h"
+diff --git a/library.properties b/library.properties
+index 338c898..b23609c 100644
+--- a/library.properties
++++ b/library.properties
+@@ -1,5 +1,5 @@
+ name=M5GFX
+-version=0.3.2
++version=0.3.3
+ author=M5Stack
+ maintainer=M5Stack
+ sentence=Library for M5Stack All Display
+diff --git a/src/board_detect/m5/esp32s3_construct.inl b/src/board_detect/m5/esp32s3_construct.inl
+index 3e605d2..1d4b041 100644
+--- a/src/board_detect/m5/esp32s3_construct.inl
++++ b/src/board_detect/m5/esp32s3_construct.inl
+@@ -461,7 +461,7 @@ namespace m5
+   // CST9217 (0x5A). Both share the same reset, interrupt, and I2C pins.
+   static constexpr std::uint8_t stopwatch_cst9217_addr = 0x5A;
+   static constexpr i2c_touch_desc_t touch_stopwatch_cst9217 =
+-    touch_stopwatch.with_addr(stopwatch_cst9217_addr).with_range(0, 466, 0, 466);
++    touch_stopwatch.with_addr(stopwatch_cst9217_addr).with_range(0, 465, 0, 465);
+ 
+ #if !defined(M5GFX_AUTODETECT_TEST_STOPWATCH_NO_DISPLAY)
+   static bool stopwatch_touch_is_cst9217(void)
+diff --git a/src/board_detect/m5/generated/esp32s3_board_data.hpp b/src/board_detect/m5/generated/esp32s3_board_data.hpp
+index cb049f4..668a984 100644
+--- a/src/board_detect/m5/generated/esp32s3_board_data.hpp
++++ b/src/board_detect/m5/generated/esp32s3_board_data.hpp
+@@ -1135,8 +1135,8 @@ constexpr std::uint32_t bus_freq_read = 1000000;
+ constexpr bool bus_three_wire = true;
+ 
+ namespace panel_co5300 {
+-  constexpr int width = 468;
+-  constexpr int height = 468;
++  constexpr int width = 466;
++  constexpr int height = 466;
+   constexpr int memory_width = setup_sentinel::keep_dimension;
+   constexpr int memory_height = setup_sentinel::keep_dimension;
+   constexpr int offset_x = 6;
+@@ -1156,9 +1156,9 @@ namespace touch {
+   constexpr std::uint8_t i2c_addr = 0x15;
+   constexpr std::uint32_t i2c_freq = 400000;
+   constexpr int x_min = 0;
+-  constexpr int x_max = 233;
++  constexpr int x_max = 465;
+   constexpr int y_min = 0;
+-  constexpr int y_max = 233;
++  constexpr int y_max = 465;
+   constexpr int rotation_offset = 0;
+ } // namespace touch
+ 
+diff --git a/src/lgfx/v1/LGFXBase.cpp b/src/lgfx/v1/LGFXBase.cpp
+index ab38582..09aea35 100644
+--- a/src/lgfx/v1/LGFXBase.cpp
++++ b/src/lgfx/v1/LGFXBase.cpp
+@@ -874,6 +874,9 @@ namespace lgfx
+     if(!colors) return rgb888_t(0,0,0);
+     if(colors_count<=1) return colors[0]; // there's no point mapping to a single value, also avoid divide by zero
+     float indexFloat = float(value-start) / float(end-start) * float(colors_count-1);
++    // Values outside of start..end take the nearest end color. The first test is also true for NaN (0/0 when value == start == end).
++    if( !(indexFloat > 0.0f) ) return colors[0];
++    if( indexFloat >= float(colors_count-1) ) return colors[colors_count-1];
+     int32_t paletteIndex = int32_t(indexFloat/1);
+     float distance = indexFloat - float(paletteIndex);
+     const float min_precision = 0.00000011920928955078125; // std::numeric_limits<float>::epsilon()
+@@ -1005,7 +1008,6 @@ namespace lgfx
+ 
+     constexpr float PixelAlphaGain = 255.0f;
+ 
+-    setClipRect( x0, y0, x1 - x0 + 1, y1 - y0 + 1 );
+     startWrite();
+ 
+     // Establish x start and y start
+@@ -1066,7 +1068,6 @@ namespace lgfx
+     }
+ 
+     endWrite();
+-    clearClipRect();
+   }
+ 
+   void LGFXBase::draw_wedgeline(float ax, float ay, float bx, float by, float ar, float br, const uint32_t fg_color)
+@@ -1781,9 +1782,12 @@ namespace lgfx
+     setColor(_base_rgb888);
+     int32_t w  = _sw - abs(dx);
+     int32_t h  = _sh - abs(dy);
+-    if (w < 0 || h < 0)
++    if (w < 1 || h < 1)
+     {
+-      writeFillRect(_sx, _sy, _sw, _sh);
++      if (_sw < 1 || _sh < 1) return;
++      startWrite();
++      writeFillRectPreclipped(_sx, _sy, _sw, _sh);
++      endWrite();
+       return;
+     }
+ 
+@@ -1793,10 +1797,7 @@ namespace lgfx
+     int32_t dst_y = src_y + dy;
+ 
+     startWrite();
+-    if (w && h)
+-    {
+-      _panel->copyRect(dst_x, dst_y, w, h, src_x, src_y);
+-    }
++    _panel->copyRect(dst_x, dst_y, w, h, src_x, src_y);
+ 
+     int_fast16_t sx = _sx;
+     if (dy != 0)
+diff --git a/src/lgfx/v1/LGFXBase.hpp b/src/lgfx/v1/LGFXBase.hpp
+index 2251092..03e96fd 100644
+--- a/src/lgfx/v1/LGFXBase.hpp
++++ b/src/lgfx/v1/LGFXBase.hpp
+@@ -339,13 +339,13 @@ namespace lgfx
+ 
+     LGFX_INLINE_T void setScrollRect(int32_t x, int32_t y, int32_t w, int32_t h, const T& color) { setBaseColor(color); setScrollRect(x, y, w, h); }
+ 
+-    LGFX_INLINE_T void writePixels(const T*        data, int32_t len           ) { auto pc = create_pc_fast(data      ); _panel->writePixels(&pc, len, false); }
+-    LGFX_INLINE   void writePixels(const uint16_t* data, int32_t len, bool swap) { auto pc = create_pc_fast(data, swap); _panel->writePixels(&pc, len, false); }
+-    LGFX_INLINE   void writePixels(const void*     data, int32_t len, bool swap) { auto pc = create_pc_fast(data, swap); _panel->writePixels(&pc, len, false); }
++    LGFX_INLINE_T void writePixels(const T*        data, int32_t len           ) { if (len < 1) return; auto pc = create_pc_fast(data      ); _panel->writePixels(&pc, len, false); }
++    LGFX_INLINE   void writePixels(const uint16_t* data, int32_t len, bool swap) { if (len < 1) return; auto pc = create_pc_fast(data, swap); _panel->writePixels(&pc, len, false); }
++    LGFX_INLINE   void writePixels(const void*     data, int32_t len, bool swap) { if (len < 1) return; auto pc = create_pc_fast(data, swap); _panel->writePixels(&pc, len, false); }
+ 
+-    LGFX_INLINE_T void writePixelsDMA(const T*        data, int32_t len           ) { auto pc = create_pc_fast(data      ); _panel->writePixels(&pc, len, true); }
+-    LGFX_INLINE   void writePixelsDMA(const uint16_t* data, int32_t len, bool swap) { auto pc = create_pc_fast(data, swap); _panel->writePixels(&pc, len, true); }
+-    LGFX_INLINE   void writePixelsDMA(const void*     data, int32_t len, bool swap) { auto pc = create_pc_fast(data, swap); _panel->writePixels(&pc, len, true); }
++    LGFX_INLINE_T void writePixelsDMA(const T*        data, int32_t len           ) { if (len < 1) return; auto pc = create_pc_fast(data      ); _panel->writePixels(&pc, len, true); }
++    LGFX_INLINE   void writePixelsDMA(const uint16_t* data, int32_t len, bool swap) { if (len < 1) return; auto pc = create_pc_fast(data, swap); _panel->writePixels(&pc, len, true); }
++    LGFX_INLINE   void writePixelsDMA(const void*     data, int32_t len, bool swap) { if (len < 1) return; auto pc = create_pc_fast(data, swap); _panel->writePixels(&pc, len, true); }
+ 
+     LGFX_INLINE_T void pushPixels(T*              data, int32_t len           ) { startWrite(); writePixels(data, len      ); endWrite(); }
+     LGFX_INLINE   void pushPixels(const uint16_t* data, int32_t len, bool swap) { startWrite(); writePixels(data, len, swap); endWrite(); }
+@@ -377,6 +377,7 @@ namespace lgfx
+     LGFX_INLINE_T
+     void writeIndexedPixels(const uint8_t* data, T* palette, int32_t len, uint8_t depth = 8)
+     {
++      if (len < 1) return;
+       auto src_depth = (color_depth_t)(depth | color_depth_t::has_palette);
+       auto pc = create_pc_fast(data, palette, src_depth);
+       _panel->writePixels(&pc, len, false);
+diff --git a/src/lgfx/v1/LGFX_Sprite.hpp b/src/lgfx/v1/LGFX_Sprite.hpp
+index 5d9bad3..3d4623d 100644
+--- a/src/lgfx/v1/LGFX_Sprite.hpp
++++ b/src/lgfx/v1/LGFX_Sprite.hpp
+@@ -160,12 +160,11 @@ namespace lgfx
+       _panel_sprite.setBuffer(buffer, w, h, &_write_conv);
+       _img = _panel_sprite.getBuffer();
+ 
+-      _sw = w;
+-      _clip_r = w - 1;
+-      _xpivot = w >> 1;
++      // The rotation is kept, so the clip rect and the scroll rect need the rotated size.
++      setRotation(getRotation());
+ 
+-      _sh = h;
+-      _clip_b = h - 1;
++      // pushRotated() and the like use the unrotated buffer, and so does the pivot.
++      _xpivot = w >> 1;
+       _ypivot = h >> 1;
+     }
+ 
+diff --git a/src/lgfx/v1/Panel.hpp b/src/lgfx/v1/Panel.hpp
+index 59993e7..cbb6c87 100644
+--- a/src/lgfx/v1/Panel.hpp
++++ b/src/lgfx/v1/Panel.hpp
+@@ -177,8 +177,11 @@ namespace lgfx
+         {
+           effector(x + i, y, buf[i]);
+         } while (++i < w);
+-        writeImage(x, y, w, 1, &pc_write, true);
++        writeImage(x, y, w, 1, &pc_write, false);
+         pc_write.src_x32 = 0;
++        // readRect and writeImage turn the steps in place when the target is rotated.
++        pc_read.src_x32_add = pc_write.src_x32_add = 1 << pixelcopy_t::FP_SCALE;
++        pc_read.src_y32_add = pc_write.src_y32_add = 0;
+       } while (++y < ye);
+       endWrite();
+     }
+diff --git a/src/lgfx/v1/gitTagVersion.h b/src/lgfx/v1/gitTagVersion.h
+index f1302ed..e26a930 100644
+--- a/src/lgfx/v1/gitTagVersion.h
++++ b/src/lgfx/v1/gitTagVersion.h
+@@ -1,4 +1,4 @@
+ #define LGFX_VERSION_MAJOR 1
+ #define LGFX_VERSION_MINOR 3
+-#define LGFX_VERSION_PATCH 2
++#define LGFX_VERSION_PATCH 3
+ #define LOVYANGFX_VERSION F( LGFX_VERSION_MAJOR "." LGFX_VERSION_MINOR "." LGFX_VERSION_PATCH )
+diff --git a/src/lgfx/v1/lgfx_fonts.cpp b/src/lgfx/v1/lgfx_fonts.cpp
+index 7321e82..175ac2b 100644
+--- a/src/lgfx/v1/lgfx_fonts.cpp
++++ b/src/lgfx/v1/lgfx_fonts.cpp
+@@ -167,13 +167,13 @@ namespace lgfx
+   {
+     (void)metrics;
+     auto info = reinterpret_cast<const glcd_fontinfo_t*>(widthtbl);
+-    if (c < pgm_read_byte(&info->start) || pgm_read_byte(&info->end) < c)
++    if (!style->cp437 && (c >= 176) && (c <= pgm_read_byte(&info->end)))
+     {
+-      return drawCharDummy(gfx, x, y, this->width, this->height, style, filled_x);
++      c = (c + 1) & 255; // Handle 'classic' charset behavior
+     }
+-    if (!style->cp437 && (c >= 176))
++    if (c < pgm_read_byte(&info->start) || pgm_read_byte(&info->end) < c)
+     {
+-      c++; // Handle 'classic' charset behavior
++      return drawCharDummy(gfx, x, y, this->width, this->height, style, filled_x);
+     }
+ 
+     c -= pgm_read_byte(&info->start);
+@@ -357,12 +357,12 @@ namespace lgfx
+     const int_fast16_t fontHeight = this->height;
+ 
+     auto info = reinterpret_cast<const glcd_fontinfo_t*>(widthtbl);
+-    if (info->start > uniCode || uniCode > info->end) { return drawCharDummy(gfx, x, y, width, fontHeight, style, filled_x); }
+-
+-    if (!style->cp437 && (uniCode >= 176))
++    if (!style->cp437 && (uniCode >= 176) && (uniCode <= info->end))
+     {
+-      uniCode++; // Handle 'classic' charset behavior
++      uniCode = (uniCode + 1) & 255; // Handle 'classic' charset behavior
+     }
++    if (info->start > uniCode || uniCode > info->end) { return drawCharDummy(gfx, x, y, width, fontHeight, style, filled_x); }
++
+     uniCode -= info->start;
+     int_fast8_t w = (width + 7) >> 3;
+     auto font_addr = (const uint8_t*) &chartbl[uniCode * w * fontHeight];
+@@ -386,8 +386,9 @@ namespace lgfx
+     const int_fast8_t bytesize = (this->width + 7) >> 3;
+     const int_fast8_t fontHeight = this->height;
+     const int_fast8_t fontWidth = (c < 0x0100) ? this->halfwidth : this->width;
+-    auto it = std::lower_bound(this->indextbl, &this->indextbl[this->indexsize], c);
+-    if (*it != c) return drawCharDummy(gfx, x, y, fontWidth, fontHeight, style, filled_x);
++    auto end = &this->indextbl[this->indexsize];
++    auto it = std::lower_bound(this->indextbl, end, c);
++    if (it == end || *it != c) return drawCharDummy(gfx, x, y, fontWidth, fontHeight, style, filled_x);
+ 
+     const uint8_t* font_addr = &this->chartbl[std::distance(this->indextbl, it) * fontHeight * bytesize];
+     return draw_char_bmp(gfx, x, y, style, font_addr, fontWidth, fontHeight, bytesize, 0);
+diff --git a/src/lgfx/v1/panel/Panel_AMOLED.inl b/src/lgfx/v1/panel/Panel_AMOLED.inl
+index 6fa85e7..c60bf7d 100644
+--- a/src/lgfx/v1/panel/Panel_AMOLED.inl
++++ b/src/lgfx/v1/panel/Panel_AMOLED.inl
+@@ -634,6 +634,7 @@ namespace lgfx
+          : _panel(panel)
+         {
+             assert(_panel);
++            config(_panel->config());
+             setTouch(_panel->getTouch());
+         }
+ 
+@@ -671,6 +672,13 @@ namespace lgfx
+ 
+             if (0 < w && 0 < h)
+             {
++                uint_fast8_t r = _internal_rotation;
++                if (r)
++                {
++                    if ((1u << r) & 0b10010110) { y = _height - (y + h); }
++                    if (r & 2)                  { x = _width  - (x + w); }
++                    if (r & 1) { std::swap(x, y);  std::swap(w, h); }
++                }
+                 _range_mod.left   = std::min<int_fast16_t>(_range_mod.left  , x        );
+                 _range_mod.right  = std::max<int_fast16_t>(_range_mod.right , x + w - 1);
+                 _range_mod.top    = std::min<int_fast16_t>(_range_mod.top   , y        );
+@@ -681,7 +689,8 @@ namespace lgfx
+             uint16_t xs = _range_mod.left  & ~1; // Make even
+             uint16_t ys = _range_mod.top   & ~1; // Make even
+             uint16_t xe = _range_mod.right  | 1;
+-            uint16_t ye = _range_mod.bottom | 1;
++            uint16_t ye = std::min<int_fast16_t>(_range_mod.bottom | 1, _cfg.panel_height - 1);
++            if (ys > ye) return;
+ 
+             uint16_t w1 = xe - xs + 1 ; // Corrected width
+             uint16_t h1 = ye - ys + 1;  // Corrected height
+@@ -691,7 +700,6 @@ namespace lgfx
+             _panel->setWindow(xs, ys, xe, ye);
+             uint8_t bpp = _write_bits >> 3; // bytes per pixel
+             size_t wb = w1 * bpp; // bytes per line
+-            size_t stride = _cfg.panel_width * bpp; // bytes per line in framebuffer
+             auto bus = _panel->getBus();
+             uint8_t* buf[2];
+             buf[0] = bus->getDMABuffer(wb);
+@@ -723,13 +731,12 @@ namespace lgfx
+             }
+ 
+             _panel->start_qspi();
+-            int fbpos = ys * stride + (xs * bpp);
++            size_t x_ofs = xs * bpp;
+ 
+-            for( int i = 0; i < h1; i++)
++            for (int i = 0; i < h1; i++)
+             {
+-                auto lb = buf[i & 1];//s->getDMABuffer(wb);
+-                memcpy(lb,  &_frame_buffer[fbpos], wb);
+-                fbpos += stride; // next line
++                auto lb = buf[i & 1];
++                memcpy(lb, _lines_buffer[ys + i] + x_ofs, wb);
+                 bus->writeBytes(lb, wb, false, true);
+             }
+ //*/
+diff --git a/src/lgfx/v1/panel/Panel_PV61522.hpp b/src/lgfx/v1/panel/Panel_PV61522.hpp
+index 5eeb46d..245025a 100644
+--- a/src/lgfx/v1/panel/Panel_PV61522.hpp
++++ b/src/lgfx/v1/panel/Panel_PV61522.hpp
+@@ -9,12 +9,21 @@
+ 
+ namespace lgfx { inline namespace v1 {
+ 
++  // The framebuffer stores panel color codes. Set the EPD mode before drawing:
++  // changing it before refresh does not re-quantize pixels or pending rows.
++  // Image and pixel streams use calibrated dithering except in epd_fastest.
++  // Color-keyed rows and draws without dithering buffers use nearest matching.
++  // ARGB blending preserves unchanged background pixels. Rectangle copies
++  // move the stored panel codes without re-quantization.
++  // epd_fastest, individual pixels, fills and writeBlock use standard
++  // six-color nearest matching without dithering.
+   struct Panel_PV61522 : public Panel_HasBuffer
+   {
+     Panel_PV61522(int slave_cs, int route);
+     ~Panel_PV61522() override;
+     bool init(bool use_reset) override;
+     color_depth_t setColorDepth(color_depth_t) override;
++    void setRotation(uint_fast8_t r) override;
+     // Pixel drawing only changes PSRAM. Only panel I/O claims the shared SPI route.
+     void beginTransaction() override {}
+     void endTransaction() override {}
+@@ -36,6 +45,8 @@ namespace lgfx { inline namespace v1 {
+ 
+     void writeFillRectPreclipped(uint_fast16_t x, uint_fast16_t y, uint_fast16_t w, uint_fast16_t h, uint32_t color) override;
+     void writeImage(uint_fast16_t x, uint_fast16_t y, uint_fast16_t w, uint_fast16_t h, pixelcopy_t* pc, bool dma) override;
++    void writeImageARGB(uint_fast16_t x, uint_fast16_t y, uint_fast16_t w, uint_fast16_t h, pixelcopy_t* pc) override;
++    void copyRect(uint_fast16_t dst_x, uint_fast16_t dst_y, uint_fast16_t w, uint_fast16_t h, uint_fast16_t src_x, uint_fast16_t src_y) override;
+     void writePixels(pixelcopy_t* pc, uint32_t count, bool dma) override;
+     void readRect(uint_fast16_t x, uint_fast16_t y, uint_fast16_t w, uint_fast16_t h, void* dst, pixelcopy_t* pc) override;
+     uint32_t readCommand(uint_fast16_t, uint_fast8_t, uint_fast8_t) override { return 0; }
+@@ -45,6 +56,21 @@ namespace lgfx { inline namespace v1 {
+     enum select_t { none = 0, master = 1, slave = 2, both = 3 };
+     size_t _get_buffer_length() const override { return size_t(_cfg.panel_width / 2) * _cfg.panel_height; }
+     void put(uint_fast16_t x, uint_fast16_t y, uint8_t color);
++    uint8_t get_code(uint_fast16_t x, uint_fast16_t y);
++    void put_raw(uint_fast16_t x, uint_fast16_t y, uint8_t color);
++    int fs_max_dim() const;
++    bool fs_is_active() const;
++    bool fs_row_fallback() const;
++    int fs_col() const;
++    void put_nearest_chunk(uint_fast16_t x, uint_fast16_t y, const swap565_t* colors, uint32_t mask, uint32_t count);
++    void writeImageDirect(uint_fast16_t x, uint_fast16_t y, uint_fast16_t w, uint_fast16_t h, pixelcopy_t* pc);
++    void fs_sync_mode();
++    void fs_reset();
++    void fs_finalize_open_row();
++    void fs_finish();
++    void fs_process_row(int y, bool has_next);
++    bool fs_begin(uint_fast16_t x, uint_fast16_t y, uint_fast16_t w, uint_fast16_t h, bool width_known);
++    bool fs_feed_chunk(int x, int y, const swap565_t* colors, uint32_t mask, uint32_t count);
+     bool beginPanel();
+     void endPanel(uint32_t restore_clock = 0);
+     void select(select_t target);
+@@ -57,6 +83,17 @@ namespace lgfx { inline namespace v1 {
+     SemaphoreHandle_t _lock = nullptr;
+     std::atomic<bool> _refreshing{false};
+     bool _external = false;
++    struct fs_state_t {
++      int x = 0;          // Column, or -1 - column during nearest-color fallback.
++      int y = 0;          // Current local row within the active stream.
++      int width = 0;      // Row width, or 0 until the first scanline ends.
++      int origin_x = 0;   // Active stream logical origin x.
++      int origin_y = -1;  // Active stream logical origin y; <0 when inactive.
++      epd_mode_t mode = (epd_mode_t)0;
++    };
++    int16_t* _fs_row = nullptr;
++    swap565_t* _fs_lines = nullptr;
++    fs_state_t _fs;
+   };
+ 
+ } }
+diff --git a/src/lgfx/v1/panel/Panel_PV61522.inl b/src/lgfx/v1/panel/Panel_PV61522.inl
+index dbddac1..9332a03 100644
+--- a/src/lgfx/v1/panel/Panel_PV61522.inl
++++ b/src/lgfx/v1/panel/Panel_PV61522.inl
+@@ -10,34 +10,21 @@
+ 
+ namespace lgfx { inline namespace v1 {
+   namespace {
+-    // Wire codes 0, 1, 2, 3, 5, 6. Code 4 is reserved.
+-    constexpr swap565_t pv_colors[] = {
+-      {0,0,0}, {255,255,255}, {255,255,0}, {255,0,0}, {0,0,0}, {0,0,255}, {0,255,0}
+-    };
+-    uint8_t pv_color_code(swap565_t c)
+-    {
+-      const int r = c.R8(), g = c.G8(), b = c.B8();
+-      int best = INT32_MAX;
+-      uint8_t result = 0;
+-      for (uint8_t i = 0; i < 7; ++i) {
+-        if (i == 4) continue;
+-        int dr = r - pv_colors[i].R8(), dg = g - pv_colors[i].G8(), db = b - pv_colors[i].B8();
+-        int distance = dr*dr + dg*dg + db*db;
+-        if (distance < best) { best = distance; result = i; }
+-      }
+-      return result;
+-    }
++#include "Panel_PV61522_dither.inl"
+   }
+ 
+   Panel_PV61522::Panel_PV61522(int slave_cs, int route) : _slave_cs(slave_cs), _route(route)
+   {
+     _epd_mode = epd_mode_t::epd_quality;
++    _fs.mode = _epd_mode;
+     _auto_display = false;
+     setColorDepth(swap565_t::depth);
+   }
+ 
+   Panel_PV61522::~Panel_PV61522()
+   {
++    if (_fs_row) heap_free(_fs_row);
++    if (_fs_lines) heap_free(_fs_lines);
+     if (_lock) vSemaphoreDelete(_lock);
+     // Panel_HasBuffer owns _buf.
+   }
+@@ -47,6 +34,33 @@ namespace lgfx { inline namespace v1 {
+     return _read_depth = _write_depth = swap565_t::depth;
+   }
+ 
++  int Panel_PV61522::fs_max_dim() const
++  {
++    return _cfg.panel_width > _cfg.panel_height ? _cfg.panel_width : _cfg.panel_height;
++  }
++
++  bool Panel_PV61522::fs_is_active() const
++  {
++    return _fs.origin_y >= 0;
++  }
++
++  bool Panel_PV61522::fs_row_fallback() const
++  {
++    return _fs.x < 0;
++  }
++
++  int Panel_PV61522::fs_col() const
++  {
++    return _fs.x < 0 ? -1 - _fs.x : _fs.x;
++  }
++
++  void Panel_PV61522::setRotation(uint_fast8_t r)
++  {
++    fs_finish();
++    Panel_HasBuffer::setRotation(r);
++    setWindow(0, 0, _width - 1, _height - 1);
++  }
++
+   bool Panel_PV61522::init(bool)
+   {
+     if (_cfg.panel_width != 1200 || _cfg.panel_height != 1600) return false;
+@@ -54,6 +68,16 @@ namespace lgfx { inline namespace v1 {
+     if (!_buf) _buf = static_cast<uint8_t*>(heap_alloc_psram(_get_buffer_length()));
+     if (!_lock || !_buf) return false;
+     memset(_buf, 0x11, _get_buffer_length());
++    const int max_dim = fs_max_dim();
++    if (!_fs_row) _fs_row = static_cast<int16_t*>(heap_alloc_psram(sizeof(int16_t) * (size_t(max_dim) + 2) * 3));
++    if (!_fs_lines) _fs_lines = static_cast<swap565_t*>(heap_alloc_psram(sizeof(swap565_t) * 3 * size_t(max_dim)));
++    if (!_fs_row || !_fs_lines) {
++      ESP_LOGW("PV61522", "Dithering buffer allocation failed; using nearest-color rendering");
++      if (_fs_row) { heap_free(_fs_row); _fs_row = nullptr; }
++      if (_fs_lines) { heap_free(_fs_lines); _fs_lines = nullptr; }
++    }
++    fs_reset();
++    _fs.mode = _epd_mode;
+     gpio_hi(_cfg.pin_cs);
+     gpio_hi(_slave_cs);
+     pinMode(_cfg.pin_cs, pin_mode_t::output);
+@@ -62,24 +86,209 @@ namespace lgfx { inline namespace v1 {
+     pinMode(_route, pin_mode_t::output);
+     pinMode(_cfg.pin_busy, pin_mode_t::input);
+     setRotation(_rotation);
+-    setWindow(0, 0, _width - 1, _height - 1);
+     return Panel_Device::init(false);
+   }
+ 
++  uint8_t Panel_PV61522::get_code(uint_fast16_t x, uint_fast16_t y)
++  {
++    _rotate_pos(x, y);
++    const uint8_t pair = _buf[size_t(y) * (_cfg.panel_width / 2) + x / 2];
++    return (x & 1) ? (pair & 15) : (pair >> 4);
++  }
++
++  void Panel_PV61522::put_raw(uint_fast16_t x, uint_fast16_t y, uint8_t code)
++  {
++    pv_write_half(_buf[size_t(y) * (_cfg.panel_width / 2) + x / 2], (x & 1) != 0, code);
++  }
++
+   void Panel_PV61522::put(uint_fast16_t x, uint_fast16_t y, uint8_t code)
+   {
+     _rotate_pos(x, y);
+-    auto& pair = _buf[size_t(y) * (_cfg.panel_width / 2) + x / 2];
+-    pair = (x & 1) ? ((pair & 0xf0) | code) : ((pair & 0x0f) | (code << 4));
++    put_raw(x, y, code);
++  }
++
++  void Panel_PV61522::put_nearest_chunk(uint_fast16_t x, uint_fast16_t y,
++                                        const swap565_t* colors, uint32_t mask, uint32_t count)
++  {
++    for (uint32_t i = 0; i < count; ++i) {
++      if ((mask >> i) & 1u) put(x + i, y, pv_nearest_wire(colors[i]));
++    }
++  }
++
++  void Panel_PV61522::writeImageDirect(uint_fast16_t x, uint_fast16_t y, uint_fast16_t w,
++                                       uint_fast16_t h, pixelcopy_t* pc)
++  {
++    swap565_t colors[32];
++    const auto start = pc->src_x32;
++    for (uint_fast16_t row = 0; row < h; ++row) {
++      const uint_fast16_t ly = y + row;
++      for (uint_fast16_t col = 0; col < w;) {
++        const uint_fast16_t count = std::min<uint_fast16_t>(32, w - col);
++        const uint_fast16_t lx = x + col;
++        const uint32_t mask = pv_fetch_chunk(pc, colors, count);
++        put_nearest_chunk(lx, ly, colors, mask, count);
++        col += count;
++      }
++      pc->src_x32 = start;
++      ++pc->src_y;
++    }
++  }
++
++  void Panel_PV61522::fs_sync_mode()
++  {
++    if (_fs.mode == _epd_mode) return;
++    fs_finish();
++    _fs.mode = _epd_mode;
++  }
++
++  void Panel_PV61522::fs_reset()
++  {
++    _fs.x = 0;
++    _fs.y = 0;
++    _fs.width = 0;
++    _fs.origin_x = 0;
++    _fs.origin_y = -1;
++  }
++
++  void Panel_PV61522::fs_finalize_open_row()
++  {
++    if (!fs_is_active() || fs_row_fallback() || _fs.width != 0) return;
++    const int w = _fs.x;
++    if (w <= 0) return;
++    _fs.width = w;
++    if (_fs.y > 0) fs_process_row(_fs.y - 1, true);
++    _fs.x = 0;
++    ++_fs.y;
++  }
++
++  void Panel_PV61522::fs_finish()
++  {
++    if (!fs_is_active()) { fs_reset(); return; }
++    if (fs_row_fallback()) { fs_reset(); return; }
++    if (_fs.width == 0) fs_finalize_open_row();
++    if (_fs.width > 0) {
++      if (_fs.y > 0) fs_process_row(_fs.y - 1, false);
++      if (_fs.x > 0) fs_process_row(_fs.y, false);
++    }
++    fs_reset();
++  }
++
++  void Panel_PV61522::fs_process_row(int y, bool has_next)
++  {
++    // Only finish can submit the current, incomplete row. Until then a short
++    // span may still be followed by another chunk of the same scanline.
++    const bool partial = y == _fs.y;
++    const int w = partial ? _fs.x : _fs.width;
++    if (w <= 0) return;
++    // Start a narrower row independently, without error or text neighbors
++    // from the wider stream. Keep y for the ring buffer and panel position.
++    if (partial) memset(_fs_row, 0, sizeof(int16_t) * (size_t(w) + 2) * 3);
++    const bool isolated = !has_next && (partial || y == 0);
++    const int scan_y = isolated ? _fs.origin_y + y : y;
++    const int stride = fs_max_dim();
++    pv_fs_rows_t ctx;
++    ctx.row = _fs_lines + size_t(y % 3) * stride;
++    ctx.up = (!partial && y > 0) ? _fs_lines + size_t((y - 1) % 3) * stride : nullptr;
++    ctx.dn = has_next ? _fs_lines + size_t((y + 1) % 3) * stride : nullptr;
++    ctx.width = w;
++    uint_fast16_t pxa = _fs.origin_x;
++    uint_fast16_t pya = _fs.origin_y + y;
++    _rotate_pos(pxa, pya);
++    uint_fast16_t qxa = 0, qya = 0, qxb = 1, qyb = 0;
++    _rotate_pos(qxa, qya);
++    _rotate_pos(qxb, qyb);
++    const int sx = static_cast<int>(qxb) - static_cast<int>(qxa);
++    const int sy = static_cast<int>(qyb) - static_cast<int>(qya);
++    const size_t out_stride = _cfg.panel_width / 2;
++    switch (_fs.mode) {
++      case epd_mode_t::epd_quality:
++        pv_fs_process_row<pv_quality_policy, diffusion_full>(_buf, out_stride, pxa, pya, sx, sy, ctx, scan_y, _fs_row);
++        break;
++      case epd_mode_t::epd_text:
++        pv_fs_process_row<pv_text_policy, diffusion_simple>(_buf, out_stride, pxa, pya, sx, sy, ctx, scan_y, _fs_row);
++        break;
++      case epd_mode_t::epd_fast:
++        pv_fs_process_row<pv_fast_policy, diffusion_simple>(_buf, out_stride, pxa, pya, sx, sy, ctx, scan_y, _fs_row);
++        break;
++      default:
++        break;
++    }
++  }
++
++  bool Panel_PV61522::fs_begin(uint_fast16_t x, uint_fast16_t y, uint_fast16_t w, uint_fast16_t h,
++                               bool width_known)
++  {
++    if (!_fs_row || !_fs_lines || !w || !h) return false;
++    if (static_cast<int>(x) + static_cast<int>(w) > _width
++     || static_cast<int>(y) + static_cast<int>(h) > _height
++     || static_cast<int>(w) > fs_max_dim()) return false;
++    fs_reset();
++    _fs.origin_x = x;
++    _fs.origin_y = y;
++    _fs.width = width_known ? w : 0;
++    memset(_fs_row, 0, sizeof(int16_t) * (size_t(fs_max_dim()) + 2) * 3);
++    return true;
++  }
++
++  bool Panel_PV61522::fs_feed_chunk(int x, int y, const swap565_t* colors, uint32_t mask, uint32_t count)
++  {
++    if (!fs_is_active() || !_fs_row || !_fs_lines || !count) return false;
++    const bool fallback = fs_row_fallback();
++    const int col = fs_col();
++    const int lx = x - _fs.origin_x;
++    const int ly = y - _fs.origin_y;
++    if (ly != _fs.y || lx != col) return false;
++    const int max_dim = fs_max_dim();
++    const int width = _fs.width;
++    if (width > 0) {
++      if (col + static_cast<int>(count) > width) return false;
++    } else {
++      if (_fs.origin_x + col + static_cast<int>(count) > _width
++       || col + static_cast<int>(count) > max_dim) return false;
++    }
++    if (!fallback && mask == pv_full_mask(static_cast<uint_fast16_t>(count))) {
++      swap565_t* slot = _fs_lines + size_t(_fs.y % 3) * max_dim;
++      memcpy(slot + col, colors, sizeof(swap565_t) * count);
++      _fs.x += count;
++      if (_fs.x == width) {
++        if (_fs.y > 0) fs_process_row(_fs.y - 1, true);
++        _fs.x = 0;
++        ++_fs.y;
++      }
++      return true;
++    }
++    if (!fallback) {
++      // Degrade only this row to zero diffusion; keep transparent pixels untouched.
++      if (col > 0) {
++        const swap565_t* slot = _fs_lines + size_t(_fs.y % 3) * max_dim;
++        for (int i = 0; i < col; ++i) {
++          put(_fs.origin_x + i, _fs.origin_y + _fs.y, pv_nearest_wire(slot[i]));
++        }
++      }
++      if (_fs.y > 0) fs_process_row(_fs.y - 1, false);
++      memset(_fs_row, 0, sizeof(int16_t) * (size_t(max_dim) + 2) * 3);
++      _fs.x = -1 - col;
++    }
++    put_nearest_chunk(static_cast<uint_fast16_t>(x), static_cast<uint_fast16_t>(y), colors, mask, count);
++    const int ncol = col + static_cast<int>(count);
++    if (width > 0 && ncol == width) {
++      fs_reset();
++      return true;
++    }
++    _fs.x = -1 - ncol;
++    return true;
+   }
+ 
+   void Panel_PV61522::writeFillRectPreclipped(uint_fast16_t x, uint_fast16_t y, uint_fast16_t w,
+                                                uint_fast16_t h, uint32_t rawcolor)
+   {
+     if (!w || !h) return;
++    fs_sync_mode();
++    if (_epd_mode != epd_mode_t::epd_fastest) fs_finish();
++    const swap565_t color(rawcolor);
++    const uint8_t code = pv_nearest_wire(color);
+     uint_fast16_t xe = x + w - 1, ye = y + h - 1;
+     _rotate_pos(x, y, xe, ye);
+-    const uint8_t code = pv_color_code(swap565_t(rawcolor));
+     const size_t first = (x + 1) / 2, end = (xe + 1) / 2;
+     for (; y <= ye; ++y) {
+       auto row = _buf + size_t(y) * (_cfg.panel_width / 2);
+@@ -93,15 +302,48 @@ namespace lgfx { inline namespace v1 {
+                                   pixelcopy_t* pc, bool)
+   {
+     swap565_t colors[32];
++    fs_sync_mode();
++    if (!w || !h) return;
++    if (_epd_mode == epd_mode_t::epd_fastest || !_fs_row || !_fs_lines) {
++      writeImageDirect(x, y, w, h, pc);
++      return;
++    }
++    // A one-row call can be a horizontal chunk even after a multi-row image.
++    // Once the first row ends, declared and inferred widths behave alike.
++    bool continued = false;
++    if (fs_is_active()) {
++      if (!_fs.width && x == _fs.origin_x && y == _fs.origin_y + _fs.y + 1) {
++        fs_finalize_open_row();
++      }
++      const int col = fs_col();
++      const int limit = _fs.width ? _fs.width : _width - _fs.origin_x;
++      if (x == _fs.origin_x + col && y == _fs.origin_y + _fs.y) {
++        continued = h == 1 ? col + w <= limit : col == 0 && w == _fs.width;
++      }
++    }
++    if (!continued) {
++      fs_finish();
++      if (!fs_begin(x, y, w, h, h > 1)) {
++        writeImageDirect(x, y, w, h, pc);
++        return;
++      }
++    }
+     const auto start = pc->src_x32;
+     for (uint_fast16_t row = 0; row < h; ++row) {
++      const uint_fast16_t ly = y + row;
++      if (row > 0 && !fs_is_active()) {
++        if (!fs_begin(x, ly, w, h - row, true)) {
++          writeImageDirect(x, ly, w, h - row, pc);
++          return;
++        }
++      }
+       for (uint_fast16_t col = 0; col < w;) {
+-        const uint32_t count = std::min<uint32_t>(32, w - col);
+-        uint32_t pos = 0;
+-        while (pos < count) {
+-          auto end = pc->fp_copy(colors, pos, count, pc);
+-          for (; pos < end; ++pos) put(x + col + pos, y + row, pv_color_code(colors[pos]));
+-          if (pos < count) pos = pc->fp_skip(pos, count, pc);
++        const uint_fast16_t count = std::min<uint_fast16_t>(32, w - col);
++        const uint_fast16_t lx = x + col;
++        const uint32_t mask = pv_fetch_chunk(pc, colors, count);
++        if (!fs_is_active()
++         || !fs_feed_chunk(static_cast<int>(lx), static_cast<int>(ly), colors, mask, count)) {
++          put_nearest_chunk(lx, ly, colors, mask, count);
+         }
+         col += count;
+       }
+@@ -112,24 +354,113 @@ namespace lgfx { inline namespace v1 {
+ 
+   void Panel_PV61522::writePixels(pixelcopy_t* pc, uint32_t count, bool)
+   {
++    // Clipping can leave an empty window or an unsigned end coordinate of -1.
++    if (_xe < _xs || _ye < _ys || _xe >= _width || _ye >= _height) return;
+     swap565_t colors[32];
++    fs_sync_mode();
++    const bool can_stream = (_epd_mode != epd_mode_t::epd_fastest) && _fs_row && _fs_lines;
+     while (count) {
+-      const uint32_t n = std::min<uint32_t>(32, count);
+-      pc->fp_copy(colors, 0, n, pc);
+-      for (uint32_t i = 0; i < n; ++i) {
+-        put(_xpos, _ypos, pv_color_code(colors[i]));
+-        if (++_xpos > _xe) {
+-          _xpos = _xs;
+-          if (++_ypos > _ye) _ypos = _ys;
++      const uint_fast16_t lx = static_cast<uint_fast16_t>(_xpos);
++      const uint_fast16_t ly = static_cast<uint_fast16_t>(_ypos);
++      const uint_fast16_t fw = static_cast<uint_fast16_t>(_xe - _xs + 1);
++      const uint32_t row_remaining = static_cast<uint32_t>(_xe - _xpos + 1);
++      uint32_t n = std::min<uint32_t>(32, count);
++      if (n > row_remaining) n = row_remaining;
++      bool ready = false;
++      if (can_stream) {
++        if (fs_is_active() && !_fs.width && lx == _fs.origin_x && ly == _fs.origin_y + _fs.y + 1) {
++          fs_finalize_open_row();
++        }
++        if (fs_is_active()) {
++          const int col = fs_col();
++          if (static_cast<int>(lx) == _fs.origin_x + col
++           && static_cast<int>(ly) == _fs.origin_y + _fs.y) {
++            const int width = _fs.width;
++            const int limit = width > 0 ? width : fs_max_dim();
++            if ((col != 0 || width == 0 || static_cast<int>(fw) == width)
++             && col + static_cast<int>(n) <= limit) ready = true;
++          }
++          if (!ready) fs_finish();
+         }
++        if (!fs_is_active() && static_cast<int>(lx) == static_cast<int>(_xs)) {
++          const int rem_h = static_cast<int>(_ye - _ypos + 1);
++          if (fs_begin(_xs, _ypos, fw, static_cast<uint_fast16_t>(rem_h), true)) ready = true;
++        }
++      }
++      const uint32_t mask = pv_fetch_chunk(pc, colors, n);
++      if (!(ready && fs_feed_chunk(static_cast<int>(lx), static_cast<int>(ly), colors, mask, n))) {
++        if (fs_is_active() && ready) fs_finish();
++        put_nearest_chunk(lx, ly, colors, mask, n);
++      }
++      _xpos += static_cast<int32_t>(n);
++      if (_xpos > _xe) {
++        _xpos = _xs;
++        if (++_ypos > _ye) _ypos = _ys;
+       }
+       count -= n;
+     }
+   }
+ 
++  void Panel_PV61522::copyRect(uint_fast16_t dst_x, uint_fast16_t dst_y, uint_fast16_t w,
++                                uint_fast16_t h, uint_fast16_t src_x, uint_fast16_t src_y)
++  {
++    if (!w || !h || (dst_x == src_x && dst_y == src_y)) return;
++    fs_finish();
++    // Move panel codes directly. Logical traversal order preserves overlapping
++    // regions under rotation and mirroring, including shared half-bytes.
++    for (uint_fast16_t row = 0; row < h; ++row) {
++      const auto dy = dst_y > src_y ? h - 1 - row : row;
++      for (uint_fast16_t col = 0; col < w; ++col) {
++        const auto dx = dst_x > src_x ? w - 1 - col : col;
++        put(dst_x + dx, dst_y + dy, get_code(src_x + dx, src_y + dy));
++      }
++    }
++  }
++
++  void Panel_PV61522::writeImageARGB(uint_fast16_t x, uint_fast16_t y, uint_fast16_t w,
++                                      uint_fast16_t h, pixelcopy_t* pc)
++  {
++    if (!w || !h) return;
++    fs_sync_mode();
++    fs_finish();
++    const auto start = pc->src_x32;
++    swap565_t scratch[32];
++    for (uint_fast16_t row = 0; row < h; ++row) {
++      const uint_fast16_t ly = y + row;
++      if (_epd_mode != epd_mode_t::epd_fastest && fs_begin(x, ly, w, 1, true)) {
++        // Use two idle scanline slots for the blend and its original background.
++        // An unchanged pixel must not disable dithering for the entire row.
++        auto blended = _fs_lines;
++        auto background = reinterpret_cast<uint8_t*>(_fs_lines + fs_max_dim());
++        for (uint_fast16_t i = 0; i < w; ++i) {
++          background[i] = get_code(x + i, ly);
++          blended[i] = pv_colors[background[i]];
++        }
++        pc->fp_copy(blended, 0, w, pc);
++        _fs.y = 1; // Slot zero holds one complete row, ready to quantize.
++        fs_finish();
++        for (uint_fast16_t i = 0; i < w; ++i) {
++          if (blended[i].raw == pv_colors[background[i]].raw) put(x + i, ly, background[i]);
++        }
++      } else {
++        for (uint_fast16_t col = 0; col < w;) {
++          const uint32_t count = std::min<uint32_t>(32, w - col);
++          for (uint32_t i = 0; i < count; ++i) scratch[i] = pv_colors[get_code(x + col + i, ly)];
++          pc->fp_copy(scratch, 0, count, pc);
++          put_nearest_chunk(x + col, ly, scratch, pv_full_mask(count), count);
++          col += count;
++        }
++      }
++      pc->src_x32 = start;
++      ++pc->src_y;
++    }
++  }
++
+   void Panel_PV61522::readRect(uint_fast16_t x, uint_fast16_t y, uint_fast16_t w, uint_fast16_t h,
+                                 void* dst, pixelcopy_t* pc)
+   {
++    fs_sync_mode();
++    fs_finish();
+     swap565_t colors[32];
+     auto prev = pc->src_data;
+     pc->src_data = colors;
+@@ -138,10 +469,7 @@ namespace lgfx { inline namespace v1 {
+       for (uint_fast16_t col = 0; col < w;) {
+         const uint32_t count = std::min<uint32_t>(32, w - col);
+         for (uint32_t i = 0; i < count; ++i) {
+-          uint_fast16_t px = x + col + i, py = y + row;
+-          _rotate_pos(px, py);
+-          uint8_t pair = _buf[size_t(py) * (_cfg.panel_width / 2) + px / 2];
+-          colors[i] = pv_colors[(px & 1) ? (pair & 15) : (pair >> 4)];
++          colors[i] = pv_colors[get_code(x + col + i, y + row)];
+         }
+         pc->src_x32 = 0;
+         out = pc->fp_copy(dst, out, out + count, pc);
+@@ -150,7 +478,6 @@ namespace lgfx { inline namespace v1 {
+     }
+     pc->src_data = prev;
+   }
+-
+   bool Panel_PV61522::beginExternal()
+   {
+     if (!_lock || xSemaphoreTake(_lock, 0) != pdTRUE) return false;
+@@ -285,6 +612,7 @@ namespace lgfx { inline namespace v1 {
+ 
+   bool Panel_PV61522::refresh()
+   {
++    fs_finish();
+     if (!beginPanel()) return false;
+     _refreshing.store(true);
+     _bus->beginTransaction();
+diff --git a/src/lgfx/v1/panel/Panel_PV61522_dither.inl b/src/lgfx/v1/panel/Panel_PV61522_dither.inl
+new file mode 100644
+index 0000000..29a9008
+--- /dev/null
++++ b/src/lgfx/v1/panel/Panel_PV61522_dither.inl
+@@ -0,0 +1,743 @@
++#ifndef LGFX_V1_IMPLEMENTATION
++#error "Include this file from Panel_PV61522.inl"
++#endif
++// PV61522 palette, colour compensation, text protection and error diffusion.
++// Included inside the private anonymous namespace of Panel_PV61522.inl.
++    // Wire codes 0,1,2,3,5,6 (code 4 reserved) for readback decoding.
++    constexpr swap565_t pv_colors[] = {
++      {0,0,0}, {255,255,255}, {255,255,0}, {255,0,0}, {0,0,0}, {0,0,255}, {0,255,0}
++    };
++    // Zero-diffusion six-color palette in panel code order 0,1,2,3,5,6.
++    constexpr uint8_t pv_std_colors[6][3] = {
++      {0,0,0}, {255,255,255}, {255,255,0}, {255,0,0}, {0,0,255}, {0,255,0}
++    };
++    constexpr uint8_t pv_std_wire[6] = { 0, 1, 2, 3, 5, 6 };
++
++    // Calibrated six-ink palette in K,W,R,G,B,Y order (8-bit byte domain).
++    constexpr uint8_t pv_pal8[6][3] = {
++      { 24, 18, 25}, {255,255,255}, {159, 34, 25},
++      { 81,114, 83}, { 18, 98,197}, {255,255, 45}
++    };
++    // Palette index -> PV61522 wire code.
++    constexpr uint8_t pv_pal_wire[6] = { 0, 1, 3, 6, 5, 2 };
++
++    // Linear score coefficients 2*p and squared norms generated from pv_pal8.
++    constexpr int pv_coef(int i, int ch) { return 2 * pv_pal8[i][ch]; }
++    constexpr int pv_norm2(int i) {
++      return pv_pal8[i][0] * pv_pal8[i][0] + pv_pal8[i][1] * pv_pal8[i][1]
++           + pv_pal8[i][2] * pv_pal8[i][2];
++    }
++    static_assert(pv_norm2(0) == 1525 && pv_norm2(1) == 195075
++               && pv_norm2(2) == 27062 && pv_norm2(3) == 26446
++               && pv_norm2(4) == 48737 && pv_norm2(5) == 132075,
++                  "unexpected calibrated palette norms");
++
++    // Continuous cyan/magenta lobe mapping and local correction parameters.
++    // Percentages sum to 100; gate/ramp thresholds are in the 8-bit domain.
++    constexpr int kCyMixG = 55, kCyMixB = 20, kCyMixW = 25;
++    constexpr int kMgMixR = 46, kMgMixB = 39, kMgMixW = 15;
++    constexpr int kMapChromaLo = 96, kMapChromaHi = 208;
++    constexpr int kMapBrightLo = 176, kMapBrightHi = 232;
++    constexpr int kMapHueLo = 220, kMapHueHi = 244;
++    constexpr int kMapBalLo = 220, kMapBalHi = 248;
++
++    // Near-neutral midtone compensation.
++    constexpr int kGrayOffR = 2, kGrayOffG = -2, kGrayOffB = 2;
++    constexpr int kGrayChromaLo = 6, kGrayChromaHi = 16;
++    constexpr int kGrayDarkLo = 32, kGrayDarkHi = 80;
++    constexpr int kGrayHighLo = 208, kGrayHighHi = 240;
++
++    // Both ink penalties fade out as chroma rises from 4 to 36.
++    // The black ink penalty also ramps up with source luma from 88 to 144
++    // and retains full luma weight at and above 144.
++    constexpr int kQualityChromaLo = 4, kQualityChromaHi = 36;
++    constexpr int kQualityGreenPenalty = 40, kQualityChromaPenalty = 32;
++    constexpr int kQualityBlackLo = 88, kQualityBlackHi = 144;
++    constexpr int kQualityBlackPenalty = 16384;
++
++    // Continuous cool correction for mid/missing-brightness magenta.
++    constexpr int kMgMxLo = 112, kMgMxHi = 160;
++    constexpr int kMgChromaHi = 96;
++    constexpr int kMgChromaLo = 32;
++    constexpr int kMgBalLo = 160, kMgBalHi = 215;
++    constexpr int kMgRDrop = 16, kMgBAdd = 5;
++    constexpr int kMgFastDamp = 48;
++    static_assert(kCyMixG + kCyMixB + kCyMixW == 100, "cyan ink mix must be 100");
++    static_assert(kMgMixR + kMgMixB + kMgMixW == 100, "magenta ink mix must be 100");
++
++    inline int pv_clamp(int v) { return v < 0 ? 0 : (v > 255 ? 255 : v); }
++
++    // Zero-diffusion original nearest-color matcher. Searches panel codes
++    // 0,1,2,3,5,6 in order and returns the first minimum squared-RGB distance.
++    uint8_t pv_match_original(int r, int g, int b)
++    {
++      int best_d = INT32_MAX;
++      uint8_t best = 0;
++      for (int i = 0; i < 6; ++i) {
++        const int dr = r - pv_std_colors[i][0];
++        const int dg = g - pv_std_colors[i][1];
++        const int db = b - pv_std_colors[i][2];
++        const int d = dr * dr + dg * dg + db * db;
++        if (d < best_d) { best_d = d; best = pv_std_wire[i]; }
++      }
++      return best;
++    }
++
++    inline int pv_smooth(int t);
++    inline int pv_ramp(int x, int lo, int hi);
++
++    // Byte-domain unweighted linear palette score (epd_quality).
++    // Expanded form of 2*p.c - |p|^2 for the six fixed palette entries,
++    // sharing common terms; strict '>' keeps the first entry in palette
++    // index order (K,W,R,G,B,Y) on equal scores.
++    // Near-neutral chroma (c < kQualityChromaHi) folds both ink penalties
++    // into the same linear scores instead of running a second 6-way loop.
++    inline uint8_t pv_match_quality(int r, int g, int b, int c,
++                                    int br, int bg, int bb)
++    {
++      const int rg = r + g;
++      const int x50 = pv_coef(0, 2) * b;
++      int s0 = pv_coef(0, 0) * r + pv_coef(0, 1) * g + x50 - pv_norm2(0);
++      const int s1 = pv_coef(1, 0) * (rg + b) - pv_norm2(1);
++      int s2 = pv_coef(2, 0) * r + pv_coef(2, 1) * g + x50 - pv_norm2(2);
++      int s3 = pv_coef(3, 0) * r + pv_coef(3, 1) * g + pv_coef(3, 2) * b - pv_norm2(3);
++      int s4 = pv_coef(4, 0) * r + pv_coef(4, 1) * g + pv_coef(4, 2) * b - pv_norm2(4);
++      int s5 = s1 - (pv_coef(1, 2) - pv_coef(5, 2)) * b + (pv_norm2(1) - pv_norm2(5));
++      if (c < kQualityChromaHi) {
++        const int ramp = c > kQualityChromaLo ? ((c - kQualityChromaLo) << 3) : 0;
++        const int sw = pv_smooth(256 - ramp);
++        const int pc = sw * kQualityChromaPenalty;
++        const int pg = sw * kQualityGreenPenalty;
++        const int yb = (54 * br + 183 * bg + 19 * bb + 128) >> 8;
++        const int kw = pv_smooth(pv_ramp(yb, kQualityBlackLo, kQualityBlackHi));
++        s0 -= (sw * kw * kQualityBlackPenalty) >> 16;
++        s2 -= pc;
++        s3 -= pg;
++        s4 -= pc;
++        s5 -= pc;
++      }
++      int best_s = s0;
++      uint8_t best = 0;
++      if (s1 > best_s) { best_s = s1; best = 1; }
++      if (s2 > best_s) { best_s = s2; best = 2; }
++      if (s3 > best_s) { best_s = s3; best = 3; }
++      if (s4 > best_s) { best_s = s4; best = 4; }
++      if (s5 > best_s) { best = 5; }
++      return best;
++    }
++
++    // Read-only lookup tables generated offline to stay C++11 compatible.
++    // pv_fast_lut[(r4 << 8) | (g4 << 4) | b4]: nearest pv_pal8 index for the
++    //   4-bit cube samples c4 = (n << 4) + 8, squared RGB distance, first
++    //   minimum in palette index order K,W,R,G,B,Y (strict '<').
++    // pv_smooth_lut[t]: floor(t * t * (768 - 2 * t) / 65536), t = 0..256.
++    // pv_rcp_lut[d - 2]: ceil(2^32 / d), d = 2..255.
++// pv_fast_lut[4096]
++    const uint8_t pv_fast_lut[4096] = {
++      0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 4, 4, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0,
++      4, 4, 4, 4, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0, 0, 4, 4, 4, 4, 4, 4, 4, 4, 4,
++      0, 0, 0, 0, 0, 0, 0, 4, 4, 4, 4, 4, 4, 4, 4, 4, 0, 0, 0, 0, 0, 3, 3, 4,
++      4, 4, 4, 4, 4, 4, 4, 4, 0, 0, 0, 0, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4,
++      0, 0, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 0, 3, 3, 3, 3, 3, 3, 4,
++      4, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4,
++      3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3,
++      4, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4,
++      3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3,
++      4, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4,
++      3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0,
++      4, 4, 4, 4, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 4, 4, 4, 4, 4, 4,
++      0, 0, 0, 0, 0, 0, 0, 4, 4, 4, 4, 4, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0, 3, 4,
++      4, 4, 4, 4, 4, 4, 4, 4, 0, 0, 0, 0, 0, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4,
++      0, 0, 0, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 0, 3, 3, 3, 3, 3, 3, 3,
++      4, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4,
++      3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3,
++      4, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4,
++      3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3,
++      3, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4,
++      3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3,
++      3, 4, 4, 4, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 4, 4, 4, 4, 4, 4,
++      0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 4, 4, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0, 0, 3,
++      4, 4, 4, 4, 4, 4, 4, 4, 0, 0, 0, 0, 0, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4,
++      0, 0, 0, 0, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 0, 0, 3, 3, 3, 3, 3, 3,
++      4, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4,
++      3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3,
++      3, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4,
++      3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3,
++      3, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4,
++      3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3,
++      3, 3, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4,
++      0, 0, 0, 0, 0, 0, 0, 0, 4, 4, 4, 4, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0,
++      4, 4, 4, 4, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4,
++      0, 0, 0, 0, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 0, 0, 0, 3, 3, 3, 3, 3,
++      3, 4, 4, 4, 4, 4, 4, 4, 0, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4,
++      3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3,
++      3, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4,
++      3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3,
++      3, 3, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4,
++      3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3,
++      3, 3, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4,
++      3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0,
++      3, 4, 4, 4, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0, 0, 3, 3, 4, 4, 4, 4, 4, 4, 4,
++      0, 0, 0, 0, 0, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 0, 0, 0, 3, 3, 3, 3, 3,
++      3, 4, 4, 4, 4, 4, 4, 4, 0, 0, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4,
++      3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3,
++      3, 3, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4,
++      3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3,
++      3, 3, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4,
++      3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3,
++      3, 3, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4,
++      3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3,
++      3, 3, 3, 4, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0, 0, 3, 3, 4, 4, 4, 4, 4, 4, 4,
++      0, 0, 0, 0, 0, 0, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 0, 0, 0, 0, 3, 3, 3, 3,
++      3, 3, 4, 4, 4, 4, 4, 4, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4,
++      2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3,
++      3, 3, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4,
++      3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3,
++      3, 3, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4,
++      3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3,
++      3, 3, 3, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4,
++      3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3,
++      3, 3, 3, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 1, 1,
++      2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 4, 4, 4, 4, 4, 4, 2, 2, 2, 2, 2, 2, 3, 3,
++      3, 3, 4, 4, 4, 4, 4, 4, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4,
++      2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 2, 2, 3, 3, 3, 3, 3, 3,
++      3, 3, 4, 4, 4, 4, 4, 4, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4,
++      3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3,
++      3, 3, 3, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4,
++      3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3,
++      3, 3, 3, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4,
++      3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3,
++      3, 3, 3, 3, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 1, 1, 1,
++      3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2,
++      2, 3, 4, 4, 4, 4, 4, 4, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 4, 4, 4, 4, 4, 4,
++      2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 2, 2, 2, 2, 2, 3, 3, 3,
++      3, 3, 3, 4, 4, 4, 4, 4, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4,
++      2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 2, 3, 3, 3, 3, 3, 3, 3,
++      3, 3, 3, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4,
++      3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3,
++      3, 3, 3, 3, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4,
++      3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3,
++      3, 3, 3, 3, 4, 4, 1, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 1, 1, 1,
++      5, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 1, 1, 1, 1, 5, 5, 5, 5, 5, 3, 3, 3,
++      3, 3, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 4, 4, 4, 4, 4,
++      2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 4, 4, 4, 4, 4, 2, 2, 2, 2, 2, 2, 2, 2,
++      3, 3, 3, 4, 4, 4, 4, 4, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4,
++      2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 2, 2, 2, 2, 3, 3, 3, 3,
++      3, 3, 3, 3, 4, 4, 4, 4, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4,
++      2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3,
++      3, 3, 3, 3, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4,
++      3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3,
++      3, 3, 3, 3, 4, 1, 1, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 1, 1, 1,
++      5, 5, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 1, 1, 1, 1, 5, 5, 5, 5, 5, 5, 3, 3,
++      3, 3, 1, 1, 1, 1, 1, 1, 5, 5, 5, 5, 5, 5, 5, 5, 5, 1, 1, 1, 1, 1, 1, 1,
++      2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 4, 4, 4, 2, 2, 2, 2, 2, 2, 2, 2,
++      2, 2, 3, 3, 4, 4, 4, 4, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 4, 4, 4, 4,
++      2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 2, 2, 2, 2, 2, 2, 3, 3,
++      3, 3, 3, 3, 4, 4, 4, 4, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4,
++      2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 2, 2, 3, 3, 3, 3, 3, 3,
++      3, 3, 3, 3, 4, 4, 4, 4, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4,
++      3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 1, 1, 3, 3, 3, 3, 3, 3, 3, 3,
++      3, 3, 3, 3, 1, 1, 1, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 1, 1, 1,
++      5, 5, 5, 3, 3, 3, 3, 3, 3, 3, 3, 1, 1, 1, 1, 1, 5, 5, 5, 5, 5, 5, 5, 3,
++      3, 3, 1, 1, 1, 1, 1, 1, 5, 5, 5, 5, 5, 5, 5, 5, 5, 1, 1, 1, 1, 1, 1, 1,
++      5, 5, 5, 5, 5, 5, 5, 5, 5, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2,
++      2, 2, 2, 2, 4, 4, 4, 4, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 4, 4, 4,
++      2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 4, 4, 4, 4, 2, 2, 2, 2, 2, 2, 2, 2,
++      2, 3, 3, 3, 4, 4, 4, 4, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 4, 4, 4,
++      2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 2, 2, 2, 2, 2, 3, 3, 3,
++      3, 3, 3, 3, 3, 4, 4, 4, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4,
++      2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 1, 1, 2, 3, 3, 3, 3, 3, 3, 3,
++      3, 3, 3, 3, 1, 1, 1, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 1, 1, 1, 1,
++      5, 5, 5, 5, 3, 3, 3, 3, 3, 3, 3, 1, 1, 1, 1, 1, 5, 5, 5, 5, 5, 5, 5, 5,
++      3, 3, 1, 1, 1, 1, 1, 1, 5, 5, 5, 5, 5, 5, 5, 5, 5, 1, 1, 1, 1, 1, 1, 1,
++      5, 5, 5, 5, 5, 5, 5, 5, 5, 1, 1, 1, 1, 1, 1, 1, 5, 5, 5, 5, 5, 5, 5, 5,
++      5, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 4, 4,
++      2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 4, 4, 2, 2, 2, 2, 2, 2, 2, 2,
++      2, 2, 2, 2, 3, 4, 4, 4, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 4, 4, 4,
++      2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 2, 2, 2, 2, 2, 2, 2, 2,
++      3, 3, 3, 3, 3, 4, 4, 4, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 4, 1, 1,
++      2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 1, 1, 1, 2, 2, 2, 3, 3, 3, 3, 3,
++      3, 3, 3, 3, 1, 1, 1, 1, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 1, 1, 1, 1,
++      5, 5, 5, 5, 5, 3, 3, 3, 3, 3, 1, 1, 1, 1, 1, 1, 5, 5, 5, 5, 5, 5, 5, 5,
++      3, 3, 1, 1, 1, 1, 1, 1, 5, 5, 5, 5, 5, 5, 5, 5, 5, 1, 1, 1, 1, 1, 1, 1,
++      5, 5, 5, 5, 5, 5, 5, 5, 5, 1, 1, 1, 1, 1, 1, 1, 5, 5, 5, 5, 5, 5, 5, 5,
++      5, 1, 1, 1, 1, 1, 1, 1, 5, 5, 5, 5, 5, 5, 5, 5, 5, 1, 1, 1, 1, 1, 1, 1,
++      2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 4, 2, 2, 2, 2, 2, 2, 2, 2,
++      2, 2, 2, 2, 2, 2, 4, 4, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 4, 4,
++      2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 4, 4, 2, 2, 2, 2, 2, 2, 2, 2,
++      2, 2, 3, 3, 3, 3, 4, 4, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 1, 1, 1,
++      2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3, 3,
++      3, 3, 3, 3, 1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 1, 1, 1, 1, 1,
++      5, 5, 5, 5, 5, 5, 3, 3, 3, 3, 1, 1, 1, 1, 1, 1, 5, 5, 5, 5, 5, 5, 5, 5,
++      5, 1, 1, 1, 1, 1, 1, 1, 5, 5, 5, 5, 5, 5, 5, 5, 5, 1, 1, 1, 1, 1, 1, 1,
++      5, 5, 5, 5, 5, 5, 5, 5, 5, 1, 1, 1, 1, 1, 1, 1, 5, 5, 5, 5, 5, 5, 5, 5,
++      5, 1, 1, 1, 1, 1, 1, 1, 5, 5, 5, 5, 5, 5, 5, 5, 5, 1, 1, 1, 1, 1, 1, 1,
++      5, 5, 5, 5, 5, 5, 5, 5, 5, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2,
++      2, 2, 2, 2, 2, 2, 2, 4, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 4,
++      2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 4, 2, 2, 2, 2, 2, 2, 2, 2,
++      2, 2, 2, 2, 2, 3, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 1, 1, 1,
++      2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2,
++      2, 3, 3, 3, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 1, 1, 1, 1, 1,
++      2, 2, 2, 2, 2, 5, 3, 3, 3, 3, 1, 1, 1, 1, 1, 1, 5, 5, 5, 5, 5, 5, 5, 5,
++      5, 1, 1, 1, 1, 1, 1, 1, 5, 5, 5, 5, 5, 5, 5, 5, 5, 1, 1, 1, 1, 1, 1, 1,
++      5, 5, 5, 5, 5, 5, 5, 5, 5, 1, 1, 1, 1, 1, 1, 1, 5, 5, 5, 5, 5, 5, 5, 5,
++      5, 1, 1, 1, 1, 1, 1, 1, 5, 5, 5, 5, 5, 5, 5, 5, 5, 1, 1, 1, 1, 1, 1, 1,
++      5, 5, 5, 5, 5, 5, 5, 5, 5, 1, 1, 1, 1, 1, 1, 1, 5, 5, 5, 5, 5, 5, 5, 5,
++      5, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
++      2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 2, 2, 2, 2, 2, 2, 2, 2,
++      2, 2, 2, 2, 2, 2, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1,
++      2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2,
++      2, 2, 2, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 1, 1, 1, 1, 1,
++      2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 1, 1, 1, 1, 1, 1, 2, 5, 5, 5, 5, 5, 5, 5,
++      5, 1, 1, 1, 1, 1, 1, 1, 5, 5, 5, 5, 5, 5, 5, 5, 5, 1, 1, 1, 1, 1, 1, 1,
++      5, 5, 5, 5, 5, 5, 5, 5, 5, 1, 1, 1, 1, 1, 1, 1, 5, 5, 5, 5, 5, 5, 5, 5,
++      5, 1, 1, 1, 1, 1, 1, 1, 5, 5, 5, 5, 5, 5, 5, 5, 5, 1, 1, 1, 1, 1, 1, 1,
++      5, 5, 5, 5, 5, 5, 5, 5, 5, 1, 1, 1, 1, 1, 1, 1, 5, 5, 5, 5, 5, 5, 5, 5,
++      5, 1, 1, 1, 1, 1, 1, 1, 5, 5, 5, 5, 5, 5, 5, 5, 5, 1, 1, 1, 1, 1, 1, 1,
++      2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
++      2, 2, 2, 2, 2, 2, 2, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1,
++      2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2,
++      2, 2, 2, 2, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1,
++      2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 5,
++      5, 1, 1, 1, 1, 1, 1, 1, 5, 5, 5, 5, 5, 5, 5, 5, 5, 1, 1, 1, 1, 1, 1, 1,
++      5, 5, 5, 5, 5, 5, 5, 5, 5, 1, 1, 1, 1, 1, 1, 1, 5, 5, 5, 5, 5, 5, 5, 5,
++      5, 1, 1, 1, 1, 1, 1, 1, 5, 5, 5, 5, 5, 5, 5, 5, 5, 1, 1, 1, 1, 1, 1, 1,
++      5, 5, 5, 5, 5, 5, 5, 5, 5, 1, 1, 1, 1, 1, 1, 1, 5, 5, 5, 5, 5, 5, 5, 5,
++      5, 1, 1, 1, 1, 1, 1, 1, 5, 5, 5, 5, 5, 5, 5, 5, 5, 1, 1, 1, 1, 1, 1, 1,
++      5, 5, 5, 5, 5, 5, 5, 5, 5, 1, 1, 1, 1, 1, 1, 1
++    };
++    const uint16_t pv_smooth_lut[257] = {
++      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2,
++      2, 3, 3, 4, 4, 4, 5, 5, 6, 6, 7, 7, 8, 9, 9, 10,
++      11, 11, 12, 13, 13, 14, 15, 16, 16, 17, 18, 19, 20, 20, 21, 22,
++      23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38,
++      40, 41, 42, 43, 44, 45, 46, 48, 49, 50, 51, 53, 54, 55, 56, 58,
++      59, 60, 61, 63, 64, 65, 67, 68, 69, 71, 72, 74, 75, 76, 78, 79,
++      81, 82, 83, 85, 86, 88, 89, 90, 92, 93, 95, 96, 98, 99, 101, 102,
++      104, 105, 107, 108, 110, 111, 113, 114, 116, 117, 119, 120, 122, 123, 125, 126,
++      128, 129, 130, 132, 133, 135, 136, 138, 139, 141, 142, 144, 145, 147, 148, 150,
++      151, 153, 154, 156, 157, 159, 160, 162, 163, 165, 166, 167, 169, 170, 172, 173,
++      175, 176, 177, 179, 180, 181, 183, 184, 186, 187, 188, 190, 191, 192, 194, 195,
++      196, 197, 199, 200, 201, 202, 204, 205, 206, 207, 209, 210, 211, 212, 213, 214,
++      216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231,
++      232, 233, 234, 235, 235, 236, 237, 238, 239, 239, 240, 241, 242, 242, 243, 244,
++      245, 245, 246, 246, 247, 248, 248, 249, 249, 250, 250, 251, 251, 251, 252, 252,
++      253, 253, 253, 254, 254, 254, 254, 255, 255, 255, 255, 255, 255, 255, 255, 255,
++      256
++    };
++    const uint32_t pv_rcp_lut[254] = {
++      2147483648u, 1431655766u, 1073741824u, 858993460u, 715827883u, 613566757u, 536870912u, 477218589u,
++      429496730u, 390451573u, 357913942u, 330382100u, 306783379u, 286331154u, 268435456u, 252645136u,
++      238609295u, 226050911u, 214748365u, 204522253u, 195225787u, 186737709u, 178956971u, 171798692u,
++      165191050u, 159072863u, 153391690u, 148102321u, 143165577u, 138547333u, 134217728u, 130150525u,
++      126322568u, 122713352u, 119304648u, 116080198u, 113025456u, 110127367u, 107374183u, 104755300u,
++      102261127u, 99882961u, 97612894u, 95443718u, 93368855u, 91382283u, 89478486u, 87652394u,
++      85899346u, 84215046u, 82595525u, 81037119u, 79536432u, 78090315u, 76695845u, 75350304u,
++      74051161u, 72796056u, 71582789u, 70409300u, 69273667u, 68174085u, 67108864u, 66076420u,
++      65075263u, 64103990u, 63161284u, 62245903u, 61356676u, 60492498u, 59652324u, 58835169u,
++      58040099u, 57266231u, 56512728u, 55778797u, 55063684u, 54366675u, 53687092u, 53024288u,
++      52377650u, 51746594u, 51130564u, 50529028u, 49941481u, 49367441u, 48806447u, 48258060u,
++      47721859u, 47197443u, 46684428u, 46182445u, 45691142u, 45210183u, 44739243u, 44278014u,
++      43826197u, 43383509u, 42949673u, 42524429u, 42107523u, 41698712u, 41297763u, 40904451u,
++      40518560u, 40139882u, 39768216u, 39403370u, 39045158u, 38693400u, 38347923u, 38008561u,
++      37675152u, 37347542u, 37025581u, 36709123u, 36398028u, 36092163u, 35791395u, 35495598u,
++      35204650u, 34918434u, 34636834u, 34359739u, 34087043u, 33818641u, 33554432u, 33294321u,
++      33038210u, 32786010u, 32537632u, 32292988u, 32051995u, 31814573u, 31580642u, 31350127u,
++      31122952u, 30899046u, 30678338u, 30460761u, 30246249u, 30034737u, 29826162u, 29620465u,
++      29417585u, 29217465u, 29020050u, 28825284u, 28633116u, 28443493u, 28256364u, 28071682u,
++      27889399u, 27709467u, 27531842u, 27356480u, 27183338u, 27012373u, 26843546u, 26676816u,
++      26512144u, 26349493u, 26188825u, 26030105u, 25873297u, 25718368u, 25565282u, 25414008u,
++      25264514u, 25116768u, 24970741u, 24826401u, 24683721u, 24542671u, 24403224u, 24265352u,
++      24129030u, 23994231u, 23860930u, 23729102u, 23598722u, 23469767u, 23342214u, 23216040u,
++      23091223u, 22967740u, 22845571u, 22724695u, 22605092u, 22486740u, 22369622u, 22253717u,
++      22139007u, 22025474u, 21913099u, 21801865u, 21691755u, 21582751u, 21474837u, 21367997u,
++      21262215u, 21157475u, 21053762u, 20951060u, 20849356u, 20748635u, 20648882u, 20550083u,
++      20452226u, 20355296u, 20259280u, 20164166u, 20069941u, 19976593u, 19884108u, 19792477u,
++      19701685u, 19611723u, 19522579u, 19434242u, 19346700u, 19259944u, 19173962u, 19088744u,
++      19004281u, 18920561u, 18837576u, 18755316u, 18673771u, 18592933u, 18512791u, 18433337u,
++      18354562u, 18276457u, 18199014u, 18122225u, 18046082u, 17970575u, 17895698u, 17821442u,
++      17747799u, 17674763u, 17602325u, 17530479u, 17459217u, 17388532u, 17318417u, 17248865u,
++      17179870u, 17111424u, 17043522u, 16976156u, 16909321u, 16843010u
++    };
++
++    inline uint8_t pv_match_lite(int r, int g, int b)
++    {
++      return pv_fast_lut[((r >> 4) << 8) | ((g >> 4) << 4) | (b >> 4)];
++    }
++
++    // Smooth ramps (0..256) so non-matching pixels keep the original path.
++    inline int pv_ramp(int x, int lo, int hi)
++    {
++      if (x <= lo) return 0;
++      if (x >= hi) return 256;
++      return ((x - lo) * 256) / (hi - lo);
++    }
++
++    inline int pv_smooth(int t) { return pv_smooth_lut[t]; }
++
++    inline int pv_div_rcp(int num, int d)
++    {
++      return static_cast<int>((static_cast<uint64_t>(num) * pv_rcp_lut[d - 2]) >> 32);
++    }
++
++    constexpr int pv_mix3(int w0, int c0, int w1, int c1, int w2, int c2)
++    {
++      return (w0 * c0 + w1 * c1 + w2 * c2 + 50) / 100;
++    }
++
++    constexpr int pv_cy_full[3] = {
++      pv_mix3(kCyMixG, pv_pal8[3][0], kCyMixB, pv_pal8[4][0], kCyMixW, pv_pal8[1][0]),
++      pv_mix3(kCyMixG, pv_pal8[3][1], kCyMixB, pv_pal8[4][1], kCyMixW, pv_pal8[1][1]),
++      pv_mix3(kCyMixG, pv_pal8[3][2], kCyMixB, pv_pal8[4][2], kCyMixW, pv_pal8[1][2]),
++    };
++    constexpr int pv_mg_full[3] = {
++      pv_mix3(kMgMixR, pv_pal8[2][0], kMgMixB, pv_pal8[4][0], kMgMixW, pv_pal8[1][0]),
++      pv_mix3(kMgMixR, pv_pal8[2][1], kMgMixB, pv_pal8[4][1], kMgMixW, pv_pal8[1][1]),
++      pv_mix3(kMgMixR, pv_pal8[2][2], kMgMixB, pv_pal8[4][2], kMgMixW, pv_pal8[1][2]),
++    };
++
++    inline int pv_gray_weight(int r, int g, int b, int c)
++    {
++      if (c >= kGrayChromaHi) return 0;
++      const int l = (54 * r + 183 * g + 19 * b + 128) >> 8;
++      if (l <= kGrayDarkLo || l >= kGrayHighHi) return 0;
++      int wc = 256;
++      if (c > kGrayChromaLo) {
++        wc = pv_smooth(((kGrayChromaHi - c) * 256) / (kGrayChromaHi - kGrayChromaLo));
++      }
++      int wl = 256;
++      if (l < kGrayDarkHi) wl = pv_smooth(pv_ramp(l, kGrayDarkLo, kGrayDarkHi));
++      if (l > kGrayHighLo) {
++        wl = (wl * (256 - pv_smooth(pv_ramp(l, kGrayHighLo, kGrayHighHi)))) >> 8;
++      }
++      return (wc * wl) >> 8;
++    }
++
++    inline int pv_magenta_weight(int mx, int mn, int c)
++    {
++      int w = pv_smooth(pv_ramp(mx, kMgMxLo, kMgMxHi));
++      w = (w * pv_smooth(pv_ramp(c, kMgChromaLo, kMgChromaHi))) >> 8;
++      if (!w) return 0;
++      const int bal = pv_div_rcp(mn * 256 + (mx >> 1), mx);
++      w = (w * pv_smooth(pv_ramp(bal, kMgBalLo, kMgBalHi))) >> 8;
++      return w;
++    }
++
++    enum pv_lobe_t { pv_lobe_none = 0, pv_lobe_cyan = 1, pv_lobe_magenta = 2 };
++
++    inline pv_lobe_t pv_map_lobe(int br, int bg, int bb, int mx, int c,
++                           int& tr, int& tg, int& tb, int& gate_out)
++    {
++      gate_out = 0;
++      if (mx <= kMapBrightLo || c <= kMapChromaLo) return pv_lobe_none;
++      pv_lobe_t lobe;
++      int dir, hi, lo;
++      const int gblo = bg < bb ? bg : bb;
++      if (gblo > br) {
++        lobe = pv_lobe_cyan; lo = gblo; hi = bg > bb ? bg : bb; dir = lo - br;
++      } else {
++        const int rblo = br < bb ? br : bb;
++        if (rblo > bg) { lobe = pv_lobe_magenta; lo = rblo; hi = br > bb ? br : bb; dir = lo - bg; }
++        else return pv_lobe_none;
++      }
++      if (dir * 256 < c * kMapHueLo) return pv_lobe_none;
++      if (lo * 256 < hi * kMapBalLo) return pv_lobe_none;
++      int gate = pv_smooth(pv_ramp(c, kMapChromaLo, kMapChromaHi));
++      gate = (gate * pv_smooth(pv_ramp(mx, kMapBrightLo, kMapBrightHi))) >> 8;
++      if (!gate) return pv_lobe_none;
++      int u = pv_div_rcp(dir * 256 + (c >> 1), c);
++      if (u > 256) u = 256;
++      gate = (gate * pv_smooth(pv_ramp(u, kMapHueLo, kMapHueHi))) >> 8;
++      int bal = pv_div_rcp(lo * 256 + (hi >> 1), hi);
++      if (bal > 256) bal = 256;
++      gate = (gate * pv_smooth(pv_ramp(bal, kMapBalLo, kMapBalHi))) >> 8;
++      if (!gate) return pv_lobe_none;
++      if (lobe == pv_lobe_cyan) {
++        tr = (gate * pv_cy_full[0] + (256 - gate) * br + 128) >> 8;
++        tg = (gate * pv_cy_full[1] + (256 - gate) * bg + 128) >> 8;
++        tb = (gate * pv_cy_full[2] + (256 - gate) * bb + 128) >> 8;
++        return pv_lobe_cyan;
++      }
++      tr = (gate * pv_mg_full[0] + (256 - gate) * br + 128) >> 8;
++      tg = (gate * pv_mg_full[1] + (256 - gate) * bg + 128) >> 8;
++      tb = (gate * pv_mg_full[2] + (256 - gate) * bb + 128) >> 8;
++      gate_out = gate;
++      return pv_lobe_magenta;
++    }
++
++    inline uint8_t pv_match_lobe(pv_lobe_t lobe, int r, int g, int b)
++    {
++      const int s1 = pv_coef(1, 0) * (r + g + b) - pv_norm2(1);
++      const int s4 = pv_coef(4, 0) * r + pv_coef(4, 1) * g + pv_coef(4, 2) * b - pv_norm2(4);
++      if (lobe == pv_lobe_cyan) {
++        const int s3 = pv_coef(3, 0) * r + pv_coef(3, 1) * g + pv_coef(3, 2) * b - pv_norm2(3);
++        int best_s = s1;
++        uint8_t best = 1;
++        if (s3 > best_s) { best_s = s3; best = 3; }
++        if (s4 > best_s) { best = 4; }
++        return best;
++      }
++      const int s2 = pv_coef(2, 0) * r + pv_coef(2, 1) * g + pv_coef(2, 2) * b - pv_norm2(2);
++      int best_s = s1;
++      uint8_t best = 1;
++      if (s2 > best_s) { best_s = s2; best = 2; }
++      if (s4 > best_s) { best = 4; }
++      return best;
++    }
++
++    template <bool QUALITY>
++    inline void pv_apply(int br, int bg, int bb,
++                          int32_t qr, int32_t qg, int32_t qb,
++                          uint8_t& idx, int32_t& e0, int32_t& e1, int32_t& e2)
++    {
++      const int mx = br > bg ? (br > bb ? br : bb) : (bg > bb ? bg : bb);
++      const int mn = br < bg ? (br < bb ? br : bb) : (bg < bb ? bg : bb);
++      const int c = mx - mn;
++      int tr = 0, tg = 0, tb = 0;
++      int mg_gate = 0;
++      const pv_lobe_t lobe = pv_map_lobe(br, bg, bb, mx, c, tr, tg, tb, mg_gate);
++      int ar = br, ag = bg, ab = bb;
++      if (lobe) {
++        ar = tr; ag = tg; ab = tb;
++      } else if (c < kGrayChromaHi) {
++        const int gw = pv_gray_weight(br, bg, bb, c);
++        if (gw) {
++          ar = pv_clamp(br + ((gw * kGrayOffR) >> 8));
++          ag = pv_clamp(bg + ((gw * kGrayOffG) >> 8));
++          ab = pv_clamp(bb + ((gw * kGrayOffB) >> 8));
++        }
++      }
++      if (lobe != pv_lobe_cyan && br > bg && bb > bg) {
++        int mw = pv_magenta_weight(mx, br < bb ? br : bb, c);
++        if (lobe == pv_lobe_magenta) mw = (mw * (256 - mg_gate)) >> 8;
++        if (mw) {
++          ar = pv_clamp(ar - ((mw * kMgRDrop) >> 8));
++          ab = pv_clamp(ab + ((mw * kMgBAdd) >> 8));
++          if (QUALITY) {
++            const int keep = 256 - ((mw * kMgFastDamp) >> 8);
++            qr = (qr * keep) >> 8;
++            qg = (qg * keep) >> 8;
++            qb = (qb * keep) >> 8;
++          }
++        }
++      }
++      const int r = pv_clamp(ar + qr);
++      const int g = pv_clamp(ag + qg);
++      const int b = pv_clamp(ab + qb);
++      const int best = lobe ? pv_match_lobe(lobe, r, g, b)
++                            : (QUALITY ? pv_match_quality(r, g, b, c, br, bg, bb) : pv_match_lite(r, g, b));
++      idx = static_cast<uint8_t>(best);
++      e0 = r - pv_pal8[best][0];
++      e1 = g - pv_pal8[best][1];
++      e2 = b - pv_pal8[best][2];
++    }
++
++    inline int pv_light(swap565_t c)
++    {
++      const int r = c.R8(), g = c.G8(), b = c.B8();
++      return r > g ? (r > b ? r : b) : (g > b ? g : b);
++    }
++
++    // Text protection: exact black/white plus near-neutral (chroma<=16)
++    // high-contrast (range>=96) 4-neighbor thin-line edges.
++    inline bool pv_text_protect(const swap565_t* up, const swap565_t* row, const swap565_t* dn,
++                         int x, int width, int br, int bg, int bb, bool& use_white)
++    {
++      if (br == 0 && bg == 0 && bb == 0) { use_white = false; return true; }
++      if (br == 255 && bg == 255 && bb == 255) { use_white = true; return true; }
++      const int mx = br > bg ? (br > bb ? br : bb) : (bg > bb ? bg : bb);
++      const int mn = br < bg ? (br < bb ? br : bb) : (bg < bb ? bg : bb);
++      if (mx - mn > 16) return false;
++      int lmn = mx, lmx = mx;
++      if (x > 0) {
++        const int l = pv_light(row[x - 1]);
++        if (l < lmn) lmn = l;
++        if (l > lmx) lmx = l;
++      }
++      if (x + 1 < width) {
++        const int l = pv_light(row[x + 1]);
++        if (l < lmn) lmn = l;
++        if (l > lmx) lmx = l;
++      }
++      if (up) {
++        const int l = pv_light(up[x]);
++        if (l < lmn) lmn = l;
++        if (l > lmx) lmx = l;
++      }
++      if (dn) {
++        const int l = pv_light(dn[x]);
++        if (l < lmn) lmn = l;
++        if (l > lmx) lmx = l;
++      }
++      if (lmx - lmn < 96) return false;
++      use_white = mx >= 128;
++      return true;
++    }
++
++    struct pv_fs_rows_t {
++      const swap565_t* up;
++      const swap565_t* row;
++      const swap565_t* dn;
++      int width;
++    };
++
++    struct pv_quality_policy {
++      static inline bool match(const pv_fs_rows_t&, int, int br, int bg, int bb,
++                               int32_t qr, int32_t qg, int32_t qb,
++                               uint8_t& idx, int32_t& e0, int32_t& e1, int32_t& e2)
++      {
++        pv_apply<true>(br, bg, bb, qr, qg, qb, idx, e0, e1, e2);
++        return false;
++      }
++    };
++
++    struct pv_fast_policy {
++      static inline bool match(const pv_fs_rows_t&, int, int br, int bg, int bb,
++                               int32_t qr, int32_t qg, int32_t qb,
++                               uint8_t& idx, int32_t& e0, int32_t& e1, int32_t& e2)
++      {
++        pv_apply<false>(br, bg, bb, qr, qg, qb, idx, e0, e1, e2);
++        return false;
++      }
++    };
++
++    struct pv_text_policy {
++      static inline bool match(const pv_fs_rows_t& ctx, int x, int br, int bg, int bb,
++                               int32_t qr, int32_t qg, int32_t qb,
++                               uint8_t& idx, int32_t& e0, int32_t& e1, int32_t& e2)
++      {
++        bool use_white = false;
++        if (pv_text_protect(ctx.up, ctx.row, ctx.dn, x, ctx.width, br, bg, bb, use_white)) {
++          idx = use_white ? 1 : 0;
++          e0 = e1 = e2 = 0;
++          return true;
++        }
++        pv_apply<false>(br, bg, bb, qr, qg, qb, idx, e0, e1, e2);
++        return false;
++      }
++    };
++
++    // Single-row int16 serpentine error-diffusion core.
++    // diffusion_full: 4-tap (7h+3b+5u+a)/16 (epd_quality).
++    // diffusion_simple: 2-tap (3h+5u)>>3 (epd_fast/epd_text).
++    // Isolated rows split error between the next two pixels in scan order.
++    enum pv_diffusion_t { diffusion_full, diffusion_simple, diffusion_horizontal };
++
++    template <pv_diffusion_t MODE>
++    inline int32_t pv_fs_diffuse(int32_t h, int32_t b, int32_t u, int32_t a)
++    {
++      if (MODE == diffusion_horizontal) return (h + b) / 2;
++      if (MODE == diffusion_full) return (7 * h + 3 * b + 5 * u + a) / 16;
++      return (3 * h + 5 * u) >> 3;
++    }
++
++    inline uint8_t pv_nearest_wire(swap565_t c)
++    {
++      return pv_match_original(c.R8(), c.G8(), c.B8());
++    }
++
++    inline uint32_t pv_full_mask(uint_fast16_t count)
++    {
++      return count >= 32 ? 0xFFFFFFFFu : ((1u << count) - 1u);
++    }
++
++    inline void pv_write_code(uint8_t* dst, int x, uint8_t code);
++
++    template <typename Policy, pv_diffusion_t MODE, bool REVERSE>
++    void pv_fs_scan_row(uint8_t* panel, size_t stride, int px0, int py0, int sx, int sy,
++                        const pv_fs_rows_t& rows, int16_t* err)
++    {
++      const int w = rows.width;
++      if (w <= 0) return;
++      const int xstep = REVERSE ? -1 : 1;
++      const int xend = REVERSE ? -1 : w;
++      int x = REVERSE ? w - 1 : 0;
++      int16_t* q = err + 3 + (REVERSE ? static_cast<size_t>(x) * 3 : 0);
++      const int qstep = REVERSE ? -3 : 3;
++      const int row_step = sy * static_cast<int>(stride);
++      const int dst_step = row_step * xstep;
++      const int px_step = sx * xstep;
++      int px = px0 + x * sx;
++      int py = py0 + x * sy;
++      uint8_t* dst_row = panel + size_t(py) * stride;
++      int32_t h0 = 0, h1 = 0, h2 = 0;
++      int32_t b0 = 0, b1 = 0, b2 = 0;
++      while (true) {
++        const int u0 = q[0], u1 = q[1], u2 = q[2];
++        int a0 = 0, a1 = 0, a2 = 0;
++        if (MODE == diffusion_full) {
++          a0 = q[qstep]; a1 = q[qstep + 1]; a2 = q[qstep + 2];
++        }
++        const int32_t qr = pv_fs_diffuse<MODE>(h0, b0, u0, a0);
++        const int32_t qg = pv_fs_diffuse<MODE>(h1, b1, u1, a1);
++        const int32_t qb = pv_fs_diffuse<MODE>(h2, b2, u2, a2);
++        const swap565_t c = rows.row[x];
++        uint8_t idx;
++        int32_t e0, e1, e2;
++        const bool iso = Policy::match(rows, x, c.R8(), c.G8(), c.B8(), qr, qg, qb, idx, e0, e1, e2);
++        pv_write_code(dst_row, px, pv_pal_wire[idx]);
++        if (iso) {
++          q[0] = q[1] = q[2] = 0;
++          b0 = b1 = b2 = 0;
++          h0 = h1 = h2 = 0;
++        } else {
++          q[0] = static_cast<int16_t>(e0);
++          q[1] = static_cast<int16_t>(e1);
++          q[2] = static_cast<int16_t>(e2);
++          if (MODE == diffusion_horizontal) {
++            b0 = h0; b1 = h1; b2 = h2;
++          } else {
++            b0 = u0; b1 = u1; b2 = u2;
++          }
++          h0 = e0; h1 = e1; h2 = e2;
++        }
++        x += xstep;
++        if (x == xend) break;
++        q += qstep;
++        dst_row += dst_step;
++        px += px_step;
++      }
++    }
++
++    template <typename Policy, pv_diffusion_t MODE>
++    void pv_fs_process_row(uint8_t* panel, size_t stride, int px0, int py0, int sx, int sy,
++                           const pv_fs_rows_t& rows, int y, int16_t* err)
++    {
++      if (!rows.up && !rows.dn) {
++        if (y & 1) pv_fs_scan_row<Policy, diffusion_horizontal, true>(panel, stride, px0, py0, sx, sy, rows, err);
++        else       pv_fs_scan_row<Policy, diffusion_horizontal, false>(panel, stride, px0, py0, sx, sy, rows, err);
++      } else if (!(y & 1)) {
++        pv_fs_scan_row<Policy, MODE, false>(panel, stride, px0, py0, sx, sy, rows, err);
++      } else {
++        pv_fs_scan_row<Policy, MODE, true>(panel, stride, px0, py0, sx, sy, rows, err);
++      }
++    }
++
++    inline void pv_write_half(uint8_t& pair, bool odd, uint8_t code)
++    {
++      pair = odd ? ((pair & 0xf0) | code) : ((pair & 0x0f) | (code << 4));
++    }
++
++    inline void pv_write_code(uint8_t* dst, int x, uint8_t code)
++    {
++      pv_write_half(dst[x >> 1], (x & 1) != 0, code);
++    }
++
++    // Fetch a row chunk while preserving transparency gaps for per-pixel fallback.
++    uint32_t pv_fetch_chunk(pixelcopy_t* pc, swap565_t* colors, uint32_t count)
++    {
++      uint32_t mask = 0;
++      uint32_t pos = 0;
++      while (pos < count) {
++        const uint32_t end = pc->fp_copy(colors, pos, count, pc);
++        for (uint32_t i = pos; i < end; ++i) mask |= 1u << i;
++        pos = end;
++        if (pos < count) {
++          if (!pc->fp_skip) break;
++          const uint32_t next = pc->fp_skip(pos, count, pc);
++          if (next <= pos) break;
++          pos = next;
++        }
++      }
++      return mask;
++    }
+diff --git a/src/lgfx/v1/platforms/esp32/Bus_Parallel8.hpp b/src/lgfx/v1/platforms/esp32/Bus_Parallel8.hpp
+index 9211327..3ee52ac 100644
+--- a/src/lgfx/v1/platforms/esp32/Bus_Parallel8.hpp
++++ b/src/lgfx/v1/platforms/esp32/Bus_Parallel8.hpp
+@@ -33,8 +33,21 @@ Contributors:
+  #include <driver/i2s_types.h>
+ #elif __has_include(<driver/i2s_std.h>)
+  #include <driver/i2s_std.h>
+-#else
++#elif __has_include(<driver/i2s.h>)
+  #include <driver/i2s.h>
++#else
++ // ESP-IDF 6+ removed legacy <driver/i2s.h> and no longer exposes esp_driver_i2s via the driver component.
++ // This bus accesses I2S registers directly and only needs i2s_port_t and I2S_NUM_* constants.
++ #ifndef LGFX_I2S_PORT_T_COMPAT
++  #define LGFX_I2S_PORT_T_COMPAT 1
++  typedef int i2s_port_t;
++ #endif
++ #ifndef I2S_NUM_0
++  #define I2S_NUM_0 0
++ #endif
++ #ifndef I2S_NUM_1
++  #define I2S_NUM_1 1
++ #endif
+ #endif
+ 
+ #include "../../Bus.hpp"
+diff --git a/src/lgfx/v1/platforms/esp32/Bus_SPI.inl b/src/lgfx/v1/platforms/esp32/Bus_SPI.inl
+index 128130f..1a095d8 100644
+--- a/src/lgfx/v1/platforms/esp32/Bus_SPI.inl
++++ b/src/lgfx/v1/platforms/esp32/Bus_SPI.inl
+@@ -1337,7 +1337,7 @@ label_start:
+     if (_dma_queue_capacity < new_size)
+     {
+       _dma_queue_capacity = new_size + 8;
+-      auto new_queue = (dma_desc_t*)heap_caps_malloc(sizeof(dma_desc_t) * _dma_queue_capacity, MALLOC_CAP_DMA);
++      auto new_queue = (dma_desc_t*)heap_caps_aligned_alloc(alignof(dma_desc_t), sizeof(dma_desc_t) * _dma_queue_capacity, MALLOC_CAP_DMA);
+       if (index)
+       {
+         memcpy(new_queue, _dma_queue, sizeof(dma_desc_t) * index);
+@@ -1739,7 +1739,7 @@ label_start:
+   {
+     if (_dmadesc) heap_caps_free(_dmadesc);
+     _dmadesc_size = len;
+-    _dmadesc = (dma_desc_t*)heap_caps_malloc(sizeof(dma_desc_t) * len, MALLOC_CAP_DMA);
++    _dmadesc = (dma_desc_t*)heap_caps_aligned_alloc(alignof(dma_desc_t), sizeof(dma_desc_t) * len, MALLOC_CAP_DMA);
+   }
+ 
+   void Bus_SPI::_spi_dma_reset(void)
+@@ -1859,7 +1859,7 @@ label_start:
+     {
+       if (_sct_desc) { heap_caps_free(_sct_desc); _sct_desc = nullptr; }
+       if (_sct_conf) { heap_caps_free(_sct_conf); _sct_conf = nullptr; }
+-      _sct_desc = (dma_desc_t*)heap_caps_malloc(sizeof(dma_desc_t) * need, MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL);
++      _sct_desc = (dma_desc_t*)heap_caps_aligned_alloc(alignof(dma_desc_t), sizeof(dma_desc_t) * need, MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL);
+       _sct_conf = (uint32_t*)heap_caps_malloc(sct_conf_bytes * ((need >> 1) + 1), MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL);
+       if (!_sct_desc || !_sct_conf) { _sct_desc_capacity = 0; return false; }
+       _sct_desc_capacity = need;
+@@ -1904,7 +1904,7 @@ label_start:
+     {
+       if (_sct_desc) { heap_caps_free(_sct_desc); _sct_desc = nullptr; }
+       if (_sct_conf) { heap_caps_free(_sct_conf); _sct_conf = nullptr; }
+-      _sct_desc = (dma_desc_t*)heap_caps_malloc(sizeof(dma_desc_t) * need, MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL);
++      _sct_desc = (dma_desc_t*)heap_caps_aligned_alloc(alignof(dma_desc_t), sizeof(dma_desc_t) * need, MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL);
+       _sct_conf = (uint32_t*)heap_caps_malloc(sct_conf_bytes * ((need >> 1) + 1), MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL);
+       if (!_sct_desc || !_sct_conf) { _sct_desc_capacity = 0; return false; }
+       _sct_desc_capacity = need;
+diff --git a/src/lgfx/v1/platforms/esp32/Panel_CVBS.inl b/src/lgfx/v1/platforms/esp32/Panel_CVBS.inl
+index 641b1a9..bb20385 100644
+--- a/src/lgfx/v1/platforms/esp32/Panel_CVBS.inl
++++ b/src/lgfx/v1/platforms/esp32/Panel_CVBS.inl
+@@ -47,9 +47,26 @@ Inspiration Sources:
+  #include <esp_chip_info.h>
+ #endif
+ 
++#if __has_include(<esp_idf_version.h>)
++ #include <esp_idf_version.h>
++#endif
++
++#if __has_include(<esp_intr_alloc.h>)
++ #include <esp_intr_alloc.h>
++#endif
++
+ #if __has_include(<driver/i2s_std.h>)
+  #include <driver/i2s_std.h>
+  #define LGFX_I2S_STD_ENABLED
++#elif defined (ESP_IDF_VERSION_VAL)
++ #if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(5, 0, 0)
++  // On ESP-IDF 5+, use the LL DAC and 1-arg rtc_clk_apll_enable() path even if
++  // esp_driver_i2s is not in the include path (Panel_CVBS accesses I2S0 registers directly).
++  #define LGFX_I2S_STD_ENABLED
++ #endif
++#endif
++
++#if defined (LGFX_I2S_STD_ENABLED)
+  #if __has_include (<hal/dac_ll.h>)
+   #include <hal/dac_types.h>
+   #include <hal/dac_ll.h>
+diff --git a/src/lgfx/v1/platforms/esp32s2/Bus_Parallel16.hpp b/src/lgfx/v1/platforms/esp32s2/Bus_Parallel16.hpp
+index 725904e..0be6cd5 100644
+--- a/src/lgfx/v1/platforms/esp32s2/Bus_Parallel16.hpp
++++ b/src/lgfx/v1/platforms/esp32s2/Bus_Parallel16.hpp
+@@ -31,8 +31,18 @@ Contributors:
+  #include <driver/i2s_types.h>
+ #elif __has_include(<driver/i2s_std.h>)
+  #include <driver/i2s_std.h>
+-#else
++#elif __has_include(<driver/i2s.h>)
+  #include <driver/i2s.h>
++#else
++ // ESP-IDF 6+ removed legacy <driver/i2s.h> and no longer exposes esp_driver_i2s via the driver component.
++ // This bus accesses I2S registers directly and only needs i2s_port_t and I2S_NUM_* constants.
++ #ifndef LGFX_I2S_PORT_T_COMPAT
++  #define LGFX_I2S_PORT_T_COMPAT 1
++  typedef int i2s_port_t;
++ #endif
++ #ifndef I2S_NUM_0
++  #define I2S_NUM_0 0
++ #endif
+ #endif
+ 
+ #include <soc/i2s_struct.h>
+diff --git a/src/lgfx/v1/platforms/esp32s2/Bus_Parallel8.hpp b/src/lgfx/v1/platforms/esp32s2/Bus_Parallel8.hpp
+index 11ca479..2992111 100644
+--- a/src/lgfx/v1/platforms/esp32s2/Bus_Parallel8.hpp
++++ b/src/lgfx/v1/platforms/esp32s2/Bus_Parallel8.hpp
+@@ -31,8 +31,18 @@ Contributors:
+  #include <driver/i2s_types.h>
+ #elif __has_include(<driver/i2s_std.h>)
+  #include <driver/i2s_std.h>
+-#else
++#elif __has_include(<driver/i2s.h>)
+  #include <driver/i2s.h>
++#else
++ // ESP-IDF 6+ removed legacy <driver/i2s.h> and no longer exposes esp_driver_i2s via the driver component.
++ // This bus accesses I2S registers directly and only needs i2s_port_t and I2S_NUM_* constants.
++ #ifndef LGFX_I2S_PORT_T_COMPAT
++  #define LGFX_I2S_PORT_T_COMPAT 1
++  typedef int i2s_port_t;
++ #endif
++ #ifndef I2S_NUM_0
++  #define I2S_NUM_0 0
++ #endif
+ #endif
+ 
+ #include <soc/i2s_struct.h>
