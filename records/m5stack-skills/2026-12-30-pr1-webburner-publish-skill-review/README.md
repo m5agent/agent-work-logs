@@ -55,7 +55,8 @@
 
 ## 已发布回复
 
-见本条提交后在 PR 上的单条英文评论（未 close、未 push、未修改上游仓库）。
+- <https://github.com/m5stack/skills/pull/1#issuecomment-8217616064>
+  （1 条，英文；PR 仍 OPEN，未 close、未 push、未改上游仓库）
 
 ## 未覆盖项
 
