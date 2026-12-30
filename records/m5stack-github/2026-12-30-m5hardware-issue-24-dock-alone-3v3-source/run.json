@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-30",
+  "kind": "issue_followup_review",
+  "overall_status": "REVIEW",
+  "title": "M5_Hardware #24 dock-alone SCL/SDA 0 V: MAIN_3V3 is supplied by AtomS3R, not a dock regulator",
+  "source": {
+    "issue": "https://github.com/m5stack/M5_Hardware/issues/24",
+    "pull_request": "",
+    "repository": "m5stack/M5_Hardware",
+    "base_commit": "474c5e498428eec6858982a409cc14f008bc7fd8"
+  },
+  "hardware": {},
+  "firmware": {
+    "schematic": "Voice Pyramid 2025-07-28 sheets 1-2 (sche_ECHOPyramid_page_01/02.png)",
+    "atom_schematic": "AtomS3R C126 (JW5712 VIN_5V -> VDD_3V3)"
+  },
+  "execution": {
+    "environment": "macOS host; read-only public schematic inspection; local Device Service device list read-only",
+    "task_id": "",
+    "session_id": ""
+  },
+  "checks": [
+    {"name": "build", "status": "NOT RUN", "note": "no build requested"},
+    {"name": "flash", "status": "NOT RUN", "note": "no hardware"},
+    {"name": "transport", "status": "NOT RUN", "note": "no live rail or bus measurement"},
+    {"name": "device_response", "status": "NOT RUN", "note": "no physical or virtual Pyramid dock"},
+    {"name": "data_behavior", "status": "NOT RUN", "note": "no physical or virtual Pyramid dock"},
+    {"name": "visual_or_physical", "status": "NOT RUN", "note": "no physical electrical measurement available"},
+    {"name": "review", "status": "PASS", "note": "MAIN_3V3/SYS_3V3 provenance, J4/J5 pinout, R22/R23 pull-up net, U9 AUDIO_VDD and U6/U7 power paths cross-checked on schematic page 2 and AtomS3R schematic"}
+  ],
+  "evidence": [
+    "evidence/dock-only-measurement-evidence.md"
+  ],
+  "notes": [
+    "MAIN_3V3 is not generated on the Voice Pyramid dock; it is AtomS3R 3V3 (U8 pin 9, AtomS3R U2 JW5712) delivered via J4/J5 pin 3 as SYS_3V3 to STM32/Si5351 and R22/R23 pull-ups.",
+    "With the Atom unseated, MAIN_3V3/SYS_3V3 have no source, so SCL/SDA ~0 V and 0 V at R22/R23 tops or J3 pin 1 are expected; the reading cannot prove a dead dock regulator or a latched chip.",
+    "The only dock-local 3.3 V LDO is U9 TPS7A2033 producing AUDIO_VDD from USB_5V; it is the rail to verify in dock-alone mode.",
+    "SCL-SDA 9.4 kOhm matches R22+R23 in series through floating MAIN_3V3; SCL-GND 27.5 kOhm and 0.5 V diode readings indicate intact pull-ups/protection and no short.",
+    "Seated test needed: MAIN_3V3 at R22/R23 top, SYS_3V3 at J3 pin 1, SCL/SDA idle, STM32 NRST at J3 pin 4; plus power-off J5 pin 3 continuity to R22/R23 top and rail-to-GND resistance.",
+    "Seated all-NAK root cause remains open pending author measurements."
+  ]
+}
