@@ -42,4 +42,5 @@
 
 ## 已发布回复
 
-- 待发布（issue 评论链接回填后补充）
+- <https://github.com/m5stack/M5_Hardware/issues/24#issuecomment-8204631724>
+  （1 条，英文，只回答本轮底座单测读数、测点确认与断电对地电阻问题；issue 仍 OPEN，未 close、未 push 外部仓库、未改他人仓库）
