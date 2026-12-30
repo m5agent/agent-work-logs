@@ -3,6 +3,7 @@
 ## 背景
 
 - 来源：https://github.com/m5stack/StackChan/issues/151
+- GitHub 回复：https://github.com/m5stack/StackChan/issues/151#issuecomment-8206393673
 - 首轮记录：`records/stackchan/2026-12-30-issue-151-battery-cold-boot/`
 - 新评论：`JP1RAP` 于 `2026-12-30T01:38:55Z`（comment `8206339851`）发布，问题包括：
   1. 是否能把分析与建议转告 M5Stack 开发团队，请其评估在官方固件中加入软启动/预充电；

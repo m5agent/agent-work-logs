@@ -5,7 +5,8 @@
 - 工作类型：`issue`
 - 问题来源：https://github.com/m5stack/StackChan/issues/151
 - 作者：`JP1RAP`（外部用户）
-- GitHub 回复：待发布（本记录先推送公开仓库，再发布评论）
+- GitHub 回复：https://github.com/m5stack/StackChan/issues/151#issuecomment-8206393673
+- 公开记录快照：https://github.com/m5agent/agent-work-logs/blob/cee20818fc991409772eeb75b3f0ade684a1edc0/records/stackchan/2026-12-30-issue-151-data-preservation-followup/README.md
 - 源码版本：`m5stack/StackChan` main @ `0ba4c6ba3aa3d910c2240466132fadfcd0b8a7f5`
 - 环境：macOS；只读源码检视；本机 Device Service `stackchan` profile 存在（display/flash/serial/network），未创建会话
 
