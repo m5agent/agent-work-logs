@@ -1,0 +1,25 @@
+diff --git a/src/Unit_RTC.cpp b/src/Unit_RTC.cpp
+index 497a770..7c3211c 100644
+--- a/src/Unit_RTC.cpp
++++ b/src/Unit_RTC.cpp
+@@ -34,7 +34,7 @@ void Unit_RTC::begin(TwoWire *wire)
+ void Unit_RTC::begin(TwoWire *wire, uint8_t scl, uint8_t sda, uint32_t i2c_freq)
+ {
+     _wire = wire;
+-    _wire->begin(DEVICE_ADDR, sda, scl, i2c_freq);
++    _wire->begin(sda, scl, i2c_freq);
+     writeReg(0x00, 0x00);
+     writeReg(0x01, 0x00);
+     writeReg(0x0D, 0x00);
+diff --git a/src/Unit_RTC.h b/src/Unit_RTC.h
+index bdfc83d..0297d66 100644
+--- a/src/Unit_RTC.h
++++ b/src/Unit_RTC.h
+@@ -62,6 +62,7 @@ class Unit_RTC {
+     Unit_RTC(uint8_t addr);
+     void begin();
+     void begin(TwoWire *wire);
++    /// Start the selected bus as an I2C controller. Pass SCL first, then SDA and the frequency in Hz.
+     void begin(TwoWire *wire, uint8_t scl, uint8_t sda, uint32_t i2c_freq);
+     void getBm8563Time(void);
+ 
