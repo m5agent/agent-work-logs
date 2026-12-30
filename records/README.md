@@ -18,6 +18,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
+| 2026-12-30 | M5GFX | #486 Tab5 ST7121 鬼点与轮询间隔核对（驱动仍三事务读取、无过滤；虚拟 Tab5 检查通过但模型无空闲鬼点） | `PARTIAL`（code-level verification + partial virtual-device check；实机/鬼点复现 NOT RUN） | [记录](m5gfx/2026-12-30-issue486-tab5-poll-interval/README.md) |
 | 2026-12-30 | m5stack/skills | #1 WebBurner 发布 skill 评审（规范/离线 CLI/门禁测试通过；认证写入 NOT RUN） | `PASS`（code-level verification + host-level test；hardware/virtual-device 不适用） | [记录](m5stack-skills/2026-12-30-pr1-webburner-publish-skill-review/README.md) |
 | 2026-12-30 | M5PaperColor-UserDemo | #2 PaperColor Max 支持评审（C151 虚拟启动/首启画面通过；SPA06 c31 解析错误） | `PARTIAL`（virtual-device validation（C151）+ host-level test + code-level verification；C164 运行时与实机 NOT RUN） | [记录](m5stack-github/2026-12-30-papercolor-userdemo-pr-2/README.md) |
 | 2026-12-30 | esp32sim | Three-stage upstream sync and AtomS3R-CAM regression | `PASS`（virtual-device validation） | [记录](esp32sim/2026-12-30-upstream-sync/README.md) |

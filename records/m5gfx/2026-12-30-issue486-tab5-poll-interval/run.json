@@ -1,0 +1,114 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-30",
+  "kind": "issue",
+  "overall_status": "PARTIAL",
+  "title": "M5GFX #486: Tab5 ST7121 ghost contacts depend on touch polling interval",
+  "source": {
+    "issue": "https://github.com/m5stack/M5GFX/issues/486",
+    "repository": "m5stack/M5GFX",
+    "author": "hir10jp-wq",
+    "language": "en",
+    "state_at_verification": "OPEN, 0 comments",
+    "library_commits": {
+      "0.2.30": "b863d50dd3ca57b65c61a468001925fee70b3e05",
+      "0.3.3": "0ef95eeccf50cfc4bd477419a4617abc14f049f0",
+      "develop": "376520f80092234328d69692982a8bb42d29b811"
+    },
+    "driver_file_sha256": "be385c755542ebdf7ad38f8aac3a80ced9daca4d4c1ad47a1b92433ccbedde7a"
+  },
+  "hardware": {},
+  "firmware": {
+    "toolchain": "arduino-cli 1.6.0; Arduino-ESP32 3.3.13; ESP-IDF 5.5.6; FQBN esp32:esp32:m5stack_tab5",
+    "sketch": "code/tab5_touch_probe.ino",
+    "merged_size_bytes": 16777216,
+    "merged_sha256": {
+      "m5gfx_0.2.30": "fce1ee11439d00e655126b0497707d20b0819dabfa2932dff841e1f13ffc7adf",
+      "m5gfx_0.3.3": "2a60eb895ea4056fce730129d4c92a6ea91e9f28bf5c1d1638cd3a4799140420"
+    }
+  },
+  "execution": {
+    "environment": "macOS arm64; local Device Service tab5 profile, esp32sim runtime, simulated ST7123 touch, 720x1280 display; no physical hardware",
+    "sessions": {
+      "m5gfx_0.2.30": "58fe1e8d23a04441b6392be84cb31464",
+      "m5gfx_0.3.3": "0d23437b45fa4599a5daca46e21bc270"
+    },
+    "idle_windows": {
+      "intervals_ms": [4, 8, 11, 16, 20],
+      "duration_ms": 4000,
+      "frames_all_versions": 0,
+      "polls": {
+        "4": "997-998",
+        "8": "500",
+        "11": "364",
+        "16": "250",
+        "20": "200"
+      }
+    },
+    "injected_contacts": {
+      "tap_center_310_608": "(310,608,size=20,id=0)",
+      "tap_edge_0_650": "(0,650,size=20,id=0)",
+      "hold_edge_0_650_1s": "91 frames at (0,650,size=20,id=0)"
+    }
+  },
+  "checks": [
+    {
+      "id": "issue-state",
+      "status": "PASS",
+      "detail": "OPEN, 0 comments, external author hir10jp-wq"
+    },
+    {
+      "id": "source-driver-current",
+      "status": "PASS",
+      "detail": "0.2.30/0.3.3/develop Touch_ST7123::getTouchRaw uses three I2C reads (0x0010 1B, 0x0009 1B, 0x0014 7*max_touches); no filtering; area mapped to size; intensity discarded"
+    },
+    {
+      "id": "version-diff",
+      "status": "PASS",
+      "detail": "0.2.30 to 0.3.3 Touch_ST7123.inl differs only by #419 failed-read checks and zero-init; read structure and filtering unchanged"
+    },
+    {
+      "id": "virtual-build-run",
+      "status": "PASS",
+      "detail": "M5GFX 0.2.30 and 0.3.3 sketches built and ran on Device Service tab5 profile (esp32sim, simulated ST7123 touch); serial INIT ok=1 board=22 720x1280 rotation=0"
+    },
+    {
+      "id": "virtual-idle-polling",
+      "status": "PASS",
+      "detail": "No touch input: 4/8/11/16/20 ms polling for 4 s each returned 0 frames in both versions"
+    },
+    {
+      "id": "virtual-injected-touch",
+      "status": "PASS",
+      "detail": "Center tap, edge tap and 1 s edge hold returned exact injected coordinates with area=20; no edge drift or jump in the model"
+    },
+    {
+      "id": "ghost-reproduction",
+      "status": "NOT RUN",
+      "detail": "Simulated ST7123 part only creates reports after host-injected contacts and has no idle scan/ghost model; firmware version register returns 3 (ST7123), not ST7121 FW 01"
+    },
+    {
+      "id": "hardware-validation",
+      "status": "NOT RUN",
+      "detail": "No physical Tab5 ST7121 FW 01 attached; author hardware data not re-verified"
+    },
+    {
+      "id": "m5unified-path",
+      "status": "NOT RUN",
+      "detail": "Probe calls M5GFX getTouchRaw directly; M5Unified 0.2.20 keyboard program path not run"
+    }
+  ],
+  "evidence": [
+    "evidence/build-info-0.2.30.txt",
+    "evidence/build-info-0.3.3.txt",
+    "evidence/serial-0.2.30.txt",
+    "evidence/serial-0.3.3.txt",
+    "code/tab5_touch_probe.ino",
+    "code/run_probe486.py"
+  ],
+  "notes": [
+    "Author's interval table appears to use the single 74-byte read; the later bullet saying small-program getTouch() returned no point at 7-25 ms is ambiguous about which read path it used; reply asks for clarification.",
+    "Reported ghost shape (x=0/719, y around 650, area 32, intensity 13-20) matches #418 rail frames (x=0/719, y around 630, area 32, intensity 13).",
+    "Record published before the GitHub reply; the public commit permalink is cited in the reply."
+  ]
+}
