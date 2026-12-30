@@ -20,7 +20,7 @@
   - 代码位置：`Panel_PV61522.inl:167-205`（`fs_finish`/`fs_process_row` 的
     `partial`/`has_next` 路径）。
 - 次要项 1 成立：`Panel_PV61522.hpp:12-16` 未提及透明像素行回退
-  （`Panel_PV61522.inl:283-286`）与 PSRAM 分配失败回退（`Panel_PV61522.inl:79-85`）。
+  （`Panel_PV61522.inl:282-294`）与 PSRAM 分配失败回退（`Panel_PV61522.inl:81-87`）。
 - 次要项 2 成立：声明宽度 40 的流在 `fs_col()==0` 时接 `writePixels()` 宽 48，
   最后 16/16 px 回退最近色；对照宽 40 为 6/16，`writeImage()` 宽 48 重开流为 10/16。
   代码位置：`Panel_PV61522.inl:438-446`，对比 `writeImage()` 的
