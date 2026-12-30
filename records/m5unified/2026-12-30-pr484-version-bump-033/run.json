@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-30",
+  "kind": "pr_review",
+  "overall_status": "PASS",
+  "title": "M5Unified #484: bump version to 0.3.3 (requires M5GFX 0.3.3)",
+  "source": {
+    "repository": "m5stack/M5Unified",
+    "pull_request": "https://github.com/m5stack/M5Unified/pull/484",
+    "base_commit": "a4d4ee377201b3787f610c75c49c1ce00b33f9ee",
+    "head_commit": "44d475d2a2e6c88e4dc70105dc2031e20f5420a6"
+  },
+  "hardware": {
+    "status": "NOT RUN",
+    "reason": "The diff changes only version fields; there is no runtime behavior to observe on hardware."
+  },
+  "firmware": {},
+  "execution": {
+    "environment": "macOS arm64; arduino-cli 1.6.0; Arduino-ESP32 3.3.13 esp32/esp32p4; M5GFX 0.3.2 tag 7b6f7d1 and M5GFX PR #484 head 30f6446; temporary clones; no upstream writes",
+    "commands": [
+      "git rev-list --count origin/develop..pr484; git rev-list --count pr484..origin/develop",
+      "git diff --stat origin/develop..pr484",
+      "version consistency check over library.json, library.properties, idf_component.yml and src/gitTagVersion.h; grep for residual 0.3.2",
+      "arduino-cli compile --fqbn esp32:esp32:esp32 --warnings all --library <M5Unified> --library <M5GFX> sketch/pr484",
+      "arduino-cli compile --fqbn esp32:esp32:esp32p4 --warnings all --library <M5Unified> --library <M5GFX> sketch/pr484",
+      "arduino-cli compile --fqbn <esp32|esp32p4> --library <M5Unified> --library <M5GFX> M5Unified/examples/Test/build_test"
+    ]
+  },
+  "checks": [
+    {
+      "name": "Diff scope against develop",
+      "status": "PASS",
+      "observed": "1 commit ahead and 0 behind develop; 4 files, +7/-7: library.properties, library.json, idf_component.yml, src/gitTagVersion.h."
+    },
+    {
+      "name": "Version field consistency",
+      "status": "PASS",
+      "observed": "M5Unified 0.3.3 in all three manifests; all M5GFX dependencies >=0.3.3; M5UNIFIED_VERSION_MAJOR/MINOR/PATCH = 0/3/3. No residual 0.3.2 references in the repo."
+    },
+    {
+      "name": "Minimal sketch host build at PR head",
+      "status": "PASS",
+      "observed": "esp32 and esp32p4 with Arduino-ESP32 3.3.13, compiled against both M5GFX 0.3.2 and M5GFX 0.3.3 PR head: 4/4 exit 0, 0 warning / error; flash 482782/498762 bytes (M5GFX 0.3.2) and 482858/498814 bytes (M5GFX 0.3.3)."
+    },
+    {
+      "name": "CI build_test example host build at PR head",
+      "status": "PASS",
+      "observed": "examples/Test/build_test compiled for esp32 and esp32p4 against both M5GFX 0.3.2 and M5GFX 0.3.3 PR head: 4/4 exit 0, 0 warning / error."
+    },
+    {
+      "name": "M5GFX 0.3.2 compatibility comparison",
+      "status": "PASS",
+      "observed": "Current M5Unified diff also compiles against released M5GFX 0.3.2 on the tested targets; the >=0.3.3 floor is not a new compile-time symbol requirement in this diff. Runtime pairing with M5GFX 0.3.3 board/panel changes was not tested."
+    },
+    {
+      "name": "CI at head 44d475d",
+      "status": "PASS",
+      "observed": "gh pr checks: 37 checks, all SUCCESS (Arduino build matrix, ESP-IDF build matrix, single translation unit consistency, forward)."
+    },
+    {
+      "name": "M5GFX 0.3.3 release availability",
+      "status": "PARTIAL",
+      "observed": "M5GFX latest release/tag is still 0.3.2; M5GFX 0.3.3 bump PR m5stack/M5GFX#484 is OPEN. Publishing M5Unified 0.3.3 requires M5GFX 0.3.3 released first or in sync."
+    },
+    {
+      "name": "Hardware validation",
+      "status": "NOT RUN",
+      "observed": "No runtime path in the diff."
+    },
+    {
+      "name": "Virtual-device validation",
+      "status": "NOT RUN",
+      "observed": "Not applicable: the diff only changes manifest/header version fields, with no runtime code or generated artifact changes to observe. Live Device Service query returned 45 profiles (44 creatable), so this is not due to a missing device profile."
+    },
+    {
+      "name": "Tag creation and registry ingestion",
+      "status": "NOT RUN",
+      "observed": "No tag was created; Arduino Library Manager and ESP component registry ingestion happen after merge and require M5GFX 0.3.3 availability."
+    }
+  ],
+  "evidence": [
+    "evidence/pr484.diff",
+    "evidence/pr-metadata.json",
+    "evidence/diff-summary.txt",
+    "evidence/version-fields.txt",
+    "evidence/environment.txt",
+    "evidence/minimal-e32-gfx032.log",
+    "evidence/minimal-e32-gfx033.log",
+    "evidence/minimal-p4-gfx032.log",
+    "evidence/minimal-p4-gfx033.log",
+    "evidence/build_test-bt-e32-gfx032.log",
+    "evidence/build_test-bt-e32-gfx033.log",
+    "evidence/build_test-bt-p4-gfx032.log",
+    "evidence/build_test-bt-p4-gfx033.log",
+    "evidence/build-summary.txt",
+    "evidence/ci-checks.json",
+    "evidence/m5gfx-release-state.txt",
+    "evidence/device-service-summary.txt",
+    "code/pr484.ino"
+  ],
+  "notes": [
+    "No blocking issue found; version fields match the previous M5Unified and M5GFX bump pattern.",
+    "Release ordering: M5GFX 0.3.3 is not yet released; merge/publish M5GFX 0.3.3 first or synchronously.",
+    "No close, push, or change to the upstream repository; one English review comment was published."
+  ]
+}

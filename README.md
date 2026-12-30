@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [M5Unified #484 0.3.3 版本号 bump 评审（四处版本字段一致、M5GFX 依赖 >=0.3.3；esp32/esp32p4 对 M5GFX 0.3.2 与 0.3.3 PR head 构建通过；CI 37/37；M5GFX 0.3.3 尚未发布）](records/m5unified/2026-12-30-pr484-version-bump-033/README.md)
 - [M5GFX #483 字体表边界检查与 SPI DMA 描述符对齐修复（虚拟 StickS3 与 ASan 对照确认越界读取；esp32p4/s31 构建与对齐核对；实机与 AXI 运行时 NOT RUN）](records/m5gfx/2026-12-30-pr483-font-bounds-spi-dma-align/README.md)
 - [M5GFX #481 PV61522 单行流垂直误差与宽度检查复核（评论表格逐项复现；自下而上逐行调用 8/8 行重复固定图案；writePixels 宽度不对称确认；virtual-device/hardware NOT RUN）](records/m5gfx/2026-12-30-pr481-pv61522-vertical-error/README.md)
 - [M5GFX #481 PV61522 空窗口与窄后续行修复复核（e91cd1a 已修复两项问题与四个次要项；host 490 checks 通过，virtual-device/hardware NOT RUN）](records/m5gfx/2026-12-30-pr481-pv61522-followup/README.md)
