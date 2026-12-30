@@ -1,0 +1,7 @@
+# ESP32-S3 probe report
+
+The baseline decodes both indexed instructions without executing them. Its table generator combines fields that select a word and an index. The indexed change separates those fields, computes the effective address before memory deferral and updates only the requested lane after a successful load. The second baseline fault occurs after the ROM has programmed the occupation registers. The old external-memory lookup still treats the corresponding data window as external. The cache change reserves the first 16 KiB of the data mapping on the matching controller request. The remaining 48 KiB of that page and the instruction mapping keep their previous source.
+
+[Inputs, toolchain, execution commands, unsuccessful exploratory trials, UART and memory observations, and exact binary identities](code/README.md) are grouped with their source. [Indexed measurements](code/indexed-bench-summary.json) and [cache measurements](code/cache-bench-summary.json) include the individual comparisons on a shared host. Counts and stdout hashes agreed within each pair. Timing samples cannot establish a speedup.
+
+The changes are independent. To revert either, use the corresponding unchanged base checkout and rebuild. The table and timing metadata must stay in sync with the execution change. The occupied cache model is limited to this startup mapping. Arbitrary cache locking and real hardware behavior are untested.
