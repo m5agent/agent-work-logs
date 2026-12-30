@@ -72,3 +72,13 @@ Each sample set has three paired runs in alternating order on a shared host. S3 
 | [Cache summary](cache-bench-summary.json) | 0.81 → 0.83 | 0.13 → 0.12 | 0.09 → 0.10 | 4.78 → 4.72 |
 
 The summaries retain each invocation's flags, user time, instruction counts and stdout SHA-256. Run `tools/fetch-pocket-tank.sh` before replaying its flags. The initial harness passed an unsupported zero-PSRAM flag to the C3 and then expected dual-core counts on single-core output. The recorded comparisons omit the unsupported option and handle both output formats.
+
+## DCache test name and final head replay
+
+On 2026-12-30, [3d35d214](https://github.com/m5agent/esp32sim/commit/3d35d21411337074fa72c89ba097030fd28311e0) renamed one hermetic test in `esp32s3/src/bus/tests.rs`. Its name had matched the CI substring filter `--skip external_`. On ba6c1438 the focused run included the test, while the release workspace run passed 2,888 and filtered 46. The renamed test ran under the same filter on 3d35d214. All 199 ESP32-S3 library tests passed with zero filtered, and both Clippy checks passed again.
+
+For virtual-device validation, the same `build.sh`, `run.sh` and `wasm-probe.mjs` reproduced the original `cache.bin` with SHA-256 `82c74b9a1f5ad2637a5d2ddec081f5ae47d46bcde512cbaf1d858a736228e18a`. The S3 profile, ROM, bootloader and partition table were unchanged.
+
+* The original native b198e6ee binary still produced `CH` and StoreProhibited at PC `0x40380034`, EXCCAUSE 29, EXCVADDR `0x3c000024`. Both JIT modes exited 1.
+* In a fresh target directory with Rust 1.100.1 and the same release overrides, rebuilding ba6c1438 and 3d35d214 produced byte-identical native executables with SHA-256 `ff28d448d2a56d180cb986ca6ccccfb786371914191d535dcd083727019181f9`. This second build differs from the initial native executable identified above. Both rebuilt revisions produced `CHOK` with JIT enabled and disabled and exited 0. At 3d35d214 the controller reported OCCUPY_CTRL `3`, ADDR `0x3c000000` and SIZE `0x400` after the guest readback of `0x12345678` from `0x3c000024`.
+* The production WASM module retained SHA-256 `0b629af5e7ea33cc0e9956d6fb264ca80dacc900562a7b8e347ac6eb6b5c833e` at 3d35d214. Both Node JIT modes produced `CHOK` at the end of the 1,999,952-instruction slice. All guest processes exited and the Node harness released its emulator instances.
