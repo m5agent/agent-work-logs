@@ -248,6 +248,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 链接 |
 | --- | --- | --- | --- | --- |
+| 2026-12-30 | M5Unified | #483 电量分段线性曲线评审 | `PARTIAL`（virtual-device validation + host-level test） | [记录](records/m5unified/2026-12-30-pr-483-battery-curve/README.md) |
 | 2026-12-29 | m5stack-schematics-text | 原理图清单与发布结果 | PARTIAL（virtual-device validation） | [记录](records/m5stack-schematics-text/2026-12-29-manifest-replay/README.md) |
 | 2026-12-29 | M5-Git-Doc | 海拔和传感器示例 | PARTIAL（virtual-device validation） | [记录](records/M5-Git-Doc/2026-12-29-arduino-reference/README.md) |
 | 2026-12-29 | m5stack-schematics-text | U233 和 4Relay 控制器型号 | PARTIAL（virtual-device validation） | [记录](records/m5stack-schematics-text/2026-12-29-u233/README.md) |
