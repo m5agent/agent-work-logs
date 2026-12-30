@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-30",
+  "kind": "pr_review",
+  "overall_status": "PASS",
+  "title": "m5stack/skills #1: add WebBurner publish skill with CLI-first API flow",
+  "source": {
+    "repository": "m5stack/skills",
+    "pull_request": "https://github.com/m5stack/skills/pull/1",
+    "base_commit": "668e8092b08b049d6aa448823fc13f9d9dce5a30",
+    "head_commit": "8233b44281e54cfe78c20fb26c1e299ac0ddd48a"
+  },
+  "hardware": {
+    "status": "NOT RUN",
+    "reason": "The PR only adds an agent skill, documentation and a Python CLI; there is no device runtime path to observe."
+  },
+  "firmware": {},
+  "execution": {
+    "environment": "macOS arm64; Python 3.9.6; temporary venv with requests 2.32.5 and keyring 25.7.0; temporary clone; no upstream writes",
+    "commands": [
+      "python3 scripts/validate.py",
+      "python3 scripts/webburner.py check <manifest>",
+      "python3 scripts/webburner.py new-version <manifest>",
+      "python3 scripts/webburner.py check <manifest> --action update",
+      "python3 scripts/webburner.py login </dev/null",
+      "WEBBURNER_ORIGIN=... python3 scripts/webburner.py devices",
+      "curl -sS -H 'Accept: application/json' https://burner.m5stack.com/api/v1/devices",
+      "python3 test_confirm_flow.py"
+    ]
+  },
+  "checks": [
+    {
+      "name": "Skill standard validation",
+      "status": "PASS",
+      "observed": "python3 scripts/validate.py -> OK: 6 skills (exit 0); name/dir match, MIT LICENSE present, English description 450 chars, both READMEs updated, internal links valid."
+    },
+    {
+      "name": "CI at head 8233b44",
+      "status": "PASS",
+      "observed": "Two validate workflow runs on head both SUCCESS."
+    },
+    {
+      "name": "Offline CLI manifest checks",
+      "status": "PASS",
+      "observed": "Placeholder IDs rejected; valid manifest preview passes; filename/version mismatch rejected; new-version and project/version update previews behave as documented; update without firmwareId rejected."
+    },
+    {
+      "name": "Origin and login guards",
+      "status": "PASS",
+      "observed": "Non-HTTPS and path-bearing origins rejected; with requests/keyring installed login refuses non-interactive stdin; upload preview without login stops with 'Run login in a local terminal first'."
+    },
+    {
+      "name": "Production unsigned API probe",
+      "status": "PASS",
+      "observed": "Unauthenticated GET https://burner.m5stack.com/api/v1/devices returns HTTP 403 with msg 请求签名无效 and errorCode REQUEST_SIGNATURE_INVALID, matching PR description and references/api-scope.md."
+    },
+    {
+      "name": "Confirm digest and role gate (mocked host harness)",
+      "status": "PASS",
+      "observed": "Preview emits 64-char confirmation without POST; wrong confirmation rejected with no POST; correct confirmation sends multipart POST to /firmwares; roleKey != developer or userId == 1 blocks writes."
+    },
+    {
+      "name": "Authenticated end-to-end (login/whoami/list/status/upload/update)",
+      "status": "NOT RUN",
+      "observed": "Production rejects unsigned requests with 403 REQUEST_SIGNATURE_INVALID; requires an ordinary developer account and an interactive local terminal. Marked unchecked in the PR test plan."
+    },
+    {
+      "name": "Hardware validation",
+      "status": "NOT RUN",
+      "observed": "Not applicable: PR adds only skill documents and a host CLI, no firmware or device runtime path."
+    },
+    {
+      "name": "Virtual-device validation",
+      "status": "NOT RUN",
+      "observed": "Not applicable: no firmware image or emulator path; not due to a missing device profile."
+    }
+  ],
+  "evidence": [
+    "evidence/pr1.diff",
+    "evidence/pr-metadata.json",
+    "evidence/diff-summary.txt",
+    "evidence/validate.log",
+    "evidence/cli-local-tests.log",
+    "evidence/mocked-api-flow.log",
+    "evidence/live-devices-403.txt",
+    "evidence/ci-checks.json",
+    "evidence/environment.txt",
+    "code/test_confirm_flow.py"
+  ],
+  "notes": [
+    "No blocking issue found. Two minor non-blocking notes: login TTY guard runs after keyring vault initialization, and TESTING.md retains internal trial wording plus a nonexistent old skill name.",
+    "No merge, close, push or write to the upstream repository; one English review comment was published."
+  ]
+}

@@ -1,0 +1,44 @@
+== validator ==
+OK: 6 skills
+exit=0
+== example manifest placeholder ==
+{"ok": false, "error": "Expected a positive numeric ID"}
+exit=1
+== valid manifest check ==
+{"ok": true, "result": {"localOnly": true, "preview": {"action": "upload", "firmwareId": null, "versionId": null, "fields": {"firmwareName": "Demo", "versionName": "v1.2", "categoryIds": "1", "deviceIds": "2", "visibility": "PRIVATE"}, "files": {"binFile": {"name": "v1.2.bin", "bytes": 3, "sha256": "c73f954a0dcd410afe8d2117ec8a4bef49cf677c60045a5f21acfa2a756ff7d5"}, "coverFile": {"name": "cover.png", "bytes": 3, "sha256": "796120837694d3f3f29259cfeb25091698c2a0aa87873658d840b4993ee889b3"}}, "warnings": []}}}
+exit=0
+== version mismatch ==
+{"ok": false, "error": "Version mismatch: filename 1.2 vs manifest v9.9"}
+exit=1
+== new-version preview ==
+{"ok": true, "result": {"localOnly": true, "preview": {"action": "new-version", "firmwareId": "123", "versionId": null, "fields": {"versionName": "v1.2"}, "files": {"binFile": {"name": "v1.2.bin", "bytes": 3, "sha256": "c73f954a0dcd410afe8d2117ec8a4bef49cf677c60045a5f21acfa2a756ff7d5"}}, "warnings": ["No cover supplied; review cover requirements before publishing"], "manual": "Select the existing project in WebBurner; API project matching is undocumented."}}}
+exit=0
+== update project check ==
+{"ok": true, "result": {"localOnly": true, "preview": {"action": "update", "firmwareId": "123", "versionId": null, "fields": {"firmwareDescription": "x"}, "files": {}, "warnings": []}}}
+exit=0
+== update version check ==
+{"ok": true, "result": {"localOnly": true, "preview": {"action": "update", "firmwareId": "123", "versionId": "456", "fields": {"versionDescription": "y"}, "files": {}, "warnings": []}}}
+exit=0
+== update without id ==
+{"ok": false, "error": "Expected a positive numeric ID"}
+exit=1
+== non-HTTPS origin rejected ==
+{"ok": false, "error": "Set WEBBURNER_ORIGIN to a trusted HTTPS API origin without a path"}
+exit=1
+== HTTPS origin with path rejected ==
+{"ok": false, "error": "Set WEBBURNER_ORIGIN to a trusted HTTPS API origin without a path"}
+exit=1
+== login non-interactive (deps installed) ==
+{"ok": false, "error": "Run login yourself in a local interactive terminal"}
+exit=1
+== login non-interactive (no keyring installed) ==
+{"ok": false, "error": "Install keyring for authenticated operations"}
+exit=1
+== upload preview without login (deps installed) ==
+{"ok": false, "error": "Run login in a local terminal first"}
+exit=1
+== devices against production ==
+<venv>/lib/python3.9/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020
+  warnings.warn(
+{"ok": false, "error": "HTTP 403 \u8bf7\u6c42\u7b7e\u540d\u65e0\u6548 REQUEST_SIGNATURE_INVALID requestId=e00e5b266caf40fb923e8cea685d0ba9; verify platform state and client support"}
+exit=1
