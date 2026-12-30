@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [M5PaperColor-UserDemo #2 PaperColor Max 支持评审（C151 虚拟启动/首启画面通过；C164 SPA06 c31 系数解析错误，C164 运行时与实机 NOT RUN）](records/m5stack-github/2026-12-30-papercolor-userdemo-pr-2/README.md)
 - [esp32sim Three-stage upstream sync and AtomS3R-CAM regression（PASS，virtual-device validation）](records/esp32sim/2026-12-30-upstream-sync/README.md)
 - [esp32sim S3 indexed vector words and cache-backed heap（PASS，virtual-device validation）](records/esp32sim/2026-12-30-s3-upstream-probes/README.md)
 - [M5Unified #484 0.3.3 版本号 bump 评审（四处版本字段一致、M5GFX 依赖 >=0.3.3；esp32/esp32p4 对 M5GFX 0.3.2 与 0.3.3 PR head 构建通过；CI 37/37；M5GFX 0.3.3 尚未发布）](records/m5unified/2026-12-30-pr484-version-bump-033/README.md)

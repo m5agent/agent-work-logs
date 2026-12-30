@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-30",
+  "kind": "pr_review",
+  "overall_status": "PARTIAL",
+  "title": "M5PaperColor-UserDemo PR #2 PaperColor Max support review",
+  "source": {
+    "issue": "",
+    "pull_request": "https://github.com/m5stack/M5PaperColor-UserDemo/pull/2",
+    "repository": "m5stack/M5PaperColor-UserDemo",
+    "base_commit": "884a7b7ebe1d5f1ca55c0dc4864f7708636677ea",
+    "head_commit": "3cb30759fd14483873614080c6c949e90d691b2b"
+  },
+  "hardware": {},
+  "firmware": {
+    "device_id": "papercolor",
+    "app_bin_sha256": "5464202f992a6ead6db383a13c0f147bb314957a54f95a379571d5e7c6b4428b",
+    "merged_bin_sha256": "fa66ca5c0d726bb48f4bd91163d6469cd9a95152f504f258ff172b15c25f860a",
+    "merged_bin_size": 16777216,
+    "normalized_firmware_id": "fa66ca5c0d726bb48f4bd91163d6469cd9a95152f504f258ff172b15c25f860a",
+    "build_idf_version": "v5.5.5"
+  },
+  "execution": {
+    "environment": "macOS host; ESP-IDF v5.5.5; local Device Service papercolor profile (esp32sim board m5stack-papercolor, 400x600, 8 MiB PSRAM, 16 MiB Flash)",
+    "task_id": "",
+    "session_id": "7924206db7c64159a41e199bd3c9f8e5"
+  },
+  "checks": [
+    {
+      "name": "Firmware build (ESP-IDF v5.5.5)",
+      "status": "PASS",
+      "detail": "idf.py set-target esp32s3 && idf.py build exit 0; app 0x39fe40 bytes (3,800,640 B), 64% free in 0x9f0000 app partition"
+    },
+    {
+      "name": "Virtual PaperColor C151 boot and first-boot guide display",
+      "status": "PASS",
+      "detail": "board_M5PaperColor autodetected; display logical 600x400 rot=3; settings rot=1; first boot guide result 1 and Refresh complete; 400x600 frame captured"
+    },
+    {
+      "name": "Host helper checks",
+      "status": "PASS",
+      "detail": "C++11 harness passed calendar rollover/wake anchor/rotation/max_gesture single-click checks"
+    },
+    {
+      "name": "SPA06 c31 coefficient decoding",
+      "status": "FAIL",
+      "detail": "main/hal/hal.cpp:190 decodes c31 as ((b[18] & 0x0F) << 8) | b[19]; datasheet/M5Unit-ENV expects ((b[18]) << 4) | (b[19] >> 4); c40 decoding matches"
+    },
+    {
+      "name": "SPA06 measurement wait timing (minor)",
+      "status": "REVIEW",
+      "detail": "max_spa_measure waits wait_ms in polling loop then waits wait_ms again after timeout; about 2x datasheet conversion time on samples whose ready bits stay low"
+    },
+    {
+      "name": "PaperColor Max C164 virtual-device validation",
+      "status": "NOT RUN",
+      "detail": "Live Device Service device list has papercolor C151 profile only; no papercolor-max/C164 profile, PV61522 panel, AHT20/SPA06, SDMMC, or Max PM1 power/RTC model"
+    },
+    {
+      "name": "Physical hardware validation",
+      "status": "NOT RUN",
+      "detail": "Hardware test center overview has 5 nodes (matrix/corep4/sticks3/stopwatch/1 offline) and no PaperColor or PaperColor Max"
+    },
+    {
+      "name": "C151 second-boot web UI/EzData/buttons/sensors/low-power paths",
+      "status": "NOT RUN",
+      "detail": "Virtual flash first boot shows the factory guide and powers off by design; no NVS fixture to skip first-boot state"
+    }
+  ],
+  "evidence": [
+    "evidence/build-summary.md",
+    "evidence/virtual-device-summary.md",
+    "evidence/serial-boot-guide-excerpt.txt",
+    "evidence/virtual-boot-guide-frame.png",
+    "evidence/code-audit.md",
+    "code/host-helper-checks.cpp"
+  ],
+  "notes": [
+    "One source-level defect found in newly added SPA06 c31 coefficient unpacking; suggested one-line fix at main/hal/hal.cpp:190.",
+    "PR stays OPEN; no upstream changes; single English review reply posted after this record is published."
+  ]
+}
