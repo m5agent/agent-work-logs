@@ -66,4 +66,4 @@
 
 ## 已发布回复
 
-- （待发布）
+- <https://github.com/m5stack/M5GFX/pull/483#issuecomment-8209159092>（1 条，英文；PR 保持 OPEN，未 close、未 push、未改他人仓库）
