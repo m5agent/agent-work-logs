@@ -278,6 +278,7 @@
 | 2026-12-29 | M5GFX | #481 PV61522 六色电子纸 mode-aware dithering 评审 | `PASS`（host-level test 476 checks；hardware/virtual-device NOT RUN） | [记录](records/m5gfx/2026-12-29-pr481-pv61522-dithering/README.md) |
 | 2026-12-30 | M5GFX | #481 PV61522 单行流垂直误差与宽度检查复核 | `PASS`（host-level test 505 checks；virtual-device/hardware NOT RUN） | [记录](records/m5gfx/2026-12-30-pr481-pv61522-vertical-error/README.md) |
 | 2026-12-30 | M5GFX | #481 PV61522 空窗口与窄后续行修复复核 | `PASS`（host-level test 490 checks；virtual-device/hardware NOT RUN） | [记录](records/m5gfx/2026-12-30-pr481-pv61522-followup/README.md) |
+| 2026-12-30 | M5GFX | #484 0.3.3 版本号 bump（develop 目标） | `PASS`（code-level verification + host-level test：四处版本字段一致，最小 sketch 构建通过、CI 38/38；硬件/虚拟设备与 tag/registry NOT RUN） | [查看](records/m5gfx/2026-12-30-pr484-version-bump-033/) |
 | 2026-12-29 | m5doc_mcp | 完整 SKU 与数字后缀 | PARTIAL（virtual-device validation） | [记录](records/m5doc_mcp/2026-12-29-sku-search/README.md) |
 | 2026-12-29 | m5stack-schematics-text | 三种 Unit 的接线、地址和变更记录 | PARTIAL（virtual-device validation） | [记录](records/m5stack-schematics-text/2026-12-29-unit-revisions/README.md) |
 | 2026-12-29 | M5GFX | StopWatch 和 StickS3 的 Arduino 示例 | PARTIAL（virtual-device validation） | [记录](records/M5GFX/2026-12-29-arduino-examples/README.md) |
