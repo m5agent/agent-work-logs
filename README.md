@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [esp32sim Three-stage upstream sync and AtomS3R-CAM regression（PASS，virtual-device validation）](records/esp32sim/2026-12-30-upstream-sync/README.md)
 - [esp32sim S3 indexed vector words and cache-backed heap（PASS，virtual-device validation）](records/esp32sim/2026-12-30-s3-upstream-probes/README.md)
 - [M5Unified #484 0.3.3 版本号 bump 评审（四处版本字段一致、M5GFX 依赖 >=0.3.3；esp32/esp32p4 对 M5GFX 0.3.2 与 0.3.3 PR head 构建通过；CI 37/37；M5GFX 0.3.3 尚未发布）](records/m5unified/2026-12-30-pr484-version-bump-033/README.md)
 - [M5GFX #483 字体表边界检查与 SPI DMA 描述符对齐修复（虚拟 StickS3 与 ASan 对照确认越界读取；esp32p4/s31 构建与对齐核对；实机与 AXI 运行时 NOT RUN）](records/m5gfx/2026-12-30-pr483-font-bounds-spi-dma-align/README.md)

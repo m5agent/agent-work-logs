@@ -75,7 +75,7 @@ The summaries retain each invocation's flags, user time, instruction counts and 
 
 ## DCache test name and final head replay
 
-On 2026-12-30, [3d35d214](https://github.com/m5agent/esp32sim/commit/3d35d21411337074fa72c89ba097030fd28311e0) renamed one hermetic test in `esp32s3/src/bus/tests.rs`. Its name had matched the CI substring filter `--skip external_`. On ba6c1438 the focused run included the test, while the release workspace run passed 2,888 and filtered 46. The renamed test ran under the same filter on 3d35d214. All 199 ESP32-S3 library tests passed with zero filtered, and both Clippy checks passed again.
+On 2026-12-30, [3d35d214](https://github.com/m5agent/esp32sim/commit/3d35d21411337074fa72c89ba097030fd28311e0) renamed one hermetic test in `esp32s3/src/bus/tests.rs`. Its name had matched the CI substring filter `--skip external_`. On ba6c1438 the focused run included the test, while the release workspace run passed 2,888 and filtered 46. The renamed test ran under the same filter on 3d35d214. All 199 ESP32-S3 library tests passed with zero filtered, and both Clippy checks passed again. The full workspace rerun on 3d35d214 passed 2,889 tests with 45 filtered, including all 55 selected golden tests.
 
 For virtual-device validation, the same `build.sh`, `run.sh` and `wasm-probe.mjs` reproduced the original `cache.bin` with SHA-256 `82c74b9a1f5ad2637a5d2ddec081f5ae47d46bcde512cbaf1d858a736228e18a`. The S3 profile, ROM, bootloader and partition table were unchanged.
 

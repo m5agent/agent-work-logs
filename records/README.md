@@ -18,6 +18,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
+| 2026-12-30 | esp32sim | Three-stage upstream sync and AtomS3R-CAM regression | `PASS`（virtual-device validation） | [记录](esp32sim/2026-12-30-upstream-sync/README.md) |
 | 2026-12-30 | esp32sim | S3 indexed vector words and cache-backed heap | `PASS`（virtual-device validation） | [记录](esp32sim/2026-12-30-s3-upstream-probes/README.md) |
 | 2026-12-30 | M5GFX | #481 PV61522 单行流垂直误差与宽度检查复核 | `PASS`（host-level test 505 checks；virtual-device/hardware NOT RUN） | [记录](m5gfx/2026-12-30-pr481-pv61522-vertical-error/README.md) |
 | 2026-12-30 | M5GFX | #481 PV61522 空窗口与窄后续行修复复核 | `PASS`（host-level test 490 checks；virtual-device/hardware NOT RUN） | [记录](m5gfx/2026-12-30-pr481-pv61522-followup/README.md) |
