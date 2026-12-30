@@ -119,3 +119,8 @@ release/tag 发布前，Arduino Library Manager 与 ESP 组件 registry 上无�
 - head：<https://github.com/m5stack/M5Unified/commit/44d475d2a2e6c88e4dc70105dc2031e20f5420a6>
 - M5GFX 0.3.3 bump PR：<https://github.com/m5stack/M5GFX/pull/484>
 - 上一轮 0.3.1 bump：<https://github.com/m5stack/M5Unified/pull/459>
+
+## 已发布回复
+
+- <https://github.com/m5stack/M5Unified/pull/484#issuecomment-8212404869>
+  （1 条英文评审评论；引用本记录公开 commit `d623655818e5119a3231f3ff9d12cf7b58c780aa`）

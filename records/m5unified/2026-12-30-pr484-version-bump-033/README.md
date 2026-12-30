@@ -65,4 +65,9 @@
   这些发生在合并/发布之后，且需等待 M5GFX 0.3.3 发布。
 - 本地只构建了 Arduino-ESP32 3.3.13；其余版本由 PR CI 覆盖。
 - M5Unified 0.3.3 与 M5GFX 0.3.3 板级/面板改动的运行时配对未测试。
-- 评审时尚未发布回复；发布后补充回复链接。
+- 评审回复已发布（见下方链接）；PR 仍 OPEN，未 close、未 push、未改他人仓库。
+
+## 已发布回复
+
+- <https://github.com/m5stack/M5Unified/pull/484#issuecomment-8212404869>
+  （1 条，英文；PR 仍 OPEN，未 close、未 push、未改他人仓库）
