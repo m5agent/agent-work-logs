@@ -63,3 +63,8 @@
   走 `Panel_ED2208`，不能执行本 PR 的 `Panel_PV61522` 路径。
 - 真实颜色准确度与主观观感：`NOT RUN`；host harness 只比较 wire code 与状态机行为。
 - PR CI：37/37 项 `SUCCESS`（`evidence/pr-checks.txt`）。
+
+## 已发布回复
+
+- <https://github.com/m5stack/M5GFX/pull/481#issuecomment-8206709934>
+  （1 条，英文；PR 保持 OPEN，未 close、未 push、未改他人仓库）

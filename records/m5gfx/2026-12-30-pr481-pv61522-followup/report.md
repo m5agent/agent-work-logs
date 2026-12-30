@@ -88,3 +88,7 @@ e91cd1a fix(panel): handle empty windows and incomplete scanlines on PV61522
 - 只读复核：未修改上游仓库、未 close PR、未 push 上游分支。
 - 行为面：窄尾行现在按实际宽度扩散，与整图/连续流的尾部结果可能不同于旧实现的“最近色”
   回退；这是针对评审意见的预期修复，已有 host 对照覆盖。
+
+## 已发布回复
+
+- <https://github.com/m5stack/M5GFX/pull/481#issuecomment-8206709934>
