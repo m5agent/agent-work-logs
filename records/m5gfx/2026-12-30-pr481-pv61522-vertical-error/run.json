@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-30",
+  "kind": "pr_review",
+  "overall_status": "PASS",
+  "title": "M5GFX #481: PV61522 single-row vertical error and writePixels width symmetry review",
+  "source": {
+    "repository": "m5stack/M5GFX",
+    "pull_request": "https://github.com/m5stack/M5GFX/pull/481",
+    "review_comment": "https://github.com/m5stack/M5GFX/pull/481#issuecomment-8207627520",
+    "head_commit": "e91cd1a976bad2e4b753e6cda471d1d22c25e2ca",
+    "state_at_run": "OPEN"
+  },
+  "hardware": {
+    "status": "NOT RUN",
+    "reason": "No physical M5PaperColorMax / PV61522 panel available; author hardware claim not re-run."
+  },
+  "firmware": {
+    "targets": ["esp32s3"],
+    "panel": "Panel_PV61522 (1200x1600, board_M5PaperColorMax)",
+    "build_checks": {
+      "host_harness_compile": "PASS",
+      "upstream_ci": "PASS: 37/37"
+    }
+  },
+  "execution": {
+    "environment": "macOS arm64; Apple clang 21.0.0 g++ -std=c++11 -O2 host harness",
+    "virtual_device": "NOT RUN: 45 live profiles, no papercolor-max/PV61522/1200x1600 profile; papercolor is 400x600 E Ink Spectra 6 via Panel_ED2208"
+  },
+  "checks": [
+    {
+      "id": "full-host-harness",
+      "status": "PASS",
+      "detail": "e91cd1a panel and dither sources with stubs: 505 checks, 0 failures (490 previous + 15 new)."
+    },
+    {
+      "id": "single-row-vertical-error",
+      "status": "PASS",
+      "detail": "48 px gray strips reproduce reviewer table exactly for gray 64/128/192 and quality/fast/text; bottom-up per-row writeImage calls give identical code counts for all 8 rows (8/8) in all three modes."
+    },
+    {
+      "id": "hpp-comment-fallbacks",
+      "status": "PASS",
+      "detail": "Panel_PV61522.hpp:12-16 omits transparent-row fallback (inl:283-286) and PSRAM allocation-failure fallback (inl:79-85)."
+    },
+    {
+      "id": "writePixels-width-symmetry",
+      "status": "PASS",
+      "detail": "Declared width 40 stream at fs_col()==0 followed by writePixels window fw=48: last 16/16 px nearest; fw=40 control 6/16; writeImage width 48 fresh stream 10/16."
+    },
+    {
+      "id": "virtual-device-validation",
+      "status": "NOT RUN",
+      "detail": "45 live profiles have no papercolor-max/PV61522/1200x1600 profile; papercolor is 400x600 via Panel_ED2208."
+    },
+    {
+      "id": "hardware-validation",
+      "status": "NOT RUN",
+      "detail": "No physical M5PaperColorMax/PV61522 device; optical output and waveforms unverified."
+    },
+    {
+      "id": "upstream-ci",
+      "status": "PASS",
+      "detail": "37/37 checks pass on e91cd1a."
+    }
+  ],
+  "evidence": [
+    "evidence/reviewer-comment-8207627520.json",
+    "evidence/host-all.txt",
+    "evidence/host-stream.txt",
+    "evidence/host-width.txt",
+    "evidence/pr-checks.txt",
+    "evidence/device-profiles-summary.txt"
+  ],
+  "notes": [
+    "Read-only review: PR left OPEN, no upstream code pushed or modified.",
+    "Host harness compiles actual commit panel and dither sources with minimal stubs; not virtual-device validation.",
+    "Recommendation: handle moderate single-row issue in #481 if bounded, or document limitation and follow up; two minor items can land in #481."
+  ]
+}
