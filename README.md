@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [m5stack-esp-emulator GitHub Pages 更新至 esp32sim ae609f38 并回读线上工作台（PARTIAL，virtual-device validation）](records/m5stack-esp-emulator/2026-12-30-pages-upstream-sync/README.md)
 - [M5GFX #486 Tab5 ST7121 鬼点与轮询间隔核对（当前驱动仍三次读取、无过滤/去抖、丢弃 intensity；虚拟 Tab5 空闲 4-20 ms 0 帧但模型无鬼点源；实机与鬼点复现 NOT RUN）](records/m5gfx/2026-12-30-issue486-tab5-poll-interval/README.md)
 - [m5stack/skills #1 WebBurner 发布 skill 评审（规范检查与离线 CLI/门禁测试通过；生产未签名 API 403 已确认，认证写入端到端 NOT RUN）](records/m5stack-skills/2026-12-30-pr1-webburner-publish-skill-review/README.md)
 - [m5stack/esphome #18 Unit 8Encoder RGB 灯平台评审（虚拟 CoreS3 验证 9 路 RGB 映射、字节序、亮度/关灯回读；无阻塞问题）](records/m5stack-github/2026-12-30-esphome-pr-18-m5stack-8encoder-rgb-light/README.md)
