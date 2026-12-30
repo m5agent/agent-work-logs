@@ -50,7 +50,8 @@ head 的 CI 38/38 全部通过。
 
 ## 已发布回复
 
-- 待发布
+- <https://github.com/m5stack/M5GFX/pull/484#issuecomment-8212329755>
+  （1 条，英文；PR 仍 OPEN，未 close、未 push、未改他人仓库）
 
 ## 未覆盖项
 
