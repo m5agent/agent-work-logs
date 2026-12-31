@@ -1,0 +1,147 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-31",
+  "kind": "firmware_review_attribution",
+  "overall_status": "REVIEW",
+  "title": "KeyCmd 1.0.0（Cardputer-Adv）模拟器启动失败归因",
+  "source": {
+    "issue": "",
+    "pull_request": "",
+    "repository": "m5agent/m5stack-esp-emulator",
+    "base_commit": "ae609f38055f7944609a2bb8a48d1eac38beb343"
+  },
+  "hardware": {},
+  "firmware": {
+    "name": "KeyCmd",
+    "version": "1.0.0",
+    "m5burner_version_id": "2138449841554145282",
+    "file_name": "KeyCmd-v1.0.0-factory.bin",
+    "bytes": 1839584,
+    "sha256": "3114422a79758c4bdc787d6c841a6ad3ddec604c8040973cc58ccc9e1191130c",
+    "device_id": "cardputer-adv",
+    "device_code": "CARDPUTER_ADV",
+    "sku": "K132-Adv",
+    "runtime": "esp32sim",
+    "runtime_commit": "ae609f38055f7944609a2bb8a48d1eac38beb343",
+    "runtime_binary_sha256": "9aa658c4290cd04fd1d4727dd1cf9cdeda9238be757381771f12f415e6d0c12f",
+    "rom_sha256": "c0ce0f338d1de1bdc6efbef1591779a2a42c1ab7d759d3c6ae8ae63a7dd34cfd",
+    "composed_image_sha256": "6849a2375e2a69c7446ff55c1bad5268f9d8c57b91dfed5dbe0d763df9a23b3c"
+  },
+  "execution": {
+    "environment": "macOS arm64; read-only attribution of an existing firmware-review job; Device Service esp32sim (cardputer-adv)",
+    "task_id": "job-a6cc64201bfb",
+    "session_id_sha256": "c739d64e496498c4231f82df7c12ef97c516d74f3a446bf89cf5d1e37d9a06bd",
+    "review_lane": "SIM_PARTIAL",
+    "review_status": "manual_review",
+    "error_code": "E_SIM_GUEST_HEALTH_UNVERIFIED",
+    "observation_seconds": 74.61084287499989,
+    "review_service_commit": "ee2d788"
+  },
+  "checks": [
+    {
+      "name": "firmware_identity",
+      "level": "artifact",
+      "status": "PASS",
+      "detail": "1839584 bytes and SHA-256 3114422a… match the declared artifact"
+    },
+    {
+      "name": "image_and_partition_parse",
+      "level": "artifact",
+      "status": "PASS",
+      "detail": "8 MiB normalized image; bootloader, partition table and factory app valid (arduino-lib-builder / IDF v6.1.1-dirty); partitions end at 7405568 B"
+    },
+    {
+      "name": "virtual_flash",
+      "level": "transport",
+      "status": "PASS",
+      "detail": "direct complete flash image; flash diff changed_bytes=0; flash SHA-256 5b8ddc19…"
+    },
+    {
+      "name": "emulator_host_health",
+      "level": "device_response",
+      "status": "PASS",
+      "detail": "esp32sim runtime running; stderr only normal virtual AP/network/ROM/SD/pcap lines plus faithful DEEPSLEEP reset record; no assertion or illegal instruction; no QOM device add/remove"
+    },
+    {
+      "name": "guest_crash_and_reset",
+      "level": "device_response",
+      "status": "PASS",
+      "detail": "crash diagnostics panic_count=0, repeated_resets=false, core_dump not_observed, backend_illegal_instruction=false; reset is firmware-initiated DEEPSLEEP wake (reset reason 0x5)"
+    },
+    {
+      "name": "virtual_observation",
+      "level": "device_response",
+      "status": "PASS",
+      "detail": "74.61 s observation (required 60 s), 2 running samples, final session running"
+    },
+    {
+      "name": "boot_and_ui",
+      "level": "visual_or_physical",
+      "status": "PASS",
+      "detail": "ready=true via frame_nonblank; 240x135 frame with 32400 nonblack pixels; UI shows KeyMod scan screen"
+    },
+    {
+      "name": "guest_progress_and_app_liveness",
+      "level": "device_response",
+      "status": "PASS",
+      "detail": "core 0/1 retired counters and virtual_time_ns advance monotonically; app_liveness PASS with fresh_frame_source_responded; QOM soc instructions 106070396 -> 976851238"
+    },
+    {
+      "name": "firmware_deep_sleep_reset",
+      "level": "device_response",
+      "status": "PASS",
+      "detail": "serial logs firmware-initiated sleep then rst:0x5 (DSLEEP); runtime stderr records chip reset at t=87.498s cause 0x5 (DEEPSLEEP) — expected firmware behavior, not an emulator fault"
+    },
+    {
+      "name": "guest_health_gate",
+      "level": "review",
+      "status": "FAIL",
+      "detail": "progress_receipt returns guest_reset_after_observation_started when reset_count/last_reset_reason changes between samples (service/guest_evidence.py:95-145; service/app.py:6695-6696), without distinguishing deliberate DEEPSLEEP wake from a crash/watchdog reset"
+    },
+    {
+      "name": "failure_attribution_lists",
+      "level": "review",
+      "status": "PASS",
+      "detail": "emulator_or_transport, firmware, unknown and evidence_collection lists are all empty"
+    },
+    {
+      "name": "duplicate_issue_check",
+      "level": "review",
+      "status": "PASS",
+      "detail": "searched guest_reset_after_observation_started, deep sleep reset guest health, cardputer-adv deep sleep; no matching issue"
+    },
+    {
+      "name": "physical_hardware_and_peripherals",
+      "level": "visual_or_physical",
+      "status": "NOT RUN",
+      "detail": "real Cardputer-Adv and Openterface KeyMod BLE/HID/WiFi/SSH behavior not exercised"
+    },
+    {
+      "name": "emulator_fix_and_regression",
+      "level": "delivery",
+      "status": "NOT RUN",
+      "detail": "no emulator code changed, nothing pushed to the emulator repository, no issue created or closed"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "evidence/summary.json",
+      "note": "derived summary; host paths, worker/lease IDs and endpoints removed"
+    },
+    {
+      "path": "evidence/serial-redacted.log",
+      "note": "full serial log, LAN/private/loopback IP addresses replaced"
+    }
+  ],
+  "notes": [
+    "Failure is attributed to the review-side guest health gate (progress_receipt treats any reset_count/last_reset_reason change as unverified, including firmware-initiated deep sleep wake), not to emulator/model gaps, QEMU assertion, boot race, image parsing or firmware crash.",
+    "Virtual device booted and stayed running for 74.61 s with sustained instruction progress and app_liveness PASS; firmware deliberately entered deep sleep and woke via DEEPSLEEP reset, which the emulator modeled accurately.",
+    "No emulator issue was created or commented, no emulator code was changed, and nothing was pushed to the emulator repository."
+  ],
+  "delivery": {
+    "new_issue_created": false,
+    "issue_comment": "",
+    "issue_closed": false,
+    "emulator_code_changed": false
+  }
+}
