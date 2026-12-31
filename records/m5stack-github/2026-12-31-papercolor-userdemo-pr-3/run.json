@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-31",
+  "kind": "pr_review",
+  "overall_status": "PARTIAL",
+  "title": "M5PaperColor-UserDemo PR #3 local-mode storage handoff review",
+  "source": {
+    "repository": "m5stack/M5PaperColor-UserDemo",
+    "pull_request": "https://github.com/m5stack/M5PaperColor-UserDemo/pull/3",
+    "author": "thomas-top",
+    "language": "en",
+    "state_at_run": "OPEN, 0 comments, 0 reviews; Formatting Check failed",
+    "base_commit": "b814b0358214c6be7760acc6141dfdd9efd7657c",
+    "head_commit": "3efbc5d86b3cce70bc0eb76eb92900aee8a1c1c9",
+    "changed_files": 9,
+    "additions": 917,
+    "deletions": 125
+  },
+  "hardware": {},
+  "firmware": {
+    "toolchain": "ESP-IDF v5.5.5; idf.py set-target esp32s3 && idf.py build",
+    "device_id": "papercolor",
+    "app_bin_sha256": "cdfd183cad8fc9673de8a87a31352f810ecf1f025f47a2b1725455c2789b82e5",
+    "app_bin_size": 3806704,
+    "bootloader_sha256": "7e8fe358fb26c3bf0a09283a43907caf047e3ab6151b35b9df9aee4b27ca73b1",
+    "merged_bin_sha256": "355aa2e3f70c43bce15113085e4325c6cb11f3b9d7f8abb6e1401b35908bbcf1",
+    "merged_local_nvs_fixture_sha256": "01cea1359040dd554df2f1d3d24f5e09db782c2a2fdae6c2c91dc487cb5a9a48",
+    "merged_bin_size": 16777216,
+    "m5gfx_submodule": "0ef95eeccf50cfc4bd477419a4617abc14f049f0",
+    "m5unified_submodule": "161dff312b44daf9ffc53d2522c5a26a935c63fd"
+  },
+  "execution": {
+    "environment": "macOS host; ESP-IDF v5.5.5; local Device Service papercolor profile (esp32sim board m5stack-papercolor, 400x600 display, 8 MiB PSRAM, 16 MiB Flash, runtime commit ae609f38)",
+    "task_id": "",
+    "session_id": "d0b98978a61b49a39185aab05859c4ea",
+    "session_first_boot_id": "bbd3e1fd10284ca685bcc2f644cdd8cb"
+  },
+  "checks": [
+    {
+      "name": "PR state and language",
+      "status": "PASS",
+      "detail": "OPEN, 0 comments, 0 reviews, author thomas-top (m5stack org member), English PR body."
+    },
+    {
+      "name": "Firmware build (ESP-IDF v5.5.5)",
+      "status": "PASS",
+      "detail": "idf.py set-target esp32s3 && idf.py build exit 0; app 3806704 bytes (0x3a15f0); merged 16 MiB image built."
+    },
+    {
+      "name": "Dependency version pins",
+      "status": "PASS",
+      "detail": "M5GFX and M5Unified submodule commits match upstream 0.3.3 tags; dependencies.lock m5gfx version/hash updated to 0.3.3."
+    },
+    {
+      "name": "CI formatting check",
+      "status": "FAIL",
+      "detail": "Formatting Check (.) fails on main/hal/storage/hal_storage.cpp only; clang-format violations reported at lines 61-75, 225, 274, 282, 306, 368, 650, 822-836, 856, 1117-1122."
+    },
+    {
+      "name": "Code review: lock ordering and handoff",
+      "status": "REVIEW",
+      "detail": "Storage-lock -> album-lock ABBA path removed; album -> storage order consistent; watchdog/deferred mount handoff reviewed; offline build and virtual runtime path exercised."
+    },
+    {
+      "name": "Code review: WRITE10 active flag edge case",
+      "status": "REVIEW",
+      "detail": "s_usb_write10_active can remain set if host detaches/resets before WRITE10/MODE SENSE status completion; drain then times out and refuses APP handoff until reboot/media switch. Suggested clearing on detach/reset or stale-timeout recovery."
+    },
+    {
+      "name": "Virtual PaperColor C151 unmodified boot",
+      "status": "PASS",
+      "detail": "Booted to first-boot guide, display Refresh complete, then firmware intentionally powered off (guest_poweroff); no panic/assert."
+    },
+    {
+      "name": "Virtual PaperColor C151 local mode with NVS fixture",
+      "status": "PASS",
+      "detail": "Started LOCAL mode mode_1, TinyUSB installed, web server 22 routes; QOM SD eject switched SD->SPI flash, scanned 4 photos, button tap displayed /data/imaged001.png (frame sha256 2e19fa2c...); SD reinsert switched back; reset_count=0, no panic/reboot."
+    },
+    {
+      "name": "PaperColor Max / C164 runtime",
+      "status": "NOT RUN",
+      "detail": "Live device list has only classic papercolor profile; no papercolor-max profile or Max SDMMC/PM1/default-album model."
+    },
+    {
+      "name": "Virtual USB MSC host read/write and handoff",
+      "status": "NOT RUN",
+      "detail": "PaperColor esp32sim exposes no virtual USB host MSC packet injection; only TinyUSB driver installation and descriptors observed."
+    },
+    {
+      "name": "SoftAP client HTTP API",
+      "status": "NOT RUN",
+      "detail": "No virtual SoftAP client HTTP path was used for upload/delete/list routes."
+    },
+    {
+      "name": "Physical hardware validation",
+      "status": "NOT RUN",
+      "detail": "No PaperColor hardware available; author's hardware checklist not re-run."
+    }
+  ],
+  "evidence": [
+    "evidence/build-summary.md",
+    "evidence/virtual-device-summary.md",
+    "evidence/serial-excerpt.txt",
+    "evidence/local-photo-frame.png",
+    "evidence/code-review.md"
+  ],
+  "notes": [
+    "CI Formatting Check failure on hal_storage.cpp must be fixed before merge.",
+    "One code-level edge case found: stale s_usb_write10_active after host detach/reset during WRITE10 or MODE SENSE.",
+    "PR stays OPEN; no upstream changes; single English review reply posted after this record is published."
+  ]
+}
