@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-31",
+  "kind": "pr_review",
+  "overall_status": "PARTIAL",
+  "title": "M5GFX #487: Touch_ST7123 INT idle gating, 10 ms polling limit and single-transaction read review",
+  "source": {
+    "repository": "m5stack/M5GFX",
+    "pull_request": "https://github.com/m5stack/M5GFX/pull/487",
+    "author": "ainyan03",
+    "language": "en",
+    "state_at_run": "OPEN, 0 comments, 0 reviews",
+    "base_commit": "376520f80092234328d69692982a8bb42d29b811",
+    "head_commit": "7e0ca26ffbc35161d9fd4aee8108b020cffe243c",
+    "changed_files": 2,
+    "additions": 109,
+    "deletions": 34
+  },
+  "hardware": {
+    "status": "NOT RUN",
+    "reason": "No physical Tab5 or StampP4XHub available; author's hardware measurements not re-verified."
+  },
+  "firmware": {
+    "toolchain": "arduino-cli 1.6.0; Arduino-ESP32 3.3.13; FQBN esp32:esp32:m5stack_tab5",
+    "sketch": "code/pr487_probe.ino",
+    "images": {
+      "base_merged_sha256": "818d64d2bf2482d7388b5637f2cc239589d13b8c0e095e6f5d39bb8afe7527cf",
+      "pr_merged_sha256": "30d30372c554345fb96c231107326ee43e0952172202b6e12950f435f010e539",
+      "merged_size_bytes": 16777216
+    }
+  },
+  "execution": {
+    "environment": "macOS arm64; local Device Service tab5 profile, runtime=esp32sim (runtime commit ae609f38, board m5stack-tab5-auto, ST7123 touch model, 720x1280 display); no physical hardware",
+    "base_idle": {
+      "interval_ms": [4, 11],
+      "duration_ms": 3000,
+      "frames": 0,
+      "call_us_avg": 2213
+    },
+    "pr_idle": {
+      "interval_ms": [4, 11],
+      "duration_ms": 3000,
+      "frames": 0,
+      "call_us_avg": 0
+    },
+    "base_injected": {
+      "tap_center_310_608_11ms": "11 frames (310,608,size=20,id=0), release 308 ms, acknowledged 2/2",
+      "tap_edge_0_650_4ms": "30 frames (0,650,size=20,id=0), release 244 ms, acknowledged 2/2",
+      "hold_edge_0_650_1s_11ms": "91 frames (0,650,size=20,id=0), release 1199 ms"
+    },
+    "pr_injected": {
+      "tap_center_310_608_11ms": "0 frames, 0 points, acknowledged 0/2, ~10 slow reads",
+      "tap_edge_0_650_4ms": "0 frames, 0 points, acknowledged 0/2, ~10 slow reads",
+      "hold_edge_0_650_1s_11ms": "injection arrived after probe window; not counted"
+    },
+    "debug_diagnostic": {
+      "purpose": "Local diagnostic driver copy performs an extra 0x0014 read when the first 0x0010 read yields adv=0x08 with zero coordinates.",
+      "observed": "0x0010 39-byte read: adv=0x08, coords 0; 0x0009=5; 0x0014 7-byte read: 81 36 02 60 14 14 00 (310,608,area=20); subsequent 0x0010 39-byte read returns coordinates."
+    },
+    "simulator_root_cause": "esp32sim Tab5 ST7123 model (runtime ae609f38) only latches the coordinate report when an I2C read starts at register 0x0014; 0x0010 always reads 0x08 and 0x0009 always reads 5, so a single transaction starting at 0x0010 returns status plus stale zero coordinate bytes."
+  },
+  "checks": [
+    {
+      "id": "pr-state",
+      "status": "PASS",
+      "detail": "OPEN, 0 comments, 0 reviews, author ainyan03, English."
+    },
+    {
+      "id": "arduino-build",
+      "status": "PASS",
+      "detail": "Base 376520f8 and PR head 7e0ca26 both build with Arduino-ESP32 3.3.13 for FQBN esp32:esp32:m5stack_tab5."
+    },
+    {
+      "id": "code-review-logic",
+      "status": "REVIEW",
+      "detail": "INT idle gate, 10 ms cache, max_touches caching and single-transaction parsing match the PR description; static_asserts guard struct sizes; no blocking logic defect found."
+    },
+    {
+      "id": "code-review-risk-notes",
+      "status": "REVIEW",
+      "detail": "INT gate assumes active-low INT and affects stampp4xhub (int_pin=2, untested) and any custom pin_int>=0 config; 10 ms limit is unconditional; millis 1 ms granularity plus pre-read timestamp can allow slightly under 10 ms read spacing; failed read clears _last_count and latches release."
+    },
+    {
+      "id": "virtual-base-tab5",
+      "status": "PASS",
+      "detail": "Base build: idle 0 frames, injected taps and 1 s hold return exact coordinates with controller acknowledgement 2/2."
+    },
+    {
+      "id": "virtual-pr-tab5",
+      "status": "FAIL",
+      "detail": "PR build: idle 0 frames and 0-1 us calls, but injected taps return 0 points with controller acknowledged 0/2; caused by simulator model limitation, not established as hardware behavior."
+    },
+    {
+      "id": "simulator-model-root-cause",
+      "status": "PASS",
+      "detail": "Diagnostic extra read starting at 0x0014 returned valid report bytes (81 36 02 60 14 14 00); esp32sim Tab5 ST7123 model only refreshes report buffer when a read starts at 0x0014."
+    },
+    {
+      "id": "ghost-suppression-reproduction",
+      "status": "NOT RUN",
+      "detail": "No physical Tab5; the simulator has no idle-scan/ghost generation model."
+    },
+    {
+      "id": "hardware-validation",
+      "status": "NOT RUN",
+      "detail": "No physical Tab5; author's ST7121 FW 01 / ST7123 FW 03 measurements not re-verified."
+    },
+    {
+      "id": "stampp4xhub-validation",
+      "status": "NOT RUN",
+      "detail": "stampp4xhub also instantiates Touch_ST7123 with int_pin=2; no runtime validation."
+    },
+    {
+      "id": "esp-idf-build-matrix",
+      "status": "NOT RUN",
+      "detail": "Only Arduino-ESP32 3.3.13 was built locally; author reports local ESP-IDF/Arduino matrix passed."
+    }
+  ],
+  "evidence": [
+    "evidence/build-info-base.txt",
+    "evidence/build-info-pr.txt",
+    "evidence/serial-base.txt",
+    "evidence/serial-pr.txt",
+    "evidence/serial-debug-pr.txt",
+    "evidence/inject-summary.txt",
+    "evidence/window-summary-base.txt",
+    "evidence/window-summary-pr.txt",
+    "code/pr487_probe.ino",
+    "code/run_probe487.py"
+  ],
+  "notes": [
+    "PR stays OPEN; no code pushed to upstream and no close action.",
+    "The virtual Tab5 failure is attributed to the esp32sim ST7123 model's 0x0014-start report latch; real hardware reportedly accepts single 74-byte reads starting at 0x0010.",
+    "Ghost suppression under #486 conditions is inferred by the author and not reproduced here."
+  ]
+}

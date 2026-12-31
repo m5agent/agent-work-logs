@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [M5GFX #487 Touch_ST7123 INT 门控、10 ms 限速与单事务读取评审（构建通过；虚拟 Tab5 因模拟器模型只认 0x0014 起始读而得到 0 点，未验证单事务；实机与 StampP4XHub NOT RUN）](records/m5gfx/2026-12-31-pr487-st7123-poll-guard/README.md)
 - [m5stack-esp-emulator GitHub Pages 更新至 esp32sim ae609f38 并回读线上工作台（PARTIAL，virtual-device validation）](records/m5stack-esp-emulator/2026-12-30-pages-upstream-sync/README.md)
 - [M5GFX #486 Tab5 ST7121 鬼点与轮询间隔核对（当前驱动仍三次读取、无过滤/去抖、丢弃 intensity；虚拟 Tab5 空闲 4-20 ms 0 帧但模型无鬼点源；实机与鬼点复现 NOT RUN）](records/m5gfx/2026-12-30-issue486-tab5-poll-interval/README.md)
 - [m5stack/skills #1 WebBurner 发布 skill 评审（规范检查与离线 CLI/门禁测试通过；生产未签名 API 403 已确认，认证写入端到端 NOT RUN）](records/m5stack-skills/2026-12-30-pr1-webburner-publish-skill-review/README.md)
