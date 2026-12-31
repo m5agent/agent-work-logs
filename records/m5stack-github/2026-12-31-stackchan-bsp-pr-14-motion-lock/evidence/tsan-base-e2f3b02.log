@@ -1,0 +1,317 @@
+==================
+WARNING: ThreadSanitizer: data race (pid=28033)
+  Write of size 1 at 0x00010bf015d4 by main thread (mutexes: write M0):
+    #0 uitk_intl::Spring::next(float) spring.cpp:105 (harness:arm64+0x100005384)
+    #1 uitk_intl::Animate::update_state_machine(float) animate.cpp:165 (harness:arm64+0x100003c3c)
+    #2 uitk_intl::Animate::updateWithDelta(float) animate.cpp:123 (harness:arm64+0x100003f98)
+    #3 stackchan::motion::Servo::update() servo.cpp:48 (harness:arm64+0x1000019cc)
+    #4 stackchan::motion::Motion::update() motion.cpp:51 (harness:arm64+0x100000bac)
+    #5 main harness.cpp:40 (harness:arm64+0x100006548)
+
+  Previous read of size 1 at 0x00010bf015d4 by thread T1:
+    #0 stackchan::motion::Servo::isMoving() servo.cpp:97 (harness:arm64+0x100001b00)
+    #1 stackchan::motion::Motion::isYawMoving() motion.cpp:136 (harness:arm64+0x10000132c)
+    #2 void* std::__1::__thread_proxy[abi:nqe210106]<std::__1::tuple<std::__1::unique_ptr<std::__1::__thread_struct, std::__1::default_delete<std::__1::__thread_struct>>, main::$_0>>(void*) thread.h:168 (harness:arm64+0x100006a0c)
+
+  Location is heap block of size 96 at 0x00010bf015c0 allocated by main thread:
+    #0 operator new(unsigned long) <null> (libclang_rt.tsan_osx_dynamic.dylib:arm64e+0x91650)
+    #1 uitk_intl::Animate::get_key_frame_generator() animate.cpp:237 (harness:arm64+0x100003334)
+    #2 uitk_intl::AnimateValue::AnimateValue() animate_value.cpp:16 (harness:arm64+0x100002578)
+    #3 main harness.cpp:30 (harness:arm64+0x100006238)
+
+  Mutex M0 (0x00016d0f71f8) created at:
+    #0 pthread_mutex_lock <null> (libclang_rt.tsan_osx_dynamic.dylib:arm64e+0x356bc)
+    #1 std::__1::mutex::lock() <null> (libc++.1.dylib:arm64e+0x300c)
+    #2 main harness.cpp:30 (harness:arm64+0x10000637c)
+
+  Thread T1 (tid=183773427, running) created by main thread at:
+    #0 pthread_create <null> (libclang_rt.tsan_osx_dynamic.dylib:arm64e+0x33834)
+    #1 main harness.cpp:32 (harness:arm64+0x10000645c)
+
+SUMMARY: ThreadSanitizer: data race spring.cpp:105 in uitk_intl::Spring::next(float)
+==================
+==================
+WARNING: ThreadSanitizer: data race (pid=28033)
+  Write of size 1 at 0x00010bf01574 by thread T2 (mutexes: write M0):
+    #0 uitk_intl::Spring::init() spring.cpp:46 (harness:arm64+0x100004dc8)
+    #1 uitk_intl::Animate::init() animate.cpp:41 (harness:arm64+0x100003604)
+    #2 uitk_intl::AnimateValue::teleport(float) animate_value.cpp:64 (harness:arm64+0x100002b90)
+    #3 stackchan::motion::Servo::moveWithSpeed(int, int) servo.cpp:87 (harness:arm64+0x100001f24)
+    #4 stackchan::motion::Motion::move(int, int, int) motion.cpp:74 (harness:arm64+0x100000d6c)
+    #5 void* std::__1::__thread_proxy[abi:nqe210106]<std::__1::tuple<std::__1::unique_ptr<std::__1::__thread_struct, std::__1::default_delete<std::__1::__thread_struct>>, main::$_1>>(void*) thread.h:168 (harness:arm64+0x100006bd8)
+
+  Previous read of size 1 at 0x00010bf01574 by thread T1:
+    #0 stackchan::motion::Servo::isMoving() servo.cpp:97 (harness:arm64+0x100001b00)
+    #1 stackchan::motion::Motion::isPitchMoving() motion.cpp:141 (harness:arm64+0x10000137c)
+    #2 void* std::__1::__thread_proxy[abi:nqe210106]<std::__1::tuple<std::__1::unique_ptr<std::__1::__thread_struct, std::__1::default_delete<std::__1::__thread_struct>>, main::$_0>>(void*) thread.h:168 (harness:arm64+0x100006a1c)
+
+  Location is heap block of size 96 at 0x00010bf01560 allocated by main thread:
+    #0 operator new(unsigned long) <null> (libclang_rt.tsan_osx_dynamic.dylib:arm64e+0x91650)
+    #1 uitk_intl::Animate::get_key_frame_generator() animate.cpp:237 (harness:arm64+0x100003334)
+    #2 uitk_intl::AnimateValue::AnimateValue() animate_value.cpp:16 (harness:arm64+0x100002578)
+    #3 main harness.cpp:30 (harness:arm64+0x1000062f4)
+
+  Mutex M0 (0x00016d0f71f8) created at:
+    #0 pthread_mutex_lock <null> (libclang_rt.tsan_osx_dynamic.dylib:arm64e+0x356bc)
+    #1 std::__1::mutex::lock() <null> (libc++.1.dylib:arm64e+0x300c)
+    #2 main harness.cpp:30 (harness:arm64+0x10000637c)
+
+  Thread T2 (tid=183773428, running) created by main thread at:
+    #0 pthread_create <null> (libclang_rt.tsan_osx_dynamic.dylib:arm64e+0x33834)
+    #1 main harness.cpp:35 (harness:arm64+0x1000064fc)
+
+  Thread T1 (tid=183773427, running) created by main thread at:
+    #0 pthread_create <null> (libclang_rt.tsan_osx_dynamic.dylib:arm64e+0x33834)
+    #1 main harness.cpp:32 (harness:arm64+0x10000645c)
+
+SUMMARY: ThreadSanitizer: data race spring.cpp:46 in uitk_intl::Spring::init()
+==================
+==================
+WARNING: ThreadSanitizer: data race (pid=28033)
+  Read of size 1 at 0x00010bf01574 by thread T1:
+    #0 stackchan::motion::Servo::isMoving() servo.cpp:97 (harness:arm64+0x100001b00)
+    #1 stackchan::motion::Motion::isPitchMoving() motion.cpp:141 (harness:arm64+0x10000137c)
+    #2 void* std::__1::__thread_proxy[abi:nqe210106]<std::__1::tuple<std::__1::unique_ptr<std::__1::__thread_struct, std::__1::default_delete<std::__1::__thread_struct>>, main::$_0>>(void*) thread.h:168 (harness:arm64+0x100006a1c)
+
+  Previous write of size 1 at 0x00010bf01574 by main thread (mutexes: write M0):
+    #0 uitk_intl::Spring::next(float) spring.cpp:105 (harness:arm64+0x100005384)
+    #1 uitk_intl::Animate::update_state_machine(float) animate.cpp:165 (harness:arm64+0x100003c3c)
+    #2 uitk_intl::Animate::updateWithDelta(float) animate.cpp:123 (harness:arm64+0x100003f98)
+    #3 stackchan::motion::Servo::update() servo.cpp:48 (harness:arm64+0x1000019cc)
+    #4 stackchan::motion::Motion::update() motion.cpp:54 (harness:arm64+0x100000bd4)
+    #5 main harness.cpp:40 (harness:arm64+0x100006548)
+
+  Location is heap block of size 96 at 0x00010bf01560 allocated by main thread:
+    #0 operator new(unsigned long) <null> (libclang_rt.tsan_osx_dynamic.dylib:arm64e+0x91650)
+    #1 uitk_intl::Animate::get_key_frame_generator() animate.cpp:237 (harness:arm64+0x100003334)
+    #2 uitk_intl::AnimateValue::AnimateValue() animate_value.cpp:16 (harness:arm64+0x100002578)
+    #3 main harness.cpp:30 (harness:arm64+0x1000062f4)
+
+  Mutex M0 (0x00016d0f71f8) created at:
+    #0 pthread_mutex_lock <null> (libclang_rt.tsan_osx_dynamic.dylib:arm64e+0x356bc)
+    #1 std::__1::mutex::lock() <null> (libc++.1.dylib:arm64e+0x300c)
+    #2 main harness.cpp:30 (harness:arm64+0x10000637c)
+
+  Thread T1 (tid=183773427, running) created by main thread at:
+    #0 pthread_create <null> (libclang_rt.tsan_osx_dynamic.dylib:arm64e+0x33834)
+    #1 main harness.cpp:32 (harness:arm64+0x10000645c)
+
+SUMMARY: ThreadSanitizer: data race servo.cpp:97 in stackchan::motion::Servo::isMoving()
+==================
+==================
+WARNING: ThreadSanitizer: data race (pid=28033)
+  Read of size 1 at 0x00010bf015d4 by thread T1:
+    #0 stackchan::motion::Servo::isMoving() servo.cpp:97 (harness:arm64+0x100001b00)
+    #1 stackchan::motion::Motion::isYawMoving() motion.cpp:136 (harness:arm64+0x10000132c)
+    #2 void* std::__1::__thread_proxy[abi:nqe210106]<std::__1::tuple<std::__1::unique_ptr<std::__1::__thread_struct, std::__1::default_delete<std::__1::__thread_struct>>, main::$_0>>(void*) thread.h:168 (harness:arm64+0x100006a0c)
+
+  Previous write of size 1 at 0x00010bf015d4 by thread T2 (mutexes: write M0):
+    #0 uitk_intl::Spring::init() spring.cpp:46 (harness:arm64+0x100004dc8)
+    #1 uitk_intl::Animate::init() animate.cpp:41 (harness:arm64+0x100003604)
+    #2 uitk_intl::AnimateValue::teleport(float) animate_value.cpp:64 (harness:arm64+0x100002b90)
+    #3 stackchan::motion::Servo::moveWithSpeed(int, int) servo.cpp:87 (harness:arm64+0x100001f24)
+    #4 stackchan::motion::Motion::move(int, int, int) motion.cpp:73 (harness:arm64+0x100000d54)
+    #5 void* std::__1::__thread_proxy[abi:nqe210106]<std::__1::tuple<std::__1::unique_ptr<std::__1::__thread_struct, std::__1::default_delete<std::__1::__thread_struct>>, main::$_1>>(void*) thread.h:168 (harness:arm64+0x100006bd8)
+
+  Location is heap block of size 96 at 0x00010bf015c0 allocated by main thread:
+    #0 operator new(unsigned long) <null> (libclang_rt.tsan_osx_dynamic.dylib:arm64e+0x91650)
+    #1 uitk_intl::Animate::get_key_frame_generator() animate.cpp:237 (harness:arm64+0x100003334)
+    #2 uitk_intl::AnimateValue::AnimateValue() animate_value.cpp:16 (harness:arm64+0x100002578)
+    #3 main harness.cpp:30 (harness:arm64+0x100006238)
+
+  Mutex M0 (0x00016d0f71f8) created at:
+    #0 pthread_mutex_lock <null> (libclang_rt.tsan_osx_dynamic.dylib:arm64e+0x356bc)
+    #1 std::__1::mutex::lock() <null> (libc++.1.dylib:arm64e+0x300c)
+    #2 main harness.cpp:30 (harness:arm64+0x10000637c)
+
+  Thread T1 (tid=183773427, running) created by main thread at:
+    #0 pthread_create <null> (libclang_rt.tsan_osx_dynamic.dylib:arm64e+0x33834)
+    #1 main harness.cpp:32 (harness:arm64+0x10000645c)
+
+  Thread T2 (tid=183773428, running) created by main thread at:
+    #0 pthread_create <null> (libclang_rt.tsan_osx_dynamic.dylib:arm64e+0x33834)
+    #1 main harness.cpp:35 (harness:arm64+0x1000064fc)
+
+SUMMARY: ThreadSanitizer: data race servo.cpp:97 in stackchan::motion::Servo::isMoving()
+==================
+==================
+WARNING: ThreadSanitizer: data race (pid=28033)
+  Read of size 1 at 0x00010bf01574 by thread T1:
+    #0 stackchan::motion::Servo::isMoving() servo.cpp:97 (harness:arm64+0x100001b00)
+    #1 stackchan::motion::Motion::isPitchMoving() motion.cpp:141 (harness:arm64+0x10000137c)
+    #2 void* std::__1::__thread_proxy[abi:nqe210106]<std::__1::tuple<std::__1::unique_ptr<std::__1::__thread_struct, std::__1::default_delete<std::__1::__thread_struct>>, main::$_0>>(void*) thread.h:168 (harness:arm64+0x100006a1c)
+
+  Previous write of size 1 at 0x00010bf01574 by thread T2 (mutexes: write M0):
+    #0 uitk_intl::Spring::next(float) spring.cpp:105 (harness:arm64+0x100005384)
+    #1 uitk_intl::Animate::update_state_machine(float) animate.cpp:165 (harness:arm64+0x100003c3c)
+    #2 uitk_intl::Animate::update() animate.cpp:108 (harness:arm64+0x100003a2c)
+    #3 uitk_intl::AnimateValue::operator=(float) animate_value.cpp:27 (harness:arm64+0x100002890)
+    #4 stackchan::motion::Servo::moveWithSpeed(int, int) servo.cpp:87 (harness:arm64+0x100001f40)
+    #5 stackchan::motion::Motion::move(int, int, int) motion.cpp:74 (harness:arm64+0x100000d6c)
+    #6 void* std::__1::__thread_proxy[abi:nqe210106]<std::__1::tuple<std::__1::unique_ptr<std::__1::__thread_struct, std::__1::default_delete<std::__1::__thread_struct>>, main::$_1>>(void*) thread.h:168 (harness:arm64+0x100006bd8)
+
+  Location is heap block of size 96 at 0x00010bf01560 allocated by main thread:
+    #0 operator new(unsigned long) <null> (libclang_rt.tsan_osx_dynamic.dylib:arm64e+0x91650)
+    #1 uitk_intl::Animate::get_key_frame_generator() animate.cpp:237 (harness:arm64+0x100003334)
+    #2 uitk_intl::AnimateValue::AnimateValue() animate_value.cpp:16 (harness:arm64+0x100002578)
+    #3 main harness.cpp:30 (harness:arm64+0x1000062f4)
+
+  Mutex M0 (0x00016d0f71f8) created at:
+    #0 pthread_mutex_lock <null> (libclang_rt.tsan_osx_dynamic.dylib:arm64e+0x356bc)
+    #1 std::__1::mutex::lock() <null> (libc++.1.dylib:arm64e+0x300c)
+    #2 main harness.cpp:30 (harness:arm64+0x10000637c)
+
+  Thread T1 (tid=183773427, running) created by main thread at:
+    #0 pthread_create <null> (libclang_rt.tsan_osx_dynamic.dylib:arm64e+0x33834)
+    #1 main harness.cpp:32 (harness:arm64+0x10000645c)
+
+  Thread T2 (tid=183773428, running) created by main thread at:
+    #0 pthread_create <null> (libclang_rt.tsan_osx_dynamic.dylib:arm64e+0x33834)
+    #1 main harness.cpp:35 (harness:arm64+0x1000064fc)
+
+SUMMARY: ThreadSanitizer: data race servo.cpp:97 in stackchan::motion::Servo::isMoving()
+==================
+==================
+WARNING: ThreadSanitizer: data race (pid=28033)
+  Read of size 1 at 0x00010bf015d4 by thread T1:
+    #0 stackchan::motion::Servo::isMoving() servo.cpp:97 (harness:arm64+0x100001b00)
+    #1 stackchan::motion::Motion::isYawMoving() motion.cpp:136 (harness:arm64+0x10000132c)
+    #2 void* std::__1::__thread_proxy[abi:nqe210106]<std::__1::tuple<std::__1::unique_ptr<std::__1::__thread_struct, std::__1::default_delete<std::__1::__thread_struct>>, main::$_0>>(void*) thread.h:168 (harness:arm64+0x100006a0c)
+
+  Previous write of size 1 at 0x00010bf015d4 by thread T2 (mutexes: write M0):
+    #0 uitk_intl::Animate::play() animate.cpp:60 (harness:arm64+0x1000036d8)
+    #1 uitk_intl::AnimateValue::teleport(float) animate_value.cpp:64 (harness:arm64+0x100002b98)
+    #2 stackchan::motion::Servo::moveWithSpeed(int, int) servo.cpp:87 (harness:arm64+0x100001f24)
+    #3 stackchan::motion::Motion::move(int, int, int) motion.cpp:73 (harness:arm64+0x100000d54)
+    #4 void* std::__1::__thread_proxy[abi:nqe210106]<std::__1::tuple<std::__1::unique_ptr<std::__1::__thread_struct, std::__1::default_delete<std::__1::__thread_struct>>, main::$_1>>(void*) thread.h:168 (harness:arm64+0x100006bd8)
+
+  Location is heap block of size 96 at 0x00010bf015c0 allocated by main thread:
+    #0 operator new(unsigned long) <null> (libclang_rt.tsan_osx_dynamic.dylib:arm64e+0x91650)
+    #1 uitk_intl::Animate::get_key_frame_generator() animate.cpp:237 (harness:arm64+0x100003334)
+    #2 uitk_intl::AnimateValue::AnimateValue() animate_value.cpp:16 (harness:arm64+0x100002578)
+    #3 main harness.cpp:30 (harness:arm64+0x100006238)
+
+  Mutex M0 (0x00016d0f71f8) created at:
+    #0 pthread_mutex_lock <null> (libclang_rt.tsan_osx_dynamic.dylib:arm64e+0x356bc)
+    #1 std::__1::mutex::lock() <null> (libc++.1.dylib:arm64e+0x300c)
+    #2 main harness.cpp:30 (harness:arm64+0x10000637c)
+
+  Thread T1 (tid=183773427, running) created by main thread at:
+    #0 pthread_create <null> (libclang_rt.tsan_osx_dynamic.dylib:arm64e+0x33834)
+    #1 main harness.cpp:32 (harness:arm64+0x10000645c)
+
+  Thread T2 (tid=183773428, running) created by main thread at:
+    #0 pthread_create <null> (libclang_rt.tsan_osx_dynamic.dylib:arm64e+0x33834)
+    #1 main harness.cpp:35 (harness:arm64+0x1000064fc)
+
+SUMMARY: ThreadSanitizer: data race servo.cpp:97 in stackchan::motion::Servo::isMoving()
+==================
+==================
+WARNING: ThreadSanitizer: data race (pid=28033)
+  Read of size 1 at 0x00010bf01574 by thread T1:
+    #0 stackchan::motion::Servo::isMoving() servo.cpp:97 (harness:arm64+0x100001b00)
+    #1 stackchan::motion::Motion::isPitchMoving() motion.cpp:141 (harness:arm64+0x10000137c)
+    #2 void* std::__1::__thread_proxy[abi:nqe210106]<std::__1::tuple<std::__1::unique_ptr<std::__1::__thread_struct, std::__1::default_delete<std::__1::__thread_struct>>, main::$_0>>(void*) thread.h:168 (harness:arm64+0x100006a1c)
+
+  Previous write of size 1 at 0x00010bf01574 by thread T2 (mutexes: write M0):
+    #0 uitk_intl::Animate::play() animate.cpp:60 (harness:arm64+0x1000036d8)
+    #1 uitk_intl::AnimateValue::teleport(float) animate_value.cpp:64 (harness:arm64+0x100002b98)
+    #2 stackchan::motion::Servo::moveWithSpeed(int, int) servo.cpp:87 (harness:arm64+0x100001f24)
+    #3 stackchan::motion::Motion::move(int, int, int) motion.cpp:74 (harness:arm64+0x100000d6c)
+    #4 void* std::__1::__thread_proxy[abi:nqe210106]<std::__1::tuple<std::__1::unique_ptr<std::__1::__thread_struct, std::__1::default_delete<std::__1::__thread_struct>>, main::$_1>>(void*) thread.h:168 (harness:arm64+0x100006bd8)
+
+  Location is heap block of size 96 at 0x00010bf01560 allocated by main thread:
+    #0 operator new(unsigned long) <null> (libclang_rt.tsan_osx_dynamic.dylib:arm64e+0x91650)
+    #1 uitk_intl::Animate::get_key_frame_generator() animate.cpp:237 (harness:arm64+0x100003334)
+    #2 uitk_intl::AnimateValue::AnimateValue() animate_value.cpp:16 (harness:arm64+0x100002578)
+    #3 main harness.cpp:30 (harness:arm64+0x1000062f4)
+
+  Mutex M0 (0x00016d0f71f8) created at:
+    #0 pthread_mutex_lock <null> (libclang_rt.tsan_osx_dynamic.dylib:arm64e+0x356bc)
+    #1 std::__1::mutex::lock() <null> (libc++.1.dylib:arm64e+0x300c)
+    #2 main harness.cpp:30 (harness:arm64+0x10000637c)
+
+  Thread T1 (tid=183773427, running) created by main thread at:
+    #0 pthread_create <null> (libclang_rt.tsan_osx_dynamic.dylib:arm64e+0x33834)
+    #1 main harness.cpp:32 (harness:arm64+0x10000645c)
+
+  Thread T2 (tid=183773428, running) created by main thread at:
+    #0 pthread_create <null> (libclang_rt.tsan_osx_dynamic.dylib:arm64e+0x33834)
+    #1 main harness.cpp:35 (harness:arm64+0x1000064fc)
+
+SUMMARY: ThreadSanitizer: data race servo.cpp:97 in stackchan::motion::Servo::isMoving()
+==================
+==================
+WARNING: ThreadSanitizer: data race (pid=28033)
+  Read of size 1 at 0x00010bf01574 by thread T1:
+    #0 stackchan::motion::Servo::isMoving() servo.cpp:97 (harness:arm64+0x100001b00)
+    #1 stackchan::motion::Motion::isPitchMoving() motion.cpp:141 (harness:arm64+0x10000137c)
+    #2 void* std::__1::__thread_proxy[abi:nqe210106]<std::__1::tuple<std::__1::unique_ptr<std::__1::__thread_struct, std::__1::default_delete<std::__1::__thread_struct>>, main::$_0>>(void*) thread.h:168 (harness:arm64+0x100006a1c)
+
+  Previous write of size 1 at 0x00010bf01574 by thread T2 (mutexes: write M0):
+    #0 uitk_intl::Animate::retarget(float, float) animate.cpp:101 (harness:arm64+0x1000039a0)
+    #1 uitk_intl::AnimateValue::operator=(float) animate_value.cpp:27 (harness:arm64+0x1000028cc)
+    #2 stackchan::motion::Servo::moveWithSpeed(int, int) servo.cpp:87 (harness:arm64+0x100001f40)
+    #3 stackchan::motion::Motion::move(int, int, int) motion.cpp:74 (harness:arm64+0x100000d6c)
+    #4 void* std::__1::__thread_proxy[abi:nqe210106]<std::__1::tuple<std::__1::unique_ptr<std::__1::__thread_struct, std::__1::default_delete<std::__1::__thread_struct>>, main::$_1>>(void*) thread.h:168 (harness:arm64+0x100006bd8)
+
+  Location is heap block of size 96 at 0x00010bf01560 allocated by main thread:
+    #0 operator new(unsigned long) <null> (libclang_rt.tsan_osx_dynamic.dylib:arm64e+0x91650)
+    #1 uitk_intl::Animate::get_key_frame_generator() animate.cpp:237 (harness:arm64+0x100003334)
+    #2 uitk_intl::AnimateValue::AnimateValue() animate_value.cpp:16 (harness:arm64+0x100002578)
+    #3 main harness.cpp:30 (harness:arm64+0x1000062f4)
+
+  Mutex M0 (0x00016d0f71f8) created at:
+    #0 pthread_mutex_lock <null> (libclang_rt.tsan_osx_dynamic.dylib:arm64e+0x356bc)
+    #1 std::__1::mutex::lock() <null> (libc++.1.dylib:arm64e+0x300c)
+    #2 main harness.cpp:30 (harness:arm64+0x10000637c)
+
+  Thread T1 (tid=183773427, running) created by main thread at:
+    #0 pthread_create <null> (libclang_rt.tsan_osx_dynamic.dylib:arm64e+0x33834)
+    #1 main harness.cpp:32 (harness:arm64+0x10000645c)
+
+  Thread T2 (tid=183773428, running) created by main thread at:
+    #0 pthread_create <null> (libclang_rt.tsan_osx_dynamic.dylib:arm64e+0x33834)
+    #1 main harness.cpp:35 (harness:arm64+0x1000064fc)
+
+SUMMARY: ThreadSanitizer: data race servo.cpp:97 in stackchan::motion::Servo::isMoving()
+==================
+==================
+WARNING: ThreadSanitizer: data race (pid=28033)
+  Read of size 1 at 0x00010bf01574 by thread T1:
+    #0 stackchan::motion::Servo::isMoving() servo.cpp:97 (harness:arm64+0x100001b00)
+    #1 stackchan::motion::Motion::isPitchMoving() motion.cpp:141 (harness:arm64+0x10000137c)
+    #2 void* std::__1::__thread_proxy[abi:nqe210106]<std::__1::tuple<std::__1::unique_ptr<std::__1::__thread_struct, std::__1::default_delete<std::__1::__thread_struct>>, main::$_0>>(void*) thread.h:168 (harness:arm64+0x100006a1c)
+
+  Previous write of size 1 at 0x00010bf01574 by thread T2 (mutexes: write M0):
+    #0 uitk_intl::Spring::init() spring.cpp:46 (harness:arm64+0x100004dc8)
+    #1 uitk_intl::Spring::retarget(float, float) spring.cpp:89 (harness:arm64+0x100005118)
+    #2 uitk_intl::Animate::retarget(float, float) animate.cpp:98 (harness:arm64+0x100003924)
+    #3 uitk_intl::AnimateValue::operator=(float) animate_value.cpp:27 (harness:arm64+0x1000028cc)
+    #4 stackchan::motion::Servo::moveWithSpeed(int, int) servo.cpp:87 (harness:arm64+0x100001f40)
+    #5 stackchan::motion::Motion::move(int, int, int) motion.cpp:74 (harness:arm64+0x100000d6c)
+    #6 void* std::__1::__thread_proxy[abi:nqe210106]<std::__1::tuple<std::__1::unique_ptr<std::__1::__thread_struct, std::__1::default_delete<std::__1::__thread_struct>>, main::$_1>>(void*) thread.h:168 (harness:arm64+0x100006bd8)
+
+  Location is heap block of size 96 at 0x00010bf01560 allocated by main thread:
+    #0 operator new(unsigned long) <null> (libclang_rt.tsan_osx_dynamic.dylib:arm64e+0x91650)
+    #1 uitk_intl::Animate::get_key_frame_generator() animate.cpp:237 (harness:arm64+0x100003334)
+    #2 uitk_intl::AnimateValue::AnimateValue() animate_value.cpp:16 (harness:arm64+0x100002578)
+    #3 main harness.cpp:30 (harness:arm64+0x1000062f4)
+
+  Mutex M0 (0x00016d0f71f8) created at:
+    #0 pthread_mutex_lock <null> (libclang_rt.tsan_osx_dynamic.dylib:arm64e+0x356bc)
+    #1 std::__1::mutex::lock() <null> (libc++.1.dylib:arm64e+0x300c)
+    #2 main harness.cpp:30 (harness:arm64+0x10000637c)
+
+  Thread T1 (tid=183773427, running) created by main thread at:
+    #0 pthread_create <null> (libclang_rt.tsan_osx_dynamic.dylib:arm64e+0x33834)
+    #1 main harness.cpp:32 (harness:arm64+0x10000645c)
+
+  Thread T2 (tid=183773428, running) created by main thread at:
+    #0 pthread_create <null> (libclang_rt.tsan_osx_dynamic.dylib:arm64e+0x33834)
+    #1 main harness.cpp:35 (harness:arm64+0x1000064fc)
+
+SUMMARY: ThreadSanitizer: data race servo.cpp:97 in stackchan::motion::Servo::isMoving()
+==================
+done
+ThreadSanitizer: reported 9 warnings

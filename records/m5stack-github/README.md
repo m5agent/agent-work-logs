@@ -2,6 +2,7 @@
 
 | 日期 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- |
+| 2026-12-31 | StackChan-BSP #14 `isYawMoving`/`isPitchMoving` 加锁评审 | `PASS`（host-level test：TSan 对照 base 9 races → PR head 0 races；Formatting/Lint PASS，examples 构建 pending；虚拟设备与实机 NOT RUN） | [查看](2026-12-31-stackchan-bsp-pr-14-motion-lock/) |
 | 2026-12-30 | esphome #18 Unit 8Encoder RGB 灯平台评审 | `PASS`（virtual-device validation + host-level test + code-level verification：9 路 RGB 寄存器映射/字节序/亮度与关灯回读通过；配置与单测通过；实机 NOT RUN） | [查看](2026-12-30-esphome-pr-18-m5stack-8encoder-rgb-light/) |
 | 2026-12-30 | M5_Hardware #24 Voice Pyramid STM32 总线钳位与 stock 探测日志核对 | `REVIEW`（code-level verification：STM32 启动/复位不拉低 SDA/SCL；stock demo 会打印地址表、重试并显示/记录未连接；实机与虚拟设备 NOT RUN） | [查看](2026-12-30-m5hardware-issue-24-stm32-clamp-stock-log/) |
 | 2026-12-29 | M5_Hardware #24 Voice Pyramid 音频电源轨与时序核对 | `REVIEW`（code-level verification：原理图与官方 STM32/驱动库确认无 STM32 电源门控，仅 AW87559 RSTN 100 ms 复位脉冲；实机与虚拟设备 NOT RUN） | [查看](2026-12-29-m5hardware-issue-24-pyramid-audio-rail/) |

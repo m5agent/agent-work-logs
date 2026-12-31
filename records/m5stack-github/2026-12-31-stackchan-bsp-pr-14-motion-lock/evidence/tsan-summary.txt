@@ -1,0 +1,7 @@
+ThreadSanitizer host harness (motion.cpp + servo.cpp + uitk sources, stubbed FreeRTOS/Arduino)
+Host: Darwin arm64, Apple clang 21.0.0, -fsanitize=thread -O1 -g
+Threads: reader calls Motion::isYawMoving()/isPitchMoving(); writer calls Motion::move(45, -45, 500); main calls Motion::update(); 2 s
+Base e2f3b02: 9 data races (Servo::isMoving file src/utils/motion/servo.cpp:97 vs Servo::update/moveWithSpeed)
+PR head b00bc96: 0 data races
+Hardware validation: NOT RUN
+Virtual-device validation: NOT RUN (no TSan instrumentation in virtual device run; race is a host-detectable data race)

@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-31",
+  "kind": "pr_review",
+  "overall_status": "PASS",
+  "title": "StackChan-BSP #14 lock per-axis movement queries review",
+  "source": {
+    "issue": "https://github.com/m5stack/StackChan-BSP/issues/7",
+    "pull_request": "https://github.com/m5stack/StackChan-BSP/pull/14",
+    "repository": "m5stack/StackChan-BSP",
+    "base_commit": "e2f3b02dbe7f28e26a02adc72bef3aa2c545e4a0",
+    "head_commit": "b00bc96835ed2867b6a3b8023e9f55c804212440",
+    "author": "Forairaaaaa"
+  },
+  "hardware": {},
+  "firmware": {},
+  "execution": {
+    "environment": "macOS arm64, Apple clang 21.0.0, ThreadSanitizer, stubbed FreeRTOS/Arduino headers",
+    "task_id": "",
+    "session_id": ""
+  },
+  "checks": [
+    {
+      "name": "host TSan harness on base e2f3b02",
+      "status": "FAIL",
+      "detail": "9 data races: Servo::isMoving read vs Motion::update/Motion::move write"
+    },
+    {
+      "name": "host TSan harness on PR head b00bc96",
+      "status": "PASS",
+      "detail": "0 data races, process completed and printed done"
+    },
+    {
+      "name": "patch apply check against base",
+      "status": "PASS",
+      "detail": "git apply --check passed"
+    },
+    {
+      "name": "PR CI formatting/lint",
+      "status": "PASS",
+      "detail": "Formatting Check (examples, src) and Lint Check passed; examples build pending; forward workflow failed unrelated"
+    },
+    {
+      "name": "hardware validation",
+      "status": "NOT RUN",
+      "detail": "no physical StackChan used"
+    },
+    {
+      "name": "virtual-device validation",
+      "status": "NOT RUN",
+      "detail": "race is host-detectable via TSan; virtual device run lacks TSan instrumentation"
+    }
+  ],
+  "evidence": [
+    "evidence/pr-metadata.json",
+    "evidence/pr-checks.txt",
+    "evidence/tsan-base-e2f3b02.log",
+    "evidence/tsan-pr14-b00bc96.log",
+    "evidence/tsan-summary.txt",
+    "patches/0001-motion-lock-per-axis-queries.patch"
+  ],
+  "notes": [
+    "PR is authored by organization member Forairaaaaa and references issue #7 handled by m5agent.",
+    "Review was read-only; no push and no close."
+  ]
+}
