@@ -1,0 +1,23 @@
+Static checks at PR head b256731674786f39df87e0b754bad425ee19524d:
+
+ruff check esphome/components/m5stack_tm1680
+  result: PASS (exit 0)
+
+ruff format --check esphome/components/m5stack_tm1680
+  result: PASS (exit 0, 2 files already formatted)
+
+clang-format --dry-run --Werror esphome/components/m5stack_tm1680/matrix_display.cpp esphome/components/m5stack_tm1680/matrix_display.h
+  result: PASS (exit 0)
+
+script/ci-custom.py m5stack_tm1680
+  result: FAIL (exit 1)
+  message:
+    esphome/components/m5stack_tm1680/__init__.py:1:1: lint: Component is missing the DOMAIN = "m5stack_tm1680" constant. Add it in alphabetical order with the other component metadata such as CODEOWNERS and DEPENDENCIES, so other code can refer to the component by name, e.g. CORE.data[DOMAIN].
+
+Note: full-repository script/ci-custom.py also reports pre-existing issues in unrelated files; the only message for the new component is the missing DOMAIN constant.
+
+CI checks (run 52893718267):
+- Run script/ci-custom: job failed with many pre-existing findings and includes the same m5stack_tm1680 missing DOMAIN error at line 1.
+- Run pytest (3.12, ubuntu-latest): 10452 passed, 1 failed (test_every_component_defines_its_domain), 2 collection errors in pre-existing LP5562 tests. The failed domain assertion list includes m5stack_tm1680.
+- Check pylint: pre-existing error in esphome/__main__.py:2146 (check_supported is not callable), unrelated to this PR.
+- Check lint and formatting: pre-existing file reformat diffs in m5ioe1/si12t/si5351/etc.; local ruff/clang-format checks on the new files pass.

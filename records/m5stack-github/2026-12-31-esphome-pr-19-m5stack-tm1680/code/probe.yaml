@@ -1,0 +1,133 @@
+esphome:
+  name: tm1680-pr19-probe
+  on_boot:
+    priority: -100
+    then:
+      - delay: 7s
+      - lambda: |-
+          ESP_LOGI("probe", "S0_BEFORE_LEVEL");
+      - delay: 2s
+      - lambda: |-
+          id(phase) = 1;
+          id(matrix).set_level(1.0f);
+          ESP_LOGI("probe", "S1_ON power=%d", id(matrix_power).state ? 1 : 0);
+      - delay: 3s
+      - lambda: |-
+          ESP_LOGI("probe", "S1_STABLE");
+      - delay: 2s
+      - lambda: |-
+          id(phase) = 2;
+          ESP_LOGI("probe", "S2_SET");
+      - delay: 3s
+      - lambda: |-
+          ESP_LOGI("probe", "S2_STABLE");
+      - delay: 2s
+      - lambda: |-
+          id(phase) = 3;
+          id(matrix).set_level(0.5f);
+          ESP_LOGI("probe", "S3_DUTY8_SET power=%d", id(matrix_power).state ? 1 : 0);
+      - delay: 3s
+      - lambda: |-
+          ESP_LOGI("probe", "S3_DUTY8_STABLE");
+      - delay: 2s
+      - lambda: |-
+          id(matrix).set_level(0.0f);
+          ESP_LOGI("probe", "S4_OFF_SET power=%d", id(matrix_power).state ? 1 : 0);
+      - delay: 3s
+      - lambda: |-
+          ESP_LOGI("probe", "S4_OFF_STABLE");
+      - delay: 2s
+      - lambda: |-
+          id(matrix).set_level(1.0f);
+          ESP_LOGI("probe", "S5_REON_SET power=%d", id(matrix_power).state ? 1 : 0);
+      - delay: 3s
+      - lambda: |-
+          ESP_LOGI("probe", "S5_REON_STABLE");
+      - delay: 2s
+      - lambda: |-
+          id(phase) = 4;
+          bool bad = id(matrix).set_hex("00");
+          bool good = id(matrix).set_hex(std::string(64, 'F'));
+          ESP_LOGI("probe", "S6_HEX_SET bad=%d good=%d", bad ? 1 : 0, good ? 1 : 0);
+      - delay: 3s
+      - lambda: |-
+          ESP_LOGI("probe", "S6_HEX_STABLE");
+      - delay: 2s
+      - lambda: |-
+          bool ok = id(matrix).set_hex("8000000000000000000000000000000080000000000000000000000000000001");
+          ESP_LOGI("probe", "S7_PATTERN_SET ok=%d", ok ? 1 : 0);
+      - delay: 3s
+      - lambda: |-
+          ESP_LOGI("probe", "S7_PATTERN_STABLE");
+          ESP_LOGI("probe", "TEST_MARK done");
+
+globals:
+  - id: phase
+    type: int
+    initial_value: '0'
+
+switch:
+  - platform: gpio
+    id: matrix_power
+    pin:
+      m5ioe1_id: ioe
+      number: 3
+      mode:
+        output: true
+
+m5ioe1:
+  id: ioe
+  address: 0x4F
+  reset: false
+
+esp32:
+  board: esp32-c61-devkitc1-n8r2
+  flash_size: 16MB
+  framework:
+    type: esp-idf
+
+logger:
+  level: DEBUG
+  hardware_uart: UART0
+
+i2c:
+  id: i2c_bus
+  sda: GPIO0
+  scl: GPIO1
+  scan: false
+  frequency: 100kHz
+
+display:
+  - platform: m5stack_tm1680
+    id: matrix
+    i2c_id: i2c_bus
+    address: 0x72
+    power_switch: matrix_power
+    update_interval: 1s
+    auto_clear_enabled: false
+    lambda: |-
+      if (id(phase) == 0) {
+        it.fill(COLOR_OFF);
+        it.draw_pixel_at(0, 0, COLOR_ON);
+        it.draw_pixel_at(15, 15, COLOR_ON);
+        it.draw_pixel_at(1, 2, COLOR_ON);
+        it.draw_pixel_at(7, 8, COLOR_ON);
+        it.draw_pixel_at(8, 8, COLOR_ON);
+        it.draw_pixel_at(3, 14, COLOR_ON);
+      } else if (id(phase) == 1) {
+        it.fill(COLOR_OFF);
+        it.draw_pixel_at(0, 0, COLOR_ON);
+        it.draw_pixel_at(15, 15, COLOR_ON);
+        it.draw_pixel_at(1, 2, COLOR_ON);
+        it.draw_pixel_at(7, 8, COLOR_ON);
+        it.draw_pixel_at(8, 8, COLOR_ON);
+        it.draw_pixel_at(3, 14, COLOR_ON);
+      } else if (id(phase) == 2 || id(phase) == 3) {
+        it.fill(COLOR_OFF);
+        it.draw_pixel_at(0, 15, COLOR_ON);
+        it.draw_pixel_at(15, 0, COLOR_ON);
+        it.draw_pixel_at(4, 4, COLOR_ON);
+        it.draw_pixel_at(5, 5, COLOR_ON);
+        it.draw_pixel_at(10, 3, COLOR_ON);
+        it.draw_pixel_at(12, 12, COLOR_ON);
+      }

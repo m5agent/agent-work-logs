@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [m5stack/esphome #19 CoreMatrix TM1680 点阵显示评审（虚拟 CoreMatrix 验证 16x16 帧、调光、关屏与 `set_hex`；两项待修：缺 `DOMAIN`、默认不点亮且示例未接 M5IOE1 电源）](records/m5stack-github/2026-12-31-esphome-pr-19-m5stack-tm1680/README.md)
 - [StackChan-BSP #14 per-axis motion query 加锁评审（TSan 对照 base 9 races → PR head 0 races；无阻塞问题；虚拟设备与实机 NOT RUN）](records/m5stack-github/2026-12-31-stackchan-bsp-pr-14-motion-lock/README.md)
 - [M5GFX #487 Touch_ST7123 INT 门控、10 ms 限速与单事务读取评审（构建通过；虚拟 Tab5 因模拟器模型只认 0x0014 起始读而得到 0 点，未验证单事务；实机与 StampP4XHub NOT RUN）](records/m5gfx/2026-12-31-pr487-st7123-poll-guard/README.md)
 - [m5stack-esp-emulator GitHub Pages 更新至 esp32sim ae609f38 并回读线上工作台（PARTIAL，virtual-device validation）](records/m5stack-esp-emulator/2026-12-30-pages-upstream-sync/README.md)

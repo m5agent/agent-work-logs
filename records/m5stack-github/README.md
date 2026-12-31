@@ -2,6 +2,7 @@
 
 | 日期 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- |
+| 2026-12-31 | esphome #19 CoreMatrix TM1680 点阵显示评审 | `PARTIAL`（virtual-device validation + host-level test + code-level verification：16x16 帧、位序、调光/关屏/恢复与 `set_hex` 通过；缺 `DOMAIN` 常量，且默认不点亮并示例电源开关未接 M5IOE1；实机 NOT RUN） | [查看](2026-12-31-esphome-pr-19-m5stack-tm1680/) |
 | 2026-12-31 | StackChan-BSP #14 `isYawMoving`/`isPitchMoving` 加锁评审 | `PASS`（host-level test：TSan 对照 base 9 races → PR head 0 races；Formatting/Lint PASS，examples 构建 pending；虚拟设备与实机 NOT RUN） | [查看](2026-12-31-stackchan-bsp-pr-14-motion-lock/) |
 | 2026-12-30 | esphome #18 Unit 8Encoder RGB 灯平台评审 | `PASS`（virtual-device validation + host-level test + code-level verification：9 路 RGB 寄存器映射/字节序/亮度与关灯回读通过；配置与单测通过；实机 NOT RUN） | [查看](2026-12-30-esphome-pr-18-m5stack-8encoder-rgb-light/) |
 | 2026-12-30 | M5_Hardware #24 Voice Pyramid STM32 总线钳位与 stock 探测日志核对 | `REVIEW`（code-level verification：STM32 启动/复位不拉低 SDA/SCL；stock demo 会打印地址表、重试并显示/记录未连接；实机与虚拟设备 NOT RUN） | [查看](2026-12-30-m5hardware-issue-24-stm32-clamp-stock-log/) |

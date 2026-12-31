@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-31",
+  "kind": "pr_review",
+  "overall_status": "PARTIAL",
+  "title": "m5stack/esphome#19 [m5stack_tm1680] Add CoreMatrix TM1680 LED matrix display",
+  "source": {
+    "issue": "",
+    "pull_request": "https://github.com/m5stack/esphome/pull/19",
+    "repository": "m5stack/esphome",
+    "base_branch": "m5-dev",
+    "base_commit": "e373ddcfe19e00bdc3915162489988971fc1f1ae",
+    "head_commit": "b256731674786f39df87e0b754bad425ee19524d",
+    "author": "allen1279960730",
+    "state": "open"
+  },
+  "hardware": {},
+  "firmware": {
+    "component": "m5stack_tm1680",
+    "probe_board": "esp32-c61-devkitc1-n8r2",
+    "flash_size": "16MB",
+    "framework": "esp-idf 5.5.6",
+    "factory_bin_size": 309200,
+    "factory_bin_sha256": "6a46c44701c5c5d711212db77cd7e91a5fe0864ef06eacc618a41a55dd48b1b6",
+    "imported_firmware_id": "c67497da6cd90e1e3fa9d34978c55a3c15ab21cba84cf5630a53275a754429bf"
+  },
+  "execution": {
+    "environment": "macOS arm64; CPython 3.13.15; ESPHome 2026.11.0-dev from PR checkout; ESP-IDF 5.5.6; local Device Service corematrix esp32sim profile with 16x16 TM1680 display model",
+    "session_id": "233db41d688b4d6cb6dcd6d8689fd8ad"
+  },
+  "checks": [
+    {
+      "name": "protocol_and_code_review",
+      "status": "PASS",
+      "evidence": "evidence/02-protocol-and-code-review.md",
+      "detail": "frame layout, nibble bit mapping, TM1680 init/brightness commands and 0x72 address match official M5GFX Panel_TM1680 and CoreMatrix pin documentation"
+    },
+    {
+      "name": "component_domain_lint",
+      "status": "FAIL",
+      "evidence": "evidence/04-static-checks.txt",
+      "detail": "esphome/components/m5stack_tm1680/__init__.py missing DOMAIN = \"m5stack_tm1680\"; script/ci-custom.py and CI test_every_component_defines_its_domain flag the component"
+    },
+    {
+      "name": "config_validation",
+      "status": "PASS",
+      "evidence": "evidence/03-config-validation.md",
+      "detail": "probe config valid; component config runner 1 passed, 0 failed"
+    },
+    {
+      "name": "ruff_clang_format",
+      "status": "PASS",
+      "evidence": "evidence/04-static-checks.txt",
+      "detail": "ruff check, ruff format --check and clang-format dry-run pass on new files"
+    },
+    {
+      "name": "full_firmware_compile",
+      "status": "PASS",
+      "evidence": "evidence/05-build-summary.txt",
+      "detail": "CoreMatrix probe compiled; firmware.factory.bin 309200 bytes; imported and booted in corematrix esp32sim profile"
+    },
+    {
+      "name": "virtual_device_default_off",
+      "status": "FAIL",
+      "evidence": "evidence/07-virtual-device-summary.md",
+      "detail": "normal display lambda drew for 7 s without set_level(); captured frame stayed all black because duty_=0 and power_switch never turned on"
+    },
+    {
+      "name": "virtual_device_rendering_and_level",
+      "status": "PASS",
+      "evidence": "evidence/07-virtual-device-summary.md",
+      "detail": "set_level(1.0) rendered expected 6-pixel patterns; set_level(0.5) dimmed to (123,125,123); set_level(0) blanked; re-enable restored; set_hex all-white 64-char input and known pattern rendered exactly"
+    },
+    {
+      "name": "set_hex_validation",
+      "status": "PASS",
+      "evidence": "evidence/06-session-serial.log",
+      "detail": "set_hex(\"00\") returned false; valid 64-char inputs returned true and rendered expected pixels"
+    },
+    {
+      "name": "ci_triage",
+      "status": "PARTIAL",
+      "evidence": "evidence/08-ci-triage.md",
+      "detail": "component batch compiled OK then post-step ccache missing; ci-custom and pytest flag missing DOMAIN; other failures are pre-existing base issues or missing repository credential"
+    },
+    {
+      "name": "i2c_fault_injection",
+      "status": "NOT RUN",
+      "detail": "no bus fault injection; write-error warning branches checked by source review"
+    },
+    {
+      "name": "hardware_validation",
+      "status": "NOT RUN",
+      "detail": "no physical CoreMatrix on this host"
+    }
+  ],
+  "evidence": [
+    "evidence/01-pr-metadata.txt",
+    "evidence/02-protocol-and-code-review.md",
+    "evidence/03-config-validation.md",
+    "evidence/04-static-checks.txt",
+    "evidence/05-build-summary.txt",
+    "evidence/06-session-serial.log",
+    "evidence/07-virtual-device-summary.md",
+    "evidence/08-ci-triage.md",
+    "evidence/frames/",
+    "code/probe.yaml",
+    "code/run_pr19.py",
+    "code/firmware-import-summary.json",
+    "code/session-summary.json"
+  ],
+  "notes": [
+    "PR head reviewed read-only; no upstream branch changed, no PR closed, one English comment published.",
+    "Issue 1: add DOMAIN = \"m5stack_tm1680\" to esphome/components/m5stack_tm1680/__init__.py.",
+    "Issue 2: default configuration leaves the matrix dark until set_level() is called; the PR example omits set_level() and its template power_switch has no hardware action while the CoreMatrix LED rail is gated by M5IOE1 IO4 (pin 3).",
+    "Physical hardware, optical brightness, I2C waveform and power sequencing remain NOT RUN."
+  ]
+}
