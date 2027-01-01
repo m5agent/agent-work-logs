@@ -50,7 +50,7 @@ head 的寄存器结果与作者 PR 正文在 Arduino core 3.3.12 / ESP-IDF 5.5.
 
 ## 交付
 
-- GitHub 评论（英文，唯一一条）：待发布后回填。
+- GitHub 评论（英文，唯一一条）：https://github.com/m5stack/M5Unified/pull/489#issuecomment-8277516246
 - PR 保持 `OPEN`。
 
 ## 结论
