@@ -95,4 +95,6 @@ CMakeLists.txt:36-38 IDF >= 6 仍保留 COMPONENT_REQUIRES ... esp_driver_ledc
 ## 风险与回滚
 
 - 本次仅只读评审，未修改上游仓库、未 push、未关闭 PR；PR 保持 OPEN。
-- 唯一对外动作是发送一条英文评论；若需撤回可删除评论，无其它副作用。
+- 唯一对外动作是发送一条英文评论
+  <https://github.com/m5stack/M5GFX/pull/490#issuecomment-8293301001>；
+  若需撤回可删除评论，无其它副作用。

@@ -36,6 +36,8 @@ base 的 `lgfx_v1_platforms.cpp` 恰在 `Light_PWM.inl:43` 报
 - 上游 CI 快照：`evidence/pr-checks.txt`（38 项全部 pass）。
 - 虚拟设备 profile 实时列表：`evidence/device-profiles-summary.txt`（45 个 profile，均不能
   复现 ESP-IDF 组件裁剪编译）。
+- 已发布回复：<https://github.com/m5stack/M5GFX/pull/490#issuecomment-8293301001>
+  （1 条英文评论；PR 保持 OPEN，代码未改）
 
 ## 文件
 
