@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "date": "2027-01-01",
+  "kind": "pr_review",
+  "overall_status": "PARTIAL",
+  "title": "M5Unified #489 review: select SAR ADC pattern table by ADC unit",
+  "source": {
+    "pull_request": "https://github.com/m5stack/M5Unified/pull/489",
+    "repository": "m5stack/M5Unified",
+    "base_commit": "eafa3f56436bb6e1f1a188a5f62d8ce2deda980a",
+    "head_commit": "05629b1a57c3fffe27661d70b3db0014816520e2"
+  },
+  "hardware": {},
+  "firmware": {
+    "m5unified_base": "eafa3f56436bb6e1f1a188a5f62d8ce2deda980a",
+    "m5unified_pr": "05629b1a57c3fffe27661d70b3db0014816520e2",
+    "m5gfx": "0.3.2",
+    "esp_idf": "v5.5.5",
+    "target": "esp32",
+    "probe_source": ["code/probe/main.cpp"],
+    "merged_bin_sha256": {
+      "base": "8c57cfd5b3968bb7536804e74b9d65b80c5dc3df81d2dcae646df4dd5ee972b1",
+      "head": "d33e159ff0bb8afa124b34be392041b6e6f45f3414618a3d72abb01656c9cea9"
+    },
+    "firmware_sha256": {
+      "base": "334c03aaf802ce077e852807688659e147dced9eecc7b44815e3165d4ed6fb13",
+      "head": "378740fe63e5d838aa9f428c537a4b16d1d895375a070f3051df38cb2f162309"
+    }
+  },
+  "execution": {
+    "environment": "local Device Service; esp32sim virtual device core2 (QEMU classic ESP32)",
+    "sessions": [
+      {"role": "base", "device_id": "core2", "session_id": "f2ccb1dbf96840729c73ca76f0246ab3"},
+      {"role": "head", "device_id": "core2", "session_id": "1db0d542a32a47d18de7291e20464168"}
+    ]
+  },
+  "checks": [
+    {"name": "build-base-head-idf5.5.5-esp32", "level": "build", "status": "PASS", "evidence": "both compiled; only 2 identical pre-existing touch_sensor deprecation warnings"},
+    {"name": "pr-ci-37-checks", "level": "build", "status": "PASS", "evidence": "37/37 check runs completed success"},
+    {"name": "adc1-ch6-gpio34-pattern-table", "level": "data_behavior", "status": "PASS", "evidence": "base SAR1=aaaaaaaa SAR2=6faaaaaa; head SAR1=6faaaaaa SAR2=aaaaaaaa"},
+    {"name": "adc2-ch0-gpio4-pattern-table", "level": "data_behavior", "status": "PASS", "evidence": "base SAR1=0faaaaaa SAR2=aaaaaaaa; head SAR1=aaaaaaaa SAR2=0faaaaaa"},
+    {"name": "adc2-ch9-gpio26-pattern-table", "level": "data_behavior", "status": "PASS", "evidence": "base and head SAR1=aaaaaaaa SAR2=9faaaaaa"},
+    {"name": "hardware-validation", "level": "visual_or_physical", "status": "NOT RUN", "evidence": "no physical classic ESP32 run in this review; author hardware result not rerun"},
+    {"name": "actual-mic-audio-path", "level": "data_behavior", "status": "NOT RUN", "evidence": "register pattern table and begin() only; analog audio not sampled"},
+    {"name": "other-target-builds", "level": "build", "status": "NOT RUN", "evidence": "path is classic ESP32 only; Arduino/IDF matrix covered by PR CI"}
+  ],
+  "evidence": [
+    "evidence/serial-base.txt",
+    "evidence/serial-head.txt",
+    "evidence/build.txt"
+  ],
+  "notes": [
+    "PR remains OPEN; one English review comment to be posted by m5agent.",
+    "Virtual-device validation covers classic ESP32 ESP-IDF v5.5.5 i2s_std ADC path on virtual Core2."
+  ]
+}

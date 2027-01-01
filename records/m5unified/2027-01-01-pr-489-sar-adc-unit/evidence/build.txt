@@ -1,0 +1,34 @@
+Date: 2027-01-01 (UTC)
+Repository: m5stack/M5Unified
+Base commit: eafa3f56436bb6e1f1a188a5f62d8ce2deda980a
+PR head commit: 05629b1a57c3fffe27661d70b3db0014816520e2
+PR diff: 1 file changed, 1 insertion(+), 1 deletion(-) (src/utility/Mic_Class.inl)
+
+Build toolchain:
+- ESP-IDF v5.5.5, target esp32 (classic ESP32, Xtensa LX6)
+- M5GFX 0.3.2 (component in components/M5GFX)
+- M5Unified component from base worktree (eafa3f5) and PR head worktree (05629b1)
+- Build command: idf.py set-target esp32 && idf.py build
+
+Probe:
+- Instantiates m5::Mic_Class, sets pin_data_in to 34 (ADC1_CH6), 4 (ADC2_CH0), 26 (ADC2_CH9), use_adc=true, i2s_port=I2S_NUM_0.
+- Before each begin(), writes 0xAAAAAAAA to SYSCON.saradc_sar1_patt_tab[0] and SYSCON.saradc_sar2_patt_tab[0].
+- Calls begin(), prints begin result and both pattern-table registers, then end().
+
+Merged images (16 MB flash, bootloader 0x1000, partition table 0x8000, app 0x10000):
+- base merged bin: 431056 bytes, SHA256 8c57cfd5b3968bb7536804e74b9d65b80c5dc3df81d2dcae646df4dd5ee972b1
+- head merged bin: 431056 bytes, SHA256 d33e159ff0bb8afa124b34be392041b6e6f45f3414618a3d72abb01656c9cea9
+- base app bin: SHA256 12be16b4858d872db67fdb70f66c4483a0e38c0c0302695a606dc0d677fc98af
+- head app bin: SHA256 62233dd654428343da0624cb6ba15d09b468e609da68209857083598f8cb7724
+
+Device Service firmware IDs:
+- base: 334c03aaf802ce077e852807688659e147dced9eecc7b44815e3165d4ed6fb13
+- head: 378740fe63e5d838aa9f428c537a4b16d1d895375a070f3051df38cb2f162309
+
+Build warnings:
+- base and head both emitted only the same 2 pre-existing ESP-IDF touch_sensor deprecation warnings.
+- No warnings in Mic_Class.inl or the edited path.
+
+PR CI at head 05629b1:
+- 37/37 check runs completed success (Arduino 2.x/3.x/4.x, ESP-IDF, SDL native per author description and check-run names).
+- mergeable: MERGEABLE, state: OPEN, 0 comments / 0 reviews at review time.
