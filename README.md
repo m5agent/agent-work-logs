@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [M5Unified #486 电量读取错误上报与 AXP2101 0xA4 保护评审（虚拟 Core2 AXP2101/AXP192 与 Tab5 INA226 验证正常读数、I2C 失败和 setExtOutput 拒绝；host 测试覆盖越界 101-255；PowerHub/ADC、实机与 CI 1 项排队 NOT RUN）](records/m5unified/2027-01-01-pr-486-battery-read-errors/README.md)
 - [M5GFX #488 VLWfont 查找防护与加载失败状态复位评审（虚拟 StickS3 与 ASan 对照确认未命中不改写 index、失败/截断/重载清理状态并关闭 wrapper；正常渲染帧一致；实机与 OOM 注入 NOT RUN）](records/m5gfx/2027-01-01-pr488-vlwfont-guards/README.md)
 - [M5GFX #489 PV61522 ARGB 变更 span 隔离与误差缓冲清理评审（host 541 checks：span 隔离/清理范围/非 ARGB 回归通过；`epd_text` ARGB 文本保护丢失背景邻居，中灰 120–142 由 wire 0/1 变为 6；virtual-device/hardware NOT RUN）](records/m5gfx/2027-01-01-pr489-pv61522-argb-spans/README.md)
 - [M5PaperColor-UserDemo #3 本地模式/存储交接修复评审（ESP-IDF 构建通过；虚拟 C151 本地模式启动、SD↔SPI 切换与照片显示通过且无重启；CI Formatting Check 失败；Max、实机与虚拟 USB MSC 读写 NOT RUN）](records/m5stack-github/2026-12-31-papercolor-userdemo-pr-3/README.md)
@@ -266,6 +267,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 链接 |
 | --- | --- | --- | --- | --- |
+| 2027-01-01 | M5Unified | #486 电量读取错误上报与 AXP2101 0xA4 保护评审 | `PARTIAL`（virtual-device validation + host-level test + build） | [记录](records/m5unified/2027-01-01-pr-486-battery-read-errors/README.md) |
 | 2026-12-30 | M5Unified | #483 电量分段线性曲线评审 | `PARTIAL`（virtual-device validation + host-level test） | [记录](records/m5unified/2026-12-30-pr-483-battery-curve/README.md) |
 | 2026-12-29 | m5stack-schematics-text | 原理图清单与发布结果 | PARTIAL（virtual-device validation） | [记录](records/m5stack-schematics-text/2026-12-29-manifest-replay/README.md) |
 | 2026-12-29 | M5-Git-Doc | 海拔和传感器示例 | PARTIAL（virtual-device validation） | [记录](records/M5-Git-Doc/2026-12-29-arduino-reference/README.md) |

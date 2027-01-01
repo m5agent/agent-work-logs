@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "date": "2027-01-01",
+  "kind": "pr_review",
+  "title": "M5Unified #486 电量读取错误上报与 AXP2101 0xA4 保护评审",
+  "overall_status": "PARTIAL",
+  "source": {
+    "repository": "m5stack/M5Unified",
+    "base_commit": "3c9a501e76bb21210e20eac2e40e29f768f71398",
+    "head_commit": "9ac151e13774590ddc8e187717582239e28a753c",
+    "pull_request": "https://github.com/m5stack/M5Unified/pull/486"
+  },
+  "hardware": {},
+  "firmware": {
+    "core2_probe": {
+      "device_id": "core2",
+      "merged_sha256": "3db93d61cbd2fa5e4611acec48f68fb1fee7a7cbeb0fcb8786924a230c4d561d",
+      "merged_size": 16777216
+    },
+    "tab5_probe": {
+      "device_id": "tab5",
+      "artifact_sha256": "a88462ed139822f6a07f00c1cf5c38274ea077282b99e44e0d85397bc5aa5f26",
+      "artifact_size": 4194304,
+      "firmware_id": "ab8ec60dcd92bafecf0ec6a3c8b86cba6cd5e8a6e960b694e7f9fd99cb9074f9"
+    }
+  },
+  "execution": {
+    "validation": "virtual-device validation + host-level test + build",
+    "environment": "macOS arm64; Arduino CLI esp32 3.3.13 / m5stack 3.3.10-a; M5GFX 0.3.3 (30f6446); clang++ C++17 ASan/UBSan; esp32sim",
+    "sessions": {
+      "core2_axp2101": "65c2f3d626d14615a9bfece148e6b713",
+      "core2_axp192": "7fed66dfe06e418fb1f3255ed2dcff7b",
+      "tab5_ina226": "6d66348a834944c19a99390c97763a2f"
+    },
+    "completed": "2027-01-01T04:16:00Z"
+  },
+  "checks": [
+    {
+      "name": "host test of changed AXP2101/AXP192/INA226 classes (ASan/UBSan)",
+      "status": "PASS",
+      "count": 7
+    },
+    {
+      "name": "Arduino build examples/Test/build_test on ESP32, ESP32-S3, ESP32-P4",
+      "status": "PASS",
+      "count": 3
+    },
+    {
+      "name": "virtual Core2 AXP2101 normal and I2C failure",
+      "status": "PASS",
+      "count": 1
+    },
+    {
+      "name": "virtual Core2 AXP192 normal and I2C failure",
+      "status": "PASS",
+      "count": 1
+    },
+    {
+      "name": "virtual Tab5 INA226 normal, injection and I2C failure",
+      "status": "PASS",
+      "count": 1
+    },
+    {
+      "name": "hardware validation",
+      "status": "NOT RUN",
+      "count": 0
+    },
+    {
+      "name": "PowerHub and ESP-IDF ADC failure paths runtime validation",
+      "status": "NOT RUN",
+      "count": 0
+    },
+    {
+      "name": "AXP2101 out-of-range register virtual injection",
+      "status": "NOT RUN",
+      "count": 0
+    },
+    {
+      "name": "full PR CI matrix",
+      "status": "REVIEW",
+      "count": 0
+    }
+  ],
+  "evidence": [
+    {
+      "path": "evidence/host-test.txt",
+      "description": "host 测试结果"
+    },
+    {
+      "path": "evidence/build-summary.txt",
+      "description": "本地构建摘要"
+    },
+    {
+      "path": "evidence/serial-core2-axp2101.txt",
+      "description": "虚拟 Core2 AXP2101 串口证据"
+    },
+    {
+      "path": "evidence/serial-core2-axp192.txt",
+      "description": "虚拟 Core2 AXP192 串口证据"
+    },
+    {
+      "path": "evidence/serial-tab5.txt",
+      "description": "虚拟 Tab5 INA226 串口证据（含 QOM 注入轮询）"
+    }
+  ],
+  "notes": [
+    "Host test compiles the actual changed class .inl files with a mock I2C bus.",
+    "Virtual Core2 sessions used a minimal M5Unified probe compiled for ESP32; Tab5 used a P4 probe and QOM bus-voltage-mv injection.",
+    "AXP2101 out-of-range values (101/127/128/255) were covered only by the host mock because the virtual AXP2101 model ignores writes to register 0xA4.",
+    "Physical hardware, PowerHub and ESP-IDF ADC failure paths were not executed."
+  ]
+}
