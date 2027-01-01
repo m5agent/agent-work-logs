@@ -61,3 +61,7 @@ PR 描述的三项改动均与实现一致，未发现阻塞合并的问题：
 - ESP-IDF / Arduino 多版本多目标构建矩阵：本地只构建 ESP-IDF v6.1 esp32s3，其余由 PR CI 覆盖
   （抓取时 35 pass / 3 pending）；`NOT RUN` 本地逐项复跑。
 - 其他虚拟设备 profile：未运行；本次逻辑与面板/机型无关，StickS3 覆盖了真实面板渲染路径。
+
+## 已发布回复
+
+- <https://github.com/m5stack/M5GFX/pull/488#issuecomment-8272806667>（1 条，英文；PR 保持 OPEN，未 close、未 push、未改他人仓库）
