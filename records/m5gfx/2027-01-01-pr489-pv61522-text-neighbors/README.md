@@ -51,3 +51,8 @@
   `papercolor` 为 400×600 E Ink Spectra 6，走 `Panel_ED2208`）。
 - 真实六色观感与刷新波形：`NOT RUN`；host harness 只检查 wire code 与缓冲区。
 - 作者自述的 fork CI 与新增 host 测试未在本地重跑；仅核对了上游 PR check runs。
+
+## 已发布回复
+
+- https://github.com/m5stack/M5GFX/pull/489#issuecomment-8273775054
+  （1 条英文评论；PR 保持 OPEN，未 close、未 push、未改他人仓库）

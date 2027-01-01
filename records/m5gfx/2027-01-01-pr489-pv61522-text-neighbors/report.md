@@ -80,4 +80,5 @@
 
 ## 复核回复
 
-- 见 `run.json` 的 `review_comment` 字段（发布后回填）。
+- https://github.com/m5stack/M5GFX/pull/489#issuecomment-8273775054
+  （1 条英文评论；PR 保持 OPEN，未 close、未 push、未改他人仓库）
