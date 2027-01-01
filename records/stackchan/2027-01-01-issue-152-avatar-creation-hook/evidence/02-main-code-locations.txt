@@ -1,0 +1,204 @@
+Source: m5stack/StackChan main @ 5832c4816a51861735958ec8332057be32db6083
+
+## firmware/main/hal/board/stackchan_display.cc:233-286 (SetupUI)
+
+ 233 void StackChanAvatarDisplay::SetupUI()
+ 234 {
+ 235     // Prevent duplicate calls - if already called, return early
+ 236     if (setup_ui_called_) {
+ 237         ESP_LOGW(TAG, "SetupUI() called multiple times, skipping duplicate call");
+ 238         return;
+ 239     }
+ 240
+ 241     Display::SetupUI();  // Mark SetupUI as called
+ 242
+ 243     auto& stackchan = GetStackChan();
+ 244
+ 245     if (stackchan.hasAvatar()) {
+ 246         ESP_LOGW(TAG, "Avatar already created");
+ 247         return;
+ 248     }
+ 249
+ 250     DisplayLockGuard lock(this);
+ 251
+ 252     ESP_LOGI(TAG, "Creating Stack-chan Avatar...");
+ 253
+ 254     auto avatar = std::make_unique<DefaultAvatar>();
+ 255     avatar->init(lv_screen_active());
+ 256     avatar->getPanel()->onClick().connect([]() {
+ 257         static uint32_t last_toggle_tick = 0;
+ 258         const uint32_t now               = GetHAL().millis();
+ 259         if (last_toggle_tick != 0 && now - last_toggle_tick < 2000) {
+ 260             return;
+ 261         }
+ 262
+ 263         if (hal_bridge::is_xiaozhi_ready()) {
+ 264             last_toggle_tick = now;
+ 265             hal_bridge::toggle_xiaozhi_chat_state();
+ 266         }
+ 267     });
+ 268
+ 269     stackchan.attachAvatar(std::move(avatar));
+ 270     stackchan.addModifier(std::make_unique<BreathModifier>());
+ 271     blink_modifier_id_ = stackchan.addModifier(std::make_unique<BlinkModifier>());
+ 272     stackchan.addModifier(std::make_unique<HeadPetModifier>());
+ 273     stackchan.addModifier(std::make_unique<ImuEventModifier>());
+ 274
+ 275     preview_image_ = lv_image_create(lv_screen_active());
+ 276     lv_obj_set_size(preview_image_, 320, 240);
+ 277     lv_obj_align(preview_image_, LV_ALIGN_CENTER, 0, 0);
+ 278     lv_obj_add_flag(preview_image_, LV_OBJ_FLAG_HIDDEN);
+ 279
+ 280     // GetHAL().startStackChanAutoUpdate(24);
+ 281
+ 282     auto config        = hal_bridge::get_xiaozhi_config();
+ 283     idle_motion_level_ = config.idleRandomMovementLevel;
+ 284
+ 285     ESP_LOGI(TAG, "Avatar created and started");
+ 286 }
+
+## firmware/main/stackchan/stackchan.h:40-80 (attachAvatar / avatar accessor)
+
+  40     /**
+  41      * @brief Attach avatar instance
+  42      *
+  43      * @param avatar
+  44      */
+  45     void attachAvatar(std::unique_ptr<avatar::Avatar> avatar)
+  46     {
+  47         _avatar = std::move(avatar);
+  48     }
+  49
+  50     /**
+  51      * @brief Reset and destroy attached avatar instance
+  52      *
+  53      */
+  54     void resetAvatar()
+  55     {
+  56         _avatar.reset();
+  57     }
+  58
+  59     /**
+  60      * @brief Get motion instance
+  61      *
+  62      * @return motion::Motion&
+  63      */
+  64     motion::Motion& motion() override
+  65     {
+  66         return *_motion;
+  67     }
+  68
+  69     /**
+  70      * @brief Get avatar instance
+  71      *
+  72      * @return avatar::Avatar&
+  73      */
+  74     avatar::Avatar& avatar() override
+  75     {
+  76         return *_avatar;
+  77     }
+  78
+  79     /**
+  80      * @brief Check if avatar is attached
+
+## firmware/main/stackchan/avatar/avatar/avatar.h:17-86 (Avatar base class)
+
+  17 class Avatar {
+  18 public:
+  19     virtual ~Avatar() = default;
+  20
+  21     /**
+  22      * @brief Update avatar, trigger all elements, decorators and modifiers to update
+  23      *
+  24      */
+  25     virtual void update()
+  26     {
+  27         _key_elements.forEach([](Element* element) {
+  28             // Update all elements
+  29             element->_update();
+  30         });
+  31
+  32         _decorator_pool.forEach([this](Decorator* decorator, int id) {
+  33             // Update all decorators
+  34             decorator->_update();
+  35         });
+  36
+  37         // Cleanup pools
+  38         _decorator_pool.cleanup();
+  39     }
+  40
+  41     const KeyElements_t& getKeyElements()
+  42     {
+  43         return _key_elements;
+  44     }
+  45
+  46     virtual void setEmotion(const Emotion& emotion)
+  47     {
+  48         _emotion = emotion;
+  49
+  50         _key_elements.forEach([&emotion](Element* element) {
+  51             // Set for all elements
+  52             element->setEmotion(emotion);
+  53         });
+  54
+  55         _decorator_pool.forEach([&emotion](Decorator* decorator, int id) {
+  56             // Set for all decorators
+  57             decorator->setEmotion(emotion);
+  58         });
+  59     }
+  60
+  61     Emotion getEmotion() const
+  62     {
+  63         return _emotion;
+  64     }
+  65
+  66     Feature& leftEye()
+  67     {
+  68         return *getKeyElements().leftEye;
+  69     }
+  70
+  71     Feature& rightEye()
+  72     {
+  73         return *getKeyElements().rightEye;
+  74     }
+  75
+  76     Feature& mouth()
+  77     {
+  78         return *getKeyElements().mouth;
+  79     }
+  80
+  81     void setSpeech(std::string_view text)
+  82     {
+  83         if (getKeyElements().speechBubble) {
+  84             getKeyElements().speechBubble->setSpeech(text);
+  85         }
+  86     }
+
+## firmware/main/stackchan/avatar/skins/default/default.h:19-27 (DefaultAvatar init/getPanel)
+
+  19 class DefaultAvatar : public Avatar {
+  20 public:
+  21     lv_color_t primaryColor   = lv_color_white();
+  22     lv_color_t secondaryColor = lv_color_black();
+  23
+  24     void init(lv_obj_t* parent, const lv_font_t* font = &lv_font_montserrat_16);
+  25     uitk::lvgl_cpp::Container* getPanel() const;
+  26
+  27 private:
+
+## Search: avatar factory / config symbols in firmware/main
+
+$ grep -rn 'create_avatar\|avatar_factory\|getAvatarConfig\|AvatarConfig' firmware/main
+(no matches)
+
+
+## Search: Kconfig avatar options
+
+$ grep -ni avatar firmware/main/Kconfig.projbuild firmware/main/CMakeLists.txt
+(no matches)
+
+
+## In-tree avatar skins
+
+$ find firmware/main/stackchan/avatar/skins -maxdepth 2 -type d
+firmware/main/stackchan/avatar/skins/default

@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "date": "2027-01-01",
+  "kind": "issue",
+  "overall_status": "REVIEW",
+  "title": "StackChan #152: no existing avatar-creation hook for AI.Agent; PR #87 factory is closed unmerged",
+  "source": {
+    "issue": "https://github.com/m5stack/StackChan/issues/152",
+    "reply": "",
+    "public_snapshot_commit": "",
+    "pull_request": "https://github.com/m5stack/StackChan/pull/87",
+    "repository": "m5stack/StackChan",
+    "base_commit": "5832c4816a51861735958ec8332057be32db6083",
+    "related_forks": [
+      "https://github.com/GOB52/StackChan/blob/9eaad5e4e31012f24c92c9ee12f4a8e0fcf9163d/firmware/main/hal/board/stackchan_display.cc#L346-L369",
+      "https://github.com/2GeMen/PokeChan/blob/f9335b3eaaa8086161ed2ac2aad4e50dbaeb67d1/firmware/main/hal/board/stackchan_display.cc#L272-L280"
+    ]
+  },
+  "hardware": {
+    "device": "M5Stack StackChan K151",
+    "present": false,
+    "notes": "No StackChan K151 hardware in this environment; hardware reproduction NOT RUN. Issue is an API/extension-point question, not a runtime defect."
+  },
+  "firmware": {
+    "repository": "m5stack/StackChan",
+    "base_commit": "5832c4816a51861735958ec8332057be32db6083",
+    "build": "NOT RUN",
+    "flash": "NOT RUN"
+  },
+  "execution": {
+    "environment": "macOS; read-only GitHub API inspection; shallow clone of m5stack/StackChan; local Device Service capability query only (no session created)",
+    "task_id": "",
+    "session_id": ""
+  },
+  "checks": [
+    {
+      "name": "Issue state and existing replies",
+      "command": "gh issue view 152 --repo m5stack/StackChan --json body,comments,author,state,labels,createdAt,closedAt,url",
+      "status": "PASS",
+      "detail": "OPEN, 0 comments, external author dalaofei1154, created 2027-01-01T13:02:36Z; no m5agent or org-member reply, so a reply is due; language is English"
+    },
+    {
+      "name": "Base commit matches author permalink",
+      "command": "git rev-parse HEAD",
+      "status": "PASS",
+      "detail": "main at 5832c4816a51861735958ec8332057be32db6083, same commit cited in issue links"
+    },
+    {
+      "name": "SetupUI hardcodes DefaultAvatar and tap handler",
+      "command": "nl -ba firmware/main/hal/board/stackchan_display.cc | sed -n '233,286p'",
+      "status": "PASS",
+      "detail": "DefaultAvatar constructed/initialized at lines 254-255; click handler (2s debounce + is_xiaozhi_ready + toggle_xiaozhi_chat_state) at 256-267; attachAvatar and four modifiers at 269-273; hasAvatar guard at 245-248"
+    },
+    {
+      "name": "Avatar interface and skins",
+      "command": "grep -n 'init\\|getPanel' firmware/main/stackchan/avatar/avatar/avatar.h; find firmware/main/stackchan/avatar/skins -maxdepth 2 -type d",
+      "status": "PASS",
+      "detail": "Avatar base has no init/getPanel virtuals; init/getPanel are on DefaultAvatar at skins/default/default.h:24-25; only default skin in tree"
+    },
+    {
+      "name": "No avatar factory or Kconfig hook in main",
+      "command": "grep -rn 'create_avatar\\|avatar_factory\\|getAvatarConfig\\|AvatarConfig' firmware/main; grep -ni avatar firmware/main/Kconfig.projbuild firmware/main/CMakeLists.txt",
+      "status": "PASS",
+      "detail": "no matches for factory/config symbols; Kconfig and CMake have no avatar option"
+    },
+    {
+      "name": "PR #87 status and approach",
+      "command": "gh api repos/m5stack/StackChan/pulls/87; gh api repos/m5stack/StackChan/pulls/87/files",
+      "status": "PASS",
+      "detail": "CLOSED, merged=false, closed 2026-06-08T02:21:10Z; branch had avatar_factory.cpp/.h, skins/inefa/*, and avatar::create_avatar(GetHAL().getAvatarConfig().skin) in stackchan_display.cc; not present in main"
+    },
+    {
+      "name": "Open PRs related to avatar hook",
+      "command": "gh pr list --repo m5stack/StackChan --state open --limit 50",
+      "status": "PASS",
+      "detail": "no open PRs at inspection time"
+    },
+    {
+      "name": "Local virtual device capability",
+      "command": "GET /api/v1/devices (local Device Service)",
+      "status": "PASS",
+      "detail": "stackchan profile supported=true, creatable=true, runtime esp32sim, board m5stack-stackchan, 320x240, display/touch features present"
+    },
+    {
+      "name": "Hardware validation",
+      "command": "not attempted",
+      "status": "NOT RUN",
+      "detail": "No StackChan K151 hardware; source-level API question rather than runtime defect"
+    },
+    {
+      "name": "Virtual-device validation",
+      "command": "not attempted after capability check",
+      "status": "NOT RUN",
+      "detail": "stackchan profile exists, but the proposed avatar-creation hook does not exist in current firmware, so there is no implementation to build or exercise without a prototype PR"
+    }
+  ],
+  "evidence": [
+    "evidence/01-issue-thread.md",
+    "evidence/02-main-code-locations.txt",
+    "evidence/03-pr87-summary.txt",
+    "evidence/04-device-service-summary.json",
+    "evidence/05-reply.md"
+  ],
+  "notes": [
+    "Reply in English with conclusion, evidence class, code locations and NOT RUN limits; cite the public work-log permalink.",
+    "No changes made to m5stack/StackChan or fork repositories; issue remains OPEN."
+  ]
+}
