@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "date": "2027-01-01",
+  "kind": "pr_review_followup",
+  "overall_status": "PASS",
+  "title": "M5GFX #489: PV61522 epd_text ARGB background neighbor fix verification",
+  "source": {
+    "repository": "m5stack/M5GFX",
+    "pull_request": "https://github.com/m5stack/M5GFX/pull/489",
+    "review_comment": "PENDING",
+    "previous_review_comment": "https://github.com/m5stack/M5GFX/pull/489#issuecomment-8272809285",
+    "head_commit": "38b9727d5f82f70a068cac2acd79681bf685f3f4",
+    "previous_head_commit": "cb300eb36e4469b052d409828f1faee75049f0af",
+    "base_commit": "6af6163",
+    "state_at_run": "OPEN"
+  },
+  "hardware": {
+    "status": "NOT RUN",
+    "reason": "No physical M5PaperColorMax / PV61522 panel available."
+  },
+  "firmware": {
+    "targets": ["esp32s3"],
+    "panel": "Panel_PV61522 (1200x1600, board_M5PaperColorMax)",
+    "build_checks": {
+      "host_harness_compile": "PASS (one pre-existing -Wsign-compare warning in sendHalf)"
+    }
+  },
+  "execution": {
+    "environment": "macOS arm64; Apple clang 21.0.0 g++ -std=c++11 -O1 -g -Wall -Wextra -fsanitize=address,undefined",
+    "virtual_device": "NOT RUN: 45 live profiles, no PV61522 / 1200x1600 profile; papercolor is 400x600 E Ink Spectra 6 via Panel_ED2208"
+  },
+  "checks": [
+    {
+      "id": "epd-text-neutral-gray-parity",
+      "status": "PASS",
+      "detail": "384 cases (white/black background x span width 1/2 x gray 120..142 x even/odd scan_y x internal/left-edge/right-edge/whole-row/panel-left/panel-right): head 38b9727d matches base 6af6163 on all span pixels (0 mismatches)."
+    },
+    {
+      "id": "same-width-span-isolation",
+      "status": "PASS",
+      "detail": "24 scenarios (3 modes x 4 rotations x even/odd scan_y) with two spans in a full-width ARGB image match drawing each span alone at the same width, 0 failures. Base fails 16/24 in quality/fast."
+    },
+    {
+      "id": "sanitizers",
+      "status": "PASS",
+      "detail": "ASan/UBSan clean across all 384 parity and 24 isolation scenarios, including span_x == 0, span_x == w - sw, w == 1, and panel left/right edges."
+    },
+    {
+      "id": "text-neighbor-diag",
+      "status": "PASS",
+      "detail": "epd_text diagnostic restored to base mapping: g120/124/127 -> wire 0, g128..142 -> wire 1 for span width 1 and 2."
+    },
+    {
+      "id": "upstream-ci",
+      "status": "PASS",
+      "detail": "All 37 check runs on 38b9727d completed with conclusion success."
+    },
+    {
+      "id": "virtual-device-validation",
+      "status": "NOT RUN",
+      "detail": "45 live profiles have no PV61522 / 1200x1600 profile; papercolor uses Panel_ED2208."
+    },
+    {
+      "id": "hardware-validation",
+      "status": "NOT RUN",
+      "detail": "No physical M5PaperColorMax/PV61522 device; optical output and waveforms unverified."
+    }
+  ],
+  "evidence": [
+    "evidence/fix-commit-files.json",
+    "evidence/fix-commit-checks.json",
+    "evidence/host-head-followup-asan.txt",
+    "evidence/host-base-followup.txt",
+    "evidence/head-text-neighbor-diag.txt",
+    "evidence/device-profiles-summary.txt",
+    "evidence/pr-metadata.json"
+  ],
+  "notes": [
+    "Read-only follow-up review: PR left OPEN, no upstream code pushed or modified.",
+    "Host harness compiles actual commit panel and dither sources with minimal stubs; not virtual-device validation.",
+    "Fix restores background neighbors for epd_text text protection while keeping changed-span error diffusion isolation."
+  ]
+}

@@ -1,0 +1,23 @@
+[
+  {
+    "additions": 2,
+    "deletions": 1,
+    "filename": "src/lgfx/v1/panel/Panel_PV61522.hpp",
+    "patch": "@@ -71,7 +71,8 @@ namespace lgfx { inline namespace v1 {\n     void fs_finalize_open_row();\n     void fs_finish();\n     void fs_emit_row(int origin_x, int logical_y, const swap565_t* row,\n-                     const swap565_t* up, const swap565_t* dn, int w, int scan_y);\n+                     const swap565_t* up, const swap565_t* dn, int w, int scan_y,\n+                     bool has_left = false, bool has_right = false);\n     void fs_process_row(int y, bool has_next);\n     bool fs_begin(uint_fast16_t x, uint_fast16_t y, uint_fast16_t w, uint_fast16_t h, bool width_known);\n     bool fs_feed_chunk(int x, int y, const swap565_t* colors, uint32_t mask, uint32_t count);",
+    "status": "modified"
+  },
+  {
+    "additions": 6,
+    "deletions": 2,
+    "filename": "src/lgfx/v1/panel/Panel_PV61522.inl",
+    "patch": "@@ -174,14 +174,17 @@ namespace lgfx { inline namespace v1 {\n   }\n \n   void Panel_PV61522::fs_emit_row(int origin_x, int logical_y, const swap565_t* row,\n-                                  const swap565_t* up, const swap565_t* dn, int w, int scan_y)\n+                                  const swap565_t* up, const swap565_t* dn, int w, int scan_y,\n+                                  bool has_left, bool has_right)\n   {\n     if (w <= 0) return;\n     pv_fs_rows_t ctx;\n     ctx.row = row;\n     ctx.up = up;\n     ctx.dn = dn;\n     ctx.width = w;\n+    ctx.has_left = has_left;\n+    ctx.has_right = has_right;\n     uint_fast16_t pxa = static_cast<uint_fast16_t>(origin_x);\n     uint_fast16_t pya = static_cast<uint_fast16_t>(logical_y);\n     _rotate_pos(pxa, pya);\n@@ -460,7 +463,8 @@ namespace lgfx { inline namespace v1 {\n           const int sw = static_cast<int>(i - span_x);\n           memset(_fs_row, 0, sizeof(int16_t) * (size_t(sw) + 2) * 3);\n           fs_emit_row(static_cast<int>(x) + static_cast<int>(span_x), static_cast<int>(ly),\n-                      blended + span_x, nullptr, nullptr, sw, static_cast<int>(ly));\n+                      blended + span_x, nullptr, nullptr, sw, static_cast<int>(ly),\n+                      span_x > 0, i < w);\n         }\n       } else {\n         for (uint_fast16_t col = 0; col < w;) {",
+    "status": "modified"
+  },
+  {
+    "additions": 7,
+    "deletions": 4,
+    "filename": "src/lgfx/v1/panel/Panel_PV61522_dither.inl",
+    "patch": "@@ -541,20 +541,21 @@\n     // Text protection: exact black/white plus near-neutral (chroma<=16)\n     // high-contrast (range>=96) 4-neighbor thin-line edges.\n     inline bool pv_text_protect(const swap565_t* up, const swap565_t* row, const swap565_t* dn,\n-                         int x, int width, int br, int bg, int bb, bool& use_white)\n+                         int x, int width, bool has_left, bool has_right,\n+                         int br, int bg, int bb, bool& use_white)\n     {\n       if (br == 0 && bg == 0 && bb == 0) { use_white = false; return true; }\n       if (br == 255 && bg == 255 && bb == 255) { use_white = true; return true; }\n       const int mx = br > bg ? (br > bb ? br : bb) : (bg > bb ? bg : bb);\n       const int mn = br < bg ? (br < bb ? br : bb) : (bg < bb ? bg : bb);\n       if (mx - mn > 16) return false;\n       int lmn = mx, lmx = mx;\n-      if (x > 0) {\n+      if (x > 0 || has_left) {\n         const int l = pv_light(row[x - 1]);\n         if (l < lmn) lmn = l;\n         if (l > lmx) lmx = l;\n       }\n-      if (x + 1 < width) {\n+      if (x + 1 < width || has_right) {\n         const int l = pv_light(row[x + 1]);\n         if (l < lmn) lmn = l;\n         if (l > lmx) lmx = l;\n@@ -579,6 +580,8 @@\n       const swap565_t* row;\n       const swap565_t* dn;\n       int width;\n+      bool has_left;\n+      bool has_right;\n     };\n \n     struct pv_quality_policy {\n@@ -607,7 +610,7 @@\n                                uint8_t& idx, int32_t& e0, int32_t& e1, int32_t& e2)\n       {\n         bool use_white = false;\n-        if (pv_text_protect(ctx.up, ctx.row, ctx.dn, x, ctx.width, br, bg, bb, use_white)) {\n+        if (pv_text_protect(ctx.up, ctx.row, ctx.dn, x, ctx.width, ctx.has_left, ctx.has_right, br, bg, bb, use_white)) {\n           idx = use_white ? 1 : 0;\n           e0 = e1 = e2 = 0;\n           return true;",
+    "status": "modified"
+  }
+]

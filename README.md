@@ -49,6 +49,7 @@
 - [M5Unified #486 电量读取错误上报与 AXP2101 0xA4 保护评审（虚拟 Core2 AXP2101/AXP192 与 Tab5 INA226 验证正常读数、I2C 失败和 setExtOutput 拒绝；host 测试覆盖越界 101-255；PowerHub/ADC、实机与 CI 1 项排队 NOT RUN）](records/m5unified/2027-01-01-pr-486-battery-read-errors/README.md)
 - [M5GFX #488 VLWfont 查找防护与加载失败状态复位评审（虚拟 StickS3 与 ASan 对照确认未命中不改写 index、失败/截断/重载清理状态并关闭 wrapper；正常渲染帧一致；实机与 OOM 注入 NOT RUN）](records/m5gfx/2027-01-01-pr488-vlwfont-guards/README.md)
 - [M5GFX #489 PV61522 ARGB 变更 span 隔离与误差缓冲清理评审（host 541 checks：span 隔离/清理范围/非 ARGB 回归通过；`epd_text` ARGB 文本保护丢失背景邻居，中灰 120–142 由 wire 0/1 变为 6；virtual-device/hardware NOT RUN）](records/m5gfx/2027-01-01-pr489-pv61522-argb-spans/README.md)
+- [M5GFX #489 PV61522 `epd_text` ARGB 背景邻居修复复核（38b9727d：384 组中性灰与 base 0 mismatch、24 组同宽 span 隔离 0 failures、ASan/UBSan 通过；37 项上游 CI success；virtual-device/hardware NOT RUN）](records/m5gfx/2027-01-01-pr489-pv61522-text-neighbors/README.md)
 - [M5PaperColor-UserDemo #3 本地模式/存储交接修复评审（ESP-IDF 构建通过；虚拟 C151 本地模式启动、SD↔SPI 切换与照片显示通过且无重启；CI Formatting Check 失败；Max、实机与虚拟 USB MSC 读写 NOT RUN）](records/m5stack-github/2026-12-31-papercolor-userdemo-pr-3/README.md)
 - [m5stack/esphome #19 CoreMatrix TM1680 点阵显示评审（虚拟 CoreMatrix 验证 16x16 帧、调光、关屏与 `set_hex`；两项待修：缺 `DOMAIN`、默认不点亮且示例未接 M5IOE1 电源）](records/m5stack-github/2026-12-31-esphome-pr-19-m5stack-tm1680/README.md)
 - [StackChan-BSP #14 per-axis motion query 加锁评审（TSan 对照 base 9 races → PR head 0 races；无阻塞问题；虚拟设备与实机 NOT RUN）](records/m5stack-github/2026-12-31-stackchan-bsp-pr-14-motion-lock/README.md)
