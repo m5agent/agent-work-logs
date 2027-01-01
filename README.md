@@ -267,6 +267,7 @@
 
 | 日期 | 对象 | 主题 | 结果 | 链接 |
 | --- | --- | --- | --- | --- |
+| 2027-01-01 | nuxt-m5-docs | 文档 Skill 自动刷新 | PASS（虚拟机与 Hub 回读） | [查看](records/nuxt-m5-docs/2026-11-18-documentation-skill-refresh/followups/2027-01-01-assistant-local-refresh/) |
 | 2027-01-01 | M5Unified | #486 电量读取错误上报与 AXP2101 0xA4 保护评审 | `PARTIAL`（virtual-device validation + host-level test + build） | [记录](records/m5unified/2027-01-01-pr-486-battery-read-errors/README.md) |
 | 2026-12-30 | M5Unified | #483 电量分段线性曲线评审 | `PARTIAL`（virtual-device validation + host-level test） | [记录](records/m5unified/2026-12-30-pr-483-battery-curve/README.md) |
 | 2026-12-29 | m5stack-schematics-text | 原理图清单与发布结果 | PARTIAL（virtual-device validation） | [记录](records/m5stack-schematics-text/2026-12-29-manifest-replay/README.md) |

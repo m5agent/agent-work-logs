@@ -22,3 +22,5 @@
 - [2026-12-18 文档 Skill 自动刷新](followups/2026-12-18-assistant-local-refresh/)
 
 - [2026-12-25 文档 Skill 自动刷新](followups/2026-12-25-assistant-local-refresh/)
+
+- [2027-01-01 文档 Skill 自动刷新](followups/2027-01-01-assistant-local-refresh/)
