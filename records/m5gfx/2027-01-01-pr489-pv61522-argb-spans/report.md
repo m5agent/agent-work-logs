@@ -65,7 +65,8 @@
     `-Wsign-compare` 告警，未新增；本次修改的比较行无告警。
   - 虚拟设备 profile 实时检查：45 个 profile，无 PV61522 / 1200×1600 /
     papercolor-max；`papercolor` 为 400×600 E Ink Spectra 6，走 `Panel_ED2208`。
-  - PR CI 快照：评审时 15 pass / 23 pending（未等待全部完成）。
+  - PR CI 快照：评审期间未跑完（早先 15 pass / 23 pending，回复发布时 18 pass / 20 pending，
+    收尾时 22 pass / 16 pending；见 `evidence/pr-checks*.txt`）。
 
 ## 验证结果
 
@@ -95,3 +96,8 @@
 - 修复方向：保留未变/透明背景的颜色作为文本保护邻居（仅不把其误差并入扩散），或在
   `pv_fs_rows_t` 中提供独立的左右邻居视图；若属于有意行为变更，应更新头文件说明与
   host 测试预期。
+
+## 已发布回复
+
+- https://github.com/m5stack/M5GFX/pull/489#issuecomment-8272809285
+- 公开归档：https://github.com/m5agent/agent-work-logs/tree/a7a476f90307b813411a0da987faa0b5a5906d79/records/m5gfx/2027-01-01-pr489-pv61522-argb-spans

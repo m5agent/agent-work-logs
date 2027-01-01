@@ -63,8 +63,10 @@ PR 的三项改动本身均按描述工作，未发现越界、缓冲残留读�
 - `virtual-device validation`：`NOT RUN`。实时列表 45 个 profile 无 PV61522 / 1200×1600 /
   papercolor-max；`papercolor` 为 400×600 E Ink Spectra 6，走 `Panel_ED2208`。
 - 真实六色观感与光学表现：`NOT RUN`；host harness 只检查 wire code 与缓冲区。
-- 评审时 PR CI 仍在排队（15 pass / 23 pending），未等待全部完成。
+- 评审时 PR CI 仍在排队（早先快照 15 pass / 23 pending，回复发布时 18 pass / 20 pending，收尾时 22 pass / 16 pending），未等待全部完成。
 
 ## 已发布回复
 
-- 待回复后回填。
+- https://github.com/m5stack/M5GFX/pull/489#issuecomment-8272809285
+  （1 条英文评论；PR 保持 OPEN，未 close、未 push、未改他人仓库）
+- 公开归档：https://github.com/m5agent/agent-work-logs/tree/a7a476f90307b813411a0da987faa0b5a5906d79/records/m5gfx/2027-01-01-pr489-pv61522-argb-spans
