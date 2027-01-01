@@ -1,0 +1,25 @@
+PR head: 8a43db54e3ef86098e35ddaaee65875abeb631f9
+Base develop: 08868a9a75825f53008cfcdb12bc2032683fb12c
+Diff scope: 1 file changed, 26 insertions(+), 2 deletions(-)
+  src/lgfx/v1/platforms/esp32/Light_PWM.inl
+
+Key locations in PR head:
+- Light_PWM.inl:29    #undef LGFX_HAS_DRIVER_LEDC (macro hygiene at include start)
+- Light_PWM.inl:30-42 ARDUINO branch unchanged (esp32-hal-ledc.h / periman detection)
+- Light_PWM.inl:43-45 #elif __has_include(<driver/ledc.h>) includes it and defines
+                      LGFX_HAS_DRIVER_LEDC
+- Light_PWM.inl:46-50 fallback includes <esp_log.h>
+- Light_PWM.inl:87    ESP-IDF LEDC implementation selected only when
+                      LGFX_HAS_DRIVER_LEDC is defined
+- Light_PWM.inl:104   implementation body gated on ARDUINO || LGFX_HAS_DRIVER_LEDC
+- Light_PWM.inl:187-199 fallback:
+                      Light_PWM::init(uint8_t) logs via ESP_LOGE("LGFX", ...) and
+                      returns false; Light_PWM::setBrightness(uint8_t) is a no-op
+- Light_PWM.inl:206   #undef LGFX_HAS_DRIVER_LEDC
+
+Grep of src/ shows no other references to driver/ledc.h, ledc_* APIs, or
+LGFX_HAS_DRIVER_LEDC outside Light_PWM.inl.
+
+CMakeLists.txt:36-38 still lists esp_driver_ledc in COMPONENT_REQUIRES for
+ESP-IDF >= 6, so the no-header fallback is not entered by a standard
+ESP-IDF component build that honors M5GFX's CMake requirements.

@@ -1,0 +1,20 @@
+Local ESP-IDF builds of PR head 8a43db54e3ef86098e35ddaaee65875abeb631f9
+
+Project: minimal app (code/idf_test/main/main.cpp)
+  includes <M5GFX.h>, instantiates lgfx::Light_PWM, calls init(128)
+M5GFX component: code/idf_test/components/M5GFX -> PR head checkout
+
+1) ESP-IDF v6.1 (version.txt 6.1.0), esp32 target, xtensa-esp-elf g++ 15.2.0
+   Command: idf.py -B build_head -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DIDF_TARGET=esp32 build
+   Result: PASS, "Project build complete"
+   Warnings in full build log: 0
+   M5GFX objects built: 18 (libM5GFX.a linked; 8 C++ TUs + 10 C sources)
+   Normal IDF path defines ARDUINO? no; Light_PWM uses driver/ledc.h branch.
+
+2) ESP-IDF 5.5.5, esp32 target, xtensa-esp-elf g++ 14.2.0
+   Command: idf.py -B build_555 -DIDF_TARGET=esp32 build
+   Result: PASS, "Project build complete"
+   Warnings in full build log: 0
+
+Both normal builds keep esp_driver_ledc in M5GFX component requirements
+(CMakeLists.txt:36-38), so Light_PWM retains the LEDC implementation.

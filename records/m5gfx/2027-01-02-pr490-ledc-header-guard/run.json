@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "date": "2027-01-02",
+  "kind": "pr_review",
+  "overall_status": "PASS",
+  "title": "M5GFX #490: guard driver/ledc.h in Light_PWM when esp_driver_ledc is absent",
+  "source": {
+    "repository": "m5stack/M5GFX",
+    "pull_request": "https://github.com/m5stack/M5GFX/pull/490",
+    "author": "ainyan03",
+    "language": "en",
+    "state_at_run": "OPEN, 0 comments, 0 reviews, 38 CI checks pass",
+    "base_commit": "08868a9a75825f53008cfcdb12bc2032683fb12c",
+    "head_commit": "8a43db54e3ef86098e35ddaaee65875abeb631f9",
+    "changed_files": 1,
+    "additions": 26,
+    "deletions": 2
+  },
+  "hardware": {
+    "status": "NOT RUN",
+    "reason": "Compile-time header guard; no runtime hardware behavior changed or observed."
+  },
+  "firmware": {
+    "targets": ["esp32"],
+    "normal_idf_builds": {
+      "esp-idf-6.1": "PASS, Project build complete, 0 warnings",
+      "esp-idf-5.5.5": "PASS, Project build complete, 0 warnings"
+    },
+    "arduino_builds": {
+      "m5stack:esp32 3.3.10-a m5stack_core": "PASS, 0 warnings, 332111 bytes flash / 22928 bytes RAM",
+      "esp32:esp32 2.0.17 esp32": "PASS, 0 warnings, 288505 bytes flash / 21824 bytes RAM"
+    }
+  },
+  "execution": {
+    "environment": "macOS arm64; ESP-IDF v6.1 (xtensa-esp-elf g++ 15.2.0) and v5.5.5 (g++ 14.2.0); Arduino cores m5stack:esp32 3.3.10-a and esp32:esp32 2.0.17",
+    "virtual_device": "NOT RUN: 45 live Device Service profiles; virtual devices run prebuilt firmware and cannot represent an ESP-IDF component-pruned compile missing esp_driver_ledc"
+  },
+  "checks": [
+    {
+      "id": "pruned-include-compile-base",
+      "status": "FAIL",
+      "detail": "Base develop 08868a9 with esp_driver_ledc/esp_hal_ledc/esp_driver_i2s/esp_hal_i2s include dirs removed: 7/8 C++ TUs compile; lgfx_v1_platforms.cpp fails at Light_PWM.inl:43:11 fatal error driver/ledc.h not found."
+    },
+    {
+      "id": "pruned-include-compile-head",
+      "status": "PASS",
+      "detail": "PR head 8a43db54 with same include dirs removed and same flags (-Werror): 8/8 M5GFX C++ TUs compile with 0 warnings."
+    },
+    {
+      "id": "normal-idf-6.1-build",
+      "status": "PASS",
+      "detail": "Minimal IDF 6.1 esp32 app with M5GFX component: Project build complete, 0 warnings, 18 M5GFX objects, libM5GFX.a linked."
+    },
+    {
+      "id": "normal-idf-5.5.5-build",
+      "status": "PASS",
+      "detail": "Minimal IDF 5.5.5 esp32 app with M5GFX component: Project build complete, 0 warnings."
+    },
+    {
+      "id": "arduino-3.x-build",
+      "status": "PASS",
+      "detail": "Arduino sketch using lgfx::Light_PWM compiles with m5stack:esp32 3.3.10-a, 0 warnings."
+    },
+    {
+      "id": "arduino-2.x-build",
+      "status": "PASS",
+      "detail": "Same sketch compiles with esp32:esp32 2.0.17, 0 warnings."
+    },
+    {
+      "id": "code-review",
+      "status": "PASS",
+      "detail": "Guard, macro undef hygiene, fallback init/setBrightness and unchanged ARDUINO/with-ledc paths match PR description; no other LEDC references in src/. Non-blocking note: CMakeLists still requires esp_driver_ledc on IDF 6+, so fallback is only reached when that include path/requirement is pruned."
+    },
+    {
+      "id": "virtual-device-validation",
+      "status": "NOT RUN",
+      "detail": "Build-time issue; live Device Service list has 45 profiles and cannot exercise missing ESP-IDF component include path."
+    },
+    {
+      "id": "hardware-validation",
+      "status": "NOT RUN",
+      "detail": "No hardware runtime behavior changed by this compile guard."
+    },
+    {
+      "id": "upstream-ci",
+      "status": "PASS",
+      "detail": "38/38 reported GitHub Actions checks pass at capture."
+    }
+  ],
+  "evidence": [
+    "evidence/pr-metadata.json",
+    "evidence/pr-checks.txt",
+    "evidence/upstream-ci-summary.txt",
+    "evidence/pruned-include-compile-base.txt",
+    "evidence/pruned-include-compile-head.txt",
+    "evidence/idf-builds.txt",
+    "evidence/arduino-builds.txt",
+    "evidence/code-facts.txt",
+    "evidence/device-profiles-summary.txt"
+  ],
+  "notes": [
+    "Read-only review: PR left OPEN, no upstream code pushed or modified.",
+    "Compile with include paths removed is build/code-level verification, not virtual-device validation.",
+    "Non-blocking question for author: document the build configuration that prunes esp_driver_ledc despite CMakeLists.txt still listing it in COMPONENT_REQUIRES on IDF 6+."
+  ]
+}
