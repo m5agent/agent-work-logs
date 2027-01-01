@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "date": "2027-01-01",
+  "kind": "pr_review",
+  "overall_status": "PARTIAL",
+  "title": "M5Unified #488 review: ChainCaptain shared ES8311 peer clock preservation across Speaker/Mic callbacks",
+  "source": {
+    "pull_request": "https://github.com/m5stack/M5Unified/pull/488",
+    "repository": "m5stack/M5Unified",
+    "base_commit": "eafa3f56436bb6e1f1a188a5f62d8ce2deda980a",
+    "head_commit": "2294a0e9f91446ff1d3f5fc499700e51accd54f2"
+  },
+  "hardware": {},
+  "firmware": {
+    "m5unified_base": "eafa3f56436bb6e1f1a188a5f62d8ce2deda980a",
+    "m5unified_pr": "2294a0e9f91446ff1d3f5fc499700e51accd54f2",
+    "m5gfx": "0.3.3 @ 7e0ca26",
+    "arduino_esp32": "m5stack:esp32 3.3.10-a",
+    "arduino_cli": "1.6.0",
+    "fqbn": "m5stack:esp32:m5stack_chain_captain",
+    "probe_sketch": ["code/probe/pr488_probe.ino"],
+    "merged_bin_sha256": {
+      "base": "7813b19ab282f87c9bc13fb91f6e6e1fab09ff9a8842d298cbafe8bd4df5790d",
+      "head": "600d69169fd4eaec0d4a701720de04c77002e526490ea3cd2d45038c15e6da37"
+    }
+  },
+  "execution": {
+    "environment": "local Device Service; esp32sim virtual device chain-captain",
+    "sessions": [
+      {"role": "base", "device_id": "chain-captain", "session_id": "63461fe178a04949b1e018dc830312b6"},
+      {"role": "head", "device_id": "chain-captain", "session_id": "51c5d94097cd44d9beab334de9c2fd15"}
+    ]
+  },
+  "checks": [
+    {"name": "build-base-head", "level": "build", "status": "PASS", "evidence": "arduino-cli 1.6.0 / m5stack:esp32 3.3.10-a, 0 warnings 0 errors"},
+    {"name": "pr-ci-37-checks", "level": "build", "status": "PASS", "evidence": "37/37 checks pass"},
+    {"name": "speaker-active-mic-begin-keeps-dac-clock", "level": "data_behavior", "status": "PASS", "evidence": "base 0x01=BA vs head 0x01=BF; 0x12/0x13/0x32/0x37 and ADC regs unchanged; G5=1 GPIO21=1"},
+    {"name": "speaker-active-mic-end-keeps-codec-and-dac-clock", "level": "data_behavior", "status": "PASS", "evidence": "base 0x00=00 0x01=BA 0x0D=FC vs head 0x00=80 0x01=B5 0x0D=01 0x0E=6A; G5=1 GPIO21=1"},
+    {"name": "mic-active-speaker-begin-keeps-adc-clock", "level": "data_behavior", "status": "PASS", "evidence": "base 0x01=B5 vs head 0x01=BF; 0x0E/0x14/0x17/0x1C unchanged; G5=1 GPIO21=1"},
+    {"name": "mic-active-speaker-end-restores-mic-clock", "level": "data_behavior", "status": "PASS", "evidence": "base 0x12=00 0x01=B5 vs head 0x12=02 0x01=BA; G5=1 GPIO21=0; mic_run=1"},
+    {"name": "failed-speaker-begin-while-mic-recording-preserves-adc-clock", "level": "data_behavior", "status": "PASS", "evidence": "invalid pin and I2S0 occupied triggers: base 0x01=B5 vs head 0x01=BA 0x12=02; mic_run=1 G5=1 GPIO21=0"},
+    {"name": "enable-write-failure-propagation", "level": "review", "status": "REVIEW", "evidence": "code-level: non-true digitalWrite / in_i2c_bulk_write returns false before GPIO21 and active flag set; no runtime fault injection"},
+    {"name": "virtual-device-audio-pcm-acoustic", "level": "visual_or_physical", "status": "NOT RUN", "evidence": "virtual model exposes ES8311 register file but does not validate real PCM/acoustic behavior"},
+    {"name": "hardware-validation", "level": "visual_or_physical", "status": "NOT RUN", "evidence": "no physical ChainCaptain device; author hardware run not independently reproduced"},
+    {"name": "concurrent-mic-begin-speaker-end-race", "level": "review", "status": "NOT RUN", "evidence": "existing boundary not exercised"},
+    {"name": "esp-idf-component-build", "level": "build", "status": "NOT RUN", "evidence": "covered by PR CI 37/37; not run locally"}
+  ],
+  "evidence": [
+    "evidence/build.txt",
+    "evidence/serial-base.txt",
+    "evidence/serial-head.txt",
+    "code/probe/pr488_probe.ino",
+    "patches/0001-pr488.diff"
+  ],
+  "notes": [
+    "PR remains OPEN; one English review comment posted by m5agent.",
+    "Virtual-device validation covers ES8311 register values read back by the guest, M5IOE1 G5 audio rail and GPIO21 PA enable, not acoustic/PCM content."
+  ]
+}

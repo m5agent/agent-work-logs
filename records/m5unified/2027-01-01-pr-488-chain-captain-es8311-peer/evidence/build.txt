@@ -1,0 +1,41 @@
+# Build metadata
+
+- Date: 2027-01-01 UTC
+- M5Unified PR: m5stack/M5Unified pull/488 head 2294a0e9f91446ff1d3f5fc499700e51accd54f2
+- Base: eafa3f56436bb6e1f1a188a5f62d8ce2deda980a
+- M5GFX: 0.3.3 @ 7e0ca26 (local checkout)
+- Toolchain: arduino-cli 1.6.0, m5stack:esp32 3.3.10-a
+- Target FQBN: m5stack:esp32:m5stack_chain_captain (ESP32-S3, 16MB flash)
+- Device Service: esp32sim virtual device chain-captain (board=32 in probe output)
+
+Command (base and head identical except --library and PROBE_TAG_ID):
+
+    arduino-cli compile \
+      -b "m5stack:esp32:m5stack_chain_captain" \
+      --library <M5Unified base or PR head> \
+      --library <M5GFX 0.3.3> \
+      --build-property "compiler.cpp.extra_flags=-DPROBE_TAG_ID=<n>" \
+      --output-dir <out> code/probe/pr488_probe.ino
+
+PROBE_TAG_ID: base=31, head=32 (keeps merged BIN SHA256 unique).
+
+Build output (0 warnings, 0 errors on both):
+
+    base: Sketch uses 632727 bytes (20%); Global variables use 26344 bytes (8%)
+    head: Sketch uses 633151 bytes (20%); Global variables use 26344 bytes (8%)
+
+Merged BIN (16MB padded, produced by arduino-cli):
+
+    7813b19ab282f87c9bc13fb91f6e6e1fab09ff9a8842d298cbafe8bd4df5790d  base
+    600d69169fd4eaec0d4a701720de04c77002e526490ea3cd2d45038c15e6da37  head
+
+Sessions (local Device Service, esp32sim):
+
+- base: 63461fe178a04949b1e018dc830312b6
+- head: 51c5d94097cd44d9beab334de9c2fd15
+
+Patch check:
+
+    git apply --check patches/0001-pr488.diff   # against base eafa3f5 -> PASS
+
+PR CI at capture: 37/37 checks pass, 0 fail, 0 pending.

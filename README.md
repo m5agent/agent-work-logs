@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [M5Unified #488 ChainCaptain 共享 ES8311 在 Speaker/Mic 回调间保留对端时钟评审（虚拟 ChainCaptain 对照 base/head 的 ES8311 0x01 时钟掩码、0x00/0x12/0x0E 电源位与 M5IOE1 G5/GPIO21：base 在共享场景清掉对端时钟，head 在 Mic/Speaker 运行与失败回滚后保留对端时钟与供电；写失败传播为代码级核对，实机与真实音频 PCM NOT RUN）](records/m5unified/2027-01-01-pr-488-chain-captain-es8311-peer/README.md)
 - [M5Unified #487 旧版 I2S 驱动安装后配置失败清理评审（虚拟 Core2 / Arduino 2.0.17 旧版路径复现并验证 Speaker/Mic 无效引脚与 Mic ADC 非零端口三条路径不再遗留驱动，后续正常 begin 成功；实机、其他芯片与本地 IDF 构建 NOT RUN）](records/m5unified/2027-01-01-pr-487-legacy-i2s-cleanup/README.md)
 - [M5Unified #486 电量读取错误上报与 AXP2101 0xA4 保护评审（虚拟 Core2 AXP2101/AXP192 与 Tab5 INA226 验证正常读数、I2C 失败和 setExtOutput 拒绝；host 测试覆盖越界 101-255；PowerHub/ADC、实机与 CI 1 项排队 NOT RUN）](records/m5unified/2027-01-01-pr-486-battery-read-errors/README.md)
 - [M5GFX #488 VLWfont 查找防护与加载失败状态复位评审（虚拟 StickS3 与 ASan 对照确认未命中不改写 index、失败/截断/重载清理状态并关闭 wrapper；正常渲染帧一致；实机与 OOM 注入 NOT RUN）](records/m5gfx/2027-01-01-pr488-vlwfont-guards/README.md)
@@ -270,6 +271,7 @@
 | 日期 | 对象 | 主题 | 结果 | 链接 |
 | --- | --- | --- | --- | --- |
 | 2027-01-01 | nuxt-m5-docs | 文档 Skill 自动刷新 | PASS（虚拟机与 Hub 回读） | [查看](records/nuxt-m5-docs/2026-11-18-documentation-skill-refresh/followups/2027-01-01-assistant-local-refresh/) |
+| 2027-01-01 | M5Unified | #488 ChainCaptain 共享 ES8311 对端时钟保留评审 | `PARTIAL`（virtual-device validation + code-level verification） | [记录](records/m5unified/2027-01-01-pr-488-chain-captain-es8311-peer/README.md) |
 | 2027-01-01 | M5Unified | #486 电量读取错误上报与 AXP2101 0xA4 保护评审 | `PARTIAL`（virtual-device validation + host-level test + build） | [记录](records/m5unified/2027-01-01-pr-486-battery-read-errors/README.md) |
 | 2026-12-30 | M5Unified | #483 电量分段线性曲线评审 | `PARTIAL`（virtual-device validation + host-level test） | [记录](records/m5unified/2026-12-30-pr-483-battery-curve/README.md) |
 | 2026-12-29 | m5stack-schematics-text | 原理图清单与发布结果 | PARTIAL（virtual-device validation） | [记录](records/m5stack-schematics-text/2026-12-29-manifest-replay/README.md) |
