@@ -25,7 +25,7 @@
 
 ## 交付
 
-- GitHub 评论（英文，唯一一条）：待发布后回填
+- GitHub 评论（英文，唯一一条）：https://github.com/m5stack/M5Unified/pull/488#issuecomment-8277411642
 - PR 保持 `OPEN`，未关闭、未 push 代码、未改动作者仓库。
 
 ## 文件

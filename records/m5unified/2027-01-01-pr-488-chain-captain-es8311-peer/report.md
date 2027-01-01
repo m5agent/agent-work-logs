@@ -116,7 +116,7 @@ head 在两种失败触发下都保留 Mic 时钟掩码 `0x01=0xBA`、保持音�
 
 ## 交付
 
-- GitHub 评论（英文，唯一一条）：待发布后回填
+- GitHub 评论（英文，唯一一条）：https://github.com/m5stack/M5Unified/pull/488#issuecomment-8277411642
 - PR 保持 `OPEN`。
 
 ## 结论
