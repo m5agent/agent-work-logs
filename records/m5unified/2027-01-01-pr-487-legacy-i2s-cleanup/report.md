@@ -80,7 +80,7 @@ head 在三次失败后恢复有效配置：`speaker_valid_after_fail begin_ok=1
 
 ## 交付
 
-- GitHub 评论（英文，唯一一条）：待发布后回填。
+- GitHub 评论（英文，唯一一条）：https://github.com/m5stack/M5Unified/pull/487#issuecomment-8276735043
 - PR 保持 `OPEN`。
 
 ## 结论
