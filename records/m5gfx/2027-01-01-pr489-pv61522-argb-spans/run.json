@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "date": "2027-01-01",
+  "kind": "pr_review",
+  "overall_status": "FAIL",
+  "title": "M5GFX #489: PV61522 ARGB changed-span isolation and scoped error buffer clears review",
+  "source": {
+    "repository": "m5stack/M5GFX",
+    "pull_request": "https://github.com/m5stack/M5GFX/pull/489",
+    "head_commit": "cb300eb36e4469b052d409828f1faee75049f0af",
+    "base_commit": "6af6163",
+    "state_at_run": "OPEN"
+  },
+  "hardware": {
+    "status": "NOT RUN",
+    "reason": "No physical M5PaperColorMax / PV61522 panel available; author hardware/CI claims not re-run."
+  },
+  "firmware": {
+    "targets": ["esp32s3"],
+    "panel": "Panel_PV61522 (1200x1600, board_M5PaperColorMax)",
+    "build_checks": {
+      "host_harness_compile": "PASS (one pre-existing -Wsign-compare warning in sendHalf)"
+    }
+  },
+  "execution": {
+    "environment": "macOS arm64; Apple clang 21.0.0 g++ -std=c++11 -O2 -Wall -Wextra host harness",
+    "virtual_device": "NOT RUN: 45 live profiles, no papercolor-max/PV61522/1200x1600 profile; papercolor is 400x600 E Ink Spectra 6 via Panel_ED2208"
+  },
+  "checks": [
+    {
+      "id": "host-head-all",
+      "status": "PASS",
+      "detail": "Head cb300eb with actual panel and dither sources: 541 checks, 0 failures."
+    },
+    {
+      "id": "argb-span-isolation",
+      "status": "PASS",
+      "detail": "3 modes x 4 rotations x 2 scan_y parities: changed spans equal isolated-span drawing; unchanged gap stays background code. Base develop had 24/24 failures on the same checks."
+    },
+    {
+      "id": "scoped-error-buffer-clear",
+      "status": "PASS",
+      "detail": "ARGB spans, multi-row writeImage, and narrow partial writePixels after a wider stream all match zero-initialized buffer results (3 modes)."
+    },
+    {
+      "id": "non-argb-regression",
+      "status": "PASS",
+      "detail": "96 scenario CRC checks (6 ops x 4 modes x 4 rotations) identical between base develop and PR head."
+    },
+    {
+      "id": "epd-text-neighbor-protection",
+      "status": "FAIL",
+      "detail": "Over white code-1 background, 1px/2px opaque gray spans 120..142 map to wire code 0 (<128) / 1 (>=128) on base but all wire code 6 on PR head; background neighbors are no longer visible to pv_text_protect after span-only fs_emit_row calls."
+    },
+    {
+      "id": "sign-warning",
+      "status": "PASS",
+      "detail": "No new sign-compare warnings; only pre-existing sendHalf warning at Panel_PV61522.inl:597 remains."
+    },
+    {
+      "id": "virtual-device-validation",
+      "status": "NOT RUN",
+      "detail": "45 live profiles have no papercolor-max/PV61522/1200x1600 profile; papercolor is 400x600 via Panel_ED2208."
+    },
+    {
+      "id": "hardware-validation",
+      "status": "NOT RUN",
+      "detail": "No physical M5PaperColorMax/PV61522 device; optical output and waveforms unverified."
+    },
+    {
+      "id": "upstream-ci",
+      "status": "PARTIAL",
+      "detail": "Snapshot at review time: 15 pass / 23 pending; not waited to completion."
+    }
+  ],
+  "evidence": [
+    "evidence/pr-metadata.json",
+    "evidence/pr-checks.txt",
+    "evidence/device-profiles-summary.txt",
+    "evidence/host-head-all.txt",
+    "evidence/host-base-all.txt",
+    "evidence/host-summary.txt",
+    "evidence/text-neighbor-diff.txt"
+  ],
+  "notes": [
+    "Read-only review: PR left OPEN, no upstream code pushed or modified.",
+    "Host harness compiles actual commit panel and dither sources with minimal stubs; not virtual-device validation.",
+    "Recommendation: preserve unchanged background colors as text-protection neighbors without feeding them into error diffusion, or document the epd_text ARGB neighbor change explicitly."
+  ]
+}

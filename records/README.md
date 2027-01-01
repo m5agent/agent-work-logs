@@ -18,6 +18,8 @@
 
 | 日期 | 对象 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- | --- |
+| 2027-01-01 | M5GFX | #488 VLWfont 查找防护与卸载/加载失败状态复位评审（虚拟 StickS3 与 host ASan 对照：未命中不改写 index、失败/截断/重载清理状态并关闭 wrapper；正常渲染帧一致） | `PASS`（virtual-device validation + host-level test + code-level verification；实机/OOM 注入 NOT RUN） | [记录](m5gfx/2027-01-01-pr488-vlwfont-guards/README.md) |
+| 2027-01-01 | M5GFX | #489 PV61522 ARGB 变更 span 隔离与误差缓冲清理评审（host 541 checks；`epd_text` 文本保护丢失未变背景邻居） | `FAIL`（host-level test + code-level verification：1 项 `epd_text` 行为回退；virtual-device/hardware NOT RUN） | [记录](m5gfx/2027-01-01-pr489-pv61522-argb-spans/README.md) |
 | 2026-12-31 | M5GFX | #487 Touch_ST7123 INT 门控、10 ms 限速与单事务读取评审（虚拟 Tab5 模型只认 0x0014 起始读，PR 单事务在模型上 0 点；实机/鬼点复现 NOT RUN） | `PARTIAL`（code-level verification + build + 虚拟 Tab5 尝试受模型限制） | [记录](m5gfx/2026-12-31-pr487-st7123-poll-guard/README.md) |
 | 2026-12-30 | m5stack-esp-emulator | GitHub Pages 更新至 esp32sim ae609f38 并回读线上工作台 | `PARTIAL`（virtual-device validation） | [记录](m5stack-esp-emulator/2026-12-30-pages-upstream-sync/README.md) |
 | 2026-12-30 | M5GFX | #486 Tab5 ST7121 鬼点与轮询间隔核对（驱动仍三事务读取、无过滤；虚拟 Tab5 检查通过但模型无空闲鬼点） | `PARTIAL`（code-level verification + partial virtual-device check；实机/鬼点复现 NOT RUN） | [记录](m5gfx/2026-12-30-issue486-tab5-poll-interval/README.md) |

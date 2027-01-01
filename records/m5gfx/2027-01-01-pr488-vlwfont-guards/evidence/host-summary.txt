@@ -1,0 +1,41 @@
+Host-level ASan A/B (Apple clang 21.0.0, arm64, -std=c++14 -g -O1 -fsanitize=address -fno-omit-frame-pointer)
+base commit: 6af6163f75af2117a869dcd0f9178298c6a10b1d
+head commit: 21487146142b1e92a330f6b6765f58cd8ba1a48e
+
+Test list (each in a separate process):
+default_lookup, lookup_loaded, zero_count, short_header, truncated_glyph_table,
+null_data, same_wrapper_reload, same_wrapper_reload_no_seek,
+different_wrapper_reload, failed_reload_resets, short_bitmap_load, render
+
+head: 12/12 PASS (exit 0 for every test)
+- default_lookup: default-constructed VLWfont (gUnicode=nullptr, gCount=0) returns false for
+  non-null and null index pointers; *index stays unchanged.
+- lookup_loaded: found codes return true with 0/2; gap/below/above misses return false and leave
+  *index unchanged (0xBEEF); found code with null index returns true; default metric 10/12/12.
+- zero_count / short_header / truncated_glyph_table / null_data: loadFont returns false; gCount,
+  yAdvance, spaceWidth, ascent, descent, maxAscent, maxDescent all 0; glyph tables null;
+  _fontLoaded=false; _fontData=nullptr; DataWrapper closed exactly once.
+- truncated_glyph_table: font with two glyph headers where the second record is 4/28 bytes -> head false.
+- null_data: loadFont(nullptr) after a valid font returns false and closes the previous wrapper once.
+- same_wrapper_reload: reloading the same wrapper after seek(0) returns true; close_calls remains 0.
+- same_wrapper_reload_no_seek (INFO): direct reload without seek(0) returns false, closes wrapper
+  (head); base returns true after re-reading trailing bitmap bytes as a header.
+- different_wrapper_reload: old wrapper close_calls=1, new wrapper close_calls=0, _fontData=&new.
+- failed_reload_resets: valid load followed by zero-count load returns false, resets all fields,
+  closes both wrappers once.
+- render: valid VLW font rendered via VLWfont and via LGFX_Sprite::loadFont(DataWrapper*);
+  both hashes 52fe8d45.
+
+base:
+- default_lookup: ASan SEGV READ at lgfx_fonts.cpp:1994 (null gUnicode dereference), exit 134.
+- lookup_loaded: gap/below misses mutate *index (FAIL); found lookup with null index pointer
+  triggers ASan SEGV WRITE at lgfx_fonts.cpp:1996, exit 134.
+- zero_count / short_header: returns false but leaves yAdvance/spaceWidth/ascent/descent and
+  _fontData set and does not close the wrapper (FAIL).
+- truncated_glyph_table: returns true (_fontLoaded stays true, glyph tables left allocated,
+  wrapper not closed) (FAIL).
+- null_data: ASan SEGV READ at lgfx_fonts.cpp:2033 on data->read, exit 134.
+- different_wrapper_reload: old wrapper close_calls=0 (FAIL).
+- failed_reload_resets: stale _fontLoaded=true, tables non-null, metrics non-zero, wrappers not
+  closed (FAIL).
+- same_wrapper_reload / short_bitmap_load / render: PASS (render hash 52fe8d45, same as head).

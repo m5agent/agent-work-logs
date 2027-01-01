@@ -1,0 +1,118 @@
+diff --git a/src/lgfx/v1/lgfx_fonts.cpp b/src/lgfx/v1/lgfx_fonts.cpp
+index 175ac2bd..31125b09 100644
+--- a/src/lgfx/v1/lgfx_fonts.cpp
++++ b/src/lgfx/v1/lgfx_fonts.cpp
+@@ -1975,6 +1975,13 @@ namespace lgfx
+   bool VLWfont::unloadFont(void)
+   {
+     _fontLoaded = false;
++    gCount     = 0;
++    yAdvance   = 0;
++    spaceWidth = 0;
++    ascent     = 0;
++    descent    = 0;
++    maxAscent  = 0;
++    maxDescent = 0;
+     if (gUnicode)  { heap_free(gUnicode);  gUnicode  = nullptr; }
+     if (gWidth)    { heap_free(gWidth);    gWidth    = nullptr; }
+     if (gxAdvance) { heap_free(gxAdvance); gxAdvance = nullptr; }
+@@ -1991,10 +1998,11 @@ namespace lgfx
+ 
+   bool VLWfont::getUnicodeIndex(uint16_t unicode, uint16_t *index) const
+   {
+-    if (gUnicode[gCount-1] < unicode) return false;
++    if (!gUnicode || !gCount || gUnicode[gCount - 1] < unicode) return false;
+     auto poi = std::lower_bound(gUnicode, &gUnicode[gCount], unicode);
+-    *index = std::distance(gUnicode, poi);
+-    return (*poi == unicode);
++    if (poi == &gUnicode[gCount] || *poi != unicode) return false;
++    if (index) *index = std::distance(gUnicode, poi);
++    return true;
+   }
+ 
+   bool VLWfont::updateFontMetric(FontMetrics *metrics, uint16_t uniCode) const {
+@@ -2027,10 +2035,16 @@ namespace lgfx
+ 
+ 
+   bool VLWfont::loadFont(DataWrapper* data) {
++    if (_fontData == data) { _fontData = nullptr; }
++    unloadFont();
++    if (data == nullptr) return false;
+     _fontData = data;
+     {
+       uint32_t buf[6];
+-      data->read((uint8_t*)buf, 6 * 4); // 24 Byte read
++      if (data->read((uint8_t*)buf, 6 * 4) < 6 * 4) { // 24 Byte read
++        unloadFont();
++        return false;
++      }
+ 
+       gCount   = getSwap32(buf[0]); // glyph count in file
+                 //getSwap32(buf[1]); // vlw encoder version - discard
+@@ -2048,7 +2062,10 @@ namespace lgfx
+ 
+ //printf("LGFX:ascent:%d  descent:%d\r\n", ascent, descent);
+ 
+-    if (!gCount) return false;
++    if (!gCount) {
++      unloadFont();
++      return false;
++    }
+ 
+ //printf("LGFX:font count:%d\r\n", gCount);
+ 
+@@ -2072,16 +2089,18 @@ namespace lgfx
+       || !gxAdvance
+       || !gdX) {
+ //printf("LGFX:can not alloc font table\r\n");
++      unloadFont();
+       return false;
+     }
+ 
+-    _fontLoaded = true;
+-
+     size_t gNum = 0;
+     _fontData->seek(24);  // headerPtr
+     uint32_t buffer[7];
+     do {
+-      _fontData->read((uint8_t*)buffer, 7 * 4); // 28 Byte read
++      if (_fontData->read((uint8_t*)buffer, 7 * 4) < 7 * 4) { // 28 Byte read
++        unloadFont();
++        return false;
++      }
+       uint16_t unicode = getSwap32(buffer[0]); // Unicode code point value
+       uint32_t w = (uint8_t)getSwap32(buffer[2]); // Width of glyph
+       if (gUnicode)   gUnicode[gNum]  = unicode;
+@@ -2107,6 +2126,7 @@ namespace lgfx
+     } while (++gNum < gCount);
+ 
+     yAdvance = maxAscent + maxDescent;
++    _fontLoaded = true;
+ 
+ //printf("LGFX:maxDescent:%d\r\n", maxDescent);
+     return true;
+diff --git a/src/lgfx/v1/lgfx_fonts.hpp b/src/lgfx/v1/lgfx_fonts.hpp
+index d9b4e792..ff629500 100644
+--- a/src/lgfx/v1/lgfx_fonts.hpp
++++ b/src/lgfx/v1/lgfx_fonts.hpp
+@@ -308,13 +308,13 @@ namespace lgfx
+ // VLW font
+   struct VLWfont : public RunTimeFont
+   {
+-    uint16_t gCount;     // Total number of characters
+-    uint16_t yAdvance;   // Line advance
+-    uint16_t spaceWidth; // Width of a space character
+-    int16_t  ascent;     // Height of top of 'd' above baseline, other characters may be taller
+-    int16_t  descent;    // Offset to bottom of 'p', other characters may have a larger descent
+-    uint16_t maxAscent;  // Maximum ascent found in font
+-    uint16_t maxDescent; // Maximum descent found in font
++    uint16_t gCount     = 0; // Total number of characters
++    uint16_t yAdvance   = 0; // Line advance
++    uint16_t spaceWidth = 0; // Width of a space character
++    int16_t  ascent     = 0; // Height of top of 'd' above baseline, other characters may be taller
++    int16_t  descent    = 0; // Offset to bottom of 'p', other characters may have a larger descent
++    uint16_t maxAscent  = 0; // Maximum ascent found in font
++    uint16_t maxDescent = 0; // Maximum descent found in font
+ 
+     // These are for the metrics for each individual glyph (so we don't need to seek this in file and waste time)
+     uint16_t* gUnicode  = nullptr;  //UTF-16 code, the codes are searched so do not need to be sequential

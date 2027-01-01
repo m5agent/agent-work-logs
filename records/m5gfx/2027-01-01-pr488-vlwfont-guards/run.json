@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "date": "2027-01-01",
+  "kind": "pr_review",
+  "overall_status": "PASS",
+  "title": "M5GFX #488: VLWfont lookup guards and unload/load-failure state reset review",
+  "source": {
+    "repository": "m5stack/M5GFX",
+    "pull_request": "https://github.com/m5stack/M5GFX/pull/488",
+    "author": "ainyan03",
+    "language": "en",
+    "state_at_run": "OPEN, 0 comments, 0 reviews, 35 CI checks pass / 3 pending / 0 fail",
+    "base_commit": "6af6163f75af2117a869dcd0f9178298c6a10b1d",
+    "head_commit": "21487146142b1e92a330f6b6765f58cd8ba1a48e",
+    "changed_files": 2,
+    "additions": 35,
+    "deletions": 15
+  },
+  "hardware": {
+    "status": "NOT RUN",
+    "reason": "No physical StickS3; display rendering was validated on the virtual StickS3 profile only."
+  },
+  "firmware": {
+    "toolchain": "ESP-IDF v6.1, target esp32s3, 8MB flash DIO, 8MB OPI PSRAM 80MHz",
+    "library": "M5GFX base 6af6163f and PR head 21487146; library sources unmodified",
+    "probe_source": "code/fw/main.cpp",
+    "images": {
+      "head_app_sha256": "a966972cd31413085faf7a3e65ec094acf4ad0efd39fab9066fad291af6219fc",
+      "head_app_bytes": 454464,
+      "head_merged_sha256": "1649b7fb0db2e0c5b04dc044d0cc777e15445fc4ef483df17d7b0537150f3ccd",
+      "head_merged_bytes": 520000,
+      "base_app_sha256": "921b42439146ee15824c35210e5f2094113eb2953dca52ef7a20227cf9888ac2",
+      "base_app_bytes": 454416,
+      "base_merged_sha256": "2ab5c49c0a9bfeecba4ba3b7a7918aefb0eef41c1d31430c5c19fef4ac11cda4",
+      "base_merged_bytes": 519952
+    }
+  },
+  "execution": {
+    "environment": "macOS arm64; Apple clang 21.0.0 host ASan; ESP-IDF v6.1; Device Service sticks3 profile, runtime=esp32sim (ESP32-S3-PICO-1-N8R8, ST7789P3 135x240)",
+    "task_id": "",
+    "sessions": {
+      "base": "7079970f794a464f9d78572d73f551ee",
+      "head": "98761a38767342d19d21a0f8e65d81f1"
+    },
+    "markers": {
+      "base": "PR488 truncated_load_ret=1 close_calls=0; SUMMARY fail=25; DONE; render_hash=52fe8d45",
+      "head": "PR488 truncated_load_ret=0 close_calls=1; SUMMARY fail=0; DONE; render_hash=52fe8d45"
+    },
+    "final_frame_sha256": "ea30b077eb588870f98b140eb008cebcd5b69af5935ab9798e1332bf9049afab"
+  },
+  "checks": [
+    {
+      "id": "host-head",
+      "status": "PASS",
+      "detail": "12/12 tests PASS with ASan: default lookup guards, missing index unchanged, null index, zero/short header, truncated glyph table, null data, same/different wrapper reload, failed reload reset, valid render hash 52fe8d45."
+    },
+    {
+      "id": "host-base",
+      "status": "FAIL",
+      "detail": "Base lacks fixes: SEGV at lgfx_fonts.cpp:1994 (default lookup), :1996 (null index), :2033 (null data); miss mutates *index; failed/truncated loads retain stale tables/metrics/fontLoaded and do not close wrappers; normal render hash matches head."
+    },
+    {
+      "id": "virtual-head-sticks3",
+      "status": "PASS",
+      "detail": "M5GFX autodetect board 26, 135x240; all VLWfont checks PASS; SUMMARY fail=0; DONE; final frame sha256 ea30b077eb588870f98b140eb008cebcd5b69af5935ab9798e1332bf9049afab."
+    },
+    {
+      "id": "virtual-base-sticks3",
+      "status": "FAIL",
+      "detail": "SUMMARY fail=25: truncated glyph table treated as success (gCount=2, tables=11111, fontLoaded=1); zero-count/failed reload leave stale metrics/tables/fontLoaded and no wrapper close; miss mutates *index; different wrapper reload leaves old wrapper open; normal render and final frame identical to head."
+    },
+    {
+      "id": "code-review",
+      "status": "PASS",
+      "detail": "getUnicodeIndex guards, unloadFont reset, loadFont short-read/allocation cleanup and deferred _fontLoaded match PR description; in-tree callers ignore index on false. Non-blocking note: loadFont assumes wrapper at offset 0; direct same-wrapper reload needs seek(0)."
+    },
+    {
+      "id": "upstream-ci",
+      "status": "PARTIAL",
+      "detail": "35 pass / 3 pending / 0 fail at capture (ESP-IDF and Arduino multi-target matrix)."
+    },
+    {
+      "id": "hardware-validation",
+      "status": "NOT RUN",
+      "detail": "No physical StickS3."
+    },
+    {
+      "id": "allocation-failure-injection",
+      "status": "NOT RUN",
+      "detail": "Allocation-failure cleanup verified by code inspection only; heap_alloc failure not injected at runtime."
+    }
+  ],
+  "evidence": [
+    "evidence/pr488-metadata.json",
+    "evidence/pr488.diff",
+    "evidence/ci-summary.txt",
+    "evidence/device-profile.txt",
+    "evidence/build-summary.txt",
+    "evidence/host-summary.txt",
+    "evidence/host/head-full.txt",
+    "evidence/host/base-full.txt",
+    "evidence/device-summary.txt",
+    "evidence/device/head/session-summary.json",
+    "evidence/device/head/serial.log",
+    "evidence/device/head/frame-final.png",
+    "evidence/device/base/session-summary.json",
+    "evidence/device/base/serial.log",
+    "evidence/device/base/frame-final.png"
+  ],
+  "notes": [
+    "PR stays OPEN; no code pushed to upstream and no close action.",
+    "Head resets state and closes wrappers on zero-count, short header, truncated glyph table and failed reload; base leaves stale state and/or returns true for truncated glyph tables.",
+    "Valid VLW font rendering hash and final panel frame are identical between base and head.",
+    "Non-blocking note: direct same-wrapper reload without seek(0) returns false and closes wrapper on head (base silently re-reads trailing bitmap bytes as header)."
+  ]
+}
