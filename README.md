@@ -46,6 +46,7 @@
 
 ## 对外记录索引
 
+- [M5Unified #487 旧版 I2S 驱动安装后配置失败清理评审（虚拟 Core2 / Arduino 2.0.17 旧版路径复现并验证 Speaker/Mic 无效引脚与 Mic ADC 非零端口三条路径不再遗留驱动，后续正常 begin 成功；实机、其他芯片与本地 IDF 构建 NOT RUN）](records/m5unified/2027-01-01-pr-487-legacy-i2s-cleanup/README.md)
 - [M5Unified #486 电量读取错误上报与 AXP2101 0xA4 保护评审（虚拟 Core2 AXP2101/AXP192 与 Tab5 INA226 验证正常读数、I2C 失败和 setExtOutput 拒绝；host 测试覆盖越界 101-255；PowerHub/ADC、实机与 CI 1 项排队 NOT RUN）](records/m5unified/2027-01-01-pr-486-battery-read-errors/README.md)
 - [M5GFX #488 VLWfont 查找防护与加载失败状态复位评审（虚拟 StickS3 与 ASan 对照确认未命中不改写 index、失败/截断/重载清理状态并关闭 wrapper；正常渲染帧一致；实机与 OOM 注入 NOT RUN）](records/m5gfx/2027-01-01-pr488-vlwfont-guards/README.md)
 - [M5GFX #489 PV61522 ARGB 变更 span 隔离与误差缓冲清理评审（host 541 checks：span 隔离/清理范围/非 ARGB 回归通过；`epd_text` ARGB 文本保护丢失背景邻居，中灰 120–142 由 wire 0/1 变为 6；virtual-device/hardware NOT RUN）](records/m5gfx/2027-01-01-pr489-pv61522-argb-spans/README.md)

@@ -1,0 +1,32 @@
+# Build metadata
+
+- Date: 2027-01-01 UTC
+- M5Unified PR: m5stack/M5Unified pull/487 head fe25c686ef5b8b47a371fab21ac3adf86fe4410c
+- Base: eafa3f56436bb6e1f1a188a5f62d8ce2deda980a
+- M5GFX: 0.3.3 @ 30f6446 (local develop checkout, version=0.3.3)
+- Toolchain: arduino-cli 1.6.0, esp32:esp32 2.0.17 (ESP-IDF 4.4.7, legacy I2S driver path)
+- Target FQBN: esp32:esp32:m5stack-core2 (16MB flash)
+- Device Service runtime: esp32sim, device_id=core2
+
+Command (base and head identical except --library and PROBE_TAG_ID):
+
+    arduino-cli compile -b "esp32:esp32:m5stack-core2" \
+      --library <M5Unified base or PR head> \
+      --library <M5GFX 0.3.3> \
+      --build-property "compiler.cpp.extra_flags=-DPROBE_TAG_ID=<n>" \
+      --output-dir <out> code/probe/probe.ino
+
+PROBE_TAG_ID: base=22, head=21 (keeps merged BIN SHA256 unique).
+
+Merged BIN (esptool 4.5.1 merge_bin, 16MB padded):
+
+    17f0887bc43c731df62fa521e7c4167e9b21d3cdafc937edbb05b628a4f8f0b7  base
+    1cc47c478b7b65b756e833e876a390267147d003d579880c2010040dd18b3baf  head
+
+Sessions:
+
+- base: a18f9f1449854cfe9dbc2c767f53f0f1
+- head: 08e34b8322fd4ada9e941631dce11217
+
+Probe prints i2s_std_header=0 on both builds, confirming the legacy
+`!__has_include(<driver/i2s_std.h>)` path under ESP-IDF 4.4.7.

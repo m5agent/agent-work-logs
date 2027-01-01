@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "date": "2027-01-01",
+  "kind": "pr_review",
+  "overall_status": "PARTIAL",
+  "title": "M5Unified #487 review: legacy I2S driver cleanup after setup failure",
+  "source": {
+    "pull_request": "https://github.com/m5stack/M5Unified/pull/487",
+    "repository": "m5stack/M5Unified",
+    "base_commit": "eafa3f56436bb6e1f1a188a5f62d8ce2deda980a",
+    "head_commit": "fe25c686ef5b8b47a371fab21ac3adf86fe4410c"
+  },
+  "hardware": {},
+  "firmware": {
+    "m5unified_base": "eafa3f56436bb6e1f1a188a5f62d8ce2deda980a",
+    "m5unified_pr": "fe25c686ef5b8b47a371fab21ac3adf86fe4410c",
+    "m5gfx": "0.3.3 @ 30f6446",
+    "arduino_esp32": "2.0.17",
+    "arduino_cli": "1.6.0",
+    "fqbn": "esp32:esp32:m5stack-core2",
+    "probe_sketch": ["code/probe/probe.ino"],
+    "merged_bin_sha256": {
+      "base": "17f0887bc43c731df62fa521e7c4167e9b21d3cdafc937edbb05b628a4f8f0b7",
+      "head": "1cc47c478b7b65b756e833e876a390267147d003d579880c2010040dd18b3baf"
+    }
+  },
+  "execution": {
+    "environment": "local Device Service; esp32sim virtual device core2",
+    "sessions": [
+      {"role": "base", "device_id": "core2", "session_id": "a18f9f1449854cfe9dbc2c767f53f0f1"},
+      {"role": "head", "device_id": "core2", "session_id": "08e34b8322fd4ada9e941631dce11217"}
+    ]
+  },
+  "checks": [
+    {"name": "build-base-head-arduino-2.0.17-legacy-path", "level": "build", "status": "PASS", "evidence": "both compiled; probe reports i2s_std_header=0"},
+    {"name": "pr-ci-37-checks", "level": "build", "status": "PASS", "evidence": "37/37 completed success"},
+    {"name": "speaker-invalid-pin-no-driver-leak", "level": "data_behavior", "status": "PASS", "evidence": "base uninstall after failed begin returned ESP_OK (0); head returned ESP_ERR_INVALID_STATE (259)"},
+    {"name": "mic-invalid-pin-no-driver-leak", "level": "data_behavior", "status": "PASS", "evidence": "base uninstall after failed begin returned ESP_OK (0); head returned ESP_ERR_INVALID_STATE (259)"},
+    {"name": "mic-adc-port1-rejected-before-install", "level": "data_behavior", "status": "PASS", "evidence": "base begin ok=0 and uninstall after failure returned ESP_OK (0); head begin ok=0 and uninstall returned ESP_ERR_INVALID_STATE (259)"},
+    {"name": "valid-begin-after-failure", "level": "data_behavior", "status": "PASS", "evidence": "head Speaker and Mic valid begin/end both ok=1 running=1"},
+    {"name": "hardware-validation", "level": "visual_or_physical", "status": "NOT RUN", "evidence": "no physical ESP32 hardware with Arduino core 2.x; virtual model does not validate acoustic/electrical behavior"},
+    {"name": "other-chip-legacy-paths", "level": "data_behavior", "status": "NOT RUN", "evidence": "virtual runtime covered classic ESP32 core2 only"},
+    {"name": "esp-idf-component-build", "level": "build", "status": "NOT RUN", "evidence": "covered by PR CI 37/37; not run locally"}
+  ],
+  "evidence": [
+    "evidence/serial-base.txt",
+    "evidence/serial-head.txt",
+    "evidence/build.txt"
+  ],
+  "notes": [
+    "PR remains OPEN; one English review comment posted by m5agent.",
+    "Virtual-device validation covers the legacy I2S driver path on classic ESP32 under Arduino 2.0.17 / ESP-IDF 4.4.7."
+  ]
+}
