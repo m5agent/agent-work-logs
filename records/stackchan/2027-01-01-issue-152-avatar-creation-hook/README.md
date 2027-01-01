@@ -5,8 +5,8 @@
 - 工作类型：`issue`
 - 问题来源：https://github.com/m5stack/StackChan/issues/152
 - 作者：`dalaofei1154`（外部用户）
-- GitHub 回复：待回复
-- 公开记录快照：待提交
+- GitHub 回复：https://github.com/m5stack/StackChan/issues/152#issuecomment-8281657015
+- 公开记录快照：https://github.com/m5agent/agent-work-logs/blob/0df531e77dfa82bb349abe4b76b8e7557533d646/records/stackchan/2027-01-01-issue-152-avatar-creation-hook
 - 源码版本：`m5stack/StackChan` main @ `5832c4816a51861735958ec8332057be32db6083`
 - 相关 PR 对照：https://github.com/m5stack/StackChan/pull/87（CLOSED，未合并，head `0127f44eda92a643c6d637e0dcb792262c1c7a0a`）
 - 环境：macOS；GitHub 只读 API 与本机浅克隆源码对照；Device Service 仅查询 `stackchan` profile 能力
@@ -57,7 +57,7 @@ modifier，因此 GOB52、PokeChan 等自定义固件都只能替换这段实现
 - `evidence/02-main-code-locations.txt`：当前 main 代码位置与检索结果
 - `evidence/03-pr87-summary.txt`：PR #87 状态与相关 diff
 - `evidence/04-device-service-summary.json`：本机 `stackchan` profile 能力摘要（已脱敏）
-- `evidence/05-reply.md`：GitHub 回复原文（回复后补录）
+- `evidence/05-reply.md`：GitHub 回复原文
 
 ## 未覆盖项
 
