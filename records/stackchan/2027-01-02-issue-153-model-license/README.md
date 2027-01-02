@@ -5,8 +5,8 @@
 - 工作类型：`issue`
 - 问题来源：https://github.com/m5stack/StackChan/issues/153
 - 作者：`atinfinity`（外部用户）
-- GitHub 回复：待回复
-- 公开记录快照：待提交
+- GitHub 回复：https://github.com/m5stack/StackChan/issues/153#issuecomment-8297434468
+- 公开记录快照：https://github.com/m5agent/agent-work-logs/blob/bd64da6f2dfc48fd079142910c87a738cb37a607/records/stackchan/2027-01-02-issue-153-model-license
 - 源码版本：`m5stack/StackChan` main @ `5832c4816a51861735958ec8332057be32db6083`
 - 环境：macOS；GitHub 只读 API、只读克隆源码与 GLB 元数据解析；Device Service 仅查询能力，未创建会话
 - 实机：`NOT RUN`（许可与仓库文件问题，无运行时行为）
@@ -47,7 +47,7 @@ MIT 或授予再分发许可。回复只陈述上述事实，并说明需要 M5S
 - `evidence/02-license-audit.txt`：许可文件、历史与引用核查输出
 - `evidence/03-glb-metadata.txt`：模型哈希与 glTF 资产元数据
 - `evidence/04-device-service-summary.json`：本机 `stackchan` profile 能力摘要（已脱敏）
-- `evidence/05-reply.md`：GitHub 回复原文（回复后补录）
+- `evidence/05-reply.md`：GitHub 回复原文
 
 ## 未覆盖项
 
