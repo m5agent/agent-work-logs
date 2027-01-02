@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "date": "2027-01-02",
+  "kind": "issue",
+  "overall_status": "REVIEW",
+  "title": "StackChan #153: app/ lacks LICENSE and THIRD_PARTY_NOTICES.md; stack_chan_model.glb has no license metadata",
+  "source": {
+    "issue": "https://github.com/m5stack/StackChan/issues/153",
+    "reply": "",
+    "public_snapshot_commit": "",
+    "repository": "m5stack/StackChan",
+    "base_commit": "5832c4816a51861735958ec8332057be32db6083"
+  },
+  "hardware": {
+    "device": "",
+    "present": false,
+    "notes": "License/documentation question; no hardware behavior involved. Hardware validation NOT RUN."
+  },
+  "firmware": {
+    "repository": "m5stack/StackChan",
+    "base_commit": "5832c4816a51861735958ec8332057be32db6083",
+    "build": "NOT RUN",
+    "flash": "NOT RUN"
+  },
+  "execution": {
+    "environment": "macOS; read-only GitHub API inspection; full-history clone of m5stack/StackChan; GLB header/JSON parsing; local Device Service capability query only (no session created)",
+    "task_id": "",
+    "session_id": ""
+  },
+  "checks": [
+    {
+      "name": "Issue state and existing replies",
+      "command": "gh issue view 153 --repo m5stack/StackChan --comments; gh api repos/m5stack/StackChan/issues/153",
+      "status": "PASS",
+      "detail": "OPEN, 0 comments, external author atinfinity, created 2027-01-02T03:01:46Z; no m5agent or org-member reply, so a reply is due; language is English"
+    },
+    {
+      "name": "App directory license files",
+      "command": "ls -la app; find . -iname 'LICENSE*' -o -iname 'THIRD_PARTY*' -o -iname 'NOTICE*'",
+      "status": "PASS",
+      "detail": "app/ and repo root contain no LICENSE or THIRD_PARTY_NOTICES.md; only firmware/LICENSE, firmware/main/hal/drivers/*/LICENSE*, firmware/main/stackchan/song/NOTICE, server/LICENSE, remote/code/LICENSE exist"
+    },
+    {
+      "name": "License file history on main",
+      "command": "git log --all --name-only --format='' | sort -u | grep -iE 'licen|notice|copying'; git log --all --oneline -- app/LICENSE app/THIRD_PARTY_NOTICES.md LICENSE THIRD_PARTY_NOTICES.md",
+      "status": "PASS",
+      "detail": "No app/LICENSE or app/THIRD_PARTY_NOTICES.md in main history; app only has code files License.dart and generateLicense.dart"
+    },
+    {
+      "name": "Subproject LICENSE contents",
+      "command": "head -25 firmware/LICENSE server/LICENSE remote/code/LICENSE",
+      "status": "PASS",
+      "detail": "All three are MIT License, Copyright (c) 2026 M5Stack Technology CO LTD; they cover their own subprojects, not app assets"
+    },
+    {
+      "name": "README license section and history",
+      "command": "nl -ba app/README.md | sed -n '345,365p'; git blame -L 350,358 app/README.md; git show --no-patch eff0d6b5",
+      "status": "PASS",
+      "detail": "app/README.md:351-358 says M5Stack-authored source is MIT (LICENSE) and bundled assets may have separate terms (THIRD_PARTY_NOTICES.md); added in eff0d6b5 (2026-10-22) without adding either file; root README has no license section"
+    },
+    {
+      "name": "GLB asset metadata",
+      "command": "python3 GLB header/JSON chunk parser; sha256sum app/assets/stack_chan_model.glb",
+      "status": "PASS",
+      "detail": "glTF 2.0 binary, 3314604 bytes, SHA-256 1b3d5014466a3f553016a6360cc012bb6f75d473be3d700807a89c8394911afd; asset.generator=Khronos glTF Blender I/O v5.0.21, version=2.0; no copyright/license/author/extras fields"
+    },
+    {
+      "name": "App asset references",
+      "command": "grep -rn stack_chan_model app/lib",
+      "status": "PASS",
+      "detail": "Referenced at app/lib/view/util/stack_chan_rotary_robot_box.dart:139 and app/lib/view/util/stackchan_robot_box.dart:137"
+    },
+    {
+      "name": "Local virtual device capability",
+      "command": "GET /api/v1/devices (local Device Service)",
+      "status": "PASS",
+      "detail": "stackchan profile present with supported=true, creatable=true, runtime=esp32sim"
+    },
+    {
+      "name": "Hardware validation",
+      "command": "not attempted",
+      "status": "NOT RUN",
+      "detail": "Static license/documentation question; no runtime behavior to validate on hardware"
+    },
+    {
+      "name": "Virtual-device validation",
+      "command": "not attempted after capability check",
+      "status": "NOT RUN",
+      "detail": "stackchan profile exists and is creatable, but the issue concerns missing license files and GLB metadata, which has no runtime reproduction path"
+    }
+  ],
+  "evidence": [
+    "evidence/01-issue-thread.md",
+    "evidence/02-license-audit.txt",
+    "evidence/03-glb-metadata.txt",
+    "evidence/04-device-service-summary.json",
+    "evidence/05-reply.md"
+  ],
+  "notes": [
+    "Reply in English with conclusion, evidence class, repository facts and NOT RUN limits; do not grant or interpret the model license on behalf of maintainers.",
+    "No changes made to m5stack/StackChan; issue remains OPEN."
+  ]
+}

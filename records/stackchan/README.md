@@ -2,6 +2,7 @@
 
 | 日期 | 主题 | 结果 | 记录 |
 | --- | --- | --- | --- |
+| 2027-01-02 | Issue #153：3D 模型许可与 `app/` 缺失许可文件 | `REVIEW`（code-level verification：`app/` 与仓库根无 LICENSE/THIRD_PARTY_NOTICES，GLB 无许可元数据，模型条款需维护者确认；硬件/虚拟设备 `NOT RUN`） | [查看](2027-01-02-issue-153-model-license/) |
 | 2026-12-30 | Issue #151 后续：测试固件安装/恢复与数据保留 | `REVIEW`（code-level verification：OTA/仅 app 分区更新保留 NVS/assets；云端 agent 数据保留需避免 unbind/factory reset；无测试固件与内部排期信息；硬件/虚拟设备 `NOT RUN`） | [查看](2026-12-30-issue-151-data-preservation-followup/) |
 | 2026-12-30 | Issue #151：电池冷启动点屏即灭 | `REVIEW`（code-level verification：Aw9523 先写 P1_7 BOOST_EN 再配方向导致升压突入；main/v1.6.2 均未含软启动；硬件/虚拟设备 `NOT RUN`） | [查看](2026-12-30-issue-151-battery-cold-boot/) |
 | 2026-12-21 | Issue #150：第二次唤醒在 idle 被静默丢弃 | `REVIEW`（code-level verification：第三方 stackchan-mcp v1.18.0/xiaozhi v2.2.6 跳过 connecting；官方 v1.6.2 已含 v2.5.2 修复；硬件/虚拟设备 `NOT RUN`） | [查看](2026-12-21-issue-150-wake-word-idle/) |

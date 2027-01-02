@@ -1043,3 +1043,4 @@ agent-work-logs/
 - [M5GFX PR #478 IDF6 I2S header fallback review](records/m5gfx/2026-12-24-pr478-idf6-i2s-headers/README.md) · 2026-12-24 · PASS
 - [M5GFX PR #479 StopWatch 466x466 panel/touch/framebuffer review](records/m5gfx/2026-12-27-pr479-stopwatch-466-framebuffer/README.md) · 2026-12-27 · PASS
 - [Cardputer K132 GPIO38 背光模型缺口 #501](records/m5stack-esp-emulator/2026-12-28-issue501-cardputer-k132-backlight/README.md) · 2026-12-28 · PARTIAL
+- [StackChan #153 3D 模型许可与 `app/` 缺失许可文件（仓库无 `app/LICENSE` 与 `THIRD_PARTY_NOTICES.md`，GLB 无许可元数据；模型条款需维护者确认；硬件/虚拟设备 NOT RUN）](records/stackchan/2027-01-02-issue-153-model-license/README.md)
